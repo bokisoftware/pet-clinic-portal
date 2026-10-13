@@ -1,12 +1,22 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
-import { AdminClinicListResponse } from '../schemas/admin.schema.js'
-import { errorResponses } from '../schemas/common.schema.js'
-import type { AdminService } from '../services/admin.service.js'
+import {
+  AdminClinicListResponse,
+  ArticleListResponse,
+  ArticleResponse,
+  CreateArticleBody,
+  UpdateArticleBody,
+} from '../schemas/admin.schema.js'
+import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import type { AdminService, ArticleWithChunks } from '../services/admin.service.js'
 
-// /admin: cross-clinic reads for administrators (section 10). Knowledge and ask arrive in steps 16 and 21.
+// /admin: cross-clinic reads and the knowledge base for administrators (section 10). /admin/ask arrives in step 21.
 
 const admin = { preHandler: requireRole('admin'), security: [{ bearerAuth: [] }] }
+
+function toArticle(r: ArticleWithChunks) {
+  return { ...r.article, chunkCount: r.chunkCount }
+}
 
 export function adminController(service: AdminService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -22,6 +32,51 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async () => service.listClinics(),
+    )
+
+    app.get(
+      '/knowledge',
+      {
+        preHandler: admin.preHandler,
+        schema: {
+          tags: ['admin'],
+          summary: 'Knowledge articles (admin)',
+          security: admin.security,
+          response: { 200: ArticleListResponse, ...errorResponses(401, 403) },
+        },
+      },
+      async () => (await service.listArticles()).map(toArticle),
+    )
+
+    app.post(
+      '/knowledge',
+      {
+        preHandler: admin.preHandler,
+        schema: {
+          tags: ['admin'],
+          summary: 'Create an article; chunks and embeds it (admin)',
+          security: admin.security,
+          body: CreateArticleBody,
+          response: { 201: ArticleResponse, ...errorResponses(400, 401, 403, 502) },
+        },
+      },
+      async (request, reply) => reply.status(201).send(toArticle(await service.createArticle(request.body))),
+    )
+
+    app.patch(
+      '/knowledge/:id',
+      {
+        preHandler: admin.preHandler,
+        schema: {
+          tags: ['admin'],
+          summary: 'Update an article; re-embeds when the body changed (admin)',
+          security: admin.security,
+          params: IdParams,
+          body: UpdateArticleBody,
+          response: { 200: ArticleResponse, ...errorResponses(400, 401, 403, 404, 502) },
+        },
+      },
+      async (request) => toArticle(await service.updateArticle(request.params.id, request.body)),
     )
   }
 }

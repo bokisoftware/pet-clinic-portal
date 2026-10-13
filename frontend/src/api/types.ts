@@ -50,3 +50,8 @@ export type UpdateStaffInput = NonNullable<
   paths['/api/v1/clinics/{id}/staff/{userId}']['patch']['requestBody']
 >['content']['application/json']
 export type StaffDetail = Json<paths['/api/v1/clinics/{id}/staff']['post']['responses']['201']>
+
+export type KnowledgeArticle = Json<paths['/api/v1/admin/knowledge']['get']['responses']['200']>[number]
+export type CreateArticleInput = NonNullable<
+  paths['/api/v1/admin/knowledge']['post']['requestBody']
+>['content']['application/json']

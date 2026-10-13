@@ -7,7 +7,10 @@ export function AdminShell() {
       <AppShell
         portal="admin"
         title="Pet Portal Admin"
-        nav={[{ to: '/admin/clinics', label: 'Clinics', testId: 'nav-clinics' }]}
+        nav={[
+          { to: '/admin/clinics', label: 'Clinics', testId: 'nav-clinics' },
+          { to: '/admin/knowledge', label: 'Knowledge', testId: 'nav-knowledge' },
+        ]}
       />
     </div>
   )

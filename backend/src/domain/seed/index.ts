@@ -1,11 +1,15 @@
 import bcrypt from 'bcryptjs'
 import { sql } from 'drizzle-orm'
+import { embedArticle } from '../../common/ai/embeddings.js'
+import { createProvider } from '../../common/ai/create-provider.js'
+import type { ModelProvider } from '../../common/ai/provider.js'
 import { loadConfig, type Config } from '../../common/config.js'
 import { createLogger } from '../../common/logger.js'
 import { createDb, type Db } from '../db.js'
 import * as schema from '../schema/index.js'
 import { appointmentRows } from './data/appointments.js'
 import { clinicRows } from './data/clinics.js'
+import { knowledgeRows } from './data/knowledge.js'
 import { notificationRows } from './data/notifications.js'
 import { ownerRows } from './data/owners.js'
 import { petRows } from './data/pets.js'
@@ -36,7 +40,7 @@ export async function truncateAll(db: Db): Promise<void> {
   await db.execute(sql.raw(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`))
 }
 
-export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResult> {
+export async function runSeed(db: Db, provider: ModelProvider, now: Date = new Date()): Promise<SeedResult> {
   const manifest = loadManifest()
   const passwordHash = await bcrypt.hash(manifest.password, 10)
 
@@ -47,6 +51,18 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
   const records = recordRows(manifest, now)
   const appointments = appointmentRows(manifest, now)
   const notifications = notificationRows(manifest, now, appointments, records)
+  const articles = knowledgeRows(manifest)
+  const chunkRows: schema.NewKnowledgeChunk[] = []
+  for (const article of articles) {
+    const embedded = await embedArticle(provider, article.body)
+    for (const c of embedded)
+      chunkRows.push({
+        articleId: article.id ?? '',
+        chunkIndex: c.index,
+        content: c.content,
+        embedding: c.embedding,
+      })
+  }
 
   await db.transaction(async (tx) => {
     await truncateAll(tx)
@@ -57,6 +73,8 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
     await tx.insert(schema.records).values(records)
     await tx.insert(schema.appointments).values(appointments)
     await tx.insert(schema.notifications).values(notifications)
+    await tx.insert(schema.knowledgeArticles).values(articles)
+    if (chunkRows.length > 0) await tx.insert(schema.knowledgeChunks).values(chunkRows)
   })
 
   return {
@@ -67,8 +85,8 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
     records: records.length,
     appointments: appointments.length,
     notifications: notifications.length,
-    knowledge_articles: 0,
-    knowledge_chunks: 0,
+    knowledge_articles: articles.length,
+    knowledge_chunks: chunkRows.length,
   }
 }
 
@@ -80,7 +98,7 @@ async function main(config: Config): Promise<void> {
   }
   const { db, close } = createDb(config.databaseUrl)
   try {
-    const result = await runSeed(db)
+    const result = await runSeed(db, createProvider(config.ai))
     log.info(result, 'seed complete')
   } finally {
     await close()

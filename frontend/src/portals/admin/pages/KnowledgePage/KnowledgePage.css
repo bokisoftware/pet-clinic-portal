@@ -1,0 +1,21 @@
+.knowledge-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .species {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+}

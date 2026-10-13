@@ -3,6 +3,8 @@ import swagger from '@fastify/swagger'
 import swaggerUi from '@fastify/swagger-ui'
 import { type TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import { sql } from 'drizzle-orm'
+import { createProvider } from './common/ai/create-provider.js'
+import type { ModelProvider } from './common/ai/provider.js'
 import { jwtPlugin, TokenService } from './common/auth.js'
 import type { Config } from './common/config.js'
 import { errorHandler, notFoundHandler } from './common/errors.js'
@@ -30,6 +32,7 @@ import {
   NotificationsRepository,
   type NotificationsRepo,
 } from './domain/repositories/notifications.repository.js'
+import { KnowledgeRepository, type KnowledgeRepo } from './domain/repositories/knowledge.repository.js'
 import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js'
 import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
@@ -54,6 +57,7 @@ export type Repos = {
   pets: PetsRepo
   records: RecordsRepo
   notifications: NotificationsRepo
+  knowledge: KnowledgeRepo
 }
 
 export type Services = {
@@ -71,6 +75,7 @@ export type Deps = {
   closeDb: () => Promise<void>
   clock: Clock
   publisher: NotificationPublisher
+  provider: ModelProvider
   tokens: TokenService
   repos: Repos
   services: Services
@@ -79,6 +84,7 @@ export type Deps = {
 export type DepOverrides = {
   clock?: Clock
   publisher?: NotificationPublisher
+  provider?: ModelProvider
   repos?: Partial<Repos>
 }
 
@@ -86,6 +92,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const { db, close } = createDb(config.databaseUrl)
   const clock = overrides.clock ?? systemClock
   const publisher = overrides.publisher ?? new NoopPublisher()
+  const provider = overrides.provider ?? createProvider(config.ai)
   const tokens = new TokenService(config.jwt)
 
   const repos: Repos = {
@@ -96,6 +103,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     pets: overrides.repos?.pets ?? new PetsRepository(db),
     records: overrides.repos?.records ?? new RecordsRepository(db),
     notifications: overrides.repos?.notifications ?? new NotificationsRepository(db),
+    knowledge: overrides.repos?.knowledge ?? new KnowledgeRepository(db),
   }
 
   const notifications = new NotificationsService(
@@ -127,10 +135,10 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     notifications,
-    admin: new AdminService(repos.clinics, repos.appointments, repos.pets),
+    admin: new AdminService(repos.clinics, repos.appointments, repos.pets, repos.knowledge, provider),
   }
 
-  return { db, closeDb: close, clock, publisher, tokens, repos, services }
+  return { db, closeDb: close, clock, publisher, provider, tokens, repos, services }
 }
 
 export type BuildOptions = {
