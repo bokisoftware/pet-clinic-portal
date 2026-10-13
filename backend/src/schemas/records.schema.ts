@@ -97,3 +97,5 @@ export const RecordListResponse = Type.Array(RecordResponse)
 export const RecordsQuery = Type.Object({
   clinicId: Type.Optional(Id), // admin-only
 })
+
+export const StructureNotesBody = Type.Object({ rawNotes: Type.String({ minLength: 1, maxLength: 10_000 }) })

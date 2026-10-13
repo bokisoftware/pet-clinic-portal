@@ -56,7 +56,14 @@ describe('notification emission', () => {
       new FakeProvider(),
       clock,
     )
-    recordsService = new RecordsService(records, pets, owners, notifications.service, clock)
+    recordsService = new RecordsService(
+      records,
+      pets,
+      owners,
+      notifications.service,
+      new FakeProvider(),
+      clock,
+    )
     clinicsService = new ClinicsService(
       clinics,
       users,

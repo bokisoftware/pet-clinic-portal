@@ -55,6 +55,7 @@ test.describe('owner booking', () => {
     await page.locator(`[data-testid="staff-item"][data-vet-id="${user('anaNovak').id}"]`).click()
     await page.getByTestId('date-input').fill(mondayTwoWeeksOut())
     const slots = page.getByTestId('slot-item')
+    await expect(slots.first()).toBeVisible()
     const before = await slots.count()
     expect(before).toBeGreaterThan(0)
     const first = await slots.nth(2).getAttribute('data-starts-at')

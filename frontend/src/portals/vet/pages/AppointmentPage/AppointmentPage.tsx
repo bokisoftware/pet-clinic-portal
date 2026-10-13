@@ -23,6 +23,7 @@ import {
 import { useAuth } from '../../../../auth/useAuth'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { VisitNotesEditor } from './VisitNotesEditor'
 
 // Vet view of one appointment with the status machine actions (section 7). Brief and notes come in steps 19/20.
 export function AppointmentPage() {
@@ -163,6 +164,9 @@ export function AppointmentPage() {
               </Button>
             )}
           </div>
+          {(a.status === 'confirmed' || a.status === 'completed') && isAssigned && (
+            <VisitNotesEditor appointment={a} onSaved={() => undefined} />
+          )}
 
           <Dialog
             open={cancelOpen}

@@ -1,0 +1,41 @@
+.visit-notes-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: var(--mui-shape-borderRadius);
+
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .draft {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--mui-palette-divider);
+  }
+
+  .medications {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .medication {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  @media (max-width: 600px) {
+    .medication {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

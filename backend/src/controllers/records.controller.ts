@@ -6,6 +6,8 @@ import {
   RecordListResponse,
   RecordResponse,
   RecordsQuery,
+  StructureNotesBody,
+  VisitData,
 } from '../schemas/records.schema.js'
 import type { RecordsService } from '../services/records.service.js'
 
@@ -46,6 +48,22 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       },
       async (request, reply) =>
         reply.status(201).send(await service.create(request.user, request.params.id, request.body)),
+    )
+
+    app.post(
+      '/pets/:id/visit-notes/structure',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          tags: ['records'],
+          summary: 'Turn raw visit notes into a structured visit draft (vet, same clinic); nothing is saved',
+          ...secured,
+          params: IdParams,
+          body: StructureNotesBody,
+          response: { 200: VisitData, ...errorResponses(400, 401, 403, 404, 502) },
+        },
+      },
+      async (request) => service.structureVisitNotes(request.user, request.params.id, request.body.rawNotes),
     )
 
     app.get(

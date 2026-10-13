@@ -19,7 +19,7 @@
 - [x] 16 AI foundation (API + admin web)
 - [x] 17 Assistant (API + web + e2e)
 - [x] 18 Triage (API + web)
-- [ ] 19 Records agent (API + web)
+- [x] 19 Records agent (API + web)
 - [ ] 20 Vet brief (API + web)
 - [ ] 21 Admin analytics (API + web + e2e)
 - [ ] 22 OpenAPI and client review

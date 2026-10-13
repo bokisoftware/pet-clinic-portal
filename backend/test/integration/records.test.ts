@@ -183,6 +183,68 @@ describe('records API', () => {
     ).toBe(404)
   })
 
+  it('POST /pets/:id/visit-notes/structure: 200 draft for a vet; 403 owner; 404 other clinic vet; 400 empty', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/v1/pets/${max()}/visit-notes/structure`,
+      payload: { rawNotes: 'Mild otitis externa, left ear\nDrops twice daily' },
+      headers: authHeader(app, 'anaNovak'),
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toMatchObject({
+      diagnosis: 'Mild otitis externa, left ear',
+      medications: [{ durationDays: 7 }],
+    })
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: `/api/v1/pets/${max()}/visit-notes/structure`,
+          payload: { rawNotes: 'x' },
+          headers: authHeader(app, 'miaWalker'),
+        })
+      ).statusCode,
+    ).toBe(403)
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: `/api/v1/pets/${max()}/visit-notes/structure`,
+          payload: { rawNotes: 'x' },
+          headers: authHeader(app, 'weiChen'),
+        })
+      ).statusCode,
+    ).toBe(404)
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: `/api/v1/pets/${max()}/visit-notes/structure`,
+          payload: { rawNotes: '' },
+          headers: authHeader(app, 'anaNovak'),
+        })
+      ).statusCode,
+    ).toBe(400)
+  })
+
+  it('POST /pets/:id/records: a visit record by a vet comes back with an owner-facing summary', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/v1/pets/${max()}/records`,
+      payload: {
+        kind: 'visit',
+        occurredAt: past(),
+        data: {
+          diagnosis: 'Mild otitis externa',
+          medications: [{ name: 'Otic drops', dosage: '5 drops', durationDays: 7 }],
+        },
+      },
+      headers: authHeader(app, 'anaNovak'),
+    })
+    expect(res.statusCode).toBe(201)
+    expect(res.json().summary).toContain('Max was seen today')
+  })
+
   it('GET /records/:id: 200 for readers of the pet; 403 another owner; 404 another clinic; admin with the wrong clinic 404', async () => {
     const id = manifest().records['maxRabies']!
     expect(

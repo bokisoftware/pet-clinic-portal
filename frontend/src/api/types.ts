@@ -58,3 +58,5 @@ export type CreateArticleInput = NonNullable<
 
 export type AssistantReply = Json<paths['/api/v1/pets/{id}/assistant']['post']['responses']['200']>
 export type Citation = AssistantReply['citations'][number]
+
+export type VisitDraft = Json<paths['/api/v1/pets/{id}/visit-notes/structure']['post']['responses']['200']>

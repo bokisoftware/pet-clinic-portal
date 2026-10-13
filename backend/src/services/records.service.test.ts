@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { FakeProvider } from '../common/ai/providers/fake.provider.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
@@ -33,7 +34,7 @@ describe('RecordsService', () => {
     records = new FakeRecordsRepository()
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'))
     notifications = fakeNotifications(clock)
-    service = new RecordsService(records, pets, owners, notifications.service, clock)
+    service = new RecordsService(records, pets, owners, notifications.service, new FakeProvider(), clock)
     const m = await owners.createWithUser(
       { clinicId: A, email: 'mia@x', passwordHash: 'h', role: 'owner', displayName: 'Mia' },
       { phone: '1' },
@@ -159,6 +160,45 @@ describe('RecordsService', () => {
         data: { diagnosis: 'x', medications: [{ name: 'a', dosage: 'b', durationDays: 3 }] },
       })
       expect(ok.kind).toBe('visit')
+    })
+  })
+
+  describe('records agent (section 7)', () => {
+    it('a visit record created by a vet gets an owner-facing summary; other kinds stay null', async () => {
+      const visit = await service.create(vetA, maxId, {
+        kind: 'visit',
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { diagnosis: 'Mild otitis externa', medications: [] },
+      })
+      expect(visit.summary).toContain('Max was seen today')
+      const w = await service.create(vetA, maxId, weight(30))
+      expect(w.summary).toBeNull()
+    })
+
+    it('a summary failure never blocks the record: summary is null', async () => {
+      const failing = new FakeProvider()
+      failing.complete = async () => {
+        throw new Error('down')
+      }
+      const svc = new RecordsService(records, pets, owners, notifications.service, failing, clock)
+      const visit = await svc.create(vetA, maxId, {
+        kind: 'visit',
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { diagnosis: 'x', medications: [] },
+      })
+      expect(visit.summary).toBeNull()
+    })
+
+    it('structureVisitNotes: vets of the clinic get a draft echoing the first line; owners and other clinics are refused', async () => {
+      const draft = await service.structureVisitNotes(
+        vetA,
+        maxId,
+        'Mild otitis externa, left ear\nDrops twice daily',
+      )
+      expect(draft.diagnosis).toBe('Mild otitis externa, left ear')
+      await expect(service.structureVisitNotes(mia, maxId, 'x')).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.structureVisitNotes(vetB, maxId, 'x')).rejects.toBeInstanceOf(NotFoundError)
+      await expect(service.structureVisitNotes(vetA, maxId, '   ')).rejects.toBeInstanceOf(ValidationError)
     })
   })
 
