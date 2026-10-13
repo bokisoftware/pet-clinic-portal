@@ -1,0 +1,15 @@
+.day-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .empty {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

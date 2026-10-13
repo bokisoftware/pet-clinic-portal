@@ -1,5 +1,31 @@
 .schedule-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .days {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
 }

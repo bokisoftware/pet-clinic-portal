@@ -2,10 +2,10 @@ import './RecordTimeline.css'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import Card from '@mui/material/Card'
-import { formatDate, formatDateTime } from '../../../../../api/format'
-import type { RecordItem } from '../../../../../api/types'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
+import { formatDate, formatDateTime } from '../../api/format'
+import type { RecordItem } from '../../api/types'
+import { ErrorState } from '../ErrorState'
+import { LoadingState } from '../LoadingState'
 
 type Props = { records: RecordItem[] | undefined; isPending: boolean; isError: boolean; onRetry: () => void }
 

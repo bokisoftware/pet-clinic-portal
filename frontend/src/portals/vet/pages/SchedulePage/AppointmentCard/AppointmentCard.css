@@ -1,0 +1,36 @@
+.appointment-card {
+  border-left: 4px solid transparent;
+
+  .action {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .species,
+  .meta,
+  .reason {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  &.requested {
+    border-left-color: var(--mui-palette-warning-main);
+  }
+
+  &.confirmed {
+    border-left-color: var(--mui-palette-primary-main);
+  }
+
+  &.urgent {
+    border-left-color: var(--mui-palette-error-main);
+  }
+}

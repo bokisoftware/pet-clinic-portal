@@ -1,0 +1,86 @@
+import './PatientDetailPage.css'
+import { useState } from 'react'
+import Typography from '@mui/material/Typography'
+import Chip from '@mui/material/Chip'
+import Link from '@mui/material/Link'
+import Button from '@mui/material/Button'
+import { Link as RouterLink, useParams } from 'react-router'
+import { usePatient } from '../../../../api/hooks/usePatients'
+import { useCreateRecord, usePetRecords } from '../../../../api/hooks/useRecords'
+import { ErrorState } from '../../../../components/ErrorState'
+import { LoadingState } from '../../../../components/LoadingState'
+import { RecordTimeline } from '../../../../components/RecordTimeline'
+import { AddVetRecordDialog } from './AddVetRecordDialog'
+
+export function PatientDetailPage() {
+  const { clinicSlug = '', petId = '' } = useParams()
+  const patient = usePatient(petId)
+  const records = usePetRecords(petId)
+  const createRecord = useCreateRecord(petId)
+  const [adding, setAdding] = useState(false)
+
+  return (
+    <section className="patient-detail-page" data-testid="patient-detail-page">
+      <Link
+        className="back"
+        component={RouterLink}
+        to={`/c/${clinicSlug}/vet/patients`}
+        data-testid="back-to-patients-link"
+      >
+        ← Patients
+      </Link>
+      {patient.isPending && <LoadingState label="Loading patient" />}
+      {patient.isError && (
+        <ErrorState message="This patient could not be loaded." onRetry={() => void patient.refetch()} />
+      )}
+      {patient.isSuccess && (
+        <>
+          <div className="header">
+            <div className="title">
+              <Typography variant="h4" component="h2" data-testid="patient-name">
+                {patient.data.pet.name}
+              </Typography>
+              <Chip label={patient.data.pet.species} size="small" />
+              {patient.data.pet.archivedAt && <Chip label="archived" size="small" color="warning" />}
+            </div>
+            <Button variant="contained" onClick={() => setAdding(true)} data-testid="add-record-button">
+              Add record
+            </Button>
+          </div>
+          <dl className="facts" data-testid="patient-facts">
+            <dt>Owner</dt>
+            <dd data-testid="patient-owner">
+              {patient.data.owner.displayName} · {patient.data.owner.email} · {patient.data.owner.phone}
+            </dd>
+            <dt>Breed</dt>
+            <dd>{patient.data.pet.breed ?? '—'}</dd>
+            <dt>Sex</dt>
+            <dd>{patient.data.pet.sex}</dd>
+            <dt>Born</dt>
+            <dd>{patient.data.pet.birthDate ?? '—'}</dd>
+            <dt>Neutered</dt>
+            <dd>{patient.data.pet.neutered ? 'yes' : 'no'}</dd>
+            <dt>Microchip</dt>
+            <dd>{patient.data.pet.microchip ?? '—'}</dd>
+          </dl>
+          <Typography variant="h5" component="h3">
+            Records
+          </Typography>
+          <RecordTimeline
+            records={records.data}
+            isPending={records.isPending}
+            isError={records.isError}
+            onRetry={() => void records.refetch()}
+          />
+          <AddVetRecordDialog
+            open={adding}
+            onClose={() => setAdding(false)}
+            onSubmit={async (body) => {
+              await createRecord.mutateAsync(body)
+            }}
+          />
+        </>
+      )}
+    </section>
+  )
+}

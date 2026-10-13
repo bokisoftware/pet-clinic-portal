@@ -27,4 +27,14 @@
       margin: 0;
     }
   }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cancel-content {
+    padding-top: 8px;
+  }
 }

@@ -34,3 +34,5 @@ export type Slot = Availability['slots'][number]
 export type CreateAppointmentInput = NonNullable<
   paths['/api/v1/appointments']['post']['requestBody']
 >['content']['application/json']
+
+export type Patient = Json<paths['/api/v1/patients/{id}']['get']['responses']['200']>

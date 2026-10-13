@@ -12,7 +12,7 @@ import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
 import { AddRecordDialog } from './AddRecordDialog'
-import { RecordTimeline } from './RecordTimeline'
+import { RecordTimeline } from '../../../../components/RecordTimeline'
 
 export function PetDetailPage() {
   const { clinicSlug = '', petId = '' } = useParams()

@@ -14,6 +14,8 @@ import { BookAppointmentPage } from '../../portals/owner/pages/BookAppointmentPa
 import { PetDetailPage } from '../../portals/owner/pages/PetDetailPage'
 import { PetListPage } from '../../portals/owner/pages/PetListPage'
 import { AppointmentPage } from '../../portals/vet/pages/AppointmentPage'
+import { PatientDetailPage } from '../../portals/vet/pages/PatientDetailPage'
+import { PatientsPage } from '../../portals/vet/pages/PatientsPage'
 import { SchedulePage } from '../../portals/vet/pages/SchedulePage'
 import { VetShell } from '../../portals/vet/VetShell'
 import { RoleGate } from './RoleGate'
@@ -45,6 +47,8 @@ export function Router() {
               <Route index element={<Navigate to="schedule" replace />} />
               <Route path="schedule" element={<SchedulePage />} />
               <Route path="appointments/:appointmentId" element={<AppointmentPage />} />
+              <Route path="patients" element={<PatientsPage />} />
+              <Route path="patients/:petId" element={<PatientDetailPage />} />
             </Route>
           </Route>
 
