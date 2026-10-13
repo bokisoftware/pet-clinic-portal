@@ -86,10 +86,6 @@ describe('ClinicsService', () => {
   })
 
   describe('read side', () => {
-    it('lists active clinics sorted by name', async () => {
-      expect((await service.listActive()).map((c) => c.slug)).toEqual(['b', 'a'])
-    })
-
     it('getBySlug throws NotFoundError for an unknown slug', async () => {
       await expect(service.getBySlug('nope')).rejects.toBeInstanceOf(NotFoundError)
     })

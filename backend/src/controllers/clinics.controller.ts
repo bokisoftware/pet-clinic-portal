@@ -4,7 +4,6 @@ import {
   AvailabilityQuery,
   AvailabilityResponse,
   ClinicIdParams,
-  ClinicListResponse,
   ClinicResponse,
   CreateClinicBody,
   CreateStaffBody,
@@ -26,12 +25,6 @@ const admin = { security: [{ bearerAuth: [] }] }
 
 export function clinicsController(service: ClinicsService): FastifyPluginAsyncTypebox {
   return async (app) => {
-    app.get(
-      '',
-      { schema: { tags: ['clinics'], summary: 'Active clinics', response: { 200: ClinicListResponse } } },
-      async () => service.listActive(),
-    )
-
     app.post(
       '',
       {

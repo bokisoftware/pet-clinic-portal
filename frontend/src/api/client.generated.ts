@@ -403,66 +403,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Active clinics */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                            address: string;
-                            timezone: string;
-                            /** OpeningHours */
-                            openingHours: {
-                                mon: {
-                                    open: string;
-                                    close: string;
-                                } | null;
-                                tue: {
-                                    open: string;
-                                    close: string;
-                                } | null;
-                                wed: {
-                                    open: string;
-                                    close: string;
-                                } | null;
-                                thu: {
-                                    open: string;
-                                    close: string;
-                                } | null;
-                                fri: {
-                                    open: string;
-                                    close: string;
-                                } | null;
-                                sat: {
-                                    open: string;
-                                    close: string;
-                                } | null;
-                                sun: {
-                                    open: string;
-                                    close: string;
-                                } | null;
-                            };
-                            isActive: boolean;
-                        }[];
-                    };
-                };
-            };
-        };
+        get?: never;
         put?: never;
         /** Create a clinic (admin) */
         post: {
@@ -479,6 +420,7 @@ export interface paths {
                         name: string;
                         address: string;
                         timezone: string;
+                        /** OpeningHours */
                         openingHours: {
                             mon: {
                                 open: string;
@@ -948,6 +890,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** Clinic */
                             clinic: {
                                 /** Format: uuid */
                                 id: string;

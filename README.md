@@ -25,8 +25,25 @@ make up           # db + api (watch mode) + web (vite)
 If a host port is already taken, copy `.env.example` to `.env` at the repo root and change the
 port variables there. The containers are unaffected; only the host-side mapping moves.
 
-Test credentials are listed in `PET_PORTAL_ARCHITECTURE.md` section 16.3 and in
-`backend/src/domain/seed/manifest.json`. Every seeded password is `Passw0rd!`.
+## Demo accounts
+
+Every seeded password is `Passw0rd!`. Owners and vets log in at http://localhost:5173/login with their
+clinic code (`north-paws` or `south-tails`); the clinic's own link http://localhost:5173/c/north-paws/login
+pre-fills it. The admin console is at http://localhost:5173/admin/login and is linked from nowhere.
+
+| Role | Clinic code | Email |
+|---|---|---|
+| admin | — | `admin@petportal.local` |
+| vet | `north-paws` | `ana.novak@northpaws.local` |
+| vet | `north-paws` | `ben.carter@northpaws.local` |
+| vet | `south-tails` | `wei.chen@southtails.local` |
+| vet | `south-tails` | `lucia.romero@southtails.local` |
+| owner | `north-paws` | `mia.walker@petportal.local` (Max) |
+| owner | `north-paws` | `sam.rivers@petportal.local` (Luna) |
+| owner | `south-tails` | `noah.reed@petportal.local` (Rocky) |
+| owner | `south-tails` | `sam.rivers@petportal.local` (Biscuit; same email, separate account) |
+
+The source of truth for ids and emails is `backend/src/domain/seed/manifest.json`.
 
 ## Commands
 

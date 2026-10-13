@@ -43,17 +43,6 @@ describe('clinics API', () => {
   const south = () => seedClinic('southTails')
 
   describe('public read side', () => {
-    it('GET /clinics: 200 with both active clinics', async () => {
-      const res = await app.inject({ method: 'GET', url: '/api/v1/clinics' })
-      expect(res.statusCode).toBe(200)
-      expect(
-        res
-          .json()
-          .map((c: { slug: string }) => c.slug)
-          .sort(),
-      ).toEqual([north().slug, south().slug].sort())
-    })
-
     it('GET /clinics/:slug: 200 with opening hours; 404 when unknown', async () => {
       const res = await app.inject({ method: 'GET', url: `/api/v1/clinics/${north().slug}` })
       expect(res.statusCode).toBe(200)
@@ -218,9 +207,8 @@ describe('clinics API', () => {
         .from(schema.appointments)
         .where(eq(schema.appointments.clinicId, south().id))
       expect(southAppts.some((a) => a.status === 'confirmed')).toBe(true)
-      // Deactivated clinic disappears from the public list.
-      const list = await app.inject({ method: 'GET', url: '/api/v1/clinics' })
-      expect(list.json().map((c: { slug: string }) => c.slug)).toEqual([south().slug])
+      const lookup = await app.inject({ method: 'GET', url: `/api/v1/clinics/${north().slug}` })
+      expect(lookup.json().isActive).toBe(false)
     })
 
     it('404 unknown clinic; 403 for a vet', async () => {

@@ -1,26 +1,32 @@
 import { expect, test } from '@playwright/test'
-import { clinic } from '../fixtures/seed.js'
+import { clinic, credentials, homeUrl } from '../fixtures/seed.js'
 
-test.describe('landing page', () => {
-  test('lists both clinics, links to their login, and shows the API as healthy', async ({ page }) => {
+test.describe('welcome and login', () => {
+  test('the welcome page offers only Login; no clinic names, no admin link, no health', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByTestId('landing-page')).toBeVisible()
-    const north = clinic('northPaws')
-    const south = clinic('southTails')
-    await expect(page.getByTestId(`clinic-link-${north.slug}`)).toContainText(north.name)
-    await expect(page.getByTestId(`clinic-link-${south.slug}`)).toContainText(south.name)
-    await expect(page.getByTestId('admin-login-link')).toBeVisible()
-    await expect(page.getByTestId('api-health')).toContainText('API: ok')
-
-    await page.getByTestId(`clinic-link-${north.slug}`).click()
-    await expect(page).toHaveURL(`/c/${north.slug}/login`)
-    await expect(page.getByTestId('login-clinic-name')).toHaveText(north.name)
+    await expect(page.getByTestId('landing-page')).toContainText('Welcome to Pet Portal')
+    await expect(page.getByTestId('landing-page')).not.toContainText(clinic('northPaws').name)
+    await expect(page.getByTestId('landing-page')).not.toContainText(/admin|API|Database/i)
+    await page.getByTestId('login-link').click()
+    await expect(page).toHaveURL('/login')
   })
 
-  test('the admin link opens the admin login', async ({ page }) => {
-    await page.goto('/')
-    await page.getByTestId('admin-login-link').click()
-    await expect(page).toHaveURL('/admin/login')
-    await expect(page.getByTestId('admin-login-page')).toBeVisible()
+  test('login with a clinic code', async ({ page }) => {
+    const c = credentials('miaWalker')
+    await page.goto('/login')
+    await expect(page.getByTestId('login-button')).toBeDisabled()
+    await page.getByTestId('clinic-code-input').fill(c.clinicSlug!)
+    await expect(page.getByTestId('login-clinic-name')).toHaveText(clinic('northPaws').name)
+    await page.getByTestId('email-input').fill(c.email)
+    await page.getByTestId('password-input').fill(c.password)
+    await page.getByTestId('login-button').click()
+    await expect(page).toHaveURL(homeUrl('miaWalker'))
+  })
+
+  test('an unknown clinic code is reported and blocks login', async ({ page }) => {
+    await page.goto('/login')
+    await page.getByTestId('clinic-code-input').fill('nope-clinic')
+    await expect(page.getByTestId('login-clinic-name')).toHaveText('No clinic with this code')
+    await expect(page.getByTestId('login-button')).toBeDisabled()
   })
 })

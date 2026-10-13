@@ -12,7 +12,13 @@ test.describe('notification bell', () => {
     await loginViaUi(vetPage, 'benCarter') // 0 unread after seeding; other specs may have added some by now
     await expect(vetPage.getByTestId('notification-bell')).toBeVisible()
     const badge = vetPage.getByTestId('notification-badge')
-    const before = (await badge.isVisible()) ? Number(await badge.textContent()) : 0
+    const benApi = await apiAs('benCarter')
+    const before = (
+      (await (await benApi.get('/api/v1/notifications/unread-count')).json()) as { count: number }
+    ).count
+    await benApi.dispose()
+    if (before === 0) await expect(badge).toBeHidden()
+    else await expect(badge).toHaveText(String(before))
 
     const mia = await apiAs('miaWalker')
     const booked = await mia.post('/api/v1/appointments', {

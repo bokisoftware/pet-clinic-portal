@@ -32,6 +32,7 @@ export function Router() {
       <div className="router">
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/c/:clinicSlug/login" element={<LoginPage />} />
           <Route path="/c/:clinicSlug/register" element={<RegisterPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />

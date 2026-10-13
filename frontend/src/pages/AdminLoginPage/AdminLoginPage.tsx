@@ -1,8 +1,7 @@
 import './AdminLoginPage.css'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
-import Link from '@mui/material/Link'
-import { Link as RouterLink, Navigate, useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import type { LoginCredentials } from '../../api/hooks/useAuthApi'
@@ -31,11 +30,6 @@ export function AdminLoginPage() {
         Admin log in
       </Typography>
       <LoginForm onSubmit={onSubmit} />
-      <Typography className="hint" variant="body2">
-        <Link component={RouterLink} to="/" data-testid="home-link">
-          All clinics
-        </Link>
-      </Typography>
     </Container>
   )
 }

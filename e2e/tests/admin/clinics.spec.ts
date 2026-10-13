@@ -69,8 +69,9 @@ test.describe('admin clinics', () => {
     await expect(page.getByTestId('deactivate-clinic-button')).toHaveCount(0)
     await page.getByTestId('back-to-clinics-link').click()
     await expect(row.getByTestId('clinic-status')).toHaveText('inactive')
-    await page.goto('/')
-    await expect(page.getByTestId(`clinic-link-${slug}`)).toHaveCount(0)
+    await page.goto(`/c/${slug}/login`)
+    await expect(page.getByTestId('clinic-inactive')).toBeVisible()
+    await expect(page.getByTestId('login-button')).toBeDisabled()
   })
 
   test('shows a seeded clinic’s staff and patients', async ({ page }) => {

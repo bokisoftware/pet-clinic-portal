@@ -72,11 +72,6 @@ export class ClinicsService {
 
   // ---- read side --------------------------------------------------------------------------
 
-  /** Public list of active clinics for the landing page. */
-  async listActive(): Promise<Clinic[]> {
-    return this.clinics.listActive()
-  }
-
   /** Public clinic by slug; 404 when unknown. */
   async getBySlug(slug: string): Promise<Clinic> {
     const clinic = await this.clinics.findBySlug(slug)

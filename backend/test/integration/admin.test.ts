@@ -34,8 +34,7 @@ describe('admin API', () => {
       [seedClinic('northPaws').slug, seedClinic('southTails').slug].sort(),
     )
     expect(rows.find((c) => c.slug === seedClinic('southTails').slug)?.isActive).toBe(false)
-    const pub = await app.inject({ method: 'GET', url: '/api/v1/clinics' })
-    expect(pub.json().map((c: { slug: string }) => c.slug)).toEqual([seedClinic('northPaws').slug])
+    expect((await app.inject({ method: 'GET', url: '/api/v1/clinics' })).statusCode).toBe(404) // no public directory (ADR 0009)
     expect(
       (
         await app.inject({

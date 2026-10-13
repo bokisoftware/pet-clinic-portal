@@ -1,12 +1,19 @@
 .login-page {
-  padding-top: 64px;
-  padding-bottom: 64px;
+  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  background: var(--mui-palette-background-default);
 
-  .clinic {
+  .card {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .brand {
     color: var(--mui-palette-primary-main);
+    letter-spacing: 0.2em;
   }
 
   .title {
@@ -15,9 +22,5 @@
 
   .hint {
     color: var(--mui-palette-text-secondary);
-  }
-
-  @media (max-width: 600px) {
-    padding-top: 24px;
   }
 }

@@ -193,7 +193,7 @@ frontend/
       Providers/                QueryClient, ThemeProvider, CssBaseline, StyledEngineProvider injectFirst, SocketProvider
       Router/                   routes; RoleGate/ nested inside
     pages/
-      LandingPage/              lists active clinics → /c/:slug/login, link to /admin/login
+      LandingPage/              welcome + Login button → /login (ADR 0009: no directory, no admin link)
       LoginPage/
       RegisterPage/
       AdminLoginPage/
@@ -516,7 +516,7 @@ POST   /auth/logout
 
 GET    /me                                any role
 
-GET    /clinics                           public (active only; slug, name, address)
+GET    /clinics                           removed by ADR 0009: no public clinic directory
 GET    /clinics/:slug                     public
 POST   /clinics                           admin
 PATCH  /clinics/:id                       admin

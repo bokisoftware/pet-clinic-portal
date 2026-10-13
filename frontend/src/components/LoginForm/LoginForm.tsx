@@ -8,10 +8,11 @@ import type { LoginCredentials } from '../../api/hooks/useAuthApi'
 
 type Props = {
   onSubmit: (values: LoginCredentials) => Promise<void>
+  disabled?: boolean
 }
 
 // Email + password form shared by the clinic and admin login pages. The API is the authority on credentials.
-export function LoginForm({ onSubmit }: Props) {
+export function LoginForm({ onSubmit, disabled = false }: Props) {
   const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } })
   const rootError = form.formState.errors.root?.message
 
@@ -73,7 +74,7 @@ export function LoginForm({ onSubmit }: Props) {
         type="submit"
         variant="contained"
         size="large"
-        disabled={form.formState.isSubmitting}
+        disabled={disabled || form.formState.isSubmitting}
         data-testid="login-button"
       >
         Log in
