@@ -14,12 +14,15 @@ export function Nullable<T extends TSchema>(schema: T) {
   return Type.Union([schema, Type.Null()])
 }
 
+/** Field-level detail: `path` names the offending field (dotted for nested), `message` says what is wrong. */
+export const FieldErrorSchema = Type.Object({ path: Type.String(), message: Type.String() })
+
 export const ErrorResponse = Type.Object(
   {
     error: Type.Object({
       code: Type.String(),
       message: Type.String(),
-      details: Type.Optional(Type.Unknown()),
+      details: Type.Optional(Type.Array(FieldErrorSchema)),
     }),
   },
   { $id: 'ErrorResponse' },

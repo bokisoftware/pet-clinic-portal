@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
+import { Value } from '@sinclair/typebox/value'
 import { requireRole } from '../common/auth.js'
 import {
   AdminClinicListResponse,
@@ -7,10 +8,12 @@ import {
   AskAdminBody,
   AskAdminResponse,
   CreateArticleBody,
+  ToolResult,
   UpdateArticleBody,
 } from '../schemas/admin.schema.js'
 import { errorResponses, IdParams } from '../schemas/common.schema.js'
 import type { AdminService, ArticleWithChunks } from '../services/admin.service.js'
+import type { AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js'
 
 // /admin: cross-clinic reads and the knowledge base for administrators (section 10). /admin/ask arrives in step 21.
 
@@ -18,6 +21,23 @@ const admin = { preHandler: requireRole('admin'), security: [{ bearerAuth: [] }]
 
 function toArticle(r: ArticleWithChunks) {
   return { ...r.article, chunkCount: r.chunkCount }
+}
+
+/** The trace on the wire: string arguments and results that fit the documented union. */
+function toAnswer(a: AnalyticsAnswer) {
+  return {
+    answer: a.answer,
+    toolCalls: a.toolCalls.map((t) => {
+      const args: Record<string, string> = {}
+      for (const [k, v] of Object.entries(t.arguments))
+        args[k] = typeof v === 'string' ? v : JSON.stringify(v)
+      return {
+        name: t.name,
+        arguments: args,
+        result: Value.Check(ToolResult, t.result) ? t.result : { error: 'unexpected tool result' },
+      }
+    }),
+  }
 }
 
 export function adminController(service: AdminService): FastifyPluginAsyncTypebox {
@@ -77,7 +97,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
           response: { 200: AskAdminResponse, ...errorResponses(400, 401, 403, 502) },
         },
       },
-      async (request) => service.ask(request.body.question, request.body.clinicId),
+      async (request) => toAnswer(await service.ask(request.body.question, request.body.clinicId)),
     )
 
     app.patch(

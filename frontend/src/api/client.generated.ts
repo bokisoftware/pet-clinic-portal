@@ -104,7 +104,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -119,7 +122,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -190,7 +196,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -205,7 +214,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -267,7 +279,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -363,7 +378,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -552,7 +570,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -567,7 +588,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -582,7 +606,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -597,7 +624,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -686,7 +716,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -821,7 +854,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -836,7 +872,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -851,7 +890,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -866,7 +908,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -957,7 +1002,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -972,7 +1020,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -987,7 +1038,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1043,7 +1097,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1117,7 +1174,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1132,7 +1192,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1147,7 +1210,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1162,7 +1228,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1177,7 +1246,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1251,7 +1323,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1266,7 +1341,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1281,7 +1359,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1296,7 +1377,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1359,7 +1443,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1374,7 +1461,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1389,7 +1479,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1457,7 +1550,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1472,7 +1568,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1540,7 +1639,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1555,7 +1657,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1621,7 +1726,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1636,7 +1744,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1651,7 +1762,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1666,7 +1780,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1734,7 +1851,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1749,7 +1869,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1764,7 +1887,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1824,7 +1950,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1839,7 +1968,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1854,7 +1986,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1923,7 +2058,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1938,7 +2076,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1953,7 +2094,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1968,7 +2112,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -1983,7 +2130,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2057,7 +2207,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2072,7 +2225,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2087,7 +2243,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2168,7 +2327,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2183,7 +2345,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2198,7 +2363,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2213,7 +2381,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2305,7 +2476,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2320,7 +2494,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2335,7 +2512,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2350,7 +2530,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2456,7 +2639,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2471,7 +2657,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2486,7 +2675,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2501,7 +2693,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2569,7 +2764,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2584,7 +2782,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2599,7 +2800,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2614,7 +2818,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2629,7 +2836,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2719,7 +2929,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2734,7 +2947,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2749,7 +2965,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2764,7 +2983,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2902,7 +3124,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2917,7 +3142,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -2932,7 +3160,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3016,7 +3247,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3031,7 +3265,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3046,7 +3283,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3123,7 +3363,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3138,7 +3381,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3153,7 +3399,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3168,7 +3417,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3183,7 +3435,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3263,7 +3518,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3278,7 +3536,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3293,7 +3554,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3308,7 +3572,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3392,7 +3659,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3407,7 +3677,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3422,7 +3695,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3437,7 +3713,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3452,7 +3731,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3540,7 +3822,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3555,7 +3840,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3570,7 +3858,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3585,7 +3876,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3600,7 +3894,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3680,7 +3977,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3695,7 +3995,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3710,7 +4013,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3725,7 +4031,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3807,7 +4116,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3822,7 +4134,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3837,7 +4152,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3852,7 +4170,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3867,7 +4188,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3944,7 +4268,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -3959,7 +4286,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4012,7 +4342,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4067,7 +4400,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4141,7 +4477,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4156,7 +4495,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4171,7 +4513,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4258,7 +4603,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4273,7 +4621,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4337,7 +4688,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4352,7 +4706,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4412,7 +4769,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4427,7 +4787,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4442,7 +4805,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4457,7 +4823,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4507,8 +4876,37 @@ export interface paths {
                             answer: string;
                             toolCalls: {
                                 name: string;
-                                arguments: unknown;
-                                result: unknown;
+                                arguments: {
+                                    [key: string]: string;
+                                };
+                                result: {
+                                    count: number;
+                                } | {
+                                    completed: number;
+                                    noShow: number;
+                                    rate: number;
+                                } | {
+                                    byVet: {
+                                        /** Format: uuid */
+                                        vetUserId: string;
+                                        vetDisplayName: string;
+                                        count: number;
+                                    }[];
+                                } | {
+                                    byClinic: {
+                                        /** Format: uuid */
+                                        clinicId: string;
+                                        clinicName: string;
+                                        count: number;
+                                    }[];
+                                } | {
+                                    completedAppointments: number;
+                                    totalMinutes: number;
+                                    proxy: number;
+                                } | {
+                                    error: string;
+                                    expected?: string;
+                                };
                             }[];
                         };
                     };
@@ -4523,7 +4921,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4538,7 +4939,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4553,7 +4957,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4568,7 +4975,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4648,7 +5058,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4663,7 +5076,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4678,7 +5094,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4693,7 +5112,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4708,7 +5130,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4776,7 +5201,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4791,7 +5219,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4806,7 +5237,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4821,7 +5255,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4836,7 +5273,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };
@@ -4851,7 +5291,10 @@ export interface paths {
                             error: {
                                 code: string;
                                 message: string;
-                                details?: unknown;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
                             };
                         };
                     };

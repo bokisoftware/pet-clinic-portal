@@ -50,10 +50,50 @@ export class UpstreamError extends AppError {
   }
 }
 
-export type ErrorBody = { error: { code: string; message: string; details?: unknown } }
+export type FieldError = { path: string; message: string }
+export type ErrorBody = { error: { code: string; message: string; details?: FieldError[] } }
+
+function isFieldError(value: unknown): value is FieldError {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'path' in value &&
+    'message' in value &&
+    typeof value.path === 'string' &&
+    typeof value.message === 'string'
+  )
+}
+
+/**
+ * Details on the wire are always `{ path, message }[]` (section 18.4 shows them per field). Service-thrown
+ * arrays pass through; Fastify/AJV validation errors are mapped (instancePath → path); anything else is dropped.
+ */
+export function normalizeDetails(details: unknown): FieldError[] | undefined {
+  if (!Array.isArray(details)) return undefined
+  const out: FieldError[] = []
+  for (const d of details) {
+    if (isFieldError(d)) out.push(d)
+    else if (typeof d === 'object' && d !== null && 'message' in d && typeof d.message === 'string') {
+      const instancePath = 'instancePath' in d && typeof d.instancePath === 'string' ? d.instancePath : ''
+      const params = 'params' in d && typeof d.params === 'object' && d.params !== null ? d.params : {}
+      const missing =
+        'missingProperty' in params && typeof params.missingProperty === 'string'
+          ? `/${params.missingProperty}`
+          : ''
+      out.push({
+        path: `${instancePath}${missing}`.replace(/^\//, '').replace(/\//g, '.'),
+        message: d.message,
+      })
+    }
+  }
+  return out.length > 0 ? out : undefined
+}
 
 function body(code: string, message: string, details?: unknown): ErrorBody {
-  return details === undefined ? { error: { code, message } } : { error: { code, message, details } }
+  const normalized = normalizeDetails(details)
+  return normalized === undefined
+    ? { error: { code, message } }
+    : { error: { code, message, details: normalized } }
 }
 
 function isFastifyError(err: unknown): err is FastifyError {

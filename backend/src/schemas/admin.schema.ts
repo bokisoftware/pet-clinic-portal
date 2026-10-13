@@ -38,9 +38,26 @@ export const AskAdminBody = Type.Object({
   clinicId: Type.Optional(Id), // admin-only
 })
 
+export const ToolResult = Type.Union([
+  Type.Object({ count: Type.Integer() }),
+  Type.Object({ completed: Type.Integer(), noShow: Type.Integer(), rate: Type.Number() }),
+  Type.Object({
+    byVet: Type.Array(Type.Object({ vetUserId: Id, vetDisplayName: Type.String(), count: Type.Integer() })),
+  }),
+  Type.Object({
+    byClinic: Type.Array(Type.Object({ clinicId: Id, clinicName: Type.String(), count: Type.Integer() })), // response
+  }),
+  Type.Object({ completedAppointments: Type.Integer(), totalMinutes: Type.Integer(), proxy: Type.Integer() }),
+  Type.Object({ error: Type.String(), expected: Type.Optional(Type.String()) }),
+])
+
 export const AskAdminResponse = Type.Object({
   answer: Type.String(),
   toolCalls: Type.Array(
-    Type.Object({ name: Type.String(), arguments: Type.Unknown(), result: Type.Unknown() }),
+    Type.Object({
+      name: Type.String(),
+      arguments: Type.Object({}, { additionalProperties: Type.String() }),
+      result: ToolResult,
+    }),
   ),
 })
