@@ -1,4 +1,4 @@
-import { count, eq } from 'drizzle-orm'
+import { and, count, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as schema from '../../src/domain/schema/index.js'
@@ -27,6 +27,7 @@ describe('seed runner', () => {
     expect(first.pets).toBe(Object.keys(m.pets).length)
     expect(first.records).toBe(Object.keys(m.records).length)
     expect(first.appointments).toBe(Object.keys(m.appointments).length)
+    expect(first.notifications).toBe(Object.keys(m.notifications).length)
 
     const [users] = await app.deps.db.select({ n: count() }).from(schema.users)
     expect(users?.n).toBe(first.users)
@@ -41,6 +42,18 @@ describe('seed runner', () => {
     const rows = await app.deps.db.select().from(schema.users).where(eq(schema.users.email, north!.email))
     expect(rows).toHaveLength(2)
     expect(new Set(rows.map((r) => r.clinicId)).size).toBe(2)
+  })
+
+  it('seeds the unread counts of section 16.3', async () => {
+    await runSeed(app.deps.db)
+    const m = loadManifest()
+    for (const [key, u] of Object.entries(m.users)) {
+      const [row] = await app.deps.db
+        .select({ n: count() })
+        .from(schema.notifications)
+        .where(and(eq(schema.notifications.recipientUserId, u.id), isNull(schema.notifications.readAt)))
+      expect(row?.n, key).toBe(u.expectedUnread)
+    }
   })
 
   it('gives every pet the clinic of its owner', async () => {

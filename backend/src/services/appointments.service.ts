@@ -6,6 +6,7 @@ import {
   OWNER_CANCEL_WINDOW_MS,
 } from '../common/booking.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { formatWhen } from '../common/notify-text.js'
 import { MINUTE_MS, type Clock } from '../common/time.js'
 import type {
   AppointmentFilters,
@@ -18,6 +19,7 @@ import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import type { Appointment, AppointmentStatus } from '../domain/schema/appointments.js'
 import type { Owner } from '../domain/schema/owners.js'
+import type { NotificationsService } from './notifications.service.js'
 
 export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
 
@@ -48,6 +50,7 @@ export class AppointmentsService {
     private readonly users: UsersRepo,
     private readonly clinics: ClinicsRepo,
     private readonly owners: OwnersRepo,
+    private readonly notifications: NotificationsService,
     private readonly clock: Clock,
   ) {}
 
@@ -111,7 +114,17 @@ export class AppointmentsService {
       status: 'requested',
       reason,
     })
-    return this.view(owner.clinicId, created.id)
+    const view = await this.view(owner.clinicId, created.id)
+    // Emits appointment.requested to the assigned vet (section 12.4); recipient derived from the entity.
+    await this.notifications.notify({
+      clinicId: view.appointment.clinicId,
+      recipientUserId: view.appointment.vetUserId,
+      kind: 'appointment.requested',
+      title: `New booking: ${view.petName}, ${formatWhen(view.appointment.startsAt, clinic.timezone)}`,
+      body: `${view.ownerDisplayName} requested an appointment for ${view.petName}: ${reason}`,
+      data: { petId: view.appointment.petId, appointmentId: view.appointment.id },
+    })
+    return view
   }
 
   /** Owner: own pets' appointments. Vet: own clinic (mine = assigned to me). Admin: ?clinicId required plus filters. */
@@ -151,7 +164,17 @@ export class AppointmentsService {
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const current = await this.require(clinicId, id)
     this.assertTransition(current, 'confirmed')
-    return this.apply(clinicId, id, { status: 'confirmed' })
+    const view = await this.apply(clinicId, id, { status: 'confirmed' })
+    // Emits appointment.confirmed to the pet's owner (section 12.4).
+    await this.notifications.notify({
+      clinicId,
+      recipientUserId: view.ownerUserId,
+      kind: 'appointment.confirmed',
+      title: `Confirmed: ${view.petName}, ${await this.when(clinicId, view.appointment.startsAt)} with ${view.vetDisplayName}`,
+      body: `Your appointment for ${view.petName} has been confirmed by ${view.vetDisplayName}.`,
+      data: { petId: view.appointment.petId, appointmentId: view.appointment.id },
+    })
+    return view
   }
 
   /**
@@ -181,11 +204,22 @@ export class AppointmentsService {
         { path: 'reason', message: 'Required' },
       ])
     }
-    return this.apply(clinicId, id, {
+    const view = await this.apply(clinicId, id, {
       status: 'cancelled',
       cancelledByUserId: actor.sub,
       cancelReason: trimmed || null,
     })
+    // Emits appointment.cancelled to the other party: owner cancels → vet; staff cancels → owner (section 12.4).
+    const recipientUserId = actor.role === 'owner' ? view.appointment.vetUserId : view.ownerUserId
+    await this.notifications.notify({
+      clinicId,
+      recipientUserId,
+      kind: 'appointment.cancelled',
+      title: `Cancelled: ${view.petName}, ${await this.when(clinicId, view.appointment.startsAt)}`,
+      body: trimmed ? `Reason: ${trimmed}` : `The appointment for ${view.petName} was cancelled.`,
+      data: { petId: view.appointment.petId, appointmentId: view.appointment.id },
+    })
+    return view
   }
 
   /** confirmed → completed, only by the assigned vet. */
@@ -196,7 +230,17 @@ export class AppointmentsService {
     if (current.vetUserId !== actor.sub)
       throw new ForbiddenError('Only the assigned vet can complete an appointment')
     this.assertTransition(current, 'completed')
-    return this.apply(clinicId, id, { status: 'completed' })
+    const view = await this.apply(clinicId, id, { status: 'completed' })
+    // Emits appointment.completed to the pet's owner (section 12.4).
+    await this.notifications.notify({
+      clinicId,
+      recipientUserId: view.ownerUserId,
+      kind: 'appointment.completed',
+      title: `Visit summary for ${view.petName} is ready`,
+      body: `${view.vetDisplayName} completed the visit for ${view.petName}.`,
+      data: { petId: view.appointment.petId, appointmentId: view.appointment.id },
+    })
+    return view
   }
 
   /** confirmed → no_show, by a vet of the clinic or an admin. */
@@ -226,6 +270,11 @@ export class AppointmentsService {
     const updated = await this.appointments.update(clinicId, id, patch)
     if (!updated) throw new NotFoundError('Appointment not found')
     return this.view(clinicId, id)
+  }
+
+  private async when(clinicId: string, at: Date): Promise<string> {
+    const clinic = await this.clinics.findById(clinicId)
+    return formatWhen(at, clinic?.timezone ?? 'UTC')
   }
 
   private async view(clinicId: string, id: string): Promise<AppointmentView> {

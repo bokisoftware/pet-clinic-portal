@@ -7,6 +7,7 @@ import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { Pet } from '../domain/schema/pets.js'
 import type { RecordRow } from '../domain/schema/records.js'
 import { RECORD_DATA_SCHEMAS, type RecordKind } from '../schemas/records.schema.js'
+import type { NotificationsService } from './notifications.service.js'
 
 export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
 
@@ -20,6 +21,7 @@ export class RecordsService {
     private readonly records: RecordsRepo,
     private readonly pets: PetsRepo,
     private readonly owners: OwnersRepo,
+    private readonly notifications: NotificationsService,
     private readonly clock: Clock,
   ) {}
 
@@ -62,7 +64,7 @@ export class RecordsService {
       input.data,
       `Invalid data for a ${input.kind} record`,
     )
-    return this.records.create({
+    const created = await this.records.create({
       petId: pet.id,
       clinicId: pet.clinicId,
       authorUserId: actor.sub,
@@ -71,6 +73,21 @@ export class RecordsService {
       data,
       summary: null,
     })
+    if (actor.role === 'vet') {
+      // Emits record.created to the pet's owner when a vet adds any record (section 12.4).
+      const owner = await this.owners.findById(pet.clinicId, pet.ownerId)
+      if (owner) {
+        await this.notifications.notify({
+          clinicId: pet.clinicId,
+          recipientUserId: owner.userId,
+          kind: 'record.created',
+          title: `New record for ${pet.name}: ${input.kind}`,
+          body: `Your clinic added a ${input.kind} record to ${pet.name}'s file.`,
+          data: { petId: pet.id, recordId: created.id },
+        })
+      }
+    }
+    return created
   }
 
   /** The pet if the actor may read it: owner → own pet; vet → same clinic; admin → the named clinic. */

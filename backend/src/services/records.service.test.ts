@@ -4,6 +4,7 @@ import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
 import { FakeRecordsRepository } from '../../test/fakes/records.repository.js'
+import { fakeNotifications } from '../../test/fakes/notifications.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { RecordsService, type Actor } from './records.service.js'
 
@@ -17,6 +18,7 @@ describe('RecordsService', () => {
   let users: FakeUsersRepository
   let clock: FakeClock
   let service: RecordsService
+  let notifications: ReturnType<typeof fakeNotifications>
   let mia: Actor
   let sam: Actor
   let vetA: Actor
@@ -30,7 +32,8 @@ describe('RecordsService', () => {
     pets = new FakePetsRepository(owners, users)
     records = new FakeRecordsRepository()
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'))
-    service = new RecordsService(records, pets, owners, clock)
+    notifications = fakeNotifications(clock)
+    service = new RecordsService(records, pets, owners, notifications.service, clock)
     const m = await owners.createWithUser(
       { clinicId: A, email: 'mia@x', passwordHash: 'h', role: 'owner', displayName: 'Mia' },
       { phone: '1' },

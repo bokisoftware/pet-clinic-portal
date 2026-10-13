@@ -8,13 +8,17 @@ import {
   type DurationMinutes,
 } from '../common/booking.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { formatWhen } from '../common/notify-text.js'
 import { MINUTE_MS, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
+import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
+import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import type { Appointment } from '../domain/schema/appointments.js'
 import type { Clinic, OpeningHours } from '../domain/schema/clinics.js'
 import type { User } from '../domain/schema/users.js'
+import type { NotificationsService } from './notifications.service.js'
 
 export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
 
@@ -60,6 +64,9 @@ export class ClinicsService {
     private readonly clinics: ClinicsRepo,
     private readonly users: UsersRepo,
     private readonly appointments: AppointmentsRepo,
+    private readonly pets: PetsRepo,
+    private readonly owners: OwnersRepo,
+    private readonly notifications: NotificationsService,
     private readonly clock: Clock,
   ) {}
 
@@ -124,6 +131,7 @@ export class ClinicsService {
       actor.sub,
       'Clinic deactivated',
     )
+    await this.notifyCancelled(clinic, cancelledAppointments)
     return { clinic, deactivatedUsers, cancelledAppointments }
   }
 
@@ -185,7 +193,26 @@ export class ClinicsService {
       actor.sub,
       'Vet no longer available',
     )
+    const clinic = await this.getById(clinicId)
+    await this.notifyCancelled(clinic, cancelledAppointments)
     return { staff: toStaffDetail(updated), cancelledAppointments }
+  }
+
+  /** Emits appointment.cancelled to each affected pet's owner (section 12.4, staff/clinic deactivation). */
+  private async notifyCancelled(clinic: Clinic, cancelled: Appointment[]): Promise<void> {
+    for (const a of cancelled) {
+      const pet = await this.pets.findById(clinic.id, a.petId)
+      const owner = pet ? await this.owners.findById(clinic.id, pet.ownerId) : undefined
+      if (!pet || !owner) continue
+      await this.notifications.notify({
+        clinicId: clinic.id,
+        recipientUserId: owner.userId,
+        kind: 'appointment.cancelled',
+        title: `Cancelled: ${pet.name}, ${formatWhen(a.startsAt, clinic.timezone)}`,
+        body: `${a.cancelReason ?? 'Cancelled by the clinic'}. Please book again.`,
+        data: { petId: pet.id, appointmentId: a.id },
+      })
+    }
   }
 
   // ---- availability ---------------------------------------------------------------------------

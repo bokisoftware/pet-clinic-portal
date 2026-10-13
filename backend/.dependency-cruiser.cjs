@@ -74,7 +74,7 @@ module.exports = {
         path: '^src/',
         pathNot: [
           '^src/domain/',
-          '^src/common/(config|errors|time|logger|validation)\\.ts$',
+          '^src/common/(config|errors|time|logger|validation|notify-text)\\.ts$',
           '^src/common/ai/',
         ],
       },

@@ -20,6 +20,7 @@ export type AppointmentView = {
   petName: string
   petSpecies: string
   ownerId: string
+  ownerUserId: string
   ownerDisplayName: string
   vetDisplayName: string
 }
@@ -83,6 +84,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
         petName: pets.name,
         petSpecies: pets.species,
         ownerId: owners.id,
+        ownerUserId: owners.userId,
         ownerDisplayName: ownerUsers.displayName,
         vetDisplayName: vetUsers.displayName,
       })

@@ -6,11 +6,15 @@ import { sql } from 'drizzle-orm'
 import { jwtPlugin, TokenService } from './common/auth.js'
 import type { Config } from './common/config.js'
 import { errorHandler, notFoundHandler } from './common/errors.js'
-import { buildLoggerOptions } from './common/logger.js'
+import { buildLoggerOptions, createLogger } from './common/logger.js'
+import { NoopPublisher, type NotificationPublisher } from './common/realtime/publisher.js'
+import { SocketIoPublisher } from './common/realtime/socket-io.publisher.js'
+import { socketPlugin } from './common/realtime/socket.plugin.js'
 import { systemClock, type Clock } from './common/time.js'
 import { appointmentsController } from './controllers/appointments.controller.js'
 import { authController } from './controllers/auth.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
+import { notificationsController } from './controllers/notifications.controller.js'
 import { patientsController } from './controllers/patients.controller.js'
 import { petsController } from './controllers/pets.controller.js'
 import { recordsController } from './controllers/records.controller.js'
@@ -20,6 +24,10 @@ import {
   type AppointmentsRepo,
 } from './domain/repositories/appointments.repository.js'
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
+import {
+  NotificationsRepository,
+  type NotificationsRepo,
+} from './domain/repositories/notifications.repository.js'
 import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js'
 import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
@@ -27,6 +35,7 @@ import { UsersRepository, type UsersRepo } from './domain/repositories/users.rep
 import { HealthResponse } from './schemas/common.schema.js'
 import { AuthService } from './services/auth.service.js'
 import { ClinicsService } from './services/clinics.service.js'
+import { NotificationsService } from './services/notifications.service.js'
 import { PetsService } from './services/pets.service.js'
 import { RecordsService } from './services/records.service.js'
 import { AppointmentsService } from './services/appointments.service.js'
@@ -41,6 +50,7 @@ export type Repos = {
   appointments: AppointmentsRepo
   pets: PetsRepo
   records: RecordsRepo
+  notifications: NotificationsRepo
 }
 
 export type Services = {
@@ -49,12 +59,14 @@ export type Services = {
   pets: PetsService
   records: RecordsService
   appointments: AppointmentsService
+  notifications: NotificationsService
 }
 
 export type Deps = {
   db: Db
   closeDb: () => Promise<void>
   clock: Clock
+  publisher: NotificationPublisher
   tokens: TokenService
   repos: Repos
   services: Services
@@ -62,12 +74,14 @@ export type Deps = {
 
 export type DepOverrides = {
   clock?: Clock
+  publisher?: NotificationPublisher
   repos?: Partial<Repos>
 }
 
 export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const { db, close } = createDb(config.databaseUrl)
   const clock = overrides.clock ?? systemClock
+  const publisher = overrides.publisher ?? new NoopPublisher()
   const tokens = new TokenService(config.jwt)
 
   const repos: Repos = {
@@ -77,24 +91,41 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     appointments: overrides.repos?.appointments ?? new AppointmentsRepository(db),
     pets: overrides.repos?.pets ?? new PetsRepository(db),
     records: overrides.repos?.records ?? new RecordsRepository(db),
+    notifications: overrides.repos?.notifications ?? new NotificationsRepository(db),
   }
 
+  const notifications = new NotificationsService(
+    repos.notifications,
+    publisher,
+    clock,
+    createLogger(config, 'notifications'),
+  )
   const services: Services = {
     auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock),
-    clinics: new ClinicsService(repos.clinics, repos.users, repos.appointments, clock),
+    clinics: new ClinicsService(
+      repos.clinics,
+      repos.users,
+      repos.appointments,
+      repos.pets,
+      repos.owners,
+      notifications,
+      clock,
+    ),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
-    records: new RecordsService(repos.records, repos.pets, repos.owners, clock),
+    records: new RecordsService(repos.records, repos.pets, repos.owners, notifications, clock),
     appointments: new AppointmentsService(
       repos.appointments,
       repos.pets,
       repos.users,
       repos.clinics,
       repos.owners,
+      notifications,
       clock,
     ),
+    notifications,
   }
 
-  return { db, closeDb: close, clock, tokens, repos, services }
+  return { db, closeDb: close, clock, publisher, tokens, repos, services }
 }
 
 export type BuildOptions = {
@@ -115,6 +146,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   }).withTypeProvider<TypeBoxTypeProvider>()
 
   await app.register(jwtPlugin, opts.config.jwt)
+  await app.register(socketPlugin, { jwt: opts.config.jwt })
   await app.register(swagger, {
     openapi: {
       openapi: '3.1.0',
@@ -129,7 +161,10 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   app.setErrorHandler(errorHandler)
   app.setNotFoundHandler(notFoundHandler)
 
-  const deps = buildDeps(opts.config, opts.overrides ?? {})
+  const deps = buildDeps(opts.config, {
+    ...opts.overrides,
+    publisher: opts.overrides?.publisher ?? new SocketIoPublisher(app.io),
+  })
   app.decorate('deps', deps)
   app.addHook('onClose', async () => {
     await deps.closeDb()
@@ -159,6 +194,9 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(patientsController(deps.services.pets), { prefix: '/api/v1/patients' })
   await app.register(recordsController(deps.services.records), { prefix: '/api/v1' })
   await app.register(appointmentsController(deps.services.appointments), { prefix: '/api/v1/appointments' })
+  await app.register(notificationsController(deps.services.notifications), {
+    prefix: '/api/v1/notifications',
+  })
 
   return app
 }

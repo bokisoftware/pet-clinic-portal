@@ -6,6 +6,7 @@ import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
+import { fakeNotifications } from '../../test/fakes/notifications.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { AppointmentsService, type Actor } from './appointments.service.js'
 
@@ -21,6 +22,7 @@ describe('AppointmentsService', () => {
   let appointments: FakeAppointmentsRepository
   let clock: FakeClock
   let service: AppointmentsService
+  let notifications: ReturnType<typeof fakeNotifications>
   let clinicA: string
   let clinicB: string
   let mia: Actor
@@ -38,7 +40,16 @@ describe('AppointmentsService', () => {
     clinics = new FakeClinicsRepository()
     appointments = new FakeAppointmentsRepository({ pets, owners, users })
     clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z')) // Sunday before
-    service = new AppointmentsService(appointments, pets, users, clinics, owners, clock)
+    notifications = fakeNotifications(clock)
+    service = new AppointmentsService(
+      appointments,
+      pets,
+      users,
+      clinics,
+      owners,
+      notifications.service,
+      clock,
+    )
     clinicA = (
       await clinics.create({
         slug: 'a',

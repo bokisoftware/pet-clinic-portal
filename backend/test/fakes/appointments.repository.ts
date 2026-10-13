@@ -162,6 +162,7 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
       petName: pet?.name ?? 'pet',
       petSpecies: pet?.species ?? 'other',
       ownerId: owner?.id ?? pet?.ownerId ?? 'owner',
+      ownerUserId: owner?.userId ?? 'owner-user',
       ownerDisplayName: ownerUser?.displayName ?? 'owner',
       vetDisplayName: vet?.displayName ?? 'vet',
     }
