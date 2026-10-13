@@ -1,23 +1,50 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
+import { requireRole } from '../common/auth.js'
 import {
+  AvailabilityQuery,
+  AvailabilityResponse,
+  ClinicIdParams,
   ClinicListResponse,
   ClinicResponse,
+  CreateClinicBody,
+  CreateStaffBody,
+  DeactivateClinicResponse,
+  DeactivateStaffResponse,
   SlugParams,
+  StaffDetailResponse,
   StaffListResponse,
+  StaffParams,
+  UpdateClinicBody,
+  UpdateStaffBody,
 } from '../schemas/clinics.schema.js'
 import { errorResponses } from '../schemas/common.schema.js'
 import type { ClinicsService } from '../services/clinics.service.js'
 
-// Public read side of /clinics (section 10). Admin write side and availability arrive in step 5.
+// /clinics: public read side, admin write side, staff management, availability (section 10).
+
+const admin = { security: [{ bearerAuth: [] }] }
 
 export function clinicsController(service: ClinicsService): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
       '',
-      {
-        schema: { tags: ['clinics'], summary: 'Active clinics', response: { 200: ClinicListResponse } },
-      },
+      { schema: { tags: ['clinics'], summary: 'Active clinics', response: { 200: ClinicListResponse } } },
       async () => service.listActive(),
+    )
+
+    app.post(
+      '',
+      {
+        preHandler: requireRole('admin'),
+        schema: {
+          tags: ['clinics'],
+          summary: 'Create a clinic (admin)',
+          ...admin,
+          body: CreateClinicBody,
+          response: { 201: ClinicResponse, ...errorResponses(400, 401, 403, 409) },
+        },
+      },
+      async (request, reply) => reply.status(201).send(await service.create(request.body)),
     )
 
     app.get(
@@ -33,6 +60,40 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       async (request) => service.getBySlug(request.params.slug),
     )
 
+    app.patch(
+      '/:id',
+      {
+        preHandler: requireRole('admin'),
+        schema: {
+          tags: ['clinics'],
+          summary: 'Update a clinic (admin)',
+          ...admin,
+          params: ClinicIdParams,
+          body: UpdateClinicBody,
+          response: { 200: ClinicResponse, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request) => service.update(request.params.id, request.body),
+    )
+
+    app.post(
+      '/:id/deactivate',
+      {
+        preHandler: requireRole('admin'),
+        schema: {
+          tags: ['clinics'],
+          summary: 'Deactivate a clinic, its staff and owners; cancel open appointments (admin)',
+          ...admin,
+          params: ClinicIdParams,
+          response: { 200: DeactivateClinicResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => {
+        const result = await service.deactivate(request.params.id, request.user)
+        return { ...result, cancelledAppointments: result.cancelledAppointments.length }
+      },
+    )
+
     app.get(
       '/:slug/staff',
       {
@@ -44,6 +105,75 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.listStaff(request.params.slug),
+    )
+
+    app.post(
+      '/:id/staff',
+      {
+        preHandler: requireRole('admin'),
+        schema: {
+          tags: ['clinics'],
+          summary: 'Create a vet in this clinic (admin)',
+          ...admin,
+          params: ClinicIdParams,
+          body: CreateStaffBody,
+          response: { 201: StaffDetailResponse, ...errorResponses(400, 401, 403, 404, 409) },
+        },
+      },
+      async (request, reply) =>
+        reply.status(201).send(await service.createStaff(request.params.id, request.body)),
+    )
+
+    app.patch(
+      '/:id/staff/:userId',
+      {
+        preHandler: requireRole('admin', 'vet'),
+        schema: {
+          tags: ['clinics'],
+          summary: 'Update a staff member (admin, or the vet themself)',
+          ...admin,
+          params: StaffParams,
+          body: UpdateStaffBody,
+          response: { 200: StaffDetailResponse, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request) =>
+        service.updateStaff(request.params.id, request.params.userId, request.body, request.user),
+    )
+
+    app.post(
+      '/:id/staff/:userId/deactivate',
+      {
+        preHandler: requireRole('admin'),
+        schema: {
+          tags: ['clinics'],
+          summary: 'Deactivate a vet and cancel their open appointments (admin)',
+          ...admin,
+          params: StaffParams,
+          response: { 200: DeactivateStaffResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => {
+        const result = await service.deactivateStaff(request.params.id, request.params.userId, request.user)
+        return { staff: result.staff, cancelledAppointments: result.cancelledAppointments.length }
+      },
+    )
+
+    app.get(
+      '/:slug/availability',
+      {
+        schema: {
+          tags: ['clinics'],
+          summary: 'Free slots of a vet on a date',
+          params: SlugParams,
+          querystring: AvailabilityQuery,
+          response: { 200: AvailabilityResponse, ...errorResponses(400, 404) },
+        },
+      },
+      async (request) => {
+        const { vetUserId, date, durationMinutes } = request.query
+        return service.availability(request.params.slug, vetUserId, date, durationMinutes ?? 30)
+      },
     )
   }
 }

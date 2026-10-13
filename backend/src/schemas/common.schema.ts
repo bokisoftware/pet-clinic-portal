@@ -4,7 +4,10 @@ import { Type, type TSchema } from '@sinclair/typebox'
 
 export const Id = Type.String({ format: 'uuid' })
 export const IdParams = Type.Object({ id: Id })
+/** Request side: an ISO date-time string. */
 export const DateTime = Type.String({ format: 'date-time' })
+/** Response side: services return Date objects; Fastify serialises them to ISO strings, OpenAPI sees a string. */
+export const DateTimeOut = Type.Unsafe<Date | string>({ type: 'string', format: 'date-time' })
 export const DateOnly = Type.String({ format: 'date' })
 
 export function Nullable<T extends TSchema>(schema: T) {

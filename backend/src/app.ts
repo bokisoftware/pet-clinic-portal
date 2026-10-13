@@ -11,6 +11,10 @@ import { systemClock, type Clock } from './common/time.js'
 import { authController } from './controllers/auth.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { createDb, type Db } from './domain/db.js'
+import {
+  AppointmentsRepository,
+  type AppointmentsRepo,
+} from './domain/repositories/appointments.repository.js'
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
 import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
@@ -25,6 +29,7 @@ export type Repos = {
   users: UsersRepo
   owners: OwnersRepo
   clinics: ClinicsRepo
+  appointments: AppointmentsRepo
 }
 
 export type Services = {
@@ -55,11 +60,12 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     users: overrides.repos?.users ?? new UsersRepository(db),
     owners: overrides.repos?.owners ?? new OwnersRepository(db),
     clinics: overrides.repos?.clinics ?? new ClinicsRepository(db),
+    appointments: overrides.repos?.appointments ?? new AppointmentsRepository(db),
   }
 
   const services: Services = {
     auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock),
-    clinics: new ClinicsService(repos.clinics, repos.users),
+    clinics: new ClinicsService(repos.clinics, repos.users, repos.appointments, clock),
   }
 
   return { db, closeDb: close, clock, tokens, repos, services }

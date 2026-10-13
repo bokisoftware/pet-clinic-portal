@@ -96,7 +96,7 @@ test-web: ## frontend unit tests
 test-e2e: ## playwright against the production images
 	mkdir -p e2e/report
 	$(COMPOSE_TEST) --profile e2e up --build --abort-on-container-exit --exit-code-from e2e e2e; \
-	status=$$?; $(COMPOSE_TEST) --profile e2e down --remove-orphans; exit $$status
+	status=$$?; $(COMPOSE_TEST) --profile e2e rm -sf e2e web-e2e api-e2e; exit $$status
 
 test-all: test test-int test-web test-e2e ## everything
 

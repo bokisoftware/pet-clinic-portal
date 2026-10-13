@@ -5,7 +5,7 @@
 - [x] 02 Database + seed foundation
 - [x] 03 Clinics (read side) + Auth (API)
 - [x] 04 Auth (web + e2e)
-- [ ] 05 Clinics & staff (API, write side)
+- [x] 05 Clinics & staff (API, write side)
 - [ ] 06 Owners & pets (API)
 - [ ] 07 Owner portal: pets (web + e2e)
 - [ ] 08 Records (API)

@@ -1,46 +1,66 @@
+import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { NotFoundError } from '../common/errors.js'
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { HOUR_MS } from '../common/time.js'
+import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
+import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import { ClinicsService } from './clinics.service.js'
+import { ClinicsService, type Actor } from './clinics.service.js'
 
-const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
+const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
+const berlinHours = {
+  ...closed,
+  mon: { open: '08:00', close: '18:00' },
+  sat: { open: '09:00', close: '13:00' },
+}
+const admin: Actor = { sub: 'admin-1', role: 'admin' }
 
-describe('ClinicsService (read side)', () => {
+describe('ClinicsService', () => {
   let clinics: FakeClinicsRepository
   let users: FakeUsersRepository
+  let appointments: FakeAppointmentsRepository
+  let clock: FakeClock
   let service: ClinicsService
+  let clinicA: string
+  let vetA: string
 
   beforeEach(async () => {
     clinics = new FakeClinicsRepository()
     users = new FakeUsersRepository()
-    service = new ClinicsService(clinics, users)
-    const a = await clinics.create({
-      slug: 'a',
-      name: 'Zeta',
-      address: '',
-      timezone: 'UTC',
-      openingHours: hours,
-    })
-    await clinics.create({ slug: 'b', name: 'Alpha', address: '', timezone: 'UTC', openingHours: hours })
+    appointments = new FakeAppointmentsRepository()
+    clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z')) // a Sunday
+    service = new ClinicsService(clinics, users, appointments, clock)
+    clinicA = (
+      await clinics.create({
+        slug: 'a',
+        name: 'Zeta',
+        address: '',
+        timezone: 'Europe/Berlin',
+        openingHours: berlinHours,
+      })
+    ).id
+    await clinics.create({ slug: 'b', name: 'Alpha', address: '', timezone: 'UTC', openingHours: closed })
     await clinics.create({
       slug: 'off',
       name: 'Off',
       address: '',
       timezone: 'UTC',
-      openingHours: hours,
+      openingHours: closed,
       isActive: false,
     })
+    vetA = (
+      await users.create({
+        clinicId: clinicA,
+        email: 'v1@a',
+        passwordHash: 'h',
+        role: 'vet',
+        displayName: 'Vet One',
+        specialties: ['surgery'],
+      })
+    ).id
     await users.create({
-      clinicId: a.id,
-      email: 'v1@a',
-      passwordHash: 'h',
-      role: 'vet',
-      displayName: 'Vet One',
-      specialties: ['surgery'],
-    })
-    await users.create({
-      clinicId: a.id,
+      clinicId: clinicA,
       email: 'v2@a',
       passwordHash: 'h',
       role: 'vet',
@@ -48,7 +68,7 @@ describe('ClinicsService (read side)', () => {
       isActive: false,
     })
     await users.create({
-      clinicId: a.id,
+      clinicId: clinicA,
       email: 'o@a',
       passwordHash: 'h',
       role: 'owner',
@@ -56,17 +76,244 @@ describe('ClinicsService (read side)', () => {
     })
   })
 
-  it('lists active clinics sorted by name', async () => {
-    expect((await service.listActive()).map((c) => c.slug)).toEqual(['b', 'a'])
+  describe('read side', () => {
+    it('lists active clinics sorted by name', async () => {
+      expect((await service.listActive()).map((c) => c.slug)).toEqual(['b', 'a'])
+    })
+
+    it('getBySlug throws NotFoundError for an unknown slug', async () => {
+      await expect(service.getBySlug('nope')).rejects.toBeInstanceOf(NotFoundError)
+    })
+
+    it('listStaff returns only active vets with their specialties', async () => {
+      expect(await service.listStaff('a')).toEqual([
+        { id: vetA, displayName: 'Vet One', specialties: ['surgery'] },
+      ])
+    })
   })
 
-  it('getBySlug throws NotFoundError for an unknown slug', async () => {
-    await expect(service.getBySlug('nope')).rejects.toBeInstanceOf(NotFoundError)
+  describe('create / update', () => {
+    const input = {
+      slug: 'new-clinic',
+      name: 'New',
+      address: '1 St',
+      timezone: 'Europe/Paris',
+      openingHours: berlinHours,
+    }
+
+    it('creates an active clinic', async () => {
+      const c = await service.create(input)
+      expect(c.isActive).toBe(true)
+      expect((await service.getBySlug('new-clinic')).id).toBe(c.id)
+    })
+
+    it('slug must be unique → ConflictError', async () => {
+      await expect(service.create({ ...input, slug: 'a' })).rejects.toBeInstanceOf(ConflictError)
+    })
+
+    it('slug must be kebab-case and timezone a valid IANA name → ValidationError', async () => {
+      await expect(service.create({ ...input, slug: 'Not Valid' })).rejects.toBeInstanceOf(ValidationError)
+      await expect(service.create({ ...input, timezone: 'Mars/Olympus' })).rejects.toBeInstanceOf(
+        ValidationError,
+      )
+      await expect(
+        service.create({ ...input, openingHours: { ...closed, mon: { open: '18:00', close: '08:00' } } }),
+      ).rejects.toBeInstanceOf(ValidationError)
+    })
+
+    it('update changes fields and leaves the slug alone; unknown id → NotFoundError', async () => {
+      const c = await service.update(clinicA, { name: 'Renamed' })
+      expect(c.name).toBe('Renamed')
+      expect(c.slug).toBe('a')
+      await expect(
+        service.update('00000000-0000-4000-8000-000000000000', { name: 'x' }),
+      ).rejects.toBeInstanceOf(NotFoundError)
+    })
   })
 
-  it('listStaff returns only active vets with their specialties', async () => {
-    expect(await service.listStaff('a')).toEqual([
-      { id: expect.any(String), displayName: 'Vet One', specialties: ['surgery'] },
-    ])
+  describe('deactivate', () => {
+    it('deactivating a clinic deactivates its staff and owners and cancels its open appointments', async () => {
+      const at = (h: number) => new Date(Date.UTC(2026, 5, 15, h))
+      appointments.add({
+        petId: 'p1',
+        clinicId: clinicA,
+        vetUserId: vetA,
+        startsAt: at(9),
+        endsAt: at(10),
+        status: 'requested',
+        reason: 'r',
+      })
+      appointments.add({
+        petId: 'p1',
+        clinicId: clinicA,
+        vetUserId: vetA,
+        startsAt: at(11),
+        endsAt: at(12),
+        status: 'completed',
+        reason: 'r',
+      })
+      const result = await service.deactivate(clinicA, admin)
+      expect(result.clinic.isActive).toBe(false)
+      expect(result.deactivatedUsers).toBe(2) // Vet One + Owner (Vet Two was already inactive)
+      expect(result.cancelledAppointments).toHaveLength(1)
+      expect(result.cancelledAppointments[0]).toMatchObject({
+        status: 'cancelled',
+        cancelledByUserId: 'admin-1',
+        cancelReason: 'Clinic deactivated',
+      })
+      expect(users.rows.filter((u) => u.clinicId === clinicA).every((u) => !u.isActive)).toBe(true)
+    })
+  })
+
+  describe('staff', () => {
+    const input = {
+      email: 'New.Vet@A.com',
+      password: 'Passw0rd!',
+      displayName: 'Dr New',
+      specialties: ['exotics'],
+    }
+
+    it('creating staff creates a vet user with the clinic id and a hashed password', async () => {
+      const staff = await service.createStaff(clinicA, input)
+      expect(staff).toMatchObject({
+        email: 'new.vet@a.com',
+        displayName: 'Dr New',
+        specialties: ['exotics'],
+        clinicId: clinicA,
+        isActive: true,
+      })
+      const stored = users.rows.find((u) => u.id === staff.id)
+      expect(stored?.role).toBe('vet')
+      expect(await bcrypt.compare('Passw0rd!', stored?.passwordHash ?? '')).toBe(true)
+    })
+
+    it('staff email must be unused within the clinic → ConflictError; unknown clinic → NotFoundError; inactive clinic → ValidationError', async () => {
+      await expect(service.createStaff(clinicA, { ...input, email: 'o@a' })).rejects.toBeInstanceOf(
+        ConflictError,
+      )
+      await expect(service.createStaff('00000000-0000-4000-8000-000000000000', input)).rejects.toBeInstanceOf(
+        NotFoundError,
+      )
+      const off = await clinics.findBySlug('off')
+      await expect(service.createStaff(off!.id, input)).rejects.toBeInstanceOf(ValidationError)
+    })
+
+    it('an admin updates any staff member; a vet updates only themself and only in their clinic', async () => {
+      const byAdmin = await service.updateStaff(clinicA, vetA, { displayName: 'Renamed' }, admin)
+      expect(byAdmin.displayName).toBe('Renamed')
+      const self: Actor = { sub: vetA, role: 'vet', clinicId: clinicA }
+      const bySelf = await service.updateStaff(clinicA, vetA, { specialties: ['dentistry'] }, self)
+      expect(bySelf.specialties).toEqual(['dentistry'])
+      const other = users.rows.find((u) => u.email === 'v2@a')!
+      await expect(service.updateStaff(clinicA, other.id, { displayName: 'x' }, self)).rejects.toBeInstanceOf(
+        ForbiddenError,
+      )
+      const clinicB = (await clinics.findBySlug('b'))!.id
+      await expect(service.updateStaff(clinicB, vetA, { displayName: 'x' }, self)).rejects.toBeInstanceOf(
+        ForbiddenError,
+      )
+    })
+
+    it('updating an owner through the staff endpoint → NotFoundError', async () => {
+      const owner = users.rows.find((u) => u.email === 'o@a')!
+      await expect(
+        service.updateStaff(clinicA, owner.id, { displayName: 'x' }, admin),
+      ).rejects.toBeInstanceOf(NotFoundError)
+    })
+
+    it("deactivating a vet cancels that vet's open appointments only", async () => {
+      const other = users.rows.find((u) => u.email === 'v2@a')!
+      const at = (h: number) => new Date(Date.UTC(2026, 5, 15, h))
+      appointments.add({
+        petId: 'p1',
+        clinicId: clinicA,
+        vetUserId: vetA,
+        startsAt: at(9),
+        endsAt: at(10),
+        status: 'confirmed',
+        reason: 'r',
+      })
+      appointments.add({
+        petId: 'p1',
+        clinicId: clinicA,
+        vetUserId: other.id,
+        startsAt: at(9),
+        endsAt: at(10),
+        status: 'confirmed',
+        reason: 'r',
+      })
+      const result = await service.deactivateStaff(clinicA, vetA, admin)
+      expect(result.staff.isActive).toBe(false)
+      expect(result.cancelledAppointments).toHaveLength(1)
+      expect(result.cancelledAppointments[0]?.vetUserId).toBe(vetA)
+      expect(appointments.rows.find((a) => a.vetUserId === other.id)?.status).toBe('confirmed')
+    })
+  })
+
+  describe('availability', () => {
+    it('returns 15-minute steps inside opening hours that fit the duration, in the clinic time zone', async () => {
+      // Monday 2026-06-15 in Berlin (UTC+2): 08:00–18:00 local = 06:00–16:00Z. Clock is Sunday, so no lead-time cut.
+      const a = await service.availability('a', vetA, '2026-06-15', 60)
+      expect(a.timezone).toBe('Europe/Berlin')
+      expect(a.slots[0]?.startsAt.toISOString()).toBe('2026-06-15T06:00:00.000Z')
+      expect(a.slots.at(-1)?.startsAt.toISOString()).toBe('2026-06-15T15:00:00.000Z')
+      expect(a.slots).toHaveLength(37) // (10h - 1h) / 15min + 1
+    })
+
+    it('is empty on a closed day', async () => {
+      expect((await service.availability('a', vetA, '2026-06-16', 30)).slots).toEqual([]) // Tuesday closed in fixture
+    })
+
+    it('excludes slots overlapping an open booking but not a cancelled one', async () => {
+      const ten = new Date('2026-06-15T08:00:00.000Z') // 10:00 Berlin
+      appointments.add({
+        petId: 'p1',
+        clinicId: clinicA,
+        vetUserId: vetA,
+        startsAt: ten,
+        endsAt: new Date(ten.getTime() + 30 * 60_000),
+        status: 'confirmed',
+        reason: 'r',
+      })
+      appointments.add({
+        petId: 'p1',
+        clinicId: clinicA,
+        vetUserId: vetA,
+        startsAt: new Date('2026-06-15T12:00:00.000Z'),
+        endsAt: new Date('2026-06-15T13:00:00.000Z'),
+        status: 'cancelled',
+        reason: 'r',
+      })
+      const starts = (await service.availability('a', vetA, '2026-06-15', 30)).slots.map((s) =>
+        s.startsAt.toISOString(),
+      )
+      expect(starts).not.toContain('2026-06-15T07:45:00.000Z') // would end 08:15Z, overlapping
+      expect(starts).not.toContain('2026-06-15T08:00:00.000Z')
+      expect(starts).not.toContain('2026-06-15T08:15:00.000Z')
+      expect(starts).toContain('2026-06-15T08:30:00.000Z')
+      expect(starts).toContain('2026-06-15T12:00:00.000Z')
+    })
+
+    it('excludes slots starting less than 1 hour from now', async () => {
+      clock.set(new Date('2026-06-15T09:10:00.000Z')) // Monday 11:10 Berlin
+      const starts = (await service.availability('a', vetA, '2026-06-15', 15)).slots.map((s) =>
+        s.startsAt.toISOString(),
+      )
+      expect(starts[0]).toBe('2026-06-15T10:15:00.000Z') // first step ≥ 10:10Z
+      clock.advance(HOUR_MS * 3) // 14:10 Berlin → earliest start 15:10 local = 13:10Z
+      const later = (await service.availability('a', vetA, '2026-06-15', 60)).slots.map((s) =>
+        s.startsAt.toISOString(),
+      )
+      expect(later[0]).toBe('2026-06-15T13:15:00.000Z')
+      expect(later.at(-1)).toBe('2026-06-15T15:00:00.000Z')
+    })
+
+    it('rejects an unknown or inactive vet (NotFoundError) and a bad duration (ValidationError)', async () => {
+      const inactive = users.rows.find((u) => u.email === 'v2@a')!
+      await expect(service.availability('a', inactive.id, '2026-06-15', 30)).rejects.toBeInstanceOf(
+        NotFoundError,
+      )
+      await expect(service.availability('a', vetA, '2026-06-15', 45)).rejects.toBeInstanceOf(ValidationError)
+    })
   })
 })
