@@ -8,6 +8,7 @@ import type { Config } from './common/config.js'
 import { errorHandler, notFoundHandler } from './common/errors.js'
 import { buildLoggerOptions } from './common/logger.js'
 import { systemClock, type Clock } from './common/time.js'
+import { appointmentsController } from './controllers/appointments.controller.js'
 import { authController } from './controllers/auth.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { patientsController } from './controllers/patients.controller.js'
@@ -28,6 +29,7 @@ import { AuthService } from './services/auth.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { PetsService } from './services/pets.service.js'
 import { RecordsService } from './services/records.service.js'
+import { AppointmentsService } from './services/appointments.service.js'
 
 // Manual dependency injection (section 5): buildDeps and buildApp are the only places where
 // concrete classes are instantiated. Tests inject fakes through `overrides`.
@@ -46,6 +48,7 @@ export type Services = {
   clinics: ClinicsService
   pets: PetsService
   records: RecordsService
+  appointments: AppointmentsService
 }
 
 export type Deps = {
@@ -81,6 +84,14 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     clinics: new ClinicsService(repos.clinics, repos.users, repos.appointments, clock),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
     records: new RecordsService(repos.records, repos.pets, repos.owners, clock),
+    appointments: new AppointmentsService(
+      repos.appointments,
+      repos.pets,
+      repos.users,
+      repos.clinics,
+      repos.owners,
+      clock,
+    ),
   }
 
   return { db, closeDb: close, clock, tokens, repos, services }
@@ -147,6 +158,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(petsController(deps.services.pets), { prefix: '/api/v1/pets' })
   await app.register(patientsController(deps.services.pets), { prefix: '/api/v1/patients' })
   await app.register(recordsController(deps.services.records), { prefix: '/api/v1' })
+  await app.register(appointmentsController(deps.services.appointments), { prefix: '/api/v1/appointments' })
 
   return app
 }

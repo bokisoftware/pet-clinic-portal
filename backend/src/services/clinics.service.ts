@@ -2,12 +2,13 @@ import bcrypt from 'bcryptjs'
 import {
   isAllowedDuration,
   MIN_LEAD_MS,
+  openingWindow,
   overlaps,
   SLOT_STEP_MS,
   type DurationMinutes,
 } from '../common/booking.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
-import { MINUTE_MS, toZonedParts, zonedTimeToUtc, type Clock } from '../common/time.js'
+import { MINUTE_MS, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
@@ -234,18 +235,6 @@ export class ClinicsService {
       slots.push({ startsAt, endsAt })
     }
     return slots
-  }
-}
-
-/** The clinic's open/close instants on a calendar date, or null when closed that day. */
-export function openingWindow(clinic: Clinic, date: string): { open: Date; close: Date } | null {
-  const noon = zonedTimeToUtc(date, '12:00', clinic.timezone)
-  const weekday = toZonedParts(noon, clinic.timezone).weekday
-  const hours = clinic.openingHours[weekday]
-  if (!hours) return null
-  return {
-    open: zonedTimeToUtc(date, hours.open, clinic.timezone),
-    close: zonedTimeToUtc(date, hours.close, clinic.timezone),
   }
 }
 

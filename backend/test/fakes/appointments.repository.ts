@@ -1,7 +1,15 @@
 import { overlaps } from '../../src/common/booking.js'
-import type { AppointmentsRepo } from '../../src/domain/repositories/appointments.repository.js'
+import type {
+  AppointmentFilters,
+  AppointmentsRepo,
+  AppointmentView,
+} from '../../src/domain/repositories/appointments.repository.js'
 import type { Appointment, NewAppointment } from '../../src/domain/schema/appointments.js'
+import { stripUndefined } from './clinics.repository.js'
 import { baseRow } from './ids.js'
+import type { FakeOwnersRepository } from './owners.repository.js'
+import type { FakePetsRepository } from './pets.repository.js'
+import type { FakeUsersRepository } from './users.repository.js'
 
 const OPEN = new Set(['requested', 'confirmed'])
 
@@ -25,8 +33,12 @@ export function materializeAppointment(row: NewAppointment): Appointment {
   }
 }
 
+type Lookups = { pets?: FakePetsRepository; owners?: FakeOwnersRepository; users?: FakeUsersRepository }
+
 export class FakeAppointmentsRepository implements AppointmentsRepo {
   rows: Appointment[] = []
+
+  constructor(private readonly lookups: Lookups = {}) {}
 
   add(row: NewAppointment): Appointment {
     const created = materializeAppointment(row)
@@ -34,6 +46,44 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
     return created
   }
 
+  async create(row: NewAppointment): Promise<Appointment> {
+    return this.add(row)
+  }
+  async findById(clinicId: string, id: string): Promise<Appointment | undefined> {
+    return this.rows.find((a) => a.clinicId === clinicId && a.id === id)
+  }
+  async findView(clinicId: string, id: string): Promise<AppointmentView | undefined> {
+    const a = await this.findById(clinicId, id)
+    return a ? this.toView(a) : undefined
+  }
+  async listForOwner(
+    clinicId: string,
+    ownerId: string,
+    filters: AppointmentFilters = {},
+  ): Promise<AppointmentView[]> {
+    return this.rows
+      .filter((a) => a.clinicId === clinicId && this.ownerOf(a) === ownerId && matches(a, filters))
+      .sort(byStart)
+      .map((a) => this.toView(a))
+  }
+  async listForClinic(clinicId: string, filters: AppointmentFilters = {}): Promise<AppointmentView[]> {
+    return this.rows
+      .filter((a) => a.clinicId === clinicId && matches(a, filters))
+      .sort(byStart)
+      .map((a) => this.toView(a))
+  }
+  async update(
+    clinicId: string,
+    id: string,
+    patch: Partial<NewAppointment>,
+  ): Promise<Appointment | undefined> {
+    const idx = this.rows.findIndex((a) => a.clinicId === clinicId && a.id === id)
+    const current = this.rows[idx]
+    if (!current) return undefined
+    const updated = materializeAppointment({ ...current, ...stripUndefined(patch), id: current.id })
+    this.rows[idx] = updated
+    return updated
+  }
   async findOpenForVetBetween(
     clinicId: string,
     vetUserId: string,
@@ -48,9 +98,8 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
           OPEN.has(a.status) &&
           overlaps(a.startsAt, a.endsAt, from, to),
       )
-      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+      .sort(byStart)
   }
-
   async cancelOpenInClinic(
     clinicId: string,
     cancelledByUserId: string,
@@ -58,7 +107,6 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
   ): Promise<Appointment[]> {
     return this.cancelWhere((a) => a.clinicId === clinicId, cancelledByUserId, reason)
   }
-
   async cancelOpenForVet(
     clinicId: string,
     vetUserId: string,
@@ -71,7 +119,6 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
       reason,
     )
   }
-
   async cancelFutureForPet(
     clinicId: string,
     petId: string,
@@ -80,7 +127,7 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
     reason: string,
   ): Promise<Appointment[]> {
     return this.cancelWhere(
-      (a) => a.clinicId === clinicId && a.petId === petId && a.startsAt > after,
+      (a) => a.clinicId === clinicId && a.petId === petId && a.startsAt >= after,
       cancelledByUserId,
       reason,
     )
@@ -100,4 +147,35 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
     })
     return cancelled
   }
+
+  private ownerOf(a: Appointment): string | undefined {
+    return this.lookups.pets?.rows.find((p) => p.id === a.petId)?.ownerId
+  }
+
+  private toView(a: Appointment): AppointmentView {
+    const pet = this.lookups.pets?.rows.find((p) => p.id === a.petId)
+    const owner = pet ? this.lookups.owners?.rows.find((o) => o.id === pet.ownerId) : undefined
+    const ownerUser = owner ? this.lookups.users?.rows.find((u) => u.id === owner.userId) : undefined
+    const vet = this.lookups.users?.rows.find((u) => u.id === a.vetUserId)
+    return {
+      appointment: a,
+      petName: pet?.name ?? 'pet',
+      petSpecies: pet?.species ?? 'other',
+      ownerId: owner?.id ?? pet?.ownerId ?? 'owner',
+      ownerDisplayName: ownerUser?.displayName ?? 'owner',
+      vetDisplayName: vet?.displayName ?? 'vet',
+    }
+  }
+}
+
+function matches(a: Appointment, f: AppointmentFilters): boolean {
+  if (f.vetUserId && a.vetUserId !== f.vetUserId) return false
+  if (f.status && a.status !== f.status) return false
+  if (f.from && a.startsAt < f.from) return false
+  if (f.to && a.startsAt >= f.to) return false
+  return true
+}
+
+function byStart(a: Appointment, b: Appointment): number {
+  return a.startsAt.getTime() - b.startsAt.getTime()
 }

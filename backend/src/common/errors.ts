@@ -90,8 +90,22 @@ export function errorHandler(
       return
     }
   }
+  if (isConstraintViolation(err)) {
+    void reply.status(409).send(body('CONFLICT', 'The change conflicts with an existing record'))
+    return
+  }
   request.log.error({ err }, 'Unhandled error')
   void reply.status(500).send(body('INTERNAL_ERROR', 'Internal server error'))
+}
+
+/** Postgres unique (23505) and exclusion (23P01) violations, possibly wrapped by the query builder as `cause`. */
+function isConstraintViolation(err: unknown): boolean {
+  let cursor: unknown = err
+  for (let depth = 0; depth < 4 && typeof cursor === 'object' && cursor !== null; depth++) {
+    if ('code' in cursor && (cursor.code === '23505' || cursor.code === '23P01')) return true
+    cursor = 'cause' in cursor ? cursor.cause : undefined
+  }
+  return false
 }
 
 /** 404 for unknown routes, in the same envelope. */

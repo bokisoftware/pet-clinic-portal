@@ -4,6 +4,7 @@ import { loadConfig, type Config } from '../../common/config.js'
 import { createLogger } from '../../common/logger.js'
 import { createDb, type Db } from '../db.js'
 import * as schema from '../schema/index.js'
+import { appointmentRows } from './data/appointments.js'
 import { clinicRows } from './data/clinics.js'
 import { ownerRows } from './data/owners.js'
 import { petRows } from './data/pets.js'
@@ -43,6 +44,7 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
   const owners = ownerRows(manifest)
   const pets = petRows(manifest)
   const records = recordRows(manifest, now)
+  const appointments = appointmentRows(manifest, now)
 
   await db.transaction(async (tx) => {
     await truncateAll(tx)
@@ -51,6 +53,7 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
     await tx.insert(schema.owners).values(owners)
     await tx.insert(schema.pets).values(pets)
     await tx.insert(schema.records).values(records)
+    await tx.insert(schema.appointments).values(appointments)
   })
 
   return {
@@ -59,7 +62,7 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
     owners: owners.length,
     pets: pets.length,
     records: records.length,
-    appointments: 0,
+    appointments: appointments.length,
     notifications: 0,
     knowledge_articles: 0,
     knowledge_chunks: 0,

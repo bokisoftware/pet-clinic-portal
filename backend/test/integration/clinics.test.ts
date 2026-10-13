@@ -4,7 +4,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as schema from '../../src/domain/schema/index.js'
 import { buildTestApp } from '../helpers/app.js'
 import { authHeader } from '../helpers/auth.js'
-import { seedAll, seedClinic, seedPet, seedUser } from '../helpers/seed.js'
+import { manifest, seedAll, seedClinic, seedPet, seedUser } from '../helpers/seed.js'
+
+/** The seeded north-paws appointments that are open (requested/confirmed) per section 16.4. */
+function manifestOpenNorth(): Record<string, string> {
+  const a = manifest().appointments
+  return {
+    maxFollowUpRequested: a['maxFollowUpRequested']!,
+    lunaCheckupConfirmed: a['lunaCheckupConfirmed']!,
+  }
+}
 
 const hours = {
   mon: { open: '09:00', close: '17:00' },
@@ -187,10 +196,12 @@ describe('clinics API', () => {
         headers: authHeader(app, 'admin'),
       })
       expect(res.statusCode).toBe(200)
+      // Seeded open appointments of north-paws plus the one inserted above.
+      const seededOpen = Object.values(manifestOpenNorth())
       expect(res.json()).toMatchObject({
         clinic: { isActive: false },
         deactivatedUsers: 4,
-        cancelledAppointments: 1,
+        cancelledAppointments: seededOpen.length + 1,
       })
       const northUsers = await app.deps.db
         .select()
@@ -206,7 +217,7 @@ describe('clinics API', () => {
         .select()
         .from(schema.appointments)
         .where(eq(schema.appointments.clinicId, south().id))
-      expect(southAppts[0]?.status).toBe('confirmed')
+      expect(southAppts.some((a) => a.status === 'confirmed')).toBe(true)
       // Deactivated clinic disappears from the public list.
       const list = await app.inject({ method: 'GET', url: '/api/v1/clinics' })
       expect(list.json().map((c: { slug: string }) => c.slug)).toEqual([south().slug])
@@ -417,10 +428,17 @@ describe('clinics API', () => {
         headers: authHeader(app, 'admin'),
       })
       expect(res.statusCode).toBe(200)
-      expect(res.json()).toMatchObject({ staff: { id: ana.id, isActive: false }, cancelledAppointments: 1 })
+      // Ana's seeded open appointment (Max follow-up) plus the one inserted above.
+      expect(res.json()).toMatchObject({ staff: { id: ana.id, isActive: false }, cancelledAppointments: 2 })
       const rows = await app.deps.db.select().from(schema.appointments)
-      expect(rows.find((a) => a.vetUserId === ana.id)?.status).toBe('cancelled')
-      expect(rows.find((a) => a.vetUserId === seedUser('benCarter').id)?.status).toBe('confirmed')
+      expect(
+        rows
+          .filter((a) => a.vetUserId === ana.id)
+          .every((a) => a.status !== 'requested' && a.status !== 'confirmed'),
+      ).toBe(true)
+      expect(
+        rows.filter((a) => a.vetUserId === seedUser('benCarter').id).some((a) => a.status === 'confirmed'),
+      ).toBe(true)
       const staff = await app.inject({ method: 'GET', url: `/api/v1/clinics/${north().slug}/staff` })
       expect(staff.json().map((s: { id: string }) => s.id)).not.toContain(ana.id)
       // A deactivated vet can no longer log in.

@@ -176,13 +176,15 @@ describe('pets API (owner)', () => {
       headers: authHeader(app, 'miaWalker'),
     })
     expect(res.statusCode).toBe(200)
-    expect(res.json().cancelledAppointments).toBe(1)
+    // Max's seeded open follow-up plus the future one inserted above; the past completed one is untouched.
+    expect(res.json().cancelledAppointments).toBe(2)
     expect(res.json().pet.archivedAt).not.toBeNull()
     const rows = await app.deps.db
       .select()
       .from(schema.appointments)
       .where(eq(schema.appointments.petId, max))
-    expect(rows.map((r) => r.status).sort()).toEqual(['cancelled', 'completed'])
+    expect(rows.filter((r) => r.status === 'requested' || r.status === 'confirmed')).toEqual([])
+    expect(rows.filter((r) => r.status === 'completed').length).toBeGreaterThanOrEqual(2)
     const list = await app.inject({
       method: 'GET',
       url: '/api/v1/pets',

@@ -9,7 +9,7 @@
 - [x] 06 Owners & pets (API)
 - [x] 07 Owner portal: pets (web + e2e)
 - [x] 08 Records (API)
-- [ ] 09 Appointments (API)
+- [x] 09 Appointments (API)
 - [ ] 10 Notifications core (API)
 - [ ] 11 Notification bell (web + e2e)
 - [ ] 12 Owner portal: records + booking (web + e2e)

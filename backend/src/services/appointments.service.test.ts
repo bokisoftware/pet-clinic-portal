@@ -1,0 +1,286 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { HOUR_MS } from '../common/time.js'
+import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
+import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
+import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
+import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
+import { AppointmentsService, type Actor } from './appointments.service.js'
+
+const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
+// Berlin clinic, open Monday 08:00–18:00 local. 2026-06-15 is a Monday (UTC+2 → 06:00Z–16:00Z).
+const hours = { ...closed, mon: { open: '08:00', close: '18:00' } }
+
+describe('AppointmentsService', () => {
+  let users: FakeUsersRepository
+  let owners: FakeOwnersRepository
+  let pets: FakePetsRepository
+  let clinics: FakeClinicsRepository
+  let appointments: FakeAppointmentsRepository
+  let clock: FakeClock
+  let service: AppointmentsService
+  let clinicA: string
+  let clinicB: string
+  let mia: Actor
+  let sam: Actor
+  let vetA: Actor
+  let vetA2: Actor
+  let vetB: Actor
+  let admin: Actor
+  let maxId: string
+
+  beforeEach(async () => {
+    users = new FakeUsersRepository()
+    owners = new FakeOwnersRepository(users)
+    pets = new FakePetsRepository(owners, users)
+    clinics = new FakeClinicsRepository()
+    appointments = new FakeAppointmentsRepository({ pets, owners, users })
+    clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z')) // Sunday before
+    service = new AppointmentsService(appointments, pets, users, clinics, owners, clock)
+    clinicA = (
+      await clinics.create({
+        slug: 'a',
+        name: 'A',
+        address: '',
+        timezone: 'Europe/Berlin',
+        openingHours: hours,
+      })
+    ).id
+    clinicB = (
+      await clinics.create({
+        slug: 'b',
+        name: 'B',
+        address: '',
+        timezone: 'Europe/Berlin',
+        openingHours: hours,
+      })
+    ).id
+    const m = await owners.createWithUser(
+      { clinicId: clinicA, email: 'mia@x', passwordHash: 'h', role: 'owner', displayName: 'Mia' },
+      { phone: '1' },
+    )
+    const s = await owners.createWithUser(
+      { clinicId: clinicA, email: 'sam@x', passwordHash: 'h', role: 'owner', displayName: 'Sam' },
+      { phone: '1' },
+    )
+    mia = { sub: m.user.id, role: 'owner', clinicId: clinicA }
+    sam = { sub: s.user.id, role: 'owner', clinicId: clinicA }
+    const va = await users.create({
+      clinicId: clinicA,
+      email: 'va@x',
+      passwordHash: 'h',
+      role: 'vet',
+      displayName: 'Vet A',
+    })
+    const va2 = await users.create({
+      clinicId: clinicA,
+      email: 'va2@x',
+      passwordHash: 'h',
+      role: 'vet',
+      displayName: 'Vet A2',
+    })
+    const vb = await users.create({
+      clinicId: clinicB,
+      email: 'vb@x',
+      passwordHash: 'h',
+      role: 'vet',
+      displayName: 'Vet B',
+    })
+    vetA = { sub: va.id, role: 'vet', clinicId: clinicA }
+    vetA2 = { sub: va2.id, role: 'vet', clinicId: clinicA }
+    vetB = { sub: vb.id, role: 'vet', clinicId: clinicB }
+    admin = { sub: 'admin', role: 'admin' }
+    maxId = (
+      await pets.create({ ownerId: m.owner.id, clinicId: clinicA, name: 'Max', species: 'dog', sex: 'male' })
+    ).id
+  })
+
+  const monday10 = '2026-06-15T08:00:00.000Z' // 10:00 Berlin
+  const book = (over: Partial<Parameters<AppointmentsService['create']>[1]> = {}, actor: Actor = mia) =>
+    service.create(actor, {
+      petId: maxId,
+      vetUserId: vetA.sub,
+      startsAt: monday10,
+      durationMinutes: 30,
+      reason: 'Check-up',
+      ...over,
+    })
+
+  describe('create', () => {
+    it("books at the owner's clinic with the pet's clinic copied, status requested, end = start + duration", async () => {
+      const v = await book()
+      expect(v.appointment).toMatchObject({
+        clinicId: clinicA,
+        status: 'requested',
+        vetUserId: vetA.sub,
+        reason: 'Check-up',
+      })
+      expect(v.appointment.endsAt.toISOString()).toBe('2026-06-15T08:30:00.000Z')
+      expect(v.petName).toBe('Max')
+      expect(v.vetDisplayName).toBe('Vet A')
+    })
+
+    it('the pet must belong to the acting owner (403) and exist in their clinic (404)', async () => {
+      await expect(book({}, sam)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(book({ petId: '00000000-0000-4000-8000-000000000000' })).rejects.toBeInstanceOf(
+        NotFoundError,
+      )
+    })
+
+    it('the vet must be active staff of that clinic → ValidationError', async () => {
+      await expect(book({ vetUserId: vetB.sub })).rejects.toBeInstanceOf(ValidationError)
+      await users.update(clinicA, vetA.sub, { isActive: false })
+      await expect(book()).rejects.toBeInstanceOf(ValidationError)
+    })
+
+    it('must be inside clinic opening hours for the clinic time zone', async () => {
+      await expect(book({ startsAt: '2026-06-15T05:45:00.000Z' })).rejects.toBeInstanceOf(ValidationError) // 07:45 Berlin
+      await expect(book({ startsAt: '2026-06-15T15:45:00.000Z' })).rejects.toBeInstanceOf(ValidationError) // ends 18:15
+      await expect(book({ startsAt: '2026-06-16T08:00:00.000Z' })).rejects.toBeInstanceOf(ValidationError) // Tuesday closed
+      await expect(book({ startsAt: '2026-06-15T15:30:00.000Z' })).resolves.toBeTruthy() // ends exactly 18:00
+    })
+
+    it('must start in the future, at least 1 hour ahead', async () => {
+      clock.set(new Date('2026-06-15T07:30:00.000Z'))
+      await expect(book({ startsAt: monday10 })).rejects.toBeInstanceOf(ValidationError)
+      clock.set(new Date('2026-06-15T07:00:00.000Z'))
+      await expect(book({ startsAt: monday10 })).resolves.toBeTruthy()
+    })
+
+    it('duration is 15, 30 or 60 minutes', async () => {
+      await expect(book({ durationMinutes: 45 })).rejects.toBeInstanceOf(ValidationError)
+      await expect(book({ durationMinutes: 0 })).rejects.toBeInstanceOf(ValidationError)
+      await expect(book({ durationMinutes: 60 })).resolves.toBeTruthy()
+    })
+
+    it('no overlap per vet → ConflictError; a different vet at the same time is fine', async () => {
+      await book()
+      await expect(book({ startsAt: '2026-06-15T08:15:00.000Z' })).rejects.toBeInstanceOf(ConflictError)
+      await expect(book({ startsAt: '2026-06-15T08:30:00.000Z' })).resolves.toBeTruthy()
+      await expect(book({ startsAt: '2026-06-15T08:15:00.000Z', vetUserId: vetA2.sub })).resolves.toBeTruthy()
+    })
+
+    it('an archived pet cannot be booked', async () => {
+      await pets.update(clinicA, maxId, { archivedAt: new Date() })
+      await expect(book()).rejects.toBeInstanceOf(ValidationError)
+    })
+  })
+
+  describe('status machine', () => {
+    it('requested → confirmed by a vet of the clinic or an admin; owners cannot confirm', async () => {
+      const a = await book()
+      await expect(service.confirm(mia, a.appointment.id, undefined)).rejects.toBeInstanceOf(ForbiddenError)
+      expect((await service.confirm(vetA2, a.appointment.id, undefined)).appointment.status).toBe('confirmed')
+      const b = await book({ startsAt: '2026-06-15T09:00:00.000Z' })
+      expect((await service.confirm(admin, b.appointment.id, clinicA)).appointment.status).toBe('confirmed')
+    })
+
+    it('confirmed → completed only by the assigned vet', async () => {
+      const a = await book()
+      await expect(service.complete(vetA, a.appointment.id)).rejects.toBeInstanceOf(ConflictError) // still requested
+      await service.confirm(vetA, a.appointment.id, undefined)
+      await expect(service.complete(vetA2, a.appointment.id)).rejects.toBeInstanceOf(ForbiddenError)
+      expect((await service.complete(vetA, a.appointment.id)).appointment.status).toBe('completed')
+    })
+
+    it('confirmed → no_show by a vet of the clinic or an admin; not from requested', async () => {
+      const a = await book()
+      await expect(service.noShow(vetA, a.appointment.id, undefined)).rejects.toBeInstanceOf(ConflictError)
+      await service.confirm(vetA, a.appointment.id, undefined)
+      expect((await service.noShow(admin, a.appointment.id, clinicA)).appointment.status).toBe('no_show')
+    })
+
+    it('anything else is a ConflictError (completed and cancelled are terminal)', async () => {
+      const a = await book()
+      await service.confirm(vetA, a.appointment.id, undefined)
+      await service.complete(vetA, a.appointment.id)
+      await expect(service.cancel(vetA, a.appointment.id, 'late', undefined)).rejects.toBeInstanceOf(
+        ConflictError,
+      )
+      await expect(service.confirm(vetA, a.appointment.id, undefined)).rejects.toBeInstanceOf(ConflictError)
+      const b = await book({ startsAt: '2026-06-15T09:00:00.000Z' })
+      await service.cancel(mia, b.appointment.id, undefined, undefined)
+      await expect(service.confirm(vetA, b.appointment.id, undefined)).rejects.toBeInstanceOf(ConflictError)
+    })
+
+    it('cross-clinic: a vet of clinic B cannot see or confirm a clinic A appointment (404)', async () => {
+      const a = await book()
+      await expect(service.get(vetB, a.appointment.id, undefined)).rejects.toBeInstanceOf(NotFoundError)
+      await expect(service.confirm(vetB, a.appointment.id, undefined)).rejects.toBeInstanceOf(NotFoundError)
+      await expect(service.confirm(admin, a.appointment.id, clinicB)).rejects.toBeInstanceOf(NotFoundError)
+    })
+  })
+
+  describe('cancellation policy', () => {
+    it('owners may cancel their own appointment up to 2 hours before the start', async () => {
+      const a = await book()
+      clock.set(new Date(a.appointment.startsAt.getTime() - 2 * HOUR_MS - 1))
+      const cancelled = await service.cancel(mia, a.appointment.id, undefined, undefined)
+      expect(cancelled.appointment).toMatchObject({
+        status: 'cancelled',
+        cancelledByUserId: mia.sub,
+        cancelReason: null,
+      })
+    })
+
+    it('owners cannot cancel less than 2 hours before the start → ConflictError', async () => {
+      const a = await book()
+      clock.set(new Date(a.appointment.startsAt.getTime() - 2 * HOUR_MS + 1))
+      await expect(service.cancel(mia, a.appointment.id, undefined, undefined)).rejects.toBeInstanceOf(
+        ConflictError,
+      )
+    })
+
+    it("owners cannot cancel another owner's appointment (403)", async () => {
+      const a = await book()
+      await expect(service.cancel(sam, a.appointment.id, undefined, undefined)).rejects.toBeInstanceOf(
+        ForbiddenError,
+      )
+    })
+
+    it('vets and admins may cancel any time but must give a reason', async () => {
+      const a = await book()
+      clock.set(new Date(a.appointment.startsAt.getTime() - 60_000))
+      await expect(service.cancel(vetA2, a.appointment.id, '  ', undefined)).rejects.toBeInstanceOf(
+        ValidationError,
+      )
+      const cancelled = await service.cancel(vetA2, a.appointment.id, 'Vet is ill', undefined)
+      expect(cancelled.appointment).toMatchObject({
+        status: 'cancelled',
+        cancelledByUserId: vetA2.sub,
+        cancelReason: 'Vet is ill',
+      })
+      const b = await book({ startsAt: '2026-06-15T09:00:00.000Z' })
+      expect(
+        (await service.cancel(admin, b.appointment.id, 'Clinic closed', clinicA)).appointment.status,
+      ).toBe('cancelled')
+    })
+  })
+
+  describe('list and get', () => {
+    it("owners see their own pets' appointments only; vets see the clinic, optionally only theirs; admins must name the clinic", async () => {
+      const a = await book()
+      await book({ startsAt: '2026-06-15T09:00:00.000Z', vetUserId: vetA2.sub })
+      expect((await service.list(mia, {}, undefined)).map((v) => v.appointment.id)).toContain(
+        a.appointment.id,
+      )
+      expect(await service.list(sam, {}, undefined)).toEqual([])
+      expect(await service.list(vetA, {}, undefined)).toHaveLength(2)
+      expect(await service.list(vetA, { mine: true }, undefined)).toHaveLength(1)
+      expect(await service.list(vetB, {}, undefined)).toEqual([])
+      await expect(service.list(admin, {}, undefined)).rejects.toBeInstanceOf(ValidationError)
+      expect(await service.list(admin, { status: 'requested' }, clinicA)).toHaveLength(2)
+      expect(await service.list(admin, { from: '2026-06-15T08:30:00.000Z' }, clinicA)).toHaveLength(1)
+    })
+
+    it('get: owner of the pet, any vet of the clinic, admin naming the clinic; another owner 403', async () => {
+      const a = await book()
+      expect((await service.get(mia, a.appointment.id, undefined)).petName).toBe('Max')
+      expect((await service.get(vetA2, a.appointment.id, undefined)).appointment.id).toBe(a.appointment.id)
+      expect((await service.get(admin, a.appointment.id, clinicA)).appointment.id).toBe(a.appointment.id)
+      await expect(service.get(sam, a.appointment.id, undefined)).rejects.toBeInstanceOf(ForbiddenError)
+    })
+  })
+})
