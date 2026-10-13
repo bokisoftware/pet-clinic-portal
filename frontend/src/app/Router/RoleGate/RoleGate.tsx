@@ -15,7 +15,7 @@ export function RoleGate({ role }: Props) {
   const slugMismatch =
     status === 'authenticated' &&
     user !== null &&
-    role !== 'admin' &&
+    role === 'owner' &&
     clinicSlug !== undefined &&
     user.clinicSlug !== clinicSlug
 
@@ -31,7 +31,7 @@ export function RoleGate({ role }: Props) {
     )
   }
   if (status === 'anonymous' || user === null) {
-    return <Navigate to={loginFor(role === 'admin' ? null : (clinicSlug ?? null))} replace />
+    return <Navigate to={loginFor(role, clinicSlug ?? null)} replace />
   }
   if (user.role !== role) {
     return <Navigate to={homeFor(user)} replace />

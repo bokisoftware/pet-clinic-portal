@@ -18,7 +18,9 @@ test.describe('seeded credentials', () => {
 
       await page.getByTestId('logout-button').click()
       await expect(page).toHaveURL(loginUrl(key))
-      await expect(page.getByTestId(c.role === 'admin' ? 'admin-login-page' : 'login-page')).toBeVisible()
+      const pageId =
+        c.role === 'admin' ? 'admin-login-page' : c.role === 'vet' ? 'clinic-login-page' : 'login-page'
+      await expect(page.getByTestId(pageId)).toBeVisible()
     })
   }
 

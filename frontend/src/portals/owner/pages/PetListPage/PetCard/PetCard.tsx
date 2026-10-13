@@ -15,7 +15,7 @@ export function PetCard({ pet }: Props) {
       <CardActionArea
         className="action"
         component={Link}
-        to={`/c/${clinicSlug}/owner/pets/${pet.id}`}
+        to={`/portal/${clinicSlug}/pets/${pet.id}`}
         data-testid="pet-link"
       >
         <Typography className="name" variant="h6" component="h3">

@@ -19,13 +19,16 @@ const owner = {
 function renderAt(route: string) {
   return renderWithProviders(
     <Routes>
-      <Route path="/c/:clinicSlug/owner" element={<RoleGate role="owner" />}>
-        <Route path="pets" element={<div data-testid="pets">pets</div>} />
+      <Route path="/portal/:clinicSlug">
+        <Route index element={<div data-testid="login">login</div>} />
+        <Route element={<RoleGate role="owner" />}>
+          <Route path="pets" element={<div data-testid="pets">pets</div>} />
+        </Route>
       </Route>
-      <Route path="/c/:clinicSlug/vet" element={<RoleGate role="vet" />}>
+      <Route path="/clinic" element={<RoleGate role="vet" />}>
         <Route path="schedule" element={<div data-testid="schedule">schedule</div>} />
       </Route>
-      <Route path="/c/:clinicSlug/login" element={<div data-testid="login">login</div>} />
+      <Route path="/" element={<div data-testid="clinic-login">clinic login</div>} />
       <Route path="/admin" element={<RoleGate role="admin" />}>
         <Route path="clinics" element={<div data-testid="admin">admin</div>} />
       </Route>
@@ -43,12 +46,12 @@ describe('RoleGate', () => {
 
   it('renders the child route for the right role and clinic', () => {
     setSession('tok', owner)
-    renderAt('/c/north-paws/owner/pets')
+    renderAt('/portal/north-paws/pets')
     expect(screen.getByTestId('pets')).toBeInTheDocument()
   })
 
   it('redirects an anonymous user to the portal login', () => {
-    renderAt('/c/north-paws/owner/pets')
+    renderAt('/portal/north-paws/pets')
     expect(screen.getByTestId('login')).toBeInTheDocument()
   })
 
@@ -59,7 +62,7 @@ describe('RoleGate', () => {
 
   it('redirects a user with the wrong role to their own home', () => {
     setSession('tok', owner)
-    renderAt('/c/north-paws/vet/schedule')
+    renderAt('/clinic/schedule')
     expect(screen.getByTestId('pets')).toBeInTheDocument()
   })
 
@@ -72,7 +75,7 @@ describe('RoleGate', () => {
       }),
     )
     setSession('tok', owner)
-    renderAt('/c/south-tails/owner/pets')
+    renderAt('/portal/south-tails/pets')
     await waitFor(() => expect(screen.getByTestId('login')).toBeInTheDocument())
     expect(logoutCalls).toBe(1)
     expect(screen.queryByTestId('pets')).not.toBeInTheDocument()

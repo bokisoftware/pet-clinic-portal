@@ -92,8 +92,7 @@ export function ClinicDetailPage() {
             clinic={clinic}
             onClose={() => setEditing(false)}
             onSubmit={async (body) => {
-              const { slug: _slug, ...rest } = body
-              await update.mutateAsync({ id: clinic.id, body: rest })
+              await update.mutateAsync({ id: clinic.id, body })
             }}
           />
           <ConfirmDialog

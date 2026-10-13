@@ -6,7 +6,7 @@ import { AppShell } from '../../../components/AppShell'
 export function OwnerShell() {
   const { clinicSlug = '' } = useParams()
   const clinic = useClinic(clinicSlug)
-  const base = `/c/${clinicSlug}/owner`
+  const base = `/portal/${clinicSlug}`
   return (
     <div className="owner-shell">
       <AppShell

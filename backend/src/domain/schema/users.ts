@@ -26,6 +26,10 @@ export const users = pgTable(
     uniqueIndex('users_admin_email_unique')
       .on(t.email)
       .where(sql`${t.clinicId} is null`),
+    // Staff log in without naming their clinic (ADR 0009), so a vet email identifies one clinic.
+    uniqueIndex('users_vet_email_unique')
+      .on(t.email)
+      .where(sql`${t.role} = 'vet'`),
   ],
 )
 

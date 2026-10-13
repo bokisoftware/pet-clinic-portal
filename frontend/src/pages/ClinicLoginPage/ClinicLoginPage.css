@@ -1,8 +1,13 @@
-.login-page {
+.clinic-login-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  background: var(--mui-palette-background-default);
+  background: linear-gradient(
+    160deg,
+    var(--mui-palette-primary-dark),
+    var(--mui-palette-primary-main) 60%,
+    var(--mui-palette-secondary-main)
+  );
 
   .card {
     padding: 32px;
@@ -16,11 +21,8 @@
     letter-spacing: 0.2em;
   }
 
-  .title {
-    margin-bottom: 8px;
-  }
-
-  .hint {
+  .lead {
     color: var(--mui-palette-text-secondary);
+    margin-bottom: 8px;
   }
 }

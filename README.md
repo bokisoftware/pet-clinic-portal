@@ -27,21 +27,24 @@ port variables there. The containers are unaffected; only the host-side mapping 
 
 ## Demo accounts
 
-Every seeded password is `Passw0rd!`. Owners and vets log in at http://localhost:5173/login with their
-clinic code (`north-paws` or `south-tails`); the clinic's own link http://localhost:5173/c/north-paws/login
-pre-fills it. The admin console is at http://localhost:5173/admin/login and is linked from nowhere.
+Every seeded password is `Passw0rd!`.
 
-| Role | Clinic code | Email |
+- Clinic staff log in at http://localhost:5173/ with email and password; the email identifies the clinic.
+- Pet owners log in at their clinic's portal: http://localhost:5173/portal/north-paws or
+  http://localhost:5173/portal/south-tails. Staff find this link under Settings and can rename the portal.
+- The admin console is http://localhost:5173/admin/login and is linked from nowhere.
+
+| Role | Portal | Email |
 |---|---|---|
-| admin | — | `admin@petportal.local` |
-| vet | `north-paws` | `ana.novak@northpaws.local` |
-| vet | `north-paws` | `ben.carter@northpaws.local` |
-| vet | `south-tails` | `wei.chen@southtails.local` |
-| vet | `south-tails` | `lucia.romero@southtails.local` |
-| owner | `north-paws` | `mia.walker@petportal.local` (Max) |
-| owner | `north-paws` | `sam.rivers@petportal.local` (Luna) |
-| owner | `south-tails` | `noah.reed@petportal.local` (Rocky) |
-| owner | `south-tails` | `sam.rivers@petportal.local` (Biscuit; same email, separate account) |
+| admin | `/admin/login` | `admin@petportal.local` |
+| vet (North Paws) | `/` | `ana.novak@northpaws.local` |
+| vet (North Paws) | `/` | `ben.carter@northpaws.local` |
+| vet (South Tails) | `/` | `wei.chen@southtails.local` |
+| vet (South Tails) | `/` | `lucia.romero@southtails.local` |
+| owner | `/portal/north-paws` | `mia.walker@petportal.local` (Max) |
+| owner | `/portal/north-paws` | `sam.rivers@petportal.local` (Luna) |
+| owner | `/portal/south-tails` | `noah.reed@petportal.local` (Rocky) |
+| owner | `/portal/south-tails` | `sam.rivers@petportal.local` (Biscuit; same email, separate account) |
 
 The source of truth for ids and emails is `backend/src/domain/seed/manifest.json`.
 

@@ -25,7 +25,7 @@ export function PetDetailPage() {
   const [editing, setEditing] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [addingRecord, setAddingRecord] = useState(false)
-  const listUrl = `/c/${clinicSlug}/owner/pets`
+  const listUrl = `/portal/${clinicSlug}/pets`
 
   async function onArchive() {
     await archivePet.mutateAsync(petId)
@@ -78,7 +78,7 @@ export function PetDetailPage() {
               <Button
                 variant="outlined"
                 component={RouterLink}
-                to={`/c/${clinicSlug}/owner/appointments/new?petId=${petId}`}
+                to={`/portal/${clinicSlug}/appointments/new?petId=${petId}`}
                 data-testid="book-appointment-button"
               >
                 Book appointment

@@ -53,7 +53,7 @@ export function BookAppointmentPage() {
         durationMinutes,
         reason: reason.trim(),
       })
-      void navigate(`/c/${clinicSlug}/owner/appointments`)
+      void navigate(`/portal/${clinicSlug}/appointments`)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Booking failed. Try again.')
       void availability.refetch()
@@ -65,7 +65,7 @@ export function BookAppointmentPage() {
       <Link
         className="back"
         component={RouterLink}
-        to={`/c/${clinicSlug}/owner/appointments`}
+        to={`/portal/${clinicSlug}/appointments`}
         data-testid="back-to-appointments-link"
       >
         ← Appointments

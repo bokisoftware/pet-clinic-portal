@@ -10,9 +10,7 @@ test.describe('visit notes', () => {
     const vetContext = await browser.newContext()
     const vetPage = await vetContext.newPage()
     await loginViaUi(vetPage, 'weiChen')
-    await vetPage.goto(
-      `/c/${clinic('southTails').slug}/vet/appointments/${manifest().appointments['rockyLimpingCompleted']}`,
-    )
+    await vetPage.goto(`/clinic/appointments/${manifest().appointments['rockyLimpingCompleted']}`)
     await expect(vetPage.getByTestId('visit-notes-editor')).toBeVisible()
     await vetPage
       .getByTestId('visit-notes-input')
@@ -33,7 +31,7 @@ test.describe('visit notes', () => {
     const ownerContext = await browser.newContext()
     const ownerPage = await ownerContext.newPage()
     await loginViaUi(ownerPage, 'noahReed')
-    await ownerPage.goto(`/c/${clinic('southTails').slug}/owner/pets/${pet('rocky').id}`)
+    await ownerPage.goto(`/portal/${clinic('southTails').slug}/pets/${pet('rocky').id}`)
     // Other specs may add records to Rocky in parallel, so find this visit by its diagnosis rather than by position.
     const visit = ownerPage
       .getByTestId('record-item')

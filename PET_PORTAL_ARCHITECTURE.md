@@ -193,9 +193,9 @@ frontend/
       Providers/                QueryClient, ThemeProvider, CssBaseline, StyledEngineProvider injectFirst, SocketProvider
       Router/                   routes; RoleGate/ nested inside
     pages/
-      LandingPage/              welcome + Login button → /login (ADR 0009: no directory, no admin link)
-      LoginPage/
-      RegisterPage/
+      ClinicLoginPage/          `/` staff login: email + password, no clinic code, no admin link (ADR 0009)
+      OwnerLoginPage/           `/portal/:clinicSlug` owner login with the clinic's name
+      RegisterPage/             `/portal/:clinicSlug/register`
       AdminLoginPage/
       NotFoundPage/
     portals/
@@ -221,6 +221,7 @@ frontend/
           ClinicDetailPage/     StaffTable/, PatientsTable/
           KnowledgePage/
           AnalyticsPage/
+      vet/pages/ClinicSettingsPage/  clinic name, address, hours, portal name (slug) and the owner-portal link (ADR 0009)
     components/                 shared components, same folder rules
       AppShell/                 AppBar, navigation slot, NotificationBell slot, logout
       NotificationBell/         NotificationList/, NotificationItem/
@@ -418,7 +419,7 @@ Index: `hnsw (embedding vector_cosine_ops)`.
 ## 7. Business Rules (live in services)
 
 ### Clinics & staff
-- Only admins create clinics and staff. Creating staff creates a `users` row with `role = 'vet'` and the clinic's id; the user receives an invite (seeded password in dev).
+- Only admins create clinics and staff. Creating staff creates a `users` row with `role = 'vet'` and the clinic's id; the user receives an invite (seeded password in dev). Vet emails are unique across clinics. Vets edit their own clinic's settings, including its portal name (slug), which must stay unique (ADR 0009).
 - Deactivating a clinic deactivates its staff and owners and cancels its open appointments. Deactivating a vet cancels that vet's open appointments (owners are notified, `appointment.cancelled`).
 - Every owner and vet action is confined to their own clinic. Services compare `user.clinicId` (from the JWT) with the target resource's `clinic_id` and throw `ForbiddenError` on mismatch. The clinic is never taken from the request body or query string for owner/vet requests. Repositories for clinic-scoped tables take `clinicId` as a required first argument on every read and write, so an unscoped query does not compile. The only exception is methods suffixed `AllClinics`, used by jobs (section 12.6).
 
@@ -475,9 +476,9 @@ Index: `hnsw (embedding vector_cosine_ops)`.
 ---
 ## 8. Auth & Authorization
 
-- Accounts are `(clinic, email)` pairs for owners and vets, and bare `email` for admins. Owner and vet portals live under the clinic slug (`/c/:clinicSlug/...`); the admin portal lives under `/admin`.
+- Accounts are `(clinic, email)` pairs for owners, and globally unique emails for vets and admins. The owner portal lives under `/portal/:clinicSlug/...`, the clinic (staff) portal under `/clinic/...`, the admin portal under `/admin` (ADR 0009).
 - `POST /auth/register` `{ clinicSlug, email, password, displayName, phone }` creates an `owner` in that clinic only. Vets are created by admins through the clinic staff endpoint; admins are seeded or created by other admins.
-- `POST /auth/login` `{ clinicSlug?, email, password }`. With `clinicSlug`, matches an owner or vet of that clinic. Without it, matches an admin only. Returns `{ accessToken }` (JWT, 1h) and sets a refresh token cookie (7d, httpOnly).
+- `POST /auth/login` `{ clinicSlug?, email, password }`. With `clinicSlug` (owner portal `/portal/:slug`), matches an owner of that clinic. Without it (clinic login at `/` and admin login at `/admin/login`), matches an admin, else a vet by email; vet emails are unique across clinics (ADR 0009). Returns `{ accessToken }` (JWT, 1h) and sets a refresh token cookie (7d, httpOnly).
 - JWT payload: `{ sub: userId, role, clinicId? }`. `clinicId` is present for owners and vets, read from the database at token issuance.
 - `requireRole('owner' | 'vet' | 'admin', ...)` is a Fastify preHandler used per route in controllers.
 - Resource access (does this owner own this pet? does this pet belong to this vet's clinic?) is checked in the **service**, which throws `ForbiddenError`. Controllers only gate by role. The admin role is the only one that passes a clinic explicitly (as a path or query parameter).
@@ -519,7 +520,7 @@ GET    /me                                any role
 GET    /clinics                           removed by ADR 0009: no public clinic directory
 GET    /clinics/:slug                     public
 POST   /clinics                           admin
-PATCH  /clinics/:id                       admin
+PATCH  /clinics/:id                       admin, vet (own clinic; includes the portal name/slug)
 POST   /clinics/:id/deactivate            admin
 GET    /clinics/:slug/staff               public → active vets (id, displayName, specialties)
 POST   /clinics/:id/staff                 admin  → creates vet user in this clinic
@@ -801,16 +802,16 @@ Dev stack (`make up`): frontend at `http://localhost:5173`, API at `http://local
 | # | Role | Clinic | Email | Password | Login URL (dev) | Lands on |
 |---|---|---|---|---|---|---|
 | 1 | admin | — | `admin@petportal.local` | `Passw0rd!` | `/admin/login` | `/admin/clinics` |
-| 2 | vet | north-paws | `ana.novak@northpaws.local` | `Passw0rd!` | `/c/north-paws/login` | `/c/north-paws/vet/schedule` |
-| 3 | vet | north-paws | `ben.carter@northpaws.local` | `Passw0rd!` | `/c/north-paws/login` | `/c/north-paws/vet/schedule` |
-| 4 | vet | south-tails | `wei.chen@southtails.local` | `Passw0rd!` | `/c/south-tails/login` | `/c/south-tails/vet/schedule` |
-| 5 | vet | south-tails | `lucia.romero@southtails.local` | `Passw0rd!` | `/c/south-tails/login` | `/c/south-tails/vet/schedule` |
-| 6 | owner | north-paws | `mia.walker@petportal.local` | `Passw0rd!` | `/c/north-paws/login` | `/c/north-paws/owner/pets` |
-| 7 | owner | north-paws | `sam.rivers@petportal.local` | `Passw0rd!` | `/c/north-paws/login` | `/c/north-paws/owner/pets` |
-| 8 | owner | south-tails | `noah.reed@petportal.local` | `Passw0rd!` | `/c/south-tails/login` | `/c/south-tails/owner/pets` |
-| 9 | owner | south-tails | `sam.rivers@petportal.local` | `Passw0rd!` | `/c/south-tails/login` | `/c/south-tails/owner/pets` |
+| 2 | vet | north-paws | `ana.novak@northpaws.local` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 3 | vet | north-paws | `ben.carter@northpaws.local` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 4 | vet | south-tails | `wei.chen@southtails.local` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 5 | vet | south-tails | `lucia.romero@southtails.local` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 6 | owner | north-paws | `mia.walker@petportal.local` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
+| 7 | owner | north-paws | `sam.rivers@petportal.local` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
+| 8 | owner | south-tails | `noah.reed@petportal.local` | `Passw0rd!` | `/portal/south-tails` | `/portal/south-tails/pets` |
+| 9 | owner | south-tails | `sam.rivers@petportal.local` | `Passw0rd!` | `/portal/south-tails` | `/portal/south-tails/pets` |
 
-Rows 7 and 9 are the same email at two clinics: two accounts, two different pets. Logging in at `/c/north-paws/login` with Sam's credentials must never show Biscuit (south-tails), and vice versa.
+Rows 7 and 9 are the same email at two clinics: two accounts, two different pets. Logging in at `/portal/north-paws` with Sam's credentials must never show Biscuit (south-tails), and vice versa.
 
 Expected unread badge right after seeding: #2 → 1, #4 → 1, #6 → 1, #8 → 1, everyone else → 0 (badge hidden).
 
@@ -870,7 +871,7 @@ Chunks and embeddings are produced by the configured provider at seed time (`fak
 Run after every build step that touches the frontend, before marking the step done:
 
 1. `make up` is running and `make seed` has been run (or `make reset`).
-2. Open `http://localhost:5173/`. Assert the landing page lists both clinics (`data-testid="clinic-link-north-paws"`, `clinic-link-south-tails`) and the admin link.
+2. Open `http://localhost:5173/`. Assert the clinic login page (`data-testid="clinic-login-page"`) shows no clinic names and no admin link; open `/portal/north-paws` and assert the owner login shows the clinic name (ADR 0009).
 3. For every row of 16.3 that the step affects (all nine rows at steps 4 and 24): open the login URL, fill `email-input` and `password-input`, click `login-button`, assert the URL equals "Lands on", assert `data-testid="{role}-shell"` is visible, assert `notification-badge` text equals the expected unread count or is absent when 0.
 4. Exercise the screen the step added using its `data-testid`s; confirm the API calls succeed (no `ErrorState` visible).
 5. Click `logout-button`; assert redirect to the clinic's login page (or `/admin/login`).
@@ -989,8 +990,8 @@ export { AppointmentCard } from './AppointmentCard'
 22. A component with logic (conditionals, handlers, derived values) has a unit test. Pure layout components do not.
 
 ### 18.6 Routing
-23. Routes: `/` (landing), `/c/:clinicSlug/login`, `/c/:clinicSlug/register`, `/c/:clinicSlug/owner/*`, `/c/:clinicSlug/vet/*`, `/admin/login`, `/admin/*`.
-24. `RoleGate` reads role and `clinicId` from the token. Wrong role for the portal → redirect to that user's home. Clinic slug in the URL not matching the token's clinic → logout and redirect to that clinic's login.
+23. Routes (ADR 0009): `/` (clinic login for staff), `/clinic/*` (staff portal), `/portal/:clinicSlug` (owner login), `/portal/:clinicSlug/register`, `/portal/:clinicSlug/*` (owner portal), `/admin/login`, `/admin/*`.
+24. `RoleGate` reads role and `clinicId` from the token. Wrong role for the portal → redirect to that user's home. Owner portal slug in the URL not matching the token's clinic → logout and redirect to that clinic's owner login.
 
 ### 18.7 ESLint rules (frontend `eslint.config.js`)
 ```js

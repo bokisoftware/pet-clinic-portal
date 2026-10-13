@@ -13,7 +13,7 @@ import { RecordTimeline } from '../../../../components/RecordTimeline'
 import { AddVetRecordDialog } from './AddVetRecordDialog'
 
 export function PatientDetailPage() {
-  const { clinicSlug = '', petId = '' } = useParams()
+  const { petId = '' } = useParams()
   const patient = usePatient(petId)
   const records = usePetRecords(petId)
   const createRecord = useCreateRecord(petId)
@@ -24,7 +24,7 @@ export function PatientDetailPage() {
       <Link
         className="back"
         component={RouterLink}
-        to={`/c/${clinicSlug}/vet/patients`}
+        to={`/clinic/patients`}
         data-testid="back-to-patients-link"
       >
         ← Patients

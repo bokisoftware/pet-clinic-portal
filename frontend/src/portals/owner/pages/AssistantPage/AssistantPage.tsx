@@ -36,7 +36,7 @@ export function AssistantPage() {
 
   function onBook(reply: AssistantReply) {
     const duration = reply.suggestedAppointment?.durationMinutes ?? 30
-    void navigate(`/c/${clinicSlug}/owner/appointments/new?petId=${chosen}&duration=${duration}`)
+    void navigate(`/portal/${clinicSlug}/appointments/new?petId=${chosen}&duration=${duration}`)
   }
 
   return (

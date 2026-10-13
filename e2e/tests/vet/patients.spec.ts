@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
-import { clinic, pet, user } from '../../fixtures/seed.js'
+import { pet, user } from '../../fixtures/seed.js'
 
 test.describe('vet patients', () => {
   test('lists the clinic patients, filters, opens a patient and adds a vaccination', async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe('vet patients', () => {
 
   test('adds a visit with a medication row', async ({ page }) => {
     await loginViaUi(page, 'weiChen')
-    await page.goto(`/c/${clinic('southTails').slug}/vet/patients/${pet('rocky').id}`)
+    await page.goto(`/clinic/patients/${pet('rocky').id}`)
     await page.getByTestId('add-record-button').click()
     await page.getByTestId('record-kind-select').selectOption('visit')
     await page.getByTestId('record-diagnosis-input').fill('Mild dermatitis')
@@ -53,7 +53,7 @@ test.describe('vet patients', () => {
 
   test('negative: a vet from clinic B cannot open a clinic A patient', async ({ page }) => {
     await loginViaUi(page, 'weiChen') // south-tails
-    await page.goto(`/c/${clinic('southTails').slug}/vet/patients/${pet('max').id}`)
+    await page.goto(`/clinic/patients/${pet('max').id}`)
     await expect(page.getByTestId('error-state')).toBeVisible()
     await expect(page.getByTestId('patient-name')).toHaveCount(0)
   })

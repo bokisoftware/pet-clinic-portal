@@ -32,7 +32,7 @@ export type CreateClinicInput = {
   timezone: string
   openingHours: OpeningHours
 }
-export type UpdateClinicInput = Partial<Omit<CreateClinicInput, 'slug'>>
+export type UpdateClinicInput = Partial<CreateClinicInput>
 export type CreateStaffInput = {
   email: string
   password: string
@@ -106,10 +106,24 @@ export class ClinicsService {
     return this.clinics.create({ ...input, isActive: true })
   }
 
-  /** Updates name, address, timezone or opening hours; the slug is immutable. */
-  async update(id: string, patch: UpdateClinicInput): Promise<Clinic> {
+  /**
+   * Admins update any clinic; vets update their own (clinic settings, ADR 0009). The slug is the owner-portal
+   * name (/portal/<slug>) and must stay unique and kebab-case.
+   */
+  async update(id: string, patch: UpdateClinicInput, actor: Actor): Promise<Clinic> {
+    if (actor.role === 'vet' && actor.clinicId !== id)
+      throw new ForbiddenError('Vets may only update their own clinic')
+    if (actor.role === 'owner') throw new ForbiddenError('Owners cannot update a clinic')
     await this.getById(id)
     validateClinicFields(patch)
+    if (patch.slug !== undefined) {
+      const taken = await this.clinics.findBySlug(patch.slug)
+      if (taken && taken.id !== id) {
+        throw new ConflictError('A clinic with this name already exists', [
+          { path: 'slug', message: 'Already taken' },
+        ])
+      }
+    }
     const updated = await this.clinics.update(id, patch)
     if (!updated) throw new NotFoundError('Clinic not found')
     return updated
@@ -137,9 +151,12 @@ export class ClinicsService {
     const clinic = await this.getById(clinicId)
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated')
     const email = input.email.trim().toLowerCase()
-    if (await this.users.findStaffOrOwnerByEmail(clinic.id, email)) {
-      throw new ConflictError('An account with this email already exists at this clinic', [
-        { path: 'email', message: 'Already registered at this clinic' },
+    if (
+      (await this.users.findStaffOrOwnerByEmail(clinic.id, email)) ||
+      (await this.users.findVetByEmail(email))
+    ) {
+      throw new ConflictError('A staff account with this email already exists', [
+        { path: 'email', message: 'Already in use' },
       ])
     }
     const user = await this.users.create({

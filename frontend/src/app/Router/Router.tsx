@@ -2,9 +2,9 @@ import './Router.css'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { useAuthBootstrap } from '../../auth/useAuth'
 import { AdminLoginPage } from '../../pages/AdminLoginPage'
-import { LandingPage } from '../../pages/LandingPage'
-import { LoginPage } from '../../pages/LoginPage'
+import { ClinicLoginPage } from '../../pages/ClinicLoginPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
+import { OwnerLoginPage } from '../../pages/OwnerLoginPage'
 import { RegisterPage } from '../../pages/RegisterPage'
 import { AdminShell } from '../../portals/admin/AdminShell'
 import { AnalyticsPage } from '../../portals/admin/pages/AnalyticsPage'
@@ -18,6 +18,7 @@ import { BookAppointmentPage } from '../../portals/owner/pages/BookAppointmentPa
 import { PetDetailPage } from '../../portals/owner/pages/PetDetailPage'
 import { PetListPage } from '../../portals/owner/pages/PetListPage'
 import { AppointmentPage } from '../../portals/vet/pages/AppointmentPage'
+import { ClinicSettingsPage } from '../../portals/vet/pages/ClinicSettingsPage'
 import { PatientDetailPage } from '../../portals/vet/pages/PatientDetailPage'
 import { PatientsPage } from '../../portals/vet/pages/PatientsPage'
 import { SchedulePage } from '../../portals/vet/pages/SchedulePage'
@@ -31,30 +32,31 @@ export function Router() {
     <BrowserRouter>
       <div className="router">
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/c/:clinicSlug/login" element={<LoginPage />} />
-          <Route path="/c/:clinicSlug/register" element={<RegisterPage />} />
+          <Route path="/" element={<ClinicLoginPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
 
-          <Route path="/c/:clinicSlug/owner" element={<RoleGate role="owner" />}>
-            <Route element={<OwnerShell />}>
-              <Route index element={<Navigate to="pets" replace />} />
-              <Route path="pets" element={<PetListPage />} />
-              <Route path="pets/:petId" element={<PetDetailPage />} />
-              <Route path="appointments" element={<AppointmentsPage />} />
-              <Route path="appointments/new" element={<BookAppointmentPage />} />
-              <Route path="assistant" element={<AssistantPage />} />
+          <Route path="/portal/:clinicSlug">
+            <Route index element={<OwnerLoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            <Route element={<RoleGate role="owner" />}>
+              <Route element={<OwnerShell />}>
+                <Route path="pets" element={<PetListPage />} />
+                <Route path="pets/:petId" element={<PetDetailPage />} />
+                <Route path="appointments" element={<AppointmentsPage />} />
+                <Route path="appointments/new" element={<BookAppointmentPage />} />
+                <Route path="assistant" element={<AssistantPage />} />
+              </Route>
             </Route>
           </Route>
 
-          <Route path="/c/:clinicSlug/vet" element={<RoleGate role="vet" />}>
+          <Route path="/clinic" element={<RoleGate role="vet" />}>
             <Route element={<VetShell />}>
               <Route index element={<Navigate to="schedule" replace />} />
               <Route path="schedule" element={<SchedulePage />} />
               <Route path="appointments/:appointmentId" element={<AppointmentPage />} />
               <Route path="patients" element={<PatientsPage />} />
               <Route path="patients/:petId" element={<PatientDetailPage />} />
+              <Route path="settings" element={<ClinicSettingsPage />} />
             </Route>
           </Route>
 

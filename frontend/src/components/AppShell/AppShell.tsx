@@ -24,7 +24,7 @@ export function AppShell({ title, portal, nav }: Props) {
   const navigate = useNavigate()
 
   async function onLogout() {
-    const target = loginFor(user?.clinicSlug ?? null)
+    const target = user ? loginFor(user.role, user.clinicSlug) : '/'
     await logout()
     void navigate(target, { replace: true })
   }

@@ -69,7 +69,10 @@ export class AuthService {
     return this.issue(user, clinic.slug)
   }
 
-  /** With clinicSlug matches an owner or vet of that clinic; without it matches an admin only. */
+  /**
+   * Owner portal: with clinicSlug, matches an owner of that clinic. Clinic/admin login: without it, matches
+   * an admin, else a vet by email (vet emails are unique across clinics, ADR 0009).
+   */
   async login(input: LoginInput): Promise<AuthResult> {
     const email = normalizeEmail(input.email)
     let user: User | undefined
@@ -77,11 +80,12 @@ export class AuthService {
     if (input.clinicSlug !== undefined) {
       const clinic = await this.clinics.findBySlug(input.clinicSlug)
       if (clinic) {
-        user = await this.users.findStaffOrOwnerByEmail(clinic.id, email)
+        user = await this.users.findOwnerByEmail(clinic.id, email)
         clinicSlug = clinic.slug
       }
     } else {
-      user = await this.users.findAdminByEmail(email)
+      user = (await this.users.findAdminByEmail(email)) ?? (await this.users.findVetByEmail(email))
+      if (user) clinicSlug = await this.slugFor(user)
     }
     if (!user || !user.isActive) throw new UnauthorizedError('Invalid credentials')
     const ok = await bcrypt.compare(input.password, user.passwordHash)

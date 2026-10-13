@@ -109,7 +109,7 @@ describe('auth API', () => {
   })
 
   describe('POST /auth/login', () => {
-    it('200: every seeded owner and vet logs in at their clinic with the clinic in the token', async () => {
+    it('200: every seeded owner (at their portal) and vet (by email alone) logs in with the clinic in the token', async () => {
       for (const key of [
         'anaNovak',
         'benCarter',

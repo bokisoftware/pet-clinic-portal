@@ -1,14 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
-import { clinic, manifest } from '../../fixtures/seed.js'
+import { manifest } from '../../fixtures/seed.js'
 
 // Step 20: the pre-visit brief on an open appointment, computed from Max's seeded file.
 test.describe('vet brief', () => {
   test('shows reason, triage, weight trend, due vaccination and the last records', async ({ page }) => {
     await loginViaUi(page, 'benCarter') // same clinic, not the assigned vet: the brief is for any vet of the clinic
-    await page.goto(
-      `/c/${clinic('northPaws').slug}/vet/appointments/${manifest().appointments['maxFollowUpRequested']}`,
-    )
+    await page.goto(`/clinic/appointments/${manifest().appointments['maxFollowUpRequested']}`)
     const brief = page.getByTestId('brief-panel')
     await expect(brief).toBeVisible()
     await expect(page.getByTestId('brief-reason')).toHaveText('Follow-up on ear infection')

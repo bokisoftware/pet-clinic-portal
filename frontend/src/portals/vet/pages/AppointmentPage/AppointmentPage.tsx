@@ -28,7 +28,7 @@ import { VisitNotesEditor } from './VisitNotesEditor'
 
 // Vet view of one appointment with the status machine actions (section 7). Brief and notes come in steps 19/20.
 export function AppointmentPage() {
-  const { clinicSlug = '', appointmentId = '' } = useParams()
+  const { appointmentId = '' } = useParams()
   const { user } = useAuth()
   const appointment = useAppointment(appointmentId)
   const confirm = useConfirmAppointment()
@@ -57,7 +57,7 @@ export function AppointmentPage() {
       <Link
         className="back"
         component={RouterLink}
-        to={`/c/${clinicSlug}/vet/schedule`}
+        to={`/clinic/schedule`}
         data-testid="back-to-schedule-link"
       >
         ← Schedule
@@ -87,11 +87,7 @@ export function AppointmentPage() {
             </dd>
             <dt>Patient</dt>
             <dd>
-              <Link
-                component={RouterLink}
-                to={`/c/${clinicSlug}/vet/patients/${a.petId}`}
-                data-testid="patient-link"
-              >
+              <Link component={RouterLink} to={`/clinic/patients/${a.petId}`} data-testid="patient-link">
                 {a.petName} ({a.petSpecies})
               </Link>
             </dd>

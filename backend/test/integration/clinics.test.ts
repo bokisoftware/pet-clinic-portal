@@ -258,7 +258,7 @@ describe('clinics API', () => {
       const login = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
-        payload: { clinicSlug: north().slug, email: body.email, password: body.password },
+        payload: { email: body.email, password: body.password },
       })
       expect(login.statusCode).toBe(200)
       expect(login.json().user.role).toBe('vet')
@@ -433,7 +433,7 @@ describe('clinics API', () => {
       const login = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
-        payload: { clinicSlug: north().slug, email: ana.email, password: 'Passw0rd!' },
+        payload: { email: ana.email, password: 'Passw0rd!' },
       })
       expect(login.statusCode).toBe(401)
     })

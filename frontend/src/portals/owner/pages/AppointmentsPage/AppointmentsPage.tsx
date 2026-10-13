@@ -99,7 +99,7 @@ export function AppointmentsPage() {
         <Button
           variant="contained"
           component={RouterLink}
-          to={`/c/${clinicSlug}/owner/appointments/new`}
+          to={`/portal/${clinicSlug}/appointments/new`}
           data-testid="new-appointment-button"
         >
           Book

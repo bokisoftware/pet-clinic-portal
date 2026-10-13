@@ -1,0 +1,23 @@
+.owner-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  background: var(--mui-palette-background-default);
+
+  .card {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .brand {
+    color: var(--mui-palette-primary-main);
+    letter-spacing: 0.2em;
+  }
+
+  .lead,
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+}

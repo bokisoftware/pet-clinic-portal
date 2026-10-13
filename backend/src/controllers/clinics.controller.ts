@@ -56,17 +56,17 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
     app.patch(
       '/:id',
       {
-        preHandler: requireRole('admin'),
+        preHandler: requireRole('admin', 'vet'),
         schema: {
           tags: ['clinics'],
-          summary: 'Update a clinic (admin)',
+          summary: 'Update a clinic (admin, or a vet of the clinic)',
           ...admin,
           params: ClinicIdParams,
           body: UpdateClinicBody,
-          response: { 200: ClinicResponse, ...errorResponses(400, 401, 403, 404) },
+          response: { 200: ClinicResponse, ...errorResponses(400, 401, 403, 404, 409) },
         },
       },
-      async (request) => service.update(request.params.id, request.body),
+      async (request) => service.update(request.params.id, request.body, request.user),
     )
 
     app.post(

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
-import { clinic, manifest } from '../../fixtures/seed.js'
+import { manifest } from '../../fixtures/seed.js'
 
-const url = (key: string) => `/c/${clinic('northPaws').slug}/vet/appointments/${manifest().appointments[key]}`
+const url = (key: string) => `/clinic/appointments/${manifest().appointments[key]}`
 
 test.describe('vet appointment actions', () => {
   test('confirm a requested appointment, then complete it', async ({ page }) => {
@@ -29,9 +29,7 @@ test.describe('vet appointment actions', () => {
 
   test('cancelling as staff requires a reason and shows it', async ({ page }) => {
     await loginViaUi(page, 'luciaRomero')
-    await page.goto(
-      `/c/${clinic('southTails').slug}/vet/appointments/${manifest().appointments['biscuitDentalConfirmed']}`,
-    )
+    await page.goto(`/clinic/appointments/${manifest().appointments['biscuitDentalConfirmed']}`)
     await page.getByTestId('cancel-button').click()
     await expect(page.getByTestId('confirm-cancel-button')).toBeDisabled()
     await page.getByTestId('cancel-reason-input').fill('Equipment maintenance')
@@ -42,9 +40,7 @@ test.describe('vet appointment actions', () => {
 
   test("a vet from another clinic cannot open this clinic's appointment", async ({ page }) => {
     await loginViaUi(page, 'weiChen')
-    await page.goto(
-      `/c/${clinic('southTails').slug}/vet/appointments/${manifest().appointments['maxFollowUpRequested']}`,
-    )
+    await page.goto(`/clinic/appointments/${manifest().appointments['maxFollowUpRequested']}`)
     await expect(page.getByTestId('error-state')).toBeVisible()
     await expect(page.getByTestId('appointment-pet-name')).toHaveCount(0)
   })

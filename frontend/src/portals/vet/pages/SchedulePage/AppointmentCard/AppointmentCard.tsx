@@ -4,7 +4,7 @@ import CardActionArea from '@mui/material/CardActionArea'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import clsx from 'clsx'
-import { Link, useParams } from 'react-router'
+import { Link } from 'react-router'
 import { formatTime } from '../../../../../api/format'
 import type { Appointment, AppointmentStatus } from '../../../../../api/types'
 
@@ -19,7 +19,6 @@ const STATUS_COLOR: Record<AppointmentStatus, 'default' | 'primary' | 'success' 
 }
 
 export function AppointmentCard({ appointment }: Props) {
-  const { clinicSlug = '' } = useParams()
   return (
     <Card
       className={clsx('appointment-card', appointment.status, appointment.urgency === 'urgent' && 'urgent')}
@@ -30,7 +29,7 @@ export function AppointmentCard({ appointment }: Props) {
       <CardActionArea
         className="action"
         component={Link}
-        to={`/c/${clinicSlug}/vet/appointments/${appointment.id}`}
+        to={`/clinic/appointments/${appointment.id}`}
         data-testid="appointment-link"
       >
         <div className="header">

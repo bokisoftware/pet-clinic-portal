@@ -1,4 +1,4 @@
-import type { Me } from '../api/types'
+import type { Me, Role } from '../api/types'
 
 // Access token and session user live in memory only (section 18.4); the refresh token is an httpOnly cookie.
 // A tiny external store read through useSyncExternalStore; no global state library.
@@ -46,11 +46,20 @@ export function clearSession(): void {
 /** Home route for a session user (section 16.3 "Lands on"). */
 export function homeFor(user: Me): string {
   if (user.role === 'admin') return '/admin/clinics'
-  if (user.role === 'vet') return `/c/${user.clinicSlug}/vet/schedule`
-  return `/c/${user.clinicSlug}/owner/pets`
+  if (user.role === 'vet') return '/clinic/schedule'
+  return `/portal/${user.clinicSlug}/pets`
 }
 
-/** Login route for a portal. */
-export function loginFor(clinicSlug: string | null): string {
-  return clinicSlug === null ? '/admin/login' : `/c/${clinicSlug}/login`
+/** Login route per audience (ADR 0009): owners at their clinic's portal, staff at `/`, admins at `/admin/login`. */
+export function loginFor(role: Role, clinicSlug: string | null): string {
+  if (role === 'admin') return '/admin/login'
+  if (role === 'vet') return '/'
+  return `/portal/${clinicSlug}`
+}
+
+/** Base path of a portal. */
+export function portalBase(user: Me): string {
+  if (user.role === 'admin') return '/admin'
+  if (user.role === 'vet') return '/clinic'
+  return `/portal/${user.clinicSlug}`
 }

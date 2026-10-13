@@ -21,7 +21,7 @@ test.describe('owner assistant', () => {
     await page.getByTestId('assistant-send-button').click()
     await expect(page.getByTestId('assistant-answer')).toHaveCount(2)
     await page.getByTestId('book-suggested-button').click()
-    await expect(page).toHaveURL(/\/owner\/appointments\/new\?petId=.*&duration=30/)
+    await expect(page).toHaveURL(/\/portal\/[^/]+\/appointments\/new\?petId=.*&duration=30/)
     await expect(page.getByTestId('pet-select')).toHaveValue(pet('max').id)
     await expect(page.getByTestId('duration-select')).toHaveValue('30')
   })
@@ -30,7 +30,7 @@ test.describe('owner assistant', () => {
     page,
   }) => {
     await loginViaUi(page, 'samRiversSouth')
-    await page.goto(`/c/${clinic('southTails').slug}/owner/assistant`)
+    await page.goto(`/portal/${clinic('southTails').slug}/assistant`)
     await page.getByTestId('assistant-question-input').fill('Is Biscuit eating enough hay for her teeth?')
     await page.getByTestId('assistant-send-button').click()
     await expect(page.getByTestId('assistant-answer').first()).toBeVisible()

@@ -8,6 +8,9 @@ export interface UsersRepo {
   findById(id: string): Promise<User | undefined>
   findStaffOrOwnerByEmail(clinicId: string, email: string): Promise<User | undefined>
   findAdminByEmail(email: string): Promise<User | undefined>
+  /** Staff login has no clinic in the request: vet emails are unique across clinics (ADR 0009). */
+  findVetByEmail(email: string): Promise<User | undefined>
+  findOwnerByEmail(clinicId: string, email: string): Promise<User | undefined>
   listActiveVets(clinicId: string): Promise<User[]>
   findVet(clinicId: string, userId: string): Promise<User | undefined>
   create(row: NewUser): Promise<User>
@@ -37,6 +40,24 @@ export class UsersRepository implements UsersRepo {
       .select()
       .from(users)
       .where(and(isNull(users.clinicId), eq(users.email, email), eq(users.role, 'admin')))
+      .limit(1)
+    return row
+  }
+
+  async findVetByEmail(email: string): Promise<User | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.role, 'vet')))
+      .limit(1)
+    return row
+  }
+
+  async findOwnerByEmail(clinicId: string, email: string): Promise<User | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.clinicId, clinicId), eq(users.email, email), eq(users.role, 'owner')))
       .limit(1)
     return row
   }

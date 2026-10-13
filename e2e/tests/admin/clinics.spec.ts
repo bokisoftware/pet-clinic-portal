@@ -69,7 +69,7 @@ test.describe('admin clinics', () => {
     await expect(page.getByTestId('deactivate-clinic-button')).toHaveCount(0)
     await page.getByTestId('back-to-clinics-link').click()
     await expect(row.getByTestId('clinic-status')).toHaveText('inactive')
-    await page.goto(`/c/${slug}/login`)
+    await page.goto(`/portal/${slug}`)
     await expect(page.getByTestId('clinic-inactive')).toBeVisible()
     await expect(page.getByTestId('login-button')).toBeDisabled()
   })

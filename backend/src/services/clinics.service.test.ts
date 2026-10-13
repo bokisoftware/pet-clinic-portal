@@ -126,12 +126,21 @@ describe('ClinicsService', () => {
       ).rejects.toBeInstanceOf(ValidationError)
     })
 
+    it('a vet updates only their own clinic and may rename the portal; a taken name is a ConflictError', async () => {
+      const self: Actor = { sub: vetA, role: 'vet', clinicId: clinicA }
+      const renamed = await service.update(clinicA, { slug: 'zeta-portal' }, self)
+      expect(renamed.slug).toBe('zeta-portal')
+      const clinicB = (await clinics.findBySlug('b'))!.id
+      await expect(service.update(clinicB, { name: 'x' }, self)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.update(clinicA, { slug: 'b' }, self)).rejects.toBeInstanceOf(ConflictError)
+    })
+
     it('update changes fields and leaves the slug alone; unknown id → NotFoundError', async () => {
-      const c = await service.update(clinicA, { name: 'Renamed' })
+      const c = await service.update(clinicA, { name: 'Renamed' }, admin)
       expect(c.name).toBe('Renamed')
       expect(c.slug).toBe('a')
       await expect(
-        service.update('00000000-0000-4000-8000-000000000000', { name: 'x' }),
+        service.update('00000000-0000-4000-8000-000000000000', { name: 'x' }, admin),
       ).rejects.toBeInstanceOf(NotFoundError)
     })
   })

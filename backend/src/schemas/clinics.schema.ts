@@ -40,7 +40,7 @@ export const CreateClinicBody = Type.Object({
   openingHours: OpeningHoursSchema,
 })
 
-export const UpdateClinicBody = Type.Partial(Type.Omit(CreateClinicBody, ['slug']))
+export const UpdateClinicBody = Type.Partial(CreateClinicBody)
 
 export const DeactivateClinicResponse = Type.Object({
   clinic: ClinicResponse,

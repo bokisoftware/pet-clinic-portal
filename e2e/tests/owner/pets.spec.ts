@@ -12,7 +12,7 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-item')).not.toContainText(pet('luna').name)
 
     await page.getByTestId('pet-link').click()
-    await expect(page).toHaveURL(new RegExp(`/owner/pets/${pet('max').id}$`))
+    await expect(page).toHaveURL(new RegExp(`/portal/[^/]+/pets/${pet('max').id}$`))
     await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name)
     await expect(page.getByTestId('pet-breed')).toHaveText('Labrador Retriever')
   })
@@ -44,7 +44,7 @@ test.describe('owner pets', () => {
     await page.getByTestId('archive-pet-button').click()
     await expect(page.getByTestId('confirm-dialog')).toBeVisible()
     await page.getByTestId('confirm-button').click()
-    await expect(page).toHaveURL(/\/owner\/pets$/)
+    await expect(page).toHaveURL(/\/portal\/[^/]+\/pets$/)
     await expect(page.getByTestId('pet-item').filter({ hasText: name })).toHaveCount(0)
     await expect(page.getByTestId('pet-item').filter({ hasText: pet('biscuit').name })).toHaveCount(1)
   })
@@ -60,7 +60,7 @@ test.describe('owner pets', () => {
 
   test("a direct link to another owner's pet shows an error, not the pet", async ({ page }) => {
     await loginViaUi(page, 'samRiversNorth')
-    await page.goto(`/c/${clinic('northPaws').slug}/owner/pets/${pet('max').id}`)
+    await page.goto(`/portal/${clinic('northPaws').slug}/pets/${pet('max').id}`)
     await expect(page.getByTestId('error-state')).toBeVisible()
     await expect(page.getByTestId('pet-detail-name')).toHaveCount(0)
   })

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { apiAs, nextMondayUtc } from '../../fixtures/api.js'
 import { loginViaUi } from '../../fixtures/auth.js'
-import { clinic, pet, user } from '../../fixtures/seed.js'
+import { pet, user } from '../../fixtures/seed.js'
 
 // Section 12.9: two contexts. The vet is logged in with the bell visible; the owner books with that vet
 // (through the API until the booking UI lands in step 12); the vet's badge updates without a reload.
@@ -38,7 +38,7 @@ test.describe('notification bell', () => {
     const item = vetPage.getByTestId('notification-item').first()
     await expect(item).toContainText(pet('max').name)
     await item.click()
-    await expect(vetPage).toHaveURL(`/c/${clinic('northPaws').slug}/vet/appointments/${appointment.id}`)
+    await expect(vetPage).toHaveURL(`/clinic/appointments/${appointment.id}`)
     await expect(vetPage.getByTestId('appointment-page')).toBeVisible()
     await expect(vetPage.getByTestId('appointment-reason')).toHaveText('Limping after walks')
     if (before === 0) await expect(badge).toBeHidden()

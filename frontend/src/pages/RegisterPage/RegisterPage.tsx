@@ -35,7 +35,7 @@ const FIELDS: { name: keyof Values; label: string; type: string; autoComplete: s
   },
 ]
 
-// /c/:clinicSlug/register — creates an owner at this clinic (section 8). API field errors are shown per field.
+// /portal/:clinicSlug/register — creates an owner at this clinic (section 8). API field errors are shown per field.
 export function RegisterPage() {
   const { clinicSlug = '' } = useParams()
   const clinic = useClinic(clinicSlug)
@@ -114,7 +114,7 @@ export function RegisterPage() {
           </form>
           <Typography className="hint" variant="body2">
             Already registered?{' '}
-            <Link component={RouterLink} to={`/c/${clinicSlug}/login`} data-testid="login-link">
+            <Link component={RouterLink} to={`/portal/${clinicSlug}`} data-testid="login-link">
               Log in
             </Link>
           </Typography>

@@ -9,7 +9,7 @@ test.describe('clinic isolation', () => {
     await loginViaUi(page, 'samRiversNorth')
     await expect(page.getByTestId('owner-shell')).toContainText(clinic('northPaws').name)
 
-    await page.goto(`/c/${clinic('southTails').slug}/owner/pets`)
+    await page.goto(`/portal/${clinic('southTails').slug}/pets`)
     await expect(page).toHaveURL(loginUrl('samRiversSouth'))
     await expect(page.getByTestId('login-page')).toBeVisible()
 
@@ -24,9 +24,9 @@ test.describe('clinic isolation', () => {
     await expect(page.getByTestId('owner-shell')).not.toContainText(clinic('northPaws').name)
   })
 
-  test('an owner opening the vet portal is sent to the owner home', async ({ page }) => {
+  test('an owner opening the clinic portal is sent to the owner home', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')
-    await page.goto(`/c/${clinic('northPaws').slug}/vet/schedule`)
+    await page.goto('/clinic/schedule')
     await expect(page).toHaveURL(homeUrl('miaWalker'))
   })
 
@@ -39,13 +39,13 @@ test.describe('clinic isolation', () => {
   test('registering at a clinic lands on that clinic’s owner portal', async ({ page }) => {
     const south = clinic('southTails')
     const email = `e2e.${Date.now()}@example.com`
-    await page.goto(`/c/${south.slug}/register`)
+    await page.goto(`/portal/${south.slug}/register`)
     await page.getByTestId('display-name-input').fill('E2E Owner')
     await page.getByTestId('email-input').fill(email)
     await page.getByTestId('phone-input').fill('+1 555 0100')
     await page.getByTestId('password-input').fill('Passw0rd!')
     await page.getByTestId('register-button').click()
-    await expect(page).toHaveURL(`/c/${south.slug}/owner/pets`)
+    await expect(page).toHaveURL(`/portal/${south.slug}/pets`)
     await expect(page.getByTestId('owner-shell')).toContainText(south.name)
   })
 })

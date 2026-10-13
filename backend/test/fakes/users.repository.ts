@@ -15,6 +15,12 @@ export class FakeUsersRepository implements UsersRepo {
   async findAdminByEmail(email: string): Promise<User | undefined> {
     return this.rows.find((u) => u.clinicId === null && u.email === email && u.role === 'admin')
   }
+  async findVetByEmail(email: string): Promise<User | undefined> {
+    return this.rows.find((u) => u.email === email && u.role === 'vet')
+  }
+  async findOwnerByEmail(clinicId: string, email: string): Promise<User | undefined> {
+    return this.rows.find((u) => u.clinicId === clinicId && u.email === email && u.role === 'owner')
+  }
   async listActiveVets(clinicId: string): Promise<User[]> {
     return this.rows
       .filter((u) => u.clinicId === clinicId && u.role === 'vet' && u.isActive)

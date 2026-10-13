@@ -8,6 +8,13 @@
       "when": 1791885670119,
       "tag": "0000_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791922618992,
+      "tag": "0001_vet_email_unique",
+      "breakpoints": true
     }
   ]
 }

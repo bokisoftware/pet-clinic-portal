@@ -689,7 +689,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update a clinic (admin) */
+        /** Update a clinic (admin, or a vet of the clinic) */
         patch: {
             parameters: {
                 query?: never;
@@ -702,6 +702,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        slug?: string;
                         name?: string;
                         address?: string;
                         timezone?: string;
@@ -842,6 +843,24 @@ export interface paths {
                 };
                 /** @description Default Response */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };

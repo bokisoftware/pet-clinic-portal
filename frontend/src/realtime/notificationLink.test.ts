@@ -28,24 +28,24 @@ const n = (kind: Notification['kind'], data: Notification['data']): Notification
 describe('notificationLink', () => {
   it('sends vets to the appointment and owners to their appointments list', () => {
     expect(notificationLink(n('appointment.requested', { appointmentId: 'a1', petId: 'p1' }), vet)).toBe(
-      '/c/north-paws/vet/appointments/a1',
+      '/clinic/appointments/a1',
     )
     expect(notificationLink(n('appointment.confirmed', { appointmentId: 'a1', petId: 'p1' }), owner)).toBe(
-      '/c/north-paws/owner/appointments',
+      '/portal/north-paws/appointments',
     )
   })
 
   it('sends record and vaccination notifications to the pet', () => {
     expect(notificationLink(n('vaccination.due', { petId: 'p1', recordId: 'r1' }), owner)).toBe(
-      '/c/north-paws/owner/pets/p1',
+      '/portal/north-paws/pets/p1',
     )
     expect(notificationLink(n('record.created', { petId: 'p1', recordId: 'r1' }), vet)).toBe(
-      '/c/north-paws/vet/patients/p1',
+      '/clinic/patients/p1',
     )
   })
 
   it('falls back to the home route', () => {
-    expect(notificationLink(n('appointment.reminder', {}), owner)).toBe('/c/north-paws/owner/pets')
+    expect(notificationLink(n('appointment.reminder', {}), owner)).toBe('/portal/north-paws/pets')
     expect(notificationLink(n('appointment.requested', { appointmentId: 'a1' }), admin)).toBe(
       '/admin/clinics',
     )

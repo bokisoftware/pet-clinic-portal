@@ -21,7 +21,7 @@ export function authHeader(app: FastifyInstance, userKey: string): { authorizati
 export async function loginAs(app: FastifyInstance, userKey: string) {
   const u = seedUser(userKey)
   const body: Record<string, string> = { email: u.email, password: manifest().password }
-  if (u.clinic !== null) body['clinicSlug'] = seedClinic(u.clinic).slug
+  if (u.role === 'owner' && u.clinic !== null) body['clinicSlug'] = seedClinic(u.clinic).slug // staff log in by email alone (ADR 0009)
   const res = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: body })
   return res
 }

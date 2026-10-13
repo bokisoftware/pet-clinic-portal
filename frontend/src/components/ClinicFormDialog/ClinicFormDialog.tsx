@@ -81,12 +81,14 @@ export function toClinicInput(v: ClinicFormValues): CreateClinicInput {
 type Props = {
   open: boolean
   clinic?: Clinic
+  /** Lets staff rename the portal (slug); admins creating a clinic always set it. */
+  allowSlug?: boolean
   onSubmit: (body: CreateClinicInput) => Promise<void>
   onClose: () => void
 }
 
-// Create or edit a clinic (admin). The slug is only editable on create (section 7).
-export function ClinicFormDialog({ open, clinic, onSubmit, onClose }: Props) {
+// Create or edit a clinic. The slug is the owner-portal name; admins set it on create, staff may rename it (ADR 0009).
+export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
   const form = useForm<ClinicFormValues>({ defaultValues: toValues(clinic) })
   const rootError = form.formState.errors.root?.message
 
@@ -151,7 +153,7 @@ export function ClinicFormDialog({ open, clinic, onSubmit, onClose }: Props) {
         <DialogContent className="content">
           {text('name', 'Name', 'clinic-name-input')}
           <div className="row">
-            {text('slug', 'Slug (URL)', 'clinic-slug-input', clinic !== undefined)}
+            {text('slug', 'Portal name (URL)', 'clinic-slug-input', clinic !== undefined && !allowSlug)}
             {text('timezone', 'Time zone (IANA)', 'clinic-timezone-input')}
           </div>
           {text('address', 'Address', 'clinic-address-input')}

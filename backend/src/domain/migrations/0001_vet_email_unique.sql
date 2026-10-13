@@ -1,0 +1,2 @@
+-- ADR 0009: staff log in without naming their clinic, so a vet email must identify exactly one clinic.
+CREATE UNIQUE INDEX "users_vet_email_unique" ON "users" USING btree ("email") WHERE "users"."role" = 'vet';

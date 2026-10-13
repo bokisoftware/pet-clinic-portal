@@ -10,7 +10,7 @@ export async function apiAs(userKey: string): Promise<APIRequestContext> {
   const c = credentials(userKey)
   const anonymous = await request.newContext({ baseURL: API_URL })
   const body: Record<string, string> = { email: c.email, password: c.password }
-  if (c.clinicSlug) body['clinicSlug'] = c.clinicSlug
+  if (c.role === 'owner' && c.clinicSlug) body['clinicSlug'] = c.clinicSlug // staff and admins log in by email alone (ADR 0009)
   const login = await anonymous.post('/api/v1/auth/login', { data: body })
   if (!login.ok()) throw new Error(`api login failed for ${userKey}: ${login.status()}`)
   const { accessToken } = (await login.json()) as { accessToken: string }

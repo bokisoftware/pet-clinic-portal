@@ -91,16 +91,26 @@ export function credentials(key: string): Credentials {
   }
 }
 
-/** Login URL for a seeded account (section 16.3). */
+/** Login URL for a seeded account (section 16.3, ADR 0009): staff at `/`, owners at their portal. */
 export function loginUrl(key: string): string {
   const c = credentials(key)
-  return c.clinicSlug === null ? '/admin/login' : `/c/${c.clinicSlug}/login`
+  if (c.role === 'admin') return '/admin/login'
+  if (c.role === 'vet') return '/'
+  return `/portal/${c.clinicSlug}`
 }
 
 /** Where the account lands after login (section 16.3). */
 export function homeUrl(key: string): string {
   const c = credentials(key)
   if (c.role === 'admin') return '/admin/clinics'
-  if (c.role === 'vet') return `/c/${c.clinicSlug}/vet/schedule`
-  return `/c/${c.clinicSlug}/owner/pets`
+  if (c.role === 'vet') return '/clinic/schedule'
+  return `/portal/${c.clinicSlug}/pets`
+}
+
+/** Base path of a seeded account's portal. */
+export function portalUrl(key: string): string {
+  const c = credentials(key)
+  if (c.role === 'admin') return '/admin'
+  if (c.role === 'vet') return '/clinic'
+  return `/portal/${c.clinicSlug}`
 }

@@ -30,7 +30,7 @@ test.describe('owner booking', () => {
     await page.getByTestId('reason-input').fill('Nail trim and check-up')
     await page.getByTestId('book-button').click()
 
-    await expect(page).toHaveURL(/\/owner\/appointments$/)
+    await expect(page).toHaveURL(/\/portal\/[^/]+\/appointments$/)
     const upcoming = page.getByTestId('appointments-upcoming').getByTestId('appointment-item')
     await expect(upcoming).toHaveCount(2)
     const mine = upcoming.filter({ hasText: 'Nail trim and check-up' })
@@ -51,7 +51,7 @@ test.describe('owner booking', () => {
 
   test('a booked slot disappears from availability for that vet', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')
-    await page.goto(`/c/${clinic('northPaws').slug}/owner/appointments/new`)
+    await page.goto(`/portal/${clinic('northPaws').slug}/appointments/new`)
     await page.locator(`[data-testid="staff-item"][data-vet-id="${user('anaNovak').id}"]`).click()
     await page.getByTestId('date-input').fill(mondayTwoWeeksOut())
     const slots = page.getByTestId('slot-item')
@@ -62,7 +62,7 @@ test.describe('owner booking', () => {
     await slots.nth(2).click()
     await page.getByTestId('reason-input').fill('Ear re-check')
     await page.getByTestId('book-button').click()
-    await expect(page).toHaveURL(/\/owner\/appointments$/)
+    await expect(page).toHaveURL(/\/portal\/[^/]+\/appointments$/)
 
     await page.getByTestId('new-appointment-button').click()
     await page.locator(`[data-testid="staff-item"][data-vet-id="${user('anaNovak').id}"]`).click()

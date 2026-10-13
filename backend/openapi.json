@@ -1772,7 +1772,7 @@
     },
     "/api/v1/clinics/{id}": {
       "patch": {
-        "summary": "Update a clinic (admin)",
+        "summary": "Update a clinic (admin, or a vet of the clinic)",
         "tags": [
           "clinics"
         ],
@@ -1783,6 +1783,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "slug": {
+                    "minLength": 2,
+                    "maxLength": 60,
+                    "type": "string"
+                  },
                   "name": {
                     "minLength": 1,
                     "maxLength": 120,
@@ -2369,6 +2374,54 @@
             }
           },
           "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "path",
+                              "message"
+                            ],
+                            "properties": {
+                              "path": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
             "description": "Default Response",
             "content": {
               "application/json": {
