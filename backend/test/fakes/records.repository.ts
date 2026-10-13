@@ -1,7 +1,12 @@
-import type { RecordsRepo } from '../../src/domain/repositories/records.repository.js'
+import type { RecordsRepo, VaccinationDue } from '../../src/domain/repositories/records.repository.js'
 import type { NewRecord, RecordRow } from '../../src/domain/schema/records.js'
 import { stripUndefined } from './clinics.repository.js'
 import { baseRow } from './ids.js'
+import type { FakeOwnersRepository } from './owners.repository.js'
+import type { FakePetsRepository } from './pets.repository.js'
+import type { FakeUsersRepository } from './users.repository.js'
+
+type Lookups = { pets?: FakePetsRepository; owners?: FakeOwnersRepository; users?: FakeUsersRepository }
 
 export function materializeRecord(row: NewRecord): RecordRow {
   const base = baseRow()
@@ -21,6 +26,31 @@ export function materializeRecord(row: NewRecord): RecordRow {
 
 export class FakeRecordsRepository implements RecordsRepo {
   rows: RecordRow[] = []
+
+  constructor(private readonly lookups: Lookups = {}) {}
+
+  async findVaccinationsDueAllClinics(from: string, to: string): Promise<VaccinationDue[]> {
+    const out: VaccinationDue[] = []
+    for (const r of this.rows) {
+      if (r.kind !== 'vaccination' || !('vaccine' in r.data) || !r.data.nextDueAt) continue
+      if (r.data.nextDueAt < from || r.data.nextDueAt > to) continue
+      const pet = this.lookups.pets?.rows.find((p) => p.id === r.petId)
+      if (!pet || pet.archivedAt) continue
+      const owner = this.lookups.owners?.rows.find((o) => o.id === pet.ownerId)
+      const user = owner ? this.lookups.users?.rows.find((u) => u.id === owner.userId) : undefined
+      if (!owner || !user || !user.isActive) continue
+      out.push({
+        recordId: r.id,
+        clinicId: r.clinicId,
+        petId: pet.id,
+        petName: pet.name,
+        vaccine: r.data.vaccine,
+        nextDueAt: r.data.nextDueAt,
+        ownerUserId: owner.userId,
+      })
+    }
+    return out.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
+  }
 
   async create(row: NewRecord): Promise<RecordRow> {
     const created = materializeRecord(row)

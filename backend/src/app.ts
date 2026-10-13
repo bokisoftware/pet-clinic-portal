@@ -20,6 +20,7 @@ import { patientsController } from './controllers/patients.controller.js'
 import { petsController } from './controllers/pets.controller.js'
 import { recordsController } from './controllers/records.controller.js'
 import { createDb, type Db } from './domain/db.js'
+import { startScheduler } from './jobs/scheduler.js'
 import {
   AppointmentsRepository,
   type AppointmentsRepo,
@@ -202,6 +203,20 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     prefix: '/api/v1/notifications',
   })
   await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' })
+
+  if (opts.config.jobsEnabled) {
+    const stop = startScheduler(
+      {
+        records: deps.repos.records,
+        appointments: deps.repos.appointments,
+        notifications: deps.services.notifications,
+        clock: deps.clock,
+      },
+      opts.config,
+      app.log,
+    )
+    app.addHook('onClose', async () => stop())
+  }
 
   return app
 }

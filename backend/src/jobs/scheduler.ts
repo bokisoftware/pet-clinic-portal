@@ -1,0 +1,65 @@
+import cron, { type ScheduledTask } from 'node-cron'
+import type { Config } from '../common/config.js'
+import type { Clock } from '../common/time.js'
+import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
+import type { RecordsRepo } from '../domain/repositories/records.repository.js'
+import type { NotificationsService } from '../services/notifications.service.js'
+import { runAppointmentReminders } from './appointment-reminders.job.js'
+import { runVaccinationReminders } from './vaccination-reminders.job.js'
+
+export type SchedulerDeps = {
+  records: RecordsRepo
+  appointments: AppointmentsRepo
+  notifications: NotificationsService
+  clock: Clock
+}
+
+/** The logging surface the scheduler needs; satisfied by pino and by Fastify's base logger. */
+export type JobLogger = {
+  info: (obj: object, msg?: string) => void
+  error: (obj: object, msg?: string) => void
+}
+
+export type JobName = 'vaccination-reminders' | 'appointment-reminders'
+
+export const JOB_NAMES: JobName[] = ['vaccination-reminders', 'appointment-reminders']
+
+export const JOB_SCHEDULES: Record<JobName, string> = {
+  'vaccination-reminders': '0 * * * *', // hourly
+  'appointment-reminders': '*/15 * * * *', // every 15 minutes
+}
+
+/** Runs one job by name (used by the scheduler and the CLI). */
+export async function runJob(name: JobName, deps: SchedulerDeps, config: Config) {
+  if (name === 'vaccination-reminders') {
+    return runVaccinationReminders({
+      records: deps.records,
+      notifications: deps.notifications,
+      clock: deps.clock,
+      config,
+    })
+  }
+  return runAppointmentReminders({
+    appointments: deps.appointments,
+    notifications: deps.notifications,
+    clock: deps.clock,
+    config,
+  })
+}
+
+/** Registers node-cron schedules (section 12.6); returns a stop function for graceful shutdown. */
+export function startScheduler(deps: SchedulerDeps, config: Config, log: JobLogger): () => void {
+  const tasks: ScheduledTask[] = []
+  for (const name of JOB_NAMES) {
+    const task = cron.schedule(JOB_SCHEDULES[name], () => {
+      runJob(name, deps, config)
+        .then((result) => log.info({ job: name, ...result }, 'job finished'))
+        .catch((err: unknown) => log.error({ err, job: name }, 'job failed'))
+    })
+    tasks.push(task)
+  }
+  log.info({ jobs: JOB_NAMES }, 'scheduler started')
+  return () => {
+    for (const t of tasks) void t.stop()
+  }
+}

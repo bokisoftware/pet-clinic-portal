@@ -121,6 +121,16 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       occurredAt: at(-240),
       data: { vaccine: 'FVRCP', nextDueAt: dateOnly(at(120)) },
     },
+    // Luna — Rabies due in 9 days with no seeded reminder: the vaccination job creates exactly one (section 22.10)
+    {
+      id: id('lunaRabies'),
+      petId: luna,
+      clinicId: north,
+      authorUserId: user('benCarter'),
+      kind: 'vaccination',
+      occurredAt: at(-355),
+      data: { vaccine: 'Rabies', nextDueAt: dateOnly(at(9)) },
+    },
     // Rocky — Rabies due in 8 days triggers the reminder
     {
       id: id('rockyWeight'),

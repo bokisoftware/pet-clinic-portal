@@ -3,10 +3,12 @@ import type {
   AppointmentFilters,
   AppointmentsRepo,
   AppointmentView,
+  ConfirmedStarting,
 } from '../../src/domain/repositories/appointments.repository.js'
 import type { Appointment, NewAppointment } from '../../src/domain/schema/appointments.js'
 import { stripUndefined } from './clinics.repository.js'
 import { baseRow } from './ids.js'
+import type { FakeClinicsRepository } from './clinics.repository.js'
 import type { FakeOwnersRepository } from './owners.repository.js'
 import type { FakePetsRepository } from './pets.repository.js'
 import type { FakeUsersRepository } from './users.repository.js'
@@ -33,7 +35,12 @@ export function materializeAppointment(row: NewAppointment): Appointment {
   }
 }
 
-type Lookups = { pets?: FakePetsRepository; owners?: FakeOwnersRepository; users?: FakeUsersRepository }
+type Lookups = {
+  pets?: FakePetsRepository
+  owners?: FakeOwnersRepository
+  users?: FakeUsersRepository
+  clinics?: FakeClinicsRepository
+}
 
 export class FakeAppointmentsRepository implements AppointmentsRepo {
   rows: Appointment[] = []
@@ -133,6 +140,26 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
     )
   }
 
+  async findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]> {
+    const out: ConfirmedStarting[] = []
+    for (const a of this.rows) {
+      if (a.status !== 'confirmed' || a.startsAt < from || a.startsAt >= to) continue
+      const pet = this.lookups.pets?.rows.find((p) => p.id === a.petId)
+      const owner = pet ? this.lookups.owners?.rows.find((o) => o.id === pet.ownerId) : undefined
+      const clinic = this.lookups.clinics?.rows.find((c) => c.id === a.clinicId)
+      out.push({
+        appointmentId: a.id,
+        clinicId: a.clinicId,
+        petId: a.petId,
+        petName: pet?.name ?? 'pet',
+        startsAt: a.startsAt,
+        ownerUserId: owner?.userId ?? 'owner-user',
+        timezone: clinic?.timezone ?? 'UTC',
+      })
+    }
+    return out.sort(byStart2)
+  }
+
   private cancelWhere(
     pred: (a: Appointment) => boolean,
     cancelledByUserId: string,
@@ -175,6 +202,10 @@ function matches(a: Appointment, f: AppointmentFilters): boolean {
   if (f.from && a.startsAt < f.from) return false
   if (f.to && a.startsAt >= f.to) return false
   return true
+}
+
+function byStart2(a: ConfirmedStarting, b: ConfirmedStarting): number {
+  return a.startsAt.getTime() - b.startsAt.getTime()
 }
 
 function byStart(a: Appointment, b: Appointment): number {

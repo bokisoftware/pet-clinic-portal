@@ -832,7 +832,7 @@ Expected unread badge right after seeding: #2 → 1, #4 → 1, #6 → 1, #8 → 
 
 **Records**
 - Max: weights 30.2 kg (−90d), 31.0 (−60d), 31.8 (−30d), 32.5 (−7d), author Mia. Vaccination Rabies (occurred −360d, `nextDueAt` +5d, author Ana) → triggers the due reminder. Vaccination DHPP (−300d, due +65d). Visit (−14d, author Ana): diagnosis "Mild otitis externa", medications `[{ name: "Otic drops", dosage: "5 drops per ear, twice daily", durationDays: 7 }]`, `followUpAt` +14d, `summary` filled with a plain-language paragraph. Note by Mia (−16d): "Scratches ears after swimming".
-- Luna: weight 4.1 kg (−30d). Vaccination FVRCP (−240d, due +120d).
+- Luna: weight 4.1 kg (−30d). Vaccination FVRCP (−240d, due +120d). Vaccination Rabies (−355d, due +9d, author Ben) with **no** seeded `vaccination.due` row, so `make job-vaccination-reminders` creates exactly one notification on a fresh seed (section 22.10).
 - Rocky: weight 12.4 kg (−20d). Vaccination Rabies (−358d, due +8d, author Wei) → reminder. Visit (−40d, author Wei) with summary.
 - Biscuit: weight 1.6 kg (−10d). Note by Sam: "Started eating hay again".
 

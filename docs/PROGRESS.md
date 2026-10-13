@@ -15,7 +15,7 @@
 - [x] 12 Owner portal: records + booking (web + e2e)
 - [x] 13 Vet portal: schedule + patients + visits (web + e2e)
 - [x] 14 Admin portal: clinics, staff, patients (web + e2e)
-- [ ] 15 Jobs
+- [x] 15 Jobs
 - [ ] 16 AI foundation (API + admin web)
 - [ ] 17 Assistant (API + web + e2e)
 - [ ] 18 Triage (API + web)

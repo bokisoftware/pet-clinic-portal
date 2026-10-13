@@ -7,6 +7,7 @@ import {
   type AppointmentStatus,
   type NewAppointment,
 } from '../schema/appointments.js'
+import { clinics } from '../schema/clinics.js'
 import { owners } from '../schema/owners.js'
 import { pets } from '../schema/pets.js'
 import { users } from '../schema/users.js'
@@ -23,6 +24,17 @@ export type AppointmentView = {
   ownerUserId: string
   ownerDisplayName: string
   vetDisplayName: string
+}
+
+/** A confirmed appointment starting in a window, with what the reminder needs (section 12.6). */
+export type ConfirmedStarting = {
+  appointmentId: string
+  clinicId: string
+  petId: string
+  petName: string
+  startsAt: Date
+  ownerUserId: string
+  timezone: string
 }
 
 export type AppointmentFilters = {
@@ -60,6 +72,8 @@ export interface AppointmentsRepo {
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]>
+  /** Jobs only (section 12.6): confirmed appointments with starts_at in [from, to). */
+  findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]>
 }
 
 const vetUsers = alias(users, 'vet_users')
@@ -218,6 +232,31 @@ export class AppointmentsRepository implements AppointmentsRepo {
         ),
       )
       .returning()
+  }
+
+  async findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]> {
+    return this.db
+      .select({
+        appointmentId: appointments.id,
+        clinicId: appointments.clinicId,
+        petId: appointments.petId,
+        petName: pets.name,
+        startsAt: appointments.startsAt,
+        ownerUserId: owners.userId,
+        timezone: clinics.timezone,
+      })
+      .from(appointments)
+      .innerJoin(pets, eq(pets.id, appointments.petId))
+      .innerJoin(owners, eq(owners.id, pets.ownerId))
+      .innerJoin(clinics, eq(clinics.id, appointments.clinicId))
+      .where(
+        and(
+          eq(appointments.status, 'confirmed'),
+          gte(appointments.startsAt, from),
+          lt(appointments.startsAt, to),
+        ),
+      )
+      .orderBy(asc(appointments.startsAt))
   }
 }
 
