@@ -8,7 +8,7 @@
 - [x] 05 Clinics & staff (API, write side)
 - [x] 06 Owners & pets (API)
 - [x] 07 Owner portal: pets (web + e2e)
-- [ ] 08 Records (API)
+- [x] 08 Records (API)
 - [ ] 09 Appointments (API)
 - [ ] 10 Notifications core (API)
 - [ ] 11 Notification bell (web + e2e)

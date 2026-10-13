@@ -12,6 +12,7 @@ import { authController } from './controllers/auth.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { patientsController } from './controllers/patients.controller.js'
 import { petsController } from './controllers/pets.controller.js'
+import { recordsController } from './controllers/records.controller.js'
 import { createDb, type Db } from './domain/db.js'
 import {
   AppointmentsRepository,
@@ -20,11 +21,13 @@ import {
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
 import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js'
+import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
 import { HealthResponse } from './schemas/common.schema.js'
 import { AuthService } from './services/auth.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { PetsService } from './services/pets.service.js'
+import { RecordsService } from './services/records.service.js'
 
 // Manual dependency injection (section 5): buildDeps and buildApp are the only places where
 // concrete classes are instantiated. Tests inject fakes through `overrides`.
@@ -35,12 +38,14 @@ export type Repos = {
   clinics: ClinicsRepo
   appointments: AppointmentsRepo
   pets: PetsRepo
+  records: RecordsRepo
 }
 
 export type Services = {
   auth: AuthService
   clinics: ClinicsService
   pets: PetsService
+  records: RecordsService
 }
 
 export type Deps = {
@@ -68,12 +73,14 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     clinics: overrides.repos?.clinics ?? new ClinicsRepository(db),
     appointments: overrides.repos?.appointments ?? new AppointmentsRepository(db),
     pets: overrides.repos?.pets ?? new PetsRepository(db),
+    records: overrides.repos?.records ?? new RecordsRepository(db),
   }
 
   const services: Services = {
     auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock),
     clinics: new ClinicsService(repos.clinics, repos.users, repos.appointments, clock),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
+    records: new RecordsService(repos.records, repos.pets, repos.owners, clock),
   }
 
   return { db, closeDb: close, clock, tokens, repos, services }
@@ -139,6 +146,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
   await app.register(petsController(deps.services.pets), { prefix: '/api/v1/pets' })
   await app.register(patientsController(deps.services.pets), { prefix: '/api/v1/patients' })
+  await app.register(recordsController(deps.services.records), { prefix: '/api/v1' })
 
   return app
 }

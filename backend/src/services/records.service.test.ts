@@ -1,0 +1,188 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
+import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
+import { FakeRecordsRepository } from '../../test/fakes/records.repository.js'
+import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
+import { RecordsService, type Actor } from './records.service.js'
+
+const A = 'clinic-a'
+const B = 'clinic-b'
+
+describe('RecordsService', () => {
+  let records: FakeRecordsRepository
+  let pets: FakePetsRepository
+  let owners: FakeOwnersRepository
+  let users: FakeUsersRepository
+  let clock: FakeClock
+  let service: RecordsService
+  let mia: Actor
+  let sam: Actor
+  let vetA: Actor
+  let vetB: Actor
+  let admin: Actor
+  let maxId: string
+
+  beforeEach(async () => {
+    users = new FakeUsersRepository()
+    owners = new FakeOwnersRepository(users)
+    pets = new FakePetsRepository(owners, users)
+    records = new FakeRecordsRepository()
+    clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'))
+    service = new RecordsService(records, pets, owners, clock)
+    const m = await owners.createWithUser(
+      { clinicId: A, email: 'mia@x', passwordHash: 'h', role: 'owner', displayName: 'Mia' },
+      { phone: '1' },
+    )
+    const s = await owners.createWithUser(
+      { clinicId: A, email: 'sam@x', passwordHash: 'h', role: 'owner', displayName: 'Sam' },
+      { phone: '1' },
+    )
+    mia = { sub: m.user.id, role: 'owner', clinicId: A }
+    sam = { sub: s.user.id, role: 'owner', clinicId: A }
+    const va = await users.create({
+      clinicId: A,
+      email: 'va@x',
+      passwordHash: 'h',
+      role: 'vet',
+      displayName: 'Vet A',
+    })
+    const vb = await users.create({
+      clinicId: B,
+      email: 'vb@x',
+      passwordHash: 'h',
+      role: 'vet',
+      displayName: 'Vet B',
+    })
+    vetA = { sub: va.id, role: 'vet', clinicId: A }
+    vetB = { sub: vb.id, role: 'vet', clinicId: B }
+    admin = { sub: 'admin', role: 'admin' }
+    maxId = (
+      await pets.create({ ownerId: m.owner.id, clinicId: A, name: 'Max', species: 'dog', sex: 'male' })
+    ).id
+  })
+
+  const weight = (kg: number, occurredAt = '2026-06-15T09:00:00.000Z') => ({
+    kind: 'weight' as const,
+    occurredAt,
+    data: { kg },
+  })
+
+  describe('create: role rules', () => {
+    it('owners can create weight, medication and note records', async () => {
+      await service.create(mia, maxId, weight(32.5))
+      await service.create(mia, maxId, {
+        kind: 'medication',
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { name: 'Drops', dosage: '5 drops' },
+      })
+      await service.create(mia, maxId, {
+        kind: 'note',
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { text: 'Itchy ears' },
+      })
+      expect(records.rows).toHaveLength(3)
+      expect(
+        records.rows.every((r) => r.authorUserId === mia.sub && r.clinicId === A && r.summary === null),
+      ).toBe(true)
+    })
+
+    it('only vets can create vaccination and visit records', async () => {
+      const vacc = {
+        kind: 'vaccination' as const,
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { vaccine: 'Rabies', nextDueAt: '2027-06-15' },
+      }
+      await expect(service.create(mia, maxId, vacc)).rejects.toBeInstanceOf(ForbiddenError)
+      await service.create(vetA, maxId, vacc)
+      const visit = {
+        kind: 'visit' as const,
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { diagnosis: 'Otitis', medications: [], followUpAt: '2026-06-29' },
+      }
+      await expect(service.create(mia, maxId, visit)).rejects.toBeInstanceOf(ForbiddenError)
+      await service.create(vetA, maxId, visit)
+      expect(records.rows).toHaveLength(2)
+    })
+
+    it('admins do not author records', async () => {
+      await expect(service.create(admin, maxId, weight(1))).rejects.toBeInstanceOf(ForbiddenError)
+    })
+
+    it("an owner cannot add records to another owner's pet; a vet of another clinic gets 404", async () => {
+      await expect(service.create(sam, maxId, weight(1))).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.create(vetB, maxId, weight(1))).rejects.toBeInstanceOf(NotFoundError)
+    })
+  })
+
+  describe('create: data rules', () => {
+    it('occurred_at cannot be in the future', async () => {
+      await expect(service.create(mia, maxId, weight(30, '2026-06-15T10:00:01.000Z'))).rejects.toBeInstanceOf(
+        ValidationError,
+      )
+      await service.create(mia, maxId, weight(30, '2026-06-15T10:00:00.000Z'))
+    })
+
+    it('weight records require kg > 0', async () => {
+      await expect(service.create(mia, maxId, weight(0))).rejects.toBeInstanceOf(ValidationError)
+      await expect(service.create(mia, maxId, weight(-2))).rejects.toBeInstanceOf(ValidationError)
+    })
+
+    it('data must match the kind: a weight payload is rejected for a note', async () => {
+      await expect(
+        service.create(mia, maxId, { kind: 'note', occurredAt: '2026-06-15T09:00:00.000Z', data: { kg: 3 } }),
+      ).rejects.toBeInstanceOf(ValidationError)
+    })
+
+    it('vaccination records take a vaccine and an optional next due date; visit records a diagnosis and medications', async () => {
+      await expect(
+        service.create(vetA, maxId, {
+          kind: 'vaccination',
+          occurredAt: '2026-06-15T09:00:00.000Z',
+          data: { vaccine: '' },
+        }),
+      ).rejects.toBeInstanceOf(ValidationError)
+      await expect(
+        service.create(vetA, maxId, {
+          kind: 'visit',
+          occurredAt: '2026-06-15T09:00:00.000Z',
+          data: { diagnosis: 'x', medications: [{ name: 'a', dosage: 'b' }] },
+        }),
+      ).rejects.toBeInstanceOf(ValidationError)
+      const ok = await service.create(vetA, maxId, {
+        kind: 'visit',
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { diagnosis: 'x', medications: [{ name: 'a', dosage: 'b', durationDays: 3 }] },
+      })
+      expect(ok.kind).toBe('visit')
+    })
+  })
+
+  describe('read side', () => {
+    it('lists newest first for the owner, any vet of the clinic, and an admin naming the clinic', async () => {
+      await service.create(mia, maxId, weight(30, '2026-06-01T09:00:00.000Z'))
+      await service.create(mia, maxId, weight(31, '2026-06-10T09:00:00.000Z'))
+      const kgs = (rows: { data: unknown }[]) => rows.map((r) => (r.data as { kg: number }).kg)
+      expect(kgs(await service.listForPet(mia, maxId, undefined))).toEqual([31, 30])
+      expect(kgs(await service.listForPet(vetA, maxId, undefined))).toEqual([31, 30])
+      expect(kgs(await service.listForPet(admin, maxId, A))).toEqual([31, 30])
+      await expect(service.listForPet(admin, maxId, undefined)).rejects.toBeInstanceOf(ValidationError)
+    })
+
+    it("another owner gets 403; another clinic's vet gets 404", async () => {
+      await service.create(mia, maxId, weight(30))
+      await expect(service.listForPet(sam, maxId, undefined)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.listForPet(vetB, maxId, undefined)).rejects.toBeInstanceOf(NotFoundError)
+    })
+
+    it('getById applies the same readers as the pet', async () => {
+      const r = await service.create(mia, maxId, weight(30))
+      expect((await service.getById(mia, r.id, undefined)).id).toBe(r.id)
+      expect((await service.getById(vetA, r.id, undefined)).id).toBe(r.id)
+      await expect(service.getById(sam, r.id, undefined)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.getById(vetB, r.id, undefined)).rejects.toBeInstanceOf(NotFoundError)
+      await expect(service.getById(admin, r.id, B)).rejects.toBeInstanceOf(NotFoundError)
+    })
+  })
+})

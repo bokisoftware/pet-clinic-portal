@@ -1,0 +1,67 @@
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
+import { requireAuth, requireRole } from '../common/auth.js'
+import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import {
+  CreateRecordBody,
+  RecordListResponse,
+  RecordResponse,
+  RecordsQuery,
+} from '../schemas/records.schema.js'
+import type { RecordsService } from '../services/records.service.js'
+
+// /pets/:id/records and /records/:id (section 10). Registered at the /api/v1 prefix.
+
+const secured = { security: [{ bearerAuth: [] }] }
+
+export function recordsController(service: RecordsService): FastifyPluginAsyncTypebox {
+  return async (app) => {
+    app.get(
+      '/pets/:id/records',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['records'],
+          summary: "A pet's records, newest first (owner: own; vet: same clinic; admin: ?clinicId)",
+          ...secured,
+          params: IdParams,
+          querystring: RecordsQuery,
+          response: { 200: RecordListResponse, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request) => service.listForPet(request.user, request.params.id, request.query.clinicId),
+    )
+
+    app.post(
+      '/pets/:id/records',
+      {
+        preHandler: requireRole('owner', 'vet'),
+        schema: {
+          tags: ['records'],
+          summary: 'Add a record (owner: weight/medication/note; vet: every kind)',
+          ...secured,
+          params: IdParams,
+          body: CreateRecordBody,
+          response: { 201: RecordResponse, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request, reply) =>
+        reply.status(201).send(await service.create(request.user, request.params.id, request.body)),
+    )
+
+    app.get(
+      '/records/:id',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['records'],
+          summary: 'One record (same readers as its pet)',
+          ...secured,
+          params: IdParams,
+          querystring: RecordsQuery,
+          response: { 200: RecordResponse, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request) => service.getById(request.user, request.params.id, request.query.clinicId),
+    )
+  }
+}

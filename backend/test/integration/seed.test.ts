@@ -25,6 +25,7 @@ describe('seed runner', () => {
     expect(first.users).toBe(Object.keys(m.users).length)
     expect(first.owners).toBe(Object.keys(m.owners).length)
     expect(first.pets).toBe(Object.keys(m.pets).length)
+    expect(first.records).toBe(Object.keys(m.records).length)
 
     const [users] = await app.deps.db.select({ n: count() }).from(schema.users)
     expect(users?.n).toBe(first.users)

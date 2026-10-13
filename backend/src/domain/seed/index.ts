@@ -7,6 +7,7 @@ import * as schema from '../schema/index.js'
 import { clinicRows } from './data/clinics.js'
 import { ownerRows } from './data/owners.js'
 import { petRows } from './data/pets.js'
+import { recordRows } from './data/records.js'
 import { userRows } from './data/users.js'
 import { loadManifest } from './manifest.js'
 
@@ -36,12 +37,12 @@ export async function truncateAll(db: Db): Promise<void> {
 export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResult> {
   const manifest = loadManifest()
   const passwordHash = await bcrypt.hash(manifest.password, 10)
-  void now // later steps derive relative dates (records, appointments) from seed time
 
   const clinics = clinicRows(manifest)
   const users = userRows(manifest, passwordHash)
   const owners = ownerRows(manifest)
   const pets = petRows(manifest)
+  const records = recordRows(manifest, now)
 
   await db.transaction(async (tx) => {
     await truncateAll(tx)
@@ -49,6 +50,7 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
     await tx.insert(schema.users).values(users)
     await tx.insert(schema.owners).values(owners)
     await tx.insert(schema.pets).values(pets)
+    await tx.insert(schema.records).values(records)
   })
 
   return {
@@ -56,7 +58,7 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResul
     users: users.length,
     owners: owners.length,
     pets: pets.length,
-    records: 0,
+    records: records.length,
     appointments: 0,
     notifications: 0,
     knowledge_articles: 0,

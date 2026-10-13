@@ -2228,6 +2228,429 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pets/{id}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A pet's records, newest first (owner: own; vet: same clinic; admin: ?clinicId) */
+        get: {
+            parameters: {
+                query?: {
+                    clinicId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            petId: string;
+                            /** Format: uuid */
+                            clinicId: string;
+                            /** Format: uuid */
+                            authorUserId: string;
+                            kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                            /** Format: date-time */
+                            occurredAt: string;
+                            data: {
+                                kg: number;
+                            } | {
+                                vaccine: string;
+                                /** Format: date */
+                                nextDueAt?: string;
+                            } | {
+                                name: string;
+                                dosage: string;
+                                durationDays?: number;
+                            } | {
+                                diagnosis: string;
+                                medications: {
+                                    name: string;
+                                    dosage: string;
+                                    durationDays: number;
+                                }[];
+                                /** Format: date */
+                                followUpAt?: string;
+                            } | {
+                                text: string;
+                            };
+                            summary: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a record (owner: weight/medication/note; vet: every kind) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                        /** Format: date-time */
+                        occurredAt: string;
+                        data: {
+                            kg: number;
+                        } | {
+                            vaccine: string;
+                            /** Format: date */
+                            nextDueAt?: string;
+                        } | {
+                            name: string;
+                            dosage: string;
+                            durationDays?: number;
+                        } | {
+                            diagnosis: string;
+                            medications: {
+                                name: string;
+                                dosage: string;
+                                durationDays: number;
+                            }[];
+                            /** Format: date */
+                            followUpAt?: string;
+                        } | {
+                            text: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            petId: string;
+                            /** Format: uuid */
+                            clinicId: string;
+                            /** Format: uuid */
+                            authorUserId: string;
+                            kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                            /** Format: date-time */
+                            occurredAt: string;
+                            data: {
+                                kg: number;
+                            } | {
+                                vaccine: string;
+                                /** Format: date */
+                                nextDueAt?: string;
+                            } | {
+                                name: string;
+                                dosage: string;
+                                durationDays?: number;
+                            } | {
+                                diagnosis: string;
+                                medications: {
+                                    name: string;
+                                    dosage: string;
+                                    durationDays: number;
+                                }[];
+                                /** Format: date */
+                                followUpAt?: string;
+                            } | {
+                                text: string;
+                            };
+                            summary: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/records/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record (same readers as its pet) */
+        get: {
+            parameters: {
+                query?: {
+                    clinicId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            petId: string;
+                            /** Format: uuid */
+                            clinicId: string;
+                            /** Format: uuid */
+                            authorUserId: string;
+                            kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                            /** Format: date-time */
+                            occurredAt: string;
+                            data: {
+                                kg: number;
+                            } | {
+                                vaccine: string;
+                                /** Format: date */
+                                nextDueAt?: string;
+                            } | {
+                                name: string;
+                                dosage: string;
+                                durationDays?: number;
+                            } | {
+                                diagnosis: string;
+                                medications: {
+                                    name: string;
+                                    dosage: string;
+                                    durationDays: number;
+                                }[];
+                                /** Format: date */
+                                followUpAt?: string;
+                            } | {
+                                text: string;
+                            };
+                            summary: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
