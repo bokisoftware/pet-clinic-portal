@@ -5,6 +5,8 @@ import {
   overlaps,
   OWNER_CANCEL_WINDOW_MS,
 } from '../common/booking.js'
+import { TriageAgent } from '../common/ai/agents/triage.agent.js'
+import type { ModelProvider } from '../common/ai/provider.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { formatWhen } from '../common/notify-text.js'
 import { MINUTE_MS, type Clock } from '../common/time.js'
@@ -44,6 +46,8 @@ const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
 }
 
 export class AppointmentsService {
+  private readonly triage: TriageAgent
+
   constructor(
     private readonly appointments: AppointmentsRepo,
     private readonly pets: PetsRepo,
@@ -51,8 +55,11 @@ export class AppointmentsService {
     private readonly clinics: ClinicsRepo,
     private readonly owners: OwnersRepo,
     private readonly notifications: NotificationsService,
+    provider: ModelProvider,
     private readonly clock: Clock,
-  ) {}
+  ) {
+    this.triage = new TriageAgent(provider)
+  }
 
   /**
    * Books at the owner's clinic: the pet must be theirs, the vet active staff of the clinic, the slot inside
@@ -114,6 +121,17 @@ export class AppointmentsService {
       status: 'requested',
       reason,
     })
+    // Triage (section 7): sets urgency and triage_note from the free-text reason; a failure never blocks booking.
+    const triage = await this.triage.run({
+      reason,
+      species: pet.species,
+      ageYears: ageInYears(pet.birthDate, now),
+    })
+    if (triage)
+      await this.appointments.update(owner.clinicId, created.id, {
+        urgency: triage.urgency,
+        triageNote: triage.note,
+      })
     const view = await this.view(owner.clinicId, created.id)
     // Emits appointment.requested to the assigned vet (section 12.4); recipient derived from the entity.
     await this.notifications.notify({
@@ -301,4 +319,14 @@ export class AppointmentsService {
     if (!owner) throw new ForbiddenError('Owner profile not found')
     return owner
   }
+}
+
+/** Whole years between a `YYYY-MM-DD` birth date and now, or null when unknown. */
+export function ageInYears(birthDate: string | null, now: Date): number | null {
+  if (!birthDate) return null
+  const [y, m, d] = birthDate.split('-').map(Number)
+  if (!y || !m || !d) return null
+  let age = now.getUTCFullYear() - y
+  if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) age--
+  return Math.max(age, 0)
 }

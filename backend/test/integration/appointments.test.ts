@@ -65,7 +65,7 @@ describe('appointments API', () => {
         petName: 'Max',
         vetDisplayName: 'Dr. Ben Carter',
         ownerDisplayName: 'Mia Walker',
-        urgency: null,
+        urgency: 'routine', // triage (fake provider) classifies a plain reason as routine
       })
       const [row] = await app.deps.db
         .select()
@@ -146,6 +146,17 @@ describe('appointments API', () => {
           })
         ).statusCode,
       ).toBe(409)
+    })
+
+    it('201: triage sets urgency and a note from the reason, non-blocking (section 7)', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: url(),
+        payload: { ...body(), reason: 'Blood in his urine since this morning' },
+        headers: authHeader(app, 'miaWalker'),
+      })
+      expect(res.statusCode).toBe(201)
+      expect(res.json()).toMatchObject({ urgency: 'urgent', triageNote: expect.stringContaining('bleeding') })
     })
 
     it('403 for a vet; 401 without a token', async () => {

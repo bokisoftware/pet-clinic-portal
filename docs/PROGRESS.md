@@ -18,7 +18,7 @@
 - [x] 15 Jobs
 - [x] 16 AI foundation (API + admin web)
 - [x] 17 Assistant (API + web + e2e)
-- [ ] 18 Triage (API + web)
+- [x] 18 Triage (API + web)
 - [ ] 19 Records agent (API + web)
 - [ ] 20 Vet brief (API + web)
 - [ ] 21 Admin analytics (API + web + e2e)

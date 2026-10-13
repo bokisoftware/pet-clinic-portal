@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { HOUR_MS } from '../common/time.js'
+import { FakeProvider } from '../common/ai/providers/fake.provider.js'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
@@ -48,6 +49,7 @@ describe('AppointmentsService', () => {
       clinics,
       owners,
       notifications.service,
+      new FakeProvider(),
       clock,
     )
     clinicA = (
@@ -176,6 +178,43 @@ describe('AppointmentsService', () => {
     it('an archived pet cannot be booked', async () => {
       await pets.update(clinicA, maxId, { archivedAt: new Date() })
       await expect(book()).rejects.toBeInstanceOf(ValidationError)
+    })
+  })
+
+  describe('triage (section 7)', () => {
+    it('sets urgency and triage_note from the reason: "breath" → urgent', async () => {
+      const v = await book({ reason: 'Coughing and short of breath since last night' })
+      expect(v.appointment.urgency).toBe('urgent')
+      expect(v.appointment.triageNote).toContain('breathing')
+      const routine = await book({ startsAt: '2026-06-15T09:00:00.000Z', reason: 'Annual check-up' })
+      expect(routine.appointment.urgency).toBe('routine')
+    })
+
+    it('a triage failure never blocks the booking: urgency stays null', async () => {
+      const failing = new FakeProvider()
+      failing.complete = async () => {
+        throw new Error('provider down')
+      }
+      const svc = new AppointmentsService(
+        appointments,
+        pets,
+        users,
+        clinics,
+        owners,
+        notifications.service,
+        failing,
+        clock,
+      )
+      const v = await svc.create(mia, {
+        petId: maxId,
+        vetUserId: vetA.sub,
+        startsAt: monday10,
+        durationMinutes: 30,
+        reason: 'Check-up',
+      })
+      expect(v.appointment.status).toBe('requested')
+      expect(v.appointment.urgency).toBeNull()
+      expect(v.appointment.triageNote).toBeNull()
     })
   })
 

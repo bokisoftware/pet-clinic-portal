@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { FakeProvider } from '../common/ai/providers/fake.provider.js'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
@@ -52,6 +53,7 @@ describe('notification emission', () => {
       clinics,
       owners,
       notifications.service,
+      new FakeProvider(),
       clock,
     )
     recordsService = new RecordsService(records, pets, owners, notifications.service, clock)
