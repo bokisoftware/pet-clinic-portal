@@ -237,6 +237,38 @@ describe('appointments API', () => {
     })
   })
 
+  describe('GET /appointments/:id/brief (vet)', () => {
+    it("200 with Max's seeded context: reason, triage note, last 5 records, Rabies due, weight 32.5 trending up; 403 owner; 404 other clinic", async () => {
+      const id = appt('maxFollowUpRequested')
+      const res = await app.inject({
+        method: 'GET',
+        url: url(`/${id}/brief`),
+        headers: authHeader(app, 'benCarter'),
+      })
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toMatchObject({
+        reason: 'Follow-up on ear infection',
+        urgency: 'soon',
+        triageNote: expect.any(String),
+      })
+      expect(res.json().lastRecords).toHaveLength(5)
+      expect(res.json().dueVaccinations.map((v: { vaccine: string }) => v.vaccine)).toEqual(['Rabies'])
+      expect(res.json().lastWeight).toMatchObject({ kg: 32.5, trend: 'up', deltaKg: 0.7 })
+      expect(
+        (await app.inject({ method: 'GET', url: url(`/${id}/brief`), headers: authHeader(app, 'miaWalker') }))
+          .statusCode,
+      ).toBe(403)
+      expect(
+        (await app.inject({ method: 'GET', url: url(`/${id}/brief`), headers: authHeader(app, 'weiChen') }))
+          .statusCode,
+      ).toBe(404)
+      expect(
+        (await app.inject({ method: 'GET', url: url(`/${id}/brief`), headers: authHeader(app, 'admin') }))
+          .statusCode,
+      ).toBe(403)
+    })
+  })
+
   describe('status machine endpoints', () => {
     it('confirm: 200 vet of the clinic; 409 when already confirmed; 403 owner; 404 cross-clinic vet', async () => {
       const id = appt('maxFollowUpRequested')

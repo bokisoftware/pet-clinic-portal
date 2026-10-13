@@ -52,6 +52,7 @@ describe('notification emission', () => {
       users,
       clinics,
       owners,
+      records,
       notifications.service,
       new FakeProvider(),
       clock,

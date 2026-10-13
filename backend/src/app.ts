@@ -134,6 +134,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       repos.users,
       repos.clinics,
       repos.owners,
+      repos.records,
       notifications,
       provider,
       clock,

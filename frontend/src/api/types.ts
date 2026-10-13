@@ -60,3 +60,5 @@ export type AssistantReply = Json<paths['/api/v1/pets/{id}/assistant']['post']['
 export type Citation = AssistantReply['citations'][number]
 
 export type VisitDraft = Json<paths['/api/v1/pets/{id}/visit-notes/structure']['post']['responses']['200']>
+
+export type Brief = Json<paths['/api/v1/appointments/{id}/brief']['get']['responses']['200']>

@@ -2,23 +2,12 @@ import './RecordTimeline.css'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import Card from '@mui/material/Card'
-import { formatDate, formatDateTime } from '../../api/format'
+import { describeRecord, formatDateTime } from '../../api/format'
 import type { RecordItem } from '../../api/types'
 import { ErrorState } from '../ErrorState'
 import { LoadingState } from '../LoadingState'
 
 type Props = { records: RecordItem[] | undefined; isPending: boolean; isError: boolean; onRetry: () => void }
-
-/** One-line description of a record's data, per kind. */
-export function describeRecord(r: RecordItem): string {
-  const d = r.data
-  if ('kg' in d) return `${d.kg} kg`
-  if ('vaccine' in d) return d.nextDueAt ? `${d.vaccine}, next due ${formatDate(d.nextDueAt)}` : d.vaccine
-  if ('diagnosis' in d) return d.diagnosis
-  if ('dosage' in d) return `${d.name}: ${d.dosage}${d.durationDays ? ` for ${d.durationDays} days` : ''}`
-  if ('text' in d) return d.text
-  return ''
-}
 
 export function RecordTimeline({ records, isPending, isError, onRetry }: Props) {
   return (

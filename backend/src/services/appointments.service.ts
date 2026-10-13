@@ -18,9 +18,11 @@ import type {
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
+import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import type { Appointment, AppointmentStatus } from '../domain/schema/appointments.js'
 import type { Owner } from '../domain/schema/owners.js'
+import type { RecordRow } from '../domain/schema/records.js'
 import type { NotificationsService } from './notifications.service.js'
 
 export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
@@ -35,6 +37,25 @@ export type CreateAppointmentInput = {
 export type ListFilters = { mine?: boolean; status?: AppointmentStatus; from?: string; to?: string }
 /** What the portals display: the row plus pet, owner and vet names. */
 export type AppointmentDetail = AppointmentView
+
+/** Pre-visit brief (section 7), generated on demand and never stored. */
+export type Brief = {
+  appointment: AppointmentView
+  reason: string
+  triageNote: string | null
+  urgency: 'routine' | 'soon' | 'urgent' | null
+  lastRecords: RecordRow[]
+  dueVaccinations: { recordId: string; vaccine: string; nextDueAt: string; overdue: boolean }[]
+  lastWeight: {
+    kg: number
+    occurredAt: Date
+    trend: 'up' | 'down' | 'stable' | null
+    deltaKg: number | null
+  } | null
+}
+
+const BRIEF_RECORDS = 5
+const DUE_WINDOW_DAYS = 30
 
 /** The status machine (section 7): requested → confirmed | cancelled; confirmed → completed | cancelled | no_show. */
 const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
@@ -54,6 +75,7 @@ export class AppointmentsService {
     private readonly users: UsersRepo,
     private readonly clinics: ClinicsRepo,
     private readonly owners: OwnersRepo,
+    private readonly records: RecordsRepo,
     private readonly notifications: NotificationsService,
     provider: ModelProvider,
     private readonly clock: Clock,
@@ -270,6 +292,29 @@ export class AppointmentsService {
     return this.apply(clinicId, id, { status: 'no_show' })
   }
 
+  /**
+   * Vet of the clinic only: the owner's reason, triage note, the last 5 records, vaccinations due within 30 days
+   * (or overdue), and the last weight with its trend. Computed on demand, nothing stored (section 7).
+   */
+  async brief(actor: Actor, id: string): Promise<Brief> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the pre-visit brief')
+    const clinicId = this.clinicFor(actor, undefined)
+    const view = await this.appointments.findView(clinicId, id)
+    if (!view) throw new NotFoundError('Appointment not found')
+    const rows = await this.appointments.findById(clinicId, id)
+    void rows
+    const records = await this.records.listByPet(clinicId, view.appointment.petId, 200)
+    return {
+      appointment: view,
+      reason: view.appointment.reason,
+      triageNote: view.appointment.triageNote,
+      urgency: view.appointment.urgency,
+      lastRecords: records.slice(0, BRIEF_RECORDS),
+      dueVaccinations: dueVaccinations(records, this.clock.now()),
+      lastWeight: weightTrend(records),
+    }
+  }
+
   // ---- helpers ----------------------------------------------------------------------------------
 
   private assertTransition(current: Appointment, next: AppointmentStatus): void {
@@ -329,4 +374,37 @@ export function ageInYears(birthDate: string | null, now: Date): number | null {
   let age = now.getUTCFullYear() - y
   if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) age--
   return Math.max(age, 0)
+}
+
+/** Vaccinations whose nextDueAt is already past or within the next 30 days, soonest first. */
+export function dueVaccinations(records: RecordRow[], now: Date): Brief['dueVaccinations'] {
+  const today = now.toISOString().slice(0, 10)
+  const horizon = new Date(now.getTime() + DUE_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10)
+  const out: Brief['dueVaccinations'] = []
+  for (const r of records) {
+    if (r.kind !== 'vaccination' || !('vaccine' in r.data) || !r.data.nextDueAt) continue
+    if (r.data.nextDueAt > horizon) continue
+    out.push({
+      recordId: r.id,
+      vaccine: r.data.vaccine,
+      nextDueAt: r.data.nextDueAt,
+      overdue: r.data.nextDueAt < today,
+    })
+  }
+  return out.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
+}
+
+/** The most recent weight and how it moved against the one before (records arrive newest first). */
+export function weightTrend(records: RecordRow[]): Brief['lastWeight'] {
+  const weights = records
+    .filter((r) => r.kind === 'weight' && 'kg' in r.data)
+    .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
+  const last = weights[0]
+  if (!last || !('kg' in last.data)) return null
+  const previous = weights[1]
+  if (!previous || !('kg' in previous.data))
+    return { kg: last.data.kg, occurredAt: last.occurredAt, trend: null, deltaKg: null }
+  const delta = Math.round((last.data.kg - previous.data.kg) * 10) / 10
+  const trend = Math.abs(delta) < 0.1 ? 'stable' : delta > 0 ? 'up' : 'down'
+  return { kg: last.data.kg, occurredAt: last.occurredAt, trend, deltaKg: delta }
 }

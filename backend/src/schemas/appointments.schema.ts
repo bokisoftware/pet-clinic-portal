@@ -1,5 +1,6 @@
 import { Type } from '@sinclair/typebox'
 import { DateTime, DateTimeOut, Id, Nullable } from './common.schema.js'
+import { RecordResponse } from './records.schema.js'
 
 export const AppointmentStatusSchema = Type.Union([
   Type.Literal('requested'),
@@ -63,4 +64,23 @@ export const AppointmentsListQuery = Type.Object({
 
 export const AppointmentQuery = Type.Object({
   clinicId: Type.Optional(Id), // admin-only
+})
+
+export const BriefResponse = Type.Object({
+  appointment: AppointmentResponse,
+  reason: Type.String(),
+  triageNote: Nullable(Type.String()),
+  urgency: Nullable(UrgencySchema),
+  lastRecords: Type.Array(RecordResponse),
+  dueVaccinations: Type.Array(
+    Type.Object({ recordId: Id, vaccine: Type.String(), nextDueAt: Type.String(), overdue: Type.Boolean() }),
+  ),
+  lastWeight: Nullable(
+    Type.Object({
+      kg: Type.Number(),
+      occurredAt: DateTimeOut,
+      trend: Nullable(Type.Union([Type.Literal('up'), Type.Literal('down'), Type.Literal('stable')])),
+      deltaKg: Nullable(Type.Number()),
+    }),
+  ),
 })

@@ -7513,6 +7513,651 @@
         }
       }
     },
+    "/api/v1/appointments/{id}/brief": {
+      "get": {
+        "summary": "Pre-visit brief (vet of the clinic): reason, triage, last records, due vaccinations, weight trend",
+        "tags": [
+          "appointments"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "appointment",
+                    "reason",
+                    "triageNote",
+                    "urgency",
+                    "lastRecords",
+                    "dueVaccinations",
+                    "lastWeight"
+                  ],
+                  "properties": {
+                    "appointment": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "petId",
+                        "clinicId",
+                        "vetUserId",
+                        "startsAt",
+                        "endsAt",
+                        "status",
+                        "reason",
+                        "urgency",
+                        "triageNote",
+                        "cancelledByUserId",
+                        "cancelReason",
+                        "createdAt",
+                        "petName",
+                        "petSpecies",
+                        "ownerId",
+                        "ownerDisplayName",
+                        "vetDisplayName"
+                      ],
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "petId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "clinicId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "vetUserId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "startsAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "endsAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "status": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "requested"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "confirmed"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "completed"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "cancelled"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "no_show"
+                              ]
+                            }
+                          ]
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "urgency": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "routine"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "soon"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "urgent"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "triageNote": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cancelledByUserId": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cancelReason": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "petName": {
+                          "type": "string"
+                        },
+                        "petSpecies": {
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "ownerDisplayName": {
+                          "type": "string"
+                        },
+                        "vetDisplayName": {
+                          "type": "string"
+                        }
+                      },
+                      "title": "Appointment"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "triageNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "urgency": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "routine"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "soon"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "urgent"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastRecords": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "petId",
+                          "clinicId",
+                          "authorUserId",
+                          "kind",
+                          "occurredAt",
+                          "data",
+                          "summary",
+                          "createdAt"
+                        ],
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "petId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "clinicId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "authorUserId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "kind": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "weight"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "vaccination"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "medication"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "visit"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "note"
+                                ]
+                              }
+                            ]
+                          },
+                          "occurredAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "data": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "required": [
+                                  "kg"
+                                ],
+                                "properties": {
+                                  "kg": {
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 500,
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "vaccine"
+                                ],
+                                "properties": {
+                                  "vaccine": {
+                                    "minLength": 1,
+                                    "maxLength": 120,
+                                    "type": "string"
+                                  },
+                                  "nextDueAt": {
+                                    "format": "date",
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "dosage"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "minLength": 1,
+                                    "maxLength": 120,
+                                    "type": "string"
+                                  },
+                                  "dosage": {
+                                    "minLength": 1,
+                                    "maxLength": 200,
+                                    "type": "string"
+                                  },
+                                  "durationDays": {
+                                    "minimum": 1,
+                                    "maximum": 3650,
+                                    "type": "integer"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "diagnosis",
+                                  "medications"
+                                ],
+                                "properties": {
+                                  "diagnosis": {
+                                    "minLength": 1,
+                                    "maxLength": 500,
+                                    "type": "string"
+                                  },
+                                  "medications": {
+                                    "maxItems": 20,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "required": [
+                                        "name",
+                                        "dosage",
+                                        "durationDays"
+                                      ],
+                                      "properties": {
+                                        "name": {
+                                          "minLength": 1,
+                                          "maxLength": 120,
+                                          "type": "string"
+                                        },
+                                        "dosage": {
+                                          "minLength": 1,
+                                          "maxLength": 200,
+                                          "type": "string"
+                                        },
+                                        "durationDays": {
+                                          "minimum": 1,
+                                          "maximum": 3650,
+                                          "type": "integer"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "followUpAt": {
+                                    "format": "date",
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "text"
+                                ],
+                                "properties": {
+                                  "text": {
+                                    "minLength": 1,
+                                    "maxLength": 2000,
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "summary": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "dueVaccinations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "recordId",
+                          "vaccine",
+                          "nextDueAt",
+                          "overdue"
+                        ],
+                        "properties": {
+                          "recordId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "vaccine": {
+                            "type": "string"
+                          },
+                          "nextDueAt": {
+                            "type": "string"
+                          },
+                          "overdue": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "lastWeight": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "kg",
+                            "occurredAt",
+                            "trend",
+                            "deltaKg"
+                          ],
+                          "properties": {
+                            "kg": {
+                              "type": "number"
+                            },
+                            "occurredAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "trend": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "up"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "down"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "stable"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "deltaKg": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments": {
       "get": {
         "summary": "Appointments (owner: own pets; vet: own clinic, ?mine; admin: ?clinicId + filters)",
@@ -7771,8 +8416,7 @@
                       "vetDisplayName": {
                         "type": "string"
                       }
-                    },
-                    "title": "Appointment"
+                    }
                   }
                 }
               }

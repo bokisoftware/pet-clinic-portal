@@ -7,6 +7,7 @@ import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
+import { FakeRecordsRepository } from '../../test/fakes/records.repository.js'
 import { fakeNotifications } from '../../test/fakes/notifications.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { AppointmentsService, type Actor } from './appointments.service.js'
@@ -21,6 +22,7 @@ describe('AppointmentsService', () => {
   let pets: FakePetsRepository
   let clinics: FakeClinicsRepository
   let appointments: FakeAppointmentsRepository
+  let records: FakeRecordsRepository
   let clock: FakeClock
   let service: AppointmentsService
   let notifications: ReturnType<typeof fakeNotifications>
@@ -40,6 +42,7 @@ describe('AppointmentsService', () => {
     pets = new FakePetsRepository(owners, users)
     clinics = new FakeClinicsRepository()
     appointments = new FakeAppointmentsRepository({ pets, owners, users })
+    records = new FakeRecordsRepository({ pets, owners, users })
     clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z')) // Sunday before
     notifications = fakeNotifications(clock)
     service = new AppointmentsService(
@@ -48,6 +51,7 @@ describe('AppointmentsService', () => {
       users,
       clinics,
       owners,
+      records,
       notifications.service,
       new FakeProvider(),
       clock,
@@ -201,6 +205,7 @@ describe('AppointmentsService', () => {
         users,
         clinics,
         owners,
+        records,
         notifications.service,
         failing,
         clock,
@@ -215,6 +220,63 @@ describe('AppointmentsService', () => {
       expect(v.appointment.status).toBe('requested')
       expect(v.appointment.urgency).toBeNull()
       expect(v.appointment.triageNote).toBeNull()
+    })
+  })
+
+  describe('brief (section 7)', () => {
+    const rec = (
+      kind: 'weight' | 'vaccination' | 'note',
+      occurredAt: string,
+      data: Record<string, unknown>,
+    ) =>
+      records.create({
+        petId: maxId,
+        clinicId: clinicA,
+        authorUserId: 'v',
+        kind,
+        occurredAt: new Date(occurredAt),
+        data: data as never,
+      })
+
+    it('contains the reason, triage note, the last 5 records, due vaccinations and the weight trend', async () => {
+      await rec('weight', '2026-03-01T00:00:00Z', { kg: 30.2 })
+      await rec('weight', '2026-05-01T00:00:00Z', { kg: 31.8 })
+      await rec('weight', '2026-06-01T00:00:00Z', { kg: 32.5 })
+      await rec('vaccination', '2025-06-20T00:00:00Z', { vaccine: 'Rabies', nextDueAt: '2026-06-20' })
+      await rec('vaccination', '2025-10-01T00:00:00Z', { vaccine: 'DHPP', nextDueAt: '2026-08-20' })
+      await rec('vaccination', '2025-01-01T00:00:00Z', { vaccine: 'Lepto', nextDueAt: '2026-06-01' })
+      for (let i = 0; i < 3; i++) await rec('note', `2026-06-0${i + 2}T00:00:00Z`, { text: `n${i}` })
+      const a = await book({ reason: 'Follow-up on ear infection' })
+      const brief = await service.brief(vetA, a.appointment.id)
+      expect(brief.reason).toBe('Follow-up on ear infection')
+      expect(brief.urgency).toBe('routine')
+      expect(brief.lastRecords).toHaveLength(5)
+      expect(brief.lastRecords[0]?.occurredAt.toISOString()).toBe('2026-06-04T00:00:00.000Z')
+      expect(brief.dueVaccinations).toEqual([
+        { recordId: expect.any(String), vaccine: 'Lepto', nextDueAt: '2026-06-01', overdue: true },
+        { recordId: expect.any(String), vaccine: 'Rabies', nextDueAt: '2026-06-20', overdue: false },
+      ])
+      expect(brief.lastWeight).toMatchObject({ kg: 32.5, trend: 'up', deltaKg: 0.7 })
+    })
+
+    it('a single weight has no trend; no records yields null and empty lists', async () => {
+      const a = await book()
+      const empty = await service.brief(vetA, a.appointment.id)
+      expect(empty.lastWeight).toBeNull()
+      expect(empty.lastRecords).toEqual([])
+      await rec('weight', '2026-06-01T00:00:00Z', { kg: 30 })
+      expect((await service.brief(vetA, a.appointment.id)).lastWeight).toMatchObject({
+        kg: 30,
+        trend: null,
+        deltaKg: null,
+      })
+    })
+
+    it('owners and admins are refused; a vet of another clinic gets 404', async () => {
+      const a = await book()
+      await expect(service.brief(mia, a.appointment.id)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.brief(admin, a.appointment.id)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.brief(vetB, a.appointment.id)).rejects.toBeInstanceOf(NotFoundError)
     })
   })
 

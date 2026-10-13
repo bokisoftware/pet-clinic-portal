@@ -7,9 +7,10 @@ import {
   AppointmentsListQuery,
   CancelAppointmentBody,
   CreateAppointmentBody,
+  BriefResponse,
 } from '../schemas/appointments.schema.js'
 import { errorResponses, IdParams } from '../schemas/common.schema.js'
-import type { AppointmentDetail, AppointmentsService } from '../services/appointments.service.js'
+import type { AppointmentDetail, AppointmentsService, Brief } from '../services/appointments.service.js'
 
 // /appointments (section 10). Owners book; vets and admins drive the status machine.
 
@@ -40,8 +41,28 @@ function toResponse(view: AppointmentDetail) {
   }
 }
 
+function toBrief(b: Brief) {
+  return { ...b, appointment: toResponse(b.appointment) }
+}
+
 export function appointmentsController(service: AppointmentsService): FastifyPluginAsyncTypebox {
   return async (app) => {
+    app.get(
+      '/:id/brief',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          tags: ['appointments'],
+          summary:
+            'Pre-visit brief (vet of the clinic): reason, triage, last records, due vaccinations, weight trend',
+          ...secured,
+          params: IdParams,
+          response: { 200: BriefResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => toBrief(await service.brief(request.user, request.params.id)),
+    )
+
     app.get(
       '',
       {

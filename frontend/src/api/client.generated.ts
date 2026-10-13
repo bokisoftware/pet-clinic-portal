@@ -2779,6 +2779,174 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{id}/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pre-visit brief (vet of the clinic): reason, triage, last records, due vaccinations, weight trend */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Appointment */
+                            appointment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                petId: string;
+                                /** Format: uuid */
+                                clinicId: string;
+                                /** Format: uuid */
+                                vetUserId: string;
+                                /** Format: date-time */
+                                startsAt: string;
+                                /** Format: date-time */
+                                endsAt: string;
+                                status: "requested" | "confirmed" | "completed" | "cancelled" | "no_show";
+                                reason: string;
+                                urgency: ("routine" | "soon" | "urgent") | null;
+                                triageNote: string | null;
+                                cancelledByUserId: string | null;
+                                cancelReason: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                petName: string;
+                                petSpecies: string;
+                                /** Format: uuid */
+                                ownerId: string;
+                                ownerDisplayName: string;
+                                vetDisplayName: string;
+                            };
+                            reason: string;
+                            triageNote: string | null;
+                            urgency: ("routine" | "soon" | "urgent") | null;
+                            lastRecords: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                petId: string;
+                                /** Format: uuid */
+                                clinicId: string;
+                                /** Format: uuid */
+                                authorUserId: string;
+                                kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                                /** Format: date-time */
+                                occurredAt: string;
+                                data: {
+                                    kg: number;
+                                } | {
+                                    vaccine: string;
+                                    /** Format: date */
+                                    nextDueAt?: string;
+                                } | {
+                                    name: string;
+                                    dosage: string;
+                                    durationDays?: number;
+                                } | {
+                                    diagnosis: string;
+                                    medications: {
+                                        name: string;
+                                        dosage: string;
+                                        durationDays: number;
+                                    }[];
+                                    /** Format: date */
+                                    followUpAt?: string;
+                                } | {
+                                    text: string;
+                                };
+                                summary: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            dueVaccinations: {
+                                /** Format: uuid */
+                                recordId: string;
+                                vaccine: string;
+                                nextDueAt: string;
+                                overdue: boolean;
+                            }[];
+                            lastWeight: {
+                                kg: number;
+                                /** Format: date-time */
+                                occurredAt: string;
+                                trend: ("up" | "down" | "stable") | null;
+                                deltaKg: number | null;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/appointments": {
         parameters: {
             query?: never;
