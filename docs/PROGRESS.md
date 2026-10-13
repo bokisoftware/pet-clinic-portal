@@ -4,7 +4,7 @@
 - [x] 01 Repo scaffold
 - [x] 02 Database + seed foundation
 - [x] 03 Clinics (read side) + Auth (API)
-- [ ] 04 Auth (web + e2e)
+- [x] 04 Auth (web + e2e)
 - [ ] 05 Clinics & staff (API, write side)
 - [ ] 06 Owners & pets (API)
 - [ ] 07 Owner portal: pets (web + e2e)

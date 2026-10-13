@@ -1,0 +1,25 @@
+.register-page {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .clinic {
+    color: var(--mui-palette-primary-main);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .submit {
+    align-self: flex-start;
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+}

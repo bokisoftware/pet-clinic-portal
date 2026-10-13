@@ -23,7 +23,7 @@ export const MeResponse = Type.Object(
     email: Type.String(),
     role: RoleSchema,
     displayName: Type.String(),
-    clinicId: Nullable(Id),
+    clinicId: Nullable(Id), // response
     clinicSlug: Nullable(Type.String()),
   },
   { $id: 'Me' },

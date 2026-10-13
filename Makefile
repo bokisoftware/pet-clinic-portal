@@ -4,6 +4,7 @@ SHELL := /bin/bash
 
 export UID := $(shell id -u)
 export GID := $(shell id -g)
+export COMPOSE_IGNORE_ORPHANS := 1
 
 # Optional root .env overrides host port mappings (see .env.example); compose reads it too.
 -include .env

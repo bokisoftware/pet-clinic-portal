@@ -1,0 +1,15 @@
+.admin-login-page {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .kicker {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+}

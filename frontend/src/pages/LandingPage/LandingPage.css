@@ -1,14 +1,38 @@
 .landing-page {
   padding-top: 64px;
   padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 
   .title {
-    margin-bottom: 8px;
+    margin-bottom: -8px;
   }
 
   .subtitle {
     color: var(--mui-palette-text-secondary);
-    margin-bottom: 32px;
+  }
+
+  .clinic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .clinic-action {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .clinic-address {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .admin {
+    color: var(--mui-palette-text-secondary);
   }
 
   .health-row {

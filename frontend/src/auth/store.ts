@@ -1,12 +1,56 @@
-// Access token lives in memory only (section 18.4). Refresh happens via the httpOnly cookie.
-// Step 4 adds the full store (user claims, listeners); step 1 only needs the token accessor.
+import type { Me } from '../api/types'
 
-let accessToken: string | null = null
+// Access token and session user live in memory only (section 18.4); the refresh token is an httpOnly cookie.
+// A tiny external store read through useSyncExternalStore; no global state library.
 
-export function getAccessToken(): string | null {
-  return accessToken
+export type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
+
+export type AuthState = {
+  status: AuthStatus
+  accessToken: string | null
+  user: Me | null
 }
 
-export function setAccessToken(token: string | null): void {
-  accessToken = token
+let state: AuthState = { status: 'loading', accessToken: null, user: null }
+const listeners = new Set<() => void>()
+
+function emit() {
+  for (const l of listeners) l()
+}
+
+export function getAuthState(): AuthState {
+  return state
+}
+
+export function subscribeAuth(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+export function getAccessToken(): string | null {
+  return state.accessToken
+}
+
+export function setSession(accessToken: string, user: Me): void {
+  state = { status: 'authenticated', accessToken, user }
+  emit()
+}
+
+export function clearSession(): void {
+  state = { status: 'anonymous', accessToken: null, user: null }
+  emit()
+}
+
+/** Home route for a session user (section 16.3 "Lands on"). */
+export function homeFor(user: Me): string {
+  if (user.role === 'admin') return '/admin/clinics'
+  if (user.role === 'vet') return `/c/${user.clinicSlug}/vet/schedule`
+  return `/c/${user.clinicSlug}/owner/pets`
+}
+
+/** Login route for a portal. */
+export function loginFor(clinicSlug: string | null): string {
+  return clinicSlug === null ? '/admin/login' : `/c/${clinicSlug}/login`
 }

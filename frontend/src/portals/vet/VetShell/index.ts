@@ -1,0 +1,1 @@
+export { VetShell } from './VetShell'

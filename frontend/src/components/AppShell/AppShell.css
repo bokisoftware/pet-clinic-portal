@@ -1,0 +1,59 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--mui-palette-background-default);
+
+  .toolbar {
+    gap: 8px;
+  }
+
+  .title {
+    margin-right: 16px;
+    white-space: nowrap;
+  }
+
+  .nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-link.active {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .bell-slot {
+    display: flex;
+    align-items: center;
+  }
+
+  .user {
+    margin-right: 8px;
+    opacity: 0.9;
+  }
+
+  .content {
+    padding-top: 24px;
+    padding-bottom: 48px;
+    flex: 1;
+  }
+
+  &.admin .MuiAppBar-root {
+    background: var(--mui-palette-grey-900);
+  }
+
+  @media (max-width: 600px) {
+    .title {
+      display: none;
+    }
+
+    .user {
+      display: none;
+    }
+  }
+}

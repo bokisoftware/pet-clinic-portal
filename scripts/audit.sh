@@ -4,7 +4,9 @@
 # Exits non-zero on any hit and prints file:line for each.
 
 set -u
-status=0
+# `fail` runs inside pipelines (subshells), so the failure flag is a file, not a variable.
+flag=$(mktemp)
+trap 'rm -f "$flag"' EXIT
 
 fail() {
   # $1 = rule description, stdin = grep output (file:line:content)
@@ -12,7 +14,7 @@ fail() {
   if [ -n "$hits" ]; then
     echo "AUDIT FAIL: $1"
     echo "$hits" | sed 's/^/  /'
-    status=1
+    echo 1 > "$flag"
   fi
 }
 
@@ -36,10 +38,11 @@ fi
 if exists backend/src; then
   scan backend/src '\.ts$' 'process\.env' | grep -v '^backend/src/common/config.ts:' | fail 'process.env outside common/config.ts (13)'
   scan backend/src '\.ts$' 'console\.(log|error|warn|info|debug)\(' | fail 'console.* in backend/src (17: use the logger)'
-  scan backend/src '\.ts$' ':[[:space:]]*any([^A-Za-z0-9_]|$)|[^A-Za-z0-9_]as any([^A-Za-z0-9_]|$)|as unknown as' | fail 'any / as unknown as in backend/src (17)'
+  scan backend/src '\.ts$' ':[[:space:]]*any([^A-Za-z0-9_]|$)|[^A-Za-z0-9_]as any([^A-Za-z0-9_]|$)|as unknown as' | grep -vE ':[0-9]+:[[:space:]]*(//|/?\*)' | fail 'any / as unknown as in backend/src (17)'
   scan backend/src '\.ts$' 'AllClinics\(' | grep -vE '^backend/src/(jobs|domain/repositories)/' | grep -vE '^backend/src/[^:]*\.test\.ts:' | fail 'AllClinics( outside jobs/ and domain/repositories/ (12.6)'
   if exists backend/src/schemas; then
-    scan backend/src/schemas '\.ts$' '(^|[^A-Za-z0-9_])clinicId([^A-Za-z0-9_]|$)' | grep -v '// admin-only' | grep -vE ':[0-9]+:[[:space:]]*//' | fail 'clinicId in a request schema without a trailing `// admin-only` comment (8, 22.9)'
+    # Request schemas: `// admin-only` on the same line. Response schemas: `// response` on the same line.
+    scan backend/src/schemas '\.ts$' '(^|[^A-Za-z0-9_])clinicId([^A-Za-z0-9_]|$)' | grep -v '// admin-only' | grep -v '// response' | grep -vE ':[0-9]+:[[:space:]]*//' | fail 'clinicId in a request schema without a trailing `// admin-only` comment (8, 22.9)'
   fi
 fi
 
@@ -61,7 +64,8 @@ for dir in e2e/tests e2e/fixtures; do
   scan "$dir" '\.ts$' 'waitForTimeout\(' | fail "$dir: waitForTimeout( in e2e (14)"
 done
 
-if [ "$status" -eq 0 ]; then
-  echo "audit: clean"
+if [ -s "$flag" ]; then
+  exit 1
 fi
-exit $status
+echo "audit: clean"
+exit 0

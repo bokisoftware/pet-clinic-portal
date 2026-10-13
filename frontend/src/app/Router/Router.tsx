@@ -1,15 +1,52 @@
 import './Router.css'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { useAuthBootstrap } from '../../auth/useAuth'
+import { AdminLoginPage } from '../../pages/AdminLoginPage'
 import { LandingPage } from '../../pages/LandingPage'
+import { LoginPage } from '../../pages/LoginPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
+import { RegisterPage } from '../../pages/RegisterPage'
+import { AdminShell } from '../../portals/admin/AdminShell'
+import { ClinicsPage } from '../../portals/admin/pages/ClinicsPage'
+import { OwnerShell } from '../../portals/owner/OwnerShell'
+import { PetListPage } from '../../portals/owner/pages/PetListPage'
+import { SchedulePage } from '../../portals/vet/pages/SchedulePage'
+import { VetShell } from '../../portals/vet/VetShell'
+import { RoleGate } from './RoleGate'
 
-// Routes from section 18.6. Portal routes are added per build step.
+// Routes from section 18.6. Portal routes are nested under a RoleGate + shell.
 export function Router() {
+  useAuthBootstrap()
   return (
     <BrowserRouter>
       <div className="router">
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/c/:clinicSlug/login" element={<LoginPage />} />
+          <Route path="/c/:clinicSlug/register" element={<RegisterPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+
+          <Route path="/c/:clinicSlug/owner" element={<RoleGate role="owner" />}>
+            <Route element={<OwnerShell />}>
+              <Route index element={<Navigate to="pets" replace />} />
+              <Route path="pets" element={<PetListPage />} />
+            </Route>
+          </Route>
+
+          <Route path="/c/:clinicSlug/vet" element={<RoleGate role="vet" />}>
+            <Route element={<VetShell />}>
+              <Route index element={<Navigate to="schedule" replace />} />
+              <Route path="schedule" element={<SchedulePage />} />
+            </Route>
+          </Route>
+
+          <Route path="/admin" element={<RoleGate role="admin" />}>
+            <Route element={<AdminShell />}>
+              <Route index element={<Navigate to="clinics" replace />} />
+              <Route path="clinics" element={<ClinicsPage />} />
+            </Route>
+          </Route>
+
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>

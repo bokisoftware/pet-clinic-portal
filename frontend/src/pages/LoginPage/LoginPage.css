@@ -1,0 +1,23 @@
+.login-page {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .clinic {
+    color: var(--mui-palette-primary-main);
+  }
+
+  .title {
+    margin-bottom: 8px;
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  @media (max-width: 600px) {
+    padding-top: 24px;
+  }
+}

@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test'
+import { loginViaUi } from '../../fixtures/auth.js'
+import { credentials, loginUrl, user, userKeys } from '../../fixtures/seed.js'
+
+// Every seeded credential (section 16.3) logs in, lands on its portal, shows the right badge, logs out.
+test.describe('seeded credentials', () => {
+  for (const key of userKeys()) {
+    test(`${key} logs in and lands on the ${user(key).role} portal`, async ({ page }) => {
+      const c = credentials(key)
+      await loginViaUi(page, key)
+      await expect(page.getByTestId('shell-user-name')).toHaveText(user(key).displayName)
+
+      // Unread badge: hidden when the expected count is 0 (the bell itself arrives in step 11).
+      const expected = user(key).expectedUnread
+      if (expected === 0) await expect(page.getByTestId('notification-badge')).toHaveCount(0)
+
+      await page.getByTestId('logout-button').click()
+      await expect(page).toHaveURL(loginUrl(key))
+      await expect(page.getByTestId(c.role === 'admin' ? 'admin-login-page' : 'login-page')).toBeVisible()
+    })
+  }
+
+  test('a wrong password shows an error and stays on the login page', async ({ page }) => {
+    const c = credentials('miaWalker')
+    await page.goto(loginUrl('miaWalker'))
+    await page.getByTestId('email-input').fill(c.email)
+    await page.getByTestId('password-input').fill('definitely-wrong')
+    await page.getByTestId('login-button').click()
+    await expect(page.getByTestId('login-error')).toContainText('incorrect')
+    await expect(page).toHaveURL(loginUrl('miaWalker'))
+  })
+
+  test('a session survives a reload through the refresh cookie', async ({ page }) => {
+    await loginViaUi(page, 'anaNovak')
+    await page.reload()
+    await expect(page.getByTestId('vet-shell')).toBeVisible()
+  })
+})
