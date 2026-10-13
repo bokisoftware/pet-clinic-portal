@@ -18,3 +18,8 @@ export type CreatePetInput = NonNullable<
 export type UpdatePetInput = NonNullable<
   paths['/api/v1/pets/{id}']['patch']['requestBody']
 >['content']['application/json']
+
+export type Notification = Json<paths['/api/v1/notifications']['get']['responses']['200']>['items'][number]
+export type NotificationKind = Notification['kind']
+export type Appointment = Json<paths['/api/v1/appointments/{id}']['get']['responses']['200']>
+export type AppointmentStatus = Appointment['status']

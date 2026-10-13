@@ -9,8 +9,10 @@ import { RegisterPage } from '../../pages/RegisterPage'
 import { AdminShell } from '../../portals/admin/AdminShell'
 import { ClinicsPage } from '../../portals/admin/pages/ClinicsPage'
 import { OwnerShell } from '../../portals/owner/OwnerShell'
+import { AppointmentsPage } from '../../portals/owner/pages/AppointmentsPage'
 import { PetDetailPage } from '../../portals/owner/pages/PetDetailPage'
 import { PetListPage } from '../../portals/owner/pages/PetListPage'
+import { AppointmentPage } from '../../portals/vet/pages/AppointmentPage'
 import { SchedulePage } from '../../portals/vet/pages/SchedulePage'
 import { VetShell } from '../../portals/vet/VetShell'
 import { RoleGate } from './RoleGate'
@@ -32,6 +34,7 @@ export function Router() {
               <Route index element={<Navigate to="pets" replace />} />
               <Route path="pets" element={<PetListPage />} />
               <Route path="pets/:petId" element={<PetDetailPage />} />
+              <Route path="appointments" element={<AppointmentsPage />} />
             </Route>
           </Route>
 
@@ -39,6 +42,7 @@ export function Router() {
             <Route element={<VetShell />}>
               <Route index element={<Navigate to="schedule" replace />} />
               <Route path="schedule" element={<SchedulePage />} />
+              <Route path="appointments/:appointmentId" element={<AppointmentPage />} />
             </Route>
           </Route>
 

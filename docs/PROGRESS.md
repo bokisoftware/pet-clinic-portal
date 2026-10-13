@@ -11,7 +11,7 @@
 - [x] 08 Records (API)
 - [x] 09 Appointments (API)
 - [x] 10 Notifications core (API)
-- [ ] 11 Notification bell (web + e2e)
+- [x] 11 Notification bell (web + e2e)
 - [ ] 12 Owner portal: records + booking (web + e2e)
 - [ ] 13 Vet portal: schedule + patients + visits (web + e2e)
 - [ ] 14 Admin portal: clinics, staff, patients (web + e2e)

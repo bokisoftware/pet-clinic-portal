@@ -1,0 +1,118 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Notification } from '../../api/types'
+import { clearSession, setSession } from '../../auth/store'
+import { server } from '../../test-utils/msw'
+import { renderWithProviders } from '../../test-utils/render'
+
+// A minimal in-memory socket: the hook only needs on/off and we need emit to simulate the server.
+type Handler = (...args: unknown[]) => void
+const { handlers, fakeSocket } = vi.hoisted(() => {
+  const handlers = new Map<string, Set<Handler>>()
+  const fakeSocket = {
+    connected: false,
+    active: false,
+    on: (event: string, h: Handler) => {
+      handlers.set(event, (handlers.get(event) ?? new Set()).add(h))
+      return fakeSocket
+    },
+    off: (event: string, h: Handler) => {
+      handlers.get(event)?.delete(h)
+      return fakeSocket
+    },
+    emit: (event: string, ...args: unknown[]) => {
+      for (const h of handlers.get(event) ?? []) h(...args)
+    },
+    connect: () => undefined,
+    disconnect: () => undefined,
+  }
+  return { handlers, fakeSocket }
+})
+vi.mock('../../realtime/socket', () => ({
+  socket: fakeSocket,
+  connectSocket: () => undefined,
+  disconnectSocket: () => undefined,
+}))
+
+import { NotificationBell } from './NotificationBell'
+
+const vet = {
+  id: 'v1',
+  email: 'v@x',
+  role: 'vet' as const,
+  displayName: 'Dr',
+  clinicId: 'c1',
+  clinicSlug: 'north-paws',
+}
+const n = (id: string, over: Partial<Notification> = {}): Notification => ({
+  id,
+  clinicId: 'c1',
+  recipientUserId: 'v1',
+  kind: 'appointment.requested',
+  title: `Booking ${id}`,
+  body: 'b',
+  data: { appointmentId: `a-${id}`, petId: 'p1' },
+  readAt: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  ...over,
+})
+
+describe('NotificationBell', () => {
+  let unread = 1
+  let items: Notification[] = []
+  const readCalls: string[] = []
+
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterAll(() => server.close())
+  afterEach(() => {
+    server.resetHandlers()
+    handlers.clear()
+  })
+  beforeEach(() => {
+    unread = 1
+    items = [n('1'), n('2', { readAt: '2026-01-02T00:00:00.000Z' })]
+    readCalls.length = 0
+    setSession('tok', vet)
+    server.use(
+      http.get('/api/v1/notifications', () => HttpResponse.json({ items, nextCursor: null })),
+      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: unread })),
+      http.post('/api/v1/notifications/:id/read', ({ params }) => {
+        readCalls.push(String(params['id']))
+        unread = 0
+        return HttpResponse.json({ ...n(String(params['id'])), readAt: '2026-01-03T00:00:00.000Z' })
+      }),
+    )
+  })
+  afterEach(() => clearSession())
+
+  it('shows the unread count in the badge and lists the inbox when opened', async () => {
+    renderWithProviders(<NotificationBell />)
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
+    await userEvent.click(screen.getByTestId('notification-bell'))
+    expect(await screen.findByTestId('notification-menu')).toBeInTheDocument()
+    expect(screen.getAllByTestId('notification-item')).toHaveLength(2)
+  })
+
+  it('a socket notification:new prepends the item and notification:unread-count updates the badge live', async () => {
+    renderWithProviders(<NotificationBell />)
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
+    fakeSocket.emit('notification:new', { notification: n('3', { title: 'Booking 3' }) })
+    fakeSocket.emit('notification:unread-count', { count: 2 })
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('2'))
+    await userEvent.click(screen.getByTestId('notification-bell'))
+    const rows = await screen.findAllByTestId('notification-item')
+    expect(rows[0]).toHaveTextContent('Booking 3')
+  })
+
+  it('clicking an unread item marks it read; the badge is hidden at 0', async () => {
+    renderWithProviders(<NotificationBell />)
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
+    await userEvent.click(screen.getByTestId('notification-bell'))
+    const rows = await screen.findAllByTestId('notification-item')
+    await userEvent.click(rows[0]!)
+    await waitFor(() => expect(readCalls).toEqual(['1']))
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveClass(/MuiBadge-invisible/))
+  })
+})

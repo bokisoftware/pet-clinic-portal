@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { theme } from '../theme'
+import { SocketProvider } from './SocketProvider'
 
 type Props = { children: ReactNode }
 
@@ -19,7 +20,9 @@ export function Providers({ children }: Props) {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <QueryClientProvider client={queryClient}>
-          <div className="providers">{children}</div>
+          <SocketProvider>
+            <div className="providers">{children}</div>
+          </SocketProvider>
         </QueryClientProvider>
       </ThemeProvider>
     </StyledEngineProvider>

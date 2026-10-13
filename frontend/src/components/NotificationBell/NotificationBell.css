@@ -1,0 +1,10 @@
+.notification-bell {
+  display: flex;
+  align-items: center;
+}
+
+.notification-bell-paper {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  max-height: 480px;
+}

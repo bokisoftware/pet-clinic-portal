@@ -10,9 +10,11 @@ test.describe('seeded credentials', () => {
       await loginViaUi(page, key)
       await expect(page.getByTestId('shell-user-name')).toHaveText(user(key).displayName)
 
-      // Unread badge: hidden when the expected count is 0 (the bell itself arrives in step 11).
+      // Unread badge per section 16.3: hidden at 0, otherwise the count.
       const expected = user(key).expectedUnread
-      if (expected === 0) await expect(page.getByTestId('notification-badge')).toHaveCount(0)
+      await expect(page.getByTestId('notification-bell')).toBeVisible()
+      if (expected === 0) await expect(page.getByTestId('notification-badge')).toBeHidden()
+      else await expect(page.getByTestId('notification-badge')).toHaveText(String(expected))
 
       await page.getByTestId('logout-button').click()
       await expect(page).toHaveURL(loginUrl(key))

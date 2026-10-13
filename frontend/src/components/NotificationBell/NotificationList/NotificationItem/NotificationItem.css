@@ -1,0 +1,42 @@
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  white-space: normal;
+  padding: 8px 16px;
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .kind {
+    color: var(--mui-palette-primary-main);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .title {
+    font-weight: 500;
+  }
+
+  .body {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .dot {
+    margin-top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mui-palette-error-main);
+    flex-shrink: 0;
+  }
+
+  &.unread {
+    background: var(--mui-palette-action-hover);
+  }
+}

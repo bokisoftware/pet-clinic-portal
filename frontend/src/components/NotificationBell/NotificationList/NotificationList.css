@@ -1,0 +1,22 @@
+.notification-list {
+  display: flex;
+  flex-direction: column;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+  }
+
+  .empty {
+    padding: 16px;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}

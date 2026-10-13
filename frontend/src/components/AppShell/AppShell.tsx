@@ -1,5 +1,4 @@
 import './AppShell.css'
-import type { ReactNode } from 'react'
 import AppBar from '@mui/material/AppBar'
 import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
@@ -9,6 +8,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import clsx from 'clsx'
 import { useAuth } from '../../auth/useAuth'
 import { loginFor } from '../../auth/store'
+import { NotificationBell } from '../NotificationBell'
 
 export type NavItem = { to: string; label: string; testId: string }
 
@@ -16,11 +16,10 @@ type Props = {
   title: string
   portal: 'owner' | 'vet' | 'admin'
   nav: NavItem[]
-  bell?: ReactNode
 }
 
 // Shared frame for the three portals: AppBar, navigation slot, NotificationBell slot, logout (section 3).
-export function AppShell({ title, portal, nav, bell }: Props) {
+export function AppShell({ title, portal, nav }: Props) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -52,7 +51,9 @@ export function AppShell({ title, portal, nav, bell }: Props) {
             ))}
           </nav>
           <div className="spacer" />
-          <div className="bell-slot">{bell}</div>
+          <div className="bell-slot">
+            <NotificationBell />
+          </div>
           <Typography className="user" variant="body2" data-testid="shell-user-name">
             {user?.displayName}
           </Typography>

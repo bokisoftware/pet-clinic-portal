@@ -1,0 +1,30 @@
+.appointment-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .back {
+    align-self: flex-start;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    margin: 0;
+
+    dt {
+      color: var(--mui-palette-text-secondary);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+}
