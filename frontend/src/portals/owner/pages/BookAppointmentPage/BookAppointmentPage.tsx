@@ -30,7 +30,10 @@ export function BookAppointmentPage() {
   const [petId, setPetId] = useState(search.get('petId') ?? '')
   const [vetUserId, setVetUserId] = useState<string | undefined>(undefined)
   const [date, setDate] = useState('')
-  const [durationMinutes, setDuration] = useState(30)
+  const [durationMinutes, setDuration] = useState(() => {
+    const d = Number(search.get('duration'))
+    return DURATIONS.includes(d) ? d : 30
+  })
   const [startsAt, setStartsAt] = useState<string | undefined>(undefined)
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)

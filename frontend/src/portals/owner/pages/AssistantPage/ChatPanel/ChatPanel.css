@@ -1,0 +1,56 @@
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 240px;
+    padding: 16px;
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: var(--mui-shape-borderRadius);
+    background: var(--mui-palette-background-paper);
+  }
+
+  .empty,
+  .thinking {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .message {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: var(--mui-shape-borderRadius);
+
+    &.user {
+      align-self: flex-end;
+      background: var(--mui-palette-primary-main);
+      color: var(--mui-palette-primary-contrastText);
+    }
+
+    &.assistant {
+      align-self: flex-start;
+      background: var(--mui-palette-action-hover);
+    }
+  }
+
+  .book {
+    align-self: flex-start;
+  }
+
+  .composer {
+    display: flex;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .message {
+      max-width: 100%;
+    }
+  }
+}

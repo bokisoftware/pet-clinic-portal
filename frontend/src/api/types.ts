@@ -55,3 +55,6 @@ export type KnowledgeArticle = Json<paths['/api/v1/admin/knowledge']['get']['res
 export type CreateArticleInput = NonNullable<
   paths['/api/v1/admin/knowledge']['post']['requestBody']
 >['content']['application/json']
+
+export type AssistantReply = Json<paths['/api/v1/pets/{id}/assistant']['post']['responses']['200']>
+export type Citation = AssistantReply['citations'][number]

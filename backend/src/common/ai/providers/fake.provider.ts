@@ -20,15 +20,28 @@ function hash32(text: string): number {
   return h >>> 0
 }
 
+// Function words carry no topic; dropping them lets content words ("ears", "hay") decide the neighbours.
+const STOPWORDS = new Set(
+  'a an and are as at be by can do for from has have he her his how i if in into is it its me my no not of on or our out she should so than that the their them then they this to up us was we what when which who will with you your'.split(
+    ' ',
+  ),
+)
+
 export function fakeEmbedding(text: string): number[] {
   const v = new Array<number>(DIMENSIONS).fill(0)
-  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
-  for (const w of words) {
-    const h = hash32(w)
-    v[h % DIMENSIONS] = (v[h % DIMENSIONS] ?? 0) + 1
+  const counts = new Map<string, number>()
+  for (const w of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+    if (w.length < 3 || STOPWORDS.has(w)) continue
+    const stem = w.replace(/(ies|es|s)$/u, '')
+    counts.set(stem, (counts.get(stem) ?? 0) + 1)
+  }
+  for (const [stem, n] of counts) {
+    const weight = 1 + Math.log(n) // sublinear term frequency
+    const h = hash32(stem)
+    v[h % DIMENSIONS] = (v[h % DIMENSIONS] ?? 0) + weight
     // a second, sign-carrying hash spreads the mass so unrelated texts do not collide on one dimension
-    const h2 = hash32(`${w}#`)
-    v[h2 % DIMENSIONS] = (v[h2 % DIMENSIONS] ?? 0) + (h2 & 1 ? 0.5 : -0.5)
+    const h2 = hash32(`${stem}#`)
+    v[h2 % DIMENSIONS] = (v[h2 % DIMENSIONS] ?? 0) + (h2 & 1 ? 0.5 : -0.5) * weight
   }
   const norm = Math.sqrt(v.reduce((acc, x) => acc + x * x, 0)) || 1
   return v.map((x) => x / norm)

@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test'
+import { loginViaUi } from '../../fixtures/auth.js'
+import { clinic, pet } from '../../fixtures/seed.js'
+
+// The e2e stack runs AI_PROVIDER=fake: answers are scripted, citations come from real retrieval over the seed.
+test.describe('owner assistant', () => {
+  test('answers about my pet with a citation, and offers to book when asked', async ({ page }) => {
+    await loginViaUi(page, 'miaWalker')
+    await page.getByTestId('nav-assistant').click()
+    await expect(page.getByTestId('assistant-page')).toBeVisible()
+    await expect(page.getByTestId('assistant-pet-select')).toHaveValue(pet('max').id)
+
+    await page.getByTestId('assistant-question-input').fill("How do I look after Max's ears after swimming?")
+    await page.getByTestId('assistant-send-button').click()
+    const answer = page.getByTestId('assistant-answer').first()
+    await expect(answer).toHaveText("Scripted answer for: How do I look after Max's ears after swimming?")
+    await expect(page.getByTestId('citation-item').first()).toHaveText("Caring for your dog's ears")
+    await expect(page.getByTestId('book-suggested-button')).toHaveCount(0)
+
+    await page.getByTestId('assistant-question-input').fill('Should I book a check-up for the ears?')
+    await page.getByTestId('assistant-send-button').click()
+    await expect(page.getByTestId('assistant-answer')).toHaveCount(2)
+    await page.getByTestId('book-suggested-button').click()
+    await expect(page).toHaveURL(/\/owner\/appointments\/new\?petId=.*&duration=30/)
+    await expect(page.getByTestId('pet-select')).toHaveValue(pet('max').id)
+    await expect(page.getByTestId('duration-select')).toHaveValue('30')
+  })
+
+  test('a south-tails owner asking about a rabbit gets the rabbit article, not the dog one', async ({
+    page,
+  }) => {
+    await loginViaUi(page, 'samRiversSouth')
+    await page.goto(`/c/${clinic('southTails').slug}/owner/assistant`)
+    await page.getByTestId('assistant-question-input').fill('Is Biscuit eating enough hay for her teeth?')
+    await page.getByTestId('assistant-send-button').click()
+    await expect(page.getByTestId('assistant-answer').first()).toBeVisible()
+    await expect(page.getByTestId('citation-item').first()).toHaveText('Rabbit dental health basics')
+  })
+})

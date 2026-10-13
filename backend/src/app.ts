@@ -15,6 +15,7 @@ import { socketPlugin } from './common/realtime/socket.plugin.js'
 import { systemClock, type Clock } from './common/time.js'
 import { adminController } from './controllers/admin.controller.js'
 import { appointmentsController } from './controllers/appointments.controller.js'
+import { assistantController } from './controllers/assistant.controller.js'
 import { authController } from './controllers/auth.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { notificationsController } from './controllers/notifications.controller.js'
@@ -39,6 +40,7 @@ import { RecordsRepository, type RecordsRepo } from './domain/repositories/recor
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
 import { HealthResponse } from './schemas/common.schema.js'
 import { AdminService } from './services/admin.service.js'
+import { AssistantService } from './services/assistant.service.js'
 import { AuthService } from './services/auth.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { NotificationsService } from './services/notifications.service.js'
@@ -68,6 +70,7 @@ export type Services = {
   appointments: AppointmentsService
   notifications: NotificationsService
   admin: AdminService
+  assistant: AssistantService
 }
 
 export type Deps = {
@@ -136,6 +139,16 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     ),
     notifications,
     admin: new AdminService(repos.clinics, repos.appointments, repos.pets, repos.knowledge, provider),
+    assistant: new AssistantService(
+      repos.pets,
+      repos.owners,
+      repos.records,
+      repos.knowledge,
+      repos.clinics,
+      provider,
+      clock,
+      config.assistantDailyLimit,
+    ),
   }
 
   return { db, closeDb: close, clock, publisher, provider, tokens, repos, services }
@@ -211,6 +224,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     prefix: '/api/v1/notifications',
   })
   await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' })
+  await app.register(assistantController(deps.services.assistant), { prefix: '/api/v1' })
 
   if (opts.config.jobsEnabled) {
     const stop = startScheduler(

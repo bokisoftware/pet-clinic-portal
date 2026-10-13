@@ -15,6 +15,7 @@ export function OwnerShell() {
         nav={[
           { to: `${base}/pets`, label: 'Pets', testId: 'nav-pets' },
           { to: `${base}/appointments`, label: 'Appointments', testId: 'nav-appointments' },
+          { to: `${base}/assistant`, label: 'Assistant', testId: 'nav-assistant' },
         ]}
       />
     </div>

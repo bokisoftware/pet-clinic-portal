@@ -1,0 +1,17 @@
+.assistant-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 820px;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+}

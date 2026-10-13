@@ -9,8 +9,11 @@ export function testConfig(): Config {
   return { ...config, logLevel: 'silent', jobsEnabled: false, ai: { ...config.ai, provider: 'fake' } }
 }
 
-export async function buildTestApp(overrides: DepOverrides = {}): Promise<FastifyInstance> {
-  const app = await buildApp({ config: testConfig(), overrides })
+export async function buildTestApp(
+  overrides: DepOverrides = {},
+  configPatch: Partial<Config> = {},
+): Promise<FastifyInstance> {
+  const app = await buildApp({ config: { ...testConfig(), ...configPatch }, overrides })
   await app.ready()
   return app
 }
