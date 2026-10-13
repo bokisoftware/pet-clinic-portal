@@ -1,0 +1,44 @@
+.clinic-form-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .hours {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .day {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .day-label {
+    margin-left: 0;
+  }
+
+  .actions {
+    padding: 16px 24px;
+  }
+
+  @media (max-width: 600px) {
+    .row {
+      flex-direction: column;
+    }
+
+    .day {
+      grid-template-columns: 1fr;
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { clinics, type Clinic, type NewClinic } from '../schema/clinics.js'
 
 export interface ClinicsRepo {
   listActive(): Promise<Clinic[]>
+  listAll(): Promise<Clinic[]>
   findBySlug(slug: string): Promise<Clinic | undefined>
   findById(id: string): Promise<Clinic | undefined>
   create(row: NewClinic): Promise<Clinic>
@@ -17,6 +18,10 @@ export class ClinicsRepository implements ClinicsRepo {
 
   async listActive(): Promise<Clinic[]> {
     return this.db.select().from(clinics).where(eq(clinics.isActive, true)).orderBy(clinics.name)
+  }
+
+  async listAll(): Promise<Clinic[]> {
+    return this.db.select().from(clinics).orderBy(clinics.name)
   }
 
   async findBySlug(slug: string): Promise<Clinic | undefined> {

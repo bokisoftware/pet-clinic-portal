@@ -1,0 +1,1 @@
+export { ClinicDetailPage } from './ClinicDetailPage'

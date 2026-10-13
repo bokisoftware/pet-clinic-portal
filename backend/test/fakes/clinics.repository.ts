@@ -32,6 +32,9 @@ export class FakeClinicsRepository implements ClinicsRepo {
   async listActive(): Promise<Clinic[]> {
     return this.rows.filter((c) => c.isActive).sort((a, b) => a.name.localeCompare(b.name))
   }
+  async listAll(): Promise<Clinic[]> {
+    return [...this.rows].sort((a, b) => a.name.localeCompare(b.name))
+  }
   async findBySlug(slug: string): Promise<Clinic | undefined> {
     return this.rows.find((c) => c.slug === slug)
   }

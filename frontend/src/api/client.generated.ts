@@ -3888,6 +3888,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/clinics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every clinic, active or not (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                            address: string;
+                            timezone: string;
+                            openingHours: {
+                                mon: {
+                                    open: string;
+                                    close: string;
+                                } | null;
+                                tue: {
+                                    open: string;
+                                    close: string;
+                                } | null;
+                                wed: {
+                                    open: string;
+                                    close: string;
+                                } | null;
+                                thu: {
+                                    open: string;
+                                    close: string;
+                                } | null;
+                                fri: {
+                                    open: string;
+                                    close: string;
+                                } | null;
+                                sat: {
+                                    open: string;
+                                    close: string;
+                                } | null;
+                                sun: {
+                                    open: string;
+                                    close: string;
+                                } | null;
+                            };
+                            isActive: boolean;
+                        }[];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {

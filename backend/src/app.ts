@@ -11,6 +11,7 @@ import { NoopPublisher, type NotificationPublisher } from './common/realtime/pub
 import { SocketIoPublisher } from './common/realtime/socket-io.publisher.js'
 import { socketPlugin } from './common/realtime/socket.plugin.js'
 import { systemClock, type Clock } from './common/time.js'
+import { adminController } from './controllers/admin.controller.js'
 import { appointmentsController } from './controllers/appointments.controller.js'
 import { authController } from './controllers/auth.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
@@ -33,6 +34,7 @@ import { PetsRepository, type PetsRepo } from './domain/repositories/pets.reposi
 import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
 import { HealthResponse } from './schemas/common.schema.js'
+import { AdminService } from './services/admin.service.js'
 import { AuthService } from './services/auth.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { NotificationsService } from './services/notifications.service.js'
@@ -60,6 +62,7 @@ export type Services = {
   records: RecordsService
   appointments: AppointmentsService
   notifications: NotificationsService
+  admin: AdminService
 }
 
 export type Deps = {
@@ -123,6 +126,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     notifications,
+    admin: new AdminService(repos.clinics, repos.appointments, repos.pets),
   }
 
   return { db, closeDb: close, clock, publisher, tokens, repos, services }
@@ -197,6 +201,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(notificationsController(deps.services.notifications), {
     prefix: '/api/v1/notifications',
   })
+  await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' })
 
   return app
 }

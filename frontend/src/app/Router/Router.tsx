@@ -7,6 +7,7 @@ import { LoginPage } from '../../pages/LoginPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { RegisterPage } from '../../pages/RegisterPage'
 import { AdminShell } from '../../portals/admin/AdminShell'
+import { ClinicDetailPage } from '../../portals/admin/pages/ClinicDetailPage'
 import { ClinicsPage } from '../../portals/admin/pages/ClinicsPage'
 import { OwnerShell } from '../../portals/owner/OwnerShell'
 import { AppointmentsPage } from '../../portals/owner/pages/AppointmentsPage'
@@ -56,6 +57,7 @@ export function Router() {
             <Route element={<AdminShell />}>
               <Route index element={<Navigate to="clinics" replace />} />
               <Route path="clinics" element={<ClinicsPage />} />
+              <Route path="clinics/:clinicId" element={<ClinicDetailPage />} />
             </Route>
           </Route>
 

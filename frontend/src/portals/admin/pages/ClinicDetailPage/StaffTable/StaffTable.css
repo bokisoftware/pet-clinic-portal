@@ -1,0 +1,25 @@
+.staff-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .specialties {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    white-space: nowrap;
+  }
+
+  .empty {
+    color: var(--mui-palette-text-secondary);
+  }
+}

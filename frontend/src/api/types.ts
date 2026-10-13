@@ -36,3 +36,17 @@ export type CreateAppointmentInput = NonNullable<
 >['content']['application/json']
 
 export type Patient = Json<paths['/api/v1/patients/{id}']['get']['responses']['200']>
+
+export type CreateClinicInput = NonNullable<
+  paths['/api/v1/clinics']['post']['requestBody']
+>['content']['application/json']
+export type UpdateClinicInput = NonNullable<
+  paths['/api/v1/clinics/{id}']['patch']['requestBody']
+>['content']['application/json']
+export type CreateStaffInput = NonNullable<
+  paths['/api/v1/clinics/{id}/staff']['post']['requestBody']
+>['content']['application/json']
+export type UpdateStaffInput = NonNullable<
+  paths['/api/v1/clinics/{id}/staff/{userId}']['patch']['requestBody']
+>['content']['application/json']
+export type StaffDetail = Json<paths['/api/v1/clinics/{id}/staff']['post']['responses']['201']>

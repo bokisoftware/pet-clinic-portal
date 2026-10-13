@@ -556,6 +556,7 @@ GET    /notifications/unread-count        any role: own
 POST   /notifications/:id/read            any role: own
 POST   /notifications/read-all            any role: own
 
+GET    /admin/clinics                     admin  → every clinic, active or not
 GET    /admin/knowledge                   admin
 POST   /admin/knowledge                   admin   → also chunks + embeds
 PATCH  /admin/knowledge/:id               admin   → re-embeds

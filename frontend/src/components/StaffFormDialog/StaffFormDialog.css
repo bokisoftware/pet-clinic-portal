@@ -1,0 +1,12 @@
+.staff-form-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .actions {
+    padding: 16px 24px;
+  }
+}
