@@ -28,6 +28,11 @@ Deliberate allowances, each visible as a named rule in the config:
 - `domain/migrate.ts` and `domain/seed/**` may use `common/logger.ts` and
   `common/validation.ts`; the seed may also use `common/ai/**` because chunks are embedded at
   seed time (section 16.4).
+- Repository methods that read across clinics come in two named families: `*AllClinics` for the
+  jobs (section 12.6, the only callers outside `domain/repositories/`), and `*ForAdmin` for the
+  admin analytics tools, which take an optional `clinicId` because the admin role is the one that
+  names a clinic explicitly (section 8). `scripts/audit.sh` enforces the first; the second is
+  only ever called from `services/admin.service.ts`.
 
 ## Consequences
 

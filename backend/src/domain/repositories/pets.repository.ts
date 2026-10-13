@@ -1,5 +1,6 @@
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, count, desc, eq, gte, isNull, lt } from 'drizzle-orm'
 import type { Db } from '../db.js'
+import { clinics } from '../schema/clinics.js'
 import { owners, type Owner } from '../schema/owners.js'
 import { pets, type NewPet, type Pet } from '../schema/pets.js'
 import { users } from '../schema/users.js'
@@ -7,6 +8,8 @@ import { inClinic } from './_scoped.js'
 
 /** A pet with its owner, as vets and admins see patients. */
 export type PatientRow = { pet: Pet; owner: Owner; ownerDisplayName: string; ownerEmail: string }
+
+export type ClinicPatientCount = { clinicId: string; clinicName: string; count: number }
 
 export interface PetsRepo {
   create(row: NewPet): Promise<Pet>
@@ -16,6 +19,8 @@ export interface PetsRepo {
   listPatients(clinicId: string, opts?: { includeArchived?: boolean }): Promise<PatientRow[]>
   findPatient(clinicId: string, petId: string): Promise<PatientRow | undefined>
   update(clinicId: string, petId: string, patch: Partial<NewPet>): Promise<Pet | undefined>
+  /** Admin analytics (section 7): pets registered per clinic, optionally within a creation range. */
+  countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]>
 }
 
 export class PetsRepository implements PetsRepo {
@@ -93,5 +98,22 @@ export class PetsRepository implements PetsRepo {
       .where(and(inClinic(pets, clinicId, eq(pets.id, petId))))
       .returning()
     return updated
+  }
+
+  async countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]> {
+    const rows = await this.db
+      .select({ clinicId: clinics.id, clinicName: clinics.name, n: count(pets.id) })
+      .from(clinics)
+      .leftJoin(
+        pets,
+        and(
+          eq(pets.clinicId, clinics.id),
+          from ? gte(pets.createdAt, from) : undefined,
+          to ? lt(pets.createdAt, to) : undefined,
+        ),
+      )
+      .groupBy(clinics.id, clinics.name)
+      .orderBy(clinics.name)
+    return rows.map((r) => ({ clinicId: r.clinicId, clinicName: r.clinicName, count: r.n }))
   }
 }

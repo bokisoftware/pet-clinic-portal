@@ -1,9 +1,12 @@
 import { overlaps } from '../../src/common/booking.js'
 import type {
+  AdminFilters,
   AppointmentFilters,
   AppointmentsRepo,
   AppointmentView,
   ConfirmedStarting,
+  DurationTotal,
+  VetCount,
 } from '../../src/domain/repositories/appointments.repository.js'
 import type { Appointment, NewAppointment } from '../../src/domain/schema/appointments.js'
 import { stripUndefined } from './clinics.repository.js'
@@ -158,6 +161,52 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
       })
     }
     return out.sort(byStart2)
+  }
+
+  private adminRows(f: AdminFilters): Appointment[] {
+    return this.rows.filter(
+      (a) =>
+        (!f.clinicId || a.clinicId === f.clinicId) &&
+        (!f.status || a.status === f.status) &&
+        (!f.from || a.startsAt >= f.from) &&
+        (!f.to || a.startsAt < f.to),
+    )
+  }
+  async countForAdmin(filters: AdminFilters): Promise<number> {
+    return this.adminRows(filters).length
+  }
+  async noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }> {
+    const rows = this.adminRows({ ...filters, status: undefined })
+    return {
+      completed: rows.filter((a) => a.status === 'completed').length,
+      noShow: rows.filter((a) => a.status === 'no_show').length,
+    }
+  }
+  async countByVetForAdmin(
+    clinicId: string,
+    from: Date | undefined,
+    to: Date | undefined,
+  ): Promise<VetCount[]> {
+    const counts = new Map<string, number>()
+    for (const a of this.adminRows({ clinicId, from, to }))
+      counts.set(a.vetUserId, (counts.get(a.vetUserId) ?? 0) + 1)
+    return [...counts.entries()]
+      .map(([vetUserId, n]) => ({
+        vetUserId,
+        vetDisplayName: this.lookups.users?.rows.find((u) => u.id === vetUserId)?.displayName ?? vetUserId,
+        count: n,
+      }))
+      .sort((x, y) => y.count - x.count)
+  }
+  async completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal> {
+    const rows = this.adminRows({ ...filters, status: 'completed' })
+    return {
+      count: rows.length,
+      minutes: rows.reduce(
+        (acc, a) => acc + Math.round((a.endsAt.getTime() - a.startsAt.getTime()) / 60_000),
+        0,
+      ),
+    }
   }
 
   private cancelWhere(

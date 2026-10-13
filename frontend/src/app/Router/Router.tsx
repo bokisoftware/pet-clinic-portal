@@ -7,6 +7,7 @@ import { LoginPage } from '../../pages/LoginPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { RegisterPage } from '../../pages/RegisterPage'
 import { AdminShell } from '../../portals/admin/AdminShell'
+import { AnalyticsPage } from '../../portals/admin/pages/AnalyticsPage'
 import { ClinicDetailPage } from '../../portals/admin/pages/ClinicDetailPage'
 import { ClinicsPage } from '../../portals/admin/pages/ClinicsPage'
 import { KnowledgePage } from '../../portals/admin/pages/KnowledgePage'
@@ -62,6 +63,7 @@ export function Router() {
               <Route path="clinics" element={<ClinicsPage />} />
               <Route path="clinics/:clinicId" element={<ClinicDetailPage />} />
               <Route path="knowledge" element={<KnowledgePage />} />
+              <Route path="analytics" element={<AnalyticsPage />} />
             </Route>
           </Route>
 

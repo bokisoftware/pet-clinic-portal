@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, inArray, lt, type SQL } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { Db } from '../db.js'
 import {
@@ -37,6 +37,16 @@ export type ConfirmedStarting = {
   timezone: string
 }
 
+/** Admin analytics filters (section 7): clinic optional because admins see across clinics. */
+export type AdminFilters = {
+  clinicId?: string | undefined
+  from?: Date | undefined
+  to?: Date | undefined
+  status?: AppointmentStatus | undefined
+}
+export type VetCount = { vetUserId: string; vetDisplayName: string; count: number }
+export type DurationTotal = { count: number; minutes: number }
+
 export type AppointmentFilters = {
   vetUserId?: string
   status?: AppointmentStatus
@@ -74,10 +84,27 @@ export interface AppointmentsRepo {
   ): Promise<Appointment[]>
   /** Jobs only (section 12.6): confirmed appointments with starts_at in [from, to). */
   findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]>
+  /** Admin analytics (section 7): appointments matching the filters. */
+  countForAdmin(filters: AdminFilters): Promise<number>
+  /** Admin analytics: completed and no-show totals, for the no-show rate. */
+  noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }>
+  /** Admin analytics: appointments per vet in one clinic and range. */
+  countByVetForAdmin(clinicId: string, from: Date | undefined, to: Date | undefined): Promise<VetCount[]>
+  /** Admin analytics: completed appointments and their total minutes (revenue proxy). */
+  completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal>
 }
 
 const vetUsers = alias(users, 'vet_users')
 const ownerUsers = alias(users, 'owner_users')
+
+function adminClauses(f: AdminFilters): (SQL | undefined)[] {
+  return [
+    f.clinicId ? eq(appointments.clinicId, f.clinicId) : undefined,
+    f.status ? eq(appointments.status, f.status) : undefined,
+    f.from ? gte(appointments.startsAt, f.from) : undefined,
+    f.to ? lt(appointments.startsAt, f.to) : undefined,
+  ]
+}
 
 function filterClauses(f: AppointmentFilters): (SQL | undefined)[] {
   return [
@@ -257,6 +284,55 @@ export class AppointmentsRepository implements AppointmentsRepo {
         ),
       )
       .orderBy(asc(appointments.startsAt))
+  }
+
+  async countForAdmin(filters: AdminFilters): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(appointments)
+      .where(and(...adminClauses(filters)))
+    return row?.n ?? 0
+  }
+
+  async noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }> {
+    const rows = await this.db
+      .select({ status: appointments.status, n: count() })
+      .from(appointments)
+      .where(
+        and(
+          ...adminClauses({ ...filters, status: undefined }),
+          inArray(appointments.status, ['completed', 'no_show']),
+        ),
+      )
+      .groupBy(appointments.status)
+    return {
+      completed: rows.find((r) => r.status === 'completed')?.n ?? 0,
+      noShow: rows.find((r) => r.status === 'no_show')?.n ?? 0,
+    }
+  }
+
+  async countByVetForAdmin(
+    clinicId: string,
+    from: Date | undefined,
+    to: Date | undefined,
+  ): Promise<VetCount[]> {
+    const rows = await this.db
+      .select({ vetUserId: appointments.vetUserId, vetDisplayName: vetUsers.displayName, n: count() })
+      .from(appointments)
+      .innerJoin(vetUsers, eq(vetUsers.id, appointments.vetUserId))
+      .where(and(...adminClauses({ clinicId, from, to })))
+      .groupBy(appointments.vetUserId, vetUsers.displayName)
+      .orderBy(desc(count()), vetUsers.displayName)
+    return rows.map((r) => ({ vetUserId: r.vetUserId, vetDisplayName: r.vetDisplayName, count: r.n }))
+  }
+
+  async completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal> {
+    const minutes = sql<number>`coalesce(sum(extract(epoch from (${appointments.endsAt} - ${appointments.startsAt})) / 60), 0)::int`
+    const [row] = await this.db
+      .select({ n: count(), minutes })
+      .from(appointments)
+      .where(and(...adminClauses({ ...filters, status: 'completed' })))
+    return { count: row?.n ?? 0, minutes: row?.minutes ?? 0 }
   }
 }
 

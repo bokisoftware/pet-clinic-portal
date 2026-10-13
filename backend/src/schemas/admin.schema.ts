@@ -32,3 +32,15 @@ export const CreateArticleBody = Type.Object({
 })
 
 export const UpdateArticleBody = Type.Partial(CreateArticleBody)
+
+export const AskAdminBody = Type.Object({
+  question: Type.String({ minLength: 1, maxLength: 1000 }),
+  clinicId: Type.Optional(Id), // admin-only
+})
+
+export const AskAdminResponse = Type.Object({
+  answer: Type.String(),
+  toolCalls: Type.Array(
+    Type.Object({ name: Type.String(), arguments: Type.Unknown(), result: Type.Unknown() }),
+  ),
+})

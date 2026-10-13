@@ -21,7 +21,7 @@
 - [x] 18 Triage (API + web)
 - [x] 19 Records agent (API + web)
 - [x] 20 Vet brief (API + web)
-- [ ] 21 Admin analytics (API + web + e2e)
+- [x] 21 Admin analytics (API + web + e2e)
 - [ ] 22 OpenAPI and client review
 - [ ] 23 ADRs 0003–0008
 - [ ] 24 Final acceptance

@@ -4,6 +4,8 @@ import {
   AdminClinicListResponse,
   ArticleListResponse,
   ArticleResponse,
+  AskAdminBody,
+  AskAdminResponse,
   CreateArticleBody,
   UpdateArticleBody,
 } from '../schemas/admin.schema.js'
@@ -61,6 +63,21 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async (request, reply) => reply.status(201).send(toArticle(await service.createArticle(request.body))),
+    )
+
+    app.post(
+      '/ask',
+      {
+        preHandler: admin.preHandler,
+        schema: {
+          tags: ['admin'],
+          summary: 'Ask a natural-language question over clinic data (admin); read-only tools, max 5 calls',
+          security: admin.security,
+          body: AskAdminBody,
+          response: { 200: AskAdminResponse, ...errorResponses(400, 401, 403, 502) },
+        },
+      },
+      async (request) => service.ask(request.body.question, request.body.clinicId),
     )
 
     app.patch(

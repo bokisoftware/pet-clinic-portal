@@ -1,4 +1,8 @@
-import type { PatientRow, PetsRepo } from '../../src/domain/repositories/pets.repository.js'
+import type {
+  ClinicPatientCount,
+  PatientRow,
+  PetsRepo,
+} from '../../src/domain/repositories/pets.repository.js'
 import type { NewPet, Pet } from '../../src/domain/schema/pets.js'
 import { stripUndefined } from './clinics.repository.js'
 import { baseRow } from './ids.js'
@@ -75,6 +79,17 @@ export class FakePetsRepository implements PetsRepo {
     const updated = materializePet({ ...current, ...stripUndefined(patch), id: current.id })
     this.rows[idx] = updated
     return updated
+  }
+
+  /** Counts per clinic id of the pets held here (the fake has no clinics table; names fall back to ids). */
+  async countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]> {
+    const counts = new Map<string, number>()
+    for (const p of this.rows) {
+      if (from && p.createdAt < from) continue
+      if (to && p.createdAt >= to) continue
+      counts.set(p.clinicId, (counts.get(p.clinicId) ?? 0) + 1)
+    }
+    return [...counts.entries()].map(([clinicId, n]) => ({ clinicId, clinicName: clinicId, count: n }))
   }
 
   private toPatient(pet: Pet): PatientRow | undefined {

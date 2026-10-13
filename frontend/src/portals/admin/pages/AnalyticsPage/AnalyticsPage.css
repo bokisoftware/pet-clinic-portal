@@ -1,0 +1,80 @@
+.analytics-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 920px;
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .composer {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .question {
+    flex: 1;
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .history {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .entry {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .q {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .label {
+    color: var(--mui-palette-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .tool-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tool {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.85em;
+  }
+
+  .name {
+    color: var(--mui-palette-primary-main);
+  }
+
+  .arrow {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  @media (max-width: 600px) {
+    .composer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}
