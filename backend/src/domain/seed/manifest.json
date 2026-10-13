@@ -1,1 +1,164 @@
-{}
+{
+  "password": "Passw0rd!",
+  "idScheme": "00000000-0000-4000-8000-TTTT0000NNNN (TTTT = table code, NNNN = row number; section 16.2)",
+  "clinics": {
+    "northPaws": {
+      "id": "00000000-0000-4000-8000-000100000001",
+      "slug": "north-paws",
+      "name": "North Paws Veterinary Clinic",
+      "timezone": "Europe/Berlin"
+    },
+    "southTails": {
+      "id": "00000000-0000-4000-8000-000100000002",
+      "slug": "south-tails",
+      "name": "South Tails Animal Hospital",
+      "timezone": "America/New_York"
+    }
+  },
+  "users": {
+    "admin": {
+      "id": "00000000-0000-4000-8000-000200000001",
+      "email": "admin@petportal.local",
+      "role": "admin",
+      "clinic": null,
+      "displayName": "Portal Admin",
+      "expectedUnread": 0
+    },
+    "anaNovak": {
+      "id": "00000000-0000-4000-8000-000200000002",
+      "email": "ana.novak@northpaws.local",
+      "role": "vet",
+      "clinic": "northPaws",
+      "displayName": "Dr. Ana Novak",
+      "expectedUnread": 1
+    },
+    "benCarter": {
+      "id": "00000000-0000-4000-8000-000200000003",
+      "email": "ben.carter@northpaws.local",
+      "role": "vet",
+      "clinic": "northPaws",
+      "displayName": "Dr. Ben Carter",
+      "expectedUnread": 0
+    },
+    "weiChen": {
+      "id": "00000000-0000-4000-8000-000200000004",
+      "email": "wei.chen@southtails.local",
+      "role": "vet",
+      "clinic": "southTails",
+      "displayName": "Dr. Wei Chen",
+      "expectedUnread": 1
+    },
+    "luciaRomero": {
+      "id": "00000000-0000-4000-8000-000200000005",
+      "email": "lucia.romero@southtails.local",
+      "role": "vet",
+      "clinic": "southTails",
+      "displayName": "Dr. Lucia Romero",
+      "expectedUnread": 0
+    },
+    "miaWalker": {
+      "id": "00000000-0000-4000-8000-000200000006",
+      "email": "mia.walker@petportal.local",
+      "role": "owner",
+      "clinic": "northPaws",
+      "displayName": "Mia Walker",
+      "expectedUnread": 1
+    },
+    "samRiversNorth": {
+      "id": "00000000-0000-4000-8000-000200000007",
+      "email": "sam.rivers@petportal.local",
+      "role": "owner",
+      "clinic": "northPaws",
+      "displayName": "Sam Rivers",
+      "expectedUnread": 0
+    },
+    "noahReed": {
+      "id": "00000000-0000-4000-8000-000200000008",
+      "email": "noah.reed@petportal.local",
+      "role": "owner",
+      "clinic": "southTails",
+      "displayName": "Noah Reed",
+      "expectedUnread": 1
+    },
+    "samRiversSouth": {
+      "id": "00000000-0000-4000-8000-000200000009",
+      "email": "sam.rivers@petportal.local",
+      "role": "owner",
+      "clinic": "southTails",
+      "displayName": "Sam Rivers",
+      "expectedUnread": 0
+    }
+  },
+  "owners": {
+    "miaWalker": { "id": "00000000-0000-4000-8000-000300000001", "user": "miaWalker" },
+    "samRiversNorth": { "id": "00000000-0000-4000-8000-000300000002", "user": "samRiversNorth" },
+    "noahReed": { "id": "00000000-0000-4000-8000-000300000003", "user": "noahReed" },
+    "samRiversSouth": { "id": "00000000-0000-4000-8000-000300000004", "user": "samRiversSouth" }
+  },
+  "pets": {
+    "max": {
+      "id": "00000000-0000-4000-8000-000400000001",
+      "name": "Max",
+      "owner": "miaWalker",
+      "clinic": "northPaws"
+    },
+    "luna": {
+      "id": "00000000-0000-4000-8000-000400000002",
+      "name": "Luna",
+      "owner": "samRiversNorth",
+      "clinic": "northPaws"
+    },
+    "rocky": {
+      "id": "00000000-0000-4000-8000-000400000003",
+      "name": "Rocky",
+      "owner": "noahReed",
+      "clinic": "southTails"
+    },
+    "biscuit": {
+      "id": "00000000-0000-4000-8000-000400000004",
+      "name": "Biscuit",
+      "owner": "samRiversSouth",
+      "clinic": "southTails"
+    }
+  },
+  "records": {
+    "maxWeight1": "00000000-0000-4000-8000-000500000001",
+    "maxWeight2": "00000000-0000-4000-8000-000500000002",
+    "maxWeight3": "00000000-0000-4000-8000-000500000003",
+    "maxWeight4": "00000000-0000-4000-8000-000500000004",
+    "maxRabies": "00000000-0000-4000-8000-000500000005",
+    "maxDhpp": "00000000-0000-4000-8000-000500000006",
+    "maxVisit": "00000000-0000-4000-8000-000500000007",
+    "maxNote": "00000000-0000-4000-8000-000500000008",
+    "lunaWeight": "00000000-0000-4000-8000-000500000009",
+    "lunaFvrcp": "00000000-0000-4000-8000-000500000010",
+    "rockyWeight": "00000000-0000-4000-8000-000500000011",
+    "rockyRabies": "00000000-0000-4000-8000-000500000012",
+    "rockyVisit": "00000000-0000-4000-8000-000500000013",
+    "biscuitWeight": "00000000-0000-4000-8000-000500000014",
+    "biscuitNote": "00000000-0000-4000-8000-000500000015"
+  },
+  "appointments": {
+    "maxFollowUpRequested": "00000000-0000-4000-8000-000600000001",
+    "lunaCheckupConfirmed": "00000000-0000-4000-8000-000600000002",
+    "maxEarCompleted": "00000000-0000-4000-8000-000600000003",
+    "lunaNailTrimCancelled": "00000000-0000-4000-8000-000600000004",
+    "maxDentalNoShow": "00000000-0000-4000-8000-000600000005",
+    "rockyRabiesRequested": "00000000-0000-4000-8000-000600000006",
+    "biscuitDentalConfirmed": "00000000-0000-4000-8000-000600000007",
+    "rockyLimpingCompleted": "00000000-0000-4000-8000-000600000008"
+  },
+  "knowledgeArticles": {
+    "dogEars": "00000000-0000-4000-8000-000700000001",
+    "rabbitDental": "00000000-0000-4000-8000-000700000002",
+    "coreVaccines": "00000000-0000-4000-8000-000700000003"
+  },
+  "notifications": {
+    "anaRequested": "00000000-0000-4000-8000-000800000001",
+    "weiRequested": "00000000-0000-4000-8000-000800000002",
+    "miaVaccinationDue": "00000000-0000-4000-8000-000800000003",
+    "noahVaccinationDue": "00000000-0000-4000-8000-000800000004",
+    "samNorthConfirmed": "00000000-0000-4000-8000-000800000005",
+    "miaCompleted": "00000000-0000-4000-8000-000800000006"
+  }
+}

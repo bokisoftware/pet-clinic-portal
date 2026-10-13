@@ -1,19 +1,88 @@
-import { loadConfig } from '../../common/config.js'
+import bcrypt from 'bcryptjs'
+import { sql } from 'drizzle-orm'
+import { loadConfig, type Config } from '../../common/config.js'
 import { createLogger } from '../../common/logger.js'
+import { createDb, type Db } from '../db.js'
+import * as schema from '../schema/index.js'
+import { clinicRows } from './data/clinics.js'
+import { ownerRows } from './data/owners.js'
+import { petRows } from './data/pets.js'
+import { userRows } from './data/users.js'
+import { loadManifest } from './manifest.js'
 
-// Seed runner (section 16). Idempotent; refuses NODE_ENV=production. Step 2 adds the tables.
+// Seed runner (section 16): idempotent (truncate everything except the migrations table, reload),
+// refuses NODE_ENV=production, reads ids and credentials only from manifest.json.
 
-async function main(): Promise<void> {
-  const config = loadConfig()
+/** Tables in dependency order; truncated in reverse, inserted forward. */
+const TABLES_IN_ORDER = [
+  'clinics',
+  'users',
+  'owners',
+  'pets',
+  'records',
+  'appointments',
+  'notifications',
+  'knowledge_articles',
+  'knowledge_chunks',
+] as const
+
+export type SeedResult = Record<(typeof TABLES_IN_ORDER)[number], number>
+
+export async function truncateAll(db: Db): Promise<void> {
+  const list = TABLES_IN_ORDER.map((t) => `"${t}"`).join(', ')
+  await db.execute(sql.raw(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`))
+}
+
+export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedResult> {
+  const manifest = loadManifest()
+  const passwordHash = await bcrypt.hash(manifest.password, 10)
+  void now // later steps derive relative dates (records, appointments) from seed time
+
+  const clinics = clinicRows(manifest)
+  const users = userRows(manifest, passwordHash)
+  const owners = ownerRows(manifest)
+  const pets = petRows(manifest)
+
+  await db.transaction(async (tx) => {
+    await truncateAll(tx)
+    await tx.insert(schema.clinics).values(clinics)
+    await tx.insert(schema.users).values(users)
+    await tx.insert(schema.owners).values(owners)
+    await tx.insert(schema.pets).values(pets)
+  })
+
+  return {
+    clinics: clinics.length,
+    users: users.length,
+    owners: owners.length,
+    pets: pets.length,
+    records: 0,
+    appointments: 0,
+    notifications: 0,
+    knowledge_articles: 0,
+    knowledge_chunks: 0,
+  }
+}
+
+async function main(config: Config): Promise<void> {
   const log = createLogger(config, 'seed')
   if (config.env === 'production') {
     log.error('refusing to seed: NODE_ENV=production')
     process.exit(1)
   }
-  log.info('nothing to seed yet (schema arrives in step 2)')
+  const { db, close } = createDb(config.databaseUrl)
+  try {
+    const result = await runSeed(db)
+    log.info(result, 'seed complete')
+  } finally {
+    await close()
+  }
 }
 
-main().catch((err: unknown) => {
-  process.stderr.write(`seed failed: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`)
-  process.exit(1)
-})
+const isCli = process.argv[1] !== undefined && /seed[\\/]index\.(ts|js)$/.test(process.argv[1])
+if (isCli) {
+  main(loadConfig()).catch((err: unknown) => {
+    process.stderr.write(`seed failed: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`)
+    process.exit(1)
+  })
+}

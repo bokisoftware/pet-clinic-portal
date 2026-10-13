@@ -17,7 +17,7 @@ PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 
 .PHONY: help up down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
-        typecheck lint depcruise components audit check prod-build lock lock-api lock-web lock-e2e clean-deps build
+        typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build
 
 help: ## list targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
@@ -120,6 +120,11 @@ audit: ## mechanical rule checks (section 22.9)
 	$(TOOLS) sh scripts/audit.sh
 
 check: typecheck lint depcruise components audit test test-web ## the full static gate
+
+format: ## prettier --write in all three packages
+	$(COMPOSE_DEV) run --rm --no-deps api pnpm format
+	$(COMPOSE_DEV) run --rm --no-deps web pnpm format
+	$(COMPOSE_TEST) run --rm --no-deps --entrypoint pnpm e2e exec prettier --write .
 
 # ---- images -----------------------------------------------------------------
 prod-build: ## build the runtime images (through compose, which uses BuildKit) and tag them :local

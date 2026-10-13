@@ -2,7 +2,7 @@
 
 ## Build order (section 19)
 - [x] 01 Repo scaffold
-- [ ] 02 Database + seed foundation
+- [x] 02 Database + seed foundation
 - [ ] 03 Clinics (read side) + Auth (API)
 - [ ] 04 Auth (web + e2e)
 - [ ] 05 Clinics & staff (API, write side)

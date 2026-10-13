@@ -1,0 +1,43 @@
+import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { idColumn, timestamps } from './_shared.js'
+import { clinics } from './clinics.js'
+import { users } from './users.js'
+
+// Kinds and triggers: section 12.4.
+export const notificationKind = pgEnum('notification_kind', [
+  'appointment.requested',
+  'appointment.confirmed',
+  'appointment.cancelled',
+  'appointment.completed',
+  'appointment.reminder',
+  'vaccination.due',
+  'record.created',
+])
+export type NotificationKind = (typeof notificationKind.enumValues)[number]
+
+/** Ids only; the frontend maps kind + ids to a route. */
+export type NotificationData = { petId?: string; appointmentId?: string; recordId?: string }
+
+export const notifications = pgTable(
+  'notifications',
+  {
+    id: idColumn(),
+    clinicId: uuid('clinic_id')
+      .notNull()
+      .references(() => clinics.id),
+    recipientUserId: uuid('recipient_user_id')
+      .notNull()
+      .references(() => users.id),
+    kind: notificationKind('kind').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    data: jsonb('data').$type<NotificationData>().notNull(),
+    dedupeKey: text('dedupe_key').unique(),
+    readAt: timestamp('read_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index('notifications_inbox_idx').on(t.recipientUserId, t.readAt, t.createdAt.desc())],
+)
+
+export type Notification = typeof notifications.$inferSelect
+export type NewNotification = typeof notifications.$inferInsert

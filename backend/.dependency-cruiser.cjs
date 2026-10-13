@@ -72,7 +72,11 @@ module.exports = {
       from: { path: '^src/domain/seed/' },
       to: {
         path: '^src/',
-        pathNot: ['^src/domain/', '^src/common/(config|errors|time|logger)\\.ts$', '^src/common/ai/'],
+        pathNot: [
+          '^src/domain/',
+          '^src/common/(config|errors|time|logger|validation)\\.ts$',
+          '^src/common/ai/',
+        ],
       },
     },
     {
