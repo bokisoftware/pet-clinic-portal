@@ -431,6 +431,7 @@ Index: `hnsw (embedding vector_cosine_ops)`.
 - Readable by: the owner; any vet of the same clinic; admins.
 - Archiving a pet cancels its future appointments.
 - Microchip is unique within a clinic.
+- `birth_date` cannot be in the future.
 
 ### Records
 - Owners can create `weight`, `medication`, `note`. Only vets can create `vaccination`, `visit`.

@@ -19,6 +19,14 @@ export interface AppointmentsRepo {
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]>
+  /** Cancels the open appointments of a pet that start after `after`; returns the cancelled rows. */
+  cancelFutureForPet(
+    clinicId: string,
+    petId: string,
+    after: Date,
+    cancelledByUserId: string,
+    reason: string,
+  ): Promise<Appointment[]>
 }
 
 export class AppointmentsRepository implements AppointmentsRepo {
@@ -71,6 +79,28 @@ export class AppointmentsRepository implements AppointmentsRepo {
         and(
           inClinic(appointments, clinicId, eq(appointments.vetUserId, vetUserId)),
           inArray(appointments.status, [...OPEN_STATUSES]),
+        ),
+      )
+      .returning()
+  }
+
+  async cancelFutureForPet(
+    clinicId: string,
+    petId: string,
+    after: Date,
+    cancelledByUserId: string,
+    reason: string,
+  ): Promise<Appointment[]> {
+    return this.db
+      .update(appointments)
+      .set({ status: 'cancelled', cancelledByUserId, cancelReason: reason })
+      .where(
+        inClinic(
+          appointments,
+          clinicId,
+          eq(appointments.petId, petId),
+          inArray(appointments.status, [...OPEN_STATUSES]),
+          gt(appointments.startsAt, after),
         ),
       )
       .returning()

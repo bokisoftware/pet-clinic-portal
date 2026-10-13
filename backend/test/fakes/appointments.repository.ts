@@ -72,6 +72,20 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
     )
   }
 
+  async cancelFutureForPet(
+    clinicId: string,
+    petId: string,
+    after: Date,
+    cancelledByUserId: string,
+    reason: string,
+  ): Promise<Appointment[]> {
+    return this.cancelWhere(
+      (a) => a.clinicId === clinicId && a.petId === petId && a.startsAt > after,
+      cancelledByUserId,
+      reason,
+    )
+  }
+
   private cancelWhere(
     pred: (a: Appointment) => boolean,
     cancelledByUserId: string,
