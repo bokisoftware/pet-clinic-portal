@@ -1,0 +1,27 @@
+.clinic-staff-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+
+  .vet {
+    border: 2px solid transparent;
+
+    &.selected {
+      border-color: var(--mui-palette-primary-main);
+    }
+  }
+
+  .action {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .specialties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}

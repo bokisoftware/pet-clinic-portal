@@ -10,6 +10,7 @@ import { AdminShell } from '../../portals/admin/AdminShell'
 import { ClinicsPage } from '../../portals/admin/pages/ClinicsPage'
 import { OwnerShell } from '../../portals/owner/OwnerShell'
 import { AppointmentsPage } from '../../portals/owner/pages/AppointmentsPage'
+import { BookAppointmentPage } from '../../portals/owner/pages/BookAppointmentPage'
 import { PetDetailPage } from '../../portals/owner/pages/PetDetailPage'
 import { PetListPage } from '../../portals/owner/pages/PetListPage'
 import { AppointmentPage } from '../../portals/vet/pages/AppointmentPage'
@@ -35,6 +36,7 @@ export function Router() {
               <Route path="pets" element={<PetListPage />} />
               <Route path="pets/:petId" element={<PetDetailPage />} />
               <Route path="appointments" element={<AppointmentsPage />} />
+              <Route path="appointments/new" element={<BookAppointmentPage />} />
             </Route>
           </Route>
 

@@ -6,10 +6,13 @@ import Chip from '@mui/material/Chip'
 import Link from '@mui/material/Link'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router'
 import { useArchivePet, usePet, useUpdatePet } from '../../../../api/hooks/usePets'
+import { useCreateRecord, usePetRecords } from '../../../../api/hooks/useRecords'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
+import { AddRecordDialog } from './AddRecordDialog'
+import { RecordTimeline } from './RecordTimeline'
 
 export function PetDetailPage() {
   const { clinicSlug = '', petId = '' } = useParams()
@@ -17,8 +20,11 @@ export function PetDetailPage() {
   const updatePet = useUpdatePet(petId)
   const archivePet = useArchivePet()
   const navigate = useNavigate()
+  const records = usePetRecords(petId)
+  const createRecord = useCreateRecord(petId)
   const [editing, setEditing] = useState(false)
   const [archiving, setArchiving] = useState(false)
+  const [addingRecord, setAddingRecord] = useState(false)
   const listUrl = `/c/${clinicSlug}/owner/pets`
 
   async function onArchive() {
@@ -63,6 +69,42 @@ export function PetDetailPage() {
               </Button>
             </div>
           </div>
+
+          <div className="records-header">
+            <Typography variant="h5" component="h3">
+              Records
+            </Typography>
+            <div className="actions">
+              <Button
+                variant="outlined"
+                component={RouterLink}
+                to={`/c/${clinicSlug}/owner/appointments/new?petId=${petId}`}
+                data-testid="book-appointment-button"
+              >
+                Book appointment
+              </Button>
+              <Button
+                variant="contained"
+                onClick={() => setAddingRecord(true)}
+                data-testid="add-record-button"
+              >
+                Add record
+              </Button>
+            </div>
+          </div>
+          <RecordTimeline
+            records={records.data}
+            isPending={records.isPending}
+            isError={records.isError}
+            onRetry={() => void records.refetch()}
+          />
+          <AddRecordDialog
+            open={addingRecord}
+            onClose={() => setAddingRecord(false)}
+            onSubmit={async (body) => {
+              await createRecord.mutateAsync(body)
+            }}
+          />
 
           <dl className="facts" data-testid="pet-facts">
             <dt>Breed</dt>

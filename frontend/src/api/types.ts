@@ -23,3 +23,14 @@ export type Notification = Json<paths['/api/v1/notifications']['get']['responses
 export type NotificationKind = Notification['kind']
 export type Appointment = Json<paths['/api/v1/appointments/{id}']['get']['responses']['200']>
 export type AppointmentStatus = Appointment['status']
+
+export type RecordItem = Json<paths['/api/v1/records/{id}']['get']['responses']['200']>
+export type RecordKind = RecordItem['kind']
+export type CreateRecordInput = NonNullable<
+  paths['/api/v1/pets/{id}/records']['post']['requestBody']
+>['content']['application/json']
+export type Availability = Json<paths['/api/v1/clinics/{slug}/availability']['get']['responses']['200']>
+export type Slot = Availability['slots'][number]
+export type CreateAppointmentInput = NonNullable<
+  paths['/api/v1/appointments']['post']['requestBody']
+>['content']['application/json']

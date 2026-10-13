@@ -2,4 +2,54 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .empty {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .item {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border-left: 4px solid transparent;
+
+    &.requested {
+      border-left-color: var(--mui-palette-warning-main);
+    }
+
+    &.confirmed {
+      border-left-color: var(--mui-palette-primary-main);
+    }
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .when,
+  .reason {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
 }

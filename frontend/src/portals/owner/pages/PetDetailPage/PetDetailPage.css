@@ -25,6 +25,14 @@
     gap: 8px;
   }
 
+  .records-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
   .facts {
     display: grid;
     grid-template-columns: max-content 1fr;

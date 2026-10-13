@@ -1,10 +1,16 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
-import type { AppointmentStatus } from '../types'
+import type { AppointmentStatus, CreateAppointmentInput } from '../types'
 
 export const APPOINTMENTS_KEY = ['appointments'] as const
 
-export type AppointmentFilters = { mine?: boolean; status?: AppointmentStatus; from?: string; to?: string }
+export type AppointmentFilters = {
+  mine?: boolean
+  status?: AppointmentStatus
+  from?: string
+  to?: string
+  clinicId?: string
+}
 
 export function useAppointments(filters: AppointmentFilters = {}) {
   return useQuery({
@@ -13,11 +19,91 @@ export function useAppointments(filters: AppointmentFilters = {}) {
   })
 }
 
-export function useAppointment(id: string | undefined) {
+export function useAppointment(id: string | undefined, clinicId?: string) {
   return useQuery({
-    queryKey: [...APPOINTMENTS_KEY, id],
+    queryKey: [...APPOINTMENTS_KEY, id, clinicId ?? null],
     enabled: id !== undefined,
     queryFn: async () =>
-      unwrap(await api.GET('/api/v1/appointments/{id}', { params: { path: { id: id ?? '' } } })),
+      unwrap(
+        await api.GET('/api/v1/appointments/{id}', {
+          params: { path: { id: id ?? '' }, query: clinicId ? { clinicId } : {} },
+        }),
+      ),
   })
+}
+
+export function useAvailability(
+  slug: string,
+  vetUserId: string | undefined,
+  date: string | undefined,
+  durationMinutes: number,
+) {
+  return useQuery({
+    queryKey: ['clinics', slug, 'availability', vetUserId, date, durationMinutes],
+    enabled: Boolean(vetUserId && date),
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/v1/clinics/{slug}/availability', {
+          params: {
+            path: { slug },
+            query: { vetUserId: vetUserId ?? '', date: date ?? '', durationMinutes },
+          },
+        }),
+      ),
+  })
+}
+
+function useAppointmentMutation<TVars>(mutationFn: (vars: TVars) => Promise<unknown>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY })
+      void queryClient.invalidateQueries({ queryKey: ['clinics'] })
+    },
+  })
+}
+
+export function useCreateAppointment() {
+  return useAppointmentMutation(async (body: CreateAppointmentInput) =>
+    unwrap(await api.POST('/api/v1/appointments', { body })),
+  )
+}
+
+export function useCancelAppointment() {
+  return useAppointmentMutation(
+    async ({ id, reason, clinicId }: { id: string; reason?: string; clinicId?: string }) =>
+      unwrap(
+        await api.POST('/api/v1/appointments/{id}/cancel', {
+          params: { path: { id }, query: clinicId ? { clinicId } : {} },
+          body: reason ? { reason } : {},
+        }),
+      ),
+  )
+}
+
+export function useConfirmAppointment() {
+  return useAppointmentMutation(async ({ id, clinicId }: { id: string; clinicId?: string }) =>
+    unwrap(
+      await api.POST('/api/v1/appointments/{id}/confirm', {
+        params: { path: { id }, query: clinicId ? { clinicId } : {} },
+      }),
+    ),
+  )
+}
+
+export function useCompleteAppointment() {
+  return useAppointmentMutation(async ({ id }: { id: string }) =>
+    unwrap(await api.POST('/api/v1/appointments/{id}/complete', { params: { path: { id } } })),
+  )
+}
+
+export function useNoShowAppointment() {
+  return useAppointmentMutation(async ({ id, clinicId }: { id: string; clinicId?: string }) =>
+    unwrap(
+      await api.POST('/api/v1/appointments/{id}/no-show', {
+        params: { path: { id }, query: clinicId ? { clinicId } : {} },
+      }),
+    ),
+  )
 }

@@ -1,0 +1,23 @@
+.add-record-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .actions {
+    padding: 16px 24px;
+  }
+
+  @media (max-width: 600px) {
+    .row {
+      flex-direction: column;
+    }
+  }
+}
