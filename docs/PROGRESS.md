@@ -24,7 +24,7 @@
 - [x] 21 Admin analytics (API + web + e2e)
 - [x] 22 OpenAPI and client review
 - [x] 23 ADRs 0003–0008
-- [ ] 24 Final acceptance
+- [x] 24 Final acceptance
 
 ## Known gaps
 - [step 22] `frontend/src/api/client.generated.ts`: the only `unknown` left is the `headers: { [name: string]: unknown }` boilerplate openapi-typescript emits for every response; none of the project's schemas produce one.

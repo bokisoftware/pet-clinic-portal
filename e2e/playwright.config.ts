@@ -16,5 +16,14 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // The login smoke (section 16.5 badge counts) runs first and alone, before any spec creates notifications.
+  projects: [
+    { name: 'smoke', testMatch: /auth\/login\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      testIgnore: /auth\/login\.spec\.ts/,
+      dependencies: ['smoke'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
 })

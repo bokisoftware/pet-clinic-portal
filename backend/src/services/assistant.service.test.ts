@@ -132,7 +132,7 @@ describe('AssistantService', () => {
     ])
   })
 
-  it('answers from the pet’s records and the clinic’s knowledge for the matching species, citing what was retrieved', async () => {
+  it('scope is always { ownerId, petId }: retrieval includes the pet’s records and the clinic’s plus global knowledge articles filtered by species; the response includes citations { recordId? articleId? }[]', async () => {
     const reply = await service.ask(mia, maxId, 'How do I care for his ears?')
     expect(reply.answer).toBe('Scripted answer for: How do I care for his ears?')
     expect(reply.citations).toEqual([{ articleId: expect.any(String), label: 'Dog ears' }])

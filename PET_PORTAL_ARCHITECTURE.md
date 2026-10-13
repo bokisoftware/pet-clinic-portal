@@ -863,6 +863,7 @@ Chunks and embeddings are produced by the configured provider at seed time (`fak
 | …0004 | Noah | vaccination.due (dedupe key set) | Rocky Rabies, record id | no |
 | …0005 | Sam (north) | appointment.confirmed | appointment …0002 | yes |
 | …0006 | Mia | appointment.completed | appointment …0003 | yes |
+| …0007 | Sam (north) | appointment.reminder (dedupe key set) | appointment …0002 | yes |
 
 ### 16.5 Smoke procedure (the agent, with Playwright MCP)
 

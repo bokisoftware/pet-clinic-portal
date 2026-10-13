@@ -1,4 +1,4 @@
-import { addDays } from '../../../common/time.js'
+import { addDays, zonedTimeHm } from '../../../common/time.js'
 import { formatDay, formatWhen } from '../../../common/notify-text.js'
 import type { NewAppointment } from '../../schema/appointments.js'
 import type { NewNotification } from '../../schema/notifications.js'
@@ -93,6 +93,20 @@ export function notificationRows(
       data: { petId: pet('luna').id, appointmentId: lunaCheckup.id! },
       readAt: addDays(now, -3),
       createdAt: addDays(now, -4),
+    },
+    {
+      // Every kind has a seed row (section 22.6): a reminder for Luna's confirmed check-up, already read so Sam's
+      // unread count stays 0 (section 16.3). The dedupe key matches what the job would use.
+      id: id('samNorthReminder'),
+      clinicId: clinic('northPaws'),
+      recipientUserId: user('samRiversNorth'),
+      kind: 'appointment.reminder',
+      title: `Reminder: ${pet('luna').name} on ${lunaCheckup.startsAt.toISOString().slice(0, 10)} at ${zonedTimeHm(lunaCheckup.startsAt, 'Europe/Berlin')}`,
+      body: 'Your appointment for Luna is coming up. See you soon.',
+      data: { petId: pet('luna').id, appointmentId: lunaCheckup.id! },
+      dedupeKey: `appointment.reminder:${lunaCheckup.id}`,
+      readAt: addDays(now, -1),
+      createdAt: addDays(now, -1),
     },
     {
       id: id('miaCompleted'),

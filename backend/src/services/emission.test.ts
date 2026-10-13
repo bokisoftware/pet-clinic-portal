@@ -202,6 +202,16 @@ describe('notification emission', () => {
     })
   })
 
+  it('the recipient is always derived server-side from the entity (assigned vet, pet\u2019s owner), never from the request', async () => {
+    // The actor is Mia; the recipient must be the vet on the appointment entity, and later the owner on the entity.
+    const a = await book()
+    expect(last()?.recipientUserId).toBe(a.appointment.vetUserId)
+    expect(last()?.recipientUserId).not.toBe(mia.sub)
+    await appointmentsService.confirm(vet, a.appointment.id, undefined)
+    expect(last()?.recipientUserId).toBe(a.ownerUserId)
+    expect(last()?.recipientUserId).not.toBe(vet.sub)
+  })
+
   it('appointment.cancelled → each affected owner when a clinic is deactivated', async () => {
     await book()
     notifications.repo.rows = []

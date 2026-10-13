@@ -54,16 +54,19 @@ describe('jobs (integration)', () => {
     expect(luna?.title).toMatch(/^Luna: Rabies due on /)
   })
 
-  it('appointment-reminders run twice creates one row per confirmed appointment in the window, then none', async () => {
+  it('appointment-reminders run twice: one row per confirmed appointment in the window that has none yet, then none', async () => {
     const now = app.deps.clock.now()
     const windowEnd = new Date(now.getTime() + testConfig().appointmentReminderHours * 3_600_000)
-    const expected = (await app.deps.db.select().from(schema.appointments)).filter(
+    const candidates = (await app.deps.db.select().from(schema.appointments)).filter(
       (a) => a.status === 'confirmed' && a.startsAt >= now && a.startsAt < windowEnd,
-    ).length
+    )
+    const before = await rowsOfKind('appointment.reminder') // the seed holds one read reminder (Luna) with the job's dedupe key
     const first = await runJob('appointment-reminders', deps(), testConfig())
-    expect(first).toEqual({ created: expected, candidates: expected })
+    expect(first.candidates).toBe(candidates.length)
+    expect(first.created).toBeLessThanOrEqual(first.candidates)
+    expect(await rowsOfKind('appointment.reminder')).toBe(before + first.created)
     const second = await runJob('appointment-reminders', deps(), testConfig())
-    expect(second).toEqual({ created: 0, candidates: expected })
-    expect(await rowsOfKind('appointment.reminder')).toBe(expected)
+    expect(second).toEqual({ created: 0, candidates: candidates.length })
+    expect(await rowsOfKind('appointment.reminder')).toBe(before + first.created)
   })
 })

@@ -9,9 +9,10 @@ test.describe('notification bell', () => {
   test('a vet sees a booking arrive live, opens it, and lands on the appointment', async ({ browser }) => {
     const vetContext = await browser.newContext()
     const vetPage = await vetContext.newPage()
-    await loginViaUi(vetPage, 'benCarter') // 0 unread after seeding
+    await loginViaUi(vetPage, 'benCarter') // 0 unread after seeding; other specs may have added some by now
     await expect(vetPage.getByTestId('notification-bell')).toBeVisible()
-    await expect(vetPage.getByTestId('notification-badge')).toBeHidden()
+    const badge = vetPage.getByTestId('notification-badge')
+    const before = (await badge.isVisible()) ? Number(await badge.textContent()) : 0
 
     const mia = await apiAs('miaWalker')
     const booked = await mia.post('/api/v1/appointments', {
@@ -26,7 +27,7 @@ test.describe('notification bell', () => {
     expect(booked.status()).toBe(201)
     const appointment = (await booked.json()) as { id: string }
 
-    await expect(vetPage.getByTestId('notification-badge')).toHaveText('1')
+    await expect(badge).toHaveText(String(before + 1))
     await vetPage.getByTestId('notification-bell').click()
     const item = vetPage.getByTestId('notification-item').first()
     await expect(item).toContainText(pet('max').name)
@@ -34,7 +35,8 @@ test.describe('notification bell', () => {
     await expect(vetPage).toHaveURL(`/c/${clinic('northPaws').slug}/vet/appointments/${appointment.id}`)
     await expect(vetPage.getByTestId('appointment-page')).toBeVisible()
     await expect(vetPage.getByTestId('appointment-reason')).toHaveText('Limping after walks')
-    await expect(vetPage.getByTestId('notification-badge')).toBeHidden()
+    if (before === 0) await expect(badge).toBeHidden()
+    else await expect(badge).toHaveText(String(before))
 
     await mia.dispose()
     await vetContext.close()
