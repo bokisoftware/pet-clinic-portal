@@ -1,0 +1,173 @@
+import bcrypt from 'bcryptjs'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { TokenService } from '../common/auth.js'
+import { ConflictError, UnauthorizedError, ValidationError } from '../common/errors.js'
+import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
+import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
+import { AuthService } from './auth.service.js'
+
+const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
+const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
+
+describe('AuthService', () => {
+  let users: FakeUsersRepository
+  let owners: FakeOwnersRepository
+  let clinics: FakeClinicsRepository
+  let tokens: TokenService
+  let service: AuthService
+  let clinicA: string
+  let clinicB: string
+
+  beforeEach(async () => {
+    users = new FakeUsersRepository()
+    owners = new FakeOwnersRepository(users)
+    clinics = new FakeClinicsRepository()
+    tokens = new TokenService(jwt)
+    service = new AuthService(users, owners, clinics, tokens, new FakeClock())
+    clinicA = (
+      await clinics.create({ slug: 'a', name: 'A', address: '', timezone: 'UTC', openingHours: hours })
+    ).id
+    clinicB = (
+      await clinics.create({ slug: 'b', name: 'B', address: '', timezone: 'UTC', openingHours: hours })
+    ).id
+    await clinics.create({
+      slug: 'closed',
+      name: 'C',
+      address: '',
+      timezone: 'UTC',
+      openingHours: hours,
+      isActive: false,
+    })
+    await users.create({
+      clinicId: null,
+      email: 'admin@x.com',
+      passwordHash: await bcrypt.hash('Passw0rd!', 4),
+      role: 'admin',
+      displayName: 'Admin',
+    })
+  })
+
+  const register = (over: Partial<Parameters<AuthService['register']>[0]> = {}) =>
+    service.register({
+      clinicSlug: 'a',
+      email: 'Mia@Example.com',
+      password: 'Passw0rd!',
+      displayName: 'Mia',
+      phone: '+1',
+      ...over,
+    })
+
+  describe('register', () => {
+    it('creates an owner account in the clinic named by slug, with the clinic in the token', async () => {
+      const result = await register()
+      expect(result.user.role).toBe('owner')
+      expect(result.user.clinicId).toBe(clinicA)
+      expect(result.user.clinicSlug).toBe('a')
+      expect(result.user.email).toBe('mia@example.com')
+      expect(tokens.verifyAccess(result.accessToken)).toEqual({
+        sub: result.user.id,
+        role: 'owner',
+        clinicId: clinicA,
+      })
+      expect(owners.rows).toHaveLength(1)
+      expect(owners.rows[0]?.clinicId).toBe(clinicA)
+    })
+
+    it('the same email at a second clinic creates a separate account', async () => {
+      const first = await register({ clinicSlug: 'a' })
+      const second = await register({ clinicSlug: 'b' })
+      expect(second.user.id).not.toBe(first.user.id)
+      expect(second.user.clinicId).toBe(clinicB)
+    })
+
+    it('the same email at the same clinic is rejected with ConflictError', async () => {
+      await register()
+      await expect(register()).rejects.toBeInstanceOf(ConflictError)
+    })
+
+    it('an unknown or inactive clinic is rejected with ValidationError', async () => {
+      await expect(register({ clinicSlug: 'nope' })).rejects.toBeInstanceOf(ValidationError)
+      await expect(register({ clinicSlug: 'closed' })).rejects.toBeInstanceOf(ValidationError)
+    })
+
+    it('stores a bcrypt hash, never the password', async () => {
+      await register()
+      const stored = users.rows.find((u) => u.email === 'mia@example.com')
+      expect(stored?.passwordHash).not.toBe('Passw0rd!')
+      expect(await bcrypt.compare('Passw0rd!', stored?.passwordHash ?? '')).toBe(true)
+    })
+  })
+
+  describe('login', () => {
+    it('with clinicSlug matches an owner of that clinic only', async () => {
+      await register({ clinicSlug: 'a' })
+      const ok = await service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' })
+      expect(ok.user.clinicSlug).toBe('a')
+      await expect(
+        service.login({ clinicSlug: 'b', email: 'mia@example.com', password: 'Passw0rd!' }),
+      ).rejects.toBeInstanceOf(UnauthorizedError)
+    })
+
+    it('rejects a wrong password with UnauthorizedError', async () => {
+      await register()
+      await expect(
+        service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'wrong' }),
+      ).rejects.toBeInstanceOf(UnauthorizedError)
+    })
+
+    it('without clinicSlug matches an admin only', async () => {
+      const admin = await service.login({ email: 'admin@x.com', password: 'Passw0rd!' })
+      expect(admin.user.role).toBe('admin')
+      expect(admin.user.clinicId).toBeNull()
+      expect(tokens.verifyAccess(admin.accessToken)).toEqual({ sub: admin.user.id, role: 'admin' })
+      await register()
+      await expect(service.login({ email: 'mia@example.com', password: 'Passw0rd!' })).rejects.toBeInstanceOf(
+        UnauthorizedError,
+      )
+    })
+
+    it('an admin cannot log in through a clinic', async () => {
+      await expect(
+        service.login({ clinicSlug: 'a', email: 'admin@x.com', password: 'Passw0rd!' }),
+      ).rejects.toBeInstanceOf(UnauthorizedError)
+    })
+
+    it('an inactive account cannot log in', async () => {
+      const r = await register()
+      await users.update(clinicA, r.user.id, { isActive: false })
+      await expect(
+        service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' }),
+      ).rejects.toBeInstanceOf(UnauthorizedError)
+    })
+  })
+
+  describe('refresh', () => {
+    it('issues a new pair for a valid refresh token', async () => {
+      const r = await register()
+      const next = await service.refresh(r.refreshToken)
+      expect(next.user.id).toBe(r.user.id)
+      expect(tokens.verifyAccess(next.accessToken).sub).toBe(r.user.id)
+    })
+
+    it('rejects an access token used as a refresh token', async () => {
+      const r = await register()
+      await expect(service.refresh(r.accessToken)).rejects.toBeInstanceOf(UnauthorizedError)
+      await expect(service.refresh(undefined)).rejects.toBeInstanceOf(UnauthorizedError)
+    })
+
+    it('rejects a refresh for a deactivated account', async () => {
+      const r = await register()
+      await users.update(clinicA, r.user.id, { isActive: false })
+      await expect(service.refresh(r.refreshToken)).rejects.toBeInstanceOf(UnauthorizedError)
+    })
+  })
+
+  describe('me', () => {
+    it('returns the profile with the clinic slug resolved from the database', async () => {
+      const r = await register()
+      expect(await service.me(r.user.id)).toEqual(r.user)
+    })
+  })
+})

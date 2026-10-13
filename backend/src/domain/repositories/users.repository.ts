@@ -1,0 +1,84 @@
+import { and, eq, inArray, isNull } from 'drizzle-orm'
+import type { Db } from '../db.js'
+import { users, type NewUser, type User } from '../schema/users.js'
+
+// Clinic-scoped methods take clinicId first (section 7). Admin lookups are the exception: admins have no clinic.
+
+export interface UsersRepo {
+  findById(id: string): Promise<User | undefined>
+  findStaffOrOwnerByEmail(clinicId: string, email: string): Promise<User | undefined>
+  findAdminByEmail(email: string): Promise<User | undefined>
+  listActiveVets(clinicId: string): Promise<User[]>
+  findVet(clinicId: string, userId: string): Promise<User | undefined>
+  create(row: NewUser): Promise<User>
+  update(clinicId: string, userId: string, patch: Partial<NewUser>): Promise<User | undefined>
+  deactivateAllInClinic(clinicId: string): Promise<number>
+}
+
+export class UsersRepository implements UsersRepo {
+  constructor(private readonly db: Db) {}
+
+  async findById(id: string): Promise<User | undefined> {
+    const [row] = await this.db.select().from(users).where(eq(users.id, id)).limit(1)
+    return row
+  }
+
+  async findStaffOrOwnerByEmail(clinicId: string, email: string): Promise<User | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.clinicId, clinicId), eq(users.email, email), inArray(users.role, ['owner', 'vet'])))
+      .limit(1)
+    return row
+  }
+
+  async findAdminByEmail(email: string): Promise<User | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(and(isNull(users.clinicId), eq(users.email, email), eq(users.role, 'admin')))
+      .limit(1)
+    return row
+  }
+
+  async listActiveVets(clinicId: string): Promise<User[]> {
+    return this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.clinicId, clinicId), eq(users.role, 'vet'), eq(users.isActive, true)))
+      .orderBy(users.displayName)
+  }
+
+  async findVet(clinicId: string, userId: string): Promise<User | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.clinicId, clinicId), eq(users.id, userId), eq(users.role, 'vet')))
+      .limit(1)
+    return row
+  }
+
+  async create(row: NewUser): Promise<User> {
+    const [created] = await this.db.insert(users).values(row).returning()
+    if (!created) throw new Error('insert returned no row')
+    return created
+  }
+
+  async update(clinicId: string, userId: string, patch: Partial<NewUser>): Promise<User | undefined> {
+    const [updated] = await this.db
+      .update(users)
+      .set(patch)
+      .where(and(eq(users.clinicId, clinicId), eq(users.id, userId)))
+      .returning()
+    return updated
+  }
+
+  async deactivateAllInClinic(clinicId: string): Promise<number> {
+    const rows = await this.db
+      .update(users)
+      .set({ isActive: false })
+      .where(and(eq(users.clinicId, clinicId), eq(users.isActive, true)))
+      .returning({ id: users.id })
+    return rows.length
+  }
+}

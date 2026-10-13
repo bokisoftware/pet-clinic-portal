@@ -3,28 +3,66 @@ import swagger from '@fastify/swagger'
 import swaggerUi from '@fastify/swagger-ui'
 import { type TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import { sql } from 'drizzle-orm'
+import { jwtPlugin, TokenService } from './common/auth.js'
 import type { Config } from './common/config.js'
 import { errorHandler, notFoundHandler } from './common/errors.js'
 import { buildLoggerOptions } from './common/logger.js'
 import { systemClock, type Clock } from './common/time.js'
+import { authController } from './controllers/auth.controller.js'
+import { clinicsController } from './controllers/clinics.controller.js'
 import { createDb, type Db } from './domain/db.js'
+import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
+import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
+import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
 import { HealthResponse } from './schemas/common.schema.js'
+import { AuthService } from './services/auth.service.js'
+import { ClinicsService } from './services/clinics.service.js'
 
 // Manual dependency injection (section 5): buildDeps and buildApp are the only places where
-// concrete classes are instantiated.
+// concrete classes are instantiated. Tests inject fakes through `overrides`.
+
+export type Repos = {
+  users: UsersRepo
+  owners: OwnersRepo
+  clinics: ClinicsRepo
+}
+
+export type Services = {
+  auth: AuthService
+  clinics: ClinicsService
+}
 
 export type Deps = {
   db: Db
   closeDb: () => Promise<void>
   clock: Clock
+  tokens: TokenService
+  repos: Repos
+  services: Services
 }
 
-export type DepOverrides = Partial<Pick<Deps, 'clock'>>
+export type DepOverrides = {
+  clock?: Clock
+  repos?: Partial<Repos>
+}
 
 export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const { db, close } = createDb(config.databaseUrl)
   const clock = overrides.clock ?? systemClock
-  return { db, closeDb: close, clock }
+  const tokens = new TokenService(config.jwt)
+
+  const repos: Repos = {
+    users: overrides.repos?.users ?? new UsersRepository(db),
+    owners: overrides.repos?.owners ?? new OwnersRepository(db),
+    clinics: overrides.repos?.clinics ?? new ClinicsRepository(db),
+  }
+
+  const services: Services = {
+    auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock),
+    clinics: new ClinicsService(repos.clinics, repos.users),
+  }
+
+  return { db, closeDb: close, clock, tokens, repos, services }
 }
 
 export type BuildOptions = {
@@ -44,6 +82,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     ajv: { customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true } },
   }).withTypeProvider<TypeBoxTypeProvider>()
 
+  await app.register(jwtPlugin, opts.config.jwt)
   await app.register(swagger, {
     openapi: {
       openapi: '3.1.0',
@@ -81,6 +120,9 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   )
   // Same handler at the root for container healthchecks; hidden from OpenAPI.
   app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler)
+
+  await app.register(authController(deps.services.auth, deps.tokens, opts.config.env), { prefix: '/api/v1' })
+  await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
 
   return app
 }

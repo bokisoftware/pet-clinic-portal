@@ -1,0 +1,66 @@
+import type { UsersRepo } from '../../src/domain/repositories/users.repository.js'
+import type { NewUser, User } from '../../src/domain/schema/users.js'
+import { stripUndefined } from './clinics.repository.js'
+import { baseRow } from './ids.js'
+
+export class FakeUsersRepository implements UsersRepo {
+  rows: User[] = []
+
+  async findById(id: string): Promise<User | undefined> {
+    return this.rows.find((u) => u.id === id)
+  }
+  async findStaffOrOwnerByEmail(clinicId: string, email: string): Promise<User | undefined> {
+    return this.rows.find((u) => u.clinicId === clinicId && u.email === email && u.role !== 'admin')
+  }
+  async findAdminByEmail(email: string): Promise<User | undefined> {
+    return this.rows.find((u) => u.clinicId === null && u.email === email && u.role === 'admin')
+  }
+  async listActiveVets(clinicId: string): Promise<User[]> {
+    return this.rows
+      .filter((u) => u.clinicId === clinicId && u.role === 'vet' && u.isActive)
+      .sort((a, b) => a.displayName.localeCompare(b.displayName))
+  }
+  async findVet(clinicId: string, userId: string): Promise<User | undefined> {
+    return this.rows.find((u) => u.clinicId === clinicId && u.id === userId && u.role === 'vet')
+  }
+  async create(row: NewUser): Promise<User> {
+    const created = materializeUser(row)
+    this.rows.push(created)
+    return created
+  }
+  async update(clinicId: string, userId: string, patch: Partial<NewUser>): Promise<User | undefined> {
+    const idx = this.rows.findIndex((u) => u.clinicId === clinicId && u.id === userId)
+    const current = this.rows[idx]
+    if (!current) return undefined
+    const updated = materializeUser({ ...current, ...stripUndefined(patch), id: current.id })
+    this.rows[idx] = updated
+    return updated
+  }
+  async deactivateAllInClinic(clinicId: string): Promise<number> {
+    let n = 0
+    this.rows = this.rows.map((u) => {
+      if (u.clinicId === clinicId && u.isActive) {
+        n++
+        return { ...u, isActive: false }
+      }
+      return u
+    })
+    return n
+  }
+}
+
+export function materializeUser(row: NewUser): User {
+  const base = baseRow()
+  return {
+    id: row.id ?? base.id,
+    clinicId: row.clinicId ?? null,
+    email: row.email,
+    passwordHash: row.passwordHash,
+    role: row.role,
+    displayName: row.displayName,
+    specialties: row.specialties ?? null,
+    isActive: row.isActive ?? true,
+    createdAt: row.createdAt ?? base.createdAt,
+    updatedAt: row.updatedAt ?? base.updatedAt,
+  }
+}

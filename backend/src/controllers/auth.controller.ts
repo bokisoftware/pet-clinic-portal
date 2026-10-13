@@ -1,0 +1,92 @@
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
+import type { FastifyReply } from 'fastify'
+import { REFRESH_COOKIE, requireAuth, type TokenService } from '../common/auth.js'
+import type { Config } from '../common/config.js'
+import { AuthResponse, LoginBody, LogoutResponse, MeResponse, RegisterBody } from '../schemas/auth.schema.js'
+import { errorResponses } from '../schemas/common.schema.js'
+import type { AuthResult, AuthService } from '../services/auth.service.js'
+
+// Routes: /auth/register, /auth/login, /auth/refresh, /auth/logout, /me (section 10).
+
+export function authController(
+  service: AuthService,
+  tokens: TokenService,
+  env: Config['env'],
+): FastifyPluginAsyncTypebox {
+  const cookieBase = {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: env === 'production',
+    path: '/api/v1/auth',
+  }
+
+  function send(reply: FastifyReply, status: number, result: AuthResult) {
+    reply.setCookie(REFRESH_COOKIE, result.refreshToken, { ...cookieBase, maxAge: tokens.refreshTtlSeconds })
+    return reply.status(status).send({ accessToken: result.accessToken, user: result.user })
+  }
+
+  return async (app) => {
+    app.post(
+      '/auth/register',
+      {
+        schema: {
+          tags: ['auth'],
+          summary: 'Register an owner account at a clinic',
+          body: RegisterBody,
+          response: { 201: AuthResponse, ...errorResponses(400, 409) },
+        },
+      },
+      async (request, reply) => send(reply, 201, await service.register(request.body)),
+    )
+
+    app.post(
+      '/auth/login',
+      {
+        schema: {
+          tags: ['auth'],
+          summary: 'Log in as owner/vet (with clinicSlug) or admin (without)',
+          body: LoginBody,
+          response: { 200: AuthResponse, ...errorResponses(400, 401) },
+        },
+      },
+      async (request, reply) => send(reply, 200, await service.login(request.body)),
+    )
+
+    app.post(
+      '/auth/refresh',
+      {
+        schema: {
+          tags: ['auth'],
+          summary: 'Exchange the refresh cookie for a new access token',
+          response: { 200: AuthResponse, ...errorResponses(401) },
+        },
+      },
+      async (request, reply) => send(reply, 200, await service.refresh(request.cookies[REFRESH_COOKIE])),
+    )
+
+    app.post(
+      '/auth/logout',
+      {
+        schema: { tags: ['auth'], summary: 'Clear the refresh cookie', response: { 200: LogoutResponse } },
+      },
+      async (_request, reply) => {
+        reply.clearCookie(REFRESH_COOKIE, cookieBase)
+        return { ok: true as const }
+      },
+    )
+
+    app.get(
+      '/me',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['auth'],
+          summary: 'Profile of the authenticated user',
+          security: [{ bearerAuth: [] }],
+          response: { 200: MeResponse, ...errorResponses(401) },
+        },
+      },
+      async (request) => service.me(request.user.sub),
+    )
+  }
+}
