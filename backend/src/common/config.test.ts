@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest'
+import { ConfigError, parseConfig } from './config.js'
+
+const base = { DATABASE_URL: 'postgres://x', JWT_SECRET: 'sixteen-characters-long' }
+
+describe('parseConfig', () => {
+  it('applies defaults', () => {
+    const c = parseConfig(base)
+    expect(c.port).toBe(3000)
+    expect(c.ai.provider).toBe('fake')
+    expect(c.jobsEnabled).toBe(true)
+    expect(c.vaccinationReminderDays).toBe(10)
+    expect(c.appointmentReminderHours).toBe(24)
+  })
+
+  it('coerces numbers and booleans from strings', () => {
+    const c = parseConfig({ ...base, PORT: '4000', JOBS_ENABLED: 'false', ASSISTANT_DAILY_LIMIT: '5' })
+    expect(c.port).toBe(4000)
+    expect(c.jobsEnabled).toBe(false)
+    expect(c.assistantDailyLimit).toBe(5)
+  })
+
+  it('treats empty strings as unset so defaults apply', () => {
+    const c = parseConfig({ ...base, AI_API_KEY: '', LOG_LEVEL: '' })
+    expect(c.ai.apiKey).toBe('')
+    expect(c.logLevel).toBe('info')
+  })
+
+  it('lists every invalid variable in one readable error', () => {
+    expect(() => parseConfig({ JWT_SECRET: 'short', PORT: 'abc' })).toThrow(ConfigError)
+    try {
+      parseConfig({ JWT_SECRET: 'short', PORT: 'abc' })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : ''
+      expect(message).toContain('DATABASE_URL')
+      expect(message).toContain('JWT_SECRET')
+      expect(message).toContain('PORT')
+    }
+  })
+})

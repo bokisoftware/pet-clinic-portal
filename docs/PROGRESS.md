@@ -1,0 +1,31 @@
+# Progress
+
+## Build order (section 19)
+- [x] 01 Repo scaffold
+- [ ] 02 Database + seed foundation
+- [ ] 03 Clinics (read side) + Auth (API)
+- [ ] 04 Auth (web + e2e)
+- [ ] 05 Clinics & staff (API, write side)
+- [ ] 06 Owners & pets (API)
+- [ ] 07 Owner portal: pets (web + e2e)
+- [ ] 08 Records (API)
+- [ ] 09 Appointments (API)
+- [ ] 10 Notifications core (API)
+- [ ] 11 Notification bell (web + e2e)
+- [ ] 12 Owner portal: records + booking (web + e2e)
+- [ ] 13 Vet portal: schedule + patients + visits (web + e2e)
+- [ ] 14 Admin portal: clinics, staff, patients (web + e2e)
+- [ ] 15 Jobs
+- [ ] 16 AI foundation (API + admin web)
+- [ ] 17 Assistant (API + web + e2e)
+- [ ] 18 Triage (API + web)
+- [ ] 19 Records agent (API + web)
+- [ ] 20 Vet brief (API + web)
+- [ ] 21 Admin analytics (API + web + e2e)
+- [ ] 22 OpenAPI and client review
+- [ ] 23 ADRs 0003–0008
+- [ ] 24 Final acceptance
+
+## Known gaps
+- [step 01] smoke procedure 16.5: no Playwright MCP is available in this environment, so browser smoke checks run through the `e2e` container (`make test-e2e`) instead of an interactive MCP session. Same assertions, same `data-testid`s.
+- [step 01] `make prod-build`: this host's Docker has no buildx plugin, so plain `docker build` cannot use BuildKit cache mounts; the target builds the runtime images through compose instead and tags them `:local`.

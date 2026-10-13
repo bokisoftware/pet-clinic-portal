@@ -1,0 +1,144 @@
+# Pet Portal — every supported command. Nothing runs on the host except docker, compose, make, git.
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+export UID := $(shell id -u)
+export GID := $(shell id -g)
+
+# Optional root .env overrides host port mappings (see .env.example); compose reads it too.
+-include .env
+export
+
+COMPOSE_BASE := docker compose -f docker-compose.yml
+COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml
+COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
+TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
+PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
+
+.PHONY: help up down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
+        job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
+        typecheck lint depcruise components audit check prod-build lock lock-api lock-web lock-e2e clean-deps build
+
+help: ## list targets
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
+
+backend/.env:
+	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
+
+# ---- stack ------------------------------------------------------------------
+up: backend/.env ## db + api (watch) + web (vite)
+	$(COMPOSE_DEV) up --build -d db api web
+	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
+
+down: ## stop everything
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down --remove-orphans
+
+reset: backend/.env ## drop volumes, start db, migrate, seed
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down -v --remove-orphans
+	$(COMPOSE_DEV) up -d db
+	$(MAKE) migrate
+	$(MAKE) seed
+
+logs: ## follow api and web logs
+	$(COMPOSE_DEV) logs -f api web
+
+shell-api: ## shell in the api container
+	$(COMPOSE_DEV) exec api sh
+
+shell-web: ## shell in the web container
+	$(COMPOSE_DEV) exec web sh
+
+build: ## build the dev images and the e2e runner without starting anything
+	$(COMPOSE_DEV) build api web
+	$(COMPOSE_TEST) build e2e
+
+# ---- database ---------------------------------------------------------------
+migrate: backend/.env ## apply migrations
+	$(COMPOSE_DEV) --profile tools run --rm migrate
+
+generate: backend/.env ## drizzle-kit generate → backend/src/domain/migrations
+	$(COMPOSE_DEV) run --rm --no-deps api pnpm db:generate
+
+seed: backend/.env ## load seed data (idempotent)
+	$(COMPOSE_DEV) --profile tools run --rm seed
+
+# ---- contracts --------------------------------------------------------------
+openapi: backend/.env ## export backend/openapi.json
+	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export
+
+client: ## generate frontend/src/api/client.generated.ts from backend/openapi.json
+	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
+
+openapi-check: openapi ## fail if openapi.json is stale
+	git diff --exit-code backend/openapi.json
+
+client-check: client ## fail if the generated client is stale
+	git diff --exit-code frontend/src/api/client.generated.ts
+
+# ---- jobs -------------------------------------------------------------------
+job-vaccination-reminders: ## run the vaccination reminder job once
+	$(COMPOSE_DEV) exec api pnpm job vaccination-reminders
+
+job-appointment-reminders: ## run the appointment reminder job once
+	$(COMPOSE_DEV) exec api pnpm job appointment-reminders
+
+# ---- tests ------------------------------------------------------------------
+test: ## backend unit tests
+	$(COMPOSE_TEST) --profile test run --rm --no-deps backend-test pnpm test
+
+test-int: ## backend integration tests (real postgres)
+	$(COMPOSE_TEST) --profile test run --rm backend-test pnpm test:int
+
+test-web: ## frontend unit tests
+	$(COMPOSE_DEV) run --rm --no-deps web pnpm test
+
+test-e2e: ## playwright against the production images
+	mkdir -p e2e/report
+	$(COMPOSE_TEST) --profile e2e up --build --abort-on-container-exit --exit-code-from e2e e2e; \
+	status=$$?; $(COMPOSE_TEST) --profile e2e down --remove-orphans; exit $$status
+
+test-all: test test-int test-web test-e2e ## everything
+
+# ---- static checks ----------------------------------------------------------
+typecheck: ## tsc in all three packages
+	$(COMPOSE_DEV) run --rm --no-deps api pnpm typecheck
+	$(COMPOSE_DEV) run --rm --no-deps web pnpm typecheck
+	$(COMPOSE_TEST) run --rm --no-deps --entrypoint pnpm e2e typecheck
+
+lint: ## eslint in all three packages
+	$(COMPOSE_DEV) run --rm --no-deps api pnpm lint
+	$(COMPOSE_DEV) run --rm --no-deps web pnpm lint
+	$(COMPOSE_TEST) run --rm --no-deps --entrypoint pnpm e2e lint
+
+depcruise: ## backend layer rules
+	$(COMPOSE_DEV) run --rm --no-deps api pnpm depcruise
+
+components: ## frontend folder-structure check
+	$(TOOLS) node scripts/check-components.mjs
+
+audit: ## mechanical rule checks (section 22.9)
+	$(TOOLS) sh scripts/audit.sh
+
+check: typecheck lint depcruise components audit test test-web ## the full static gate
+
+# ---- images -----------------------------------------------------------------
+prod-build: ## build the runtime images (through compose, which uses BuildKit) and tag them :local
+	$(COMPOSE_BASE) build api web
+	docker tag pet-portal-api pet-portal-api:local
+	docker tag pet-portal-web pet-portal-web:local
+
+# ---- dependencies -----------------------------------------------------------
+lock: lock-api lock-web lock-e2e ## regenerate all lockfiles (after editing a package.json)
+
+lock-api: ## regenerate backend/pnpm-lock.yaml
+	$(TOOLS) sh -c "cd backend && $(PNPM_LOCK)"
+
+lock-web: ## regenerate frontend/pnpm-lock.yaml
+	$(TOOLS) sh -c "cd frontend && $(PNPM_LOCK)"
+
+lock-e2e: ## regenerate e2e/pnpm-lock.yaml
+	$(TOOLS) sh -c "cd e2e && $(PNPM_LOCK)"
+
+clean-deps: ## drop the container-owned node_modules volumes (after a lockfile change)
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down --remove-orphans
+	-docker volume rm pet-portal_api_node_modules pet-portal_web_node_modules

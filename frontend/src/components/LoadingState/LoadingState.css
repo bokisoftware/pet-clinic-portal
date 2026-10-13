@@ -1,0 +1,10 @@
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+
+  .label {
+    color: var(--mui-palette-text-secondary);
+  }
+}

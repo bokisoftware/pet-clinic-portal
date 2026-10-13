@@ -1,0 +1,22 @@
+.landing-page {
+  padding-top: 64px;
+  padding-bottom: 64px;
+
+  .title {
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--mui-palette-text-secondary);
+    margin-bottom: 32px;
+  }
+
+  .health-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    padding-top: 32px;
+  }
+}

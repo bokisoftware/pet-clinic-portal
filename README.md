@@ -1,0 +1,72 @@
+# Pet Portal
+
+A veterinary portal with three portals (owner, vet, admin) in one React app, one Fastify API, and
+Playwright end-to-end coverage. Everything runs in containers; the host needs only `docker`,
+`docker compose`, `make` and `git`.
+
+The architecture and build specification is `PET_PORTAL_ARCHITECTURE.md`. Decisions that deviate
+from it live in `docs/adr/`. Build progress is tracked in `docs/PROGRESS.md`.
+
+## First run
+
+```sh
+cp backend/.env.example backend/.env
+make reset        # drop volumes, start db, migrate, seed
+make up           # db + api (watch mode) + web (vite)
+```
+
+| What | URL |
+|---|---|
+| Web (dev, vite) | http://localhost:5173 |
+| API (dev, direct) | http://localhost:3000 — health at `/health`, docs at `/api/docs` |
+| Web (production image, `make test-e2e` or `prod-build`) | http://localhost:8080 |
+| Postgres (GUI clients only) | localhost:5432, user/password/db `pet_portal` |
+
+If a host port is already taken, copy `.env.example` to `.env` at the repo root and change the
+port variables there. The containers are unaffected; only the host-side mapping moves.
+
+Test credentials are listed in `PET_PORTAL_ARCHITECTURE.md` section 16.3 and in
+`backend/src/domain/seed/manifest.json`. Every seeded password is `Passw0rd!`.
+
+## Commands
+
+Run `make help` for the full list. The ones used daily:
+
+| Command | Does |
+|---|---|
+| `make up` / `make down` / `make logs` | start, stop, follow the dev stack |
+| `make reset` | drop volumes, migrate, seed from scratch |
+| `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration from the schema |
+| `make openapi` / `make client` | export `backend/openapi.json`, regenerate the frontend client from it |
+| `make check` | typecheck + lint + depcruise + components + audit + unit tests (backend and web) |
+| `make test-int` | backend integration tests against a disposable Postgres |
+| `make test-e2e` | Playwright against the production images; report in `e2e/report/` |
+| `make test-all` | all of the above test targets |
+| `make job-vaccination-reminders` / `make job-appointment-reminders` | run a scheduled job once |
+| `make lock` | regenerate the three `pnpm-lock.yaml` files after editing a `package.json` |
+| `make clean-deps` | drop the container-owned `node_modules` volumes after a lockfile change |
+
+Package scripts (`pnpm test`, `pnpm dev`, ...) are only ever invoked inside images.
+
+## Dependencies
+
+Dependencies are installed inside the images from the committed lockfiles. To add or change one:
+
+1. edit the package's `package.json`,
+2. `make lock` (resolves inside a container, writes the lockfile),
+3. `make clean-deps && make up` (rebuilds the images and drops the stale `node_modules` volumes).
+
+## Debugging
+
+- **API**: the dev container runs `tsx watch --inspect=0.0.0.0:9229`. Attach from VS Code with
+  `localRoot: ${workspaceFolder}/backend/src`, `remoteRoot: /app/src`, port 9229.
+- **Frontend**: browser devtools against vite on port 5173 as usual.
+- **Playwright**: `make test-e2e` keeps traces for failed tests in `e2e/report/test-results/`;
+  open them with the Playwright trace viewer (https://trace.playwright.dev) from the host browser.
+  The HTML report is in `e2e/report/html/`.
+
+## Environment variables
+
+All backend variables are listed with defaults in `backend/.env.example` and validated at
+startup by `backend/src/common/config.ts` (section 13 of the architecture document).
+Root `.env.example` lists the host port overrides.

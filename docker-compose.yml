@@ -1,0 +1,75 @@
+name: pet-portal
+
+x-backend-env: &backend-env
+  env_file: backend/.env
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: pet_portal
+      POSTGRES_PASSWORD: pet_portal
+      POSTGRES_DB: pet_portal
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pet_portal -d pet_portal"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "${DB_PORT:-5432}:5432" # exposed for GUI clients only
+
+  migrate:
+    build: { context: ./backend, target: runtime }
+    command: node dist/domain/migrate.js
+    <<: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+    profiles: [tools]
+
+  seed:
+    build: { context: ./backend, target: runtime }
+    command: node dist/domain/seed/index.js
+    <<: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+    profiles: [tools]
+
+  tools: # runs repo-level scripts and lockfile generation; no project deps needed
+    image: node:24-alpine
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+      npm_config_cache: /tmp/.npm
+    volumes:
+      - .:/repo
+    working_dir: /repo
+    profiles: [tools]
+
+  api:
+    build: { context: ./backend, target: runtime }
+    <<: *backend-env
+    expose: ["3000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: { context: ./frontend, target: runtime }
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

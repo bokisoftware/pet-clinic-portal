@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+backend/.env
+e2e/report/
+e2e/test-results/
+e2e/playwright-report/
+.idea/
+.vscode/
+*.log
+.mcp.json

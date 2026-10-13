@@ -1,0 +1,40 @@
+import { Type, type TSchema } from '@sinclair/typebox'
+
+// Shared TypeBox building blocks (section 10). Schemas are the contract; OpenAPI is generated from them.
+
+export const Id = Type.String({ format: 'uuid' })
+export const IdParams = Type.Object({ id: Id })
+export const DateTime = Type.String({ format: 'date-time' })
+export const DateOnly = Type.String({ format: 'date' })
+
+export function Nullable<T extends TSchema>(schema: T) {
+  return Type.Union([schema, Type.Null()])
+}
+
+export const ErrorResponse = Type.Object(
+  {
+    error: Type.Object({
+      code: Type.String(),
+      message: Type.String(),
+      details: Type.Optional(Type.Unknown()),
+    }),
+  },
+  { $id: 'ErrorResponse' },
+)
+
+export const Pagination = Type.Object({
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100, default: 20 })),
+  cursor: Type.Optional(Type.String()),
+})
+
+export const HealthResponse = Type.Object({
+  status: Type.Literal('ok'),
+  db: Type.Union([Type.Literal('ok'), Type.Literal('fail')]),
+})
+
+/** Error responses for the statuses a route can produce; keys are HTTP status codes. */
+export function errorResponses(...statuses: number[]): Record<number, typeof ErrorResponse> {
+  const out: Record<number, typeof ErrorResponse> = {}
+  for (const s of statuses) out[s] = ErrorResponse
+  return out
+}
