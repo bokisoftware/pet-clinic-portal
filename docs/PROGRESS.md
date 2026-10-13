@@ -7,7 +7,7 @@
 - [x] 04 Auth (web + e2e)
 - [x] 05 Clinics & staff (API, write side)
 - [x] 06 Owners & pets (API)
-- [ ] 07 Owner portal: pets (web + e2e)
+- [x] 07 Owner portal: pets (web + e2e)
 - [ ] 08 Records (API)
 - [ ] 09 Appointments (API)
 - [ ] 10 Notifications core (API)

@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test'
+import { loginViaUi } from '../../fixtures/auth.js'
+import { clinic, pet } from '../../fixtures/seed.js'
+
+// Owner portal: pets (step 07). Mia owns Max at north-paws; Sam (north) owns Luna.
+test.describe('owner pets', () => {
+  test('lists only my pets and opens a detail page', async ({ page }) => {
+    await loginViaUi(page, 'miaWalker')
+    await expect(page.getByTestId('pet-list-page')).toBeVisible()
+    await expect(page.getByTestId('pet-item')).toHaveCount(1)
+    await expect(page.getByTestId('pet-item')).toContainText(pet('max').name)
+    await expect(page.getByTestId('pet-item')).not.toContainText(pet('luna').name)
+
+    await page.getByTestId('pet-link').click()
+    await expect(page).toHaveURL(new RegExp(`/owner/pets/${pet('max').id}$`))
+    await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name)
+    await expect(page.getByTestId('pet-breed')).toHaveText('Labrador Retriever')
+  })
+
+  test('adds, edits and archives a pet', async ({ page }) => {
+    await loginViaUi(page, 'samRiversSouth')
+    const name = `Pixel ${Date.now()}`
+
+    await page.getByTestId('add-pet-button').click()
+    await expect(page.getByTestId('pet-form-dialog')).toBeVisible()
+    await page.getByTestId('pet-name-input').fill(name)
+    await page.getByTestId('pet-species-select').selectOption('cat')
+    await page.getByTestId('pet-sex-select').selectOption('female')
+    await page.getByTestId('pet-breed-input').fill('Siamese')
+    await page.getByTestId('pet-birth-date-input').fill('2024-02-10')
+    await page.getByTestId('save-pet-button').click()
+    await expect(page.getByTestId('pet-form-dialog')).toHaveCount(0)
+    const card = page.getByTestId('pet-item').filter({ hasText: name })
+    await expect(card).toBeVisible()
+    await expect(card).toContainText('Siamese')
+
+    await card.getByTestId('pet-link').click()
+    await expect(page.getByTestId('pet-detail-name')).toHaveText(name)
+    await page.getByTestId('edit-pet-button').click()
+    await page.getByTestId('pet-breed-input').fill('Ragdoll')
+    await page.getByTestId('save-pet-button').click()
+    await expect(page.getByTestId('pet-breed')).toHaveText('Ragdoll')
+
+    await page.getByTestId('archive-pet-button').click()
+    await expect(page.getByTestId('confirm-dialog')).toBeVisible()
+    await page.getByTestId('confirm-button').click()
+    await expect(page).toHaveURL(/\/owner\/pets$/)
+    await expect(page.getByTestId('pet-item').filter({ hasText: name })).toHaveCount(0)
+    await expect(page.getByTestId('pet-item').filter({ hasText: pet('biscuit').name })).toHaveCount(1)
+  })
+
+  test('shows the API validation error on the field (future birth date)', async ({ page }) => {
+    await loginViaUi(page, 'noahReed')
+    await page.getByTestId('add-pet-button').click()
+    await page.getByTestId('pet-name-input').fill('Future')
+    await page.getByTestId('pet-birth-date-input').fill('2999-01-01')
+    await page.getByTestId('save-pet-button').click()
+    await expect(page.getByTestId('pet-form-dialog')).toContainText('Cannot be in the future')
+  })
+
+  test("a direct link to another owner's pet shows an error, not the pet", async ({ page }) => {
+    await loginViaUi(page, 'samRiversNorth')
+    await page.goto(`/c/${clinic('northPaws').slug}/owner/pets/${pet('max').id}`)
+    await expect(page.getByTestId('error-state')).toBeVisible()
+    await expect(page.getByTestId('pet-detail-name')).toHaveCount(0)
+  })
+})

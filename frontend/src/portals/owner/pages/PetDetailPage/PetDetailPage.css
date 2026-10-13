@@ -1,0 +1,48 @@
+.pet-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .back {
+    align-self: flex-start;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    margin: 0;
+
+    dt {
+      color: var(--mui-palette-text-secondary);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .header {
+      flex-direction: column;
+    }
+  }
+}

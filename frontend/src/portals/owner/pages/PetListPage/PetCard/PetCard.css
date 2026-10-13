@@ -1,0 +1,19 @@
+.pet-card {
+  .action {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .breed {
+    color: var(--mui-palette-text-secondary);
+  }
+}

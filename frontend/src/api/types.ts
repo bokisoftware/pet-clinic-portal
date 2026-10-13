@@ -8,3 +8,13 @@ export type Clinic = Json<paths['/api/v1/clinics/{slug}']['get']['responses']['2
 export type OpeningHours = Clinic['openingHours']
 export type StaffMember = Json<paths['/api/v1/clinics/{slug}/staff']['get']['responses']['200']>[number]
 export type Role = Me['role']
+
+export type Pet = Json<paths['/api/v1/pets/{id}']['get']['responses']['200']>
+export type PetSpecies = Pet['species']
+export type PetSex = Pet['sex']
+export type CreatePetInput = NonNullable<
+  paths['/api/v1/pets']['post']['requestBody']
+>['content']['application/json']
+export type UpdatePetInput = NonNullable<
+  paths['/api/v1/pets/{id}']['patch']['requestBody']
+>['content']['application/json']
