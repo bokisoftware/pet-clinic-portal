@@ -8,10 +8,10 @@ export function NotFoundPage() {
   return (
     <Container className="not-found-page" maxWidth="sm" data-testid="not-found-page">
       <Typography variant="h4" component="h1">
-        Page not found
+        Not found
       </Typography>
       <Button className="home" component={Link} to="/" variant="outlined" data-testid="home-button">
-        Back to start
+        Home
       </Button>
     </Container>
   )

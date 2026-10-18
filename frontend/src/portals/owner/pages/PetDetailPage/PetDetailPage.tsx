@@ -130,7 +130,6 @@ export function PetDetailPage() {
           <ConfirmDialog
             open={archiving}
             title={`Archive ${pet.data.name}?`}
-            message="The pet is hidden from your list and any upcoming appointments are cancelled. Records are kept."
             confirmLabel="Archive"
             busy={archivePet.isPending}
             onConfirm={() => void onArchive()}

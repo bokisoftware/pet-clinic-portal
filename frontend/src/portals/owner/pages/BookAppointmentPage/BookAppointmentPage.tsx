@@ -93,7 +93,7 @@ export function BookAppointmentPage() {
           </TextField>
 
           <Typography variant="h6" component="h3">
-            1. Choose a vet
+            Vet
           </Typography>
           <ClinicStaffPicker
             staff={staff.data}
@@ -105,7 +105,7 @@ export function BookAppointmentPage() {
           />
 
           <Typography variant="h6" component="h3">
-            2. Pick a day and length
+            Day and length
           </Typography>
           <div className="row">
             <TextField
@@ -140,12 +140,10 @@ export function BookAppointmentPage() {
           </div>
 
           <Typography variant="h6" component="h3">
-            3. Pick a time
+            Time
           </Typography>
           {!vetUserId || !date ? (
-            <Typography className="hint" variant="body2">
-              Choose a vet and a day first.
-            </Typography>
+            <SlotPicker slots={undefined} isPending={false} value={undefined} onChange={setStartsAt} />
           ) : (
             <SlotPicker
               slots={availability.data?.slots}
@@ -156,7 +154,7 @@ export function BookAppointmentPage() {
           )}
 
           <TextField
-            label="Reason for the visit"
+            label="Reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             multiline

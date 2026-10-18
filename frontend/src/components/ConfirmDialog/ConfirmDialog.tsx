@@ -9,7 +9,7 @@ import Button from '@mui/material/Button'
 type Props = {
   open: boolean
   title: string
-  message: string
+  message?: string
   confirmLabel?: string
   busy?: boolean
   onConfirm: () => void
@@ -33,9 +33,11 @@ export function ConfirmDialog({
       data-testid="confirm-dialog"
     >
       <DialogTitle>{title}</DialogTitle>
-      <DialogContent>
-        <DialogContentText>{message}</DialogContentText>
-      </DialogContent>
+      {message && (
+        <DialogContent>
+          <DialogContentText>{message}</DialogContentText>
+        </DialogContent>
+      )}
       <DialogActions>
         <Button onClick={onClose} disabled={busy} data-testid="cancel-button">
           Cancel

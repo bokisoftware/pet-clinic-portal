@@ -30,7 +30,7 @@ test.describe('seeded credentials', () => {
     await page.getByTestId('email-input').fill(c.email)
     await page.getByTestId('password-input').fill('definitely-wrong')
     await page.getByTestId('login-button').click()
-    await expect(page.getByTestId('login-error')).toContainText('incorrect')
+    await expect(page.getByTestId('login-error')).toContainText('Invalid credentials')
     await expect(page).toHaveURL(loginUrl('miaWalker'))
   })
 

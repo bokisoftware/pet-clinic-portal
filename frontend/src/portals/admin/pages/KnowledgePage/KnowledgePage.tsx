@@ -35,10 +35,6 @@ export function KnowledgePage() {
           New article
         </Button>
       </div>
-      <Typography className="hint" variant="body2">
-        Articles are chunked and embedded when saved; the owner assistant cites published ones for the
-        matching clinic and species.
-      </Typography>
       {articles.isPending && <LoadingState label="Loading articles" />}
       {articles.isError && (
         <ErrorState message="Articles could not be loaded." onRetry={() => void articles.refetch()} />

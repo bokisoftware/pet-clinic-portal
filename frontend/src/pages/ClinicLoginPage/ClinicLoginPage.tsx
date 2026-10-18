@@ -31,9 +31,6 @@ export function ClinicLoginPage() {
           <Typography className="title" variant="h4" component="h1">
             Welcome to Pet Portal
           </Typography>
-          <Typography className="lead" variant="body1">
-            Clinic login. Pet owners use the portal link their clinic gave them.
-          </Typography>
           <LoginForm onSubmit={onSubmit} />
         </Card>
       </Container>

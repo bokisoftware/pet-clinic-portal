@@ -16,12 +16,12 @@ export function SlotPicker({ slots, isPending, value, onChange }: Props) {
     <div className="slot-picker" role="radiogroup" aria-label="Time" data-testid="slot-picker">
       {isPending && (
         <Typography className="hint" variant="body2">
-          Looking for free times…
+          Loading
         </Typography>
       )}
       {slots && slots.length === 0 && (
         <Typography className="hint" variant="body2" data-testid="slot-picker-empty">
-          No free times on this day. Try another date.
+          No free times
         </Typography>
       )}
       {slots && slots.length > 0 && (

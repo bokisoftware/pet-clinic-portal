@@ -98,7 +98,6 @@ export function ClinicDetailPage() {
           <ConfirmDialog
             open={deactivating}
             title={`Deactivate ${clinic.name}?`}
-            message="Staff and owners are deactivated and open appointments are cancelled. This cannot be undone from the portal."
             confirmLabel="Deactivate clinic"
             busy={deactivate.isPending}
             onConfirm={() => void deactivate.mutateAsync(clinic.id).then(() => setDeactivating(false))}

@@ -30,7 +30,7 @@ export function PetListPage() {
       )}
       {pets.isSuccess && pets.data.length === 0 && (
         <Typography className="empty" variant="body1" data-testid="pet-list-empty">
-          No pets yet. Add your first one.
+          No pets
         </Typography>
       )}
       {pets.isSuccess && pets.data.length > 0 && (

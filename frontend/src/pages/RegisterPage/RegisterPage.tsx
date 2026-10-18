@@ -19,7 +19,7 @@ type Values = { email: string; password: string; displayName: string; phone: str
 const FIELDS: { name: keyof Values; label: string; type: string; autoComplete: string; testId: string }[] = [
   {
     name: 'displayName',
-    label: 'Your name',
+    label: 'Name',
     type: 'text',
     autoComplete: 'name',
     testId: 'display-name-input',
@@ -73,7 +73,7 @@ export function RegisterPage() {
             {clinic.data.name}
           </Typography>
           <Typography className="title" variant="h4" component="h1">
-            Create an owner account
+            Register
           </Typography>
           <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
             {FIELDS.map((f) => (
@@ -113,7 +113,6 @@ export function RegisterPage() {
             </Button>
           </form>
           <Typography className="hint" variant="body2">
-            Already registered?{' '}
             <Link component={RouterLink} to={`/portal/${clinicSlug}`} data-testid="login-link">
               Log in
             </Link>

@@ -112,13 +112,13 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
           onClick={() => void draftFromNotes()}
           data-testid="draft-from-notes-button"
         >
-          {structure.isPending ? 'Drafting…' : 'Draft from notes'}
+          {structure.isPending ? 'Loading' : 'Draft from notes'}
         </Button>
       </div>
 
       {draft && (
         <div className="draft" data-testid="visit-draft">
-          <Typography variant="subtitle1">Structured visit (edit before saving)</Typography>
+          <Typography variant="subtitle1">Visit</Typography>
           <TextField
             label="Diagnosis"
             value={draft.diagnosis}
@@ -200,7 +200,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       )}
       {saved && (
         <Alert severity="success" data-testid="visit-saved">
-          Visit record saved. Owner summary: {saved.summary ?? 'not available'}
+          Saved. Summary: {saved.summary ?? 'not available'}
         </Alert>
       )}
     </section>

@@ -45,9 +45,6 @@ export function OwnerLoginPage() {
               <Typography className="title" variant="h4" component="h1" data-testid="login-clinic-name">
                 {clinic.data.name}
               </Typography>
-              <Typography className="lead" variant="body1">
-                Pet owner login
-              </Typography>
               {!clinic.data.isActive && (
                 <Alert severity="warning" data-testid="clinic-inactive">
                   This clinic is no longer active.
@@ -56,7 +53,6 @@ export function OwnerLoginPage() {
               <LoginForm onSubmit={onSubmit} disabled={!clinic.data.isActive} />
               {clinic.data.isActive && (
                 <Typography className="hint" variant="body2">
-                  New here?{' '}
                   <Link
                     component={RouterLink}
                     to={`/portal/${clinicSlug}/register`}

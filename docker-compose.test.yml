@@ -82,6 +82,7 @@ services:
       BASE_URL: "http://web-e2e"
       API_URL: "http://api-e2e:3000"
       SEED_MANIFEST: /app/seed-manifest.json
+      NODE_OPTIONS: --dns-result-order=ipv4first # Node tries AAAA first on the compose network and waits seconds per request
     depends_on:
       web-e2e: { condition: service_healthy }
     profiles: [e2e]

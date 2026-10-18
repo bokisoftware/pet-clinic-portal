@@ -121,7 +121,7 @@ export function AppointmentsPage() {
           </Typography>
           {upcoming.length === 0 && (
             <Typography className="empty" variant="body2" data-testid="appointments-empty">
-              Nothing booked.
+              None
             </Typography>
           )}
           <div className="list" data-testid="appointments-upcoming">
@@ -138,7 +138,6 @@ export function AppointmentsPage() {
       <ConfirmDialog
         open={cancelling !== null}
         title="Cancel this appointment?"
-        message="You can cancel up to 2 hours before the start. The clinic will be told."
         confirmLabel="Cancel appointment"
         busy={cancel.isPending}
         onConfirm={() => void onConfirmCancel()}

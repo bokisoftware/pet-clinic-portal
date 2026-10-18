@@ -37,7 +37,7 @@ export function NotificationList({ items, isPending, isError, unreadCount, onSel
       {isError && <ErrorState message="Notifications could not be loaded." />}
       {!isPending && !isError && items.length === 0 && (
         <Typography className="empty" variant="body2" data-testid="notification-empty">
-          You are all caught up.
+          No notifications
         </Typography>
       )}
       <ul className="items">

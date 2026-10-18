@@ -95,7 +95,7 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
-                label="Display name"
+                label="Name"
                 fullWidth
                 error={fieldState.invalid}
                 helperText={fieldState.error?.message}
@@ -132,7 +132,7 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
                   <TextField
                     {...field}
                     type="password"
-                    label="Initial password"
+                    label="Password"
                     fullWidth
                     error={fieldState.invalid}
                     helperText={fieldState.error?.message}
@@ -148,7 +148,7 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
             render={({ field }) => (
               <TextField
                 {...field}
-                label="Specialties (comma separated)"
+                label="Specialties"
                 fullWidth
                 slotProps={{ htmlInput: { 'data-testid': 'staff-specialties-input' } }}
               />

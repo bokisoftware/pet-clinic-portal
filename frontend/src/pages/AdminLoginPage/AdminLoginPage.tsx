@@ -23,11 +23,8 @@ export function AdminLoginPage() {
 
   return (
     <Container className="admin-login-page" maxWidth="xs" data-testid="admin-login-page">
-      <Typography className="kicker" variant="overline">
-        Administration
-      </Typography>
       <Typography className="title" variant="h4" component="h1">
-        Admin log in
+        Admin login
       </Typography>
       <LoginForm onSubmit={onSubmit} />
     </Container>

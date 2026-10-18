@@ -5,18 +5,10 @@ import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
 import Card from '@mui/material/Card'
-import Chip from '@mui/material/Chip'
 import { ApiError } from '../../../../api/client'
 import { useAdminClinics } from '../../../../api/hooks/useAdmin'
 import { useAskAdmin } from '../../../../api/hooks/useAnalytics'
 import type { AdminAnswer } from '../../../../api/types'
-
-const EXAMPLES = [
-  'How many appointments were completed this month?',
-  'What is the no-show rate?',
-  'Which vet has the most appointments?',
-  'How many patients does each clinic have?',
-]
 
 // Step 21: natural-language questions over clinic data; the API runs read-only tools and shows its trace.
 export function AnalyticsPage() {
@@ -46,10 +38,6 @@ export function AnalyticsPage() {
       <Typography variant="h4" component="h2">
         Analytics
       </Typography>
-      <Typography className="hint" variant="body2">
-        Ask in plain language. The assistant answers only with figures it looked up; the tools it used are
-        listed under each answer.
-      </Typography>
       <form className="composer" onSubmit={(e) => void submit(e)}>
         <TextField
           select
@@ -69,7 +57,7 @@ export function AnalyticsPage() {
         <TextField
           className="question"
           size="small"
-          placeholder="Ask a question about appointments, patients or activity"
+          label="Question"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           fullWidth
@@ -81,21 +69,9 @@ export function AnalyticsPage() {
           disabled={ask.isPending || !question.trim()}
           data-testid="analytics-ask-button"
         >
-          {ask.isPending ? 'Asking…' : 'Ask'}
+          {ask.isPending ? 'Loading' : 'Ask'}
         </Button>
       </form>
-      <div className="examples">
-        {EXAMPLES.map((ex) => (
-          <Chip
-            key={ex}
-            label={ex}
-            size="small"
-            variant="outlined"
-            onClick={() => setQuestion(ex)}
-            data-testid="analytics-example"
-          />
-        ))}
-      </div>
       {error && (
         <Alert severity="error" onClose={() => setError(null)} data-testid="analytics-error">
           {error}

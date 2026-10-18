@@ -107,7 +107,6 @@ export function StaffTable({ clinic }: Props) {
       <ConfirmDialog
         open={removing !== null}
         title={`Deactivate ${removing?.displayName ?? ''}?`}
-        message="The vet can no longer log in and their open appointments are cancelled; owners are notified."
         confirmLabel="Deactivate"
         busy={deactivate.isPending}
         onConfirm={() => {

@@ -64,7 +64,7 @@ export function BriefPanel({ appointmentId }: Props) {
               </div>
             ) : (
               <Typography className="muted" variant="body2">
-                No weight recorded.
+                None
               </Typography>
             )}
           </div>
@@ -75,7 +75,7 @@ export function BriefPanel({ appointmentId }: Props) {
             </Typography>
             {brief.data.dueVaccinations.length === 0 ? (
               <Typography className="muted" variant="body2" data-testid="brief-no-vaccinations">
-                Nothing due in the next 30 days.
+                None
               </Typography>
             ) : (
               <div className="chips">

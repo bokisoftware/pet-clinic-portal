@@ -17,7 +17,7 @@ export function DayView({ dateIso, appointments }: Props) {
       </Typography>
       {appointments.length === 0 && (
         <Typography className="empty" variant="body2">
-          Nothing scheduled.
+          None
         </Typography>
       )}
       <div className="list">

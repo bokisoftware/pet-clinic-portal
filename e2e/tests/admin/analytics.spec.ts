@@ -18,11 +18,4 @@ test.describe('admin analytics', () => {
     await expect(entry.getByTestId('analytics-tool-call')).toContainText(clinic('southTails').id)
     await expect(entry.getByTestId('analytics-tool-call')).toContainText('"count":')
   })
-
-  test('example chips fill the question', async ({ page }) => {
-    await loginViaUi(page, 'admin')
-    await page.goto('/admin/analytics')
-    await page.getByTestId('analytics-example').first().click()
-    await expect(page.getByTestId('analytics-question-input')).not.toHaveValue('')
-  })
 })

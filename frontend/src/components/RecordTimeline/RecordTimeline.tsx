@@ -16,7 +16,7 @@ export function RecordTimeline({ records, isPending, isError, onRetry }: Props) 
       {isError && <ErrorState message="Records could not be loaded." onRetry={onRetry} />}
       {records && records.length === 0 && (
         <Typography className="empty" variant="body2" data-testid="record-timeline-empty">
-          No records yet.
+          No records
         </Typography>
       )}
       {records && records.length > 0 && (

@@ -33,12 +33,6 @@ export function ChatPanel({ messages, busy, error, onAsk, onBook }: Props) {
   return (
     <div className="chat-panel" data-testid="chat-panel">
       <div className="messages" data-testid="assistant-messages">
-        {messages.length === 0 && (
-          <Typography className="empty" variant="body2" data-testid="assistant-empty">
-            Ask about your pet's records, vaccinations or care. Answers come from the clinic's knowledge and
-            your pet's file.
-          </Typography>
-        )}
         {messages.map((m) => (
           <div
             key={m.id}
@@ -74,7 +68,7 @@ export function ChatPanel({ messages, busy, error, onAsk, onBook }: Props) {
         ))}
         {busy && (
           <Typography className="thinking" variant="body2" data-testid="assistant-thinking">
-            Thinking…
+            Loading
           </Typography>
         )}
       </div>
@@ -88,7 +82,7 @@ export function ChatPanel({ messages, busy, error, onAsk, onBook }: Props) {
           className="input"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask a question"
+          label="Question"
           fullWidth
           size="small"
           disabled={busy}

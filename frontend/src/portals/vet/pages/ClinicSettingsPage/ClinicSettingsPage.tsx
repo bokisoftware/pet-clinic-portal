@@ -51,10 +51,7 @@ export function ClinicSettingsPage() {
         <>
           <div className="portal">
             <Typography variant="h6" component="h3">
-              Pet owner portal
-            </Typography>
-            <Typography className="muted" variant="body2">
-              Give this link to your clients. Changing the portal name below changes the link.
+              Owner portal link
             </Typography>
             <div className="link-row">
               <TextField
@@ -69,7 +66,7 @@ export function ClinicSettingsPage() {
             </div>
             {copied && (
               <Alert severity="success" onClose={() => setCopied(false)}>
-                Link copied.
+                Copied
               </Alert>
             )}
           </div>

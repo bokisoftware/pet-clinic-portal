@@ -153,8 +153,8 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
         <DialogContent className="content">
           {text('name', 'Name', 'clinic-name-input')}
           <div className="row">
-            {text('slug', 'Portal name (URL)', 'clinic-slug-input', clinic !== undefined && !allowSlug)}
-            {text('timezone', 'Time zone (IANA)', 'clinic-timezone-input')}
+            {text('slug', 'Portal name', 'clinic-slug-input', clinic !== undefined && !allowSlug)}
+            {text('timezone', 'Time zone', 'clinic-timezone-input')}
           </div>
           {text('address', 'Address', 'clinic-address-input')}
           <Typography variant="subtitle2">Opening hours</Typography>

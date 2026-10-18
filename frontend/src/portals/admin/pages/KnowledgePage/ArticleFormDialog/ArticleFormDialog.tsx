@@ -121,7 +121,7 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
                     htmlInput: { 'data-testid': 'article-clinic-select' },
                   }}
                 >
-                  <option value="">All clinics (global)</option>
+                  <option value="">All clinics</option>
                   {clinics.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -137,7 +137,7 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
             render={({ field }) => (
               <TextField
                 {...field}
-                label="Species (comma separated, empty = all)"
+                label="Species"
                 fullWidth
                 slotProps={{ htmlInput: { 'data-testid': 'article-species-input' } }}
               />
@@ -150,7 +150,7 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
-                label="Body (paragraphs separated by a blank line)"
+                label="Body"
                 fullWidth
                 multiline
                 minRows={10}
@@ -165,7 +165,7 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
             control={form.control}
             render={({ field }) => (
               <FormControlLabel
-                label="Published (visible to the assistant)"
+                label="Published"
                 control={
                   <Checkbox
                     checked={field.value}

@@ -69,11 +69,6 @@ export function AssistantPage() {
       {pets.isError && (
         <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
       )}
-      {pets.isSuccess && pets.data.length === 0 && (
-        <Typography className="hint" variant="body2">
-          Add a pet first; the assistant answers about one pet at a time.
-        </Typography>
-      )}
       {pets.isSuccess && pets.data.length > 0 && (
         <ChatPanel
           messages={messages}
