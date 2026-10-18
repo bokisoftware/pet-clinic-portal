@@ -1,4 +1,5 @@
-import Fastify, { type FastifyInstance } from 'fastify'
+import multipart, { ajvFilePlugin } from '@fastify/multipart'
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify'
 import swagger from '@fastify/swagger'
 import swaggerUi from '@fastify/swagger-ui'
 import { type TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
@@ -35,6 +36,7 @@ import {
 } from './domain/repositories/notifications.repository.js'
 import { KnowledgeRepository, type KnowledgeRepo } from './domain/repositories/knowledge.repository.js'
 import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
+import { PetPhotosRepository, type PetPhotosRepo } from './domain/repositories/pet-photos.repository.js'
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js'
 import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
@@ -44,6 +46,7 @@ import { AssistantService } from './services/assistant.service.js'
 import { AuthService } from './services/auth.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { NotificationsService } from './services/notifications.service.js'
+import { MAX_PHOTO_BYTES, PetPhotosService } from './services/pet-photos.service.js'
 import { PetsService } from './services/pets.service.js'
 import { RecordsService } from './services/records.service.js'
 import { AppointmentsService } from './services/appointments.service.js'
@@ -57,6 +60,7 @@ export type Repos = {
   clinics: ClinicsRepo
   appointments: AppointmentsRepo
   pets: PetsRepo
+  petPhotos: PetPhotosRepo
   records: RecordsRepo
   notifications: NotificationsRepo
   knowledge: KnowledgeRepo
@@ -66,6 +70,7 @@ export type Services = {
   auth: AuthService
   clinics: ClinicsService
   pets: PetsService
+  petPhotos: PetPhotosService
   records: RecordsService
   appointments: AppointmentsService
   notifications: NotificationsService
@@ -104,6 +109,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     clinics: overrides.repos?.clinics ?? new ClinicsRepository(db),
     appointments: overrides.repos?.appointments ?? new AppointmentsRepository(db),
     pets: overrides.repos?.pets ?? new PetsRepository(db),
+    petPhotos: overrides.repos?.petPhotos ?? new PetPhotosRepository(db),
     records: overrides.repos?.records ?? new RecordsRepository(db),
     notifications: overrides.repos?.notifications ?? new NotificationsRepository(db),
     knowledge: overrides.repos?.knowledge ?? new KnowledgeRepository(db),
@@ -127,6 +133,11 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
+    petPhotos: new PetPhotosService(
+      new PetsService(repos.pets, repos.owners, repos.appointments, clock),
+      repos.petPhotos,
+      clock,
+    ),
     records: new RecordsService(repos.records, repos.pets, repos.owners, notifications, provider, clock),
     appointments: new AppointmentsService(
       repos.appointments,
@@ -167,13 +178,31 @@ declare module 'fastify' {
   }
 }
 
+type AjvPlugin = Extract<
+  NonNullable<NonNullable<FastifyServerOptions['ajv']>['plugins']>[number],
+  (...args: never[]) => unknown
+>
+/** @fastify/multipart's `isFile` keyword, in the shape Fastify's ajv option expects (returns the instance). */
+const filePlugin: AjvPlugin = (ajv) => {
+  ajvFilePlugin(ajv)
+  return ajv
+}
+
 export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   const app = Fastify({
     logger: buildLoggerOptions(opts.config),
-    ajv: { customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true } },
+    ajv: {
+      customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true },
+      plugins: [filePlugin],
+    },
   }).withTypeProvider<TypeBoxTypeProvider>()
 
   await app.register(jwtPlugin, opts.config.jwt)
+  // Pet photos (ADR 0011): one part, buffered, 5 MB; anything larger is truncated and refused by the route.
+  await app.register(multipart, {
+    attachFieldsToBody: true,
+    limits: { files: 1, fileSize: MAX_PHOTO_BYTES, fields: 2, fieldSize: 1024 },
+  })
   await app.register(socketPlugin, { jwt: opts.config.jwt })
   await app.register(swagger, {
     openapi: {
@@ -218,8 +247,10 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
 
   await app.register(authController(deps.services.auth, deps.tokens, opts.config.env), { prefix: '/api/v1' })
   await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
-  await app.register(petsController(deps.services.pets), { prefix: '/api/v1/pets' })
-  await app.register(patientsController(deps.services.pets), { prefix: '/api/v1/patients' })
+  await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' })
+  await app.register(patientsController(deps.services.pets, deps.services.petPhotos), {
+    prefix: '/api/v1/patients',
+  })
   await app.register(recordsController(deps.services.records), { prefix: '/api/v1' })
   await app.register(appointmentsController(deps.services.appointments), { prefix: '/api/v1/appointments' })
   await app.register(notificationsController(deps.services.notifications), {

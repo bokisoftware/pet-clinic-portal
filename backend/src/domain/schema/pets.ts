@@ -37,6 +37,7 @@ export const pets = pgTable(
     neutered: boolean('neutered').notNull().default(false),
     microchip: text('microchip'),
     archivedAt: timestamp('archived_at', { withTimezone: true }), // soft delete
+    photoUpdatedAt: timestamp('photo_updated_at', { withTimezone: true }), // set when pet_photos row changes (ADR 0011)
     ...timestamps,
   },
   (t) => [

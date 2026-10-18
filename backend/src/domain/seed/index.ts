@@ -13,6 +13,7 @@ import { knowledgeRows } from './data/knowledge.js'
 import { notificationRows } from './data/notifications.js'
 import { ownerRows } from './data/owners.js'
 import { petRows } from './data/pets.js'
+import { photoRows } from './data/photos.js'
 import { recordRows } from './data/records.js'
 import { userRows } from './data/users.js'
 import { loadManifest } from './manifest.js'
@@ -26,6 +27,7 @@ const TABLES_IN_ORDER = [
   'users',
   'owners',
   'pets',
+  'pet_photos',
   'records',
   'appointments',
   'notifications',
@@ -47,7 +49,9 @@ export async function runSeed(db: Db, provider: ModelProvider, now: Date = new D
   const clinics = clinicRows(manifest)
   const users = userRows(manifest, passwordHash)
   const owners = ownerRows(manifest)
-  const pets = petRows(manifest)
+  const photos = photoRows(manifest, now)
+  const withPhoto = new Set(photos.map((p) => p.petId))
+  const pets = petRows(manifest).map((p) => (withPhoto.has(p.id ?? '') ? { ...p, photoUpdatedAt: now } : p))
   const records = recordRows(manifest, now)
   const appointments = appointmentRows(manifest, now)
   const notifications = notificationRows(manifest, now, appointments, records)
@@ -70,6 +74,7 @@ export async function runSeed(db: Db, provider: ModelProvider, now: Date = new D
     await tx.insert(schema.users).values(users)
     await tx.insert(schema.owners).values(owners)
     await tx.insert(schema.pets).values(pets)
+    await tx.insert(schema.petPhotos).values(photos)
     await tx.insert(schema.records).values(records)
     await tx.insert(schema.appointments).values(appointments)
     await tx.insert(schema.notifications).values(notifications)
@@ -82,6 +87,7 @@ export async function runSeed(db: Db, provider: ModelProvider, now: Date = new D
     users: users.length,
     owners: owners.length,
     pets: pets.length,
+    pet_photos: photos.length,
     records: records.length,
     appointments: appointments.length,
     notifications: notifications.length,

@@ -1,3 +1,4 @@
+import type { MultipartFile } from '@fastify/multipart'
 import { Type } from '@sinclair/typebox'
 import { DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
 
@@ -24,6 +25,7 @@ export const PetResponse = Type.Object(
     neutered: Type.Boolean(),
     microchip: Nullable(Type.String()),
     archivedAt: Nullable(DateTimeOut),
+    photoUpdatedAt: Nullable(DateTimeOut), // null = no photo; the value doubles as the cache key (ADR 0011)
     createdAt: DateTimeOut,
   },
   { $id: 'Pet' },
@@ -42,6 +44,16 @@ export const CreatePetBody = Type.Object({
 })
 
 export const UpdatePetBody = Type.Partial(CreatePetBody)
+
+/** Multipart upload with one `file` part; validated by @fastify/multipart's ajv plugin (`isFile`). */
+export const PhotoUploadBody = Type.Object({
+  file: Type.Unsafe<MultipartFile>({ isFile: true }),
+})
+
+/** The image bytes; declared through `content` so OpenAPI shows a binary body instead of JSON. */
+export const PhotoResponse = {
+  content: { 'image/*': { schema: Type.Unsafe<Buffer>({ type: 'string', format: 'binary' }) } },
+}
 
 export const ArchivePetResponse = Type.Object({ pet: PetResponse, cancelledAppointments: Type.Integer() })
 

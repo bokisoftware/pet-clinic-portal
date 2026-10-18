@@ -15,6 +15,13 @@
       "when": 1791922618992,
       "tag": "0001_vet_email_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792358074272,
+      "tag": "0002_pet_photos",
+      "breakpoints": true
     }
   ]
 }

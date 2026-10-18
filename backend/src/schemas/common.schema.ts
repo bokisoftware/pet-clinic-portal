@@ -33,6 +33,9 @@ export const Pagination = Type.Object({
   cursor: Type.Optional(Type.String()),
 })
 
+/** A status without a body (304): typed as undefined so `reply.send()` skips serialisation entirely. */
+export const NoBody = Type.Unsafe<undefined>({ type: 'null' })
+
 export const HealthResponse = Type.Object({
   status: Type.Literal('ok'),
   db: Type.Union([Type.Literal('ok'), Type.Literal('fail')]),

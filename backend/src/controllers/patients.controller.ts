@@ -1,8 +1,18 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
-import { PatientListResponse, PatientQuery, PatientResponse, PatientsQuery } from '../schemas/pets.schema.js'
+import { errorResponses, IdParams, NoBody } from '../schemas/common.schema.js'
+import {
+  PatientListResponse,
+  PatientQuery,
+  PatientResponse,
+  PatientsQuery,
+  PetResponse,
+  PhotoResponse,
+  PhotoUploadBody,
+} from '../schemas/pets.schema.js'
+import type { PetPhotosService } from '../services/pet-photos.service.js'
 import type { PatientView, PetsService } from '../services/pets.service.js'
+import { photoReply, readUpload } from './pets.controller.js'
 
 // /patients: the vet/admin view of pets (section 10). Vets see their clinic; admins pass ?clinicId.
 
@@ -20,7 +30,10 @@ function toPatient(row: PatientView) {
   }
 }
 
-export function patientsController(service: PetsService): FastifyPluginAsyncTypebox {
+export function patientsController(
+  service: PetsService,
+  photos: PetPhotosService,
+): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
       '',
@@ -59,6 +72,52 @@ export function patientsController(service: PetsService): FastifyPluginAsyncType
       },
       async (request) =>
         toPatient(await service.getPatient(request.user, request.params.id, request.query.clinicId)),
+    )
+
+    // ---- photo (ADR 0011): staff read and replace it; owners manage it under /pets -------------
+
+    app.get(
+      '/:id/photo',
+      {
+        preHandler: staff.preHandler,
+        schema: {
+          tags: ['patients'],
+          summary: 'The photo of a patient (image bytes; ETag + If-None-Match)',
+          security: staff.security,
+          params: IdParams,
+          querystring: PatientQuery,
+          response: { 200: PhotoResponse, 304: NoBody, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request, reply) => {
+        const photo = await photos.get(request.user, request.params.id, request.query.clinicId)
+        const r = photoReply(request.headers['if-none-match'], photo)
+        return reply.status(r.status).headers(r.headers).send(r.body)
+      },
+    )
+
+    app.put(
+      '/:id/photo',
+      {
+        preHandler: staff.preHandler,
+        schema: {
+          tags: ['patients'],
+          summary: 'Replace the photo of a patient (multipart field `file`, max 5 MB)',
+          security: staff.security,
+          consumes: ['multipart/form-data'],
+          params: IdParams,
+          querystring: PatientQuery,
+          body: PhotoUploadBody,
+          response: { 200: PetResponse, ...errorResponses(400, 401, 403, 404, 413) },
+        },
+      },
+      async (request) =>
+        photos.upload(
+          request.user,
+          request.params.id,
+          await readUpload(request.body.file),
+          request.query.clinicId,
+        ),
     )
   }
 }

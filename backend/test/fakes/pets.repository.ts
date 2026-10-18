@@ -23,6 +23,7 @@ export function materializePet(row: NewPet): Pet {
     neutered: row.neutered ?? false,
     microchip: row.microchip ?? null,
     archivedAt: row.archivedAt ?? null,
+    photoUpdatedAt: null,
     createdAt: row.createdAt ?? base.createdAt,
     updatedAt: row.updatedAt ?? base.updatedAt,
   }
