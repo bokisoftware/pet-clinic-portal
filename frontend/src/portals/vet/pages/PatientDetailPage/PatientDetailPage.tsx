@@ -11,9 +11,11 @@ import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { RecordTimeline } from '../../../../components/RecordTimeline'
 import { AddVetRecordDialog } from './AddVetRecordDialog'
+import { toUuid } from '../../../../lib/ids'
 
 export function PatientDetailPage() {
-  const { petId = '' } = useParams()
+  const { petId: petParam = '' } = useParams()
+  const petId = toUuid(petParam)
   const patient = usePatient(petId)
   const records = usePetRecords(petId)
   const createRecord = useCreateRecord(petId)

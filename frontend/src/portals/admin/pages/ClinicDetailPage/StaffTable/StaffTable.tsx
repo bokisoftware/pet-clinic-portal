@@ -1,6 +1,7 @@
 import './StaffTable.css'
 import { useState } from 'react'
 import Table from '@mui/material/Table'
+import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableBody from '@mui/material/TableBody'
 import TableRow from '@mui/material/TableRow'
@@ -48,47 +49,49 @@ export function StaffTable({ clinic }: Props) {
         <ErrorState message="Staff could not be loaded." onRetry={() => void staff.refetch()} />
       )}
       {staff.isSuccess && (
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Specialties</TableCell>
-              <TableCell align="right">Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {staff.data.length === 0 && (
+        <TableContainer className="table-scroll">
+          <Table size="small">
+            <TableHead>
               <TableRow>
-                <TableCell colSpan={3} className="empty" data-testid="staff-empty">
-                  No active vets.
-                </TableCell>
+                <TableCell>Name</TableCell>
+                <TableCell>Specialties</TableCell>
+                <TableCell align="right">Actions</TableCell>
               </TableRow>
-            )}
-            {staff.data.map((s) => (
-              <TableRow key={s.id} hover data-testid="staff-item" data-user-id={s.id}>
-                <TableCell data-testid="staff-name">{s.displayName}</TableCell>
-                <TableCell className="specialties">
-                  {s.specialties.map((sp) => (
-                    <Chip key={sp} label={sp} size="small" />
-                  ))}
-                </TableCell>
-                <TableCell align="right" className="actions">
-                  <Button size="small" onClick={() => setEditing(s)} data-testid="edit-staff-button">
-                    Edit
-                  </Button>
-                  <Button
-                    size="small"
-                    color="error"
-                    onClick={() => setRemoving(s)}
-                    data-testid="deactivate-staff-button"
-                  >
-                    Deactivate
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {staff.data.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3} className="empty" data-testid="staff-empty">
+                    No active vets.
+                  </TableCell>
+                </TableRow>
+              )}
+              {staff.data.map((s) => (
+                <TableRow key={s.id} hover data-testid="staff-item" data-user-id={s.id}>
+                  <TableCell data-testid="staff-name">{s.displayName}</TableCell>
+                  <TableCell className="specialties">
+                    {s.specialties.map((sp) => (
+                      <Chip key={sp} label={sp} size="small" />
+                    ))}
+                  </TableCell>
+                  <TableCell align="right" className="actions">
+                    <Button size="small" onClick={() => setEditing(s)} data-testid="edit-staff-button">
+                      Edit
+                    </Button>
+                    <Button
+                      size="small"
+                      color="error"
+                      onClick={() => setRemoving(s)}
+                      data-testid="deactivate-staff-button"
+                    >
+                      Deactivate
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
       <StaffFormDialog
         open={creating || editing !== null}

@@ -10,6 +10,7 @@ import type { AssistantReply } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { ChatPanel } from './ChatPanel'
+import { toUuid } from '../../../../lib/ids'
 
 // Owner assistant (section 7): one pet at a time; the API grounds every answer in that pet's scope.
 export function AssistantPage() {
@@ -17,7 +18,7 @@ export function AssistantPage() {
   const [search] = useSearchParams()
   const navigate = useNavigate()
   const pets = usePets()
-  const [petId, setPetId] = useState(search.get('petId') ?? '')
+  const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''))
   const chosen = petId || pets.data?.[0]?.id || ''
   const ask = useAskAssistant(chosen)
   const [messages, setMessages] = useState<ChatMessage[]>([])

@@ -58,6 +58,7 @@ export function AppShell({ title, portal, nav }: Props) {
             {user?.displayName}
           </Typography>
           <Button
+            className="logout"
             color="inherit"
             variant="outlined"
             size="small"

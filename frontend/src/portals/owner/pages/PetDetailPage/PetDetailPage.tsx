@@ -13,9 +13,11 @@ import { LoadingState } from '../../../../components/LoadingState'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
 import { AddRecordDialog } from './AddRecordDialog'
 import { RecordTimeline } from '../../../../components/RecordTimeline'
+import { toUuid } from '../../../../lib/ids'
 
 export function PetDetailPage() {
-  const { clinicSlug = '', petId = '' } = useParams()
+  const { clinicSlug = '', petId: petParam = '' } = useParams()
+  const petId = toUuid(petParam)
   const pet = usePet(petId)
   const updatePet = useUpdatePet(petId)
   const archivePet = useArchivePet()
@@ -70,6 +72,19 @@ export function PetDetailPage() {
             </div>
           </div>
 
+          <dl className="facts" data-testid="pet-facts">
+            <dt>Breed</dt>
+            <dd data-testid="pet-breed">{pet.data.breed ?? '—'}</dd>
+            <dt>Sex</dt>
+            <dd>{pet.data.sex}</dd>
+            <dt>Born</dt>
+            <dd>{pet.data.birthDate ?? '—'}</dd>
+            <dt>Neutered</dt>
+            <dd>{pet.data.neutered ? 'yes' : 'no'}</dd>
+            <dt>Microchip</dt>
+            <dd>{pet.data.microchip ?? '—'}</dd>
+          </dl>
+
           <div className="records-header">
             <Typography variant="h5" component="h3">
               Records
@@ -78,7 +93,7 @@ export function PetDetailPage() {
               <Button
                 variant="outlined"
                 component={RouterLink}
-                to={`/portal/${clinicSlug}/appointments/new?petId=${petId}`}
+                to={`/portal/${clinicSlug}/appointments/new?petId=${petParam}`}
                 data-testid="book-appointment-button"
               >
                 Book appointment
@@ -105,19 +120,6 @@ export function PetDetailPage() {
               await createRecord.mutateAsync(body)
             }}
           />
-
-          <dl className="facts" data-testid="pet-facts">
-            <dt>Breed</dt>
-            <dd data-testid="pet-breed">{pet.data.breed ?? '—'}</dd>
-            <dt>Sex</dt>
-            <dd>{pet.data.sex}</dd>
-            <dt>Born</dt>
-            <dd>{pet.data.birthDate ?? '—'}</dd>
-            <dt>Neutered</dt>
-            <dd>{pet.data.neutered ? 'yes' : 'no'}</dd>
-            <dt>Microchip</dt>
-            <dd>{pet.data.microchip ?? '—'}</dd>
-          </dl>
 
           <PetFormDialog
             open={editing}

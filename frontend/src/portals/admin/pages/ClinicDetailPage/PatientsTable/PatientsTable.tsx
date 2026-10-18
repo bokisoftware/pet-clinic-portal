@@ -1,6 +1,7 @@
 import './PatientsTable.css'
 import { useState } from 'react'
 import Table from '@mui/material/Table'
+import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableBody from '@mui/material/TableBody'
 import TableRow from '@mui/material/TableRow'
@@ -41,30 +42,32 @@ export function PatientsTable({ clinicId }: Props) {
         <ErrorState message="Patients could not be loaded." onRetry={() => void patients.refetch()} />
       )}
       {patients.isSuccess && (
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Pet</TableCell>
-              <TableCell>Species</TableCell>
-              <TableCell>Owner</TableCell>
-              <TableCell>Contact</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {patients.data.map((r) => (
-              <TableRow key={r.pet.id} hover data-testid="patient-item">
-                <TableCell>
-                  {r.pet.name} {r.pet.archivedAt && <Chip label="archived" size="small" />}
-                </TableCell>
-                <TableCell>{r.pet.species}</TableCell>
-                <TableCell>{r.owner.displayName}</TableCell>
-                <TableCell className="contact">
-                  {r.owner.email} · {r.owner.phone}
-                </TableCell>
+        <TableContainer className="table-scroll">
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>Pet</TableCell>
+                <TableCell>Species</TableCell>
+                <TableCell>Owner</TableCell>
+                <TableCell>Contact</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {patients.data.map((r) => (
+                <TableRow key={r.pet.id} hover data-testid="patient-item">
+                  <TableCell>
+                    {r.pet.name} {r.pet.archivedAt && <Chip label="archived" size="small" />}
+                  </TableCell>
+                  <TableCell>{r.pet.species}</TableCell>
+                  <TableCell>{r.owner.displayName}</TableCell>
+                  <TableCell className="contact">
+                    {r.owner.email} · {r.owner.phone}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </section>
   )

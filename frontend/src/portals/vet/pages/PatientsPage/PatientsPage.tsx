@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import Table from '@mui/material/Table'
+import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableBody from '@mui/material/TableBody'
 import TableRow from '@mui/material/TableRow'
@@ -12,6 +13,7 @@ import { Link as RouterLink } from 'react-router'
 import { usePatients } from '../../../../api/hooks/usePatients'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { toShortId } from '../../../../lib/ids'
 
 export function PatientsPage() {
   const patients = usePatients()
@@ -44,32 +46,38 @@ export function PatientsPage() {
         <ErrorState message="Patients could not be loaded." onRetry={() => void patients.refetch()} />
       )}
       {patients.isSuccess && (
-        <Table className="table" size="small" data-testid="patients-table">
-          <TableHead>
-            <TableRow>
-              <TableCell>Pet</TableCell>
-              <TableCell>Species</TableCell>
-              <TableCell>Owner</TableCell>
-              <TableCell>Contact</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((r) => (
-              <TableRow key={r.pet.id} hover data-testid="patient-item">
-                <TableCell>
-                  <Link component={RouterLink} to={`/clinic/patients/${r.pet.id}`} data-testid="patient-link">
-                    {r.pet.name}
-                  </Link>
-                </TableCell>
-                <TableCell>{r.pet.species}</TableCell>
-                <TableCell>{r.owner.displayName}</TableCell>
-                <TableCell className="contact">
-                  {r.owner.email} · {r.owner.phone}
-                </TableCell>
+        <TableContainer className="table-scroll">
+          <Table className="table" size="small" data-testid="patients-table">
+            <TableHead>
+              <TableRow>
+                <TableCell>Pet</TableCell>
+                <TableCell>Species</TableCell>
+                <TableCell>Owner</TableCell>
+                <TableCell>Contact</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.pet.id} hover data-testid="patient-item">
+                  <TableCell>
+                    <Link
+                      component={RouterLink}
+                      to={`/clinic/patients/${toShortId(r.pet.id)}`}
+                      data-testid="patient-link"
+                    >
+                      {r.pet.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{r.pet.species}</TableCell>
+                  <TableCell>{r.owner.displayName}</TableCell>
+                  <TableCell className="contact">
+                    {r.owner.email} · {r.owner.phone}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </section>
   )

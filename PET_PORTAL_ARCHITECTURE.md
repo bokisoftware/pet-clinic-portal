@@ -235,6 +235,8 @@ frontend/
     auth/
       store.ts                  access token in memory, refresh via cookie
       useAuth.ts
+    lib/
+      ids.ts                    short-uuid ⇄ UUID for route segments and petId params (ADR 0010)
     realtime/
       socket.ts                 socket.io-client singleton
       useNotifications.ts       list + unread count + socket listeners
@@ -910,7 +912,7 @@ These are enforced by ESLint and `scripts/check-components.mjs`, both part of `m
 ### 18.2 MUI
 7. Every UI element is an MUI v7 component, imported by path: `import Button from '@mui/material/Button'`. Barrel imports (`from '@mui/material'`) are rejected by ESLint. Raw HTML is allowed only for structural wrappers (`div`, `section`, `form`, `nav`) and text inside `Typography`.
 8. MUI props that select variants are fine (`variant`, `color`, `size`, `spacing`, `direction`, `fullWidth`...). The forbidden ones are the style escape hatches listed in 18.3.
-9. The theme is created once in `app/theme.ts`: `createTheme({ cssVariables: true, palette, typography, shape })`. `Providers` wraps the app in `<StyledEngineProvider injectFirst><ThemeProvider theme={theme}><CssBaseline />…`. `injectFirst` makes MUI inject its styles before ours, so the component CSS files override MUI defaults at equal specificity without `!important`.
+9. The theme is created once in `app/theme.ts`: `createTheme({ cssVariables: true, palette, typography, shape, components })`. It is the only place type sizes live: 16px base, `body1` 1rem/1.5, headings 1.125–2.75rem at line-height 1.15–1.3, sentence-case buttons, `text.secondary` at 7:1 contrast; component overrides lift tables, inputs, chips and alerts onto the same scale (ADR 0010). `Providers` wraps the app in `<StyledEngineProvider injectFirst><ThemeProvider theme={theme}><CssBaseline />…`. `injectFirst` makes MUI inject its styles before ours, so the component CSS files override MUI defaults at equal specificity without `!important`.
 
 ### 18.3 Styling
 10. **No `sx`. No `style`. No `styled()`. No emotion `css`. No CSS-in-JS. No inline `<style>`.** ESLint rejects all of them (config in 18.6).
@@ -919,7 +921,7 @@ These are enforced by ESLint and `scripts/check-components.mjs`, both part of `m
 13. Every rule in the CSS file is nested under the root class using native CSS nesting, so `.header` in one component never collides with `.header` in another.
 14. Conditional classes are composed with `clsx`: `className={clsx('row', isUrgent && 'urgent')}`.
 15. Palette and shape come from MUI's CSS variables: `var(--mui-palette-primary-main)`, `var(--mui-palette-text-secondary)`, `var(--mui-shape-borderRadius)`. Spacing is written in px as multiples of 8. No hex colours in component CSS.
-16. Responsive rules are media queries in the same CSS file.
+16. Responsive rules are media queries in the same CSS file. Every page must work at 390px: the `AppShell` header wraps its navigation onto a second, scrollable row below 760px, every `Table` sits in a `TableContainer` with the global `table-scroll` class, and running text is capped at 72ch (`p`, `.measure` in `global.css`) (ADR 0010).
 
 ```tsx
 // components/AppointmentCard/AppointmentCard.tsx
@@ -990,7 +992,7 @@ export { AppointmentCard } from './AppointmentCard'
 22. A component with logic (conditionals, handlers, derived values) has a unit test. Pure layout components do not.
 
 ### 18.6 Routing
-23. Routes (ADR 0009): `/` (clinic login for staff), `/clinic/*` (staff portal), `/portal/:clinicSlug` (owner login), `/portal/:clinicSlug/register`, `/portal/:clinicSlug/*` (owner portal), `/admin/login`, `/admin/*`.
+23. Routes (ADR 0009): `/` (clinic login for staff), `/clinic/*` (staff portal), `/portal/:clinicSlug` (owner login), `/portal/:clinicSlug/register`, `/portal/:clinicSlug/*` (owner portal), `/admin/login`, `/admin/*`. Entity ids in route segments and `petId` query params are `short-uuid` flickrBase58 ids (`lib/ids.ts`: `toShortId` when building a link, `toUuid` when reading a param; a raw UUID is accepted too). The API only ever receives UUIDs (ADR 0010).
 24. `RoleGate` reads role and `clinicId` from the token. Wrong role for the portal → redirect to that user's home. Owner portal slug in the URL not matching the token's clinic → logout and redirect to that clinic's owner login.
 
 ### 18.7 ESLint rules (frontend `eslint.config.js`)

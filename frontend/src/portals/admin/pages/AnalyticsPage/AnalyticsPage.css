@@ -58,16 +58,23 @@
 
   .tool {
     display: flex;
-    gap: 8px;
+    gap: 8px 12px;
     flex-wrap: wrap;
-    font-size: 0.85em;
+    align-items: baseline;
+    font-size: 0.9375rem;
   }
 
   .name {
+    font-weight: 600;
     color: var(--mui-palette-primary-main);
   }
 
-  .arrow {
+  .args {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .result::before {
+    content: '→ ';
     color: var(--mui-palette-text-secondary);
   }
 

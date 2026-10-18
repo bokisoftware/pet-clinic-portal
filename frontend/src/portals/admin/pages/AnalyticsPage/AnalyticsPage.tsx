@@ -9,6 +9,26 @@ import { ApiError } from '../../../../api/client'
 import { useAdminClinics } from '../../../../api/hooks/useAdmin'
 import { useAskAdmin } from '../../../../api/hooks/useAnalytics'
 import type { AdminAnswer } from '../../../../api/types'
+import { toShortId } from '../../../../lib/ids'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** `key: value` pairs for the trace; clinic ids become clinic names, other ids are shortened. */
+export function describe(value: unknown, clinicName: (id: string) => string | undefined): string {
+  if (value === null || value === undefined) return ''
+  if (Array.isArray(value)) return `${value.length} ${value.length === 1 ? 'row' : 'rows'}`
+  if (typeof value !== 'object') return String(value)
+  return Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined && v !== null)
+    .map(([k, v]) => {
+      const key = k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
+      if (typeof v === 'string' && UUID.test(v)) return `${key}: ${clinicName(v) ?? toShortId(v)}`
+      if (Array.isArray(v)) return `${key}: ${v.length}`
+      if (typeof v === 'object') return `${key}: ${describe(v, clinicName)}`
+      return `${key}: ${String(v)}`
+    })
+    .join(', ')
+}
 
 // Step 21: natural-language questions over clinic data; the API runs read-only tools and shows its trace.
 export function AnalyticsPage() {
@@ -18,6 +38,7 @@ export function AnalyticsPage() {
   const [clinicId, setClinicId] = useState('')
   const [history, setHistory] = useState<{ question: string; answer: AdminAnswer }[]>([])
   const [error, setError] = useState<string | null>(null)
+  const clinicName = (id: string) => clinics.data?.find((c) => c.id === id)?.name
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -94,10 +115,9 @@ export function AnalyticsPage() {
                 <ul className="tool-list">
                   {h.answer.toolCalls.map((t, j) => (
                     <li key={j} className="tool" data-testid="analytics-tool-call">
-                      <code className="name">{t.name}</code>
-                      <code className="args">{JSON.stringify(t.arguments)}</code>
-                      <span className="arrow">→</span>
-                      <code className="result">{JSON.stringify(t.result)}</code>
+                      <span className="name">{t.name}</span>
+                      <span className="args">{describe(t.arguments, clinicName)}</span>
+                      <span className="result">{describe(t.result, clinicName)}</span>
                     </li>
                   ))}
                 </ul>

@@ -12,11 +12,13 @@ import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PatientsTable } from './PatientsTable'
 import { StaffTable } from './StaffTable'
+import { toUuid } from '../../../../lib/ids'
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
 export function ClinicDetailPage() {
-  const { clinicId = '' } = useParams()
+  const { clinicId: clinicParam = '' } = useParams()
+  const clinicId = toUuid(clinicParam)
   const clinics = useAdminClinics()
   const update = useUpdateClinic()
   const deactivate = useDeactivateClinic()

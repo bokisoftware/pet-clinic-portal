@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Table from '@mui/material/Table'
+import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableBody from '@mui/material/TableBody'
 import TableRow from '@mui/material/TableRow'
@@ -40,42 +41,44 @@ export function KnowledgePage() {
         <ErrorState message="Articles could not be loaded." onRetry={() => void articles.refetch()} />
       )}
       {articles.isSuccess && (
-        <Table size="small" data-testid="articles-table">
-          <TableHead>
-            <TableRow>
-              <TableCell>Title</TableCell>
-              <TableCell>Scope</TableCell>
-              <TableCell>Species</TableCell>
-              <TableCell>Chunks</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell align="right">Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {articles.data.map((a) => (
-              <TableRow key={a.id} hover data-testid="article-item">
-                <TableCell data-testid="article-title">{a.title}</TableCell>
-                <TableCell>{clinicName(a.clinicId)}</TableCell>
-                <TableCell className="species">
-                  {a.species ? a.species.map((s) => <Chip key={s} label={s} size="small" />) : 'all'}
-                </TableCell>
-                <TableCell data-testid="article-chunks">{a.chunkCount}</TableCell>
-                <TableCell>
-                  <Chip
-                    label={a.published ? 'published' : 'draft'}
-                    size="small"
-                    color={a.published ? 'success' : 'default'}
-                  />
-                </TableCell>
-                <TableCell align="right">
-                  <Button size="small" onClick={() => setEditing(a)} data-testid="edit-article-button">
-                    Edit
-                  </Button>
-                </TableCell>
+        <TableContainer className="table-scroll">
+          <Table size="small" data-testid="articles-table">
+            <TableHead>
+              <TableRow>
+                <TableCell>Title</TableCell>
+                <TableCell>Scope</TableCell>
+                <TableCell>Species</TableCell>
+                <TableCell>Chunks</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right">Actions</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {articles.data.map((a) => (
+                <TableRow key={a.id} hover data-testid="article-item">
+                  <TableCell data-testid="article-title">{a.title}</TableCell>
+                  <TableCell>{clinicName(a.clinicId)}</TableCell>
+                  <TableCell className="species">
+                    {a.species ? a.species.map((s) => <Chip key={s} label={s} size="small" />) : 'all'}
+                  </TableCell>
+                  <TableCell data-testid="article-chunks">{a.chunkCount}</TableCell>
+                  <TableCell>
+                    <Chip
+                      label={a.published ? 'published' : 'draft'}
+                      size="small"
+                      color={a.published ? 'success' : 'default'}
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    <Button size="small" onClick={() => setEditing(a)} data-testid="edit-article-button">
+                      Edit
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
       <ArticleFormDialog
         open={creating || editing !== null}

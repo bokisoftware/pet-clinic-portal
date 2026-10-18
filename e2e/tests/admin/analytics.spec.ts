@@ -15,7 +15,9 @@ test.describe('admin analytics', () => {
     await expect(entry.getByTestId('analytics-answer')).toContainText('Based on the data:')
     await expect(entry.getByTestId('analytics-tool-call')).toHaveCount(1)
     await expect(entry.getByTestId('analytics-tool-call')).toContainText('countAppointments')
-    await expect(entry.getByTestId('analytics-tool-call')).toContainText(clinic('southTails').id)
-    await expect(entry.getByTestId('analytics-tool-call')).toContainText('"count":')
+    // Ids never render raw: the clinic id argument shows as the clinic's name.
+    await expect(entry.getByTestId('analytics-tool-call')).toContainText(clinic('southTails').name)
+    await expect(entry.getByTestId('analytics-tool-call')).not.toContainText(clinic('southTails').id)
+    await expect(entry.getByTestId('analytics-tool-call')).toContainText('count:')
   })
 })

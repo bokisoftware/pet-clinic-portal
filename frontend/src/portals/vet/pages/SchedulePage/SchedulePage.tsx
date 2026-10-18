@@ -4,6 +4,10 @@ import Typography from '@mui/material/Typography'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
+import TextField from '@mui/material/TextField'
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
+import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { todayIso } from '../../../../api/format'
 import { useAppointments } from '../../../../api/hooks/useAppointments'
 import type { Appointment } from '../../../../api/types'
@@ -44,6 +48,25 @@ export function windowFor(view: View, dateIso: string): { from: string; to: stri
   }
 }
 
+/** Human label of the visible window: the day, or the week's first and last day. */
+export function rangeLabel(view: View, days: string[]): string {
+  const first = days[0]
+  const last = days[days.length - 1]
+  if (first === undefined || last === undefined) return ''
+  const at = (iso: string) => new Date(`${iso}T12:00:00`)
+  if (view === 'day')
+    return new Intl.DateTimeFormat(undefined, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(at(first))
+  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(
+    at(first),
+    at(last),
+  )
+}
+
 export function SchedulePage() {
   const [view, setView] = useState<View>('day')
   const [scope, setScope] = useState<Scope>('mine')
@@ -57,12 +80,26 @@ export function SchedulePage() {
     byDay.get(key)?.push(a)
   }
 
+  const today = todayIso()
+  const total = appointments.data?.length ?? 0
+
   return (
     <section className="schedule-page" data-testid="schedule-page">
       <div className="toolbar">
-        <Typography variant="h4" component="h2">
-          Schedule
-        </Typography>
+        <div className="title-block">
+          <Typography variant="h4" component="h2">
+            Schedule
+          </Typography>
+          <Typography className="range" variant="subtitle1" component="p" data-testid="schedule-range">
+            {rangeLabel(view, window.days)}
+            {appointments.isSuccess && (
+              <span className="count" data-testid="schedule-count">
+                {' · '}
+                {total} {total === 1 ? 'appointment' : 'appointments'}
+              </span>
+            )}
+          </Typography>
+        </div>
         <div className="controls">
           <ToggleButtonGroup
             size="small"
@@ -93,22 +130,38 @@ export function SchedulePage() {
             </ToggleButton>
           </ToggleButtonGroup>
           <div className="nav">
-            <Button
+            <IconButton
               size="small"
+              aria-label={view === 'day' ? 'Previous day' : 'Previous week'}
               onClick={() => setDate(shiftDays(date, view === 'day' ? -1 : -7))}
               data-testid="prev-button"
             >
-              ‹
-            </Button>
-            <Button size="small" onClick={() => setDate(todayIso())} data-testid="today-button">
-              Today
-            </Button>
-            <Button
+              <ChevronLeftIcon />
+            </IconButton>
+            <TextField
+              className="date-field"
+              type="date"
               size="small"
+              value={date}
+              onChange={(e) => e.target.value && setDate(e.target.value)}
+              slotProps={{ htmlInput: { 'data-testid': 'date-input', 'aria-label': 'Date' } }}
+            />
+            <IconButton
+              size="small"
+              aria-label={view === 'day' ? 'Next day' : 'Next week'}
               onClick={() => setDate(shiftDays(date, view === 'day' ? 1 : 7))}
               data-testid="next-button"
             >
-              ›
+              <ChevronRightIcon />
+            </IconButton>
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={date === today}
+              onClick={() => setDate(today)}
+              data-testid="today-button"
+            >
+              Today
             </Button>
           </div>
         </div>
@@ -119,9 +172,15 @@ export function SchedulePage() {
         <ErrorState message="The schedule could not be loaded." onRetry={() => void appointments.refetch()} />
       )}
       {appointments.isSuccess && (
-        <div className="days" data-testid="schedule-days">
+        <div className={`days ${view}`} data-testid="schedule-days">
           {window.days.map((d) => (
-            <DayView key={d} dateIso={d} appointments={byDay.get(d) ?? []} />
+            <DayView
+              key={d}
+              dateIso={d}
+              variant={view}
+              isToday={d === today}
+              appointments={byDay.get(d) ?? []}
+            />
           ))}
         </div>
       )}

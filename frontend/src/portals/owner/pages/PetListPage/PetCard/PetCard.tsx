@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import { Link, useParams } from 'react-router'
 import type { Pet } from '../../../../../api/types'
+import { toShortId } from '../../../../../lib/ids'
 
 type Props = { pet: Pet }
 
@@ -15,7 +16,7 @@ export function PetCard({ pet }: Props) {
       <CardActionArea
         className="action"
         component={Link}
-        to={`/portal/${clinicSlug}/pets/${pet.id}`}
+        to={`/portal/${clinicSlug}/pets/${toShortId(pet.id)}`}
         data-testid="pet-link"
       >
         <Typography className="name" variant="h6" component="h3">

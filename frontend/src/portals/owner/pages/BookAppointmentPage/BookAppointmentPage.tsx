@@ -15,6 +15,7 @@ import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { ClinicStaffPicker } from './ClinicStaffPicker'
 import { SlotPicker } from './SlotPicker'
+import { toUuid } from '../../../../lib/ids'
 
 const DURATIONS = [15, 30, 60]
 
@@ -27,7 +28,7 @@ export function BookAppointmentPage() {
   const staff = useClinicStaff(clinicSlug)
   const create = useCreateAppointment()
 
-  const [petId, setPetId] = useState(search.get('petId') ?? '')
+  const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''))
   const [vetUserId, setVetUserId] = useState<string | undefined>(undefined)
   const [date, setDate] = useState('')
   const [durationMinutes, setDuration] = useState(() => {

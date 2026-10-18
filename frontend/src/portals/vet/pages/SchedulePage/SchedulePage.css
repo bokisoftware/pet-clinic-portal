@@ -6,14 +6,25 @@
   .toolbar {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     gap: 16px;
     flex-wrap: wrap;
   }
 
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .range {
+    color: var(--mui-palette-text-secondary);
+    margin: 0;
+  }
+
   .controls {
     display: flex;
-    gap: 16px;
+    gap: 12px;
     align-items: center;
     flex-wrap: wrap;
   }
@@ -21,11 +32,45 @@
   .nav {
     display: flex;
     gap: 4px;
+    align-items: center;
+  }
+
+  .date-field .MuiInputBase-root {
+    min-width: 11rem;
   }
 
   .days {
     display: flex;
     flex-direction: column;
     gap: 24px;
+
+    &.week {
+      gap: 0;
+      background: var(--mui-palette-background-paper);
+      border: 1px solid var(--mui-palette-divider);
+      border-radius: var(--mui-shape-borderRadius);
+      overflow: hidden;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .nav {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .date-field {
+      flex: 1;
+    }
+
+    .date-field .MuiInputBase-root {
+      min-width: 0;
+      width: 100%;
+    }
   }
 }

@@ -9,10 +9,37 @@ body,
   height: 100%;
 }
 
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
 body {
   margin: 0;
+  color: var(--mui-palette-text-primary);
+  background: var(--mui-palette-background-default);
 }
 
 a {
   color: inherit;
+}
+
+/* Running text never runs wider than a comfortable measure. */
+p,
+.measure {
+  max-width: 72ch;
+}
+
+input,
+button,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Tables scroll sideways on narrow screens instead of breaking the page. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }

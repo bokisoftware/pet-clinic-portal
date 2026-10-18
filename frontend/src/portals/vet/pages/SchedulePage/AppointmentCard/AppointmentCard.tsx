@@ -7,6 +7,7 @@ import clsx from 'clsx'
 import { Link } from 'react-router'
 import { formatTime } from '../../../../../api/format'
 import type { Appointment, AppointmentStatus } from '../../../../../api/types'
+import { toShortId } from '../../../../../lib/ids'
 
 type Props = { appointment: Appointment }
 
@@ -29,7 +30,7 @@ export function AppointmentCard({ appointment }: Props) {
       <CardActionArea
         className="action"
         component={Link}
-        to={`/clinic/appointments/${appointment.id}`}
+        to={`/clinic/appointments/${toShortId(appointment.id)}`}
         data-testid="appointment-link"
       >
         <div className="header">

@@ -12,7 +12,9 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-item')).not.toContainText(pet('luna').name)
 
     await page.getByTestId('pet-link').click()
-    await expect(page).toHaveURL(new RegExp(`/portal/[^/]+/pets/${pet('max').id}$`))
+    // URLs carry short ids, never raw UUIDs.
+    await expect(page).toHaveURL(/\/portal\/[^/]+\/pets\/[0-9A-Za-z]{1,22}$/)
+    expect(page.url()).not.toContain(pet('max').id)
     await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name)
     await expect(page.getByTestId('pet-breed')).toHaveText('Labrador Retriever')
   })
