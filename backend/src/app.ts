@@ -133,11 +133,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
-    petPhotos: new PetPhotosService(
-      new PetsService(repos.pets, repos.owners, repos.appointments, clock),
-      repos.petPhotos,
-      clock,
-    ),
+    petPhotos: new PetPhotosService(repos.pets, repos.owners, repos.petPhotos, clock),
     records: new RecordsService(repos.records, repos.pets, repos.owners, notifications, provider, clock),
     appointments: new AppointmentsService(
       repos.appointments,

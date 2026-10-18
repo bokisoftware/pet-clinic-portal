@@ -13,6 +13,7 @@ import { LoadingState } from '../../../../components/LoadingState'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
 import { AddRecordDialog } from './AddRecordDialog'
 import { RecordTimeline } from '../../../../components/RecordTimeline'
+import { PetPhotoPanel } from '../../../../components/PetPhotoPanel'
 import { toUuid } from '../../../../lib/ids'
 
 export function PetDetailPage() {
@@ -72,18 +73,21 @@ export function PetDetailPage() {
             </div>
           </div>
 
-          <dl className="facts" data-testid="pet-facts">
-            <dt>Breed</dt>
-            <dd data-testid="pet-breed">{pet.data.breed ?? '—'}</dd>
-            <dt>Sex</dt>
-            <dd>{pet.data.sex}</dd>
-            <dt>Born</dt>
-            <dd>{pet.data.birthDate ?? '—'}</dd>
-            <dt>Neutered</dt>
-            <dd>{pet.data.neutered ? 'yes' : 'no'}</dd>
-            <dt>Microchip</dt>
-            <dd>{pet.data.microchip ?? '—'}</dd>
-          </dl>
+          <div className="profile">
+            <PetPhotoPanel pet={pet.data} scope="pets" canRemove />
+            <dl className="facts" data-testid="pet-facts">
+              <dt>Breed</dt>
+              <dd data-testid="pet-breed">{pet.data.breed ?? '—'}</dd>
+              <dt>Sex</dt>
+              <dd>{pet.data.sex}</dd>
+              <dt>Born</dt>
+              <dd>{pet.data.birthDate ?? '—'}</dd>
+              <dt>Neutered</dt>
+              <dd>{pet.data.neutered ? 'yes' : 'no'}</dd>
+              <dt>Microchip</dt>
+              <dd>{pet.data.microchip ?? '—'}</dd>
+            </dl>
+          </div>
 
           <div className="records-header">
             <Typography variant="h5" component="h3">

@@ -1,0 +1,1 @@
+export { PetAvatar } from './PetAvatar'

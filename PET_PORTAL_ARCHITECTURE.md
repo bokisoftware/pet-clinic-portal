@@ -237,6 +237,8 @@ frontend/
       useAuth.ts
     lib/
       ids.ts                    short-uuid ⇄ UUID for route segments and petId params (ADR 0010)
+    components/PetAvatar/       photo or paw placeholder; fetches the bytes through the client (ADR 0011)
+    components/PetPhotoPanel/   large avatar + file input: upload, replace, remove (ADR 0011)
     realtime/
       socket.ts                 socket.io-client singleton
       useNotifications.ts       list + unread count + socket listeners
@@ -520,6 +522,11 @@ POST   /auth/logout
 GET    /me                                any role
 
 GET    /clinics                           removed by ADR 0009: no public clinic directory
+GET    /pets/:id/photo                     owner: image bytes, ETag/If-None-Match → 304 (ADR 0011)
+PUT    /pets/:id/photo                     owner: multipart `file`, ≤5 MB, JPEG/PNG/WebP/AVIF by magic bytes
+DELETE /pets/:id/photo                     owner: remove; Pet.photoUpdatedAt becomes null
+GET    /patients/:id/photo                 vet (admin: ?clinicId): image bytes
+PUT    /patients/:id/photo                 vet (admin: ?clinicId): replace
 GET    /clinics/:slug                     public
 POST   /clinics                           admin
 PATCH  /clinics/:id                       admin, vet (own clinic; includes the portal name/slug)

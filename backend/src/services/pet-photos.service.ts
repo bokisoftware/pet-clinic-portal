@@ -1,13 +1,16 @@
 import { createHash } from 'node:crypto'
-import { NotFoundError, ValidationError } from '../common/errors.js'
+import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import type { Clock } from '../common/time.js'
+import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetPhotosRepo } from '../domain/repositories/pet-photos.repository.js'
+import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { PetPhoto } from '../domain/schema/pet-photos.js'
 import type { Pet } from '../domain/schema/pets.js'
-import type { Actor, PetsService } from './pets.service.js'
 
-// Pet photos (ADR 0011): one image per pet, stored in Postgres. Access follows the pet: owners through
-// /pets, staff through /patients; this service only adds the file rules on top of PetsService.
+// Pet photos (ADR 0011): one image per pet, stored in Postgres. Access follows the pet with the same
+// rules as PetsService: owners reach their own pets, vets their clinic's patients, admins name a clinic.
+
+export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
@@ -32,15 +35,35 @@ export function sniffImageType(
 
 export class PetPhotosService {
   constructor(
-    private readonly pets: PetsService,
+    private readonly pets: PetsRepo,
+    private readonly owners: OwnersRepo,
     private readonly photos: PetPhotosRepo,
     private readonly clock: Clock,
   ) {}
 
-  /** The pet the actor may see: owners their own, staff any patient of the clinic (admin with clinicId). */
-  private async petFor(actor: Actor, petId: string, clinicId?: string): Promise<Pet> {
-    if (actor.role === 'owner') return this.pets.getMine(actor, petId)
-    return (await this.pets.getPatient(actor, petId, clinicId)).pet
+  /** The pet the actor may see: owners their own (403 for another owner's), staff any patient of the clinic. */
+  private async petFor(actor: Actor, petId: string, clinicIdForAdmin?: string): Promise<Pet> {
+    if (actor.role === 'owner') {
+      if (!actor.clinicId) throw new ForbiddenError('Owner account required')
+      const owner = await this.owners.findByUserId(actor.clinicId, actor.sub)
+      if (!owner) throw new ForbiddenError('Owner profile not found')
+      const pet = await this.pets.findById(owner.clinicId, petId)
+      if (!pet) throw new NotFoundError('Pet not found')
+      if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
+      return pet
+    }
+    let clinicId = actor.clinicId
+    if (actor.role === 'admin') {
+      if (!clinicIdForAdmin)
+        throw new ValidationError('clinicId is required for admins', [
+          { path: 'clinicId', message: 'Required' },
+        ])
+      clinicId = clinicIdForAdmin
+    }
+    if (!clinicId) throw new ForbiddenError('No clinic in token')
+    const pet = await this.pets.findById(clinicId, petId)
+    if (!pet) throw new NotFoundError('Patient not found')
+    return pet
   }
 
   async upload(actor: Actor, petId: string, upload: PhotoUpload, clinicId?: string): Promise<Pet> {

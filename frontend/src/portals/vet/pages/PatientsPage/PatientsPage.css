@@ -11,6 +11,12 @@
     flex-wrap: wrap;
   }
 
+  .pet-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .contact {
     color: var(--mui-palette-text-secondary);
   }

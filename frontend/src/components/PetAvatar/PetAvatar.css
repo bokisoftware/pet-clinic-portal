@@ -1,0 +1,50 @@
+.pet-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--mui-palette-action-selected);
+  color: var(--mui-palette-primary-dark);
+
+  .img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .icon {
+    font-size: 55%;
+  }
+
+  &.sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 36px;
+  }
+
+  &.md {
+    font-size: 48px;
+  }
+
+  &.lg {
+    width: 160px;
+    height: 160px;
+    border-radius: 20px;
+    font-size: 160px;
+  }
+
+  &.cat {
+    background: rgba(224, 138, 60, 0.18);
+    color: var(--mui-palette-secondary-dark);
+  }
+
+  &.has-photo {
+    background: var(--mui-palette-background-paper);
+    border: 1px solid var(--mui-palette-divider);
+  }
+}

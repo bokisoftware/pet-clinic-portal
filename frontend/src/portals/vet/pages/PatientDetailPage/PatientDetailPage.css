@@ -20,7 +20,15 @@
     gap: 8px;
   }
 
+  .profile {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
   .facts {
+    align-content: start;
     display: grid;
     grid-template-columns: max-content 1fr;
     gap: 8px 24px;

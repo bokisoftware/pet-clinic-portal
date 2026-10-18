@@ -90,3 +90,7 @@ Dependencies are installed inside the images from the committed lockfiles. To ad
 All backend variables are listed with defaults in `backend/.env.example` and validated at
 startup by `backend/src/common/config.ts` (section 13 of the architecture document).
 Root `.env.example` lists the host port overrides.
+
+## Pet photos
+
+One photo per pet, stored in Postgres (`pet_photos`, ADR 0011). Owners upload, replace and remove it on the pet page; clinic staff see it on the patient list and page and can replace it. JPEG, PNG, WebP and AVIF up to 5 MB; the type is read from the bytes. The seed gives Max a dog photo and Luna a cat photo from `backend/src/domain/seed/assets/`.
