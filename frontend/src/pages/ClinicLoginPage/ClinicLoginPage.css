@@ -10,10 +10,12 @@
   );
 
   .card {
-    padding: 32px;
+    padding: 40px 36px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
+    border: 0;
+    box-shadow: 0 24px 64px rgba(21, 79, 73, 0.28);
   }
 
   .brand {

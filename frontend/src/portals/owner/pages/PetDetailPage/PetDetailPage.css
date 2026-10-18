@@ -49,8 +49,18 @@
   }
 
   @media (max-width: 600px) {
-    .header {
+    .header,
+    .records-header {
       flex-direction: column;
+      align-items: stretch;
+    }
+
+    .actions {
+      flex-wrap: wrap;
+    }
+
+    .actions > * {
+      flex: 1 1 140px;
     }
   }
 }

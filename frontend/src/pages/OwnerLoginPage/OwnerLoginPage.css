@@ -2,13 +2,20 @@
   min-height: 100vh;
   display: flex;
   align-items: center;
-  background: var(--mui-palette-background-default);
+  background: linear-gradient(
+    160deg,
+    var(--mui-palette-primary-dark),
+    var(--mui-palette-primary-main) 60%,
+    var(--mui-palette-secondary-main)
+  );
 
   .card {
-    padding: 32px;
+    padding: 40px 36px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
+    border: 0;
+    box-shadow: 0 24px 64px rgba(21, 79, 73, 0.28);
   }
 
   .brand {

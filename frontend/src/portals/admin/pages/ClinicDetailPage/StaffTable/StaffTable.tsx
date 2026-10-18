@@ -70,9 +70,11 @@ export function StaffTable({ clinic }: Props) {
                 <TableRow key={s.id} hover data-testid="staff-item" data-user-id={s.id}>
                   <TableCell data-testid="staff-name">{s.displayName}</TableCell>
                   <TableCell className="specialties">
-                    {s.specialties.map((sp) => (
-                      <Chip key={sp} label={sp} size="small" />
-                    ))}
+                    <div className="chips">
+                      {s.specialties.map((sp) => (
+                        <Chip key={sp} label={sp} size="small" />
+                      ))}
+                    </div>
                   </TableCell>
                   <TableCell align="right" className="actions">
                     <Button size="small" onClick={() => setEditing(s)} data-testid="edit-staff-button">

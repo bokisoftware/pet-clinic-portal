@@ -59,7 +59,9 @@ export function KnowledgePage() {
                   <TableCell data-testid="article-title">{a.title}</TableCell>
                   <TableCell>{clinicName(a.clinicId)}</TableCell>
                   <TableCell className="species">
-                    {a.species ? a.species.map((s) => <Chip key={s} label={s} size="small" />) : 'all'}
+                    <div className="chips">
+                      {a.species ? a.species.map((s) => <Chip key={s} label={s} size="small" />) : 'all'}
+                    </div>
                   </TableCell>
                   <TableCell data-testid="article-chunks">{a.chunkCount}</TableCell>
                   <TableCell>

@@ -43,3 +43,13 @@ textarea {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+/* Chrome paints autofilled fields pale blue; keep them on the surface colour. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--mui-palette-background-paper) inset;
+  -webkit-text-fill-color: var(--mui-palette-text-primary);
+  caret-color: var(--mui-palette-text-primary);
+  transition: background-color 9999s ease-out;
+}
