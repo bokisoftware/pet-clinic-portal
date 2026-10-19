@@ -21,7 +21,9 @@ test.describe('vet schedule', () => {
     // Status is not asserted: the appointment spec may have confirmed or completed it in another worker.
     await expect(maxCard).toHaveAttribute('data-status', /requested|confirmed|completed/)
 
-    await page.getByTestId('today-button').click()
+    // Back to this week; the button is disabled when the walk above never left it.
+    const today = page.getByTestId('today-button')
+    if (await today.isEnabled()) await today.click()
     await page.getByTestId('scope-clinic-button').click()
     const lunaCard = page.locator(
       `[data-testid="appointment-item"][data-appointment-id="${manifest().appointments['lunaCheckupConfirmed']}"]`,
