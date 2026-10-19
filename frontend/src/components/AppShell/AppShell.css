@@ -66,6 +66,57 @@
     flex: 1;
   }
 
+  .footer {
+    border-top: 1px solid var(--mui-palette-divider);
+    background: var(--mui-palette-background-paper);
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+
+  .footer-clinic {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .footer-title {
+    color: var(--mui-palette-text-primary);
+    font-weight: 600;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+
+  .footer-link {
+    text-decoration: none;
+    color: inherit;
+    font-size: 0.9375rem;
+    line-height: 2;
+  }
+
+  .footer-link:hover,
+  .footer-link.active {
+    color: var(--mui-palette-primary-dark);
+  }
+
+  .footer-meta {
+    align-self: flex-end;
+    white-space: nowrap;
+  }
+
   &.admin .MuiAppBar-root {
     background: var(--mui-palette-grey-900);
   }
@@ -99,6 +150,17 @@
     .content {
       padding-top: 16px;
       padding-bottom: 32px;
+    }
+
+    .footer-inner {
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+
+    .footer-meta {
+      align-self: flex-start;
     }
   }
 }

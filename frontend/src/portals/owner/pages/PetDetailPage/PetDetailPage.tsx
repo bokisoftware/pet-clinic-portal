@@ -15,6 +15,7 @@ import { AddRecordDialog } from './AddRecordDialog'
 import { RecordTimeline } from '../../../../components/RecordTimeline'
 import { PetPhotoPanel } from '../../../../components/PetPhotoPanel'
 import { toUuid } from '../../../../lib/ids'
+import { describeAge, sexLabel } from '../../../../lib/pets'
 
 export function PetDetailPage() {
   const { clinicSlug = '', petId: petParam = '' } = useParams()
@@ -79,9 +80,13 @@ export function PetDetailPage() {
               <dt>Breed</dt>
               <dd data-testid="pet-breed">{pet.data.breed ?? '—'}</dd>
               <dt>Sex</dt>
-              <dd>{pet.data.sex}</dd>
+              <dd>{sexLabel(pet.data.sex) ?? 'Unknown'}</dd>
               <dt>Born</dt>
-              <dd>{pet.data.birthDate ?? '—'}</dd>
+              <dd>
+                {pet.data.birthDate
+                  ? `${pet.data.birthDate} (${describeAge(pet.data.birthDate) ?? 'unknown age'})`
+                  : '—'}
+              </dd>
               <dt>Neutered</dt>
               <dd>{pet.data.neutered ? 'yes' : 'no'}</dd>
               <dt>Microchip</dt>

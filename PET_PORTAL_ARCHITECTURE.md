@@ -223,7 +223,7 @@ frontend/
           AnalyticsPage/
       vet/pages/ClinicSettingsPage/  clinic name, address, hours, portal name (slug) and the owner-portal link (ADR 0009)
     components/                 shared components, same folder rules
-      AppShell/                 AppBar, navigation slot, NotificationBell slot, logout
+      AppShell/                 AppBar, navigation slot, NotificationBell slot, logout, footer (clinic address, today's hours, nav)
       NotificationBell/         NotificationList/, NotificationItem/
       ErrorState/
       LoadingState/
@@ -237,6 +237,9 @@ frontend/
       useAuth.ts
     lib/
       ids.ts                    short-uuid ⇄ UUID for route segments and petId params (ADR 0010)
+      pets.ts                   describeAge(birthDate), sexLabel(sex): pure display helpers
+      clinic.ts                 describeTodayHours(clinic): weekday in the clinic's time zone → "Open today 08:00–18:00"
+    assets/favicon.svg          paw on the primary colour; linked from index.html so Vite ships it in dev and build
     components/PetAvatar/       photo or paw placeholder; fetches the bytes through the client (ADR 0011)
     components/PetPhotoPanel/   large avatar + file input: upload, replace, remove (ADR 0011)
     realtime/

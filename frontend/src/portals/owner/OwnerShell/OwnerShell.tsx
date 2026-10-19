@@ -12,6 +12,7 @@ export function OwnerShell() {
       <AppShell
         portal="owner"
         title={clinic.data?.name ?? 'Pet Portal'}
+        clinic={clinic.data}
         nav={[
           { to: `${base}/pets`, label: 'Pets', testId: 'nav-pets' },
           { to: `${base}/appointments`, label: 'Appointments', testId: 'nav-appointments' },

@@ -9,6 +9,8 @@ import clsx from 'clsx'
 import { useAuth } from '../../auth/useAuth'
 import { loginFor } from '../../auth/store'
 import { NotificationBell } from '../NotificationBell'
+import type { Clinic } from '../../api/types'
+import { describeTodayHours } from '../../lib/clinic'
 
 export type NavItem = { to: string; label: string; testId: string }
 
@@ -16,10 +18,13 @@ type Props = {
   title: string
   portal: 'owner' | 'vet' | 'admin'
   nav: NavItem[]
+  /** Shown in the footer (address, today's hours); the admin portal has none. */
+  clinic?: Clinic | undefined
 }
 
-// Shared frame for the three portals: AppBar, navigation slot, NotificationBell slot, logout (section 3).
-export function AppShell({ title, portal, nav }: Props) {
+// Shared frame for the three portals: AppBar, navigation slot, NotificationBell slot, logout (section 3),
+// content, and a footer that repeats the navigation and names the clinic.
+export function AppShell({ title, portal, nav, clinic }: Props) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -72,6 +77,35 @@ export function AppShell({ title, portal, nav }: Props) {
       <Container className="content" maxWidth="lg" component="main">
         <Outlet />
       </Container>
+      <footer className="footer" data-testid="shell-footer">
+        <Container maxWidth="lg" className="footer-inner">
+          <div className="footer-clinic">
+            <Typography variant="subtitle1" component="p" className="footer-title">
+              {title}
+            </Typography>
+            {clinic && (
+              <>
+                <Typography variant="body2" className="footer-line">
+                  {clinic.address}
+                </Typography>
+                <Typography variant="body2" className="footer-line" data-testid="footer-hours">
+                  {describeTodayHours(clinic)}
+                </Typography>
+              </>
+            )}
+          </div>
+          <nav className="footer-nav" aria-label="Footer navigation">
+            {nav.map((item) => (
+              <NavLink key={item.to} to={item.to} className="footer-link">
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <Typography variant="caption" className="footer-meta">
+            Pet Portal · {new Date().getFullYear()}
+          </Typography>
+        </Container>
+      </footer>
     </div>
   )
 }

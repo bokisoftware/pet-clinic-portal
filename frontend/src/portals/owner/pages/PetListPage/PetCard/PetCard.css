@@ -1,26 +1,50 @@
 .pet-card {
-  .action {
-    padding: 16px 20px 16px 16px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 14px;
+  overflow: hidden;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--mui-palette-primary-light);
+    box-shadow: 0 6px 20px rgba(31, 42, 40, 0.08);
   }
 
-  .text {
+  .action {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    min-width: 0;
+    align-items: stretch;
+    height: 100%;
   }
 
-  .meta {
+  .photo {
+    border-bottom: 1px solid var(--mui-palette-divider);
+  }
+
+  .body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .headline {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    margin-bottom: 4px;
   }
 
-  .breed {
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .breed,
+  .facts {
     color: var(--mui-palette-text-secondary);
   }
 }

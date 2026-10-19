@@ -12,6 +12,7 @@ export function VetShell() {
       <AppShell
         portal="vet"
         title={clinic.data?.name ?? 'Pet Portal'}
+        clinic={clinic.data}
         nav={[
           { to: '/clinic/schedule', label: 'Schedule', testId: 'nav-schedule' },
           { to: '/clinic/patients', label: 'Patients', testId: 'nav-patients' },
