@@ -56,7 +56,7 @@
     }
   }
 
-  @media (max-width: 600px) {
+  @media (width <= 600px) {
     .header,
     .records-header {
       flex-direction: column;

@@ -1,5 +1,4 @@
 # syntax=docker/dockerfile:1.7
-# Frontend image (section 21): deps → dev (vite, bind-mounted source) | build → runtime (nginx).
 
 FROM node:24-alpine AS deps
 RUN npm install -g pnpm@10.18.0 && npm cache clean --force
@@ -12,7 +11,7 @@ RUN --mount=type=cache,target=/pnpm-store,uid=1000,gid=1000 \
 
 FROM deps AS dev
 COPY --chown=node:node index.html vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json \
-     eslint.config.js .prettierrc .prettierignore ./
+     eslint.config.js .stylelintrc.json .prettierrc .prettierignore ./
 EXPOSE 5173
 CMD ["pnpm", "dev", "--host", "0.0.0.0"]
 

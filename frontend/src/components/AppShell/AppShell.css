@@ -25,20 +25,13 @@
 
   .nav-link {
     padding-inline: 12px;
-  }
-
-  .nav-link {
     border-radius: 8px;
     opacity: 0.86;
   }
 
   .nav-link.active {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.14);
-  }
-
-  .logout {
-    border-color: rgba(255, 255, 255, 0.5);
+    background: rgb(255 255 255 / 14%);
   }
 
   .spacer {
@@ -58,6 +51,7 @@
 
   .logout {
     white-space: nowrap;
+    border-color: rgb(255 255 255 / 50%);
   }
 
   .content {
@@ -121,7 +115,7 @@
     background: var(--mui-palette-grey-900);
   }
 
-  @media (max-width: 760px) {
+  @media (width <= 760px) {
     .toolbar {
       padding-bottom: 6px;
       row-gap: 0;

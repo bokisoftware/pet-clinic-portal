@@ -1,0 +1,9 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "comment-pattern": ["(?!)", { "message": "No comments in CSS. Name the class after what it styles." }],
+    "comment-no-empty": true,
+    "custom-property-pattern": "^(mui-[a-zA-Z0-9-]+|[a-z][a-z0-9]*(-[a-z0-9]+)*)$",
+    "selector-class-pattern": "^(Mui[A-Za-z]+(-[a-zA-Z]+)*|[a-z][a-z0-9]*(-[a-z0-9]+)*)$"
+  }
+}

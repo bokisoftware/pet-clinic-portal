@@ -53,7 +53,7 @@
     }
   }
 
-  @media (max-width: 600px) {
+  @media (width <= 600px) {
     .controls {
       width: 100%;
       justify-content: space-between;
