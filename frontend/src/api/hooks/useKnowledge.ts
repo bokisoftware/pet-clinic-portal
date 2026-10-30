@@ -28,3 +28,10 @@ export function useUpdateArticle() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: KNOWLEDGE_KEY }),
   })
 }
+
+export function useDraftArticle() {
+  return useMutation({
+    mutationFn: async (input: { title: string; species: string[] }) =>
+      unwrap(await api.POST('/api/v1/admin/knowledge/draft', { body: input })),
+  })
+}

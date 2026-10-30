@@ -48,7 +48,6 @@ export function KnowledgePage() {
                 <TableCell>Title</TableCell>
                 <TableCell>Scope</TableCell>
                 <TableCell>Species</TableCell>
-                <TableCell>Chunks</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
@@ -63,13 +62,23 @@ export function KnowledgePage() {
                       {a.species ? a.species.map((s) => <Chip key={s} label={s} size="small" />) : 'all'}
                     </div>
                   </TableCell>
-                  <TableCell data-testid="article-chunks">{a.chunkCount}</TableCell>
                   <TableCell>
-                    <Chip
-                      label={a.published ? 'published' : 'draft'}
-                      size="small"
-                      color={a.published ? 'success' : 'default'}
-                    />
+                    <div className="chips">
+                      <Chip
+                        label={a.published ? 'published' : 'draft'}
+                        size="small"
+                        color={a.published ? 'success' : 'default'}
+                      />
+                      {a.chunkCount === 0 && (
+                        <Chip
+                          label="not searchable"
+                          size="small"
+                          color="warning"
+                          variant="outlined"
+                          data-testid="article-not-indexed"
+                        />
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell align="right">
                     <Button size="small" onClick={() => setEditing(a)} data-testid="edit-article-button">

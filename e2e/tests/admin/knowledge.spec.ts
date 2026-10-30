@@ -3,7 +3,7 @@ import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic, manifest } from '../../fixtures/seed.js'
 
 test.describe('admin knowledge base', () => {
-  test('lists the seeded articles with chunk counts and creates a new one', async ({ page }) => {
+  test('lists the seeded articles as searchable and creates a new one', async ({ page }) => {
     await loginViaUi(page, 'admin')
     await page.getByTestId('nav-knowledge').click()
     await expect(page.getByTestId('knowledge-page')).toBeVisible()
@@ -13,8 +13,7 @@ test.describe('admin knowledge base', () => {
       clinic('southTails').name,
     )
     await expect(items.filter({ hasText: 'Core vaccination schedules' })).toContainText('Global')
-    for (const chunk of await items.getByTestId('article-chunks').allTextContents())
-      expect(Number(chunk)).toBeGreaterThanOrEqual(1)
+    await expect(page.getByTestId('article-not-indexed')).toHaveCount(0)
 
     const title = `Grooming at home ${Date.now()}`
     await page.getByTestId('create-article-button').click()
@@ -28,7 +27,7 @@ test.describe('admin knowledge base', () => {
     await expect(page.getByTestId('article-form-dialog')).toHaveCount(0)
     const row = items.filter({ hasText: title })
     await expect(row).toBeVisible()
-    await expect(row.getByTestId('article-chunks')).toHaveText('1')
+    await expect(row.getByTestId('article-not-indexed')).toHaveCount(0)
     await expect(row).toContainText('published')
 
     await row.getByTestId('edit-article-button').click()

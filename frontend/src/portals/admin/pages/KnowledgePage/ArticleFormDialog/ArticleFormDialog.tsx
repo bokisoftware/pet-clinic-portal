@@ -1,5 +1,5 @@
 import './ArticleFormDialog.css'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -10,6 +10,8 @@ import TextField from '@mui/material/TextField'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Alert from '@mui/material/Alert'
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
+import { useDraftArticle } from '../../../../../api/hooks/useKnowledge'
 import { ApiError, fieldErrorsOf } from '../../../../../api/client'
 import type { Clinic, CreateArticleInput, KnowledgeArticle } from '../../../../../api/types'
 
@@ -48,6 +50,21 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
     defaultValues: { clinicId: '', title: '', body: '', species: '', published: true },
   })
   const rootError = form.formState.errors.root?.message
+  const draft = useDraftArticle()
+  const [draftError, setDraftError] = useState<string | null>(null)
+  const title = form.watch('title')
+  const body = form.watch('body')
+
+  async function draftBody() {
+    setDraftError(null)
+    try {
+      const { species } = toArticleInput(form.getValues())
+      const result = await draft.mutateAsync({ title: title.trim(), species: species ?? [] })
+      form.setValue('body', result.body, { shouldDirty: true, shouldValidate: true })
+    } catch (error) {
+      setDraftError(error instanceof ApiError ? error.message : 'The draft could not be written. Try again.')
+    }
+  }
 
   useEffect(() => {
     if (open) {
@@ -143,6 +160,24 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
               />
             )}
           />
+          {!body.trim() && (
+            <div className="draft">
+              <Button
+                variant="outlined"
+                startIcon={<AutoAwesomeIcon />}
+                disabled={!title.trim() || draft.isPending}
+                onClick={() => void draftBody()}
+                data-testid="draft-article-button"
+              >
+                {draft.isPending ? 'Writing a draft' : 'Draft with AI'}
+              </Button>
+              {draftError && (
+                <Alert severity="error" data-testid="draft-article-error">
+                  {draftError}
+                </Alert>
+              )}
+            </div>
+          )}
           <Controller
             name="body"
             control={form.control}
@@ -154,6 +189,7 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
                 fullWidth
                 multiline
                 minRows={10}
+                disabled={draft.isPending}
                 error={fieldState.invalid}
                 helperText={fieldState.error?.message}
                 slotProps={{ htmlInput: { 'data-testid': 'article-body-input' } }}

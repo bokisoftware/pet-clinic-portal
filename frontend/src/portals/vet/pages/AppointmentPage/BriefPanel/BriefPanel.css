@@ -18,9 +18,37 @@
   }
 
   .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     color: var(--mui-palette-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+
+  .synopsis {
+    grid-column: 1 / -1;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgb(35 107 99 / 6%);
+  }
+
+  .ai-mark {
+    color: var(--mui-palette-secondary-main);
+  }
+
+  .synopsis-lines {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .synopsis-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .triage,

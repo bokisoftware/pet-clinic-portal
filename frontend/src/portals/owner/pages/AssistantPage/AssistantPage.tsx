@@ -1,16 +1,21 @@
 import './AssistantPage.css'
 import { useState } from 'react'
 import Typography from '@mui/material/Typography'
-import TextField from '@mui/material/TextField'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import Button from '@mui/material/Button'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
+import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../../../../api/client'
-import { useAskAssistant, type ChatMessage } from '../../../../api/hooks/useAssistant'
+import { conversationHistory, useAskAssistant, type ChatMessage } from '../../../../api/hooks/useAssistant'
 import { usePets } from '../../../../api/hooks/usePets'
 import type { AssistantReply } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { PetAvatar } from '../../../../components/PetAvatar'
 import { ChatPanel } from './ChatPanel'
-import { toUuid } from '../../../../lib/ids'
+import { toShortId, toUuid } from '../../../../lib/ids'
+
+type Conversations = Record<string, ChatMessage[]>
 
 export function AssistantPage() {
   const { clinicSlug = '' } = useParams()
@@ -18,25 +23,38 @@ export function AssistantPage() {
   const navigate = useNavigate()
   const pets = usePets()
   const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''))
-  const chosen = petId || pets.data?.[0]?.id || ''
-  const ask = useAskAssistant(chosen)
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const chosen = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0]
+  const ask = useAskAssistant()
+  const [conversations, setConversations] = useState<Conversations>({})
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [pendingFor, setPendingFor] = useState<string | null>(null)
+
+  function append(forPet: string, message: ChatMessage) {
+    setConversations((current) => ({ ...current, [forPet]: [...(current[forPet] ?? []), message] }))
+  }
 
   async function onAsk(question: string) {
-    setError(null)
-    setMessages((m) => [...m, { id: `${Date.now()}-q`, role: 'user', text: question }])
+    if (!chosen) return
+    const forPet = chosen.id
+    const history = conversationHistory(conversations[forPet] ?? [])
+    setErrors((current) => ({ ...current, [forPet]: '' }))
+    append(forPet, { id: `${Date.now()}-q`, role: 'user', text: question })
+    setPendingFor(forPet)
     try {
-      const reply = await ask.mutateAsync(question)
-      setMessages((m) => [...m, { id: `${Date.now()}-a`, role: 'assistant', reply }])
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'The assistant is unavailable. Try again.')
+      const reply = await ask.mutateAsync({ petId: forPet, question, history })
+      append(forPet, { id: `${Date.now()}-a`, role: 'assistant', reply, question })
+    } catch (error) {
+      const message = error instanceof ApiError ? error.message : 'The assistant is unavailable. Try again.'
+      setErrors((current) => ({ ...current, [forPet]: message }))
+    } finally {
+      setPendingFor(null)
     }
   }
 
   function onBook(reply: AssistantReply) {
+    if (!chosen) return
     const duration = reply.suggestedAppointment?.durationMinutes ?? 30
-    void navigate(`/portal/${clinicSlug}/appointments/new?petId=${chosen}&duration=${duration}`)
+    void navigate(`/portal/${clinicSlug}/appointments/new?petId=${toShortId(chosen.id)}&duration=${duration}`)
   }
 
   return (
@@ -45,36 +63,53 @@ export function AssistantPage() {
         <Typography variant="h4" component="h2">
           Assistant
         </Typography>
-        {pets.isSuccess && pets.data.length > 0 && (
-          <TextField
-            select
+        {pets.isSuccess && pets.data.length > 1 && chosen && (
+          <ToggleButtonGroup
+            className="pet-picker"
+            exclusive
             size="small"
-            label="Pet"
-            value={chosen}
-            onChange={(e) => {
-              setPetId(e.target.value)
-              setMessages([])
-            }}
-            slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'assistant-pet-select' } }}
+            value={chosen.id}
+            onChange={(_, value: string | null) => value && setPetId(value)}
+            aria-label="Pet"
+            data-testid="assistant-pet-select"
           >
-            {pets.data.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
+            {pets.data.map((pet) => (
+              <ToggleButton
+                key={pet.id}
+                value={pet.id}
+                className="pet-option"
+                data-testid="assistant-pet-option"
+              >
+                <PetAvatar pet={pet} size="sm" />
+                {pet.name}
+              </ToggleButton>
             ))}
-          </TextField>
+          </ToggleButtonGroup>
         )}
       </div>
       {pets.isPending && <LoadingState label="Loading pets" />}
       {pets.isError && (
         <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
       )}
-      {pets.isSuccess && pets.data.length > 0 && (
+      {pets.isSuccess && !chosen && (
+        <Button
+          className="no-pets"
+          variant="contained"
+          component={RouterLink}
+          to={`/portal/${clinicSlug}/pets`}
+          data-testid="assistant-no-pets"
+        >
+          Add a pet
+        </Button>
+      )}
+      {chosen && (
         <ChatPanel
-          messages={messages}
-          busy={ask.isPending}
-          error={error}
-          onAsk={(q) => void onAsk(q)}
+          key={chosen.id}
+          petName={chosen.name}
+          messages={conversations[chosen.id] ?? []}
+          busy={pendingFor === chosen.id}
+          error={errors[chosen.id] || null}
+          onAsk={(question) => void onAsk(question)}
           onBook={onBook}
         />
       )}

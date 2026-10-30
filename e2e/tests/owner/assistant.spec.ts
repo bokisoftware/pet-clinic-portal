@@ -7,7 +7,8 @@ test.describe('owner assistant', () => {
     await loginViaUi(page, 'miaWalker')
     await page.getByTestId('nav-assistant').click()
     await expect(page.getByTestId('assistant-page')).toBeVisible()
-    await expect(page.getByTestId('assistant-pet-select')).toHaveValue(pet('max').id)
+    await expect(page.getByTestId('assistant-pet-select')).toHaveCount(0)
+    await expect(page.getByTestId('assistant-suggestion')).toHaveCount(3)
 
     await page.getByTestId('assistant-question-input').fill("How do I look after Max's ears after swimming?")
     await page.getByTestId('assistant-send-button').click()
