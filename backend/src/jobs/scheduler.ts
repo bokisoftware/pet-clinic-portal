@@ -14,7 +14,6 @@ export type SchedulerDeps = {
   clock: Clock
 }
 
-/** The logging surface the scheduler needs; satisfied by pino and by Fastify's base logger. */
 export type JobLogger = {
   info: (obj: object, msg?: string) => void
   error: (obj: object, msg?: string) => void
@@ -25,11 +24,10 @@ export type JobName = 'vaccination-reminders' | 'appointment-reminders'
 export const JOB_NAMES: JobName[] = ['vaccination-reminders', 'appointment-reminders']
 
 export const JOB_SCHEDULES: Record<JobName, string> = {
-  'vaccination-reminders': '0 * * * *', // hourly
-  'appointment-reminders': '*/15 * * * *', // every 15 minutes
+  'vaccination-reminders': '0 * * * *',
+  'appointment-reminders': '*/15 * * * *',
 }
 
-/** Runs one job by name (used by the scheduler and the CLI). */
 export async function runJob(name: JobName, deps: SchedulerDeps, config: Config) {
   if (name === 'vaccination-reminders') {
     return runVaccinationReminders({
@@ -47,7 +45,6 @@ export async function runJob(name: JobName, deps: SchedulerDeps, config: Config)
   })
 }
 
-/** Registers node-cron schedules (section 12.6); returns a stop function for graceful shutdown. */
 export function startScheduler(deps: SchedulerDeps, config: Config, log: JobLogger): () => void {
   const tasks: ScheduledTask[] = []
   for (const name of JOB_NAMES) {

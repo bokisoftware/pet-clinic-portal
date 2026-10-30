@@ -16,17 +16,13 @@ export type ChunkHit = {
   distance: number
 }
 
-// Articles are admin-managed; clinic_id null = global. Search is scoped to one clinic plus global articles.
-
 export interface KnowledgeRepo {
   listAll(): Promise<KnowledgeArticle[]>
   findById(id: string): Promise<KnowledgeArticle | undefined>
   create(row: NewKnowledgeArticle): Promise<KnowledgeArticle>
   update(id: string, patch: Partial<NewKnowledgeArticle>): Promise<KnowledgeArticle | undefined>
-  /** Replaces every chunk of an article. */
   replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number>
   countChunks(articleId: string): Promise<number>
-  /** Nearest published chunks for the clinic (plus global), optionally filtered by species. */
   searchChunks(
     clinicId: string,
     species: string | null,

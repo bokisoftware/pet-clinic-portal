@@ -18,7 +18,6 @@ import { DayView } from './DayView'
 type View = 'day' | 'week'
 type Scope = 'mine' | 'clinic'
 
-/** Local `YYYY-MM-DD` of a Date. */
 export function localDateIso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
@@ -29,14 +28,12 @@ function shiftDays(dateIso: string, days: number): string {
   return localDateIso(d)
 }
 
-/** Monday of the week containing the date. */
 function weekStart(dateIso: string): string {
   const d = new Date(`${dateIso}T12:00:00`)
   const offset = (d.getDay() + 6) % 7
   return shiftDays(dateIso, -offset)
 }
 
-/** The [from, to) window of the view in the browser's zone, as ISO instants. */
 export function windowFor(view: View, dateIso: string): { from: string; to: string; days: string[] } {
   const start = view === 'day' ? dateIso : weekStart(dateIso)
   const count = view === 'day' ? 1 : 7
@@ -48,7 +45,6 @@ export function windowFor(view: View, dateIso: string): { from: string; to: stri
   }
 }
 
-/** Human label of the visible window: the day, or the week's first and last day. */
 export function rangeLabel(view: View, days: string[]): string {
   const first = days[0]
   const last = days[days.length - 1]

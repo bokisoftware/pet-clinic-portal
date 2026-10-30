@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { manifest, pet } from '../../fixtures/seed.js'
 
-// Ana (north-paws): seeded Max follow-up next business day (requested, "soon"); Ben has Luna's check-up in 3 business days.
 test.describe('vet schedule', () => {
   test('shows my appointments for the week and the whole clinic on request', async ({ page }) => {
     await loginViaUi(page, 'anaNovak')
@@ -10,7 +9,6 @@ test.describe('vet schedule', () => {
     await page.getByTestId('view-week-button').click()
     await expect(page.getByTestId('day-view')).toHaveCount(7)
 
-    // Walk forward until Max's seeded follow-up shows up (next business day may fall in next week).
     const maxCard = page.locator(
       `[data-testid="appointment-item"][data-appointment-id="${manifest().appointments['maxFollowUpRequested']}"]`,
     )
@@ -18,10 +16,8 @@ test.describe('vet schedule', () => {
     await expect(maxCard).toBeVisible()
     await expect(maxCard).toContainText(pet('max').name)
     await expect(maxCard.getByTestId('appointment-urgency')).toHaveText('soon')
-    // Status is not asserted: the appointment spec may have confirmed or completed it in another worker.
     await expect(maxCard).toHaveAttribute('data-status', /requested|confirmed|completed/)
 
-    // Back to this week; the button is disabled when the walk above never left it.
     const today = page.getByTestId('today-button')
     if (await today.isEnabled()) await today.click()
     await page.getByTestId('scope-clinic-button').click()

@@ -14,8 +14,6 @@ import {
 import type { PetPhotosService } from '../services/pet-photos.service.js'
 import type { PetsService } from '../services/pets.service.js'
 
-// /pets: the owner's own pets (section 10). The clinic always comes from the token.
-
 const owner = { preHandler: requireRole('owner'), security: [{ bearerAuth: [] }] }
 
 export function petsController(service: PetsService, photos: PetPhotosService): FastifyPluginAsyncTypebox {
@@ -98,8 +96,6 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       },
     )
 
-    // ---- photo (ADR 0011) ----------------------------------------------------------------------
-
     app.get(
       '/:id/photo',
       {
@@ -155,7 +151,6 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
 
 export type PhotoReply = { status: 200 | 304; headers: Record<string, string>; body: Buffer | undefined }
 
-/** Strong ETag from the hash; a matching If-None-Match means 304 and no body. */
 export function photoReply(
   ifNoneMatch: string | undefined,
   photo: { sha256: string; contentType: string; byteSize: number; data: Buffer },
@@ -174,7 +169,6 @@ export function photoReply(
   }
 }
 
-/** The multipart part as bytes; @fastify/multipart truncates at the size limit, which is a 400 here. */
 export async function readUpload(file: { toBuffer: () => Promise<Buffer>; file: { truncated: boolean } }) {
   const data = await file.toBuffer()
   if (file.file.truncated)

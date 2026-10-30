@@ -17,7 +17,6 @@ export type NotifyInput = {
 
 export type ListInput = { unreadOnly?: boolean; limit?: number; cursor?: string }
 
-// Section 12.5. The only service other services may depend on.
 export class NotificationsService {
   constructor(
     private readonly repo: NotificationsRepo,
@@ -26,10 +25,6 @@ export class NotificationsService {
     private readonly log: Logger,
   ) {}
 
-  /**
-   * Persists first, pushes second. A duplicate dedupe key is a silent no-op. Any failure is logged with the
-   * originating ids and swallowed: a notification never fails the request that caused it.
-   */
   async notify(input: NotifyInput): Promise<Notification | undefined> {
     try {
       const created = await this.repo.insertIgnoringDuplicate({
@@ -54,7 +49,6 @@ export class NotificationsService {
     }
   }
 
-  /** The caller's own inbox, newest first, with keyset pagination. */
   async list(userId: string, input: ListInput): Promise<Page> {
     const opts: { unreadOnly?: boolean; limit: number; cursor?: string } = {
       limit: Math.min(Math.max(input.limit ?? 20, 1), 100),
@@ -64,17 +58,13 @@ export class NotificationsService {
     return this.repo.list(userId, opts)
   }
 
-  /** The caller's own unread count. */
   async unreadCount(userId: string): Promise<number> {
     return this.repo.unreadCount(userId)
   }
 
-  /** Marks one notification read; ForbiddenError when it belongs to someone else; then pushes the unread count. */
   async markRead(userId: string, id: string): Promise<Notification> {
     const existing = await this.repo.findById(userId, id)
     if (!existing) {
-      // Do not reveal whether the id exists for another user: 403 for a foreign id, 404 for an unknown one is
-      // indistinguishable here, so the inbox owner check yields ForbiddenError (section 12.5).
       throw new ForbiddenError('Not your notification')
     }
     const updated = await this.repo.markRead(userId, id, this.clock.now())
@@ -83,7 +73,6 @@ export class NotificationsService {
     return updated
   }
 
-  /** Marks every unread notification of the caller read; then pushes the unread count. */
   async markAllRead(userId: string): Promise<{ marked: number }> {
     const marked = await this.repo.markAllRead(userId, this.clock.now())
     await this.pushUnreadCount(userId)

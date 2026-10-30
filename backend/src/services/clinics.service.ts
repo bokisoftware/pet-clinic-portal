@@ -70,32 +70,24 @@ export class ClinicsService {
     private readonly clock: Clock,
   ) {}
 
-  // ---- read side --------------------------------------------------------------------------
-
-  /** Public clinic by slug; 404 when unknown. */
   async getBySlug(slug: string): Promise<Clinic> {
     const clinic = await this.clinics.findBySlug(slug)
     if (!clinic) throw new NotFoundError('Clinic not found')
     return clinic
   }
 
-  /** Clinic by id; 404 when unknown. Admin routes address clinics by id. */
   async getById(id: string): Promise<Clinic> {
     const clinic = await this.clinics.findById(id)
     if (!clinic) throw new NotFoundError('Clinic not found')
     return clinic
   }
 
-  /** Public list of the clinic's active vets (id, displayName, specialties). */
   async listStaff(slug: string): Promise<StaffMember[]> {
     const clinic = await this.getBySlug(slug)
     const vets = await this.users.listActiveVets(clinic.id)
     return vets.map(toStaffMember)
   }
 
-  // ---- clinics (admin) ----------------------------------------------------------------------
-
-  /** Creates a clinic; slug must be unique and kebab-case, timezone must be a valid IANA name. */
   async create(input: CreateClinicInput): Promise<Clinic> {
     validateClinicFields(input)
     if (await this.clinics.findBySlug(input.slug)) {
@@ -106,10 +98,6 @@ export class ClinicsService {
     return this.clinics.create({ ...input, isActive: true })
   }
 
-  /**
-   * Admins update any clinic; vets update their own (clinic settings, ADR 0009). The slug is the owner-portal
-   * name (/portal/<slug>) and must stay unique and kebab-case.
-   */
   async update(id: string, patch: UpdateClinicInput, actor: Actor): Promise<Clinic> {
     if (actor.role === 'vet' && actor.clinicId !== id)
       throw new ForbiddenError('Vets may only update their own clinic')
@@ -129,7 +117,6 @@ export class ClinicsService {
     return updated
   }
 
-  /** Deactivates a clinic, its staff and owners, and cancels its open appointments (section 7). */
   async deactivate(id: string, actor: Actor): Promise<DeactivationResult> {
     await this.getById(id)
     const clinic = await this.clinics.update(id, { isActive: false })
@@ -144,9 +131,6 @@ export class ClinicsService {
     return { clinic, deactivatedUsers, cancelledAppointments }
   }
 
-  // ---- staff ----------------------------------------------------------------------------------
-
-  /** Creates a vet user in the clinic; the email must be unused within that clinic. */
   async createStaff(clinicId: string, input: CreateStaffInput): Promise<StaffDetail> {
     const clinic = await this.getById(clinicId)
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated')
@@ -171,7 +155,6 @@ export class ClinicsService {
     return toStaffDetail(user)
   }
 
-  /** Admins update any staff member; a vet may update only their own profile and only within their clinic. */
   async updateStaff(
     clinicId: string,
     userId: string,
@@ -192,7 +175,6 @@ export class ClinicsService {
     return toStaffDetail(updated)
   }
 
-  /** Deactivates a vet and cancels that vet's open appointments (section 7). */
   async deactivateStaff(clinicId: string, userId: string, actor: Actor): Promise<StaffDeactivationResult> {
     await this.getById(clinicId)
     const existing = await this.users.findVet(clinicId, userId)
@@ -210,7 +192,6 @@ export class ClinicsService {
     return { staff: toStaffDetail(updated), cancelledAppointments }
   }
 
-  /** Emits appointment.cancelled to each affected pet's owner (section 12.4, staff/clinic deactivation). */
   private async notifyCancelled(clinic: Clinic, cancelled: Appointment[]): Promise<void> {
     for (const a of cancelled) {
       const pet = await this.pets.findById(clinic.id, a.petId)
@@ -227,9 +208,6 @@ export class ClinicsService {
     }
   }
 
-  // ---- availability ---------------------------------------------------------------------------
-
-  /** Free slots of a vet on a date: opening hours minus open bookings, starting at least 1 hour from now. */
   async availability(
     slug: string,
     vetUserId: string,
@@ -248,7 +226,6 @@ export class ClinicsService {
     return { date, timezone: clinic.timezone, vetUserId, durationMinutes, slots }
   }
 
-  /** Slots at 15-minute steps inside opening hours that fit the duration and overlap no open booking. */
   async freeSlots(
     clinic: Clinic,
     vetUserId: string,

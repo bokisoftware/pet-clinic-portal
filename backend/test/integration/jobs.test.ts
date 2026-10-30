@@ -34,10 +34,10 @@ describe('jobs (integration)', () => {
   }
 
   it('vaccination-reminders run twice on a fresh seed creates exactly one notification (Luna, no seeded row)', async () => {
-    const before = await rowsOfKind('vaccination.due') // Max and Rocky are seeded with dedupe keys
+    const before = await rowsOfKind('vaccination.due')
     const first = await runJob('vaccination-reminders', deps(), testConfig())
     expect(first.created).toBe(1)
-    expect(first.candidates).toBe(3) // Max, Luna, Rocky are all due within 10 days
+    expect(first.candidates).toBe(3)
     const second = await runJob('vaccination-reminders', deps(), testConfig())
     expect(second).toEqual({ created: 0, candidates: 3 })
     expect(await rowsOfKind('vaccination.due')).toBe(before + 1)
@@ -60,7 +60,7 @@ describe('jobs (integration)', () => {
     const candidates = (await app.deps.db.select().from(schema.appointments)).filter(
       (a) => a.status === 'confirmed' && a.startsAt >= now && a.startsAt < windowEnd,
     )
-    const before = await rowsOfKind('appointment.reminder') // the seed holds one read reminder (Luna) with the job's dedupe key
+    const before = await rowsOfKind('appointment.reminder')
     const first = await runJob('appointment-reminders', deps(), testConfig())
     expect(first.candidates).toBe(candidates.length)
     expect(first.created).toBeLessThanOrEqual(first.candidates)

@@ -4,9 +4,6 @@ import { loadConfig } from '../common/config.js'
 import { createLogger } from '../common/logger.js'
 import { createDb } from './db.js'
 
-// Applies committed SQL migrations (section 15). Never runs on app boot: `make migrate` only.
-// Works from src/ (tsx) and dist/ (node) because the migrations folder sits next to this file in both.
-
 const migrationsFolder = new URL('./migrations', import.meta.url).pathname
 
 export async function runMigrations(databaseUrl: string, opts: { silent?: boolean } = {}): Promise<void> {

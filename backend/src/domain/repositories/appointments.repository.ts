@@ -15,7 +15,6 @@ import { inClinic } from './_scoped.js'
 
 export const OPEN_STATUSES = ['requested', 'confirmed'] as const
 
-/** An appointment with the names the portals display. */
 export type AppointmentView = {
   appointment: Appointment
   petName: string
@@ -26,7 +25,6 @@ export type AppointmentView = {
   vetDisplayName: string
 }
 
-/** A confirmed appointment starting in a window, with what the reminder needs (section 12.6). */
 export type ConfirmedStarting = {
   appointmentId: string
   clinicId: string
@@ -37,7 +35,6 @@ export type ConfirmedStarting = {
   timezone: string
 }
 
-/** Admin analytics filters (section 7): clinic optional because admins see across clinics. */
 export type AdminFilters = {
   clinicId?: string | undefined
   from?: Date | undefined
@@ -58,23 +55,17 @@ export interface AppointmentsRepo {
   create(row: NewAppointment): Promise<Appointment>
   findById(clinicId: string, id: string): Promise<Appointment | undefined>
   findView(clinicId: string, id: string): Promise<AppointmentView | undefined>
-  /** Appointments of every pet of one owner, soonest first. */
   listForOwner(clinicId: string, ownerId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
-  /** Appointments of the clinic, soonest first, optionally one vet / one status / a time window. */
   listForClinic(clinicId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
   update(clinicId: string, id: string, patch: Partial<NewAppointment>): Promise<Appointment | undefined>
-  /** Open (requested/confirmed) appointments of a vet overlapping [from, to). */
   findOpenForVetBetween(clinicId: string, vetUserId: string, from: Date, to: Date): Promise<Appointment[]>
-  /** Cancels every open appointment of the clinic; returns the cancelled rows. */
   cancelOpenInClinic(clinicId: string, cancelledByUserId: string, reason: string): Promise<Appointment[]>
-  /** Cancels every open appointment of one vet; returns the cancelled rows. */
   cancelOpenForVet(
     clinicId: string,
     vetUserId: string,
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]>
-  /** Cancels the open appointments of a pet that start after `after`; returns the cancelled rows. */
   cancelFutureForPet(
     clinicId: string,
     petId: string,
@@ -82,15 +73,10 @@ export interface AppointmentsRepo {
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]>
-  /** Jobs only (section 12.6): confirmed appointments with starts_at in [from, to). */
   findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]>
-  /** Admin analytics (section 7): appointments matching the filters. */
   countForAdmin(filters: AdminFilters): Promise<number>
-  /** Admin analytics: completed and no-show totals, for the no-show rate. */
   noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }>
-  /** Admin analytics: appointments per vet in one clinic and range. */
   countByVetForAdmin(clinicId: string, from: Date | undefined, to: Date | undefined): Promise<VetCount[]>
-  /** Admin analytics: completed appointments and their total minutes (revenue proxy). */
   completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal>
 }
 
@@ -336,7 +322,6 @@ export class AppointmentsRepository implements AppointmentsRepo {
   }
 }
 
-/** Status helper shared with tests and fakes. */
 export function isOpen(status: AppointmentStatus): boolean {
   return status === 'requested' || status === 'confirmed'
 }

@@ -1,10 +1,7 @@
 import type { Pet } from '../api/types'
 
-// Small, pure helpers for showing a pet: age from its birth date and a readable sex label.
-
 const DAY = 24 * 60 * 60 * 1000
 
-/** "3 years", "8 months", "2 weeks" or "newborn"; null when the birth date is unknown or in the future. */
 export function describeAge(birthDate: string | null, now: Date = new Date()): string | null {
   if (!birthDate) return null
   const born = new Date(`${birthDate}T00:00:00Z`)

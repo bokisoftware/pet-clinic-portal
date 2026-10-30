@@ -4,7 +4,6 @@ import { clinics } from './clinics.js'
 
 export const EMBEDDING_DIMENSIONS = 1536
 
-// clinic_id null = global article (section 6).
 export const knowledgeArticles = pgTable(
   'knowledge_articles',
   {

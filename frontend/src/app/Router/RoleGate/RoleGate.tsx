@@ -8,7 +8,6 @@ import { LoadingState } from '../../../components/LoadingState'
 
 type Props = { role: Role }
 
-// Section 18.6 rule 24: wrong role → that user's home; clinic slug ≠ token clinic → logout + that clinic's login.
 export function RoleGate({ role }: Props) {
   const { status, user, logout } = useAuth()
   const { clinicSlug } = useParams()

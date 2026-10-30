@@ -6,7 +6,6 @@ import { pets, type NewPet, type Pet } from '../schema/pets.js'
 import { users } from '../schema/users.js'
 import { inClinic } from './_scoped.js'
 
-/** A pet with its owner, as vets and admins see patients. */
 export type PatientRow = { pet: Pet; owner: Owner; ownerDisplayName: string; ownerEmail: string }
 
 export type ClinicPatientCount = { clinicId: string; clinicName: string; count: number }
@@ -19,7 +18,6 @@ export interface PetsRepo {
   listPatients(clinicId: string, opts?: { includeArchived?: boolean }): Promise<PatientRow[]>
   findPatient(clinicId: string, petId: string): Promise<PatientRow | undefined>
   update(clinicId: string, petId: string, patch: Partial<NewPet>): Promise<Pet | undefined>
-  /** Admin analytics (section 7): pets registered per clinic, optionally within a creation range. */
   countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]>
 }
 

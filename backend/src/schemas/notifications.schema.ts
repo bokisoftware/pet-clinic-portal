@@ -14,7 +14,7 @@ export const NotificationKindSchema = Type.Union([
 export const NotificationResponse = Type.Object(
   {
     id: Id,
-    clinicId: Id, // response
+    clinicId: Id,
     recipientUserId: Id,
     kind: NotificationKindSchema,
     title: Type.String(),

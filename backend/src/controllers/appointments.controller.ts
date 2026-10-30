@@ -12,11 +12,8 @@ import {
 import { errorResponses, IdParams } from '../schemas/common.schema.js'
 import type { AppointmentDetail, AppointmentsService, Brief } from '../services/appointments.service.js'
 
-// /appointments (section 10). Owners book; vets and admins drive the status machine.
-
 const secured = { security: [{ bearerAuth: [] }] }
 
-/** Flattens the repository view into the wire shape. */
 function toResponse(view: AppointmentDetail) {
   const a = view.appointment
   return {

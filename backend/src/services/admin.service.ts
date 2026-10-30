@@ -19,7 +19,6 @@ export type ArticleInput = {
 }
 export type ArticleWithChunks = { article: KnowledgeArticle; chunkCount: number }
 
-// Admin-only operations across clinics (section 7, admin): clinics overview, knowledge base, analytics (step 21).
 export class AdminService {
   private readonly analytics: AnalyticsAgent
 
@@ -33,12 +32,10 @@ export class AdminService {
     this.analytics = new AnalyticsAgent(provider, this.analyticsSource())
   }
 
-  /** Every clinic, active or not, for the admin console. */
   async listClinics(): Promise<Clinic[]> {
     return this.clinics.listAll()
   }
 
-  /** Natural-language question over clinic data; read-only tools, at most 5 tool calls (section 7). */
   async ask(question: string, clinicId?: string): Promise<AnalyticsAnswer> {
     const trimmed = question.trim()
     if (!trimmed) throw new ValidationError('Question is empty', [{ path: 'question', message: 'Required' }])
@@ -46,7 +43,6 @@ export class AdminService {
     return this.analytics.run(clinicId ? { question: trimmed, clinicId } : { question: trimmed })
   }
 
-  /** The tools read through repositories, never raw SQL from the model. */
   private analyticsSource(): AnalyticsSource {
     const appointments = this.appointments
     const pets = this.pets
@@ -70,7 +66,6 @@ export class AdminService {
     }
   }
 
-  /** Every knowledge article with its chunk count. */
   async listArticles(): Promise<ArticleWithChunks[]> {
     const articles = await this.knowledge.listAll()
     const out: ArticleWithChunks[] = []
@@ -79,7 +74,6 @@ export class AdminService {
     return out
   }
 
-  /** Creates an article (clinic-specific or global), chunks and embeds it with the configured provider (section 10). */
   async createArticle(input: ArticleInput): Promise<ArticleWithChunks> {
     await this.assertClinic(input.clinicId)
     const article = await this.knowledge.create({
@@ -93,7 +87,6 @@ export class AdminService {
     return { article, chunkCount }
   }
 
-  /** Updates an article and re-embeds its chunks when the body changed (section 10). */
   async updateArticle(id: string, patch: Partial<ArticleInput>): Promise<ArticleWithChunks> {
     const existing = await this.knowledge.findById(id)
     if (!existing) throw new NotFoundError('Article not found')

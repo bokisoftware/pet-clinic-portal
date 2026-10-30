@@ -30,7 +30,6 @@ export type VetRecordValues = {
 
 type Props = { open: boolean; onSubmit: (body: CreateRecordInput) => Promise<void>; onClose: () => void }
 
-/** Form values → API body for every kind (vets may create all of them, section 7). */
 export function toVetRecordInput(v: VetRecordValues): CreateRecordInput {
   const occurredAt = new Date(v.occurredAt).toISOString()
   switch (v.kind) {

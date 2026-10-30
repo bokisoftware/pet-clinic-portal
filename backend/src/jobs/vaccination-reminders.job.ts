@@ -13,10 +13,6 @@ export type VaccinationRemindersDeps = {
   config: Pick<Config, 'vaccinationReminderDays'>
 }
 
-/**
- * Hourly (section 12.6): vaccination records with nextDueAt in [today, today + VACCINATION_REMINDER_DAYS],
- * pet not archived, owner active → `vaccination.due` with dedupe key `vaccination.due:{recordId}`.
- */
 export async function runVaccinationReminders(deps: VaccinationRemindersDeps): Promise<JobResult> {
   const now = deps.clock.now()
   const from = now.toISOString().slice(0, 10)

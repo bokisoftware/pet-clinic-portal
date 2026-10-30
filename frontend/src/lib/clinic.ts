@@ -1,7 +1,5 @@
 import type { Clinic } from '../api/types'
 
-// Opening hours live on the clinic as mon..sun; the footer wants "today" in the clinic's own time zone.
-
 type DayKey = keyof Clinic['openingHours']
 const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
@@ -14,7 +12,6 @@ export function todayKey(timeZone: string, now: Date = new Date()): DayKey {
   }
 }
 
-/** "Open today 08:00–18:00" or "Closed today". */
 export function describeTodayHours(
   clinic: Pick<Clinic, 'openingHours' | 'timezone'>,
   now: Date = new Date(),

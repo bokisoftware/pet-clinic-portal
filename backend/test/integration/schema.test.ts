@@ -5,9 +5,6 @@ import * as schema from '../../src/domain/schema/index.js'
 import { buildTestApp } from '../helpers/app.js'
 import { expectDbError, resetDb } from '../helpers/db.js'
 
-// Database-level rules from section 6 that services rely on. These are the constraints Drizzle
-// could not express (exclusion) or that are easy to break silently (partial unique indexes).
-
 const CLINIC_A = '10000000-0000-4000-8000-000000000001'
 const CLINIC_B = '10000000-0000-4000-8000-000000000002'
 const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
@@ -138,9 +135,7 @@ describe('schema constraints', () => {
       db.insert(schema.appointments).values(booking(at(10), at(10.5), 'requested')),
       /appointments_vet_no_overlap/,
     )
-    // Adjacent slots do not overlap (half-open ranges).
     await db.insert(schema.appointments).values(booking(at(11), at(12), 'requested'))
-    // A cancelled booking does not block the slot.
     await db.insert(schema.appointments).values(booking(at(10), at(11), 'cancelled'))
   })
 

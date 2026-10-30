@@ -4,8 +4,6 @@ import type { AiConfig } from '../../config.js'
 import { UpstreamError } from '../../errors.js'
 import type { CompleteRequest, Completion, Message, ModelProvider, ToolCall } from '../provider.js'
 
-// Works with OpenAI and any server speaking the same chat/embeddings API (section 11). Plain fetch, no SDK.
-
 type ChatMessage =
   | { role: 'system' | 'user' | 'assistant'; content: string }
   | { role: 'tool'; tool_call_id: string; content: string }

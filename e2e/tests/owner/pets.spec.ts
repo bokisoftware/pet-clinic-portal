@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic, pet } from '../../fixtures/seed.js'
 
-// Owner portal: pets (step 07). Mia owns Max at north-paws; Sam (north) owns Luna.
 test.describe('owner pets', () => {
   test('lists only my pets and opens a detail page', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')
@@ -12,7 +11,6 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-item')).not.toContainText(pet('luna').name)
 
     await page.getByTestId('pet-link').click()
-    // URLs carry short ids, never raw UUIDs.
     await expect(page).toHaveURL(/\/portal\/[^/]+\/pets\/[0-9A-Za-z]{1,22}$/)
     expect(page.url()).not.toContain(pet('max').id)
     await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name)

@@ -28,7 +28,7 @@ describe('admin analytics API and sources', () => {
       headers: authHeader(app, 'admin'),
     })
     expect(res.statusCode).toBe(200)
-    const northCount = Object.keys(manifest().appointments).length - 3 // seeded north-paws appointments (5 of 8)
+    const northCount = Object.keys(manifest().appointments).length - 3
     expect(res.json().toolCalls).toEqual([
       {
         name: 'countAppointments',

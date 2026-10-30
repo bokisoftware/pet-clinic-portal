@@ -7,7 +7,6 @@ import { clearSession, setSession } from '../../auth/store'
 import { server } from '../../test-utils/msw'
 import { renderWithProviders } from '../../test-utils/render'
 
-// A minimal in-memory socket: the hook only needs on/off and we need emit to simulate the server.
 type Handler = (...args: unknown[]) => void
 const { handlers, fakeSocket } = vi.hoisted(() => {
   const handlers = new Map<string, Set<Handler>>()

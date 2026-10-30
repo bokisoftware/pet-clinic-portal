@@ -140,7 +140,7 @@ describe('AssistantService', () => {
       chunks: { title: string }[]
       records: { data: unknown }[]
     }
-    expect(ctx.chunks.map((c) => c.title)).toEqual(['Dog ears']) // not the cat article (species) nor the rabbit one (other clinic)
+    expect(ctx.chunks.map((c) => c.title)).toEqual(['Dog ears'])
     expect(ctx.records).toEqual([expect.objectContaining({ data: { kg: 32 } })])
     expect(JSON.stringify(ctx)).not.toContain('Luna secret')
   })
@@ -155,7 +155,7 @@ describe('AssistantService', () => {
     await expect(service.ask(sam, maxId, 'q')).rejects.toBeInstanceOf(ForbiddenError)
     await expect(service.ask({ ...mia, clinicId: clinicB }, maxId, 'q')).rejects.toBeInstanceOf(
       ForbiddenError,
-    ) // no owner profile at clinic B
+    )
     await expect(service.ask(mia, '00000000-0000-4000-8000-000000000000', 'q')).rejects.toBeInstanceOf(
       NotFoundError,
     )

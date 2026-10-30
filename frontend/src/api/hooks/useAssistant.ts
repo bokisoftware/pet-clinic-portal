@@ -2,7 +2,6 @@ import { useMutation } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
 import type { AssistantReply } from '../types'
 
-/** One line of the assistant conversation, kept in page state (section 18.4: local component state). */
 export type ChatMessage =
   { id: string; role: 'user'; text: string } | { id: string; role: 'assistant'; reply: AssistantReply }
 

@@ -12,8 +12,6 @@ import { AppointmentsService } from './appointments.service.js'
 import { ClinicsService } from './clinics.service.js'
 import { RecordsService } from './records.service.js'
 
-// Section 12.4 / 22.6: one test per kind asserting recipient and kind, for every emitting service.
-
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
 const hours = { ...closed, mon: { open: '08:00', close: '18:00' } }
 const monday10 = '2026-06-15T08:00:00.000Z'
@@ -203,7 +201,6 @@ describe('notification emission', () => {
   })
 
   it('the recipient is always derived server-side from the entity (assigned vet, pet\u2019s owner), never from the request', async () => {
-    // The actor is Mia; the recipient must be the vet on the appointment entity, and later the owner on the entity.
     const a = await book()
     expect(last()?.recipientUserId).toBe(a.appointment.vetUserId)
     expect(last()?.recipientUserId).not.toBe(mia.sub)

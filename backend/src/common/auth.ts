@@ -9,11 +9,8 @@ import type { JwtConfig } from './config.js'
 import { ForbiddenError, UnauthorizedError } from './errors.js'
 import { parseDuration } from './time.js'
 
-// Section 8: JWT plugin + requireRole preHandler + verifyToken() shared by HTTP and Socket.IO.
-
 export type Role = 'owner' | 'vet' | 'admin'
 
-/** Access token payload. clinicId is present for owners and vets, absent for admins. */
 export type JwtUser = { sub: string; role: Role; clinicId?: string }
 
 const JwtUserSchema = Type.Object({
@@ -31,7 +28,6 @@ declare module '@fastify/jwt' {
 
 export const REFRESH_COOKIE = 'pp_refresh'
 
-/** Registers cookies and @fastify/jwt (access tokens in the Authorization header). */
 export const jwtPlugin = fp<JwtConfig>(
   async (app: FastifyInstance, opts: JwtConfig) => {
     await app.register(fastifyCookie)
@@ -40,7 +36,6 @@ export const jwtPlugin = fp<JwtConfig>(
   { name: 'jwt-plugin' },
 )
 
-/** preHandler: verifies the bearer token and gates by role. Resource checks belong to services. */
 export function requireRole(...roles: Role[]) {
   return async function requireRoleHandler(request: FastifyRequest): Promise<void> {
     await request.jwtVerify()
@@ -50,7 +45,6 @@ export function requireRole(...roles: Role[]) {
   }
 }
 
-/** preHandler: any authenticated user. */
 export const requireAuth = requireRole('owner', 'vet', 'admin')
 
 function toJwtUser(payload: unknown): JwtUser {
@@ -60,7 +54,6 @@ function toJwtUser(payload: unknown): JwtUser {
     : { sub: payload.sub, role: payload.role, clinicId: payload.clinicId }
 }
 
-/** Verifies an access token outside a request (Socket.IO handshake). Throws UnauthorizedError. */
 export function verifyToken(secret: string, token: string | undefined): JwtUser {
   if (!token) throw new UnauthorizedError('Missing token')
   const verify = createVerifier({ key: secret, cache: false })
@@ -72,7 +65,6 @@ export function verifyToken(secret: string, token: string | undefined): JwtUser 
   }
 }
 
-/** Signs and verifies access and refresh tokens. Refresh tokens use a derived key so they never pass as access tokens. */
 export class TokenService {
   private readonly signAccessToken
   private readonly signRefreshToken
@@ -99,22 +91,27 @@ export class TokenService {
     return verifyToken(this.config.secret, token)
   }
 
-  /** Returns the user id inside a refresh token or throws UnauthorizedError. */
   verifyRefresh(token: string | undefined): string {
     if (!token) throw new UnauthorizedError('Missing refresh token')
+    const subject = this.refreshSubject(token)
+    if (subject === null) throw new UnauthorizedError('Invalid or expired refresh token')
+    return subject
+  }
+
+  private refreshSubject(token: string): string | null {
+    let payload: unknown
     try {
-      const payload: unknown = this.verifyRefreshToken(token)
-      if (
-        typeof payload === 'object' &&
-        payload !== null &&
-        'sub' in payload &&
-        typeof payload.sub === 'string'
-      ) {
-        return payload.sub
-      }
+      payload = this.verifyRefreshToken(token)
     } catch {
-      // fall through
+      return null
     }
-    throw new UnauthorizedError('Invalid or expired refresh token')
+    if (
+      typeof payload === 'object' &&
+      payload !== null &&
+      'sub' in payload &&
+      typeof payload.sub === 'string'
+    )
+      return payload.sub
+    return null
   }
 }

@@ -62,7 +62,7 @@ describe('vaccination-reminders job', () => {
     await vaccination('2026-06-14')
     await vaccination('2026-06-26')
     expect(await runVaccinationReminders(deps())).toEqual({ created: 0, candidates: 0 })
-    await vaccination('2026-06-25') // last day of the window
+    await vaccination('2026-06-25')
     expect((await runVaccinationReminders(deps())).created).toBe(1)
   })
 

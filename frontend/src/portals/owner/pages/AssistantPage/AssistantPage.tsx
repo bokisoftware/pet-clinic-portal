@@ -12,7 +12,6 @@ import { LoadingState } from '../../../../components/LoadingState'
 import { ChatPanel } from './ChatPanel'
 import { toUuid } from '../../../../lib/ids'
 
-// Owner assistant (section 7): one pet at a time; the API grounds every answer in that pet's scope.
 export function AssistantPage() {
   const { clinicSlug = '' } = useParams()
   const [search] = useSearchParams()

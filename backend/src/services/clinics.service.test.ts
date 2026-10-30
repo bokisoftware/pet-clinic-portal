@@ -35,7 +35,7 @@ describe('ClinicsService', () => {
     clinics = new FakeClinicsRepository()
     users = new FakeUsersRepository()
     appointments = new FakeAppointmentsRepository()
-    clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z')) // a Sunday
+    clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z'))
     owners = new FakeOwnersRepository(users)
     pets = new FakePetsRepository(owners, users)
     notifications = fakeNotifications(clock)
@@ -168,7 +168,7 @@ describe('ClinicsService', () => {
       })
       const result = await service.deactivate(clinicA, admin)
       expect(result.clinic.isActive).toBe(false)
-      expect(result.deactivatedUsers).toBe(2) // Vet One + Owner (Vet Two was already inactive)
+      expect(result.deactivatedUsers).toBe(2)
       expect(result.cancelledAppointments).toHaveLength(1)
       expect(result.cancelledAppointments[0]).toMatchObject({
         status: 'cancelled',
@@ -266,20 +266,19 @@ describe('ClinicsService', () => {
 
   describe('availability', () => {
     it('returns 15-minute steps inside opening hours that fit the duration, in the clinic time zone', async () => {
-      // Monday 2026-06-15 in Berlin (UTC+2): 08:00–18:00 local = 06:00–16:00Z. Clock is Sunday, so no lead-time cut.
       const a = await service.availability('a', vetA, '2026-06-15', 60)
       expect(a.timezone).toBe('Europe/Berlin')
       expect(a.slots[0]?.startsAt.toISOString()).toBe('2026-06-15T06:00:00.000Z')
       expect(a.slots.at(-1)?.startsAt.toISOString()).toBe('2026-06-15T15:00:00.000Z')
-      expect(a.slots).toHaveLength(37) // (10h - 1h) / 15min + 1
+      expect(a.slots).toHaveLength(37)
     })
 
     it('is empty on a closed day', async () => {
-      expect((await service.availability('a', vetA, '2026-06-16', 30)).slots).toEqual([]) // Tuesday closed in fixture
+      expect((await service.availability('a', vetA, '2026-06-16', 30)).slots).toEqual([])
     })
 
     it('excludes slots overlapping an open booking but not a cancelled one', async () => {
-      const ten = new Date('2026-06-15T08:00:00.000Z') // 10:00 Berlin
+      const ten = new Date('2026-06-15T08:00:00.000Z')
       appointments.add({
         petId: 'p1',
         clinicId: clinicA,
@@ -301,7 +300,7 @@ describe('ClinicsService', () => {
       const starts = (await service.availability('a', vetA, '2026-06-15', 30)).slots.map((s) =>
         s.startsAt.toISOString(),
       )
-      expect(starts).not.toContain('2026-06-15T07:45:00.000Z') // would end 08:15Z, overlapping
+      expect(starts).not.toContain('2026-06-15T07:45:00.000Z')
       expect(starts).not.toContain('2026-06-15T08:00:00.000Z')
       expect(starts).not.toContain('2026-06-15T08:15:00.000Z')
       expect(starts).toContain('2026-06-15T08:30:00.000Z')
@@ -309,12 +308,12 @@ describe('ClinicsService', () => {
     })
 
     it('excludes slots starting less than 1 hour from now', async () => {
-      clock.set(new Date('2026-06-15T09:10:00.000Z')) // Monday 11:10 Berlin
+      clock.set(new Date('2026-06-15T09:10:00.000Z'))
       const starts = (await service.availability('a', vetA, '2026-06-15', 15)).slots.map((s) =>
         s.startsAt.toISOString(),
       )
-      expect(starts[0]).toBe('2026-06-15T10:15:00.000Z') // first step ≥ 10:10Z
-      clock.advance(HOUR_MS * 3) // 14:10 Berlin → earliest start 15:10 local = 13:10Z
+      expect(starts[0]).toBe('2026-06-15T10:15:00.000Z')
+      clock.advance(HOUR_MS * 3)
       const later = (await service.availability('a', vetA, '2026-06-15', 60)).slots.map((s) =>
         s.startsAt.toISOString(),
       )

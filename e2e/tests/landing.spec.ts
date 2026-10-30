@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { clinic, credentials, homeUrl } from '../fixtures/seed.js'
 
-// ADR 0009: `/` is the clinic login; owners come through /portal/<clinicname>. Nothing lists clinics or admin.
 test.describe('entry points', () => {
   test('the clinic login at / names no clinic and shows no admin link; a vet logs in with email only', async ({
     page,

@@ -1,8 +1,5 @@
 import type { TSchema } from '@sinclair/typebox'
 
-// Section 11. The only place a vendor is named is providers/. Agents and services see this interface;
-// create-provider.ts picks the adapter from config.
-
 export type Message =
   | { role: 'system' | 'user' | 'assistant'; content: string }
   | { role: 'tool'; toolCallId: string; name: string; content: string }

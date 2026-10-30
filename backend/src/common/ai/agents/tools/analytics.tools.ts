@@ -1,10 +1,7 @@
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
-import '../../../validation.js' // registers the date-time format used by the argument schemas
+import '../../../validation.js'
 import type { ToolSpec } from '../../provider.js'
-
-// Section 7, admin analytics: five read-only tools. They call repositories through an interface the service
-// provides; the model never writes SQL. Every tool takes an optional clinicId.
 
 const Range = {
   clinicId: Type.Optional(Type.String({ description: 'Clinic id; omit for all clinics' })),
@@ -33,7 +30,6 @@ const ByVetArgs = Type.Object({ ...Range, clinicId: Type.String({ description: '
 
 export type RangeFilter = { clinicId?: string; from?: Date; to?: Date }
 
-/** What the tools read from; AdminService fulfils it with repositories. */
 export interface AnalyticsSource {
   countAppointments(filters: RangeFilter & { status?: Static<typeof CountArgs>['status'] }): Promise<number>
   noShowRate(filters: RangeFilter): Promise<{ completed: number; noShow: number; rate: number }>
@@ -85,7 +81,6 @@ function toRange(args: { clinicId?: string; from?: string; to?: string }): Range
   return out
 }
 
-/** Runs one tool by name with the model's arguments; invalid arguments come back as an error object for the model. */
 export async function runAnalyticsTool(
   source: AnalyticsSource,
   name: string,

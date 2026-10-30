@@ -4,9 +4,6 @@ import { buildTestApp } from '../helpers/app.js'
 import { authHeader } from '../helpers/auth.js'
 import { seedAll, seedClinic, seedPet } from '../helpers/seed.js'
 
-// ADR 0011: one photo per pet, stored in Postgres, served with an ETag. Owners manage it under
-// /pets, staff read and replace it under /patients; access follows the pet's clinic and owner.
-
 const JPEG = Buffer.concat([
   Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00]),
   Buffer.alloc(64, 1),
@@ -16,7 +13,6 @@ const PNG = Buffer.concat([
   Buffer.alloc(64, 2),
 ])
 
-/** A single-part multipart/form-data body, the way a browser sends `<input type="file" name="file">`. */
 function multipart(data: Buffer, filename = 'photo.bin', type = 'application/octet-stream') {
   const boundary = `----pp${Date.now()}`
   const head = Buffer.from(
@@ -79,7 +75,7 @@ describe('pet photos', () => {
 
   it('owner uploads, replaces and removes a photo; the type comes from the bytes', async () => {
     const url = `/api/v1/pets/${seedPet('rocky').id}/photo`
-    const first = multipart(PNG, 'rocky.jpg', 'image/jpeg') // lying filename and type
+    const first = multipart(PNG, 'rocky.jpg', 'image/jpeg')
     const up = await app.inject({
       method: 'PUT',
       url,

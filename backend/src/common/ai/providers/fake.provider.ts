@@ -1,17 +1,8 @@
 import type { CompleteRequest, Completion, ModelProvider, ToolCall } from '../provider.js'
 
-// Deterministic, offline (section 11). Used in all tests and in dev when no key is configured.
-//
-// embed: hashed bag-of-words into 1536 dimensions, L2-normalised. Stable across runs, and texts that share
-// words land closer together, so vector search returns stable and plausible neighbours.
-//
-// complete: scripted by agent. Prompts start with `# agent: <name>`; the last user message carries a JSON
-// context object when the agent has one (see agents/*.agent.ts), which the script reads.
-
 const DIMENSIONS = 1536
 
 function hash32(text: string): number {
-  // FNV-1a
   let h = 0x811c9dc5
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i)
@@ -20,7 +11,6 @@ function hash32(text: string): number {
   return h >>> 0
 }
 
-// Function words carry no topic; dropping them lets content words ("ears", "hay") decide the neighbours.
 const STOPWORDS = new Set(
   'a an and are as at be by can do for from has have he her his how i if in into is it its me my no not of on or our out she should so than that the their them then they this to up us was we what when which who will with you your'.split(
     ' ',
@@ -36,10 +26,9 @@ export function fakeEmbedding(text: string): number[] {
     counts.set(stem, (counts.get(stem) ?? 0) + 1)
   }
   for (const [stem, n] of counts) {
-    const weight = 1 + Math.log(n) // sublinear term frequency
+    const weight = 1 + Math.log(n)
     const h = hash32(stem)
     v[h % DIMENSIONS] = (v[h % DIMENSIONS] ?? 0) + weight
-    // a second, sign-carrying hash spreads the mass so unrelated texts do not collide on one dimension
     const h2 = hash32(`${stem}#`)
     v[h2 % DIMENSIONS] = (v[h2 % DIMENSIONS] ?? 0) + (h2 & 1 ? 0.5 : -0.5) * weight
   }
@@ -79,7 +68,6 @@ function str(value: unknown, fallback = ''): string {
 
 export class FakeProvider implements ModelProvider {
   readonly name = 'fake' as const
-  /** Every complete() request, for tests that assert what an agent sent. */
   readonly requests: CompleteRequest[] = []
 
   async embed(texts: string[]): Promise<number[][]> {

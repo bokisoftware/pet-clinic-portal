@@ -1,5 +1,5 @@
 import { Type } from '@sinclair/typebox'
-import { DateTime, DateTimeOut, Id, Nullable } from './common.schema.js'
+import { AdminClinicId, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js'
 import { RecordResponse } from './records.schema.js'
 
 export const AppointmentStatusSchema = Type.Union([
@@ -20,7 +20,7 @@ export const AppointmentResponse = Type.Object(
   {
     id: Id,
     petId: Id,
-    clinicId: Id, // response
+    clinicId: Id,
     vetUserId: Id,
     startsAt: DateTimeOut,
     endsAt: DateTimeOut,
@@ -55,7 +55,7 @@ export const CancelAppointmentBody = Type.Object({
 })
 
 export const AppointmentsListQuery = Type.Object({
-  clinicId: Type.Optional(Id), // admin-only
+  clinicId: AdminClinicId,
   mine: Type.Optional(Type.Boolean()),
   status: Type.Optional(AppointmentStatusSchema),
   from: Type.Optional(DateTime),
@@ -63,7 +63,7 @@ export const AppointmentsListQuery = Type.Object({
 })
 
 export const AppointmentQuery = Type.Object({
-  clinicId: Type.Optional(Id), // admin-only
+  clinicId: AdminClinicId,
 })
 
 export const BriefResponse = Type.Object({

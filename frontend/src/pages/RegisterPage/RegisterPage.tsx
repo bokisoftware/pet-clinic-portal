@@ -35,7 +35,6 @@ const FIELDS: { name: keyof Values; label: string; type: string; autoComplete: s
   },
 ]
 
-// /portal/:clinicSlug/register — creates an owner at this clinic (section 8). API field errors are shown per field.
 export function RegisterPage() {
   const { clinicSlug = '' } = useParams()
   const clinic = useClinic(clinicSlug)

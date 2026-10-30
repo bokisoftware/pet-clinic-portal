@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic, pet, user } from '../../fixtures/seed.js'
 
-// Admin portal (step 14). Mutations target a clinic created here so parallel specs on seeded data are unaffected.
 test.describe('admin clinics', () => {
   test('lists clinics, creates one, manages its staff, and deactivates it', async ({ page }) => {
     await loginViaUi(page, 'admin')
@@ -33,13 +32,11 @@ test.describe('admin clinics', () => {
     await expect(page.getByTestId('clinic-hours')).toContainText('sat 09:00–13:00')
     await expect(page.getByTestId('staff-empty')).toBeVisible()
 
-    // Edit the clinic.
     await page.getByTestId('edit-clinic-button').click()
     await page.getByTestId('clinic-address-input').fill('2 East Road')
     await page.getByTestId('save-clinic-button').click()
     await expect(page.getByTestId('clinic-address')).toHaveText('2 East Road')
 
-    // Add a vet, edit them, deactivate them.
     await page.getByTestId('create-staff-button').click()
     await page.getByTestId('staff-name-input').fill('Dr East')
     await page.getByTestId('staff-email-input').fill(`dr.east.${Date.now()}@eastwing.local`)
@@ -62,7 +59,6 @@ test.describe('admin clinics', () => {
     await page.getByTestId('confirm-button').click()
     await expect(page.getByTestId('staff-empty')).toBeVisible()
 
-    // Deactivate the clinic: it stays listed for admins as inactive and leaves the public landing page.
     await page.getByTestId('deactivate-clinic-button').click()
     await page.getByTestId('confirm-button').click()
     await expect(page.getByTestId('clinic-status')).toHaveText('inactive')

@@ -3,8 +3,6 @@ import { readFileSync } from 'node:fs'
 import type { NewPetPhoto } from '../../schema/pet-photos.js'
 import { must, type Manifest } from '../manifest.js'
 
-// Seed photos (ADR 0011): the two images in ./assets, read next to this file in src and in dist
-// (the Dockerfile copies the folder). Max gets the dog, Luna the cat; Rocky and Biscuit stay without.
 const ASSETS: { pet: string; file: string; contentType: string }[] = [
   { pet: 'max', file: 'dog.avif', contentType: 'image/avif' },
   { pet: 'luna', file: 'cat.jpg', contentType: 'image/jpeg' },

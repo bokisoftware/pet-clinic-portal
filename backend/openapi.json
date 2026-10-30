@@ -7029,7 +7029,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -7409,7 +7410,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -7833,7 +7835,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -8091,7 +8094,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -8530,7 +8534,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -9913,7 +9918,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -11045,7 +11051,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -11921,7 +11928,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -12321,7 +12329,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -12785,7 +12794,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -13624,7 +13634,8 @@
             },
             "in": "query",
             "name": "clinicId",
-            "required": false
+            "required": false,
+            "description": "Admins only: the clinic to act on. Ignored for vets and owners."
           },
           {
             "schema": {
@@ -15332,6 +15343,7 @@
                 ],
                 "properties": {
                   "clinicId": {
+                    "description": "The clinic that owns the article, or null for an article every clinic sees.",
                     "anyOf": [
                       {
                         "format": "uuid",
@@ -15672,6 +15684,7 @@
                   },
                   "clinicId": {
                     "format": "uuid",
+                    "description": "Admins only: the clinic to act on. Ignored for vets and owners.",
                     "type": "string"
                   }
                 }
@@ -16065,6 +16078,7 @@
                 "type": "object",
                 "properties": {
                   "clinicId": {
+                    "description": "The clinic that owns the article, or null for an article every clinic sees.",
                     "anyOf": [
                       {
                         "format": "uuid",

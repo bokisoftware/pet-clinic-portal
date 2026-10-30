@@ -14,7 +14,6 @@ import { LoadingState } from '../../../../components/LoadingState'
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
-// /clinic/settings: name, address, hours and the portal name; shows the owner-portal link to hand out (ADR 0009).
 export function ClinicSettingsPage() {
   const { user } = useAuth()
   const clinic = useClinic(user?.clinicSlug ?? undefined)
@@ -98,7 +97,6 @@ export function ClinicSettingsPage() {
             onClose={() => setEditing(false)}
             onSubmit={async (body) => {
               await update.mutateAsync({ id: clinic.data.id, body })
-              // A renamed portal changes the slug in the session; refresh so the page and shell follow it.
               await refreshSession()
             }}
           />

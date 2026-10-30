@@ -176,7 +176,6 @@ describe('pets API (owner)', () => {
       headers: authHeader(app, 'miaWalker'),
     })
     expect(res.statusCode).toBe(200)
-    // Max's seeded open follow-up plus the future one inserted above; the past completed one is untouched.
     expect(res.json().cancelledAppointments).toBe(2)
     expect(res.json().pet.archivedAt).not.toBeNull()
     const rows = await app.deps.db

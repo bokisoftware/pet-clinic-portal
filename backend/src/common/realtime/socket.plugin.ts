@@ -4,8 +4,6 @@ import { Server } from 'socket.io'
 import { verifyToken, type JwtUser } from '../auth.js'
 import type { JwtConfig } from '../config.js'
 
-// Section 12.2: one namespace, one room per user, JWT in the handshake, push-only.
-
 declare module 'fastify' {
   interface FastifyInstance {
     io: Server

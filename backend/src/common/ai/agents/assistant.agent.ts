@@ -5,8 +5,6 @@ import { interpolate, loadPrompt } from '../prompt.js'
 import type { ModelProvider } from '../provider.js'
 import type { KnowledgeHit, RecordContext } from '../retrieval.js'
 
-// Section 11: builds scoped context and asks for JSON { answer, citations, suggestBooking, urgency? }.
-
 export const AssistantOutput = Type.Object({
   answer: Type.String({ minLength: 1 }),
   citations: Type.Array(

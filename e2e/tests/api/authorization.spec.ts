@@ -2,7 +2,6 @@ import { expect, test, type APIRequestContext } from '@playwright/test'
 import { apiAs, API_URL } from '../../fixtures/api.js'
 import { clinic, manifest, pet } from '../../fixtures/seed.js'
 
-// Section 14: the authorization matrix. Each row is (actor, request) → expected status. Read-only requests.
 type Row = {
   actor: string
   method: 'get' | 'post'
@@ -12,7 +11,6 @@ type Row = {
   data?: unknown
 }
 
-// Fastify validates the body before the role preHandler runs, so POST rows carry a body that passes validation.
 const CLINIC_BODY = {
   slug: 'matrix-clinic',
   name: 'Matrix',

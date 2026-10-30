@@ -15,8 +15,6 @@ export const appointmentUrgency = pgEnum('appointment_urgency', ['routine', 'soo
 export type AppointmentStatus = (typeof appointmentStatus.enumValues)[number]
 export type AppointmentUrgency = (typeof appointmentUrgency.enumValues)[number]
 
-// clinic_id copies the pet's; the service verifies vet_user_id belongs to the same clinic (section 6).
-// The no-overlap exclusion constraint per vet lives in migration SQL (Drizzle cannot express it).
 export const appointments = pgTable(
   'appointments',
   {
@@ -34,7 +32,7 @@ export const appointments = pgTable(
     endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
     status: appointmentStatus('status').notNull().default('requested'),
     reason: text('reason').notNull(),
-    urgency: appointmentUrgency('urgency'), // from triage
+    urgency: appointmentUrgency('urgency'),
     triageNote: text('triage_note'),
     cancelledByUserId: uuid('cancelled_by_user_id').references(() => users.id),
     cancelReason: text('cancel_reason'),

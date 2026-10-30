@@ -13,7 +13,6 @@ import { LoadingState } from '../../../../../components/LoadingState'
 
 type Props = { appointmentId: string }
 
-// Step 20: the pre-visit brief, fetched on demand from the API (nothing is stored).
 export function BriefPanel({ appointmentId }: Props) {
   const brief = useAppointmentBrief(appointmentId)
 

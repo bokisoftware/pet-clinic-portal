@@ -3,7 +3,6 @@ import { useClinic } from '../../../api/hooks/useClinics'
 import { useAuth } from '../../../auth/useAuth'
 import { AppShell } from '../../../components/AppShell'
 
-// Staff portal at /clinic/*: the clinic comes from the session, never from the URL (ADR 0009).
 export function VetShell() {
   const { user } = useAuth()
   const clinic = useClinic(user?.clinicSlug ?? undefined)

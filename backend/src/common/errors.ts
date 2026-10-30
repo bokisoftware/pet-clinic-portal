@@ -1,7 +1,5 @@
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-// Section 9. Services throw; controllers never catch; one handler maps to HTTP.
-
 export class AppError extends Error {
   constructor(
     public readonly code: string,
@@ -64,10 +62,6 @@ function isFieldError(value: unknown): value is FieldError {
   )
 }
 
-/**
- * Details on the wire are always `{ path, message }[]` (section 18.4 shows them per field). Service-thrown
- * arrays pass through; Fastify/AJV validation errors are mapped (instancePath → path); anything else is dropped.
- */
 export function normalizeDetails(details: unknown): FieldError[] | undefined {
   if (!Array.isArray(details)) return undefined
   const out: FieldError[] = []
@@ -100,7 +94,6 @@ function isFastifyError(err: unknown): err is FastifyError {
   return typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string'
 }
 
-/** Maps AppError → its status; Fastify validation errors → 400; anything else → 500 with the message hidden. */
 export function errorHandler(
   this: FastifyInstance,
   err: unknown,
@@ -138,7 +131,6 @@ export function errorHandler(
   void reply.status(500).send(body('INTERNAL_ERROR', 'Internal server error'))
 }
 
-/** Postgres unique (23505) and exclusion (23P01) violations, possibly wrapped by the query builder as `cause`. */
 function isConstraintViolation(err: unknown): boolean {
   let cursor: unknown = err
   for (let depth = 0; depth < 4 && typeof cursor === 'object' && cursor !== null; depth++) {
@@ -148,7 +140,6 @@ function isConstraintViolation(err: unknown): boolean {
   return false
 }
 
-/** 404 for unknown routes, in the same envelope. */
 export function notFoundHandler(request: FastifyRequest, reply: FastifyReply): void {
   void reply.status(404).send(body('NOT_FOUND', `Route ${request.method} ${request.url} not found`))
 }

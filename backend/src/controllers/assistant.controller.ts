@@ -4,8 +4,6 @@ import { AskBody, AskResponse } from '../schemas/assistant.schema.js'
 import { errorResponses, IdParams } from '../schemas/common.schema.js'
 import type { AssistantService } from '../services/assistant.service.js'
 
-// POST /pets/:id/assistant (owner, own pet) → { answer, citations, suggestedAppointment? } (section 10).
-
 export function assistantController(service: AssistantService): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.post(

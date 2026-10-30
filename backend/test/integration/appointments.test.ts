@@ -6,13 +6,11 @@ import { buildTestApp } from '../helpers/app.js'
 import { authHeader } from '../helpers/auth.js'
 import { manifest, seedAll, seedClinic, seedPet, seedUser } from '../helpers/seed.js'
 
-/** Next Monday at 10:00 Berlin, at least a week ahead, as an ISO instant. */
 function nextMondayBerlin10(): string {
   const d = new Date()
   d.setUTCDate(d.getUTCDate() + 7)
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1)
   const iso = d.toISOString().slice(0, 10)
-  // Berlin is UTC+2 in summer, UTC+1 in winter; use Intl to get the right offset for that date.
   const probe = new Date(`${iso}T10:00:00Z`)
   const local = Number(
     new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', hour: 'numeric', hourCycle: 'h23' }).format(
@@ -65,7 +63,7 @@ describe('appointments API', () => {
         petName: 'Max',
         vetDisplayName: 'Dr. Ben Carter',
         ownerDisplayName: 'Mia Walker',
-        urgency: 'routine', // triage (fake provider) classifies a plain reason as routine
+        urgency: 'routine',
       })
       const [row] = await app.deps.db
         .select()
@@ -309,7 +307,7 @@ describe('appointments API', () => {
     })
 
     it('complete: 200 assigned vet from confirmed; 403 another vet; 409 from requested; 403 admin', async () => {
-      const luna = appt('lunaCheckupConfirmed') // Ben, confirmed
+      const luna = appt('lunaCheckupConfirmed')
       expect(
         (
           await app.inject({

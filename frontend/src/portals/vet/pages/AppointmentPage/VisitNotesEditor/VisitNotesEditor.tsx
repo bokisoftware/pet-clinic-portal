@@ -28,8 +28,6 @@ export function toDraft(d: VisitDraft): Draft {
   }
 }
 
-// Step 19: raw notes → "Draft from notes" (records agent) → editable structured visit → saved as a visit record
-// whose owner-facing summary the API generates.
 export function VisitNotesEditor({ appointment, onSaved }: Props) {
   const structure = useStructureVisitNotes(appointment.petId)
   const createRecord = useCreateRecord(appointment.petId)

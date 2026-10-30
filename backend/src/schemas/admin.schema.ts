@@ -1,13 +1,13 @@
 import { Type } from '@sinclair/typebox'
 import { ClinicResponse } from './clinics.schema.js'
-import { DateTimeOut, Id, Nullable } from './common.schema.js'
+import { AdminArticleClinicId, AdminClinicId, DateTimeOut, Id, Nullable } from './common.schema.js'
 
 export const AdminClinicListResponse = Type.Array(ClinicResponse)
 
 export const ArticleResponse = Type.Object(
   {
     id: Id,
-    clinicId: Nullable(Id), // response
+    clinicId: Nullable(Id),
     title: Type.String(),
     body: Type.String(),
     species: Nullable(Type.Array(Type.String())),
@@ -22,7 +22,7 @@ export const ArticleResponse = Type.Object(
 export const ArticleListResponse = Type.Array(ArticleResponse)
 
 export const CreateArticleBody = Type.Object({
-  clinicId: Type.Optional(Nullable(Id)), // admin-only
+  clinicId: AdminArticleClinicId,
   title: Type.String({ minLength: 1, maxLength: 200 }),
   body: Type.String({ minLength: 1, maxLength: 50_000 }),
   species: Type.Optional(
@@ -35,7 +35,7 @@ export const UpdateArticleBody = Type.Partial(CreateArticleBody)
 
 export const AskAdminBody = Type.Object({
   question: Type.String({ minLength: 1, maxLength: 1000 }),
-  clinicId: Type.Optional(Id), // admin-only
+  clinicId: AdminClinicId,
 })
 
 export const ToolResult = Type.Union([
@@ -45,7 +45,7 @@ export const ToolResult = Type.Union([
     byVet: Type.Array(Type.Object({ vetUserId: Id, vetDisplayName: Type.String(), count: Type.Integer() })),
   }),
   Type.Object({
-    byClinic: Type.Array(Type.Object({ clinicId: Id, clinicName: Type.String(), count: Type.Integer() })), // response
+    byClinic: Type.Array(Type.Object({ clinicId: Id, clinicName: Type.String(), count: Type.Integer() })),
   }),
   Type.Object({ completedAppointments: Type.Integer(), totalMinutes: Type.Integer(), proxy: Type.Integer() }),
   Type.Object({ error: Type.String(), expected: Type.Optional(Type.String()) }),

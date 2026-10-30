@@ -13,7 +13,6 @@ import { ErrorState } from '../../components/ErrorState'
 import { LoadingState } from '../../components/LoadingState'
 import { LoginForm } from '../../components/LoginForm'
 
-// `/portal/:clinicSlug`: the owner login of one clinic, reached through the link the clinic hands out (ADR 0009).
 export function OwnerLoginPage() {
   const { clinicSlug = '' } = useParams()
   const clinic = useClinic(clinicSlug)

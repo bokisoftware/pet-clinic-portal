@@ -1,12 +1,10 @@
 import type { Db } from '../../src/domain/db.js'
 import { truncateAll } from '../../src/domain/seed/index.js'
 
-/** Empties every table before a test (section 14). */
 export async function resetDb(db: Db): Promise<void> {
   await truncateAll(db)
 }
 
-/** Drizzle wraps driver errors; the constraint name lives on `cause`. Asserts the chain mentions `pattern`. */
 export async function expectDbError(promise: Promise<unknown>, pattern: RegExp): Promise<void> {
   let caught: unknown
   try {

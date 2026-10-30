@@ -29,7 +29,7 @@ describe('appointment-reminders job', () => {
     pets = new FakePetsRepository(owners, users)
     clinics = new FakeClinicsRepository()
     appointments = new FakeAppointmentsRepository({ pets, owners, users, clinics })
-    clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z')) // 12:00 Berlin
+    clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'))
     notifications = fakeNotifications(clock)
     clinicId = (
       await clinics.create({
@@ -62,7 +62,7 @@ describe('appointment-reminders job', () => {
     })
 
   it('creates an appointment.reminder for a confirmed appointment starting within the window', async () => {
-    const a = at('2026-06-16T08:00:00.000Z') // tomorrow 10:00 Berlin
+    const a = at('2026-06-16T08:00:00.000Z')
     expect(await runAppointmentReminders(deps())).toEqual({ created: 1, candidates: 1 })
     expect(notifications.repo.rows[0]).toMatchObject({
       kind: 'appointment.reminder',
@@ -75,8 +75,8 @@ describe('appointment-reminders job', () => {
 
   it('ignores requested appointments and confirmed ones outside the window', async () => {
     at('2026-06-16T08:00:00.000Z', 'requested')
-    at('2026-06-16T10:30:00.000Z') // 24h30 ahead
-    at('2026-06-15T09:00:00.000Z') // already started
+    at('2026-06-16T10:30:00.000Z')
+    at('2026-06-15T09:00:00.000Z')
     expect(await runAppointmentReminders(deps())).toEqual({ created: 0, candidates: 0 })
   })
 
@@ -89,7 +89,7 @@ describe('appointment-reminders job', () => {
   it('relativeDay says today, tomorrow or the date in the clinic zone', () => {
     const now = new Date('2026-06-15T10:00:00.000Z')
     expect(relativeDay(new Date('2026-06-15T20:00:00.000Z'), now, 'Europe/Berlin')).toBe('today')
-    expect(relativeDay(new Date('2026-06-15T22:30:00.000Z'), now, 'Europe/Berlin')).toBe('tomorrow') // 00:30 Berlin next day
+    expect(relativeDay(new Date('2026-06-15T22:30:00.000Z'), now, 'Europe/Berlin')).toBe('tomorrow')
     expect(relativeDay(new Date('2026-06-18T08:00:00.000Z'), now, 'Europe/Berlin')).toBe('on 2026-06-18')
   })
 })

@@ -8,7 +8,6 @@ import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { LoginForm } from '../../components/LoginForm'
 
-// `/`: the clinic (staff) login. Email identifies the clinic; nothing here names clinics or administration (ADR 0009).
 export function ClinicLoginPage() {
   const { status, user, login } = useAuth()
   const navigate = useNavigate()

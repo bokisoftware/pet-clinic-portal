@@ -3,7 +3,6 @@ import { idColumn, timestamps } from './_shared.js'
 import { clinics } from './clinics.js'
 import { users } from './users.js'
 
-// Profile data for `owner` users. clinic_id copies the user's (section 6).
 export const owners = pgTable('owners', {
   id: idColumn(),
   userId: uuid('user_id')

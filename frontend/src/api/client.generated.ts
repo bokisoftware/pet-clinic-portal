@@ -2450,6 +2450,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                     includeArchived?: boolean;
                 };
@@ -2570,6 +2571,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -2709,6 +2711,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -2813,6 +2816,7 @@ export interface paths {
         put: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -2967,6 +2971,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -3420,6 +3425,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -3746,6 +3752,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                     mine?: boolean;
                     status?: "requested" | "confirmed" | "completed" | "cancelled" | "no_show";
@@ -4019,6 +4026,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -4160,6 +4168,7 @@ export interface paths {
         post: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -4317,6 +4326,7 @@ export interface paths {
         post: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -4617,6 +4627,7 @@ export interface paths {
         post: {
             parameters: {
                 query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                 };
                 header?: never;
@@ -5285,6 +5296,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** @description The clinic that owns the article, or null for an article every clinic sees. */
                         clinicId?: string | null;
                         title: string;
                         body: string;
@@ -5417,7 +5429,10 @@ export interface paths {
                 content: {
                     "application/json": {
                         question: string;
-                        /** Format: uuid */
+                        /**
+                         * Format: uuid
+                         * @description Admins only: the clinic to act on. Ignored for vets and owners.
+                         */
                         clinicId?: string;
                     };
                 };
@@ -5574,6 +5589,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** @description The clinic that owns the article, or null for an article every clinic sees. */
                         clinicId?: string | null;
                         title?: string;
                         body?: string;

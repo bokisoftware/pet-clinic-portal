@@ -19,7 +19,7 @@ describe('RecordsAgent', () => {
     const draft = await agent.structure('Mild otitis externa, left ear\nDrops twice daily for a week', pet)
     expect(draft.diagnosis).toBe('Mild otitis externa, left ear')
     expect(draft.medications[0]?.durationDays).toBe(7)
-    expect('followUpAt' in draft).toBe(false) // undefined is cleaned away
+    expect('followUpAt' in draft).toBe(false)
   })
 
   it('structure: a draft that does not fit the schema is an UpstreamError', async () => {

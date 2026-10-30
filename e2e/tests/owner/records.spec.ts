@@ -8,7 +8,7 @@ test.describe('owner records', () => {
     await page.goto(`/portal/${clinic('northPaws').slug}/pets/${pet('max').id}`)
     await expect(page.getByTestId('record-timeline')).toBeVisible()
     const items = page.getByTestId('record-item')
-    await expect(items).toHaveCount(8) // Max's seeded records (section 16.4)
+    await expect(items).toHaveCount(8)
     await expect(page.getByTestId('record-summary').first()).toContainText('ear')
     await expect(items.filter({ hasText: 'Rabies' })).toHaveCount(1)
 

@@ -5,8 +5,6 @@ import type { NewNotification } from '../../schema/notifications.js'
 import type { NewRecord } from '../../schema/records.js'
 import { must, type Manifest } from '../manifest.js'
 
-// Section 16.4 notifications. Titles follow the examples in 12.4; reminders carry a dedupe key.
-
 export function notificationRows(
   m: Manifest,
   now: Date,
@@ -95,8 +93,6 @@ export function notificationRows(
       createdAt: addDays(now, -4),
     },
     {
-      // Every kind has a seed row (section 22.6): a reminder for Luna's confirmed check-up, already read so Sam's
-      // unread count stays 0 (section 16.3). The dedupe key matches what the job would use.
       id: id('samNorthReminder'),
       clinicId: clinic('northPaws'),
       recipientUserId: user('samRiversNorth'),

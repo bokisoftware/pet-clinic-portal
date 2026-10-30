@@ -3,8 +3,6 @@ import { apiAs, nextMondayUtc } from '../../fixtures/api.js'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { pet, user } from '../../fixtures/seed.js'
 
-// Step 18: a booking with a worrying reason is triaged (fake provider: "blood"/"breath" → urgent) and the vet
-// sees the urgency on the appointment and in the schedule card.
 test.describe('triage', () => {
   test('an urgent reason shows an urgent badge for the vet', async ({ page }) => {
     const mia = await apiAs('miaWalker')

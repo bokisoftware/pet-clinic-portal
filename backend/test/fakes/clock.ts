@@ -1,6 +1,5 @@
 import type { Clock } from '../../src/common/time.js'
 
-/** A clock that only moves when a test tells it to. */
 export class FakeClock implements Clock {
   constructor(private current: Date = new Date('2026-06-15T10:00:00.000Z')) {}
 

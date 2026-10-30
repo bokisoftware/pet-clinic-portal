@@ -7,16 +7,12 @@ import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { PetPhoto } from '../domain/schema/pet-photos.js'
 import type { Pet } from '../domain/schema/pets.js'
 
-// Pet photos (ADR 0011): one image per pet, stored in Postgres. Access follows the pet with the same
-// rules as PetsService: owners reach their own pets, vets their clinic's patients, admins name a clinic.
-
 export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
 export type PhotoUpload = { data: Buffer; declaredType?: string | undefined }
 
-/** Image type from the magic bytes; the declared MIME type is never trusted. */
 export function sniffImageType(
   data: Buffer,
 ): 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif' | null {
@@ -41,7 +37,6 @@ export class PetPhotosService {
     private readonly clock: Clock,
   ) {}
 
-  /** The pet the actor may see: owners their own (403 for another owner's), staff any patient of the clinic. */
   private async petFor(actor: Actor, petId: string, clinicIdForAdmin?: string): Promise<Pet> {
     if (actor.role === 'owner') {
       if (!actor.clinicId) throw new ForbiddenError('Owner account required')

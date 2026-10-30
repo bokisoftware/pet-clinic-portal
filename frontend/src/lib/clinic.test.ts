@@ -13,7 +13,6 @@ const openingHours = {
 
 describe('clinic hours', () => {
   it('resolves the weekday in the clinic time zone', () => {
-    // 23:30 UTC on a Saturday is already Sunday in Belgrade.
     const late = new Date('2026-10-17T23:30:00Z')
     expect(todayKey('UTC', late)).toBe('sat')
     expect(todayKey('Europe/Belgrade', late)).toBe('sun')

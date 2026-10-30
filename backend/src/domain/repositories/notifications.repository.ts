@@ -2,13 +2,10 @@ import { and, count, desc, eq, isNull, lt, or } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { notifications, type NewNotification, type Notification } from '../schema/notifications.js'
 
-// The inbox is scoped by recipient (stricter than clinic): every read and write takes the user id first.
-
 export type ListOptions = { unreadOnly?: boolean; limit: number; cursor?: string }
 export type Page = { items: Notification[]; nextCursor: string | null }
 
 export interface NotificationsRepo {
-  /** Inserts; returns undefined when the dedupe key already exists (silent no-op, section 7). */
   insertIgnoringDuplicate(row: NewNotification): Promise<Notification | undefined>
   list(recipientUserId: string, opts: ListOptions): Promise<Page>
   unreadCount(recipientUserId: string): Promise<number>
@@ -17,7 +14,6 @@ export interface NotificationsRepo {
   markAllRead(recipientUserId: string, at: Date): Promise<number>
 }
 
-/** Cursor = `${createdAt ISO}|${id}`; keyset pagination over (created_at desc, id desc). */
 export function encodeCursor(n: Notification): string {
   return `${n.createdAt.toISOString()}|${n.id}`
 }

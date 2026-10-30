@@ -2,11 +2,10 @@ import { expect, test } from '@playwright/test'
 import { apiAs } from '../../fixtures/api.js'
 import { clinic, manifest, pet, user } from '../../fixtures/seed.js'
 
-// Section 14: clinic isolation. A vet or owner of clinic B gets 403/404 on a clinic A resource, every time.
 test.describe('api: clinic isolation', () => {
   test('south-tails accounts cannot reach north-paws data', async () => {
-    const wei = await apiAs('weiChen') // south-tails vet
-    const noah = await apiAs('noahReed') // south-tails owner
+    const wei = await apiAs('weiChen')
+    const noah = await apiAs('noahReed')
     const max = pet('max').id
     const maxAppt = manifest().appointments['maxFollowUpRequested']!
     const maxRecord = manifest().records['maxRabies']!
@@ -41,7 +40,6 @@ test.describe('api: clinic isolation', () => {
       ).status(),
     ).toBe(404)
 
-    // The patient list of each vet is its own clinic only.
     const weiPatients = (await (await wei.get('/api/v1/patients')).json()) as { pet: { id: string } }[]
     expect(weiPatients.map((p) => p.pet.id)).not.toContain(max)
     await wei.dispose()

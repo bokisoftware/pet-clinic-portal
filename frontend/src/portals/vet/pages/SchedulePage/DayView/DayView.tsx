@@ -12,7 +12,6 @@ type Props = {
   isToday: boolean
 }
 
-/** One day of the schedule: a full-width list in day view, a row of the week table in week view. */
 export function DayView({ dateIso, appointments, variant, isToday }: Props) {
   const at = new Date(`${dateIso}T12:00:00`)
   const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(at)

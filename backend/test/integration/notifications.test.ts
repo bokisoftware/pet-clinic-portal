@@ -131,7 +131,7 @@ describe('notifications API', () => {
     const d = new Date()
     d.setUTCDate(d.getUTCDate() + 7)
     while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1)
-    const startsAt = `${d.toISOString().slice(0, 10)}T10:00:00.000Z` // 12:00 Berlin in summer, 11:00 in winter: inside hours either way
+    const startsAt = `${d.toISOString().slice(0, 10)}T10:00:00.000Z`
     const booked = await app.inject({
       method: 'POST',
       url: '/api/v1/appointments',

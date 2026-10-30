@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic } from '../../fixtures/seed.js'
 
-// Step 21: the fake provider calls one tool and quotes its result, so the trace and the answer are deterministic.
 test.describe('admin analytics', () => {
   test('asks a question for one clinic and sees the answer with the tool trace', async ({ page }) => {
     await loginViaUi(page, 'admin')
@@ -15,7 +14,6 @@ test.describe('admin analytics', () => {
     await expect(entry.getByTestId('analytics-answer')).toContainText('Based on the data:')
     await expect(entry.getByTestId('analytics-tool-call')).toHaveCount(1)
     await expect(entry.getByTestId('analytics-tool-call')).toContainText('countAppointments')
-    // Ids never render raw: the clinic id argument shows as the clinic's name.
     await expect(entry.getByTestId('analytics-tool-call')).toContainText(clinic('southTails').name)
     await expect(entry.getByTestId('analytics-tool-call')).not.toContainText(clinic('southTails').id)
     await expect(entry.getByTestId('analytics-tool-call')).toContainText('count:')

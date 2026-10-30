@@ -35,10 +35,8 @@ export type CreateAppointmentInput = {
   reason: string
 }
 export type ListFilters = { mine?: boolean; status?: AppointmentStatus; from?: string; to?: string }
-/** What the portals display: the row plus pet, owner and vet names. */
 export type AppointmentDetail = AppointmentView
 
-/** Pre-visit brief (section 7), generated on demand and never stored. */
 export type Brief = {
   appointment: AppointmentView
   reason: string
@@ -57,7 +55,6 @@ export type Brief = {
 const BRIEF_RECORDS = 5
 const DUE_WINDOW_DAYS = 30
 
-/** The status machine (section 7): requested → confirmed | cancelled; confirmed → completed | cancelled | no_show. */
 const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
   requested: ['confirmed', 'cancelled'],
   confirmed: ['completed', 'cancelled', 'no_show'],
@@ -83,10 +80,6 @@ export class AppointmentsService {
     this.triage = new TriageAgent(provider)
   }
 
-  /**
-   * Books at the owner's clinic: the pet must be theirs, the vet active staff of the clinic, the slot inside
-   * opening hours, at least 1 hour ahead, 15/30/60 minutes, and free for that vet. Status starts as requested.
-   */
   async create(actor: Actor, input: CreateAppointmentInput): Promise<AppointmentView> {
     const owner = await this.ownerOf(actor)
     const pet = await this.pets.findById(owner.clinicId, input.petId)
@@ -143,7 +136,6 @@ export class AppointmentsService {
       status: 'requested',
       reason,
     })
-    // Triage (section 7): sets urgency and triage_note from the free-text reason; a failure never blocks booking.
     const triage = await this.triage.run({
       reason,
       species: pet.species,
@@ -155,7 +147,6 @@ export class AppointmentsService {
         triageNote: triage.note,
       })
     const view = await this.view(owner.clinicId, created.id)
-    // Emits appointment.requested to the assigned vet (section 12.4); recipient derived from the entity.
     await this.notifications.notify({
       clinicId: view.appointment.clinicId,
       recipientUserId: view.appointment.vetUserId,
@@ -167,7 +158,6 @@ export class AppointmentsService {
     return view
   }
 
-  /** Owner: own pets' appointments. Vet: own clinic (mine = assigned to me). Admin: ?clinicId required plus filters. */
   async list(
     actor: Actor,
     filters: ListFilters,
@@ -186,7 +176,6 @@ export class AppointmentsService {
     return this.appointments.listForClinic(clinicId, repoFilters)
   }
 
-  /** One appointment: owner of the pet, any vet of the clinic, or an admin naming the clinic. */
   async get(actor: Actor, id: string, clinicIdForAdmin: string | undefined): Promise<AppointmentView> {
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const view = await this.appointments.findView(clinicId, id)
@@ -198,14 +187,12 @@ export class AppointmentsService {
     return view
   }
 
-  /** requested → confirmed, by a vet of the clinic or an admin. */
   async confirm(actor: Actor, id: string, clinicIdForAdmin: string | undefined): Promise<AppointmentView> {
     if (actor.role === 'owner') throw new ForbiddenError('Owners cannot confirm appointments')
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const current = await this.require(clinicId, id)
     this.assertTransition(current, 'confirmed')
     const view = await this.apply(clinicId, id, { status: 'confirmed' })
-    // Emits appointment.confirmed to the pet's owner (section 12.4).
     await this.notifications.notify({
       clinicId,
       recipientUserId: view.ownerUserId,
@@ -217,10 +204,6 @@ export class AppointmentsService {
     return view
   }
 
-  /**
-   * Cancels an open appointment. Owners: their own pet's, until 2 hours before the start, reason optional.
-   * Vets of the clinic and admins: any time, reason required.
-   */
   async cancel(
     actor: Actor,
     id: string,
@@ -249,7 +232,6 @@ export class AppointmentsService {
       cancelledByUserId: actor.sub,
       cancelReason: trimmed || null,
     })
-    // Emits appointment.cancelled to the other party: owner cancels → vet; staff cancels → owner (section 12.4).
     const recipientUserId = actor.role === 'owner' ? view.appointment.vetUserId : view.ownerUserId
     await this.notifications.notify({
       clinicId,
@@ -262,7 +244,6 @@ export class AppointmentsService {
     return view
   }
 
-  /** confirmed → completed, only by the assigned vet. */
   async complete(actor: Actor, id: string): Promise<AppointmentView> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only the assigned vet can complete an appointment')
     const clinicId = this.clinicFor(actor, undefined)
@@ -271,7 +252,6 @@ export class AppointmentsService {
       throw new ForbiddenError('Only the assigned vet can complete an appointment')
     this.assertTransition(current, 'completed')
     const view = await this.apply(clinicId, id, { status: 'completed' })
-    // Emits appointment.completed to the pet's owner (section 12.4).
     await this.notifications.notify({
       clinicId,
       recipientUserId: view.ownerUserId,
@@ -283,7 +263,6 @@ export class AppointmentsService {
     return view
   }
 
-  /** confirmed → no_show, by a vet of the clinic or an admin. */
   async noShow(actor: Actor, id: string, clinicIdForAdmin: string | undefined): Promise<AppointmentView> {
     if (actor.role === 'owner') throw new ForbiddenError('Owners cannot mark no-shows')
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
@@ -292,10 +271,6 @@ export class AppointmentsService {
     return this.apply(clinicId, id, { status: 'no_show' })
   }
 
-  /**
-   * Vet of the clinic only: the owner's reason, triage note, the last 5 records, vaccinations due within 30 days
-   * (or overdue), and the last weight with its trend. Computed on demand, nothing stored (section 7).
-   */
   async brief(actor: Actor, id: string): Promise<Brief> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the pre-visit brief')
     const clinicId = this.clinicFor(actor, undefined)
@@ -314,8 +289,6 @@ export class AppointmentsService {
       lastWeight: weightTrend(records),
     }
   }
-
-  // ---- helpers ----------------------------------------------------------------------------------
 
   private assertTransition(current: Appointment, next: AppointmentStatus): void {
     if (!TRANSITIONS[current.status].includes(next)) {
@@ -366,7 +339,6 @@ export class AppointmentsService {
   }
 }
 
-/** Whole years between a `YYYY-MM-DD` birth date and now, or null when unknown. */
 export function ageInYears(birthDate: string | null, now: Date): number | null {
   if (!birthDate) return null
   const [y, m, d] = birthDate.split('-').map(Number)
@@ -376,7 +348,6 @@ export function ageInYears(birthDate: string | null, now: Date): number | null {
   return Math.max(age, 0)
 }
 
-/** Vaccinations whose nextDueAt is already past or within the next 30 days, soonest first. */
 export function dueVaccinations(records: RecordRow[], now: Date): Brief['dueVaccinations'] {
   const today = now.toISOString().slice(0, 10)
   const horizon = new Date(now.getTime() + DUE_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10)
@@ -394,7 +365,6 @@ export function dueVaccinations(records: RecordRow[], now: Date): Brief['dueVacc
   return out.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
 }
 
-/** The most recent weight and how it moved against the one before (records arrive newest first). */
 export function weightTrend(records: RecordRow[]): Brief['lastWeight'] {
   const weights = records
     .filter((r) => r.kind === 'weight' && 'kg' in r.data)

@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
 
-// Raw inbox calls (section 12.7). realtime/useNotifications.ts composes them with the socket.
-
 export const NOTIFICATIONS_LIST_KEY = ['notifications', 'list'] as const
 export const NOTIFICATIONS_UNREAD_KEY = ['notifications', 'unread-count'] as const
 

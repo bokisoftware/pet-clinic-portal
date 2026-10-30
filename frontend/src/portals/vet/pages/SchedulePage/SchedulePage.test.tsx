@@ -9,7 +9,7 @@ describe('SchedulePage windows', () => {
   })
 
   it('week view starts on Monday and covers seven days', () => {
-    const w = windowFor('week', '2026-06-17') // a Wednesday
+    const w = windowFor('week', '2026-06-17')
     expect(w.days[0]).toBe('2026-06-15')
     expect(w.days).toHaveLength(7)
     expect(w.days.at(-1)).toBe('2026-06-21')

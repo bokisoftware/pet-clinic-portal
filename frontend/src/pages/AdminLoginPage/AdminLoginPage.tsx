@@ -7,7 +7,6 @@ import { useAuth } from '../../auth/useAuth'
 import type { LoginCredentials } from '../../api/hooks/useAuthApi'
 import { LoginForm } from '../../components/LoginForm'
 
-// /admin/login — admins only; no clinic slug is sent (section 8).
 export function AdminLoginPage() {
   const { status, user, login } = useAuth()
   const navigate = useNavigate()

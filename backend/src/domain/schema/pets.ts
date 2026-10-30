@@ -18,7 +18,6 @@ export const petSex = pgEnum('pet_sex', ['male', 'female', 'unknown'])
 export type PetSpecies = (typeof petSpecies.enumValues)[number]
 export type PetSex = (typeof petSex.enumValues)[number]
 
-// A pet belongs to one owner; clinic_id copies the owner's at creation and never changes (section 6).
 export const pets = pgTable(
   'pets',
   {
@@ -36,12 +35,11 @@ export const pets = pgTable(
     birthDate: date('birth_date'),
     neutered: boolean('neutered').notNull().default(false),
     microchip: text('microchip'),
-    archivedAt: timestamp('archived_at', { withTimezone: true }), // soft delete
-    photoUpdatedAt: timestamp('photo_updated_at', { withTimezone: true }), // set when pet_photos row changes (ADR 0011)
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+    photoUpdatedAt: timestamp('photo_updated_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
-    // Same animal legitimately exists as a separate patient at a second clinic.
     uniqueIndex('pets_clinic_microchip_unique').on(t.clinicId, t.microchip),
     index('pets_owner_idx').on(t.ownerId),
     index('pets_clinic_idx').on(t.clinicId),

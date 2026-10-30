@@ -11,7 +11,6 @@ import { PetAvatar } from '../../../../../components/PetAvatar'
 
 type Props = { pet: Pet }
 
-/** Photo-first tile: the picture carries the card, the text answers "who, what, how old". */
 export function PetCard({ pet }: Props) {
   const { clinicSlug = '' } = useParams()
   const facts = [sexLabel(pet.sex), describeAge(pet.birthDate)].filter(Boolean).join(' · ')

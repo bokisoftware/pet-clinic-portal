@@ -1,13 +1,3 @@
-// Frontend folder-structure check from PET_PORTAL_ARCHITECTURE.md section 18.1.
-// Runs inside the `tools` container (plain node, no dependencies).
-//
-// Fails if:
-//  - a .tsx file is not named after its folder (except src/main.tsx)
-//  - a component folder lacks Name.css or index.ts
-//  - index.ts exports anything other than the component
-//  - a folder holds more than one non-test .tsx
-//  - a .css file has no sibling component (exception: app/global.css)
-
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, basename } from 'node:path'
 

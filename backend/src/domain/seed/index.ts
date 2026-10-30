@@ -18,10 +18,6 @@ import { recordRows } from './data/records.js'
 import { userRows } from './data/users.js'
 import { loadManifest } from './manifest.js'
 
-// Seed runner (section 16): idempotent (truncate everything except the migrations table, reload),
-// refuses NODE_ENV=production, reads ids and credentials only from manifest.json.
-
-/** Tables in dependency order; truncated in reverse, inserted forward. */
 const TABLES_IN_ORDER = [
   'clinics',
   'users',

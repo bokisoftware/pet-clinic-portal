@@ -6,7 +6,6 @@ import { clinics } from './clinics.js'
 export const userRole = pgEnum('user_role', ['owner', 'vet', 'admin'])
 export type UserRole = (typeof userRole.enumValues)[number]
 
-// Owners and vets belong to exactly one clinic; admins to none (section 6).
 export const users = pgTable(
   'users',
   {
@@ -16,7 +15,7 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     role: userRole('role').notNull(),
     displayName: text('display_name').notNull(),
-    specialties: text('specialties').array(), // vets only
+    specialties: text('specialties').array(),
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,
   },
@@ -26,7 +25,6 @@ export const users = pgTable(
     uniqueIndex('users_admin_email_unique')
       .on(t.email)
       .where(sql`${t.clinicId} is null`),
-    // Staff log in without naming their clinic (ADR 0009), so a vet email identifies one clinic.
     uniqueIndex('users_vet_email_unique')
       .on(t.email)
       .where(sql`${t.role} = 'vet'`),

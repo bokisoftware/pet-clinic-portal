@@ -2,13 +2,10 @@ import { and, eq, inArray, isNull } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { users, type NewUser, type User } from '../schema/users.js'
 
-// Clinic-scoped methods take clinicId first (section 7). Admin lookups are the exception: admins have no clinic.
-
 export interface UsersRepo {
   findById(id: string): Promise<User | undefined>
   findStaffOrOwnerByEmail(clinicId: string, email: string): Promise<User | undefined>
   findAdminByEmail(email: string): Promise<User | undefined>
-  /** Staff login has no clinic in the request: vet emails are unique across clinics (ADR 0009). */
   findVetByEmail(email: string): Promise<User | undefined>
   findOwnerByEmail(clinicId: string, email: string): Promise<User | undefined>
   listActiveVets(clinicId: string): Promise<User[]>

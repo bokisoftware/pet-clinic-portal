@@ -27,7 +27,6 @@ import { BriefPanel } from './BriefPanel'
 import { VisitNotesEditor } from './VisitNotesEditor'
 import { toUuid } from '../../../../lib/ids'
 
-// Vet view of one appointment with the status machine actions (section 7). Brief and notes come in steps 19/20.
 export function AppointmentPage() {
   const { appointmentId: appointmentParam = '' } = useParams()
   const appointmentId = toUuid(appointmentParam)

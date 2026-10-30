@@ -1,8 +1,6 @@
 import type { NewKnowledgeArticle } from '../../schema/knowledge.js'
 import { must, type Manifest } from '../manifest.js'
 
-// Section 16.4 knowledge articles: general care information, no dosages or drug names.
-
 export function knowledgeRows(m: Manifest): NewKnowledgeArticle[] {
   const id = (key: string) => must(m.knowledgeArticles, key, 'knowledgeArticles')
   const clinic = (key: string) => must(m.clinics, key, 'clinics').id

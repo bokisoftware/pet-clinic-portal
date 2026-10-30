@@ -45,7 +45,6 @@ function toValues(pet: Pet | undefined): PetFormValues {
   }
 }
 
-/** Form values → API body; empty strings become null so the API clears the field. */
 export function toPetInput(values: PetFormValues): CreatePetInput {
   return {
     name: values.name.trim(),
@@ -58,7 +57,6 @@ export function toPetInput(values: PetFormValues): CreatePetInput {
   }
 }
 
-// Add/edit a pet. API field errors (details[].path) are shown on the matching field (section 18.4).
 export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
   const form = useForm<PetFormValues>({ defaultValues: toValues(pet) })
   const rootError = form.formState.errors.root?.message

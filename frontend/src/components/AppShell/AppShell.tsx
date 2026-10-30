@@ -18,12 +18,9 @@ type Props = {
   title: string
   portal: 'owner' | 'vet' | 'admin'
   nav: NavItem[]
-  /** Shown in the footer (address, today's hours); the admin portal has none. */
   clinic?: Clinic | undefined
 }
 
-// Shared frame for the three portals: AppBar, navigation slot, NotificationBell slot, logout (section 3),
-// content, and a footer that repeats the navigation and names the clinic.
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()

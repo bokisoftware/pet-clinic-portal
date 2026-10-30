@@ -3,8 +3,6 @@ import { Value } from '@sinclair/typebox/value'
 import { interpolate, loadPrompt } from '../prompt.js'
 import type { ModelProvider } from '../provider.js'
 
-// Section 11: classification only. Input: reason, species, age. Timeout 5s; on any failure returns null.
-
 export const TriageOutput = Type.Object({
   urgency: Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')]),
   note: Type.String(),

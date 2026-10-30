@@ -12,7 +12,6 @@ import { clearSession, getAuthState, setSession, subscribeAuth } from './store'
 
 let bootstrapped = false
 
-/** Restores the session from the refresh cookie once per page load. */
 export function useAuthBootstrap(): void {
   useEffect(() => {
     if (bootstrapped) return

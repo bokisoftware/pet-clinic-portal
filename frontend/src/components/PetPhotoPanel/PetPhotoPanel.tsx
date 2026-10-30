@@ -10,14 +10,12 @@ import { PetAvatar } from '../PetAvatar'
 type Props = {
   pet: Pick<Pet, 'id' | 'name' | 'species' | 'photoUpdatedAt'>
   scope: PhotoScope
-  /** Owners can remove; staff can only replace (ADR 0011). */
   canRemove: boolean
 }
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif'
 const MAX_BYTES = 5 * 1024 * 1024
 
-/** The large avatar with its file input: pick a file to upload or replace, or remove it. */
 export function PetPhotoPanel({ pet, scope, canRemove }: Props) {
   const upload = useUploadPetPhoto(scope, pet.id)
   const remove = useRemovePetPhoto(pet.id)

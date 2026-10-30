@@ -1,8 +1,5 @@
 import { readFileSync } from 'node:fs'
 
-// Typed accessors over the seed manifest mounted read-only at $SEED_MANIFEST (section 16.1).
-// Nothing in e2e hard-codes an id, an email or a password; everything comes from here.
-
 export type Role = 'owner' | 'vet' | 'admin'
 
 export type ManifestClinic = { id: string; slug: string; name: string; timezone: string }
@@ -91,7 +88,6 @@ export function credentials(key: string): Credentials {
   }
 }
 
-/** Login URL for a seeded account (section 16.3, ADR 0009): staff at `/`, owners at their portal. */
 export function loginUrl(key: string): string {
   const c = credentials(key)
   if (c.role === 'admin') return '/admin/login'
@@ -99,7 +95,6 @@ export function loginUrl(key: string): string {
   return `/portal/${c.clinicSlug}`
 }
 
-/** Where the account lands after login (section 16.3). */
 export function homeUrl(key: string): string {
   const c = credentials(key)
   if (c.role === 'admin') return '/admin/clinics'
@@ -107,7 +102,6 @@ export function homeUrl(key: string): string {
   return `/portal/${c.clinicSlug}/pets`
 }
 
-/** Base path of a seeded account's portal. */
 export function portalUrl(key: string): string {
   const c = credentials(key)
   if (c.role === 'admin') return '/admin'

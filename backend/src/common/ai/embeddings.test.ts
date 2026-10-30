@@ -12,13 +12,11 @@ describe('chunkText', () => {
   })
 
   it('splits on paragraph boundaries near the target size and overlaps the tail paragraph', () => {
-    const body = [1, 2, 3, 4, 5, 6].map((n) => paragraph(n, 120)).join('\n\n') // ~156 tokens each
+    const body = [1, 2, 3, 4, 5, 6].map((n) => paragraph(n, 120)).join('\n\n')
     const chunks = chunkText(body, 500, 160)
     expect(chunks.length).toBeGreaterThanOrEqual(2)
     for (const c of chunks) expect(approxTokens(c.content)).toBeLessThanOrEqual(500 + 160)
-    // each chunk starts at a paragraph boundary
     for (const c of chunks) expect(c.content.startsWith('p')).toBe(true)
-    // the paragraph that closes chunk 0 opens chunk 1 (overlap)
     const lastOfFirst = chunks[0]!.content.split('\n\n').at(-1)
     expect(chunks[1]!.content.split('\n\n')[0]).toBe(lastOfFirst)
     expect(chunks.map((c) => c.index)).toEqual(chunks.map((_, i) => i))

@@ -18,7 +18,7 @@ services:
       timeout: 3s
       retries: 20
     ports:
-      - "${DB_PORT:-5432}:5432" # exposed for GUI clients only
+      - "${DB_PORT:-5432}:5432"
 
   migrate:
     build: { context: ./backend, target: runtime }
@@ -36,7 +36,7 @@ services:
       db: { condition: service_healthy }
     profiles: [tools]
 
-  tools: # runs repo-level scripts and lockfile generation; no project deps needed
+  tools:
     image: node:24-alpine
     user: "${UID:-1000}:${GID:-1000}"
     environment:

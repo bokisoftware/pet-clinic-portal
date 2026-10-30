@@ -6,7 +6,6 @@ import { buildTestApp } from '../helpers/app.js'
 import { authHeader } from '../helpers/auth.js'
 import { manifest, seedAll, seedClinic, seedPet, seedUser } from '../helpers/seed.js'
 
-/** The seeded north-paws appointments that are open (requested/confirmed) per section 16.4. */
 function manifestOpenNorth(): Record<string, string> {
   const a = manifest().appointments
   return {
@@ -185,7 +184,6 @@ describe('clinics API', () => {
         headers: authHeader(app, 'admin'),
       })
       expect(res.statusCode).toBe(200)
-      // Seeded open appointments of north-paws plus the one inserted above.
       const seededOpen = Object.values(manifestOpenNorth())
       expect(res.json()).toMatchObject({
         clinic: { isActive: false },
@@ -375,7 +373,6 @@ describe('clinics API', () => {
         headers: authHeader(app, 'weiChen'),
       })
       expect(res.statusCode).toBe(403)
-      // Even their own id under the wrong clinic is refused.
       const own = await app.inject({
         method: 'PATCH',
         url: url(north().id, seedUser('weiChen').id),
@@ -416,7 +413,6 @@ describe('clinics API', () => {
         headers: authHeader(app, 'admin'),
       })
       expect(res.statusCode).toBe(200)
-      // Ana's seeded open appointment (Max follow-up) plus the one inserted above.
       expect(res.json()).toMatchObject({ staff: { id: ana.id, isActive: false }, cancelledAppointments: 2 })
       const rows = await app.deps.db.select().from(schema.appointments)
       expect(
@@ -429,7 +425,6 @@ describe('clinics API', () => {
       ).toBe(true)
       const staff = await app.inject({ method: 'GET', url: `/api/v1/clinics/${north().slug}/staff` })
       expect(staff.json().map((s: { id: string }) => s.id)).not.toContain(ana.id)
-      // A deactivated vet can no longer log in.
       const login = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
@@ -463,7 +458,6 @@ describe('clinics API', () => {
   describe('GET /clinics/:slug/availability (public)', () => {
     it('200 with slots inside opening hours minus open bookings', async () => {
       const ana = seedUser('anaNovak')
-      // Monday 2030-01-07 in Berlin (UTC+1): 08:00–18:00 = 07:00Z–17:00Z. Book 10:00–10:30 local.
       await app.deps.db.insert(schema.appointments).values({
         petId: seedPet('max').id,
         clinicId: north().id,

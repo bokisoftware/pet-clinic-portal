@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { apiAs } from '../../fixtures/api.js'
 import { clinic } from '../../fixtures/seed.js'
 
-// ADR 0009: staff see their owner-portal link and can rename the portal. The rename happens on a clinic
-// created for this test, so parallel specs against the seeded clinics are unaffected.
 test.describe('clinic settings', () => {
   test('shows the portal link and renames the portal', async ({ page }) => {
     const stamp = Date.now()
@@ -55,7 +53,6 @@ test.describe('clinic settings', () => {
     await expect(page.getByTestId('clinic-address')).toHaveText('2 Config Lane')
     await expect(page.getByTestId('portal-link')).toHaveValue(new RegExp(`/portal/configured-${stamp}$`))
 
-    // The renamed portal is where owners now log in.
     await page.goto(`/portal/configured-${stamp}`)
     await expect(page.getByTestId('login-clinic-name')).toHaveText('Settings Clinic')
   })

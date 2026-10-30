@@ -2,9 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic, manifest, pet } from '../../fixtures/seed.js'
 
-// Step 19: the assigned vet drafts a structured visit from raw notes (records agent) and saves it; the owner then
-// sees the plain-language summary in the pet's timeline. Uses Rocky's completed visit (Wei) so parallel specs
-// that touch Max are unaffected.
 test.describe('visit notes', () => {
   test('draft from notes, edit, save; owner sees the summary', async ({ browser }) => {
     const vetContext = await browser.newContext()
@@ -32,7 +29,6 @@ test.describe('visit notes', () => {
     const ownerPage = await ownerContext.newPage()
     await loginViaUi(ownerPage, 'noahReed')
     await ownerPage.goto(`/portal/${clinic('southTails').slug}/pets/${pet('rocky').id}`)
-    // Other specs may add records to Rocky in parallel, so find this visit by its diagnosis rather than by position.
     const visit = ownerPage
       .getByTestId('record-item')
       .filter({ hasText: 'Soft-tissue strain, right foreleg' })

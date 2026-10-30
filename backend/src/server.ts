@@ -1,8 +1,6 @@
 import { buildApp } from './app.js'
 import { ConfigError, loadConfig } from './common/config.js'
 
-// Entry point: load config, build the app, listen, shut down gracefully.
-
 async function main(): Promise<void> {
   let config
   try {

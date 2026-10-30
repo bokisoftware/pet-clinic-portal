@@ -1,4 +1,3 @@
-// Vitest globalSetup for integration tests: waits for Postgres and applies migrations once per run.
 import { loadConfig } from '../../src/common/config.js'
 import { runMigrations } from '../../src/domain/migrate.js'
 

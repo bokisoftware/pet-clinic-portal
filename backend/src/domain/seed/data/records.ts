@@ -2,8 +2,6 @@ import { addDays } from '../../../common/time.js'
 import type { NewRecord } from '../../schema/records.js'
 import { must, type Manifest } from '../manifest.js'
 
-// Section 16.4 records. Offsets like −14d are plain offsets from seed time; nextDueAt/followUpAt are dates.
-
 const dateOnly = (d: Date) => d.toISOString().slice(0, 10)
 
 export function recordRows(m: Manifest, now: Date): NewRecord[] {
@@ -21,7 +19,6 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
   const biscuit = pet('biscuit').id
 
   return [
-    // Max — weights by Mia
     {
       id: id('maxWeight1'),
       petId: max,
@@ -58,7 +55,6 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       occurredAt: at(-7),
       data: { kg: 32.5 },
     },
-    // Max — vaccinations by Ana; Rabies due in 5 days triggers the reminder
     {
       id: id('maxRabies'),
       petId: max,
@@ -77,7 +73,6 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       occurredAt: at(-300),
       data: { vaccine: 'DHPP', nextDueAt: dateOnly(at(65)) },
     },
-    // Max — visit by Ana with an owner-facing summary
     {
       id: id('maxVisit'),
       petId: max,
@@ -102,7 +97,6 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       occurredAt: at(-16),
       data: { text: 'Scratches ears after swimming' },
     },
-    // Luna
     {
       id: id('lunaWeight'),
       petId: luna,
@@ -121,7 +115,6 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       occurredAt: at(-240),
       data: { vaccine: 'FVRCP', nextDueAt: dateOnly(at(120)) },
     },
-    // Luna — Rabies due in 9 days with no seeded reminder: the vaccination job creates exactly one (section 22.10)
     {
       id: id('lunaRabies'),
       petId: luna,
@@ -131,7 +124,6 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       occurredAt: at(-355),
       data: { vaccine: 'Rabies', nextDueAt: dateOnly(at(9)) },
     },
-    // Rocky — Rabies due in 8 days triggers the reminder
     {
       id: id('rockyWeight'),
       petId: rocky,
@@ -166,7 +158,6 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       summary:
         'Rocky strained a muscle in his left front leg. Dr. Chen prescribed a short course of anti-inflammatory tablets (one a day with food for 5 days) and rest: short lead walks only, no jumping, for two weeks.',
     },
-    // Biscuit
     {
       id: id('biscuitWeight'),
       petId: biscuit,

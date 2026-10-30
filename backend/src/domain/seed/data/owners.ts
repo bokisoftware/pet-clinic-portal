@@ -8,7 +8,6 @@ const PHONES: Record<string, string> = {
   samRiversSouth: '+1 212 555 0104',
 }
 
-// One owners row per owner user; clinic_id copies the user's (section 6).
 export function ownerRows(m: Manifest): NewOwner[] {
   return Object.entries(m.owners).map(([key, o]) => {
     const user = must(m.users, o.user, 'users')

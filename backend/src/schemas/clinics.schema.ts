@@ -66,7 +66,7 @@ export const StaffDetailResponse = Type.Object(
     specialties: Type.Array(Type.String()),
     email: Type.String(),
     isActive: Type.Boolean(),
-    clinicId: Id, // response
+    clinicId: Id,
   },
   { $id: 'StaffDetail' },
 )

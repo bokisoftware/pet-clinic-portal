@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic, pet, user } from '../../fixtures/seed.js'
 
-/** A Monday at least two weeks out, as YYYY-MM-DD (both clinics are open on Mondays). */
 function mondayTwoWeeksOut(): string {
   const d = new Date()
   d.setUTCDate(d.getUTCDate() + 14)
@@ -15,7 +14,7 @@ test.describe('owner booking', () => {
     await loginViaUi(page, 'samRiversSouth')
     await page.getByTestId('nav-appointments').click()
     await expect(page.getByTestId('appointments-page')).toBeVisible()
-    await expect(page.getByTestId('appointments-upcoming').getByTestId('appointment-item')).toHaveCount(1) // Biscuit dental, confirmed
+    await expect(page.getByTestId('appointments-upcoming').getByTestId('appointment-item')).toHaveCount(1)
 
     await page.getByTestId('new-appointment-button').click()
     await expect(page.getByTestId('book-appointment-page')).toBeVisible()

@@ -1,8 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 
-// The only file that reads process.env (section 13). Validated at startup; exits with a readable message.
-
 const EnvSchema = Type.Object({
   NODE_ENV: Type.Union([Type.Literal('development'), Type.Literal('test'), Type.Literal('production')], {
     default: 'development',
@@ -66,9 +64,7 @@ export class ConfigError extends Error {
   }
 }
 
-/** Builds a Config from an env map; throws ConfigError listing every invalid variable. */
 export function parseConfig(source: Record<string, string | undefined>): Config {
-  // Only keep the keys the schema knows and drop empty strings so defaults apply.
   const picked: Record<string, string> = {}
   for (const key of Object.keys(EnvSchema.properties)) {
     const value = source[key]
@@ -101,7 +97,6 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
   }
 }
 
-/** Loads Config from process.env. */
 export function loadConfig(): Config {
   return parseConfig(process.env)
 }

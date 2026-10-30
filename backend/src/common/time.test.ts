@@ -25,7 +25,7 @@ describe('time helpers', () => {
   })
 
   it('round-trips through zoned parts', () => {
-    const d = zonedTimeToUtc('2026-03-29', '03:30', 'Europe/Berlin') // first hour after the DST jump
+    const d = zonedTimeToUtc('2026-03-29', '03:30', 'Europe/Berlin')
     const p = toZonedParts(d, 'Europe/Berlin')
     expect([p.year, p.month, p.day]).toEqual([2026, 3, 29])
     expect(p.weekday).toBe('sun')

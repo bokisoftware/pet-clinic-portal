@@ -1,4 +1,3 @@
--- Custom SQL (section 15): extensions must exist before the vector column and the gist constraint below.
 CREATE EXTENSION IF NOT EXISTS vector;--> statement-breakpoint
 CREATE EXTENSION IF NOT EXISTS btree_gist;--> statement-breakpoint
 CREATE TYPE "public"."user_role" AS ENUM('owner', 'vet', 'admin');--> statement-breakpoint
@@ -158,5 +157,4 @@ CREATE INDEX "knowledge_articles_clinic_idx" ON "knowledge_articles" USING btree
 CREATE INDEX "knowledge_chunks_embedding_idx" ON "knowledge_chunks" USING hnsw ("embedding" vector_cosine_ops);--> statement-breakpoint
 CREATE INDEX "knowledge_chunks_article_idx" ON "knowledge_chunks" USING btree ("article_id","chunk_index");
 --> statement-breakpoint
--- Custom SQL (section 6): no overlapping open bookings per vet. Drizzle cannot express exclusion constraints.
 ALTER TABLE "appointments" ADD CONSTRAINT "appointments_vet_no_overlap" EXCLUDE USING gist ("vet_user_id" WITH =, tstzrange("starts_at", "ends_at") WITH &&) WHERE ("status" IN ('requested', 'confirmed'));

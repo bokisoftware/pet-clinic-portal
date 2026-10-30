@@ -2,8 +2,6 @@ import { and, eq } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { clinics, type Clinic, type NewClinic } from '../schema/clinics.js'
 
-// Clinics are the tenant itself, so these methods are not clinic-scoped.
-
 export interface ClinicsRepo {
   listActive(): Promise<Clinic[]>
   listAll(): Promise<Clinic[]>

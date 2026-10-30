@@ -20,7 +20,6 @@ export type CreatePetInput = {
 }
 export type UpdatePetInput = Partial<CreatePetInput>
 export type ArchiveResult = { pet: Pet; cancelledAppointments: Appointment[] }
-/** What vets and admins see: the pet plus owner contact details. */
 export type PatientView = PatientRow
 
 export class PetsService {
@@ -31,15 +30,11 @@ export class PetsService {
     private readonly clock: Clock,
   ) {}
 
-  // ---- owner side ------------------------------------------------------------------------------
-
-  /** An owner sees only their own, non-archived pets (section 7). */
   async listMine(actor: Actor): Promise<Pet[]> {
     const owner = await this.ownerOf(actor)
     return this.pets.listByOwner(owner.clinicId, owner.id)
   }
 
-  /** Creates a pet for the acting owner; the clinic is copied from the owner and never changes. */
   async create(actor: Actor, input: CreatePetInput): Promise<Pet> {
     const owner = await this.ownerOf(actor)
     validatePetFields(input, this.clock.now())
@@ -62,7 +57,6 @@ export class PetsService {
     })
   }
 
-  /** A pet the acting owner owns; 404 outside the clinic, 403 for another owner's pet. */
   async getMine(actor: Actor, petId: string): Promise<Pet> {
     const owner = await this.ownerOf(actor)
     const pet = await this.pets.findById(owner.clinicId, petId)
@@ -71,7 +65,6 @@ export class PetsService {
     return pet
   }
 
-  /** Updates editable fields of an owned pet; clinic and owner are immutable. */
   async update(actor: Actor, petId: string, patch: UpdatePetInput): Promise<Pet> {
     const owner = await this.ownerOf(actor)
     const pet = await this.getMine(actor, petId)
@@ -100,7 +93,6 @@ export class PetsService {
     return updated
   }
 
-  /** Archives (soft-deletes) an owned pet and cancels its future open appointments (section 7). */
   async archive(actor: Actor, petId: string): Promise<ArchiveResult> {
     const owner = await this.ownerOf(actor)
     const pet = await this.getMine(actor, petId)
@@ -119,9 +111,6 @@ export class PetsService {
     return { pet: archived, cancelledAppointments }
   }
 
-  // ---- vet / admin side (patients) --------------------------------------------------------------
-
-  /** Vets list their clinic's patients; admins must name the clinic (`clinicId` query, admin-only). */
   async listPatients(
     actor: Actor,
     clinicIdForAdmin: string | undefined,
@@ -131,7 +120,6 @@ export class PetsService {
     return this.pets.listPatients(clinicId, { includeArchived })
   }
 
-  /** One patient of the clinic; a pet of another clinic is a 404. */
   async getPatient(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<PatientRow> {
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const row = await this.pets.findPatient(clinicId, petId)

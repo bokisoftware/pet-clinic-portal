@@ -11,12 +11,9 @@ import { notificationLink } from '../../realtime/notificationLink'
 import { useNotifications } from '../../realtime/useNotifications'
 import { NotificationList } from './NotificationList'
 
-// data-* attributes cannot appear in typed slotProps literals; spreading a plain record sidesteps that.
 const BADGE_TEST_ID: Record<string, string> = { 'data-testid': 'notification-badge' }
 const MENU_TEST_ID: Record<string, string> = { 'data-testid': 'notification-menu' }
 
-// Section 12.7: IconButton + Badge (hidden at 0) opening a Menu with the inbox. Clicking an item marks it
-// read and navigates to notificationLink(notification).
 export function NotificationBell() {
   const { user } = useAuth()
   const { items, isPending, isError, unreadCount, markRead, markAllRead } = useNotifications()

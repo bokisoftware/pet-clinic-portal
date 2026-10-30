@@ -1,7 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox'
-import { DateOnly, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js'
-
-// Record kinds and the shape of `data` per kind (section 7). The service validates `data` with these.
+import { AdminClinicId, DateOnly, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js'
 
 export const RecordKindSchema = Type.Union([
   Type.Literal('weight'),
@@ -60,7 +58,6 @@ export type MedicationDataT = Static<typeof MedicationData>
 export type VisitDataT = Static<typeof VisitData>
 export type NoteDataT = Static<typeof NoteData>
 
-/** The schema that `data` must satisfy for each kind. */
 export const RECORD_DATA_SCHEMAS = {
   weight: WeightData,
   vaccination: VaccinationData,
@@ -81,7 +78,7 @@ export const RecordResponse = Type.Object(
   {
     id: Id,
     petId: Id,
-    clinicId: Id, // response
+    clinicId: Id,
     authorUserId: Id,
     kind: RecordKindSchema,
     occurredAt: DateTimeOut,
@@ -95,7 +92,7 @@ export const RecordResponse = Type.Object(
 export const RecordListResponse = Type.Array(RecordResponse)
 
 export const RecordsQuery = Type.Object({
-  clinicId: Type.Optional(Id), // admin-only
+  clinicId: AdminClinicId,
 })
 
 export const StructureNotesBody = Type.Object({ rawNotes: Type.String({ minLength: 1, maxLength: 10_000 }) })

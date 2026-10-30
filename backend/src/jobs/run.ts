@@ -3,9 +3,6 @@ import { loadConfig } from '../common/config.js'
 import { createLogger } from '../common/logger.js'
 import { JOB_NAMES, runJob, type JobName } from './scheduler.js'
 
-// CLI: `node dist/jobs/run.js <job-name>` (dev: `pnpm job <job-name>`). Uses buildDeps without HTTP and the
-// NoopPublisher, so recipients see the result on their next fetch (section 12.6).
-
 function isJobName(value: string | undefined): value is JobName {
   return value !== undefined && JOB_NAMES.some((n) => n === value)
 }

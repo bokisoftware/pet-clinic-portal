@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { apiAs, nextMondayUtc } from '../../fixtures/api.js'
 import { pet, user } from '../../fixtures/seed.js'
 
-// Section 14: API-only checks through Playwright's request fixture, a direct line into backend behaviour.
-// Appointments booked here use slots no UI spec touches (Monday 15:00Z–16:00Z with Ben).
 test.describe('api: appointment status machine', () => {
   test('requested → confirmed → completed; terminal states refuse further transitions with 409', async () => {
     const mia = await apiAs('miaWalker')
@@ -20,7 +18,7 @@ test.describe('api: appointment status machine', () => {
     expect(booked.status()).toBe(201)
     const { id } = (await booked.json()) as { id: string }
 
-    expect((await ben.post(`/api/v1/appointments/${id}/complete`)).status()).toBe(409) // not confirmed yet
+    expect((await ben.post(`/api/v1/appointments/${id}/complete`)).status()).toBe(409)
     expect((await ben.post(`/api/v1/appointments/${id}/no-show`)).status()).toBe(409)
     expect((await ben.post(`/api/v1/appointments/${id}/confirm`)).status()).toBe(200)
     expect((await ben.post(`/api/v1/appointments/${id}/confirm`)).status()).toBe(409)

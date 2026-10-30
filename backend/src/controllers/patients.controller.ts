@@ -14,8 +14,6 @@ import type { PetPhotosService } from '../services/pet-photos.service.js'
 import type { PatientView, PetsService } from '../services/pets.service.js'
 import { photoReply, readUpload } from './pets.controller.js'
 
-// /patients: the vet/admin view of pets (section 10). Vets see their clinic; admins pass ?clinicId.
-
 const staff = { preHandler: requireRole('vet', 'admin'), security: [{ bearerAuth: [] }] }
 
 function toPatient(row: PatientView) {
@@ -73,8 +71,6 @@ export function patientsController(
       async (request) =>
         toPatient(await service.getPatient(request.user, request.params.id, request.query.clinicId)),
     )
-
-    // ---- photo (ADR 0011): staff read and replace it; owners manage it under /pets -------------
 
     app.get(
       '/:id/photo',

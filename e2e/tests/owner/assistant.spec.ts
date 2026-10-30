@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic, pet } from '../../fixtures/seed.js'
 
-// The e2e stack runs AI_PROVIDER=fake: answers are scripted, citations come from real retrieval over the seed.
 test.describe('owner assistant', () => {
   test('answers about my pet with a citation, and offers to book when asked', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')

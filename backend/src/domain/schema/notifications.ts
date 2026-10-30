@@ -3,7 +3,6 @@ import { idColumn, timestamps } from './_shared.js'
 import { clinics } from './clinics.js'
 import { users } from './users.js'
 
-// Kinds and triggers: section 12.4.
 export const notificationKind = pgEnum('notification_kind', [
   'appointment.requested',
   'appointment.confirmed',
@@ -15,7 +14,6 @@ export const notificationKind = pgEnum('notification_kind', [
 ])
 export type NotificationKind = (typeof notificationKind.enumValues)[number]
 
-/** Ids only; the frontend maps kind + ids to a route. */
 export type NotificationData = { petId?: string; appointmentId?: string; recordId?: string }
 
 export const notifications = pgTable(

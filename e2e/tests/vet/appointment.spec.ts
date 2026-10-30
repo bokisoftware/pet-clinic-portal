@@ -19,7 +19,7 @@ test.describe('vet appointment actions', () => {
   })
 
   test('only the assigned vet can complete; a colleague can still mark no-show', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak') // Luna's check-up is Ben's
+    await loginViaUi(page, 'anaNovak')
     await page.goto(url('lunaCheckupConfirmed'))
     await expect(page.getByTestId('appointment-status')).toHaveText('confirmed')
     await expect(page.getByTestId('complete-button')).toHaveCount(0)

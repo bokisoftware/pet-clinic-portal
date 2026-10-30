@@ -10,8 +10,6 @@ import {
 } from '../schemas/notifications.schema.js'
 import type { NotificationsService } from '../services/notifications.service.js'
 
-// /notifications: the caller's own inbox (section 10). Every write goes through REST; sockets only push.
-
 const secured = { preHandler: requireAuth, security: [{ bearerAuth: [] }] }
 
 export function notificationsController(service: NotificationsService): FastifyPluginAsyncTypebox {

@@ -1,4 +1,3 @@
-/** Layer rules from PET_PORTAL_ARCHITECTURE.md section 4. `make depcruise` fails on any violation. */
 module.exports = {
   forbidden: [
     {

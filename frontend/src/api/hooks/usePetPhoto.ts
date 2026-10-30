@@ -2,10 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
 import type { Pet } from '../types'
 
-// Pet photos (ADR 0011). The API needs the bearer token, so an <img src> cannot load the photo
-// directly: the bytes are fetched through the client and shown as an object URL. The URL is cached
-// per (pet, photoUpdatedAt); a replaced photo has a new version and therefore a new cache entry.
-
 export type PhotoScope = 'pets' | 'patients'
 
 const PHOTO_KEY = ['pet-photo'] as const
@@ -29,7 +25,6 @@ export function usePetPhotoUrl(scope: PhotoScope, pet: PhotoRef, clinicId?: stri
                 parseAs: 'blob',
               }),
             )
-      // Object URLs live until the page unloads; photos are small and cached by version, so none is revoked.
       return URL.createObjectURL(blob)
     },
   })
@@ -40,7 +35,6 @@ function invalidatePets(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: ['patients'] })
 }
 
-/** PUT the photo as multipart; the server reads the type from the bytes, not from the file name. */
 export function useUploadPetPhoto(scope: PhotoScope, petId: string, clinicId?: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -71,7 +65,6 @@ export function useUploadPetPhoto(scope: PhotoScope, petId: string, clinicId?: s
   })
 }
 
-/** Owners only: the API has no staff route for removing a photo. */
 export function useRemovePetPhoto(petId: string) {
   const queryClient = useQueryClient()
   return useMutation({

@@ -15,15 +15,12 @@ import { errorResponses, IdParams } from '../schemas/common.schema.js'
 import type { AdminService, ArticleWithChunks } from '../services/admin.service.js'
 import type { AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js'
 
-// /admin: cross-clinic reads and the knowledge base for administrators (section 10). /admin/ask arrives in step 21.
-
 const admin = { preHandler: requireRole('admin'), security: [{ bearerAuth: [] }] }
 
 function toArticle(r: ArticleWithChunks) {
   return { ...r.article, chunkCount: r.chunkCount }
 }
 
-/** The trace on the wire: string arguments and results that fit the documented union. */
 function toAnswer(a: AnalyticsAnswer) {
   return {
     answer: a.answer,

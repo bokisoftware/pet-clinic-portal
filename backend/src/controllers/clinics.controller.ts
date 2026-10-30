@@ -19,8 +19,6 @@ import {
 import { errorResponses } from '../schemas/common.schema.js'
 import type { ClinicsService } from '../services/clinics.service.js'
 
-// /clinics: public read side, admin write side, staff management, availability (section 10).
-
 const admin = { security: [{ bearerAuth: [] }] }
 
 export function clinicsController(service: ClinicsService): FastifyPluginAsyncTypebox {

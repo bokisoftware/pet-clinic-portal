@@ -2,9 +2,6 @@ import { FormatRegistry, type Static, type TSchema } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import { ValidationError } from './errors.js'
 
-// TypeBox formats used by schemas/ when validating outside Fastify (services, seed manifest).
-// Fastify's AJV ships its own formats; these mirror the ones we rely on so Value.Check agrees with routes.
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -20,7 +17,6 @@ if (!FormatRegistry.Has('date-time')) {
 
 export type FieldError = { path: string; message: string }
 
-/** Validation errors as `{ path, message }` pairs; the frontend shows them field by field (18.4). */
 export function fieldErrors<T extends TSchema>(schema: T, value: unknown): FieldError[] {
   return [...Value.Errors(schema, value)].map((e) => ({
     path: e.path.replace(/^\//, ''),
@@ -28,7 +24,6 @@ export function fieldErrors<T extends TSchema>(schema: T, value: unknown): Field
   }))
 }
 
-/** Checks a value against a schema and throws ValidationError with field details when it does not match. */
 export function parseOrThrow<T extends TSchema>(
   schema: T,
   value: unknown,

@@ -7,7 +7,6 @@ import { users } from './users.js'
 export const recordKind = pgEnum('record_kind', ['weight', 'vaccination', 'medication', 'visit', 'note'])
 export type RecordKind = (typeof recordKind.enumValues)[number]
 
-// `data` shape per kind (section 7); validated by TypeBox in the service, mirrored here as plain types.
 export type WeightData = { kg: number }
 export type VaccinationData = { vaccine: string; nextDueAt?: string }
 export type MedicationData = { name: string; dosage: string; durationDays?: number }
@@ -32,7 +31,7 @@ export const records = pgTable(
     kind: recordKind('kind').notNull(),
     occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
     data: jsonb('data').$type<RecordData>().notNull(),
-    summary: text('summary'), // owner-facing plain language, AI-generated for `visit`
+    summary: text('summary'),
     ...timestamps,
   },
   (t) => [

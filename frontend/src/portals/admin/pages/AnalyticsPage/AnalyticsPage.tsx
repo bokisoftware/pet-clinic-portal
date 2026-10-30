@@ -13,7 +13,6 @@ import { toShortId } from '../../../../lib/ids'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-/** `key: value` pairs for the trace; clinic ids become clinic names, other ids are shortened. */
 export function describe(value: unknown, clinicName: (id: string) => string | undefined): string {
   if (value === null || value === undefined) return ''
   if (Array.isArray(value)) return `${value.length} ${value.length === 1 ? 'row' : 'rows'}`
@@ -30,7 +29,6 @@ export function describe(value: unknown, clinicName: (id: string) => string | un
     .join(', ')
 }
 
-// Step 21: natural-language questions over clinic data; the API runs read-only tools and shows its trace.
 export function AnalyticsPage() {
   const clinics = useAdminClinics()
   const ask = useAskAdmin()

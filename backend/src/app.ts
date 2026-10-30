@@ -51,9 +51,6 @@ import { PetsService } from './services/pets.service.js'
 import { RecordsService } from './services/records.service.js'
 import { AppointmentsService } from './services/appointments.service.js'
 
-// Manual dependency injection (section 5): buildDeps and buildApp are the only places where
-// concrete classes are instantiated. Tests inject fakes through `overrides`.
-
 export type Repos = {
   users: UsersRepo
   owners: OwnersRepo
@@ -178,7 +175,6 @@ type AjvPlugin = Extract<
   NonNullable<NonNullable<FastifyServerOptions['ajv']>['plugins']>[number],
   (...args: never[]) => unknown
 >
-/** @fastify/multipart's `isFile` keyword, in the shape Fastify's ajv option expects (returns the instance). */
 const filePlugin: AjvPlugin = (ajv) => {
   ajvFilePlugin(ajv)
   return ajv
@@ -194,7 +190,6 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   }).withTypeProvider<TypeBoxTypeProvider>()
 
   await app.register(jwtPlugin, opts.config.jwt)
-  // Pet photos (ADR 0011): one part, buffered, 5 MB; anything larger is truncated and refused by the route.
   await app.register(multipart, {
     attachFieldsToBody: true,
     limits: { files: 1, fileSize: MAX_PHOTO_BYTES, fields: 2, fieldSize: 1024 },
@@ -238,7 +233,6 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     { schema: { tags: ['health'], response: { 200: HealthResponse } } },
     healthHandler,
   )
-  // Same handler at the root for container healthchecks; hidden from OpenAPI.
   app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler)
 
   await app.register(authController(deps.services.auth, deps.tokens, opts.config.env), { prefix: '/api/v1' })

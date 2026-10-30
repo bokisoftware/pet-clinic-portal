@@ -3,13 +3,11 @@ import { apiAs, nextMondayUtc } from '../../fixtures/api.js'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { pet, user } from '../../fixtures/seed.js'
 
-// Section 12.9: two contexts. The vet is logged in with the bell visible; the owner books with that vet
-// (through the API until the booking UI lands in step 12); the vet's badge updates without a reload.
 test.describe('notification bell', () => {
   test('a vet sees a booking arrive live, opens it, and lands on the appointment', async ({ browser }) => {
     const vetContext = await browser.newContext()
     const vetPage = await vetContext.newPage()
-    await loginViaUi(vetPage, 'benCarter') // 0 unread after seeding; other specs may have added some by now
+    await loginViaUi(vetPage, 'benCarter')
     await expect(vetPage.getByTestId('notification-bell')).toBeVisible()
     const badge = vetPage.getByTestId('notification-badge')
     const benApi = await apiAs('benCarter')
@@ -25,7 +23,7 @@ test.describe('notification bell', () => {
       data: {
         petId: pet('max').id,
         vetUserId: user('benCarter').id,
-        startsAt: nextMondayUtc(13), // 15:00 Berlin in summer, 14:00 in winter: open either way
+        startsAt: nextMondayUtc(13),
         durationMinutes: 30,
         reason: 'Limping after walks',
       },
@@ -50,7 +48,7 @@ test.describe('notification bell', () => {
   })
 
   test('mark all read clears the badge', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak') // 1 unread after seeding
+    await loginViaUi(page, 'anaNovak')
     await expect(page.getByTestId('notification-badge')).toHaveText('1')
     await page.getByTestId('notification-bell').click()
     await page.getByTestId('notification-mark-all-read').click()

@@ -1,5 +1,3 @@
-// Clock interface + system clock (section 5). Services take a Clock so tests can freeze time.
-
 export interface Clock {
   now(): Date
 }
@@ -22,7 +20,6 @@ export function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS)
 }
 
-/** Parses a duration like '1h', '7d', '30m', '15s' into milliseconds. */
 export function parseDuration(value: string): number {
   const match = /^(\d+)\s*(ms|s|m|h|d)$/.exec(value.trim())
   if (!match) throw new Error(`Invalid duration: "${value}"`)
@@ -43,7 +40,7 @@ export function parseDuration(value: string): number {
 
 export type ZonedParts = {
   year: number
-  month: number // 1-12
+  month: number
   day: number
   hour: number
   minute: number
@@ -82,7 +79,6 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
   return f
 }
 
-/** Breaks an instant into wall-clock parts in an IANA time zone. */
 export function toZonedParts(date: Date, timeZone: string): ZonedParts {
   const parts: Record<string, string> = {}
   for (const p of formatterFor(timeZone).formatToParts(date)) parts[p.type] = p.value
@@ -99,14 +95,12 @@ export function toZonedParts(date: Date, timeZone: string): ZonedParts {
   }
 }
 
-/** Offset of a time zone at the given instant, in milliseconds east of UTC. */
 export function zoneOffsetMs(date: Date, timeZone: string): number {
   const p = toZonedParts(date, timeZone)
   const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
   return asUtc - Math.floor(date.getTime() / 1000) * 1000
 }
 
-/** Builds the instant for a wall-clock date and time (`YYYY-MM-DD`, `HH:mm`) in an IANA time zone. */
 export function zonedTimeToUtc(dateIso: string, time: string, timeZone: string): Date {
   const [y, m, d] = dateIso.split('-').map(Number)
   const [hh, mm] = time.split(':').map(Number)
@@ -114,25 +108,21 @@ export function zonedTimeToUtc(dateIso: string, time: string, timeZone: string):
     throw new Error(`Invalid date/time: ${dateIso} ${time}`)
   }
   const guess = Date.UTC(y, m - 1, d, hh, mm, 0)
-  // Two passes handle DST transitions: the offset at the guess may differ from the offset at the result.
   const first = guess - zoneOffsetMs(new Date(guess), timeZone)
   const second = guess - zoneOffsetMs(new Date(first), timeZone)
   return new Date(second)
 }
 
-/** `YYYY-MM-DD` of an instant in a time zone. */
 export function zonedDateIso(date: Date, timeZone: string): string {
   const p = toZonedParts(date, timeZone)
   return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`
 }
 
-/** `HH:mm` of an instant in a time zone. */
 export function zonedTimeHm(date: Date, timeZone: string): string {
   const p = toZonedParts(date, timeZone)
   return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`
 }
 
-/** Adds whole calendar days to a `YYYY-MM-DD` string. */
 export function addDaysIso(dateIso: string, days: number): string {
   const [y, m, d] = dateIso.split('-').map(Number)
   if (y === undefined || m === undefined || d === undefined) throw new Error(`Invalid date: ${dateIso}`)

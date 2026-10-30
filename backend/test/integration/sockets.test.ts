@@ -6,8 +6,6 @@ import { buildTestApp } from '../helpers/app.js'
 import { authHeader, tokenFor } from '../helpers/auth.js'
 import { manifest, seedAll, seedUser } from '../helpers/seed.js'
 
-// Section 12.9: a real Socket.IO round trip against the real app on an ephemeral port.
-
 function waitFor<T>(socket: Socket, event: string, ms = 2000): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`timed out waiting for ${event}`)), ms)

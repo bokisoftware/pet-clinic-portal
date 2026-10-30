@@ -25,7 +25,6 @@ import { SchedulePage } from '../../portals/vet/pages/SchedulePage'
 import { VetShell } from '../../portals/vet/VetShell'
 import { RoleGate } from './RoleGate'
 
-// Routes from section 18.6. Portal routes are nested under a RoleGate + shell.
 export function Router() {
   useAuthBootstrap()
   return (

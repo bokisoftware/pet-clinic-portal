@@ -11,9 +11,6 @@ import type { OpeningHours } from '../../schema/clinics.js'
 import { must, type Manifest } from '../manifest.js'
 import { clinicRows } from './clinics.js'
 
-// Section 16.4 appointments. Times are clinic-local and snapped to opening hours:
-// "next business day 10:00" = the next day the clinic is open, at 10:00 in the clinic's zone.
-
 type ClinicInfo = { id: string; timezone: string; openingHours: OpeningHours }
 
 function clinicsByKey(m: Manifest): Record<string, ClinicInfo> {
@@ -32,7 +29,6 @@ function isOpenOn(clinic: ClinicInfo, dateIso: string): boolean {
   return clinic.openingHours[toZonedParts(noon, clinic.timezone).weekday] !== null
 }
 
-/** The n-th business day after `now` (n ≥ 1) at `time` local. */
 export function businessDayAt(clinic: ClinicInfo, now: Date, n: number, time: string): Date {
   let date = zonedDateIso(now, clinic.timezone)
   let remaining = n
@@ -43,7 +39,6 @@ export function businessDayAt(clinic: ClinicInfo, now: Date, n: number, time: st
   return zonedTimeToUtc(date, time, clinic.timezone)
 }
 
-/** `days` days from now (negative = past) at `time` local. */
 export function dayOffsetAt(clinic: ClinicInfo, now: Date, days: number, time: string): Date {
   return zonedTimeToUtc(zonedDateIso(addDays(now, days), clinic.timezone), time, clinic.timezone)
 }

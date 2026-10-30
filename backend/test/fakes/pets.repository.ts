@@ -82,7 +82,6 @@ export class FakePetsRepository implements PetsRepo {
     return updated
   }
 
-  /** Counts per clinic id of the pets held here (the fake has no clinics table; names fall back to ids). */
   async countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]> {
     const counts = new Map<string, number>()
     for (const p of this.rows) {

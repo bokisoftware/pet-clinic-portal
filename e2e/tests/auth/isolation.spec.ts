@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { clinic, homeUrl, loginUrl } from '../../fixtures/seed.js'
 
-// Sam Rivers has one account per clinic (rows 7 and 9 of section 16.3). A north-paws session must
-// never reach south-tails pages, and the other way round.
 test.describe('clinic isolation', () => {
   test('Sam at north-paws is logged out when opening a south-tails page', async ({ page }) => {
     await loginViaUi(page, 'samRiversNorth')
@@ -13,7 +11,6 @@ test.describe('clinic isolation', () => {
     await expect(page).toHaveURL(loginUrl('samRiversSouth'))
     await expect(page.getByTestId('login-page')).toBeVisible()
 
-    // Going back to north-paws now requires a fresh login.
     await page.goto(homeUrl('samRiversNorth'))
     await expect(page).toHaveURL(loginUrl('samRiversNorth'))
   })

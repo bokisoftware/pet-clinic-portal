@@ -11,7 +11,6 @@ export type AppointmentRemindersDeps = {
   config: Pick<Config, 'appointmentReminderHours'>
 }
 
-/** "today" / "tomorrow" / the date, in the clinic's zone. */
 export function relativeDay(startsAt: Date, now: Date, timeZone: string): string {
   const day = zonedDateIso(startsAt, timeZone)
   const today = zonedDateIso(now, timeZone)
@@ -21,10 +20,6 @@ export function relativeDay(startsAt: Date, now: Date, timeZone: string): string
   return `on ${day}`
 }
 
-/**
- * Every 15 minutes (section 12.6): confirmed appointments with starts_at in [now, now + APPOINTMENT_REMINDER_HOURS)
- * → `appointment.reminder` to the owner with dedupe key `appointment.reminder:{appointmentId}`.
- */
 export async function runAppointmentReminders(deps: AppointmentRemindersDeps): Promise<JobResult> {
   const now = deps.clock.now()
   const upcoming = await deps.appointments.findConfirmedStartingAllClinics(

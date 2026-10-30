@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { pet } from '../../fixtures/seed.js'
 
-// ADR 0011: Max is seeded with a photo; Rocky (south-tails, Noah) has none and is the one this spec changes.
 test.describe('pet photos', () => {
   test('a seeded photo shows on the list and the detail page', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')

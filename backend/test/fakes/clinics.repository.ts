@@ -17,7 +17,6 @@ export function materializeClinic(row: NewClinic): Clinic {
   }
 }
 
-/** Drops undefined values so a partial patch never erases a field when spread over a row. */
 export function stripUndefined<T extends object>(obj: T): Partial<T> {
   const out: Partial<T> = {}
   for (const [k, v] of Object.entries(obj)) {

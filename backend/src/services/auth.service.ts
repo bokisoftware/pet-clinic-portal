@@ -38,7 +38,6 @@ export class AuthService {
     private readonly clock: Clock,
   ) {}
 
-  /** Creates an owner account in the clinic named by slug; the same email may exist at another clinic. */
   async register(input: RegisterInput): Promise<AuthResult> {
     const clinic = await this.clinics.findBySlug(input.clinicSlug)
     if (!clinic || !clinic.isActive) {
@@ -69,10 +68,6 @@ export class AuthService {
     return this.issue(user, clinic.slug)
   }
 
-  /**
-   * Owner portal: with clinicSlug, matches an owner of that clinic. Clinic/admin login: without it, matches
-   * an admin, else a vet by email (vet emails are unique across clinics, ADR 0009).
-   */
   async login(input: LoginInput): Promise<AuthResult> {
     const email = normalizeEmail(input.email)
     let user: User | undefined
@@ -93,7 +88,6 @@ export class AuthService {
     return this.issue(user, clinicSlug)
   }
 
-  /** Exchanges a valid refresh token for a new token pair; the user must still be active. */
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
     const userId = this.tokens.verifyRefresh(refreshToken)
     const user = await this.users.findById(userId)
@@ -101,7 +95,6 @@ export class AuthService {
     return this.issue(user, await this.slugFor(user))
   }
 
-  /** Profile of the authenticated user; clinic slug resolved from the database. */
   async me(userId: string): Promise<MeView> {
     const user = await this.users.findById(userId)
     if (!user || !user.isActive) throw new UnauthorizedError('Account is not active')
@@ -115,7 +108,7 @@ export class AuthService {
   }
 
   private issue(user: User, clinicSlug: string | null): AuthResult {
-    void this.clock // token lifetimes come from TokenService; the clock is kept for future rules (lockouts)
+    void this.clock
     const claims: JwtUser =
       user.clinicId === null
         ? { sub: user.id, role: user.role }

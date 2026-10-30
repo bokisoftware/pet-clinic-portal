@@ -13,7 +13,6 @@ import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { AppointmentsService, type Actor } from './appointments.service.js'
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
-// Berlin clinic, open Monday 08:00–18:00 local. 2026-06-15 is a Monday (UTC+2 → 06:00Z–16:00Z).
 const hours = { ...closed, mon: { open: '08:00', close: '18:00' } }
 
 describe('AppointmentsService', () => {
@@ -43,7 +42,7 @@ describe('AppointmentsService', () => {
     clinics = new FakeClinicsRepository()
     appointments = new FakeAppointmentsRepository({ pets, owners, users })
     records = new FakeRecordsRepository({ pets, owners, users })
-    clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z')) // Sunday before
+    clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z'))
     notifications = fakeNotifications(clock)
     service = new AppointmentsService(
       appointments,
@@ -114,7 +113,7 @@ describe('AppointmentsService', () => {
     ).id
   })
 
-  const monday10 = '2026-06-15T08:00:00.000Z' // 10:00 Berlin
+  const monday10 = '2026-06-15T08:00:00.000Z'
   const book = (over: Partial<Parameters<AppointmentsService['create']>[1]> = {}, actor: Actor = mia) =>
     service.create(actor, {
       petId: maxId,
@@ -153,10 +152,10 @@ describe('AppointmentsService', () => {
     })
 
     it('must be inside clinic opening hours for the clinic time zone', async () => {
-      await expect(book({ startsAt: '2026-06-15T05:45:00.000Z' })).rejects.toBeInstanceOf(ValidationError) // 07:45 Berlin
-      await expect(book({ startsAt: '2026-06-15T15:45:00.000Z' })).rejects.toBeInstanceOf(ValidationError) // ends 18:15
-      await expect(book({ startsAt: '2026-06-16T08:00:00.000Z' })).rejects.toBeInstanceOf(ValidationError) // Tuesday closed
-      await expect(book({ startsAt: '2026-06-15T15:30:00.000Z' })).resolves.toBeTruthy() // ends exactly 18:00
+      await expect(book({ startsAt: '2026-06-15T05:45:00.000Z' })).rejects.toBeInstanceOf(ValidationError)
+      await expect(book({ startsAt: '2026-06-15T15:45:00.000Z' })).rejects.toBeInstanceOf(ValidationError)
+      await expect(book({ startsAt: '2026-06-16T08:00:00.000Z' })).rejects.toBeInstanceOf(ValidationError)
+      await expect(book({ startsAt: '2026-06-15T15:30:00.000Z' })).resolves.toBeTruthy()
     })
 
     it('must start in the future, at least 1 hour ahead', async () => {
@@ -291,7 +290,7 @@ describe('AppointmentsService', () => {
 
     it('confirmed → completed only by the assigned vet', async () => {
       const a = await book()
-      await expect(service.complete(vetA, a.appointment.id)).rejects.toBeInstanceOf(ConflictError) // still requested
+      await expect(service.complete(vetA, a.appointment.id)).rejects.toBeInstanceOf(ConflictError)
       await service.confirm(vetA, a.appointment.id, undefined)
       await expect(service.complete(vetA2, a.appointment.id)).rejects.toBeInstanceOf(ForbiddenError)
       expect((await service.complete(vetA, a.appointment.id)).appointment.status).toBe('completed')

@@ -13,7 +13,7 @@ x-api-dev-volumes: &api-dev-volumes
     - ./backend/drizzle.config.ts:/app/drizzle.config.ts
     - ./backend/vitest.config.ts:/app/vitest.config.ts
     - ./backend/vitest.int.config.ts:/app/vitest.int.config.ts
-    - api_node_modules:/app/node_modules # named volume: container-owned, never host-owned
+    - api_node_modules:/app/node_modules
 
 services:
   api:
@@ -23,17 +23,17 @@ services:
       NODE_ENV: development
       LOG_LEVEL: debug
     ports:
-      - "${API_DEV_PORT:-3000}:3000" # direct API access in dev only
-      - "${INSPECT_PORT:-9229}:9229" # node inspector in dev only
+      - "${API_DEV_PORT:-3000}:3000"
+      - "${INSPECT_PORT:-9229}:9229"
 
   migrate:
     build: { target: dev }
-    command: pnpm db:migrate # tsx src/domain/migrate.ts
+    command: pnpm db:migrate
     <<: *api-dev-volumes
 
   seed:
     build: { target: dev }
-    command: pnpm db:seed # tsx src/domain/seed/index.ts
+    command: pnpm db:seed
     <<: *api-dev-volumes
 
   web:
@@ -47,12 +47,13 @@ services:
       - ./frontend/tsconfig.app.json:/app/tsconfig.app.json
       - ./frontend/tsconfig.node.json:/app/tsconfig.node.json
       - ./frontend/eslint.config.js:/app/eslint.config.js
+      - ./frontend/.stylelintrc.json:/app/.stylelintrc.json
       - ./frontend/.prettierrc:/app/.prettierrc
       - ./frontend/.prettierignore:/app/.prettierignore
-      - ./backend/openapi.json:/backend/openapi.json:ro # read by `pnpm generate:client` as ../backend/openapi.json
+      - ./backend/openapi.json:/backend/openapi.json:ro
       - web_node_modules:/app/node_modules
     ports: !override
-      - "${WEB_DEV_PORT:-5173}:5173" # vite dev server; proxies /api and /socket.io (ws) to api:3000
+      - "${WEB_DEV_PORT:-5173}:5173"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ || exit 1"]
       interval: 5s
@@ -62,7 +63,7 @@ services:
       VITE_API_PROXY: "http://api:3000"
       VITE_HMR_CLIENT_PORT: "${WEB_DEV_PORT:-5173}"
     depends_on:
-      api: { condition: service_started } # dev api has no healthcheck wait; vite proxies lazily
+      api: { condition: service_started }
 
 volumes:
   api_node_modules:

@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config'
 
-// Integration tests: real Postgres (pet_portal_test), real repositories, fake provider.
 export default defineConfig({
   test: {
     include: ['test/integration/**/*.test.ts'],

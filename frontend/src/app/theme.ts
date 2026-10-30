@@ -1,12 +1,5 @@
 import { createTheme } from '@mui/material/styles'
 
-// The only place theme values live (section 18.2). CSS variables let component CSS files use
-// var(--mui-palette-*) and var(--mui-shape-borderRadius) without importing the theme.
-//
-// Colour: a deep-sea teal primary with its complement, a warm apricot, as the accent; warm
-// off-white canvas, white surfaces, hairline borders instead of shadows (ADR 0011).
-// Type: 16px base, body line-height 1.5, headings 1.2, a ~1.25 step scale, no uppercase buttons,
-// and secondary text dark enough for 7:1 contrast on white (ADR 0010).
 export const theme = createTheme({
   cssVariables: true,
   palette: {

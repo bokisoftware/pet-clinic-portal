@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
 import { credentials, loginUrl, user, userKeys } from '../../fixtures/seed.js'
 
-// Every seeded credential (section 16.3) logs in, lands on its portal, shows the right badge, logs out.
 test.describe('seeded credentials', () => {
   for (const key of userKeys()) {
     test(`${key} logs in and lands on the ${user(key).role} portal`, async ({ page }) => {
@@ -10,7 +9,6 @@ test.describe('seeded credentials', () => {
       await loginViaUi(page, key)
       await expect(page.getByTestId('shell-user-name')).toHaveText(user(key).displayName)
 
-      // Unread badge per section 16.3: hidden at 0, otherwise the count.
       const expected = user(key).expectedUnread
       await expect(page.getByTestId('notification-bell')).toBeVisible()
       if (expected === 0) await expect(page.getByTestId('notification-badge')).toBeHidden()

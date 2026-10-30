@@ -81,13 +81,11 @@ export function toClinicInput(v: ClinicFormValues): CreateClinicInput {
 type Props = {
   open: boolean
   clinic?: Clinic
-  /** Lets staff rename the portal (slug); admins creating a clinic always set it. */
   allowSlug?: boolean
   onSubmit: (body: CreateClinicInput) => Promise<void>
   onClose: () => void
 }
 
-// Create or edit a clinic. The slug is the owner-portal name; admins set it on create, staff may rename it (ADR 0009).
 export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
   const form = useForm<ClinicFormValues>({ defaultValues: toValues(clinic) })
   const rootError = form.formState.errors.root?.message

@@ -2,8 +2,6 @@ import { loadPrompt } from '../prompt.js'
 import type { Message, ModelProvider } from '../provider.js'
 import { ANALYTICS_TOOL_SPECS, runAnalyticsTool, type AnalyticsSource } from './tools/analytics.tools.js'
 
-// Section 11: a visible tool loop with a hard cap of 5 tool calls. No framework.
-
 export const MAX_TOOL_CALLS = 5
 
 export type ToolTrace = { name: string; arguments: Record<string, unknown>; result: unknown }

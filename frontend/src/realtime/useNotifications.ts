@@ -15,7 +15,6 @@ import { socket } from './socket'
 
 type ListPage = Awaited<ReturnType<typeof fetchNotifications>>
 
-// Section 12.7: TanStack Query owns the inbox; socket events patch the cache; `connect` refetches both.
 export function useNotifications() {
   const { status } = useAuth()
   const enabled = status === 'authenticated'

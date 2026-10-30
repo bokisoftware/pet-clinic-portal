@@ -1,7 +1,5 @@
 import { readFileSync } from 'node:fs'
 
-// Prompts are markdown files in prompts/, loaded once, interpolated with a tiny {{var}} helper (section 11).
-
 const cache = new Map<string, string>()
 
 export function loadPrompt(name: string): string {

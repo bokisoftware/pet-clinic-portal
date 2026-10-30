@@ -15,7 +15,7 @@ type OwnerKind = 'weight' | 'medication' | 'note'
 
 export type AddRecordValues = {
   kind: OwnerKind
-  occurredAt: string // datetime-local
+  occurredAt: string
   kg: string
   name: string
   dosage: string
@@ -25,7 +25,6 @@ export type AddRecordValues = {
 
 type Props = { open: boolean; onSubmit: (body: CreateRecordInput) => Promise<void>; onClose: () => void }
 
-/** Form values → API body for the kinds an owner may create (section 7). */
 export function toRecordInput(v: AddRecordValues): CreateRecordInput {
   const occurredAt = new Date(v.occurredAt).toISOString()
   if (v.kind === 'weight') return { kind: 'weight', occurredAt, data: { kg: Number(v.kg) } }
@@ -49,7 +48,6 @@ const FIELD_FOR_PATH: Record<string, keyof AddRecordValues> = {
   text: 'text',
 }
 
-// Owners add weight, medication and note records; vets have their own editor (step 13).
 export function AddRecordDialog({ open, onSubmit, onClose }: Props) {
   const form = useForm<AddRecordValues>({
     defaultValues: {

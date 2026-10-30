@@ -21,7 +21,6 @@ export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: s
 
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown }
 
-/** Kinds an owner may author (section 7). Vets may author every kind. */
 export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(['weight', 'medication', 'note'])
 
 export class RecordsService {
@@ -38,7 +37,6 @@ export class RecordsService {
     this.agent = new RecordsAgent(provider, VisitData)
   }
 
-  /** Vet only, same clinic: turns raw visit notes into a structured visit draft; nothing is persisted (section 10). */
   async structureVisitNotes(actor: Actor, petId: string, rawNotes: string): Promise<VisitDataT> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only vets structure visit notes')
     const pet = await this.readablePet(actor, petId, undefined)
@@ -47,13 +45,11 @@ export class RecordsService {
     return this.agent.structure(trimmed, { name: pet.name, species: pet.species })
   }
 
-  /** Records of a pet, newest first; readable by the owner, any vet of the clinic, or an admin naming the clinic. */
   async listForPet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow[]> {
     const pet = await this.readablePet(actor, petId, clinicIdForAdmin)
     return this.records.listByPet(pet.clinicId, pet.id)
   }
 
-  /** One record, with the same readers as the pet it belongs to. */
   async getById(actor: Actor, recordId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow> {
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const record = await this.records.findById(clinicId, recordId)
@@ -62,10 +58,6 @@ export class RecordsService {
     return record
   }
 
-  /**
-   * Creates a record: owners may add weight/medication/note, vets any kind; occurred_at cannot be in the
-   * future; `data` must match the kind's schema. Visit records get an owner-facing summary from the records agent.
-   */
   async create(actor: Actor, petId: string, input: CreateRecordInput): Promise<RecordRow> {
     if (actor.role === 'admin') throw new ForbiddenError('Admins do not author records')
     const pet = await this.readablePet(actor, petId, undefined)
@@ -86,7 +78,6 @@ export class RecordsService {
       input.data,
       `Invalid data for a ${input.kind} record`,
     )
-    // Visit records get an owner-facing summary from the records agent (section 7); a failure leaves it null.
     const summary = input.kind === 'visit' ? await this.summarizeVisit(data, pet) : null
     const created = await this.records.create({
       petId: pet.id,
@@ -98,7 +89,6 @@ export class RecordsService {
       summary,
     })
     if (actor.role === 'vet') {
-      // Emits record.created to the pet's owner when a vet adds any record (section 12.4).
       const owner = await this.owners.findById(pet.clinicId, pet.ownerId)
       if (owner) {
         await this.notifications.notify({
@@ -123,7 +113,6 @@ export class RecordsService {
     }
   }
 
-  /** The pet if the actor may read it: owner → own pet; vet → same clinic; admin → the named clinic. */
   private async readablePet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<Pet> {
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const pet = await this.pets.findById(clinicId, petId)

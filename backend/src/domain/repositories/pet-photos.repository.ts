@@ -4,14 +4,11 @@ import { petPhotos, type NewPetPhoto, type PetPhoto } from '../schema/pet-photos
 import { pets } from '../schema/pets.js'
 import { inClinic } from './_scoped.js'
 
-/** Everything about a photo except its bytes; enough to answer a conditional GET. */
 export type PetPhotoMeta = Omit<PetPhoto, 'data'>
 
 export interface PetPhotosRepo {
-  /** Replaces the pet's photo (one per pet) and stamps `pets.photo_updated_at`. */
   upsert(row: NewPetPhoto, now: Date): Promise<PetPhotoMeta>
   findByPet(clinicId: string, petId: string): Promise<PetPhoto | undefined>
-  /** Removes the photo and clears the marker; false when there was none. */
   remove(clinicId: string, petId: string, now: Date): Promise<boolean>
 }
 

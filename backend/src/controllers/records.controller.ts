@@ -11,8 +11,6 @@ import {
 } from '../schemas/records.schema.js'
 import type { RecordsService } from '../services/records.service.js'
 
-// /pets/:id/records and /records/:id (section 10). Registered at the /api/v1 prefix.
-
 const secured = { security: [{ bearerAuth: [] }] }
 
 export function recordsController(service: RecordsService): FastifyPluginAsyncTypebox {

@@ -5,7 +5,6 @@ import { connectSocket, disconnectSocket } from '../../../realtime/socket'
 
 type Props = { children: ReactNode }
 
-// Connects the Socket.IO singleton while a session exists and disconnects on logout (section 12.7).
 export function SocketProvider({ children }: Props) {
   const { status } = useAuth()
 

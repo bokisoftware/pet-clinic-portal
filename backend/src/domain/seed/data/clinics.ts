@@ -1,7 +1,6 @@
 import type { NewClinic } from '../../schema/clinics.js'
 import { must, type Manifest } from '../manifest.js'
 
-// Section 16.4: two clinics in different time zones.
 export function clinicRows(m: Manifest): NewClinic[] {
   const north = must(m.clinics, 'northPaws', 'clinics')
   const south = must(m.clinics, 'southTails', 'clinics')

@@ -11,7 +11,6 @@ type Props = {
   disabled?: boolean
 }
 
-// Email + password form shared by the clinic and admin login pages. The API is the authority on credentials.
 export function LoginForm({ onSubmit, disabled = false }: Props) {
   const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } })
   const rootError = form.formState.errors.root?.message

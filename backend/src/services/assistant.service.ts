@@ -18,10 +18,8 @@ export type AssistantReply = {
   suggestedAppointment?: { urgency: 'routine' | 'soon' | 'urgent'; durationMinutes: number }
 }
 
-// Section 7, assistant: scope is always { ownerId, petId }; retrieval never sees another owner's data.
 export class AssistantService {
   private readonly agent: AssistantAgent
-  /** Questions asked per owner per UTC day; moves to a table when a single instance is no longer enough. */
   private readonly usage = new Map<string, number>()
 
   constructor(
@@ -40,10 +38,6 @@ export class AssistantService {
 
   private readonly provider: ModelProvider
 
-  /**
-   * Answers an owner's question about their own pet from the pet's records and the clinic's (plus global)
-   * knowledge; 20 questions per owner per day; citations are limited to what was retrieved.
-   */
   async ask(actor: Actor, petId: string, question: string): Promise<AssistantReply> {
     if (actor.role !== 'owner' || !actor.clinicId) throw new ForbiddenError('Owner account required')
     const owner = await this.owners.findByUserId(actor.clinicId, actor.sub)
@@ -107,7 +101,6 @@ export class AssistantService {
     return reply
   }
 
-  /** Counts a question against today's quota and throws RateLimitError once it is exceeded. */
   private consume(ownerId: string): void {
     const key = `${ownerId}:${this.clock.now().toISOString().slice(0, 10)}`
     const used = this.usage.get(key) ?? 0

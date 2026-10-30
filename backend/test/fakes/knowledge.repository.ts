@@ -24,7 +24,7 @@ export function materializeArticle(row: NewKnowledgeArticle): KnowledgeArticle {
 function cosine(a: number[], b: number[]): number {
   let dot = 0
   for (let i = 0; i < Math.min(a.length, b.length); i++) dot += (a[i] ?? 0) * (b[i] ?? 0)
-  return 1 - dot // vectors are normalised
+  return 1 - dot
 }
 
 export class FakeKnowledgeRepository implements KnowledgeRepo {

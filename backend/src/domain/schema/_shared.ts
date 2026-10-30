@@ -1,7 +1,6 @@
 import { timestamp, uuid } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 
-// Columns every table carries (section 6).
 export const idColumn = () =>
   uuid('id')
     .primaryKey()

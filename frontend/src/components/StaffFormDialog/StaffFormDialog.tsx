@@ -41,7 +41,6 @@ type Props = {
   onClose: () => void
 }
 
-// Create a vet (email, password, name, specialties) or edit name and specialties (admin, and vets for themselves).
 export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Props) {
   const form = useForm<StaffFormValues>({
     defaultValues: { email: '', password: '', displayName: '', specialties: '' },

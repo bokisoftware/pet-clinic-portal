@@ -7,7 +7,7 @@ test.describe('vet patients', () => {
     await loginViaUi(page, 'benCarter')
     await page.getByTestId('nav-patients').click()
     await expect(page.getByTestId('patients-page')).toBeVisible()
-    await expect(page.getByTestId('patient-item')).toHaveCount(2) // Max, Luna
+    await expect(page.getByTestId('patient-item')).toHaveCount(2)
     await expect(page.getByTestId('patients-table')).not.toContainText(pet('rocky').name)
     await page.getByTestId('patient-search-input').fill('lun')
     await expect(page.getByTestId('patient-item')).toHaveCount(1)
@@ -23,7 +23,7 @@ test.describe('vet patients', () => {
     await expect(page.getByTestId('patient-owner')).toContainText(user('miaWalker').displayName)
     const items = page.getByTestId('record-item')
     await expect(items.first()).toBeVisible()
-    const before = await items.count() // other specs may have added to Max already (shared seed)
+    const before = await items.count()
     expect(before).toBeGreaterThanOrEqual(8)
 
     await page.getByTestId('add-record-button').click()
@@ -52,7 +52,7 @@ test.describe('vet patients', () => {
   })
 
   test('negative: a vet from clinic B cannot open a clinic A patient', async ({ page }) => {
-    await loginViaUi(page, 'weiChen') // south-tails
+    await loginViaUi(page, 'weiChen')
     await page.goto(`/clinic/patients/${pet('max').id}`)
     await expect(page.getByTestId('error-state')).toBeVisible()
     await expect(page.getByTestId('patient-name')).toHaveCount(0)

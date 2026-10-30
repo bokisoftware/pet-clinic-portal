@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Runs inside the e2e container against the production images (section 14).
-// BASE_URL, API_URL and SEED_MANIFEST are set by docker-compose.test.yml.
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -16,7 +14,6 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  // The login smoke (section 16.5 badge counts) runs first and alone, before any spec creates notifications.
   projects: [
     { name: 'smoke', testMatch: /auth\/login\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     {

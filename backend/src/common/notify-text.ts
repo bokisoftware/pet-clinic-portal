@@ -1,7 +1,5 @@
 import { toZonedParts } from './time.js'
 
-// Human-readable fragments for notification titles (section 12.4), e.g. "Tue 10:00" in the clinic time zone.
-
 const DAYS: Record<string, string> = {
   mon: 'Mon',
   tue: 'Tue',

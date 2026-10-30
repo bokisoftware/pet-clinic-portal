@@ -6,8 +6,6 @@ import { AuthResponse, LoginBody, LogoutResponse, MeResponse, RegisterBody } fro
 import { errorResponses } from '../schemas/common.schema.js'
 import type { AuthResult, AuthService } from '../services/auth.service.js'
 
-// Routes: /auth/register, /auth/login, /auth/refresh, /auth/logout, /me (section 10).
-
 export function authController(
   service: AuthService,
   tokens: TokenService,

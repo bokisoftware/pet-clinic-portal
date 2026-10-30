@@ -19,7 +19,6 @@ import { toUuid } from '../../../../lib/ids'
 
 const DURATIONS = [15, 30, 60]
 
-// Staff → date → slot (section 3). Availability comes from the API; the API also enforces every rule.
 export function BookAppointmentPage() {
   const { clinicSlug = '' } = useParams()
   const [search] = useSearchParams()

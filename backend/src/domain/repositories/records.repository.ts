@@ -6,7 +6,6 @@ import { records, type NewRecord, type RecordRow } from '../schema/records.js'
 import { users } from '../schema/users.js'
 import { inClinic } from './_scoped.js'
 
-/** A vaccination whose next due date falls in a window, with what the reminder needs (section 12.6). */
 export type VaccinationDue = {
   recordId: string
   clinicId: string
@@ -20,10 +19,8 @@ export type VaccinationDue = {
 export interface RecordsRepo {
   create(row: NewRecord): Promise<RecordRow>
   findById(clinicId: string, recordId: string): Promise<RecordRow | undefined>
-  /** Newest first. */
   listByPet(clinicId: string, petId: string, limit?: number): Promise<RecordRow[]>
   update(clinicId: string, recordId: string, patch: Partial<NewRecord>): Promise<RecordRow | undefined>
-  /** Jobs only (section 12.6): vaccination records due in [from, to] (dates), pet not archived, owner active. */
   findVaccinationsDueAllClinics(from: string, to: string): Promise<VaccinationDue[]>
 }
 

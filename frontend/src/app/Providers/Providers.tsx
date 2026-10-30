@@ -13,7 +13,6 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 10_000, refetchOnWindowFocus: false } },
 })
 
-// injectFirst: MUI styles go in before ours, so component CSS files override MUI defaults at equal specificity.
 export function Providers({ children }: Props) {
   return (
     <StyledEngineProvider injectFirst>
