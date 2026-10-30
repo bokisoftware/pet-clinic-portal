@@ -8,6 +8,8 @@ import {
   AskAdminBody,
   AskAdminResponse,
   CreateArticleBody,
+  DraftArticleBody,
+  DraftArticleResponse,
   ToolResult,
   UpdateArticleBody,
 } from '../schemas/admin.schema.js'
@@ -80,6 +82,23 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async (request, reply) => reply.status(201).send(toArticle(await service.createArticle(request.body))),
+    )
+
+    app.post(
+      '/knowledge/draft',
+      {
+        preHandler: admin.preHandler,
+        schema: {
+          tags: ['admin'],
+          summary: 'Draft an article body from its title with the local model (admin); nothing is saved',
+          security: admin.security,
+          body: DraftArticleBody,
+          response: { 200: DraftArticleResponse, ...errorResponses(400, 401, 403, 502) },
+        },
+      },
+      async (request) => ({
+        body: await service.draftArticle(request.body.title, request.body.species ?? []),
+      }),
     )
 
     app.post(

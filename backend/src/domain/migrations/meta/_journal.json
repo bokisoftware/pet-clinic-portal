@@ -22,6 +22,13 @@
       "when": 1792358074272,
       "tag": "0002_pet_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793399541442,
+      "tag": "0003_local_embeddings",
+      "breakpoints": true
     }
   ]
 }

@@ -2,21 +2,17 @@ import { Type } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import { interpolate, loadPrompt } from '../prompt.js'
 import type { ModelProvider } from '../provider.js'
+import { parseJson } from './json.js'
 
 export const TriageOutput = Type.Object({
   urgency: Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')]),
-  note: Type.String(),
-  durationMinutes: Type.Union([Type.Literal(15), Type.Literal(30), Type.Literal(60)]),
+  note: Type.String({ minLength: 1 }),
 })
 
 export type TriageInput = { reason: string; species: string; ageYears: number | null }
-export type TriageResult = {
-  urgency: 'routine' | 'soon' | 'urgent'
-  note: string
-  durationMinutes: 15 | 30 | 60
-}
+export type TriageResult = { urgency: 'routine' | 'soon' | 'urgent'; note: string }
 
-export const TRIAGE_TIMEOUT_MS = 5000
+export const TRIAGE_TIMEOUT_MS = 8000
 
 export class TriageAgent {
   constructor(
@@ -30,44 +26,37 @@ export class TriageAgent {
       age: input.ageYears === null ? 'unknown' : `${input.ageYears} years`,
     })
     try {
-      const completion = await withTimeout(
+      const completion = await withDeadline(
         this.provider.complete({
           system,
           messages: [{ role: 'user', content: JSON.stringify({ reason: input.reason }) }],
           json: TriageOutput,
-          maxTokens: 200,
+          maxTokens: 400,
+          timeoutMs: this.timeoutMs,
         }),
         this.timeoutMs,
       )
-      const raw: unknown = completion.json ?? safeParse(completion.text)
+      const raw: unknown = completion.json ?? parseJson(completion.text)
       if (!Value.Check(TriageOutput, raw)) return null
-      return { urgency: raw.urgency, note: raw.note, durationMinutes: raw.durationMinutes }
+      return { urgency: raw.urgency, note: raw.note.trim() }
     } catch {
       return null
     }
   }
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`triage timed out after ${ms}ms`)), ms)
+    const timer = setTimeout(() => reject(new Error(`triage gave up after ${ms}ms`)), ms)
     promise.then(
-      (v) => {
+      (value) => {
         clearTimeout(timer)
-        resolve(v)
+        resolve(value)
       },
-      (e: unknown) => {
+      (error: unknown) => {
         clearTimeout(timer)
-        reject(e instanceof Error ? e : new Error(String(e)))
+        reject(error instanceof Error ? error : new Error(String(error)))
       },
     )
   })
-}
-
-function safeParse(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return undefined
-  }
 }

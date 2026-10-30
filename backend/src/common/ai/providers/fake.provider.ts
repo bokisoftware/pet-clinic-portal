@@ -1,6 +1,12 @@
-import type { CompleteRequest, Completion, ModelProvider, ToolCall } from '../provider.js'
+import {
+  EMBEDDING_DIMENSIONS,
+  type CompleteRequest,
+  type Completion,
+  type ModelProvider,
+  type ToolCall,
+} from '../provider.js'
 
-const DIMENSIONS = 1536
+const DIMENSIONS = EMBEDDING_DIMENSIONS
 
 function hash32(text: string): number {
   let h = 0x811c9dc5
@@ -62,15 +68,25 @@ function parseJson(text: string): Record<string, unknown> | undefined {
   }
 }
 
+function parseJsonArray(text: string): unknown[] {
+  try {
+    const value: unknown = JSON.parse(text)
+    return Array.isArray(value) ? value : []
+  } catch {
+    return []
+  }
+}
+
 function str(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback
 }
 
 export class FakeProvider implements ModelProvider {
   readonly name = 'fake' as const
+  readonly retrievalMaxDistance = 2
   readonly requests: CompleteRequest[] = []
 
-  async embed(texts: string[]): Promise<number[][]> {
+  async embed(texts: string[], _purpose?: unknown): Promise<number[][]> {
     return texts.map(fakeEmbedding)
   }
 
@@ -119,13 +135,12 @@ export class FakeProvider implements ModelProvider {
         note: urgent
           ? 'Mentions bleeding or breathing trouble: see as soon as possible.'
           : 'No red flags in the description.',
-        durationMinutes: 30,
       }
       return { text: JSON.stringify(json), json, usage }
     }
 
     if (agent === 'records-structure') {
-      const notes = str(context['rawNotes'])
+      const notes = str(context['rawNotes'], lastUser(req))
       const firstLine =
         notes
           .split('\n')
@@ -150,15 +165,22 @@ export class FakeProvider implements ModelProvider {
       const hasToolResult = req.messages.some((m) => m.role === 'tool')
       const tool = req.tools?.[0]
       if (!hasToolResult && tool) {
-        const clinicId = str(context['clinicId'])
-        const toolCalls: ToolCall[] = [
-          { id: 'call-1', name: tool.name, arguments: clinicId ? { clinicId } : {} },
-        ]
+        const toolCalls: ToolCall[] = [{ id: 'call-1', name: tool.name, arguments: {} }]
         return { text: '', toolCalls, usage }
       }
       const toolMessage = [...req.messages].reverse().find((m) => m.role === 'tool')
       const result = toolMessage && toolMessage.role === 'tool' ? toolMessage.content : 'no data'
       return { text: `Based on the data: ${result}`, usage }
+    }
+
+    if (agent === 'patient-synopsis') {
+      const records: unknown[] = parseJsonArray(lastUser(req))
+      return { text: `${records.length} records on file.\nNo red flags in the scripted history.`, usage }
+    }
+
+    if (agent === 'article-draft') {
+      const title = lastUser(req)
+      return { text: `What ${title.toLowerCase()} means for your pet.\n\nWhen to call the clinic.`, usage }
     }
 
     return { text: `Scripted response (${agent})`, usage }

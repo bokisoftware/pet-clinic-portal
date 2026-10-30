@@ -1,8 +1,10 @@
 import { AnalyticsAgent, type AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js'
+import { ArticleDraftAgent } from '../common/ai/agents/article-draft.agent.js'
 import type { AnalyticsSource, RangeFilter } from '../common/ai/agents/tools/analytics.tools.js'
 import { embedArticle } from '../common/ai/embeddings.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { NotFoundError, ValidationError } from '../common/errors.js'
+import type { Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js'
@@ -21,6 +23,7 @@ export type ArticleWithChunks = { article: KnowledgeArticle; chunkCount: number 
 
 export class AdminService {
   private readonly analytics: AnalyticsAgent
+  private readonly articleDraft: ArticleDraftAgent
 
   constructor(
     private readonly clinics: ClinicsRepo,
@@ -28,8 +31,10 @@ export class AdminService {
     private readonly pets: PetsRepo,
     private readonly knowledge: KnowledgeRepo,
     private readonly provider: ModelProvider,
+    private readonly clock: Clock,
   ) {
     this.analytics = new AnalyticsAgent(provider, this.analyticsSource())
+    this.articleDraft = new ArticleDraftAgent(provider)
   }
 
   async listClinics(): Promise<Clinic[]> {
@@ -39,8 +44,13 @@ export class AdminService {
   async ask(question: string, clinicId?: string): Promise<AnalyticsAnswer> {
     const trimmed = question.trim()
     if (!trimmed) throw new ValidationError('Question is empty', [{ path: 'question', message: 'Required' }])
-    if (clinicId) await this.assertClinic(clinicId)
-    return this.analytics.run(clinicId ? { question: trimmed, clinicId } : { question: trimmed })
+    const today = this.clock.now().toISOString().slice(0, 10)
+    const clinic = clinicId ? await this.requireClinic(clinicId) : null
+    return this.analytics.run(
+      clinic
+        ? { question: trimmed, today, clinic: { id: clinic.id, name: clinic.name } }
+        : { question: trimmed, today },
+    )
   }
 
   private analyticsSource(): AnalyticsSource {
@@ -60,7 +70,7 @@ export class AdminService {
         return {
           completedAppointments: t.count,
           totalMinutes: t.minutes,
-          proxy: t.count * (t.count === 0 ? 0 : Math.round(t.minutes / t.count)),
+          proxy: t.minutes,
         }
       },
     }
@@ -76,20 +86,25 @@ export class AdminService {
 
   async createArticle(input: ArticleInput): Promise<ArticleWithChunks> {
     await this.assertClinic(input.clinicId)
+    const body = input.body.trim()
+    const chunks = await embedArticle(this.provider, body)
     const article = await this.knowledge.create({
       clinicId: input.clinicId ?? null,
       title: input.title.trim(),
-      body: input.body.trim(),
+      body,
       species: input.species ?? null,
       published: input.published ?? false,
     })
-    const chunkCount = await this.reembed(article)
+    const chunkCount = await this.knowledge.replaceChunks(article.id, chunks)
     return { article, chunkCount }
   }
 
   async updateArticle(id: string, patch: Partial<ArticleInput>): Promise<ArticleWithChunks> {
     const existing = await this.knowledge.findById(id)
     if (!existing) throw new NotFoundError('Article not found')
+    const newBody = patch.body?.trim()
+    const chunks =
+      newBody !== undefined && newBody !== existing.body ? await embedArticle(this.provider, newBody) : null
     if (patch.clinicId !== undefined) await this.assertClinic(patch.clinicId)
     const changes: Partial<KnowledgeArticle> = {}
     if (patch.title !== undefined) changes.title = patch.title.trim()
@@ -99,22 +114,36 @@ export class AdminService {
     if (patch.clinicId !== undefined) changes.clinicId = patch.clinicId
     const article = await this.knowledge.update(id, changes)
     if (!article) throw new NotFoundError('Article not found')
-    const chunkCount =
-      patch.body !== undefined && patch.body.trim() !== existing.body
-        ? await this.reembed(article)
-        : await this.knowledge.countChunks(id)
+    const chunkCount = chunks
+      ? await this.knowledge.replaceChunks(article.id, chunks)
+      : await this.knowledge.countChunks(id)
     return { article, chunkCount }
   }
 
-  private async reembed(article: KnowledgeArticle): Promise<number> {
-    const chunks = await embedArticle(this.provider, article.body)
-    return this.knowledge.replaceChunks(article.id, chunks)
+  async draftArticle(title: string, species: string[]): Promise<string> {
+    const trimmed = title.trim()
+    if (!trimmed) throw new ValidationError('Title is empty', [{ path: 'title', message: 'Required' }])
+    return this.articleDraft.run({ title: trimmed, species })
+  }
+
+  async reindexKnowledge(): Promise<{ articles: number; chunks: number }> {
+    let chunkTotal = 0
+    const articles = await this.knowledge.listAll()
+    for (const article of articles) {
+      const chunks = await embedArticle(this.provider, article.body)
+      chunkTotal += await this.knowledge.replaceChunks(article.id, chunks)
+    }
+    return { articles: articles.length, chunks: chunkTotal }
   }
 
   private async assertClinic(clinicId: string | null | undefined): Promise<void> {
-    if (!clinicId) return
+    if (clinicId) await this.requireClinic(clinicId)
+  }
+
+  private async requireClinic(clinicId: string): Promise<Clinic> {
     const clinic = await this.clinics.findById(clinicId)
     if (!clinic)
       throw new ValidationError('Unknown clinic', [{ path: 'clinicId', message: 'No clinic with this id' }])
+    return clinic
   }
 }

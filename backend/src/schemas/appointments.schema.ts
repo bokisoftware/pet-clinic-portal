@@ -84,3 +84,5 @@ export const BriefResponse = Type.Object({
     }),
   ),
 })
+
+export const SynopsisResponse = Type.Object({ lines: Type.Array(Type.String()) })

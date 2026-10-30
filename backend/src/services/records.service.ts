@@ -24,7 +24,7 @@ export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: un
 export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(['weight', 'medication', 'note'])
 
 export class RecordsService {
-  private readonly agent: RecordsAgent<typeof VisitData>
+  private readonly agent: RecordsAgent
 
   constructor(
     private readonly records: RecordsRepo,
@@ -34,7 +34,7 @@ export class RecordsService {
     provider: ModelProvider,
     private readonly clock: Clock,
   ) {
-    this.agent = new RecordsAgent(provider, VisitData)
+    this.agent = new RecordsAgent(provider)
   }
 
   async structureVisitNotes(actor: Actor, petId: string, rawNotes: string): Promise<VisitDataT> {
@@ -42,7 +42,8 @@ export class RecordsService {
     const pet = await this.readablePet(actor, petId, undefined)
     const trimmed = rawNotes.trim()
     if (!trimmed) throw new ValidationError('Notes are empty', [{ path: 'rawNotes', message: 'Required' }])
-    return this.agent.structure(trimmed, { name: pet.name, species: pet.species })
+    const today = this.clock.now().toISOString().slice(0, 10)
+    return this.agent.structure(trimmed, { name: pet.name, species: pet.species }, today)
   }
 
   async listForPet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow[]> {

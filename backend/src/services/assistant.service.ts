@@ -1,4 +1,4 @@
-import { AssistantAgent } from '../common/ai/agents/assistant.agent.js'
+import { AssistantAgent, type ConversationTurn } from '../common/ai/agents/assistant.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { retrieve, type RetrievalSources } from '../common/ai/retrieval.js'
 import { ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js'
@@ -38,30 +38,32 @@ export class AssistantService {
 
   private readonly provider: ModelProvider
 
-  async ask(actor: Actor, petId: string, question: string): Promise<AssistantReply> {
+  async ask(
+    actor: Actor,
+    petId: string,
+    question: string,
+    history: ConversationTurn[] = [],
+  ): Promise<AssistantReply> {
     if (actor.role !== 'owner' || !actor.clinicId) throw new ForbiddenError('Owner account required')
     const owner = await this.owners.findByUserId(actor.clinicId, actor.sub)
     if (!owner) throw new ForbiddenError('Owner profile not found')
     const pet = await this.pets.findById(owner.clinicId, petId)
     if (!pet) throw new NotFoundError('Pet not found')
     if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
-    this.consume(owner.id)
+    const quotaKey = this.checkQuota(owner.id)
 
     const clinic = await this.clinics.findById(owner.clinicId)
     const sources: RetrievalSources = {
-      searchKnowledge: (scope, embedding, limit) =>
-        this.knowledge
-          .searchChunks(pet.clinicId, pet.species, embedding, limit)
-          .then((hits) => (scope.petId === pet.id ? hits : [])),
-      recentRecords: async (scope, limit) => {
-        if (scope.ownerId !== owner.id) return []
+      searchKnowledge: (_scope, embedding, limit) =>
+        this.knowledge.searchChunks(pet.clinicId, pet.species, embedding, limit),
+      recentRecords: async (_scope, limit) => {
         const rows = await this.records.listByPet(pet.clinicId, pet.id, limit)
-        return rows.map((r) => ({
-          id: r.id,
-          kind: r.kind,
-          occurredAt: r.occurredAt.toISOString(),
-          data: r.data,
-          summary: r.summary,
+        return rows.map((row) => ({
+          id: row.id,
+          kind: row.kind,
+          occurredAt: row.occurredAt.toISOString(),
+          data: row.data,
+          summary: row.summary,
         }))
       },
     }
@@ -73,25 +75,28 @@ export class AssistantService {
     })
     const result = await this.agent.run({
       question,
+      history,
       petName: pet.name,
       species: pet.species,
       clinicName: clinic?.name ?? 'your clinic',
+      today: this.clock.now().toISOString().slice(0, 10),
       chunks: context.chunks,
       records: context.records,
     })
+    this.usage.set(quotaKey, (this.usage.get(quotaKey) ?? 0) + 1)
 
     const citations: Citation[] = []
-    for (const c of result.citations) {
-      if (c.articleId) {
-        const hit = context.chunks.find((h) => h.articleId === c.articleId)
-        if (hit && !citations.some((x) => x.articleId === c.articleId))
-          citations.push({ articleId: c.articleId, label: hit.title })
-      } else if (c.recordId) {
-        const rec = context.records.find((r) => r.id === c.recordId)
-        if (rec && !citations.some((x) => x.recordId === c.recordId))
+    for (const citation of result.citations) {
+      if (citation.articleId) {
+        const hit = context.chunks.find((chunk) => chunk.articleId === citation.articleId)
+        if (hit && !citations.some((existing) => existing.articleId === citation.articleId))
+          citations.push({ articleId: citation.articleId, label: hit.title })
+      } else if (citation.recordId) {
+        const record = context.records.find((row) => row.id === citation.recordId)
+        if (record && !citations.some((existing) => existing.recordId === citation.recordId))
           citations.push({
-            recordId: c.recordId,
-            label: `${rec.kind} record, ${rec.occurredAt.slice(0, 10)}`,
+            recordId: citation.recordId,
+            label: `${record.kind} record, ${record.occurredAt.slice(0, 10)}`,
           })
       }
     }
@@ -101,11 +106,12 @@ export class AssistantService {
     return reply
   }
 
-  private consume(ownerId: string): void {
-    const key = `${ownerId}:${this.clock.now().toISOString().slice(0, 10)}`
-    const used = this.usage.get(key) ?? 0
-    if (used >= this.dailyLimit)
+  private checkQuota(ownerId: string): string {
+    const today = this.clock.now().toISOString().slice(0, 10)
+    for (const key of this.usage.keys()) if (!key.endsWith(today)) this.usage.delete(key)
+    const key = `${ownerId}:${today}`
+    if ((this.usage.get(key) ?? 0) >= this.dailyLimit)
       throw new RateLimitError(`You have reached today's limit of ${this.dailyLimit} questions`)
-    this.usage.set(key, used + 1)
+    return key
   }
 }

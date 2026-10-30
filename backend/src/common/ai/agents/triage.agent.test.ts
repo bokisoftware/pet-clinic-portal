@@ -7,7 +7,7 @@ describe('TriageAgent', () => {
     const agent = new TriageAgent(new FakeProvider())
     expect(
       await agent.run({ reason: 'Coughing and short of breath', species: 'dog', ageYears: 7 }),
-    ).toMatchObject({ urgency: 'urgent', durationMinutes: 30 })
+    ).toMatchObject({ urgency: 'urgent' })
     expect(await agent.run({ reason: 'Annual check-up', species: 'cat', ageYears: null })).toMatchObject({
       urgency: 'routine',
     })

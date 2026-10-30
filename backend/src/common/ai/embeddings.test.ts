@@ -1,3 +1,4 @@
+import { EMBEDDING_DIMENSIONS } from './provider.js'
 import { describe, expect, it } from 'vitest'
 import { approxTokens, chunkText, embedArticle } from './embeddings.js'
 import { FakeProvider } from './providers/fake.provider.js'
@@ -28,6 +29,6 @@ describe('chunkText', () => {
       `${paragraph(1, 300)}\n\n${paragraph(2, 300)}\n\n${paragraph(3, 300)}`,
     )
     expect(result.length).toBeGreaterThanOrEqual(2)
-    for (const c of result) expect(c.embedding).toHaveLength(1536)
+    for (const c of result) expect(c.embedding).toHaveLength(EMBEDDING_DIMENSIONS)
   })
 })

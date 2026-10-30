@@ -73,19 +73,37 @@ export const ANALYTICS_TOOL_SPECS: ToolSpec[] = [
   },
 ]
 
+function toDate(value: string | undefined): Date | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date
+}
+
 function toRange(args: { clinicId?: string; from?: string; to?: string }): RangeFilter {
   const out: RangeFilter = {}
   if (args.clinicId) out.clinicId = args.clinicId
-  if (args.from) out.from = new Date(args.from)
-  if (args.to) out.to = new Date(args.to)
+  const from = toDate(args.from)
+  const to = toDate(args.to)
+  if (from) out.from = from
+  if (to) out.to = to
   return out
+}
+
+export function scopedArguments(
+  name: string,
+  modelArgs: Record<string, unknown>,
+  scopeClinicId: string | undefined,
+): Record<string, unknown> {
+  return scopeClinicId && name !== 'patientsByClinic' ? { ...modelArgs, clinicId: scopeClinicId } : modelArgs
 }
 
 export async function runAnalyticsTool(
   source: AnalyticsSource,
   name: string,
-  args: Record<string, unknown>,
+  modelArgs: Record<string, unknown>,
+  scopeClinicId?: string,
 ): Promise<unknown> {
+  const args = scopedArguments(name, modelArgs, scopeClinicId)
   switch (name) {
     case 'countAppointments': {
       if (!Value.Check(CountArgs, args))
@@ -105,7 +123,11 @@ export async function runAnalyticsTool(
     }
     case 'patientsByClinic':
       if (!Value.Check(RangeArgs, args)) return { error: 'invalid arguments', expected: 'from?, to?' }
-      return { byClinic: await source.patientsByClinic(toRange(args)) }
+      return {
+        byClinic: (await source.patientsByClinic(toRange(args))).filter(
+          (row) => !scopeClinicId || row.clinicId === scopeClinicId,
+        ),
+      }
     case 'revenueProxy':
       if (!Value.Check(RangeArgs, args))
         return { error: 'invalid arguments', expected: 'clinicId?, from?, to?' }

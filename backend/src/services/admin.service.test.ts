@@ -1,7 +1,9 @@
+import { EMBEDDING_DIMENSIONS } from '../common/ai/provider.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeProvider } from '../common/ai/providers/fake.provider.js'
 import { NotFoundError, ValidationError } from '../common/errors.js'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
+import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeKnowledgeRepository } from '../../test/fakes/knowledge.repository.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
@@ -31,6 +33,7 @@ describe('AdminService knowledge', () => {
       new FakePetsRepository(owners, users),
       knowledge,
       new FakeProvider(),
+      new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
     )
     clinicId = (
       await clinics.create({ slug: 'a', name: 'A', address: '', timezone: 'UTC', openingHours: closed })
@@ -47,7 +50,7 @@ describe('AdminService knowledge', () => {
     })
     expect(r.article.title).toBe('Ears')
     expect(r.chunkCount).toBeGreaterThanOrEqual(2)
-    expect(knowledge.chunks.get(r.article.id)?.[0]?.embedding).toHaveLength(1536)
+    expect(knowledge.chunks.get(r.article.id)?.[0]?.embedding).toHaveLength(EMBEDDING_DIMENSIONS)
   })
 
   it('a global article has no clinic; an unknown clinic is a ValidationError', async () => {

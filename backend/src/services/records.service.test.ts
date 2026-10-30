@@ -139,7 +139,7 @@ describe('RecordsService', () => {
       ).rejects.toBeInstanceOf(ValidationError)
     })
 
-    it('vaccination records take a vaccine and an optional next due date; visit records a diagnosis and medications', async () => {
+    it('vaccination records take a vaccine and an optional next due date; visit records a diagnosis and medications, duration optional', async () => {
       await expect(
         service.create(vetA, maxId, {
           kind: 'vaccination',
@@ -151,9 +151,15 @@ describe('RecordsService', () => {
         service.create(vetA, maxId, {
           kind: 'visit',
           occurredAt: '2026-06-15T09:00:00.000Z',
-          data: { diagnosis: 'x', medications: [{ name: 'a', dosage: 'b' }] },
+          data: { diagnosis: 'x', medications: [{ name: '', dosage: 'b' }] },
         }),
       ).rejects.toBeInstanceOf(ValidationError)
+      const asNeeded = await service.create(vetA, maxId, {
+        kind: 'visit',
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { diagnosis: 'x', medications: [{ name: 'a', dosage: 'as needed' }] },
+      })
+      expect(asNeeded.kind).toBe('visit')
       const ok = await service.create(vetA, maxId, {
         kind: 'visit',
         occurredAt: '2026-06-15T09:00:00.000Z',

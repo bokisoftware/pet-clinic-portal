@@ -1,3 +1,4 @@
+import { EMBEDDING_DIMENSIONS } from '../provider.js'
 import { describe, expect, it } from 'vitest'
 import { fakeEmbedding, FakeProvider } from './fake.provider.js'
 
@@ -6,12 +7,12 @@ function cosine(a: number[], b: number[]): number {
 }
 
 describe('FakeProvider', () => {
-  it('embeds deterministically into 1536 normalised dimensions, and related texts land closer', () => {
+  it('embeds deterministically into the configured number of normalised dimensions, and related texts land closer', () => {
     const a = fakeEmbedding('Dry your dog’s ears after swimming')
     const b = fakeEmbedding('Dry your dog’s ears after swimming')
     const c = fakeEmbedding('Dog ears: dry them after a swim')
     const d = fakeEmbedding('Quarterly tax filing deadlines for small businesses')
-    expect(a).toHaveLength(1536)
+    expect(a).toHaveLength(EMBEDDING_DIMENSIONS)
     expect(a).toEqual(b)
     expect(Math.abs(cosine(a, a) - 1)).toBeLessThan(1e-9)
     expect(cosine(a, c)).toBeGreaterThan(cosine(a, d))
@@ -55,7 +56,7 @@ describe('FakeProvider', () => {
       system: '# agent: triage',
       messages: [{ role: 'user', content: JSON.stringify({ reason: 'There is blood in his urine' }) }],
     })
-    expect(urgent.json).toMatchObject({ urgency: 'urgent', durationMinutes: 30 })
+    expect(urgent.json).toMatchObject({ urgency: 'urgent' })
     const routine = await p.complete({
       system: '# agent: triage',
       messages: [{ role: 'user', content: JSON.stringify({ reason: 'Annual check-up' }) }],
@@ -95,9 +96,7 @@ describe('FakeProvider', () => {
       messages: [{ role: 'user', content: JSON.stringify({ question: 'How many?', clinicId: 'c1' }) }],
       tools,
     })
-    expect(first.toolCalls).toEqual([
-      { id: 'call-1', name: 'countAppointments', arguments: { clinicId: 'c1' } },
-    ])
+    expect(first.toolCalls).toEqual([{ id: 'call-1', name: 'countAppointments', arguments: {} }])
     const second = await p.complete({
       system: '# agent: analytics',
       messages: [

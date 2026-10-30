@@ -71,5 +71,70 @@ services:
       timeout: 3s
       retries: 20
 
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
+    profiles: [ai]
+    volumes:
+      - ${MODELS_DIR:?set MODELS_DIR in .env}:/models:ro
+    command: >-
+      -m /models/${AI_CHAT_GGUF:-gpt-oss-20b-MXFP4.gguf} --alias chat
+      --host 0.0.0.0 --port 8080 -ngl 99 -c ${AI_CHAT_CONTEXT:-32768} --parallel 4 --jinja
+    ports:
+      - "127.0.0.1:${LLM_PORT:-8180}:8080"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+
+  embed:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
+    profiles: [ai]
+    volumes:
+      - ${MODELS_DIR:?set MODELS_DIR in .env}:/models:ro
+    command: >-
+      -m /models/${AI_EMBED_GGUF:-nomic-embed-text-v1.5.f16.gguf} --alias embed --embedding
+      --host 0.0.0.0 --port 8080 -ngl 0 -c 2048 -b 2048 -ub 2048 --parallel 2
+    ports:
+      - "127.0.0.1:${EMBED_PORT:-8181}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+
+  rerank:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
+    profiles: [ai]
+    volumes:
+      - ${MODELS_DIR:?set MODELS_DIR in .env}:/models:ro
+    command: >-
+      -m /models/${AI_RERANK_GGUF:-bge-reranker-v2-m3-FP16.gguf} --alias rerank --reranking
+      --host 0.0.0.0 --port 8080 -ngl 99 -c 4096 -b 4096 -ub 4096 --parallel 1
+    ports:
+      - "127.0.0.1:${RERANK_PORT:-8182}:8080"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+
 volumes:
   pgdata:

@@ -1,56 +1,83 @@
-import type { Static, TSchema } from '@sinclair/typebox'
+import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import { UpstreamError } from '../../errors.js'
 import { interpolate, loadPrompt } from '../prompt.js'
 import type { ModelProvider } from '../provider.js'
+import { parseJson } from './json.js'
 
 export type PetContext = { name: string; species: string }
 
-export class RecordsAgent<TVisit extends TSchema> {
-  constructor(
-    private readonly provider: ModelProvider,
-    private readonly visitSchema: TVisit,
-  ) {}
+export type VisitMedicationDraft = { name: string; dosage: string; durationDays?: number }
+export type VisitDraft = { diagnosis: string; medications: VisitMedicationDraft[]; followUpAt?: string }
 
-  async structure(rawNotes: string, pet: PetContext): Promise<Static<TVisit>> {
-    const system = interpolate(loadPrompt('records-structure'), { petName: pet.name, species: pet.species })
+const ModelVisitDraft = Type.Object({
+  diagnosis: Type.String(),
+  medications: Type.Array(
+    Type.Object({
+      name: Type.String(),
+      dosage: Type.String(),
+      durationDays: Type.Union([Type.Integer(), Type.Null()]),
+    }),
+  ),
+  followUpAt: Type.Optional(Type.String()),
+})
+type ModelVisitDraft = Static<typeof ModelVisitDraft>
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+const MAX_MEDICATIONS = 20
+
+function toDraft(raw: ModelVisitDraft, today: string): VisitDraft {
+  const diagnosis = raw.diagnosis.trim().slice(0, 500)
+  if (!diagnosis) throw new UpstreamError('The model did not find a diagnosis in the notes')
+  const medications = raw.medications
+    .map((medication) => ({
+      name: medication.name.trim().slice(0, 120),
+      dosage: medication.dosage.trim().slice(0, 200),
+      durationDays: medication.durationDays,
+    }))
+    .filter((medication) => medication.name && medication.dosage)
+    .slice(0, MAX_MEDICATIONS)
+    .map((medication): VisitMedicationDraft => {
+      const days = medication.durationDays
+      return days !== null && days >= 1 && days <= 3650
+        ? { name: medication.name, dosage: medication.dosage, durationDays: days }
+        : { name: medication.name, dosage: medication.dosage }
+    })
+  const draft: VisitDraft = { diagnosis, medications }
+  const followUp = raw.followUpAt?.trim()
+  if (followUp && ISO_DATE.test(followUp) && !Number.isNaN(Date.parse(followUp)) && followUp >= today)
+    draft.followUpAt = followUp
+  return draft
+}
+
+export class RecordsAgent {
+  constructor(private readonly provider: ModelProvider) {}
+
+  async structure(rawNotes: string, pet: PetContext, today: string): Promise<VisitDraft> {
+    const system = interpolate(loadPrompt('records-structure'), {
+      petName: pet.name,
+      species: pet.species,
+      today,
+    })
     const completion = await this.provider.complete({
       system,
-      messages: [{ role: 'user', content: JSON.stringify({ rawNotes }) }],
-      json: this.visitSchema,
-      maxTokens: 600,
+      messages: [{ role: 'user', content: rawNotes }],
+      json: ModelVisitDraft,
     })
-    const raw: unknown = completion.json ?? safeParse(completion.text)
-    const cleaned: unknown = JSON.parse(JSON.stringify(Value.Clean(this.visitSchema, raw) ?? null))
-    if (!Value.Check(this.visitSchema, cleaned))
-      throw new UpstreamError('The model returned a visit draft that does not match the schema')
-    return cleaned
+    const raw: unknown = completion.json ?? parseJson(completion.text)
+    if (!Value.Check(ModelVisitDraft, raw))
+      throw new UpstreamError('The model returned a visit draft in an unexpected shape')
+    return toDraft(raw, today)
   }
 
-  async summarize(
-    visit: {
-      diagnosis: string
-      medications: { name: string; dosage: string; durationDays: number }[]
-      followUpAt?: string
-    },
-    pet: PetContext,
-  ): Promise<string> {
+  async summarize(visit: VisitDraft, pet: PetContext): Promise<string> {
     const system = interpolate(loadPrompt('records-summarize'), { petName: pet.name, species: pet.species })
     const completion = await this.provider.complete({
       system,
       messages: [{ role: 'user', content: JSON.stringify({ petName: pet.name, ...visit }) }],
-      maxTokens: 300,
     })
     const text = completion.text.trim()
     if (!text) throw new UpstreamError('The model returned an empty summary')
     return text
-  }
-}
-
-function safeParse(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return undefined
   }
 }

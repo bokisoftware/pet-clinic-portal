@@ -20,7 +20,8 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
           response: { 200: AskResponse, ...errorResponses(400, 401, 403, 404, 429, 502) },
         },
       },
-      async (request) => service.ask(request.user, request.params.id, request.body.question),
+      async (request) =>
+        service.ask(request.user, request.params.id, request.body.question, request.body.history ?? []),
     )
   }
 }

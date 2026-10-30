@@ -8,6 +8,7 @@ import {
   CancelAppointmentBody,
   CreateAppointmentBody,
   BriefResponse,
+  SynopsisResponse,
 } from '../schemas/appointments.schema.js'
 import { errorResponses, IdParams } from '../schemas/common.schema.js'
 import type { AppointmentDetail, AppointmentsService, Brief } from '../services/appointments.service.js'
@@ -58,6 +59,22 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => toBrief(await service.brief(request.user, request.params.id)),
+    )
+
+    app.get(
+      '/:id/synopsis',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          tags: ['appointments'],
+          summary:
+            "Pre-visit synopsis of the patient's history, written by the local model (vet of the clinic)",
+          ...secured,
+          params: IdParams,
+          response: { 200: SynopsisResponse, ...errorResponses(401, 403, 404, 502) },
+        },
+      },
+      async (request) => ({ lines: await service.synopsis(request.user, request.params.id) }),
     )
 
     app.get(

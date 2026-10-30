@@ -24,14 +24,53 @@ export type RetrievalSources = {
 
 export type RetrievalResult = { chunks: KnowledgeHit[]; records: RecordContext[] }
 
+export type RetrievalProvider = Pick<
+  ModelProvider,
+  'embed' | 'retrievalMaxDistance' | 'rerank' | 'rerankMinScore'
+>
+
+export const RERANK_CANDIDATES = 12
+
+async function rerankHits(
+  provider: RetrievalProvider,
+  question: string,
+  hits: KnowledgeHit[],
+  limit: number,
+): Promise<KnowledgeHit[] | null> {
+  if (!provider.rerank || provider.rerankMinScore === undefined || hits.length === 0) return null
+  const minScore = provider.rerankMinScore
+  const scores = await provider
+    .rerank(
+      question,
+      hits.map((hit) => hit.content),
+    )
+    .catch(() => null)
+  if (!scores) return null
+  return hits
+    .map((hit, index) => ({ hit, score: scores[index] ?? Number.NEGATIVE_INFINITY }))
+    .filter((scored) => scored.score >= minScore)
+    .sort((first, second) => second.score - first.score)
+    .slice(0, limit)
+    .map((scored) => scored.hit)
+}
+
 export async function retrieve(
-  provider: Pick<ModelProvider, 'embed'>,
+  provider: RetrievalProvider,
   sources: RetrievalSources,
   input: RetrievalScope & { question: string; limit?: number },
 ): Promise<RetrievalResult> {
   const scope: RetrievalScope = { ownerId: input.ownerId, petId: input.petId }
-  const [embedding] = await provider.embed([input.question])
-  const chunks = embedding ? await sources.searchKnowledge(scope, embedding, input.limit ?? 5) : []
+  const limit = input.limit ?? 5
+  const embedding = await provider.embed([input.question], 'query').then(
+    (vectors) => vectors[0],
+    () => undefined,
+  )
+  const candidates = embedding
+    ? await sources.searchKnowledge(scope, embedding, Math.max(limit, RERANK_CANDIDATES))
+    : []
+  const reranked = await rerankHits(provider, input.question, candidates, limit)
+  const chunks =
+    reranked ?? candidates.filter((hit) => hit.distance <= provider.retrievalMaxDistance).slice(0, limit)
   const records = await sources.recentRecords(scope, 20)
   return { chunks, records }
 }

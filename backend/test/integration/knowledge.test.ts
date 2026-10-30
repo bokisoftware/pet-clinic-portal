@@ -1,3 +1,4 @@
+import { EMBEDDING_DIMENSIONS } from '../../src/common/ai/provider.js'
 import { eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -64,7 +65,7 @@ describe('knowledge API and search', () => {
       .from(schema.knowledgeChunks)
       .where(eq(schema.knowledgeChunks.articleId, res.json().id))
     expect(chunks).toHaveLength(1)
-    expect(chunks[0]?.embedding).toHaveLength(1536)
+    expect(chunks[0]?.embedding).toHaveLength(EMBEDDING_DIMENSIONS)
     expect(
       (
         await app.inject({
@@ -115,7 +116,7 @@ describe('knowledge API and search', () => {
     ).toBe(404)
   })
 
-  it('search is scoped: a north-paws dog query sees the ears article and the global one, never the south-tails rabbit article', async () => {
+  it('search is scoped: a dog query sees dog and global articles, a rabbit query only rabbit and all-species ones', async () => {
     const hits = await app.deps.repos.knowledge.searchChunks(
       seedClinic('northPaws').id,
       'dog',
@@ -133,8 +134,10 @@ describe('knowledge API and search', () => {
       fakeEmbedding('rabbit teeth hay chewing'),
       10,
     )
-    expect(new Set(rabbit.map((h) => h.articleId))).toEqual(
-      new Set([manifest().knowledgeArticles['rabbitDental']]),
-    )
+    const rabbitIds = new Set(rabbit.map((h) => h.articleId))
+    expect(rabbitIds.has(manifest().knowledgeArticles['rabbitDental']!)).toBe(true)
+    expect(rabbitIds.has(manifest().knowledgeArticles['rabbitGutStasis']!)).toBe(true)
+    for (const dogOrCatOnly of ['dogEars', 'coreVaccines', 'toxicFoods', 'dogWeight', 'catUrinary'])
+      expect(rabbitIds.has(manifest().knowledgeArticles[dogOrCatOnly]!)).toBe(false)
   })
 })

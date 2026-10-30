@@ -2,8 +2,8 @@ import type { ModelProvider } from './provider.js'
 
 export type Chunk = { index: number; content: string }
 
-const TARGET_TOKENS = 500
-const OVERLAP_TOKENS = 50
+const TARGET_TOKENS = 200
+const OVERLAP_TOKENS = 0
 
 export function approxTokens(text: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length
@@ -57,6 +57,9 @@ export type EmbeddedChunk = Chunk & { embedding: number[] }
 
 export async function embedArticle(provider: ModelProvider, body: string): Promise<EmbeddedChunk[]> {
   const chunks = chunkText(body)
-  const vectors = await provider.embed(chunks.map((c) => c.content))
+  const vectors = await provider.embed(
+    chunks.map((c) => c.content),
+    'document',
+  )
   return chunks.map((c, i) => ({ ...c, embedding: vectors[i] ?? [] }))
 }

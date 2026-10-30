@@ -2,8 +2,10 @@ import { Type } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import { UpstreamError } from '../../errors.js'
 import { interpolate, loadPrompt } from '../prompt.js'
-import type { ModelProvider } from '../provider.js'
+import type { Message, ModelProvider } from '../provider.js'
 import type { KnowledgeHit, RecordContext } from '../retrieval.js'
+import { withDateFacts } from '../record-facts.js'
+import { parseJson } from './json.js'
 
 export const AssistantOutput = Type.Object({
   answer: Type.String({ minLength: 1 }),
@@ -14,11 +16,15 @@ export const AssistantOutput = Type.Object({
   urgency: Type.Optional(Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')])),
 })
 
+export type ConversationTurn = { question: string; answer: string }
+
 export type AssistantInput = {
   question: string
+  history: ConversationTurn[]
   petName: string
   species: string
   clinicName: string
+  today: string
   chunks: KnowledgeHit[]
   records: RecordContext[]
 }
@@ -30,6 +36,8 @@ export type AssistantAnswer = {
   urgency?: 'routine' | 'soon' | 'urgent'
 }
 
+export const MAX_HISTORY_TURNS = 4
+
 export class AssistantAgent {
   constructor(private readonly provider: ModelProvider) {}
 
@@ -38,41 +46,54 @@ export class AssistantAgent {
       clinicName: input.clinicName,
       petName: input.petName,
       species: input.species,
+      today: input.today,
     })
+    const history: Message[] = input.history.slice(-MAX_HISTORY_TURNS).flatMap((turn): Message[] => [
+      { role: 'user', content: turn.question },
+      { role: 'assistant', content: turn.answer },
+    ])
     const context = {
       question: input.question,
-      chunks: input.chunks.map((c) => ({ articleId: c.articleId, title: c.title, content: c.content })),
-      records: input.records.map((r) => ({
-        id: r.id,
-        kind: r.kind,
-        occurredAt: r.occurredAt,
-        data: r.data,
-        summary: r.summary,
+      chunks: input.chunks.map((chunk) => ({
+        articleId: chunk.articleId,
+        title: chunk.title,
+        content: chunk.content,
       })),
+      records: input.records.map((record) =>
+        withDateFacts(
+          {
+            id: record.id,
+            kind: record.kind,
+            occurredAt: record.occurredAt,
+            data: record.data,
+            summary: record.summary,
+          },
+          input.today,
+        ),
+      ),
     }
     const completion = await this.provider.complete({
       system,
-      messages: [{ role: 'user', content: JSON.stringify(context) }],
+      messages: [...history, { role: 'user', content: JSON.stringify(context) }],
       json: AssistantOutput,
-      maxTokens: 600,
     })
-    const raw: unknown = completion.json ?? safeParse(completion.text)
+    const raw: unknown = completion.json ?? parseJson(completion.text)
     if (!Value.Check(AssistantOutput, raw))
       throw new UpstreamError('The assistant returned an unexpected answer shape')
-    const out: AssistantAnswer = {
-      answer: raw.answer,
-      citations: raw.citations,
+    const knownIds = new Set([
+      ...input.chunks.map((chunk) => chunk.articleId),
+      ...input.records.map((record) => record.id),
+    ])
+    const answer: AssistantAnswer = {
+      answer: raw.answer.trim(),
+      citations: raw.citations.filter(
+        (citation) =>
+          (citation.articleId ?? citation.recordId) !== undefined &&
+          knownIds.has(citation.articleId ?? citation.recordId ?? ''),
+      ),
       suggestBooking: raw.suggestBooking,
     }
-    if (raw.urgency) out.urgency = raw.urgency
-    return out
-  }
-}
-
-function safeParse(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return undefined
+    if (raw.urgency) answer.urgency = raw.urgency
+    return answer
   }
 }

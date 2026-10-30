@@ -1,12 +1,13 @@
 import type { TSchema } from '@sinclair/typebox'
 
+export type ToolCall = { id: string; name: string; arguments: Record<string, unknown> }
+
 export type Message =
-  | { role: 'system' | 'user' | 'assistant'; content: string }
+  | { role: 'system' | 'user'; content: string }
+  | { role: 'assistant'; content: string; toolCalls?: ToolCall[] }
   | { role: 'tool'; toolCallId: string; name: string; content: string }
 
 export type ToolSpec = { name: string; description: string; parameters: TSchema }
-
-export type ToolCall = { id: string; name: string; arguments: Record<string, unknown> }
 
 export type Completion = {
   text: string
@@ -21,12 +22,18 @@ export type CompleteRequest = {
   tools?: ToolSpec[]
   json?: TSchema
   maxTokens?: number
+  timeoutMs?: number
 }
+
+export type EmbedPurpose = 'query' | 'document'
 
 export interface ModelProvider {
   readonly name: 'fake' | 'openai-compatible'
-  complete(req: CompleteRequest): Promise<Completion>
-  embed(texts: string[]): Promise<number[][]>
+  readonly retrievalMaxDistance: number
+  readonly rerankMinScore?: number
+  complete(request: CompleteRequest): Promise<Completion>
+  embed(texts: string[], purpose: EmbedPurpose): Promise<number[][]>
+  rerank?(query: string, documents: string[]): Promise<number[]>
 }
 
-export const EMBEDDING_DIMENSIONS = 1536
+export const EMBEDDING_DIMENSIONS = 768

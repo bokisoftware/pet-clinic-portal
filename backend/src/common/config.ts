@@ -23,10 +23,22 @@ const EnvSchema = Type.Object({
   JWT_ACCESS_TTL: Type.String({ default: '1h' }),
   JWT_REFRESH_TTL: Type.String({ default: '7d' }),
   AI_PROVIDER: Type.Union([Type.Literal('fake'), Type.Literal('openai-compatible')], { default: 'fake' }),
-  AI_BASE_URL: Type.String({ default: 'https://api.openai.com/v1' }),
+  AI_BASE_URL: Type.String({ default: 'http://llm:8080/v1' }),
   AI_API_KEY: Type.String({ default: '' }),
-  AI_CHAT_MODEL: Type.String({ default: 'gpt-4o-mini' }),
-  AI_EMBED_MODEL: Type.String({ default: 'text-embedding-3-small' }),
+  AI_CHAT_MODEL: Type.String({ default: 'chat' }),
+  AI_REASONING_EFFORT: Type.Union(
+    [Type.Literal('none'), Type.Literal('low'), Type.Literal('medium'), Type.Literal('high')],
+    { default: 'low' },
+  ),
+  AI_TIMEOUT_MS: Type.Integer({ minimum: 1000, default: 60000 }),
+  AI_EMBED_BASE_URL: Type.String({ default: 'http://embed:8080/v1' }),
+  AI_EMBED_MODEL: Type.String({ default: 'embed' }),
+  AI_EMBED_QUERY_PREFIX: Type.String({ default: 'search_query: ' }),
+  AI_EMBED_DOCUMENT_PREFIX: Type.String({ default: 'search_document: ' }),
+  AI_RETRIEVAL_MAX_DISTANCE: Type.Number({ minimum: 0, maximum: 2, default: 0.4 }),
+  AI_RERANK_BASE_URL: Type.String({ default: 'http://rerank:8080/v1' }),
+  AI_RERANK_MODEL: Type.String({ default: 'rerank' }),
+  AI_RERANK_MIN_SCORE: Type.Number({ default: -6 }),
   ASSISTANT_DAILY_LIMIT: Type.Integer({ minimum: 1, default: 20 }),
   JOBS_ENABLED: Type.Boolean({ default: true }),
   VACCINATION_REMINDER_DAYS: Type.Integer({ minimum: 1, default: 10 }),
@@ -41,7 +53,16 @@ export type AiConfig = {
   baseUrl: string
   apiKey: string
   chatModel: string
+  reasoningEffort: 'none' | 'low' | 'medium' | 'high'
+  timeoutMs: number
+  embedBaseUrl: string
   embedModel: string
+  embedQueryPrefix: string
+  embedDocumentPrefix: string
+  retrievalMaxDistance: number
+  rerankBaseUrl: string
+  rerankModel: string
+  rerankMinScore: number
 }
 
 export type Config = {
@@ -88,7 +109,16 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
       baseUrl: env.AI_BASE_URL,
       apiKey: env.AI_API_KEY,
       chatModel: env.AI_CHAT_MODEL,
+      reasoningEffort: env.AI_REASONING_EFFORT,
+      timeoutMs: env.AI_TIMEOUT_MS,
+      embedBaseUrl: env.AI_EMBED_BASE_URL,
       embedModel: env.AI_EMBED_MODEL,
+      embedQueryPrefix: env.AI_EMBED_QUERY_PREFIX,
+      embedDocumentPrefix: env.AI_EMBED_DOCUMENT_PREFIX,
+      retrievalMaxDistance: env.AI_RETRIEVAL_MAX_DISTANCE,
+      rerankBaseUrl: env.AI_RERANK_BASE_URL,
+      rerankModel: env.AI_RERANK_MODEL,
+      rerankMinScore: env.AI_RERANK_MIN_SCORE,
     },
     assistantDailyLimit: env.ASSISTANT_DAILY_LIMIT,
     jobsEnabled: env.JOBS_ENABLED,

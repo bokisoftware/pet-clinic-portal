@@ -61,3 +61,10 @@ export const AskAdminResponse = Type.Object({
     }),
   ),
 })
+
+export const DraftArticleBody = Type.Object({
+  title: Type.String({ minLength: 1, maxLength: 200 }),
+  species: Type.Optional(Type.Array(Type.String({ minLength: 1, maxLength: 40 }), { maxItems: 10 })),
+})
+
+export const DraftArticleResponse = Type.Object({ body: Type.String() })

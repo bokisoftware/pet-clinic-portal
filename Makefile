@@ -24,12 +24,12 @@ help: ## list targets
 backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
-up: backend/.env ## db + api (watch) + web (vite)
-	$(COMPOSE_DEV) up --build -d db api web
+up: backend/.env ## db + local models + api (watch) + web (vite)
+	$(COMPOSE_DEV) --profile ai up --build -d db llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 down: ## stop everything
-	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down --remove-orphans
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai down --remove-orphans
 
 reset: backend/.env ## drop volumes, start db, migrate, seed
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down -v --remove-orphans
@@ -45,6 +45,12 @@ shell-api: ## shell in the api container
 
 shell-web: ## shell in the web container
 	$(COMPOSE_DEV) exec web sh
+
+ai-down: ## stop the local models and free the GPU (the app falls back to errors on AI features)
+	$(COMPOSE_DEV) --profile ai stop llm embed rerank
+
+ai-up: ## start only the local models
+	$(COMPOSE_DEV) --profile ai up -d llm embed rerank
 
 build: ## build the dev images and the e2e runner without starting anything
 	$(COMPOSE_DEV) build api web
@@ -76,6 +82,9 @@ job-vaccination-reminders: ## run the vaccination reminder job once
 
 job-appointment-reminders: ## run the appointment reminder job once
 	$(COMPOSE_DEV) exec api pnpm job appointment-reminders
+
+reindex-knowledge: ## re-embed every knowledge article with the configured embedding model
+	$(COMPOSE_DEV) exec api pnpm job reindex-knowledge
 
 test: ## backend unit tests
 	$(COMPOSE_TEST) --profile test run --rm --no-deps backend-test pnpm test
@@ -136,5 +145,5 @@ lock-e2e: ## regenerate e2e/pnpm-lock.yaml
 	$(TOOLS) sh -c "cd e2e && $(PNPM_LOCK)"
 
 clean-deps: ## drop the container-owned node_modules volumes (after a lockfile change)
-	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down --remove-orphans
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai down --remove-orphans
 	-docker volume rm pet-portal_api_node_modules pet-portal_web_node_modules

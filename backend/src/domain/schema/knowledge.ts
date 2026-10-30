@@ -2,7 +2,7 @@ import { boolean, index, integer, pgTable, text, uuid, vector } from 'drizzle-or
 import { idColumn, timestamps } from './_shared.js'
 import { clinics } from './clinics.js'
 
-export const EMBEDDING_DIMENSIONS = 1536
+export const EMBEDDING_DIMENSIONS = 768
 
 export const knowledgeArticles = pgTable(
   'knowledge_articles',

@@ -1,11 +1,17 @@
-import { loadPrompt } from '../prompt.js'
+import { interpolate, loadPrompt } from '../prompt.js'
 import type { Message, ModelProvider } from '../provider.js'
-import { ANALYTICS_TOOL_SPECS, runAnalyticsTool, type AnalyticsSource } from './tools/analytics.tools.js'
+import {
+  ANALYTICS_TOOL_SPECS,
+  runAnalyticsTool,
+  type AnalyticsSource,
+  scopedArguments,
+} from './tools/analytics.tools.js'
 
 export const MAX_TOOL_CALLS = 5
 
 export type ToolTrace = { name: string; arguments: Record<string, unknown>; result: unknown }
 export type AnalyticsAnswer = { answer: string; toolCalls: ToolTrace[] }
+export type AnalyticsQuestion = { question: string; today: string; clinic?: { id: string; name: string } }
 
 export class AnalyticsAgent {
   constructor(
@@ -13,43 +19,35 @@ export class AnalyticsAgent {
     private readonly source: AnalyticsSource,
   ) {}
 
-  async run(input: { question: string; clinicId?: string }): Promise<AnalyticsAnswer> {
-    const system = loadPrompt('analytics')
-    const messages: Message[] = [
-      {
-        role: 'user',
-        content: JSON.stringify({ question: input.question, clinicId: input.clinicId ?? null }),
-      },
-    ]
+  async run(input: AnalyticsQuestion): Promise<AnalyticsAnswer> {
+    const system = interpolate(loadPrompt('analytics'), {
+      today: input.today,
+      scope: input.clinic
+        ? `Every question is about ${input.clinic.name} (clinic id ${input.clinic.id}).`
+        : 'Questions cover all clinics unless the administrator names one.',
+    })
+    const messages: Message[] = [{ role: 'user', content: input.question }]
     const trace: ToolTrace[] = []
 
-    for (let round = 0; round < MAX_TOOL_CALLS + 1; round++) {
-      const completion = await this.provider.complete({
-        system,
-        messages,
-        tools: ANALYTICS_TOOL_SPECS,
-        maxTokens: 500,
-      })
+    while (trace.length < MAX_TOOL_CALLS) {
+      const completion = await this.provider.complete({ system, messages, tools: ANALYTICS_TOOL_SPECS })
       const calls = completion.toolCalls ?? []
-      if (calls.length === 0 || trace.length >= MAX_TOOL_CALLS) {
-        const answer =
-          completion.text.trim() || 'I could not finish within the tool budget; here is what I found so far.'
-        return { answer, toolCalls: trace }
-      }
-      messages.push({
-        role: 'assistant',
-        content: completion.text || `[calling ${calls.map((c) => c.name).join(', ')}]`,
-      })
+      if (calls.length === 0) return { answer: completion.text, toolCalls: trace }
+      messages.push({ role: 'assistant', content: completion.text, toolCalls: calls })
       for (const call of calls) {
-        if (trace.length >= MAX_TOOL_CALLS) break
-        const result = await runAnalyticsTool(this.source, call.name, call.arguments)
-        trace.push({ name: call.name, arguments: call.arguments, result })
+        const args = scopedArguments(call.name, call.arguments, input.clinic?.id)
+        const result =
+          trace.length < MAX_TOOL_CALLS
+            ? await runAnalyticsTool(this.source, call.name, args, input.clinic?.id)
+            : { error: 'tool budget used up; answer with what you have' }
+        trace.push({ name: call.name, arguments: args, result })
         messages.push({ role: 'tool', toolCallId: call.id, name: call.name, content: JSON.stringify(result) })
       }
     }
-    return {
-      answer: 'I could not finish within the tool budget; here is what I found so far.',
-      toolCalls: trace,
-    }
+    const final = await this.provider.complete({
+      system,
+      messages: [...messages, { role: 'user', content: 'Answer now from the tool results above.' }],
+    })
+    return { answer: final.text, toolCalls: trace }
   }
 }

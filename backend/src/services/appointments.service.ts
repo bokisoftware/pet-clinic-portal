@@ -5,6 +5,7 @@ import {
   overlaps,
   OWNER_CANCEL_WINDOW_MS,
 } from '../common/booking.js'
+import { SynopsisAgent } from '../common/ai/agents/synopsis.agent.js'
 import { TriageAgent } from '../common/ai/agents/triage.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
@@ -65,6 +66,8 @@ const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
 
 export class AppointmentsService {
   private readonly triage: TriageAgent
+  private readonly synopsisAgent: SynopsisAgent
+  private readonly synopsisCache = new Map<string, string[]>()
 
   constructor(
     private readonly appointments: AppointmentsRepo,
@@ -78,6 +81,7 @@ export class AppointmentsService {
     private readonly clock: Clock,
   ) {
     this.triage = new TriageAgent(provider)
+    this.synopsisAgent = new SynopsisAgent(provider)
   }
 
   async create(actor: Actor, input: CreateAppointmentInput): Promise<AppointmentView> {
@@ -276,8 +280,6 @@ export class AppointmentsService {
     const clinicId = this.clinicFor(actor, undefined)
     const view = await this.appointments.findView(clinicId, id)
     if (!view) throw new NotFoundError('Appointment not found')
-    const rows = await this.appointments.findById(clinicId, id)
-    void rows
     const records = await this.records.listByPet(clinicId, view.appointment.petId, 200)
     return {
       appointment: view,
@@ -288,6 +290,38 @@ export class AppointmentsService {
       dueVaccinations: dueVaccinations(records, this.clock.now()),
       lastWeight: weightTrend(records),
     }
+  }
+
+  async synopsis(actor: Actor, id: string): Promise<string[]> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the pre-visit brief')
+    const clinicId = this.clinicFor(actor, undefined)
+    const view = await this.appointments.findView(clinicId, id)
+    if (!view) throw new NotFoundError('Appointment not found')
+    const pet = await this.pets.findById(clinicId, view.appointment.petId)
+    if (!pet) throw new NotFoundError('Patient not found')
+    const records = await this.records.listByPet(clinicId, pet.id, 200)
+    const newest = records.reduce((latest, record) => Math.max(latest, record.updatedAt.getTime()), 0)
+    const cacheKey = `${pet.id}:${records.length}:${newest}`
+    const cached = this.synopsisCache.get(cacheKey)
+    if (cached) return cached
+    const now = this.clock.now()
+    const lines = await this.synopsisAgent.run({
+      petName: pet.name,
+      species: pet.species,
+      breed: pet.breed,
+      ageYears: ageInYears(pet.birthDate, now),
+      today: now.toISOString().slice(0, 10),
+      records: records.map((record) => ({
+        kind: record.kind,
+        occurredAt: record.occurredAt.toISOString().slice(0, 10),
+        data: record.data,
+        summary: record.summary,
+      })),
+    })
+    for (const key of this.synopsisCache.keys())
+      if (key.startsWith(`${pet.id}:`)) this.synopsisCache.delete(key)
+    this.synopsisCache.set(cacheKey, lines)
+    return lines
   }
 
   private assertTransition(current: Appointment, next: AppointmentStatus): void {

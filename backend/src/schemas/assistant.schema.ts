@@ -1,7 +1,18 @@
 import { Type } from '@sinclair/typebox'
 import { Id } from './common.schema.js'
 
-export const AskBody = Type.Object({ question: Type.String({ minLength: 1, maxLength: 1000 }) })
+export const AskBody = Type.Object({
+  question: Type.String({ minLength: 1, maxLength: 1000 }),
+  history: Type.Optional(
+    Type.Array(
+      Type.Object({
+        question: Type.String({ minLength: 1, maxLength: 1000 }),
+        answer: Type.String({ minLength: 1, maxLength: 4000 }),
+      }),
+      { maxItems: 8 },
+    ),
+  ),
+})
 
 export const CitationSchema = Type.Object(
   { recordId: Type.Optional(Id), articleId: Type.Optional(Id), label: Type.String() },

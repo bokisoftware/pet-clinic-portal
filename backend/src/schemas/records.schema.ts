@@ -35,7 +35,7 @@ export const MedicationData = Type.Object(
 export const VisitMedication = Type.Object({
   name: Type.String({ minLength: 1, maxLength: 120 }),
   dosage: Type.String({ minLength: 1, maxLength: 200 }),
-  durationDays: Type.Integer({ minimum: 1, maximum: 3650 }),
+  durationDays: Type.Optional(Type.Integer({ minimum: 1, maximum: 3650 })),
 })
 
 export const VisitData = Type.Object(

@@ -144,7 +144,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     notifications,
-    admin: new AdminService(repos.clinics, repos.appointments, repos.pets, repos.knowledge, provider),
+    admin: new AdminService(repos.clinics, repos.appointments, repos.pets, repos.knowledge, provider, clock),
     assistant: new AssistantService(
       repos.pets,
       repos.owners,
