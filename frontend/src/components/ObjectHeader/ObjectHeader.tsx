@@ -7,17 +7,17 @@ import Typography from '@mui/material/Typography'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { Link as RouterLink } from 'react-router'
 
-export type ObjectFact = { label: string; value: ReactNode; testId?: string }
+export type ObjectFact = { label: string; value: ReactNode; testId?: string | undefined }
 
 type Props = {
-  avatar?: ReactNode
+  avatar?: ReactNode | undefined
   title: ReactNode
-  badges?: ReactNode
-  facts?: ObjectFact[]
-  actions?: ReactNode
-  back?: { to: string; label: string; testId?: string }
-  tabs?: ReactNode
-  testId?: string
+  badges?: ReactNode | undefined
+  facts?: ObjectFact[] | undefined
+  actions?: ReactNode | undefined
+  back?: { to: string; label: string; testId?: string | undefined } | undefined
+  tabs?: ReactNode | undefined
+  testId?: string | undefined
 }
 
 export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs, testId }: Props) {

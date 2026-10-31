@@ -75,14 +75,14 @@ seed: backend/.env ## load seed data (idempotent)
 openapi: backend/.env ## export backend/openapi.json
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export
 
-client: ## generate frontend/src/api/client.generated.ts from backend/openapi.json
+client: ## generate the typed API clients from backend, billing and insights OpenAPI documents
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
 
 openapi-check: openapi ## fail if openapi.json is stale
 	git diff --exit-code backend/openapi.json
 
 client-check: client ## fail if the generated client is stale
-	git diff --exit-code frontend/src/api/client.generated.ts
+	git diff --exit-code frontend/src/api/client.generated.ts frontend/src/api/billing.generated.ts frontend/src/api/insights.generated.ts
 
 job-vaccination-reminders: ## run the vaccination reminder job once
 	$(COMPOSE_DEV) exec api pnpm job vaccination-reminders

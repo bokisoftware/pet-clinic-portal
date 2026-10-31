@@ -15,7 +15,7 @@
     "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "generate:client": "openapi-typescript ../backend/openapi.json -o src/api/client.generated.ts"
+    "generate:client": "openapi-typescript ../backend/openapi.json -o src/api/client.generated.ts && openapi-typescript ../services/billing/openapi.json -o src/api/billing.generated.ts && openapi-typescript ../services/insights/openapi.json -o src/api/insights.generated.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

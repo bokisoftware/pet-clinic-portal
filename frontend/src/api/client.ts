@@ -27,11 +27,25 @@ function isErrorBody(value: unknown): value is ApiErrorBody {
   )
 }
 
+type ProblemDetails = { title?: string; detail?: string; status?: number }
+
+function isProblemDetails(value: unknown): value is ProblemDetails {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (('title' in value && typeof value.title === 'string') ||
+      ('detail' in value && typeof value.detail === 'string'))
+  )
+}
+
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.error !== undefined || result.data === undefined) {
     const body = result.error
     if (isErrorBody(body)) {
       throw new ApiError(result.response.status, body.error.code, body.error.message, body.error.details)
+    }
+    if (isProblemDetails(body)) {
+      throw new ApiError(result.response.status, 'PROBLEM', body.detail ?? body.title ?? 'Request failed')
     }
     throw new ApiError(
       result.response.status,
@@ -82,7 +96,7 @@ export function refreshSession(): Promise<boolean> {
   return refreshInFlight
 }
 
-const authMiddleware: Middleware = {
+export const authMiddleware: Middleware = {
   onRequest({ request, id }) {
     const token = getAccessToken()
     if (token) request.headers.set('Authorization', `Bearer ${token}`)

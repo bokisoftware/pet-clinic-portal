@@ -28,7 +28,7 @@ const noComments = {
 }
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/api/client.generated.ts'] },
+  { ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/api/*.generated.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

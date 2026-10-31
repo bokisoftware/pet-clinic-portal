@@ -1,0 +1,1370 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Pet Portal insights",
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/health": {
+            "get": {
+                "tags": [
+                    "health"
+                ],
+                "summary": "Liveness and dependency state (no auth)",
+                "operationId": "health_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/health": {
+            "get": {
+                "tags": [
+                    "health"
+                ],
+                "summary": "Liveness and dependency state (no auth)",
+                "operationId": "prefixed_health_api_insights_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/appointments/risk": {
+            "get": {
+                "tags": [
+                    "appointments"
+                ],
+                "summary": "No-show probability for appointments (unknown ids are omitted)",
+                "operationId": "appointment_risk_api_insights_appointments_risk_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "ids",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Comma-separated appointment ids",
+                            "title": "Ids"
+                        },
+                        "description": "Comma-separated appointment ids"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AppointmentRisk"
+                                    },
+                                    "title": "Response Appointment Risk Api Insights Appointments Risk Get"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "VALIDATION_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "SERVICE_UNAVAILABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/pets/{pet_id}/weight-trend": {
+            "get": {
+                "tags": [
+                    "pets"
+                ],
+                "summary": "Robust weight trend, anomaly flag and 90-day projection for a pet",
+                "operationId": "pet_weight_trend_api_insights_pets__pet_id__weight_trend_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "pet_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Pet Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeightTrendResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "VALIDATION_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "SERVICE_UNAVAILABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/clinics/{clinic_id}/forecast": {
+            "get": {
+                "tags": [
+                    "clinics"
+                ],
+                "summary": "Appointments per day for the next 28 days with an 80% interval",
+                "operationId": "clinic_forecast_api_insights_clinics__clinic_id__forecast_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "clinic_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Clinic Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForecastResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "VALIDATION_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "SERVICE_UNAVAILABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/clinics/{clinic_id}/no-show-stats": {
+            "get": {
+                "tags": [
+                    "clinics"
+                ],
+                "summary": "No-show rate overall, by weekday, by lead time and for the last 12 months",
+                "operationId": "clinic_no_show_stats_api_insights_clinics__clinic_id__no_show_stats_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "clinic_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Clinic Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NoShowStatsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "VALIDATION_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "SERVICE_UNAVAILABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/model": {
+            "get": {
+                "tags": [
+                    "model"
+                ],
+                "summary": "No-show model metadata (latest training run)",
+                "operationId": "model_metadata_api_insights_model_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "SERVICE_UNAVAILABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ]
+            }
+        },
+        "/api/insights/records/extract": {
+            "post": {
+                "tags": [
+                    "records"
+                ],
+                "summary": "Turn a PDF or text document into candidate records for the vet to confirm",
+                "operationId": "extract_api_insights_records_extract_post",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Body_extract_api_insights_records_extract_post"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExtractResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "VALIDATION_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "PAYLOAD_TOO_LARGE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "UNSUPPORTED_MEDIA_TYPE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "UNPROCESSABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "UPSTREAM_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AppointmentRisk": {
+                "properties": {
+                    "appointmentId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Appointmentid"
+                    },
+                    "probability": {
+                        "type": "number",
+                        "title": "Probability"
+                    },
+                    "level": {
+                        "$ref": "#/components/schemas/RiskLevel"
+                    },
+                    "topFactors": {
+                        "items": {
+                            "$ref": "#/components/schemas/Factor"
+                        },
+                        "type": "array",
+                        "title": "Topfactors"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "appointmentId",
+                    "probability",
+                    "level",
+                    "topFactors"
+                ],
+                "title": "AppointmentRisk"
+            },
+            "Body_extract_api_insights_records_extract_post": {
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary",
+                        "title": "File",
+                        "description": "application/pdf or text/plain, at most 5 MB"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "file"
+                ],
+                "title": "Body_extract_api_insights_records_extract_post"
+            },
+            "DailyCountOut": {
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Date"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "title": "Count"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "date",
+                    "count"
+                ],
+                "title": "DailyCountOut"
+            },
+            "ErrorBody": {
+                "properties": {
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "error"
+                ],
+                "title": "ErrorBody"
+            },
+            "ErrorDetail": {
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "title": "Code"
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "code",
+                    "message"
+                ],
+                "title": "ErrorDetail"
+            },
+            "ExtractResponse": {
+                "properties": {
+                    "records": {
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array",
+                        "title": "Records"
+                    },
+                    "dropped": {
+                        "type": "integer",
+                        "title": "Dropped"
+                    },
+                    "sourceChars": {
+                        "type": "integer",
+                        "title": "Sourcechars"
+                    },
+                    "truncated": {
+                        "type": "boolean",
+                        "title": "Truncated"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "records",
+                    "dropped",
+                    "sourceChars",
+                    "truncated"
+                ],
+                "title": "ExtractResponse"
+            },
+            "Factor": {
+                "properties": {
+                    "feature": {
+                        "type": "string",
+                        "title": "Feature"
+                    },
+                    "contribution": {
+                        "type": "number",
+                        "title": "Contribution"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "feature",
+                    "contribution"
+                ],
+                "title": "Factor"
+            },
+            "ForecastDayOut": {
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Date"
+                    },
+                    "weekday": {
+                        "type": "string",
+                        "title": "Weekday"
+                    },
+                    "expected": {
+                        "type": "number",
+                        "title": "Expected"
+                    },
+                    "lower": {
+                        "type": "number",
+                        "title": "Lower"
+                    },
+                    "upper": {
+                        "type": "number",
+                        "title": "Upper"
+                    },
+                    "booked": {
+                        "type": "integer",
+                        "title": "Booked"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "date",
+                    "weekday",
+                    "expected",
+                    "lower",
+                    "upper",
+                    "booked"
+                ],
+                "title": "ForecastDayOut"
+            },
+            "ForecastResponse": {
+                "properties": {
+                    "clinicId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Clinicid"
+                    },
+                    "clinicName": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Clinicname"
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "title": "Timezone"
+                    },
+                    "today": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Today"
+                    },
+                    "method": {
+                        "type": "string",
+                        "title": "Method"
+                    },
+                    "interval": {
+                        "type": "number",
+                        "title": "Interval"
+                    },
+                    "days": {
+                        "items": {
+                            "$ref": "#/components/schemas/ForecastDayOut"
+                        },
+                        "type": "array",
+                        "title": "Days"
+                    },
+                    "weekdayAverages": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeekdayAverageOut"
+                        },
+                        "type": "array",
+                        "title": "Weekdayaverages"
+                    },
+                    "actuals": {
+                        "items": {
+                            "$ref": "#/components/schemas/DailyCountOut"
+                        },
+                        "type": "array",
+                        "title": "Actuals"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "clinicId",
+                    "clinicName",
+                    "timezone",
+                    "today",
+                    "method",
+                    "interval",
+                    "days",
+                    "weekdayAverages",
+                    "actuals"
+                ],
+                "title": "ForecastResponse"
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "HealthResponse": {
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ok",
+                            "degraded",
+                            "down"
+                        ],
+                        "title": "Status"
+                    },
+                    "database": {
+                        "type": "string",
+                        "enum": [
+                            "up",
+                            "down"
+                        ],
+                        "title": "Database"
+                    },
+                    "kafka": {
+                        "$ref": "#/components/schemas/KafkaHealth"
+                    },
+                    "modelTrained": {
+                        "type": "boolean",
+                        "title": "Modeltrained"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "status",
+                    "database",
+                    "kafka",
+                    "modelTrained"
+                ],
+                "title": "HealthResponse"
+            },
+            "KafkaHealth": {
+                "properties": {
+                    "state": {
+                        "type": "string",
+                        "title": "State"
+                    },
+                    "lastError": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lasterror"
+                    },
+                    "processed": {
+                        "type": "integer",
+                        "title": "Processed"
+                    },
+                    "skipped": {
+                        "type": "integer",
+                        "title": "Skipped"
+                    },
+                    "duplicates": {
+                        "type": "integer",
+                        "title": "Duplicates"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "state",
+                    "lastError",
+                    "processed",
+                    "skipped",
+                    "duplicates"
+                ],
+                "title": "KafkaHealth"
+            },
+            "ModelResponse": {
+                "properties": {
+                    "trained": {
+                        "type": "boolean",
+                        "title": "Trained"
+                    },
+                    "trainedAt": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Trainedat"
+                    },
+                    "rows": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Rows"
+                    },
+                    "holdoutRows": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Holdoutrows"
+                    },
+                    "auc": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Auc"
+                    },
+                    "positiveRate": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Positiverate"
+                    },
+                    "features": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Features"
+                    },
+                    "fallback": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "const": "clinic_base_rate"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Fallback"
+                    },
+                    "globalPrior": {
+                        "type": "number",
+                        "title": "Globalprior"
+                    },
+                    "untrainedReason": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Untrainedreason"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "trained",
+                    "trainedAt",
+                    "rows",
+                    "holdoutRows",
+                    "auc",
+                    "positiveRate",
+                    "features",
+                    "fallback",
+                    "globalPrior",
+                    "untrainedReason"
+                ],
+                "title": "ModelResponse"
+            },
+            "NoShowStatsResponse": {
+                "properties": {
+                    "clinicId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Clinicid"
+                    },
+                    "clinicName": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Clinicname"
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "title": "Timezone"
+                    },
+                    "overall": {
+                        "$ref": "#/components/schemas/RateBucketOut"
+                    },
+                    "byWeekday": {
+                        "items": {
+                            "$ref": "#/components/schemas/RateBucketOut"
+                        },
+                        "type": "array",
+                        "title": "Byweekday"
+                    },
+                    "byLeadTime": {
+                        "items": {
+                            "$ref": "#/components/schemas/RateBucketOut"
+                        },
+                        "type": "array",
+                        "title": "Byleadtime"
+                    },
+                    "byMonth": {
+                        "items": {
+                            "$ref": "#/components/schemas/RateBucketOut"
+                        },
+                        "type": "array",
+                        "title": "Bymonth"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "clinicId",
+                    "clinicName",
+                    "timezone",
+                    "overall",
+                    "byWeekday",
+                    "byLeadTime",
+                    "byMonth"
+                ],
+                "title": "NoShowStatsResponse"
+            },
+            "RateBucketOut": {
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "title": "Label"
+                    },
+                    "finished": {
+                        "type": "integer",
+                        "title": "Finished"
+                    },
+                    "noShows": {
+                        "type": "integer",
+                        "title": "Noshows"
+                    },
+                    "rate": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Rate"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "label",
+                    "finished",
+                    "noShows",
+                    "rate"
+                ],
+                "title": "RateBucketOut"
+            },
+            "RiskLevel": {
+                "type": "string",
+                "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                ]
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            },
+            "WeekdayAverageOut": {
+                "properties": {
+                    "weekday": {
+                        "type": "string",
+                        "title": "Weekday"
+                    },
+                    "average": {
+                        "type": "number",
+                        "title": "Average"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "weekday",
+                    "average"
+                ],
+                "title": "WeekdayAverageOut"
+            },
+            "WeightPointOut": {
+                "properties": {
+                    "measuredAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Measuredat"
+                    },
+                    "kg": {
+                        "type": "number",
+                        "title": "Kg"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "measuredAt",
+                    "kg"
+                ],
+                "title": "WeightPointOut"
+            },
+            "WeightTrendResponse": {
+                "properties": {
+                    "petId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Petid"
+                    },
+                    "points": {
+                        "type": "integer",
+                        "title": "Points"
+                    },
+                    "history": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeightPointOut"
+                        },
+                        "type": "array",
+                        "title": "History"
+                    },
+                    "slopeKgPerMonth": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Slopekgpermonth"
+                    },
+                    "slopePctPerMonth": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Slopepctpermonth"
+                    },
+                    "lastKg": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lastkg"
+                    },
+                    "lastMeasuredAt": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lastmeasuredat"
+                    },
+                    "expectedKg": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Expectedkg"
+                    },
+                    "deltaPct": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Deltapct"
+                    },
+                    "anomaly": {
+                        "type": "boolean",
+                        "title": "Anomaly"
+                    },
+                    "projection": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeightPointOut"
+                        },
+                        "type": "array",
+                        "title": "Projection"
+                    },
+                    "verdict": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/WeightVerdict"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "petId",
+                    "points",
+                    "history",
+                    "slopeKgPerMonth",
+                    "slopePctPerMonth",
+                    "lastKg",
+                    "lastMeasuredAt",
+                    "expectedKg",
+                    "deltaPct",
+                    "anomaly",
+                    "projection",
+                    "verdict"
+                ],
+                "title": "WeightTrendResponse"
+            },
+            "WeightVerdict": {
+                "type": "string",
+                "enum": [
+                    "stable",
+                    "gaining",
+                    "losing"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "HTTPBearer": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    }
+}

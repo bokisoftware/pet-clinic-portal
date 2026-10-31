@@ -2,5 +2,5 @@ node_modules
 dist
 coverage
 pnpm-lock.yaml
-src/api/client.generated.ts
+src/api/*.generated.ts
 .pnpm-store

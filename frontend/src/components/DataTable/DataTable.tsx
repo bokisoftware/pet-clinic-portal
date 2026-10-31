@@ -35,16 +35,16 @@ type Props<T> = {
   rows: T[]
   columns: Column<T>[]
   getRowId: (row: T) => string
-  rowHref?: (row: T) => string
-  searchText?: (row: T) => string
-  searchPlaceholder?: string
-  toolbar?: ReactNode
-  defaultSort?: { key: string; direction: SortDirection }
-  pageSize?: number
+  rowHref?: ((row: T) => string) | undefined
+  searchText?: ((row: T) => string) | undefined
+  searchPlaceholder?: string | undefined
+  toolbar?: ReactNode | undefined
+  defaultSort?: { key: string; direction: SortDirection } | undefined
+  pageSize?: number | undefined
   emptyMessage: string
-  phoneCard?: (row: T) => ReactNode
-  testId?: string
-  rowTestId?: string
+  phoneCard?: ((row: T) => ReactNode) | undefined
+  testId?: string | undefined
+  rowTestId?: string | undefined
 }
 
 const PHONE_QUERY = '(max-width: 719px)'
