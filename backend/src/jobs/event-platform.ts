@@ -24,6 +24,7 @@ export function startEventPlatform(
     batchSize: config.outboxBatchSize,
   })
   let stopped = false
+  let retry: NodeJS.Timeout | undefined
 
   async function connect(attempt: number): Promise<void> {
     if (stopped) return
@@ -45,13 +46,14 @@ export function startEventPlatform(
         { err: error instanceof Error ? error.message : String(error), retryInMs: delay },
         'kafka unavailable',
       )
-      setTimeout(() => void connect(attempt + 1), delay)
+      retry = setTimeout(() => void connect(attempt + 1), delay)
     }
   }
 
   void connect(0)
   return () => {
     stopped = true
+    if (retry) clearTimeout(retry)
     relay.stop()
     void bus.disconnect()
   }

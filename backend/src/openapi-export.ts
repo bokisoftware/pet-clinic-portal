@@ -3,7 +3,13 @@ import { buildApp } from './app.js'
 import { loadConfig } from './common/config.js'
 
 async function main(): Promise<void> {
-  const config = { ...loadConfig(), logLevel: 'silent' as const, jobsEnabled: false }
+  const loaded = loadConfig()
+  const config = {
+    ...loaded,
+    logLevel: 'silent' as const,
+    jobsEnabled: false,
+    events: { ...loaded.events, enabled: false },
+  }
   const app = await buildApp({ config })
   await app.ready()
   const spec = app.swagger()

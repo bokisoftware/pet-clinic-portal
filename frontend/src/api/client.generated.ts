@@ -5399,7 +5399,7 @@ export interface paths {
                                 clinicId: string;
                                 /** Format: uuid */
                                 recipientUserId: string;
-                                kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created";
+                                kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created" | "invoice.issued" | "insight.weight_anomaly" | "insight.no_show_risk";
                                 title: string;
                                 body: string;
                                 data: {
@@ -5409,6 +5409,8 @@ export interface paths {
                                     appointmentId?: string;
                                     /** Format: uuid */
                                     recordId?: string;
+                                    /** Format: uuid */
+                                    invoiceId?: string;
                                 };
                                 readAt: string | null;
                                 /** Format: date-time */
@@ -5610,7 +5612,7 @@ export interface paths {
                             clinicId: string;
                             /** Format: uuid */
                             recipientUserId: string;
-                            kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created";
+                            kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created" | "invoice.issued" | "insight.weight_anomaly" | "insight.no_show_risk";
                             title: string;
                             body: string;
                             data: {
@@ -5620,6 +5622,8 @@ export interface paths {
                                 appointmentId?: string;
                                 /** Format: uuid */
                                 recordId?: string;
+                                /** Format: uuid */
+                                invoiceId?: string;
                             };
                             readAt: string | null;
                             /** Format: date-time */

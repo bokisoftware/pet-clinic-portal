@@ -15581,6 +15581,24 @@
                                 "enum": [
                                   "record.created"
                                 ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "invoice.issued"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "insight.weight_anomaly"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "insight.no_show_risk"
+                                ]
                               }
                             ]
                           },
@@ -15602,6 +15620,10 @@
                                 "type": "string"
                               },
                               "recordId": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "invoiceId": {
                                 "format": "uuid",
                                 "type": "string"
                               }
@@ -16000,6 +16022,24 @@
                           "enum": [
                             "record.created"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "invoice.issued"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "insight.weight_anomaly"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "insight.no_show_risk"
+                          ]
                         }
                       ]
                     },
@@ -16021,6 +16061,10 @@
                           "type": "string"
                         },
                         "recordId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "invoiceId": {
                           "format": "uuid",
                           "type": "string"
                         }
