@@ -79,6 +79,39 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
     ).toEqual({ substance: 'Penicillin', severity: 'moderate', reaction: 'Hives' })
   })
 
+  it('refines a note with AI and saves the refined text', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    const onRefine = vi.fn(async () => 'Bright, alert and responsive. Eating well.')
+    renderWithProviders(
+      <RecordFormDialog
+        open
+        kinds={['note', 'imaging', 'procedure']}
+        onSubmit={onSubmit}
+        onRefine={onRefine}
+        onClose={() => undefined}
+      />,
+    )
+    const user = userEvent.setup()
+    expect(screen.getByTestId('refine-with-ai-button')).toBeDisabled()
+    await user.type(screen.getByTestId('record-note-input'), 'bar, eating well')
+    await user.click(screen.getByTestId('refine-with-ai-button'))
+    await screen.findByTestId('refined-note-input')
+    await user.click(screen.getByTestId('refine-accept'))
+    expect(screen.getByTestId('record-note-input')).toHaveValue('Bright, alert and responsive. Eating well.')
+    await user.click(screen.getByTestId('save-record-button'))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+      data: { text: 'Bright, alert and responsive. Eating well.' },
+    })
+    await user.selectOptions(screen.getByTestId('record-kind-select'), 'imaging')
+    await user.type(screen.getByTestId('record-imaging-findings-input'), 'clear lungs')
+    await user.click(screen.getByTestId('refine-with-ai-button'))
+    await user.click(await screen.findByTestId('refine-keep-mine'))
+    expect(screen.getByTestId('record-imaging-findings-input')).toHaveValue('clear lungs')
+    await user.selectOptions(screen.getByTestId('record-kind-select'), 'procedure')
+    expect(screen.getByTestId('refine-with-ai-button')).toBeDisabled()
+  })
+
   it('records a lab result with its flag through the form', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined)
     renderWithProviders(

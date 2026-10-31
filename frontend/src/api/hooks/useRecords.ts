@@ -29,3 +29,15 @@ export function useCreateRecord(petId: string) {
       ]),
   })
 }
+
+export type NoteFormat = 'prose' | 'soap'
+
+export async function refineNoteRequest(petId: string, notes: string, format: NoteFormat): Promise<string> {
+  const result = unwrap(
+    await api.POST('/api/v1/pets/{id}/notes/refine', {
+      params: { path: { id: petId } },
+      body: { notes, format },
+    }),
+  )
+  return result.refined
+}

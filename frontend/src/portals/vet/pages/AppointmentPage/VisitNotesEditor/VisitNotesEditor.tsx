@@ -1,15 +1,17 @@
 import './VisitNotesEditor.css'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import Alert from '@mui/material/Alert'
 import IconButton from '@mui/material/IconButton'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { ApiError } from '../../../../../api/client'
-import { useCreateRecord } from '../../../../../api/hooks/useRecords'
+import { refineNoteRequest, useCreateRecord, type NoteFormat } from '../../../../../api/hooks/useRecords'
+import { RefineNotePanel } from '../../../../../components/RefineNotePanel'
 import { useStructureVisitNotes } from '../../../../../api/hooks/useVisitNotes'
 import type { Appointment, RecordItem, VisitDraft } from '../../../../../api/types'
 
@@ -40,6 +42,28 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState<RecordItem | null>(null)
+  const [refining, setRefining] = useState(false)
+  const refine = useCallback(
+    (text: string, format: NoteFormat) => refineNoteRequest(appointment.petId, text, format),
+    [appointment.petId],
+  )
+
+  async function saveAsNote() {
+    setError(null)
+    try {
+      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString()
+      const record = await createRecord.mutateAsync({
+        kind: 'note',
+        occurredAt,
+        data: { text: notes.trim() },
+      })
+      setSaved(record)
+      setNotes('')
+      onSaved(record)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Saving failed. Try again.')
+    }
+  }
 
   async function draftFromNotes() {
     setError(null)
@@ -114,7 +138,26 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
         fullWidth
         slotProps={{ htmlInput: { 'data-testid': 'visit-notes-input' } }}
       />
+      {refining && (
+        <RefineNotePanel
+          source={notes}
+          refine={refine}
+          onAccept={(refined) => {
+            setNotes(refined)
+            setRefining(false)
+          }}
+          onClose={() => setRefining(false)}
+        />
+      )}
       <div className="row">
+        <Button
+          startIcon={<AutoAwesomeIcon />}
+          disabled={!notes.trim() || refining}
+          onClick={() => setRefining(true)}
+          data-testid="refine-with-ai-button"
+        >
+          Refine with AI
+        </Button>
         <Button
           variant="outlined"
           disabled={!canDraft}
@@ -128,6 +171,13 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
             Write it myself
           </Button>
         )}
+        <Button
+          disabled={!notes.trim() || createRecord.isPending}
+          onClick={() => void saveAsNote()}
+          data-testid="save-as-note-button"
+        >
+          Save as note
+        </Button>
       </div>
 
       {draft && (

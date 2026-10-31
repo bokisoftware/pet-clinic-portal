@@ -215,6 +215,17 @@ describe('RecordsService', () => {
       await expect(service.structureVisitNotes(vetB, maxId, 'x')).rejects.toBeInstanceOf(NotFoundError)
       await expect(service.structureVisitNotes(vetA, maxId, '   ')).rejects.toBeInstanceOf(ValidationError)
     })
+
+    it('refineNotes: vets of the clinic get clean prose or SOAP; owners, other clinics and empty notes are refused', async () => {
+      expect(await service.refineNotes(vetA, maxId, '  bar,  eating well ', 'prose')).toBe(
+        'Bar, eating well.',
+      )
+      const soap = await service.refineNotes(vetA, maxId, 'eating well', 'soap')
+      expect(soap.split('\n').map((line) => line.slice(0, 2))).toEqual(['S:', 'O:', 'A:', 'P:'])
+      await expect(service.refineNotes(mia, maxId, 'x', 'prose')).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.refineNotes(vetB, maxId, 'x', 'prose')).rejects.toBeInstanceOf(NotFoundError)
+      await expect(service.refineNotes(vetA, maxId, ' ', 'prose')).rejects.toBeInstanceOf(ValidationError)
+    })
   })
 
   describe('read side', () => {

@@ -184,6 +184,30 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('tab-visit-notes')).not.toBeInTheDocument()
   })
 
+  it('refines quick notes with AI and saves them as a note record', async () => {
+    current = { ...current, status: 'confirmed' }
+    server.use(
+      http.post('/api/v1/pets/:id/notes/refine', async ({ request }) => {
+        const body = (await request.json()) as { notes: string; format: string }
+        return HttpResponse.json({ refined: `Refined (${body.format}): ${body.notes}` })
+      }),
+    )
+    const { user } = renderAs(vetUser)
+    await user.click(await screen.findByTestId('tab-visit-notes'))
+    expect(screen.getByTestId('save-as-note-button')).toBeDisabled()
+    await user.type(screen.getByTestId('visit-notes-input'), 'bar, eating ok')
+    await user.click(screen.getByTestId('refine-with-ai-button'))
+    expect(await screen.findByTestId('refined-note-input')).toHaveValue('Refined (prose): bar, eating ok')
+    await user.click(screen.getByTestId('refine-accept'))
+    expect(screen.getByTestId('visit-notes-input')).toHaveValue('Refined (prose): bar, eating ok')
+    await user.click(screen.getByTestId('save-as-note-button'))
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      body: { kind: 'note', data: { text: 'Refined (prose): bar, eating ok' } },
+    })
+    expect(screen.getByTestId('visit-notes-input')).toHaveValue('')
+  })
+
   it('drafts visit notes from free text and saves them as a visit record', async () => {
     current = { ...current, status: 'confirmed' }
     const { user } = renderAs(vetUser)

@@ -1,8 +1,8 @@
 import { type Actor, clinicFor } from '../common/actor.js'
-import { RecordsAgent } from '../common/ai/agents/records.agent.js'
+import { RecordsAgent, type NoteFormat } from '../common/ai/agents/records.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
-import type { Clock } from '../common/time.js'
+import { ageInYears, type Clock } from '../common/time.js'
 import { Value } from '@sinclair/typebox/value'
 import { parseOrThrow } from '../common/validation.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
@@ -45,6 +45,18 @@ export class RecordsService {
     if (!trimmed) throw new ValidationError('Notes are empty', [{ path: 'rawNotes', message: 'Required' }])
     const today = this.clock.now().toISOString().slice(0, 10)
     return this.agent.structure(trimmed, { name: pet.name, species: pet.species }, today)
+  }
+
+  async refineNotes(actor: Actor, petId: string, notes: string, format: NoteFormat): Promise<string> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only vets refine notes')
+    const pet = await this.readablePet(actor, petId, undefined)
+    const trimmed = notes.trim()
+    if (!trimmed) throw new ValidationError('Notes are empty', [{ path: 'notes', message: 'Required' }])
+    return this.agent.refine(
+      trimmed,
+      { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.clock.now()) },
+      format,
+    )
   }
 
   async listForPet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow[]> {

@@ -161,6 +161,15 @@ export class FakeProvider implements ModelProvider {
       return { text, usage }
     }
 
+    if (agent === 'notes-refine') {
+      const notes = lastUser(req).replace(/\s+/g, ' ').trim()
+      const sentence = notes.charAt(0).toUpperCase() + notes.slice(1)
+      const text = /S:/.test(req.system)
+        ? `S: ${sentence}\nO: Not recorded.\nA: Not recorded.\nP: Not recorded.`
+        : `${sentence}${/[.!?]$/.test(sentence) ? '' : '.'}`
+      return { text, usage }
+    }
+
     if (agent === 'analytics') {
       const hasToolResult = req.messages.some((m) => m.role === 'tool')
       const tool = req.tools?.[0]

@@ -1,5 +1,5 @@
 import './PatientDetailPage.css'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -21,7 +21,12 @@ import { useNavigate, useParams } from 'react-router'
 import { formatCalendarDate } from '../../../../api/format'
 import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { usePatient } from '../../../../api/hooks/usePatients'
-import { useCreateRecord, usePetRecords } from '../../../../api/hooks/useRecords'
+import {
+  refineNoteRequest,
+  useCreateRecord,
+  usePetRecords,
+  type NoteFormat,
+} from '../../../../api/hooks/useRecords'
 import { useVetPatientAppointments } from '../../../../api/hooks/useVetPatientAppointments'
 import type { Patient } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
@@ -107,6 +112,10 @@ export function PatientDetailPage() {
   const [inviting, setInviting] = useState(false)
   const navigate = useNavigate()
   const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const refineNote = useCallback(
+    (notes: string, format: NoteFormat) => refineNoteRequest(petId, notes, format),
+    [petId],
+  )
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -247,6 +256,7 @@ export function PatientDetailPage() {
           {tab === 'invoices' && <PatientInvoices petId={petId} />}
           <RecordFormDialog
             kinds={VET_RECORD_KINDS}
+            onRefine={refineNote}
             open={adding}
             onClose={() => setAdding(false)}
             onSubmit={async (body) => {

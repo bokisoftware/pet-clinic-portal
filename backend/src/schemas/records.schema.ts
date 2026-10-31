@@ -156,4 +156,11 @@ export const RecordsQuery = Type.Object({
   clinicId: AdminClinicId,
 })
 
+export const RefineNotesBody = Type.Object({
+  notes: Type.String({ minLength: 1, maxLength: 10_000 }),
+  format: Type.Union([Type.Literal('prose'), Type.Literal('soap')]),
+})
+
+export const RefinedNotesResponse = Type.Object({ refined: Type.String() })
+
 export const StructureNotesBody = Type.Object({ rawNotes: Type.String({ minLength: 1, maxLength: 10_000 }) })

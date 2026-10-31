@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import './RecordFormDialog.css'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import Button from '@mui/material/Button'
@@ -6,10 +6,13 @@ import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
 import IconButton from '@mui/material/IconButton'
 import DeleteIcon from '@mui/icons-material/Delete'
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import { nowLocalInput } from '../../api/format'
 import type { CreateRecordInput, RecordKind } from '../../api/types'
+import type { NoteFormat } from '../../api/hooks/useRecords'
 import { RECORD_KIND_LABEL } from '../../lib/records'
+import { RefineNotePanel } from '../RefineNotePanel'
 import { FormSheet } from '../FormSheet'
 
 export type RecordFormValues = {
@@ -45,7 +48,10 @@ type Props = {
   kinds: readonly RecordKind[]
   onSubmit: (body: CreateRecordInput) => Promise<void>
   onClose: () => void
+  onRefine?: ((notes: string, format: NoteFormat) => Promise<string>) | undefined
 }
+
+type RefinableField = 'text' | 'findings' | 'notes'
 
 const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   occurredAt: 'occurredAt',
@@ -179,15 +185,50 @@ const emptyValues = (kind: RecordKind): RecordFormValues => ({
   severity: 'moderate',
 })
 
-export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
+export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine }: Props) {
   const form = useForm<RecordFormValues>({ defaultValues: emptyValues(kinds[0] ?? 'note') })
   const medications = useFieldArray({ control: form.control, name: 'medications' })
   const kind = form.watch('kind')
   const rootError = form.formState.errors.root?.message
+  const [refining, setRefining] = useState<RefinableField | null>(null)
 
   useEffect(() => {
     if (open) form.setValue('occurredAt', nowLocalInput())
+    setRefining(null)
   }, [open, form])
+
+  useEffect(() => {
+    setRefining(null)
+  }, [kind])
+
+  const refineFor = (name: RefinableField) => {
+    if (!onRefine) return null
+    const value = form.getValues(name)
+    if (refining === name)
+      return (
+        <RefineNotePanel
+          source={value}
+          refine={onRefine}
+          onAccept={(refined) => {
+            form.setValue(name, refined, { shouldDirty: true, shouldValidate: true })
+            setRefining(null)
+          }}
+          onClose={() => setRefining(null)}
+        />
+      )
+    return (
+      <Button
+        className="refine-button"
+        size="small"
+        startIcon={<AutoAwesomeIcon />}
+        disabled={!form.watch(name).trim()}
+        onClick={() => setRefining(name)}
+        data-testid="refine-with-ai-button"
+      >
+        Refine with AI
+      </Button>
+    )
+  }
 
   async function submit(values: RecordFormValues) {
     try {
@@ -414,7 +455,12 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
           {text('followUpAt', 'Follow-up', 'record-follow-up-input', { type: 'date' }, false)}
         </>
       )}
-      {kind === 'note' && text('text', 'Note', 'record-note-input')}
+      {kind === 'note' && (
+        <>
+          {text('text', 'Note', 'record-note-input')}
+          {refineFor('text')}
+        </>
+      )}
       {kind === 'lab' && (
         <>
           <div className="row">
@@ -440,12 +486,14 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
             {text('region', 'Region', 'record-imaging-region-input')}
           </div>
           {text('findings', 'Findings', 'record-imaging-findings-input')}
+          {refineFor('findings')}
         </>
       )}
       {kind === 'procedure' && (
         <>
           {text('procedure', 'Procedure', 'record-procedure-input')}
           {text('notes', 'Notes', 'record-procedure-notes-input', {}, false)}
+          {refineFor('notes')}
         </>
       )}
       {kind === 'allergy' && (

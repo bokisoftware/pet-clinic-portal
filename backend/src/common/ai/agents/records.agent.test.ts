@@ -17,6 +17,31 @@ function scripted(json: unknown): FakeProvider {
 }
 
 describe('RecordsAgent', () => {
+  it('refine: tells the model the pet, the age and the format, and strips Markdown from the answer', async () => {
+    const provider = new FakeProvider()
+    provider.complete = async (request) => {
+      provider.requests.push(request)
+      return { text: '**S:** Bright\n- O: NSF', usage: { inputTokens: 1, outputTokens: 1 } }
+    }
+    const refined = await new RecordsAgent(provider).refine('bar nsf', { ...pet, ageYears: 7 }, 'soap')
+    expect(refined).toBe('S: Bright\nO: NSF')
+    expect(provider.requests[0]!.system).toContain('Max, a dog, 7 years old')
+    expect(provider.requests[0]!.system).toContain('SOAP form')
+    const prose = new FakeProvider()
+    await new RecordsAgent(prose).refine('bar', { ...pet, ageYears: null }, 'prose')
+    expect(prose.requests[0]!.system).toContain(
+      'Max, a dog. Rewrite them as a clean clinical note in short paragraphs',
+    )
+  })
+
+  it('refine: an empty answer is an upstream error', async () => {
+    const provider = new FakeProvider()
+    provider.complete = async () => ({ text: '  ', usage: { inputTokens: 1, outputTokens: 1 } })
+    await expect(
+      new RecordsAgent(provider).refine('bar', { ...pet, ageYears: 1 }, 'prose'),
+    ).rejects.toBeInstanceOf(UpstreamError)
+  })
+
   it('structure: sends today and the raw notes, and returns a draft', async () => {
     const provider = new FakeProvider()
     const draft = await new RecordsAgent(provider).structure(

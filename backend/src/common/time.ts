@@ -129,3 +129,12 @@ export function addDaysIso(dateIso: string, days: number): string {
   const next = new Date(Date.UTC(y, m - 1, d + days))
   return next.toISOString().slice(0, 10)
 }
+
+export function ageInYears(birthDate: string | null, now: Date): number | null {
+  if (!birthDate) return null
+  const [y, m, d] = birthDate.split('-').map(Number)
+  if (!y || !m || !d) return null
+  let age = now.getUTCFullYear() - y
+  if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) age--
+  return Math.max(age, 0)
+}

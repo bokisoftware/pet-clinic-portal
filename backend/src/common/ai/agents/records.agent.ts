@@ -7,6 +7,8 @@ import type { ModelProvider } from '../provider.js'
 import { parseJson } from './json.js'
 
 export type PetContext = { name: string; species: string }
+export type NoteFormat = 'prose' | 'soap'
+export type RefineContext = PetContext & { ageYears: number | null }
 
 export type VisitMedicationDraft = { name: string; dosage: string; durationDays?: number }
 export type VisitDraft = { diagnosis: string; medications: VisitMedicationDraft[]; followUpAt?: string }
@@ -27,6 +29,20 @@ type ModelVisitDraft = Static<typeof ModelVisitDraft>
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 export const SUMMARY_MAX_TOKENS = 500
 export const SUMMARY_TIMEOUT_MS = 15_000
+export const REFINE_MAX_TOKENS = 900
+export const REFINE_TIMEOUT_MS = 30_000
+
+const FORMATS: Record<NoteFormat, { name: string; shape: string }> = {
+  prose: {
+    name: 'short paragraphs',
+    shape: 'Write one to three short paragraphs in the order the notes give.',
+  },
+  soap: {
+    name: 'SOAP form',
+    shape:
+      'Use four lines starting with "S:", "O:", "A:" and "P:" (subjective, objective, assessment, plan). Write "Not recorded." after a heading the notes say nothing about.',
+  },
+}
 const MAX_MEDICATIONS = 20
 
 function toDraft(raw: ModelVisitDraft, today: string): VisitDraft {
@@ -83,6 +99,25 @@ export class RecordsAgent {
     })
     const text = toPlainText(completion.text)
     if (!text) throw new UpstreamError('The model returned an empty summary')
+    return text
+  }
+
+  async refine(notes: string, pet: RefineContext, format: NoteFormat): Promise<string> {
+    const system = interpolate(loadPrompt('notes-refine'), {
+      petName: pet.name,
+      species: pet.species,
+      age: pet.ageYears === null ? '' : `, ${pet.ageYears} years old`,
+      format: FORMATS[format].name,
+      shape: FORMATS[format].shape,
+    })
+    const completion = await this.provider.complete({
+      system,
+      messages: [{ role: 'user', content: notes }],
+      maxTokens: REFINE_MAX_TOKENS,
+      timeoutMs: REFINE_TIMEOUT_MS,
+    })
+    const text = toPlainText(completion.text)
+    if (!text) throw new UpstreamError('The model returned an empty note')
     return text
   }
 }

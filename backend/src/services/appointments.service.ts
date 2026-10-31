@@ -11,7 +11,7 @@ import { TriageAgent } from '../common/ai/agents/triage.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { formatWhen } from '../common/notify-text.js'
-import { addDaysIso, MINUTE_MS, zonedDateIso, type Clock } from '../common/time.js'
+import { addDaysIso, ageInYears, MINUTE_MS, zonedDateIso, type Clock } from '../common/time.js'
 import type {
   AppointmentFilters,
   AppointmentsRepo,
@@ -432,15 +432,6 @@ export class AppointmentsService {
     if (!view) throw new NotFoundError('Appointment not found')
     return view
   }
-}
-
-export function ageInYears(birthDate: string | null, now: Date): number | null {
-  if (!birthDate) return null
-  const [y, m, d] = birthDate.split('-').map(Number)
-  if (!y || !m || !d) return null
-  let age = now.getUTCFullYear() - y
-  if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) age--
-  return Math.max(age, 0)
 }
 
 export function dueVaccinations(records: RecordRow[], now: Date, timeZone = 'UTC'): Brief['dueVaccinations'] {

@@ -6,6 +6,8 @@ import {
   RecordListResponse,
   RecordResponse,
   RecordsQuery,
+  RefineNotesBody,
+  RefinedNotesResponse,
   StructureNotesBody,
   VisitData,
 } from '../schemas/records.schema.js'
@@ -62,6 +64,30 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.structureVisitNotes(request.user, request.params.id, request.body.rawNotes),
+    )
+
+    app.post(
+      '/pets/:id/notes/refine',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          tags: ['records'],
+          summary:
+            "Rewrite a vet's quick notes as a clean clinical note, prose or SOAP (vet, same clinic); nothing is saved",
+          ...secured,
+          params: IdParams,
+          body: RefineNotesBody,
+          response: { 200: RefinedNotesResponse, ...errorResponses(400, 401, 403, 404, 502) },
+        },
+      },
+      async (request) => ({
+        refined: await service.refineNotes(
+          request.user,
+          request.params.id,
+          request.body.notes,
+          request.body.format,
+        ),
+      }),
     )
 
     app.get(
