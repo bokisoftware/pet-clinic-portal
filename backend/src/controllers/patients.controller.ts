@@ -10,6 +10,8 @@ import {
   PhotoResponse,
   PhotoUploadBody,
 } from '../schemas/pets.schema.js'
+import { SynopsisResponse } from '../schemas/appointments.schema.js'
+import type { AppointmentsService } from '../services/appointments.service.js'
 import type { PetPhotosService } from '../services/pet-photos.service.js'
 import type { PatientView, PetsService } from '../services/pets.service.js'
 import { photoReply, readUpload } from './pets.controller.js'
@@ -31,8 +33,24 @@ function toPatient(row: PatientView) {
 export function patientsController(
   service: PetsService,
   photos: PetPhotosService,
+  appointments: AppointmentsService,
 ): FastifyPluginAsyncTypebox {
   return async (app) => {
+    app.get(
+      '/:id/synopsis',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          tags: ['patients'],
+          summary: "Short summary of the patient's history, written by the local model (vet of the clinic)",
+          security: staff.security,
+          params: IdParams,
+          response: { 200: SynopsisResponse, ...errorResponses(401, 403, 404, 502) },
+        },
+      },
+      async (request) => ({ lines: await appointments.patientSynopsis(request.user, request.params.id) }),
+    )
+
     app.get(
       '',
       {

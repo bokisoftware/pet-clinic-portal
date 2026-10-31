@@ -5,14 +5,12 @@ import Chip from '@mui/material/Chip'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import TrendingDownIcon from '@mui/icons-material/TrendingDown'
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import Skeleton from '@mui/material/Skeleton'
-import Button from '@mui/material/Button'
 import clsx from 'clsx'
 import { describeRecord, formatDate, formatDateTime } from '../../../../../api/format'
 import { useAppointmentBrief, useAppointmentSynopsis } from '../../../../../api/hooks/useBrief'
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
+import { HistorySummary } from '../../../../../components/HistorySummary'
 
 type Props = { appointmentId: string }
 
@@ -31,38 +29,13 @@ export function BriefPanel({ appointmentId }: Props) {
       )}
       {brief.isSuccess && (
         <div className="body">
-          <div className="block synopsis" data-testid="brief-synopsis">
-            <Typography className="label" variant="caption">
-              <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
-              History
-            </Typography>
-            {synopsis.isPending && (
-              <div className="synopsis-loading" aria-label="Summarising history">
-                <Skeleton variant="text" width="90%" />
-                <Skeleton variant="text" width="70%" />
-                <Skeleton variant="text" width="80%" />
-              </div>
-            )}
-            {synopsis.isError && (
-              <div className="synopsis-error">
-                <Typography className="muted" variant="body2">
-                  The summary is unavailable.
-                </Typography>
-                <Button size="small" onClick={() => void synopsis.refetch()}>
-                  Retry
-                </Button>
-              </div>
-            )}
-            {synopsis.isSuccess && (
-              <ul className="synopsis-lines">
-                {synopsis.data.lines.map((line) => (
-                  <li key={line} data-testid="brief-synopsis-line">
-                    <Typography variant="body2">{line}</Typography>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <HistorySummary
+            className="synopsis"
+            lines={synopsis.data?.lines}
+            isPending={synopsis.isPending}
+            isError={synopsis.isError}
+            onRetry={() => void synopsis.refetch()}
+          />
 
           <div className="block">
             <Typography className="label" variant="caption">

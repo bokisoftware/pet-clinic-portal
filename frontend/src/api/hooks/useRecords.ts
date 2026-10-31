@@ -22,6 +22,10 @@ export function useCreateRecord(petId: string) {
   return useMutation({
     mutationFn: async (body: CreateRecordInput) =>
       unwrap(await api.POST('/api/v1/pets/{id}/records', { params: { path: { id: petId } }, body })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: recordsKey(petId) }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: recordsKey(petId) }),
+        queryClient.invalidateQueries({ queryKey: ['patients', petId, 'synopsis'] }),
+      ]),
   })
 }

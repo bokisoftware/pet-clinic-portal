@@ -1,0 +1,39 @@
+.history-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(35 107 99 / 6%);
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--mui-palette-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .ai-mark {
+    color: var(--mui-palette-secondary-main);
+  }
+
+  .lines {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

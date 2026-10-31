@@ -10,6 +10,7 @@ import { ApiError } from '../../../../api/client'
 import { useAdminClinics } from '../../../../api/hooks/useAdmin'
 import { useAskAdmin } from '../../../../api/hooks/useAnalytics'
 import type { AdminAnswer } from '../../../../api/types'
+import { formatDate } from '../../../../api/format'
 import { toShortId } from '../../../../lib/ids'
 
 const SUGGESTIONS = [
@@ -17,6 +18,13 @@ const SUGGESTIONS = [
   'What is the no-show rate this year?',
   'How many patients does each clinic have?',
 ]
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/
+
+export function toolLabel(name: string): string {
+  const words = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -29,6 +37,8 @@ export function describe(value: unknown, clinicName: (id: string) => string | un
     .map(([k, v]) => {
       const key = k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
       if (typeof v === 'string' && UUID.test(v)) return `${key}: ${clinicName(v) ?? toShortId(v)}`
+      if (typeof v === 'string' && ISO_DATE.test(v)) return `${key}: ${formatDate(v)}`
+      if (typeof v === 'number' && k === 'rate') return `${key}: ${Math.round(v * 1000) / 10}%`
       if (Array.isArray(v)) return `${key}: ${v.length}`
       if (typeof v === 'object') return `${key}: ${describe(v, clinicName)}`
       return `${key}: ${String(v)}`
@@ -118,10 +128,7 @@ export function AnalyticsPage() {
               key={suggestion}
               label={suggestion}
               variant="outlined"
-              onClick={() => {
-                setQuestion(suggestion)
-                void askQuestion(suggestion)
-              }}
+              onClick={() => void askQuestion(suggestion)}
               data-testid="analytics-suggestion"
             />
           ))}
@@ -144,7 +151,7 @@ export function AnalyticsPage() {
                 <ul className="tool-list">
                   {h.answer.toolCalls.map((t, j) => (
                     <li key={j} className="tool" data-testid="analytics-tool-call">
-                      <span className="name">{t.name}</span>
+                      <span className="name">{toolLabel(t.name)}</span>
                       <span className="args">{describe(t.arguments, clinicName)}</span>
                       <span className="result">{describe(t.result, clinicName)}</span>
                     </li>

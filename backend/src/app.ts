@@ -246,9 +246,12 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(authController(deps.services.auth, deps.tokens, opts.config.env), { prefix: '/api/v1' })
   await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
   await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' })
-  await app.register(patientsController(deps.services.pets, deps.services.petPhotos), {
-    prefix: '/api/v1/patients',
-  })
+  await app.register(
+    patientsController(deps.services.pets, deps.services.petPhotos, deps.services.appointments),
+    {
+      prefix: '/api/v1/patients',
+    },
+  )
   await app.register(recordsController(deps.services.records), { prefix: '/api/v1' })
   await app.register(appointmentsController(deps.services.appointments), { prefix: '/api/v1/appointments' })
   await app.register(notificationsController(deps.services.notifications), {

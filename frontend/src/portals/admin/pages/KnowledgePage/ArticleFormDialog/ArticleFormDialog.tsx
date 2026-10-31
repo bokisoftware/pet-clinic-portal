@@ -135,6 +135,7 @@ export function ArticleFormDialog({ open, article, clinics, onSubmit, onClose }:
                   helperText={fieldState.error?.message}
                   slotProps={{
                     select: { native: true },
+                    inputLabel: { shrink: true },
                     htmlInput: { 'data-testid': 'article-clinic-select' },
                   }}
                 >

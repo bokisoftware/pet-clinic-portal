@@ -5,20 +5,23 @@ import Chip from '@mui/material/Chip'
 import Link from '@mui/material/Link'
 import Button from '@mui/material/Button'
 import { Link as RouterLink, useParams } from 'react-router'
-import { usePatient } from '../../../../api/hooks/usePatients'
+import { usePatient, usePatientSynopsis } from '../../../../api/hooks/usePatients'
 import { useCreateRecord, usePetRecords } from '../../../../api/hooks/useRecords'
 import { ErrorState } from '../../../../components/ErrorState'
+import { HistorySummary } from '../../../../components/HistorySummary'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PetPhotoPanel } from '../../../../components/PetPhotoPanel'
 import { RecordTimeline } from '../../../../components/RecordTimeline'
 import { AddVetRecordDialog } from './AddVetRecordDialog'
 import { toUuid } from '../../../../lib/ids'
+import { describeAge, sexLabel } from '../../../../lib/pets'
 
 export function PatientDetailPage() {
   const { petId: petParam = '' } = useParams()
   const petId = toUuid(petParam)
   const patient = usePatient(petId)
   const records = usePetRecords(petId)
+  const synopsis = usePatientSynopsis(petId)
   const createRecord = useCreateRecord(petId)
   const [adding, setAdding] = useState(false)
 
@@ -60,15 +63,25 @@ export function PatientDetailPage() {
               <dt>Breed</dt>
               <dd>{patient.data.pet.breed ?? '—'}</dd>
               <dt>Sex</dt>
-              <dd>{patient.data.pet.sex}</dd>
+              <dd>{sexLabel(patient.data.pet.sex) ?? 'Unknown'}</dd>
               <dt>Born</dt>
-              <dd>{patient.data.pet.birthDate ?? '—'}</dd>
+              <dd>
+                {patient.data.pet.birthDate
+                  ? `${patient.data.pet.birthDate} (${describeAge(patient.data.pet.birthDate) ?? 'unknown age'})`
+                  : '—'}
+              </dd>
               <dt>Neutered</dt>
               <dd>{patient.data.pet.neutered ? 'yes' : 'no'}</dd>
               <dt>Microchip</dt>
               <dd>{patient.data.pet.microchip ?? '—'}</dd>
             </dl>
           </div>
+          <HistorySummary
+            lines={synopsis.data?.lines}
+            isPending={synopsis.isPending}
+            isError={synopsis.isError}
+            onRetry={() => void synopsis.refetch()}
+          />
           <Typography variant="h5" component="h3">
             Records
           </Typography>

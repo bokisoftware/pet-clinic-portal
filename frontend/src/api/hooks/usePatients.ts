@@ -27,3 +27,14 @@ export function usePatient(petId: string | undefined, clinicId?: string) {
       ),
   })
 }
+
+export function usePatientSynopsis(petId: string | undefined) {
+  return useQuery({
+    queryKey: [...PATIENTS_KEY, petId, 'synopsis'],
+    enabled: petId !== undefined && petId !== '',
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+    queryFn: async () =>
+      unwrap(await api.GET('/api/v1/patients/{id}/synopsis', { params: { path: { id: petId ?? '' } } })),
+  })
+}

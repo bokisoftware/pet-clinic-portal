@@ -297,7 +297,16 @@ export class AppointmentsService {
     const clinicId = this.clinicFor(actor, undefined)
     const view = await this.appointments.findView(clinicId, id)
     if (!view) throw new NotFoundError('Appointment not found')
-    const pet = await this.pets.findById(clinicId, view.appointment.petId)
+    return this.synopsisForPet(clinicId, view.appointment.petId)
+  }
+
+  async patientSynopsis(actor: Actor, petId: string): Promise<string[]> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the history summary')
+    return this.synopsisForPet(this.clinicFor(actor, undefined), petId)
+  }
+
+  private async synopsisForPet(clinicId: string, petId: string): Promise<string[]> {
+    const pet = await this.pets.findById(clinicId, petId)
     if (!pet) throw new NotFoundError('Patient not found')
     const records = await this.records.listByPet(clinicId, pet.id, 200)
     const newest = records.reduce((latest, record) => Math.max(latest, record.updatedAt.getTime()), 0)
