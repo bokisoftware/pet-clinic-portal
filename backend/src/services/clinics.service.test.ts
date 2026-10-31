@@ -19,6 +19,8 @@ const berlinHours = {
 }
 const admin: Actor = { sub: 'admin-1', role: 'admin' }
 
+const ADMIN = { sub: '00000000-0000-4000-8000-0000000000ad', role: 'admin' as const }
+
 describe('ClinicsService', () => {
   let clinics: FakeClinicsRepository
   let users: FakeUsersRepository
@@ -66,6 +68,7 @@ describe('ClinicsService', () => {
         role: 'vet',
         displayName: 'Vet One',
         specialties: ['surgery'],
+        isManager: true,
       })
     ).id
     await users.create({
@@ -145,6 +148,72 @@ describe('ClinicsService', () => {
     })
   })
 
+  describe('clinic managers', () => {
+    async function addVet(email: string, isManager = false): Promise<string> {
+      return (
+        await users.create({
+          clinicId: clinicA,
+          email,
+          passwordHash: 'h',
+          role: 'vet',
+          displayName: email,
+          specialties: [],
+          isManager,
+        })
+      ).id
+    }
+
+    it('a vet who is not a manager cannot change clinic settings or the team', async () => {
+      const plain = await addVet('plain@a')
+      const actor: Actor = { sub: plain, role: 'vet', clinicId: clinicA }
+      await expect(service.update(clinicA, { name: 'x' }, actor)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(
+        service.createStaff(clinicA, { email: 'n@a', password: 'Passw0rd!', displayName: 'N' }, actor),
+      ).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.deactivateStaff(clinicA, vetA, actor)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.updateStaff(clinicA, vetA, { displayName: 'x' }, actor)).rejects.toBeInstanceOf(
+        ForbiddenError,
+      )
+      await expect(service.updateStaff(clinicA, plain, { isManager: true }, actor)).rejects.toBeInstanceOf(
+        ForbiddenError,
+      )
+      expect((await service.updateStaff(clinicA, plain, { displayName: 'Me' }, actor)).displayName).toBe('Me')
+    })
+
+    it('a manager adds colleagues, promotes them, and cannot remove the last manager', async () => {
+      const manager: Actor = { sub: vetA, role: 'vet', clinicId: clinicA }
+      const added = await service.createStaff(
+        clinicA,
+        { email: 'second@a', password: 'Passw0rd!', displayName: 'Second' },
+        manager,
+      )
+      expect(added.isManager).toBe(false)
+      await expect(service.updateStaff(clinicA, vetA, { isManager: false }, manager)).rejects.toBeInstanceOf(
+        ValidationError,
+      )
+      await expect(service.deactivateStaff(clinicA, vetA, manager)).rejects.toBeInstanceOf(ValidationError)
+      expect((await service.updateStaff(clinicA, added.id, { isManager: true }, manager)).isManager).toBe(
+        true,
+      )
+      expect((await service.updateStaff(clinicA, vetA, { isManager: false }, manager)).isManager).toBe(false)
+    })
+
+    it('lists the whole team for staff of the clinic and nobody else', async () => {
+      await addVet('another@a')
+      const team = await service.listTeam(clinicA, { sub: vetA, role: 'vet', clinicId: clinicA })
+      expect(team.map((m) => m.email).sort()).toEqual(['another@a', 'v1@a', 'v2@a'])
+      expect(team.find((m) => m.id === vetA)?.isManager).toBe(true)
+      const clinicB = (await clinics.findBySlug('b'))!.id
+      await expect(
+        service.listTeam(clinicB, { sub: vetA, role: 'vet', clinicId: clinicA }),
+      ).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(
+        service.listTeam(clinicA, { sub: 'x', role: 'owner', clinicId: clinicA }),
+      ).rejects.toBeInstanceOf(ForbiddenError)
+      expect(await service.listTeam(clinicB, admin)).toEqual([])
+    })
+  })
+
   describe('deactivate', () => {
     it('deactivating a clinic deactivates its staff and owners and cancels its open appointments', async () => {
       const at = (h: number) => new Date(Date.UTC(2026, 5, 15, h))
@@ -189,7 +258,7 @@ describe('ClinicsService', () => {
     }
 
     it('creating staff creates a vet user with the clinic id and a hashed password', async () => {
-      const staff = await service.createStaff(clinicA, input)
+      const staff = await service.createStaff(clinicA, input, ADMIN)
       expect(staff).toMatchObject({
         email: 'new.vet@a.com',
         displayName: 'Dr New',
@@ -203,19 +272,20 @@ describe('ClinicsService', () => {
     })
 
     it('staff email must be unused within the clinic → ConflictError; unknown clinic → NotFoundError; inactive clinic → ValidationError', async () => {
-      await expect(service.createStaff(clinicA, { ...input, email: 'o@a' })).rejects.toBeInstanceOf(
+      await expect(service.createStaff(clinicA, { ...input, email: 'o@a' }, ADMIN)).rejects.toBeInstanceOf(
         ConflictError,
       )
-      await expect(service.createStaff('00000000-0000-4000-8000-000000000000', input)).rejects.toBeInstanceOf(
-        NotFoundError,
-      )
+      await expect(
+        service.createStaff('00000000-0000-4000-8000-000000000000', input, ADMIN),
+      ).rejects.toBeInstanceOf(NotFoundError)
       const off = await clinics.findBySlug('off')
-      await expect(service.createStaff(off!.id, input)).rejects.toBeInstanceOf(ValidationError)
+      await expect(service.createStaff(off!.id, input, ADMIN)).rejects.toBeInstanceOf(ValidationError)
     })
 
     it('an admin updates any staff member; a vet updates only themself and only in their clinic', async () => {
       const byAdmin = await service.updateStaff(clinicA, vetA, { displayName: 'Renamed' }, admin)
       expect(byAdmin.displayName).toBe('Renamed')
+      await users.update(clinicA, vetA, { isManager: false })
       const self: Actor = { sub: vetA, role: 'vet', clinicId: clinicA }
       const bySelf = await service.updateStaff(clinicA, vetA, { specialties: ['dentistry'] }, self)
       expect(bySelf.specialties).toEqual(['dentistry'])
@@ -257,6 +327,7 @@ describe('ClinicsService', () => {
         status: 'confirmed',
         reason: 'r',
       })
+      await users.update(clinicA, vetA, { isManager: false })
       const result = await service.deactivateStaff(clinicA, vetA, admin)
       expect(result.staff.isActive).toBe(false)
       expect(result.cancelledAppointments).toHaveLength(1)

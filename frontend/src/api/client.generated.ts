@@ -90,6 +90,105 @@ export interface paths {
                                 displayName: string;
                                 clinicId: string | null;
                                 clinicSlug: string | null;
+                                isManager: boolean;
+                                phone: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a clinic and its first vet, who manages it */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        clinicName: string;
+                        address: string;
+                        timezone: string;
+                        displayName: string;
+                        /** Format: email */
+                        email: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            accessToken: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string;
+                                role: "owner" | "vet" | "admin";
+                                displayName: string;
+                                clinicId: string | null;
+                                clinicSlug: string | null;
+                                isManager: boolean;
+                                phone: string | null;
                             };
                         };
                     };
@@ -182,6 +281,8 @@ export interface paths {
                                 displayName: string;
                                 clinicId: string | null;
                                 clinicSlug: string | null;
+                                isManager: boolean;
+                                phone: string | null;
                             };
                         };
                     };
@@ -265,6 +366,8 @@ export interface paths {
                                 displayName: string;
                                 clinicId: string | null;
                                 clinicSlug: string | null;
+                                isManager: boolean;
+                                phone: string | null;
                             };
                         };
                     };
@@ -372,6 +475,8 @@ export interface paths {
                             displayName: string;
                             clinicId: string | null;
                             clinicSlug: string | null;
+                            isManager: boolean;
+                            phone: string | null;
                         };
                     };
                 };
@@ -397,6 +502,156 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update the name, and for pet owners the phone, of the authenticated user */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        displayName?: string;
+                        phone?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            email: string;
+                            role: "owner" | "vet" | "admin";
+                            displayName: string;
+                            clinicId: string | null;
+                            clinicSlug: string | null;
+                            isManager: boolean;
+                            phone: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the password of the authenticated user */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        currentPassword: string;
+                        newPassword: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1093,7 +1348,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a vet in this clinic (admin) */
+        /** Create a vet in this clinic (admin or clinic manager) */
         post: {
             parameters: {
                 query?: never;
@@ -1111,6 +1366,7 @@ export interface paths {
                         password: string;
                         displayName: string;
                         specialties?: string[];
+                        isManager?: boolean;
                     };
                 };
             };
@@ -1128,6 +1384,7 @@ export interface paths {
                             specialties: string[];
                             email: string;
                             isActive: boolean;
+                            isManager: boolean;
                             /** Format: uuid */
                             clinicId: string;
                         };
@@ -1231,6 +1488,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clinics/{id}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every vet of the clinic with email, status and manager flag (admin or clinic staff) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            specialties: string[];
+                            email: string;
+                            isActive: boolean;
+                            isManager: boolean;
+                            /** Format: uuid */
+                            clinicId: string;
+                        }[];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clinics/{id}/staff/{userId}": {
         parameters: {
             query?: never;
@@ -1260,6 +1619,7 @@ export interface paths {
                     "application/json": {
                         displayName?: string;
                         specialties?: string[];
+                        isManager?: boolean;
                     };
                 };
             };
@@ -1277,6 +1637,7 @@ export interface paths {
                             specialties: string[];
                             email: string;
                             isActive: boolean;
+                            isManager: boolean;
                             /** Format: uuid */
                             clinicId: string;
                         };
@@ -1367,7 +1728,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Deactivate a vet and cancel their open appointments (admin) */
+        /** Deactivate a vet and cancel their open appointments (admin or clinic manager) */
         post: {
             parameters: {
                 query?: never;
@@ -1387,7 +1748,6 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** StaffDetail */
                             staff: {
                                 /** Format: uuid */
                                 id: string;
@@ -1395,6 +1755,7 @@ export interface paths {
                                 specialties: string[];
                                 email: string;
                                 isActive: boolean;
+                                isManager: boolean;
                                 /** Format: uuid */
                                 clinicId: string;
                             };

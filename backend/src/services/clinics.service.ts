@@ -24,7 +24,12 @@ import type { NotificationsService } from './notifications.service.js'
 export type { Actor }
 
 export type StaffMember = { id: string; displayName: string; specialties: string[] }
-export type StaffDetail = StaffMember & { email: string; isActive: boolean; clinicId: string }
+export type StaffDetail = StaffMember & {
+  email: string
+  isActive: boolean
+  isManager: boolean
+  clinicId: string
+}
 
 export type CreateClinicInput = {
   slug: string
@@ -39,8 +44,9 @@ export type CreateStaffInput = {
   password: string
   displayName: string
   specialties?: string[]
+  isManager?: boolean
 }
-export type UpdateStaffInput = { displayName?: string; specialties?: string[] }
+export type UpdateStaffInput = { displayName?: string; specialties?: string[]; isManager?: boolean }
 export type Slot = { startsAt: Date; endsAt: Date }
 export type Availability = {
   date: string
@@ -99,10 +105,40 @@ export class ClinicsService {
     return this.clinics.create({ ...input, isActive: true })
   }
 
+  async isManagerOf(actor: Actor, clinicId: string): Promise<boolean> {
+    if (actor.role === 'admin') return true
+    if (actor.role !== 'vet' || actor.clinicId !== clinicId) return false
+    const user = await this.users.findById(actor.sub)
+    return user?.isManager === true && user.isActive
+  }
+
+  private async requireManager(actor: Actor, clinicId: string): Promise<void> {
+    if (!(await this.isManagerOf(actor, clinicId)))
+      throw new ForbiddenError('Only a clinic manager can do this')
+  }
+
+  async listTeam(clinicId: string, actor: Actor): Promise<StaffDetail[]> {
+    if (actor.role === 'owner' || (actor.role === 'vet' && actor.clinicId !== clinicId))
+      throw new ForbiddenError('Only staff of this clinic can see its team')
+    await this.getById(clinicId)
+    return (await this.users.listClinicStaff(clinicId)).map(toStaffDetail)
+  }
+
+  private async keepOneManager(clinicId: string, userId: string, losesManagerRole: boolean): Promise<void> {
+    if (!losesManagerRole) return
+    const target = await this.users.findVet(clinicId, userId)
+    if (!target?.isManager || !target.isActive) return
+    if ((await this.users.countActiveManagers(clinicId)) <= 1)
+      throw new ValidationError('A clinic needs at least one manager', [
+        { path: 'isManager', message: 'Make someone else a manager first' },
+      ])
+  }
+
   async update(id: string, patch: UpdateClinicInput, actor: Actor): Promise<Clinic> {
+    if (actor.role === 'owner') throw new ForbiddenError('Owners cannot update a clinic')
     if (actor.role === 'vet' && actor.clinicId !== id)
       throw new ForbiddenError('Vets may only update their own clinic')
-    if (actor.role === 'owner') throw new ForbiddenError('Owners cannot update a clinic')
+    await this.requireManager(actor, id)
     await this.getById(id)
     validateClinicFields(patch)
     if (patch.slug !== undefined) {
@@ -135,7 +171,8 @@ export class ClinicsService {
     return { clinic, deactivatedUsers, cancelledAppointments }
   }
 
-  async createStaff(clinicId: string, input: CreateStaffInput): Promise<StaffDetail> {
+  async createStaff(clinicId: string, input: CreateStaffInput, actor: Actor): Promise<StaffDetail> {
+    await this.requireManager(actor, clinicId)
     const clinic = await this.getById(clinicId)
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated')
     const email = input.email.trim().toLowerCase()
@@ -147,6 +184,7 @@ export class ClinicsService {
         passwordHash,
         displayName: input.displayName.trim(),
         specialties: input.specialties ?? [],
+        isManager: input.isManager ?? false,
       })
       if (!reactivated) throw new NotFoundError('Staff member not found')
       return toStaffDetail(reactivated)
@@ -167,6 +205,7 @@ export class ClinicsService {
       role: 'vet',
       displayName: input.displayName.trim(),
       specialties: input.specialties ?? [],
+      isManager: input.isManager ?? false,
       isActive: true,
     })
     return toStaffDetail(user)
@@ -178,24 +217,31 @@ export class ClinicsService {
     patch: UpdateStaffInput,
     actor: Actor,
   ): Promise<StaffDetail> {
-    if (actor.role === 'vet' && (actor.clinicId !== clinicId || actor.sub !== userId)) {
-      throw new ForbiddenError('Vets may only update their own profile')
-    }
+    const manager = await this.isManagerOf(actor, clinicId)
+    if (actor.role === 'owner' || (actor.role === 'vet' && actor.clinicId !== clinicId))
+      throw new ForbiddenError('Vets may only update their own clinic')
+    if (!manager && actor.sub !== userId) throw new ForbiddenError('Vets may only update their own profile')
+    if (!manager && patch.isManager !== undefined)
+      throw new ForbiddenError('Only a clinic manager can do this')
     await this.getById(clinicId)
     const existing = await this.users.findVet(clinicId, userId)
     if (!existing) throw new NotFoundError('Staff member not found')
-    const changes: { displayName?: string; specialties?: string[] } = {}
+    await this.keepOneManager(clinicId, userId, patch.isManager === false)
+    const changes: { displayName?: string; specialties?: string[]; isManager?: boolean } = {}
     if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim()
     if (patch.specialties !== undefined) changes.specialties = patch.specialties
+    if (patch.isManager !== undefined) changes.isManager = patch.isManager
     const updated = await this.users.update(clinicId, userId, changes)
     if (!updated) throw new NotFoundError('Staff member not found')
     return toStaffDetail(updated)
   }
 
   async deactivateStaff(clinicId: string, userId: string, actor: Actor): Promise<StaffDeactivationResult> {
+    await this.requireManager(actor, clinicId)
     await this.getById(clinicId)
     const existing = await this.users.findVet(clinicId, userId)
     if (!existing) throw new NotFoundError('Staff member not found')
+    await this.keepOneManager(clinicId, userId, true)
     const updated = await this.users.update(clinicId, userId, { isActive: false })
     if (!updated) throw new NotFoundError('Staff member not found')
     this.notifications.endSessions([userId])
@@ -303,5 +349,11 @@ function toStaffMember(u: User): StaffMember {
 
 function toStaffDetail(u: User): StaffDetail {
   if (u.clinicId === null) throw new Error('staff member without clinic')
-  return { ...toStaffMember(u), email: u.email, isActive: u.isActive, clinicId: u.clinicId }
+  return {
+    ...toStaffMember(u),
+    email: u.email,
+    isActive: u.isActive,
+    isManager: u.isManager,
+    clinicId: u.clinicId,
+  }
 }

@@ -36,7 +36,7 @@ public static class InvoiceVisibility
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(caller);
-        return caller.Role == CallerRole.Owner && caller.UserId == invoice.OwnerUserId;
+        return caller.Role == CallerRole.Owner && CanView(invoice, caller);
     }
 
     public static Guid? ClinicScope(Caller caller, Guid? requestedClinicId)

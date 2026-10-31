@@ -291,7 +291,7 @@ describe('clinics API', () => {
             method: 'POST',
             url: `/api/v1/clinics/${north().id}/staff`,
             payload: body,
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'benCarter'),
           })
         ).statusCode,
       ).toBe(403)
@@ -386,6 +386,10 @@ describe('clinics API', () => {
   describe('POST /clinics/:id/staff/:userId/deactivate (admin)', () => {
     it('200 deactivates the vet, cancels their open appointments, and removes them from the public staff list', async () => {
       const ana = seedUser('anaNovak')
+      await app.deps.db
+        .update(schema.users)
+        .set({ isManager: true })
+        .where(eq(schema.users.id, seedUser('benCarter').id))
       const at = (h: number) => new Date(Date.UTC(2030, 0, 6, h))
       await app.deps.db.insert(schema.appointments).values([
         {
@@ -448,7 +452,7 @@ describe('clinics API', () => {
           await app.inject({
             method: 'POST',
             url: `/api/v1/clinics/${north().id}/staff/${seedUser('benCarter').id}/deactivate`,
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'benCarter'),
           })
         ).statusCode,
       ).toBe(403)

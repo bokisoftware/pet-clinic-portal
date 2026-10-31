@@ -1,6 +1,13 @@
 import bcrypt from 'bcryptjs'
 import type { JwtUser, TokenService } from '../common/auth.js'
-import { ConflictError, RateLimitError, UnauthorizedError, ValidationError } from '../common/errors.js'
+import {
+  ConflictError,
+  NotFoundError,
+  RateLimitError,
+  UnauthorizedError,
+  ValidationError,
+} from '../common/errors.js'
+import type { OpeningHours } from '../domain/schema/clinics.js'
 import type { Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
@@ -15,6 +22,16 @@ export type RegisterInput = {
   phone: string
 }
 export type LoginInput = { clinicSlug?: string; email: string; password: string }
+export type SignupInput = {
+  clinicName: string
+  address: string
+  timezone: string
+  displayName: string
+  email: string
+  password: string
+}
+export type ProfilePatch = { displayName?: string; phone?: string }
+export type PasswordChange = { currentPassword: string; newPassword: string }
 
 export type MeView = {
   id: string
@@ -23,6 +40,8 @@ export type MeView = {
   displayName: string
   clinicId: string | null
   clinicSlug: string | null
+  isManager: boolean
+  phone: string | null
 }
 
 export type AuthResult = { accessToken: string; refreshToken: string; user: MeView }
@@ -32,6 +51,38 @@ const UNKNOWN_USER_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS)
 export const MAX_FAILED_LOGINS = 10
 export const FAILED_LOGIN_WINDOW_MS = 15 * 60 * 1000
 const MAX_TRACKED_LOGINS = 10_000
+const MAX_SLUG_ATTEMPTS = 50
+const WEEKDAY = { open: '09:00', close: '17:00' }
+export const DEFAULT_OPENING_HOURS: OpeningHours = {
+  mon: WEEKDAY,
+  tue: WEEKDAY,
+  wed: WEEKDAY,
+  thu: WEEKDAY,
+  fri: WEEKDAY,
+  sat: null,
+  sun: null,
+}
+
+export function slugFromName(name: string): string {
+  const slug = name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+    .replace(/-+$/g, '')
+  return slug || 'clinic'
+}
+
+export function isValidTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone })
+    return true
+  } catch {
+    return false
+  }
+}
 
 export class AuthService {
   constructor(
@@ -85,6 +136,86 @@ export class AuthService {
     return this.issue(user, clinic.slug)
   }
 
+  async signupClinic(input: SignupInput): Promise<AuthResult> {
+    if (!isValidTimeZone(input.timezone))
+      throw new ValidationError('Invalid sign-up', [{ path: 'timezone', message: 'Not an IANA time zone' }])
+    const email = normalizeEmail(input.email)
+    if ((await this.users.findVetByEmail(email)) || (await this.users.findAdminByEmail(email)))
+      throw new ConflictError('An account with this email already exists', [
+        { path: 'email', message: 'Already in use' },
+      ])
+    const name = input.clinicName.trim()
+    if ((await this.clinics.listAll()).some((c) => c.name.toLowerCase() === name.toLowerCase()))
+      throw new ConflictError('A clinic with this name already exists', [
+        { path: 'clinicName', message: 'Already taken' },
+      ])
+    const slug = await this.freeSlug(slugFromName(name))
+    const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
+    const { clinic, manager } = await this.clinics.createWithManager(
+      {
+        slug,
+        name,
+        address: input.address.trim(),
+        timezone: input.timezone,
+        openingHours: DEFAULT_OPENING_HOURS,
+        isActive: true,
+      },
+      {
+        email,
+        passwordHash,
+        role: 'vet',
+        displayName: input.displayName.trim(),
+        specialties: ['general'],
+        isManager: true,
+        isActive: true,
+      },
+    )
+    return this.issue(manager, clinic.slug)
+  }
+
+  async updateProfile(userId: string, patch: ProfilePatch): Promise<MeView> {
+    const user = await this.activeUser(userId)
+    const changes: { displayName?: string } = {}
+    if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim()
+    const updated = Object.keys(changes).length === 0 ? user : await this.users.updateById(user.id, changes)
+    if (!updated) throw new NotFoundError('Account not found')
+    if (patch.phone !== undefined) {
+      if (user.role !== 'owner' || user.clinicId === null)
+        throw new ValidationError('Invalid profile', [
+          { path: 'phone', message: 'Only pet owners have a phone' },
+        ])
+      await this.owners.updatePhone(user.clinicId, user.id, patch.phone.trim())
+    }
+    return this.me(updated.id)
+  }
+
+  async changePassword(userId: string, change: PasswordChange): Promise<void> {
+    const user = await this.activeUser(userId)
+    if (!(await bcrypt.compare(change.currentPassword, user.passwordHash)))
+      throw new ValidationError('Invalid password', [{ path: 'currentPassword', message: 'Incorrect' }])
+    if (change.currentPassword === change.newPassword)
+      throw new ValidationError('Invalid password', [
+        { path: 'newPassword', message: 'Must differ from the current password' },
+      ])
+    await this.users.updateById(user.id, {
+      passwordHash: await bcrypt.hash(change.newPassword, BCRYPT_ROUNDS),
+    })
+  }
+
+  private async activeUser(userId: string): Promise<User> {
+    const user = await this.users.findById(userId)
+    if (!user || !user.isActive) throw new UnauthorizedError('Account is not active')
+    return user
+  }
+
+  private async freeSlug(base: string): Promise<string> {
+    for (let attempt = 1; attempt <= MAX_SLUG_ATTEMPTS; attempt++) {
+      const candidate = attempt === 1 ? base : `${base}-${attempt}`
+      if (!(await this.clinics.findBySlug(candidate))) return candidate
+    }
+    throw new ConflictError('Could not find a free portal address for this clinic name')
+  }
+
   async login(input: LoginInput): Promise<AuthResult> {
     const email = normalizeEmail(input.email)
     let user: User | undefined
@@ -119,9 +250,14 @@ export class AuthService {
   }
 
   async me(userId: string): Promise<MeView> {
-    const user = await this.users.findById(userId)
-    if (!user || !user.isActive) throw new UnauthorizedError('Account is not active')
-    return toMeView(user, await this.slugFor(user))
+    const user = await this.activeUser(userId)
+    return toMeView(user, await this.slugFor(user), await this.phoneFor(user))
+  }
+
+  private async phoneFor(user: User): Promise<string | null> {
+    if (user.role !== 'owner' || user.clinicId === null) return null
+    const owner = await this.owners.findByUserId(user.clinicId, user.id)
+    return owner?.phone ?? null
   }
 
   private async slugFor(user: User): Promise<string | null> {
@@ -130,7 +266,7 @@ export class AuthService {
     return clinic?.slug ?? null
   }
 
-  private issue(user: User, clinicSlug: string | null): AuthResult {
+  private async issue(user: User, clinicSlug: string | null): Promise<AuthResult> {
     const claims: JwtUser =
       user.clinicId === null
         ? { sub: user.id, role: user.role }
@@ -138,7 +274,7 @@ export class AuthService {
     return {
       accessToken: this.tokens.signAccess(claims),
       refreshToken: this.tokens.signRefresh(user.id),
-      user: toMeView(user, clinicSlug),
+      user: toMeView(user, clinicSlug, await this.phoneFor(user)),
     }
   }
 }
@@ -147,7 +283,7 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
-function toMeView(user: User, clinicSlug: string | null): MeView {
+function toMeView(user: User, clinicSlug: string | null, phone: string | null): MeView {
   return {
     id: user.id,
     email: user.email,
@@ -155,5 +291,7 @@ function toMeView(user: User, clinicSlug: string | null): MeView {
     displayName: user.displayName,
     clinicId: user.clinicId,
     clinicSlug,
+    isManager: user.isManager,
+    phone,
   }
 }

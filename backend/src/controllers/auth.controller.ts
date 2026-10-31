@@ -1,7 +1,16 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import type { FastifyReply } from 'fastify'
 import { REFRESH_COOKIE, requireAuth, type TokenService } from '../common/auth.js'
-import { AuthResponse, LoginBody, LogoutResponse, MeResponse, RegisterBody } from '../schemas/auth.schema.js'
+import {
+  AuthResponse,
+  ChangePasswordBody,
+  LoginBody,
+  LogoutResponse,
+  MeResponse,
+  RegisterBody,
+  SignupBody,
+  UpdateProfileBody,
+} from '../schemas/auth.schema.js'
 import { errorResponses, NoBody } from '../schemas/common.schema.js'
 import type { AuthResult, AuthService } from '../services/auth.service.js'
 
@@ -34,6 +43,19 @@ export function authController(
         },
       },
       async (request, reply) => send(reply, 201, await service.register(request.body)),
+    )
+
+    app.post(
+      '/auth/signup',
+      {
+        schema: {
+          tags: ['auth'],
+          summary: 'Create a clinic and its first vet, who manages it',
+          body: SignupBody,
+          response: { 201: AuthResponse, ...errorResponses(400, 409) },
+        },
+      },
+      async (request, reply) => send(reply, 201, await service.signupClinic(request.body)),
     )
 
     app.post(
@@ -88,6 +110,39 @@ export function authController(
         },
       },
       async (request) => service.me(request.user.sub),
+    )
+
+    app.patch(
+      '/me',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['auth'],
+          summary: 'Update the name, and for pet owners the phone, of the authenticated user',
+          security: [{ bearerAuth: [] }],
+          body: UpdateProfileBody,
+          response: { 200: MeResponse, ...errorResponses(400, 401) },
+        },
+      },
+      async (request) => service.updateProfile(request.user.sub, request.body),
+    )
+
+    app.post(
+      '/me/password',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['auth'],
+          summary: 'Change the password of the authenticated user',
+          security: [{ bearerAuth: [] }],
+          body: ChangePasswordBody,
+          response: { 204: NoBody, ...errorResponses(400, 401) },
+        },
+      },
+      async (request, reply) => {
+        await service.changePassword(request.user.sub, request.body)
+        return reply.status(204).send()
+      },
     )
   }
 }

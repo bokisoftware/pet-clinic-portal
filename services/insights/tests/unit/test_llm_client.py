@@ -1,0 +1,97 @@
+import json
+from typing import Any
+
+import httpx
+import pytest
+
+from insights.llm.client import (
+    JsonCompletionRequest,
+    LlmError,
+    LlmSettings,
+    OpenAiCompatibleClient,
+    parse_json_text,
+)
+
+SETTINGS = LlmSettings(
+    base_url="http://llm.test/v1/", model="chat", reasoning_effort="low", timeout_seconds=5, api_key="k"
+)
+REQUEST = JsonCompletionRequest(system="sys", user="usr", schema_name="answer", schema={"type": "object"}, max_tokens=100)
+
+
+def completion(content: str | None, finish_reason: str = "stop") -> dict[str, Any]:
+    return {"choices": [{"finish_reason": finish_reason, "message": {"content": content}}]}
+
+
+class ScriptedServer:
+    def __init__(self, *responses: httpx.Response | Exception) -> None:
+        self.responses = list(responses)
+        self.bodies: list[dict[str, Any]] = []
+        self.urls: list[str] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.bodies.append(json.loads(request.content))
+        self.urls.append(str(request.url))
+        response = self.responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+
+def client_for(server: ScriptedServer, settings: LlmSettings = SETTINGS) -> OpenAiCompatibleClient:
+    return OpenAiCompatibleClient(settings, transport=httpx.MockTransport(server))
+
+
+async def test_sends_reasoning_effort_and_json_schema() -> None:
+    server = ScriptedServer(httpx.Response(200, json=completion('{"ok": true}')))
+    assert await client_for(server).complete_json(REQUEST) == {"ok": True}
+    [body] = server.bodies
+    assert server.urls == ["http://llm.test/v1/chat/completions"]
+    assert body["model"] == "chat"
+    assert body["reasoning_effort"] == "low"
+    assert body["chat_template_kwargs"] == {"reasoning_effort": "low"}
+    assert body["response_format"]["json_schema"] == {"name": "answer", "schema": {"type": "object"}, "strict": False}
+    assert body["messages"][0] == {"role": "system", "content": "sys"}
+    assert body["max_tokens"] == 100
+
+
+async def test_reasoning_effort_none_is_not_sent() -> None:
+    settings = LlmSettings(base_url="http://llm.test/v1", model="m", reasoning_effort="none", timeout_seconds=5, api_key="k")
+    server = ScriptedServer(httpx.Response(200, json=completion("{}")))
+    await client_for(server, settings).complete_json(REQUEST)
+    assert "reasoning_effort" not in server.bodies[0]
+
+
+@pytest.mark.parametrize("first", [completion('{"a"', "length"), completion(""), completion(None)])
+async def test_retries_once_with_double_budget(first: dict[str, Any]) -> None:
+    server = ScriptedServer(httpx.Response(200, json=first), httpx.Response(200, json=completion('{"a": 1}')))
+    assert await client_for(server).complete_json(REQUEST) == {"a": 1}
+    assert [body["max_tokens"] for body in server.bodies] == [100, 200]
+
+
+async def test_fails_after_second_truncation() -> None:
+    server = ScriptedServer(
+        httpx.Response(200, json=completion("", "length")), httpx.Response(200, json=completion("", "length"))
+    )
+    with pytest.raises(LlmError, match="ran out of room"):
+        await client_for(server).complete_json(REQUEST)
+
+
+@pytest.mark.parametrize(
+    ("response", "message"),
+    [
+        (httpx.Response(500, text="boom"), "returned 500"),
+        (httpx.Response(200, json={"nothing": []}), "unexpected response shape"),
+        (httpx.Response(200, text="not json"), "unexpected response shape"),
+        (httpx.Response(200, json=completion("not json")), "invalid JSON"),
+        (httpx.ReadTimeout("slow"), "too long"),
+        (httpx.ConnectError("refused"), "unreachable"),
+    ],
+)
+async def test_errors_become_llm_errors(response: httpx.Response | Exception, message: str) -> None:
+    with pytest.raises(LlmError, match=message):
+        await client_for(ScriptedServer(response)).complete_json(REQUEST)
+
+
+def test_parse_json_text_strips_code_fences() -> None:
+    assert parse_json_text('```json\n{"a": 1}\n```') == {"a": 1}
+    assert parse_json_text(' {"b": 2} ') == {"b": 2}

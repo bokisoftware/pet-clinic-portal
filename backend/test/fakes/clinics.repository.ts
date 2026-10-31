@@ -1,6 +1,8 @@
 import type { ClinicsRepo } from '../../src/domain/repositories/clinics.repository.js'
 import type { Clinic, NewClinic } from '../../src/domain/schema/clinics.js'
+import type { NewUser, User } from '../../src/domain/schema/users.js'
 import { baseRow } from './ids.js'
+import type { FakeUsersRepository } from './users.repository.js'
 
 export function materializeClinic(row: NewClinic): Clinic {
   const base = baseRow()
@@ -27,6 +29,16 @@ export function stripUndefined<T extends object>(obj: T): Partial<T> {
 
 export class FakeClinicsRepository implements ClinicsRepo {
   rows: Clinic[] = []
+  users: FakeUsersRepository | undefined
+
+  async createWithManager(
+    clinic: NewClinic,
+    manager: Omit<NewUser, 'clinicId'>,
+  ): Promise<{ clinic: Clinic; manager: User }> {
+    if (!this.users) throw new Error('FakeClinicsRepository.users is not attached')
+    const created = await this.create(clinic)
+    return { clinic: created, manager: await this.users.create({ ...manager, clinicId: created.id }) }
+  }
 
   async listActive(): Promise<Clinic[]> {
     return this.rows.filter((c) => c.isActive).sort((a, b) => a.name.localeCompare(b.name))

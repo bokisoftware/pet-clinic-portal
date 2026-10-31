@@ -12,6 +12,9 @@ export interface UsersRepo {
   findVet(clinicId: string, userId: string): Promise<User | undefined>
   create(row: NewUser): Promise<User>
   update(clinicId: string, userId: string, patch: Partial<NewUser>): Promise<User | undefined>
+  updateById(userId: string, patch: Partial<NewUser>): Promise<User | undefined>
+  listClinicStaff(clinicId: string): Promise<User[]>
+  countActiveManagers(clinicId: string): Promise<number>
   deactivateAllInClinic(clinicId: string): Promise<string[]>
 }
 
@@ -89,6 +92,34 @@ export class UsersRepository implements UsersRepo {
       .where(and(eq(users.clinicId, clinicId), eq(users.id, userId)))
       .returning()
     return updated
+  }
+
+  async updateById(userId: string, patch: Partial<NewUser>): Promise<User | undefined> {
+    const [updated] = await this.db.update(users).set(patch).where(eq(users.id, userId)).returning()
+    return updated
+  }
+
+  async listClinicStaff(clinicId: string): Promise<User[]> {
+    return this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.clinicId, clinicId), eq(users.role, 'vet')))
+      .orderBy(users.displayName)
+  }
+
+  async countActiveManagers(clinicId: string): Promise<number> {
+    const rows = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(
+          eq(users.clinicId, clinicId),
+          eq(users.role, 'vet'),
+          eq(users.isActive, true),
+          eq(users.isManager, true),
+        ),
+      )
+    return rows.length
   }
 
   async deactivateAllInClinic(clinicId: string): Promise<string[]> {

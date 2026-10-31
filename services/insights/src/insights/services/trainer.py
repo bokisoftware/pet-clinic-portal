@@ -33,6 +33,7 @@ class ModelTrainer:
         self.clock = clock
         self.retrain_interval_seconds = retrain_interval_seconds
         self.untrained_retry_seconds = untrained_retry_seconds
+        self.first_attempt_done = asyncio.Event()
 
     async def train_once(self) -> TrainedModel | InsufficientData:
         async with self.engine.connect() as connection:
@@ -70,4 +71,5 @@ class ModelTrainer:
                 raise
             except Exception:
                 logger.exception("training failed")
+            self.first_attempt_done.set()
             await asyncio.sleep(self.next_delay())

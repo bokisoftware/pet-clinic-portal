@@ -13,6 +13,7 @@ import {
   StaffDetailResponse,
   StaffListResponse,
   StaffParams,
+  TeamResponse,
   UpdateClinicBody,
   UpdateStaffBody,
 } from '../schemas/clinics.schema.js'
@@ -101,10 +102,10 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
     app.post(
       '/:id/staff',
       {
-        preHandler: requireRole('admin'),
+        preHandler: requireRole('admin', 'vet'),
         schema: {
           tags: ['clinics'],
-          summary: 'Create a vet in this clinic (admin)',
+          summary: 'Create a vet in this clinic (admin or clinic manager)',
           ...admin,
           params: ClinicIdParams,
           body: CreateStaffBody,
@@ -112,7 +113,22 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request, reply) =>
-        reply.status(201).send(await service.createStaff(request.params.id, request.body)),
+        reply.status(201).send(await service.createStaff(request.params.id, request.body, request.user)),
+    )
+
+    app.get(
+      '/:id/team',
+      {
+        preHandler: requireRole('admin', 'vet'),
+        schema: {
+          tags: ['clinics'],
+          summary: 'Every vet of the clinic with email, status and manager flag (admin or clinic staff)',
+          ...admin,
+          params: ClinicIdParams,
+          response: { 200: TeamResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => service.listTeam(request.params.id, request.user),
     )
 
     app.patch(
@@ -135,10 +151,10 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
     app.post(
       '/:id/staff/:userId/deactivate',
       {
-        preHandler: requireRole('admin'),
+        preHandler: requireRole('admin', 'vet'),
         schema: {
           tags: ['clinics'],
-          summary: 'Deactivate a vet and cancel their open appointments (admin)',
+          summary: 'Deactivate a vet and cancel their open appointments (admin or clinic manager)',
           ...admin,
           params: StaffParams,
           response: { 200: DeactivateStaffResponse, ...errorResponses(401, 403, 404) },

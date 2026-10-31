@@ -66,6 +66,7 @@ export const StaffDetailResponse = Type.Object(
     specialties: Type.Array(Type.String()),
     email: Type.String(),
     isActive: Type.Boolean(),
+    isManager: Type.Boolean(),
     clinicId: Id,
   },
   { $id: 'StaffDetail' },
@@ -76,12 +77,16 @@ export const CreateStaffBody = Type.Object({
   password: Type.String({ minLength: 8, maxLength: 128 }),
   displayName: Type.String({ minLength: 1, maxLength: 120 }),
   specialties: Type.Optional(Type.Array(Type.String({ minLength: 1, maxLength: 60 }), { maxItems: 10 })),
+  isManager: Type.Optional(Type.Boolean()),
 })
 
 export const UpdateStaffBody = Type.Object({
   displayName: Type.Optional(Type.String({ minLength: 1, maxLength: 120 })),
   specialties: Type.Optional(Type.Array(Type.String({ minLength: 1, maxLength: 60 }), { maxItems: 10 })),
+  isManager: Type.Optional(Type.Boolean()),
 })
+
+export const TeamResponse = Type.Array(StaffDetailResponse)
 
 export const DeactivateStaffResponse = Type.Object({
   staff: StaffDetailResponse,

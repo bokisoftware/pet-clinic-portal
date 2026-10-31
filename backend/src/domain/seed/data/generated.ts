@@ -226,7 +226,12 @@ export function generatedRows(
         isActive: true,
       })),
     ],
-    owners: data.owners.map((o) => ({ id: o.ownerId, userId: o.userId, clinicId: o.clinicId, phone: o.phone })),
+    owners: data.owners.map((o) => ({
+      id: o.ownerId,
+      userId: o.userId,
+      clinicId: o.clinicId,
+      phone: o.phone,
+    })),
     pets: data.pets.map((p) => ({ ...p, birthDate: addDaysIso(p.birthDate, shift) })),
     appointments,
     records: data.records

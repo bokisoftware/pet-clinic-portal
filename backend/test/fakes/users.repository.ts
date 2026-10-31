@@ -42,6 +42,27 @@ export class FakeUsersRepository implements UsersRepo {
     this.rows[idx] = updated
     return updated
   }
+  async updateById(userId: string, patch: Partial<NewUser>): Promise<User | undefined> {
+    const current = this.rows.find((u) => u.id === userId)
+    if (!current) return undefined
+    return this.update(current.clinicId ?? '', userId, patch).then(
+      (updated) => updated ?? this.replace(current, patch),
+    )
+  }
+  private replace(current: User, patch: Partial<NewUser>): User {
+    const updated = materializeUser({ ...current, ...stripUndefined(patch), id: current.id })
+    this.rows = this.rows.map((u) => (u.id === current.id ? updated : u))
+    return updated
+  }
+  async listClinicStaff(clinicId: string): Promise<User[]> {
+    return this.rows
+      .filter((u) => u.clinicId === clinicId && u.role === 'vet')
+      .sort((a, b) => a.displayName.localeCompare(b.displayName))
+  }
+  async countActiveManagers(clinicId: string): Promise<number> {
+    return this.rows.filter((u) => u.clinicId === clinicId && u.role === 'vet' && u.isActive && u.isManager)
+      .length
+  }
   async deactivateAllInClinic(clinicId: string): Promise<string[]> {
     const ids: string[] = []
     this.rows = this.rows.map((u) => {

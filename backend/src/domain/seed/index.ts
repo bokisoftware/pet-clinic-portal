@@ -43,7 +43,8 @@ export async function truncateAll(db: Db): Promise<void> {
 const INSERT_CHUNK = 1000
 
 async function insertInChunks<T extends PgTable>(db: Db, table: T, rows: T['$inferInsert'][]): Promise<void> {
-  for (let i = 0; i < rows.length; i += INSERT_CHUNK) await db.insert(table).values(rows.slice(i, i + INSERT_CHUNK))
+  for (let i = 0; i < rows.length; i += INSERT_CHUNK)
+    await db.insert(table).values(rows.slice(i, i + INSERT_CHUNK))
 }
 
 export type SeedOptions = { bulk: boolean }
@@ -70,7 +71,15 @@ export async function runSeed(
   }
   const bulk = options.bulk
     ? generatedRows(generated, now, timezoneOf, passwordHash, fixedAppointments)
-    : { clinics: [], users: [], owners: [], pets: [], appointments: [], records: [], managerIds: generated.managers }
+    : {
+        clinics: [],
+        users: [],
+        owners: [],
+        pets: [],
+        appointments: [],
+        records: [],
+        managerIds: generated.managers,
+      }
   const clinics = [...fixedClinics, ...bulk.clinics]
   const users = [...userRows(manifest, passwordHash, new Set(bulk.managerIds)), ...bulk.users]
   const owners = [...ownerRows(manifest), ...bulk.owners]

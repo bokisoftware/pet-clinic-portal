@@ -28,6 +28,7 @@ dev = [
     "pytest==8.4.2",
     "pytest-asyncio==1.2.0",
     "pytest-cov==7.0.0",
+    "rfc3339-validator==0.1.4",
     "ruff==0.13.3",
     "testcontainers[kafka,postgres]==4.13.1",
     "types-jsonschema==4.25.1.20250822",
@@ -79,6 +80,7 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 markers = ["integration: needs Docker (testcontainers Postgres and Kafka)"]
 addopts = "-ra --strict-markers"
+filterwarnings = ["ignore:The @wait_container_is_ready decorator is deprecated:DeprecationWarning"]
 
 [tool.coverage.run]
 source = ["insights"]

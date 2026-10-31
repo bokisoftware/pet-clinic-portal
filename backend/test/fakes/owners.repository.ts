@@ -24,6 +24,12 @@ export class FakeOwnersRepository implements OwnersRepo {
   async findByUserId(clinicId: string, userId: string): Promise<Owner | undefined> {
     return this.rows.find((o) => o.clinicId === clinicId && o.userId === userId)
   }
+  async updatePhone(clinicId: string, userId: string, phone: string): Promise<Owner | undefined> {
+    const owner = this.rows.find((o) => o.clinicId === clinicId && o.userId === userId)
+    if (!owner) return undefined
+    owner.phone = phone
+    return owner
+  }
   async findById(clinicId: string, ownerId: string): Promise<Owner | undefined> {
     return this.rows.find((o) => o.clinicId === clinicId && o.id === ownerId)
   }

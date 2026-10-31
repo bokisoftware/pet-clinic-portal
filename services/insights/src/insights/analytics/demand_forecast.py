@@ -110,13 +110,13 @@ def forecast_demand(
     days = []
     for offset in range(1, horizon_days + 1):
         day = today + timedelta(days=offset)
-        estimate = estimate_day(counts, day, today, first_day, weeks) or 0.0
+        estimate = max(0.0, estimate_day(counts, day, today, first_day, weeks) or 0.0)
         days.append(
             ForecastDay(
                 day=day,
                 expected=round(estimate, 2),
-                lower=round(max(0.0, estimate + low_offset), 2),
-                upper=round(max(0.0, estimate + high_offset), 2),
+                lower=round(max(0.0, estimate + min(0.0, low_offset)), 2),
+                upper=round(estimate + max(0.0, high_offset), 2),
                 booked=booked.get(day, 0),
             )
         )

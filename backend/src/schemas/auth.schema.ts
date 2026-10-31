@@ -11,6 +11,28 @@ export const RegisterBody = Type.Object({
   phone: Type.String({ minLength: 3, maxLength: 40 }),
 })
 
+export const SignupBody = Type.Object({
+  clinicName: Type.String({ minLength: 2, maxLength: 120 }),
+  address: Type.String({ minLength: 1, maxLength: 200 }),
+  timezone: Type.String({ minLength: 1, maxLength: 64 }),
+  displayName: Type.String({ minLength: 1, maxLength: 120 }),
+  email: Type.String({ format: 'email', maxLength: 254 }),
+  password: Type.String({ minLength: 8, maxLength: 128 }),
+})
+
+export const UpdateProfileBody = Type.Object(
+  {
+    displayName: Type.Optional(Type.String({ minLength: 1, maxLength: 120 })),
+    phone: Type.Optional(Type.String({ minLength: 3, maxLength: 40 })),
+  },
+  { minProperties: 1 },
+)
+
+export const ChangePasswordBody = Type.Object({
+  currentPassword: Type.String({ minLength: 1, maxLength: 128 }),
+  newPassword: Type.String({ minLength: 8, maxLength: 128 }),
+})
+
 export const LoginBody = Type.Object({
   clinicSlug: Type.Optional(Type.String({ minLength: 1 })),
   email: Type.String({ format: 'email', maxLength: 254 }),
@@ -25,6 +47,8 @@ export const MeResponse = Type.Object(
     displayName: Type.String(),
     clinicId: Nullable(Id),
     clinicSlug: Nullable(Type.String()),
+    isManager: Type.Boolean(),
+    phone: Nullable(Type.String()),
   },
   { $id: 'Me' },
 )

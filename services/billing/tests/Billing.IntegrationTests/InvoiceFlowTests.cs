@@ -1,0 +1,164 @@
+using System.Net;
+using Billing.Api.Application.Events;
+using Billing.Api.Domain;
+using Billing.Api.Http.Contracts;
+using Billing.IntegrationTests.Support;
+
+namespace Billing.IntegrationTests;
+
+[Collection(BillingServiceGroup.Name)]
+public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
+{
+    private readonly BillingClient _client = new(fixture.Factory.CreateClient());
+
+    private static DateTimeOffset RecentVisit => new(DateTime.UtcNow.Date.AddHours(8), TimeSpan.Zero);
+
+    private async Task<InvoiceDetailResponse> WaitForDetailAsync(Guid appointmentId, string token, Func<InvoiceDetailResponse, bool> isReady)
+    {
+        InvoiceDetailResponse? ready = null;
+        await Eventually.TrueAsync(async () =>
+        {
+            var summary = await _client.FindInvoiceForAppointmentAsync(appointmentId, token);
+            if (summary is null)
+            {
+                return false;
+            }
+
+            var detail = await _client.GetAsync<InvoiceDetailResponse>($"/api/billing/invoices/{summary.Id}", token);
+            ready = isReady(detail) ? detail : null;
+            return ready is not null;
+        });
+        return ready!;
+    }
+
+    [Fact]
+    public async Task Records_in_any_order_land_on_the_draft_and_only_the_clinic_sees_it()
+    {
+        var clinic = TestClinic.Create();
+        var otherClinic = TestClinic.Create();
+        var appointmentId = Guid.NewGuid();
+        var visit = RecentVisit;
+
+        await fixture.Events.RecordAsync(clinic, "vaccination", new { vaccine = "Rabies" }, visit.AddMinutes(5));
+        var completedEventId = await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, visit);
+        await fixture.Events.RecordAsync(clinic, "weight", new { kg = 30.1 }, visit.AddMinutes(10));
+        await fixture.Events.RecordAsync(
+            clinic,
+            "visit",
+            new { diagnosis = "Otitis", medications = new[] { new { name = "Otic drops", dosage = "5 drops" } } },
+            visit.AddMinutes(20));
+        await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, visit, completedEventId);
+
+        var draft = await WaitForDetailAsync(appointmentId, TestTokens.Vet(clinic), detail => detail.Lines.Count == 3);
+
+        draft.Status.ShouldBe(InvoiceStatus.Draft);
+        draft.PetName.ShouldBe("Max");
+        draft.Currency.ShouldBe("EUR");
+        draft.Lines.Select(line => line.Code).ShouldBe([PriceCodes.Consult, PriceCodes.Vaccine, PriceCodes.Medication]);
+        draft.TotalCents.ShouldBe(4500 + 3500 + 1500);
+        draft.Number.ShouldMatch(@"^[A-Z]{2}-\d{4}-000001$");
+
+        (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/invoices/{draft.Id}", TestTokens.Owner(clinic))).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Owner(clinic))).Total.ShouldBe(0);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/invoices/{draft.Id}", TestTokens.Vet(otherClinic))).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Vet(otherClinic))).Total.ShouldBe(0);
+
+        var adminPage = await _client.GetAsync<InvoicePageResponse>($"/api/billing/invoices?clinicId={clinic.ClinicId}&status=draft", TestTokens.Admin());
+        adminPage.Items.ShouldHaveSingleItem().Id.ShouldBe(draft.Id);
+    }
+
+    [Fact]
+    public async Task Vet_edits_and_issues_then_owner_pays_and_events_are_published()
+    {
+        var clinic = TestClinic.Create();
+        var appointmentId = Guid.NewGuid();
+        await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, RecentVisit);
+        var vet = TestTokens.Vet(clinic);
+        var owner = TestTokens.Owner(clinic);
+        var draft = await WaitForDetailAsync(appointmentId, vet, _ => true);
+
+        var withLine = await _client.PostInvoiceAsync($"/api/billing/invoices/{draft.Id}/lines", vet, new { description = "Nail trim", unitPriceCents = 800, quantity = 2 });
+        withLine.TotalCents.ShouldBe(4500 + 1600);
+        var withCode = await _client.PostInvoiceAsync($"/api/billing/invoices/{draft.Id}/lines", vet, new { code = PriceCodes.Vaccine });
+        withCode.TotalCents.ShouldBe(4500 + 1600 + 3500);
+        using (var removed = await _client.SendAsync(HttpMethod.Delete, $"/api/billing/invoices/{draft.Id}/lines/{withCode.Lines[^1].Id}", vet))
+        {
+            removed.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/lines", vet, new { code = "UNKNOWN" })).ShouldBe(HttpStatusCode.BadRequest);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/pay", owner, new { method = "card" })).ShouldBe(HttpStatusCode.NotFound);
+
+        var issued = await _client.PostInvoiceAsync($"/api/billing/invoices/{draft.Id}/issue", vet);
+        issued.Status.ShouldBe(InvoiceStatus.Issued);
+        issued.TotalCents.ShouldBe(6100);
+
+        var issuedEvent = await fixture.BillingTopic.WaitForAsync(draft.Id, EventTypes.InvoiceIssued);
+        issuedEvent.GetProperty("source").GetString().ShouldBe(EventSources.Billing);
+        issuedEvent.GetProperty("data").GetProperty("totalCents").GetInt64().ShouldBe(6100);
+        issuedEvent.GetProperty("data").GetProperty("invoiceNumber").GetString().ShouldBe(draft.Number);
+
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/issue", vet)).ShouldBe(HttpStatusCode.Conflict);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/pay", vet, new { method = "card" })).ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/pay", TestTokens.Create(Guid.NewGuid(), "owner", clinic.ClinicId), new { method = "card" }))
+            .ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/pay", owner, new { method = "cash" })).ShouldBe(HttpStatusCode.BadRequest);
+
+        var ownerList = await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", owner);
+        ownerList.Items.ShouldHaveSingleItem().Status.ShouldBe(InvoiceStatus.Issued);
+
+        var paid = await _client.PostInvoiceAsync($"/api/billing/invoices/{draft.Id}/pay", owner, new { method = "card" });
+        paid.Status.ShouldBe(InvoiceStatus.Paid);
+        paid.Payment.ShouldNotBeNull().Method.ShouldBe("card");
+        paid.Payment.AmountCents.ShouldBe(6100);
+        await fixture.BillingTopic.WaitForAsync(draft.Id, EventTypes.InvoicePaid);
+
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/pay", owner, new { method = "card" })).ShouldBe(HttpStatusCode.Conflict);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{draft.Id}/void", vet)).ShouldBe(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task No_show_is_issued_at_once_and_voiding_publishes_an_event()
+    {
+        var clinic = TestClinic.Create("America/New_York");
+        var appointmentId = Guid.NewGuid();
+        await fixture.Events.AppointmentAsync(clinic, "cancelled", Guid.NewGuid(), RecentVisit);
+        await fixture.Events.AppointmentAsync(clinic, "no_show", appointmentId, RecentVisit);
+        var owner = TestTokens.Owner(clinic);
+
+        var invoice = await WaitForDetailAsync(appointmentId, owner, _ => true);
+
+        invoice.Status.ShouldBe(InvoiceStatus.Issued);
+        invoice.Currency.ShouldBe("USD");
+        invoice.Lines.ShouldHaveSingleItem().Code.ShouldBe(PriceCodes.NoShow);
+        (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Vet(clinic))).Total.ShouldBe(1);
+        await fixture.BillingTopic.WaitForAsync(invoice.Id, EventTypes.InvoiceIssued);
+
+        var voided = await _client.PostInvoiceAsync($"/api/billing/invoices/{invoice.Id}/void", TestTokens.Vet(clinic));
+        voided.Status.ShouldBe(InvoiceStatus.Void);
+        await fixture.BillingTopic.WaitForAsync(invoice.Id, EventTypes.InvoiceVoid);
+    }
+
+    [Fact]
+    public async Task Historical_drafts_are_issued_by_the_finaliser_at_ends_at_plus_the_delay()
+    {
+        var clinic = TestClinic.Create();
+        var appointmentId = Guid.NewGuid();
+        var historicalStart = new DateTimeOffset(2024, 11, 4, 9, 0, 0, TimeSpan.Zero);
+        await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, historicalStart);
+
+        var issued = await WaitForDetailAsync(appointmentId, TestTokens.Vet(clinic), detail => detail.Status == InvoiceStatus.Issued);
+
+        issued.IssuedAt.ShouldBe(historicalStart.AddMinutes(30).AddHours(24));
+        issued.Number.ShouldEndWith("-2024-000001");
+        issued.ServiceDate.ShouldBe(new DateOnly(2024, 11, 4));
+        await fixture.BillingTopic.WaitForAsync(issued.Id, EventTypes.InvoiceIssued);
+
+        var summary = await _client.GetAsync<Billing.Api.Application.Summaries.RevenueSummary>(
+            "/api/billing/summary?from=2024-11-01&to=2024-11-30",
+            TestTokens.Vet(clinic));
+        summary.Totals.ShouldHaveSingleItem().IssuedCents.ShouldBe(4500);
+        summary.Months.ShouldHaveSingleItem().Month.ShouldBe("2024-11");
+        summary.CountsByStatus.Issued.ShouldBe(1);
+    }
+}

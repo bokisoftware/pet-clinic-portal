@@ -8,7 +8,11 @@ const SPECIALTIES: Record<string, string[]> = {
   luciaRomero: ['exotics'],
 }
 
-export function userRows(m: Manifest, passwordHash: string, managerIds: ReadonlySet<string> = new Set()): NewUser[] {
+export function userRows(
+  m: Manifest,
+  passwordHash: string,
+  managerIds: ReadonlySet<string> = new Set(),
+): NewUser[] {
   return Object.entries(m.users).map(([key, u]) => {
     const clinicId = u.clinic === null ? null : must(m.clinics, u.clinic, 'clinics').id
     return {

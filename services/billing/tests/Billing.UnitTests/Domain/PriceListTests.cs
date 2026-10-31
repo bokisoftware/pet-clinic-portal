@@ -1,0 +1,90 @@
+using Billing.Api.Domain;
+
+namespace Billing.UnitTests.Domain;
+
+public sealed class PriceListTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 10, 31, 9, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void Default_price_list_has_the_four_standard_items()
+    {
+        var priceList = PriceList.CreateDefault(Guid.NewGuid(), "EUR", Now);
+
+        priceList.Items.Select(item => (item.Code, item.UnitPriceCents)).ShouldBe(
+        [
+            (PriceCodes.Consult, 4500L),
+            (PriceCodes.Vaccine, 3500L),
+            (PriceCodes.Medication, 1500L),
+            (PriceCodes.NoShow, 2500L),
+        ]);
+    }
+
+    [Fact]
+    public void Replacing_items_validates_and_swaps_the_list()
+    {
+        var priceList = PriceList.CreateDefault(Guid.NewGuid(), "EUR", Now);
+
+        priceList.ReplaceItems([new PriceListItem("CONSULT", "Consultation", 5000), new PriceListItem("XRAY", "X-ray", 0)], Now.AddDays(1));
+
+        priceList.Items.Count.ShouldBe(2);
+        priceList.FindItem("XRAY")!.UnitPriceCents.ShouldBe(0);
+        priceList.UpdatedAt.ShouldBe(Now.AddDays(1));
+    }
+
+    [Fact]
+    public void Duplicate_codes_are_rejected()
+    {
+        var priceList = PriceList.CreateDefault(Guid.NewGuid(), "EUR", Now);
+
+        var error = Should.Throw<DomainValidationException>(() => priceList.ReplaceItems(
+            [new PriceListItem("CONSULT", "A", 1), new PriceListItem("CONSULT", "B", 2)],
+            Now));
+
+        error.Errors.ShouldContainKey("items.code");
+        priceList.Items.Count.ShouldBe(4);
+    }
+
+    [Fact]
+    public void Negative_prices_bad_codes_and_empty_names_are_rejected()
+    {
+        var priceList = PriceList.CreateDefault(Guid.NewGuid(), "EUR", Now);
+
+        var error = Should.Throw<DomainValidationException>(() => priceList.ReplaceItems(
+            [new PriceListItem("CONSULT", "Consultation", -1), new PriceListItem("bad code", "", 10)],
+            Now));
+
+        error.Errors.Keys.ShouldBe(["items[0]", "items[1]"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Too_many_items_are_rejected()
+    {
+        var items = Enumerable.Range(0, PriceListRules.MaxItems + 1)
+            .Select(index => new PriceListItem($"CODE_{index}", "Item", 1))
+            .ToList();
+
+        Should.Throw<DomainValidationException>(() => PriceListRules.Validate(items)).Errors.ShouldContainKey("items");
+    }
+
+    [Fact]
+    public void Missing_codes_fall_back_to_the_default_price()
+    {
+        var priceList = PriceList.CreateDefault(Guid.NewGuid(), "EUR", Now);
+        priceList.ReplaceItems([new PriceListItem("XRAY", "X-ray", 9000)], Now);
+
+        priceList.ItemFor(PriceCodes.Vaccine).UnitPriceCents.ShouldBe(DefaultPriceList.VaccineCents);
+        priceList.ItemFor("UNKNOWN").UnitPriceCents.ShouldBe(0);
+        priceList.FindItem(PriceCodes.Vaccine).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Line_spec_from_price_list_uses_item_name_and_price()
+    {
+        var priceList = PriceList.CreateDefault(Guid.NewGuid(), "EUR", Now);
+
+        var spec = InvoiceLineSpec.FromPriceList(priceList, PriceCodes.Vaccine, description: "Rabies", sourceKey: "r1");
+
+        spec.ShouldBe(new InvoiceLineSpec(PriceCodes.Vaccine, "Rabies", 1, 3500, "r1"));
+    }
+}

@@ -1,0 +1,126 @@
+using Billing.Api.Application.Outbox;
+using Billing.Api.Application.Persistence;
+using Billing.Api.Domain;
+
+namespace Billing.UnitTests.Support;
+
+internal sealed class InMemoryBillingStore : IBillingStore
+{
+    private readonly Dictionary<(Guid ClinicId, int Year), long> _sequences = [];
+
+    public InMemoryBillingStore()
+    {
+        Invoices = new InvoiceRepository(this);
+        PriceLists = new PriceListRepository(this);
+        BillableRecords = new BillableRecordRepository(this);
+        ProcessedEvents = new ProcessedEventLog(this);
+        InvoiceNumbers = new NumberAllocator(this);
+    }
+
+    public List<Invoice> InvoiceRows { get; } = [];
+
+    public List<PriceList> PriceListRows { get; } = [];
+
+    public List<BillableRecord> RecordRows { get; } = [];
+
+    public List<ProcessedEvent> ProcessedRows { get; } = [];
+
+    public List<OutboxMessage> OutboxRows { get; } = [];
+
+    public int SaveCount { get; private set; }
+
+    public int TransactionCount { get; private set; }
+
+    public IInvoiceRepository Invoices { get; }
+
+    public IPriceListRepository PriceLists { get; }
+
+    public IBillableRecordRepository BillableRecords { get; }
+
+    public IProcessedEventLog ProcessedEvents { get; }
+
+    public IInvoiceNumberAllocator InvoiceNumbers { get; }
+
+    public async Task<TResult> InTransactionAsync<TResult>(Func<CancellationToken, Task<TResult>> work, CancellationToken cancellationToken)
+    {
+        TransactionCount++;
+        return await work(cancellationToken);
+    }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        SaveCount++;
+        OutboxRows.AddRange(InvoiceEventFactory.DrainMessages(InvoiceRows));
+        return Task.CompletedTask;
+    }
+
+    private sealed class InvoiceRepository(InMemoryBillingStore store) : IInvoiceRepository
+    {
+        public Task<Invoice?> FindAsync(Guid invoiceId, CancellationToken cancellationToken) =>
+            Task.FromResult(store.InvoiceRows.FirstOrDefault(invoice => invoice.Id == invoiceId));
+
+        public Task<bool> ExistsForAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken) =>
+            Task.FromResult(store.InvoiceRows.Exists(invoice => invoice.AppointmentId == appointmentId));
+
+        public Task<Invoice?> FindDraftForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+            Task.FromResult(store.InvoiceRows
+                .Where(invoice => invoice.PetId == petId && invoice.ServiceDate == serviceDate && invoice.Status == InvoiceStatus.Draft)
+                .OrderBy(invoice => invoice.CreatedAt)
+                .FirstOrDefault());
+
+        public Task<IReadOnlyList<Invoice>> ListDraftsEndedBeforeAsync(DateTimeOffset endedBefore, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Invoice>>(store.InvoiceRows
+                .Where(invoice => invoice.Status == InvoiceStatus.Draft && invoice.AppointmentEndsAt <= endedBefore)
+                .OrderBy(invoice => invoice.AppointmentEndsAt)
+                .Take(limit)
+                .ToList());
+
+        public Task<IReadOnlyList<Invoice>> ListIssuedBeforeAsync(DateTimeOffset issuedBefore, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Invoice>>(store.InvoiceRows
+                .Where(invoice => invoice.Status == InvoiceStatus.Issued && invoice.IssuedAt <= issuedBefore)
+                .OrderBy(invoice => invoice.IssuedAt)
+                .Take(limit)
+                .ToList());
+
+        public void Add(Invoice invoice) => store.InvoiceRows.Add(invoice);
+    }
+
+    private sealed class PriceListRepository(InMemoryBillingStore store) : IPriceListRepository
+    {
+        public Task<PriceList?> FindByClinicAsync(Guid clinicId, CancellationToken cancellationToken) =>
+            Task.FromResult(store.PriceListRows.FirstOrDefault(priceList => priceList.ClinicId == clinicId));
+
+        public void Add(PriceList priceList) => store.PriceListRows.Add(priceList);
+    }
+
+    private sealed class BillableRecordRepository(InMemoryBillingStore store) : IBillableRecordRepository
+    {
+        public Task<bool> ExistsAsync(string sourceKey, CancellationToken cancellationToken) =>
+            Task.FromResult(store.RecordRows.Exists(record => record.SourceKey == sourceKey));
+
+        public Task<IReadOnlyList<BillableRecord>> ListUnattachedForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<BillableRecord>>(store.RecordRows
+                .Where(record => record.PetId == petId && record.ServiceDate == serviceDate && !record.IsAttached)
+                .ToList());
+
+        public void Add(BillableRecord record) => store.RecordRows.Add(record);
+    }
+
+    private sealed class ProcessedEventLog(InMemoryBillingStore store) : IProcessedEventLog
+    {
+        public Task<bool> ContainsAsync(Guid eventId, CancellationToken cancellationToken) =>
+            Task.FromResult(store.ProcessedRows.Exists(processed => processed.EventId == eventId));
+
+        public void Add(ProcessedEvent processedEvent) => store.ProcessedRows.Add(processedEvent);
+    }
+
+    private sealed class NumberAllocator(InMemoryBillingStore store) : IInvoiceNumberAllocator
+    {
+        public Task<long> NextAsync(Guid clinicId, int year, CancellationToken cancellationToken)
+        {
+            var next = store._sequences.GetValueOrDefault((clinicId, year)) + 1;
+            store._sequences[(clinicId, year)] = next;
+            return Task.FromResult(next);
+        }
+    }
+}

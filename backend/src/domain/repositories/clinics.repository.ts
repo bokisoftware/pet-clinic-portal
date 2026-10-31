@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { clinics, type Clinic, type NewClinic } from '../schema/clinics.js'
+import { users, type NewUser, type User } from '../schema/users.js'
 
 export interface ClinicsRepo {
   listActive(): Promise<Clinic[]>
@@ -9,6 +10,10 @@ export interface ClinicsRepo {
   findById(id: string): Promise<Clinic | undefined>
   create(row: NewClinic): Promise<Clinic>
   update(id: string, patch: Partial<NewClinic>): Promise<Clinic | undefined>
+  createWithManager(
+    clinic: NewClinic,
+    manager: Omit<NewUser, 'clinicId'>,
+  ): Promise<{ clinic: Clinic; manager: User }>
 }
 
 export class ClinicsRepository implements ClinicsRepo {
@@ -36,6 +41,22 @@ export class ClinicsRepository implements ClinicsRepo {
     const [created] = await this.db.insert(clinics).values(row).returning()
     if (!created) throw new Error('insert returned no row')
     return created
+  }
+
+  async createWithManager(
+    clinic: NewClinic,
+    manager: Omit<NewUser, 'clinicId'>,
+  ): Promise<{ clinic: Clinic; manager: User }> {
+    return this.db.transaction(async (tx) => {
+      const [createdClinic] = await tx.insert(clinics).values(clinic).returning()
+      if (!createdClinic) throw new Error('insert returned no row')
+      const [createdUser] = await tx
+        .insert(users)
+        .values({ ...manager, clinicId: createdClinic.id })
+        .returning()
+      if (!createdUser) throw new Error('insert returned no row')
+      return { clinic: createdClinic, manager: createdUser }
+    })
   }
 
   async update(id: string, patch: Partial<NewClinic>): Promise<Clinic | undefined> {

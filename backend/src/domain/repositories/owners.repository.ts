@@ -9,6 +9,7 @@ export interface OwnersRepo {
   createWithUser(user: NewUser, profile: { phone: string }): Promise<OwnerWithUser>
   findByUserId(clinicId: string, userId: string): Promise<Owner | undefined>
   findById(clinicId: string, ownerId: string): Promise<Owner | undefined>
+  updatePhone(clinicId: string, userId: string, phone: string): Promise<Owner | undefined>
 }
 
 export class OwnersRepository implements OwnersRepo {
@@ -34,6 +35,15 @@ export class OwnersRepository implements OwnersRepo {
       .from(owners)
       .where(and(eq(owners.clinicId, clinicId), eq(owners.userId, userId)))
       .limit(1)
+    return row
+  }
+
+  async updatePhone(clinicId: string, userId: string, phone: string): Promise<Owner | undefined> {
+    const [row] = await this.db
+      .update(owners)
+      .set({ phone })
+      .where(and(eq(owners.clinicId, clinicId), eq(owners.userId, userId)))
+      .returning()
     return row
   }
 
