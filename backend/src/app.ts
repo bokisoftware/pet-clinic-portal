@@ -25,6 +25,8 @@ import { patientsController } from './controllers/patients.controller.js'
 import { petsController } from './controllers/pets.controller.js'
 import { recordsController } from './controllers/records.controller.js'
 import { createDb, type Db } from './domain/db.js'
+import { createLogger } from './common/logger.js'
+import { BillingHttpClient, type InvoiceSource } from './common/billing-client.js'
 import { startEventPlatform } from './jobs/event-platform.js'
 import { startScheduler } from './jobs/scheduler.js'
 import { OutboxRepository } from './domain/repositories/outbox.repository.js'
@@ -97,6 +99,7 @@ export type DepOverrides = {
   publisher?: NotificationPublisher
   provider?: ModelProvider
   repos?: Partial<Repos>
+  invoices?: InvoiceSource
 }
 
 export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
@@ -161,6 +164,12 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       provider,
       clock,
       config.assistantDailyLimit,
+      overrides.invoices ??
+        new BillingHttpClient(
+          config.billingUrl,
+          () => tokens.signService(),
+          createLogger(config, 'billing-client'),
+        ),
     ),
     platformEvents: new PlatformEventsService(notifications, repos.outbox, repos.pets, repos.clinics, clock),
   }

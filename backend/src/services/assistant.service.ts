@@ -8,6 +8,7 @@ import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
+import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { Pet } from '../domain/schema/pets.js'
 
@@ -44,6 +45,7 @@ export class AssistantService {
     provider: ModelProvider,
     private readonly clock: Clock,
     private readonly dailyLimit: number,
+    private readonly invoices: InvoiceSource = NO_INVOICES,
   ) {
     this.agent = new AssistantAgent(provider)
     this.provider = provider
@@ -98,6 +100,7 @@ export class AssistantService {
       question,
       limit: 5,
     })
+    const invoices = await this.invoices.recentForPet(pet.id)
     const result = await this.agent.run({
       question,
       history,
@@ -107,6 +110,7 @@ export class AssistantService {
       today: zonedDateIso(this.clock.now(), timeZone),
       chunks: context.chunks,
       records: context.records,
+      invoices,
     })
 
     const citations: Citation[] = []

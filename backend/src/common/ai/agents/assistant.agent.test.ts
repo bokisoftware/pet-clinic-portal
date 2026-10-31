@@ -11,9 +11,32 @@ const base = {
   history: [],
   chunks: [],
   records: [],
+  invoices: [],
 }
 
 describe('AssistantAgent', () => {
+  it("gives the model the pet's invoices with plain dates and never lets it cite them", async () => {
+    const provider = new FakeProvider()
+    await new AssistantAgent(provider).run({
+      ...base,
+      question: 'Did I pay for the last visit?',
+      invoices: [
+        {
+          number: 'NP-2026-000010',
+          status: 'issued',
+          total: '€60.00',
+          issuedAt: '2026-10-20T08:00:00Z',
+          paidAt: null,
+        },
+      ],
+    })
+    const context = JSON.parse(provider.requests[0]!.messages[0]!.content) as { invoices: unknown[] }
+    expect(context.invoices).toEqual([
+      { number: 'NP-2026-000010', total: '€60.00', status: 'issued', issued: '10 days ago', paid: null },
+    ])
+    expect(provider.requests[0]!.system).toContain('an issued invoice is unpaid')
+  })
+
   it('sends the clinic, pet, date and JSON context, and keeps citations it was given', async () => {
     const provider = new FakeProvider()
     const result = await new AssistantAgent(provider).run({

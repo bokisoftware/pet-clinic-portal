@@ -59,5 +59,6 @@ Billing and insights authenticate the same bearer token the api issues: HS256 JW
 (`ownerUserId == sub`), vets only their clinic's (`clinicId`), admins everything.
 Each service serves `GET /health` (no auth) and an OpenAPI document.
 
-The api calls insights server-to-server with a service token: a JWT with `role` `service`
-signed with the same secret.
+The api calls billing and insights server-to-server with a service token: a JWT with `role`
+`service`, `sub` `00000000-0000-4000-8000-00000000a001` (every `sub` is a uuid), no `clinicId`,
+signed with the same secret. A service token may read every clinic and change nothing.

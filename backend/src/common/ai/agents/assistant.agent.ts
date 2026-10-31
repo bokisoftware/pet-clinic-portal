@@ -5,8 +5,9 @@ import { interpolate, loadPrompt } from '../prompt.js'
 import type { Message, ModelProvider } from '../provider.js'
 import type { KnowledgeHit, RecordContext } from '../retrieval.js'
 import { toPlainText } from '../plain-text.js'
-import { withDateFacts } from '../record-facts.js'
+import { describeAgo, withDateFacts } from '../record-facts.js'
 import { parseJson } from './json.js'
+import type { InvoiceFact } from '../../billing-client.js'
 
 export const AssistantOutput = Type.Object({
   answer: Type.String({ minLength: 1 }),
@@ -28,6 +29,7 @@ export type AssistantInput = {
   today: string
   chunks: KnowledgeHit[]
   records: RecordContext[]
+  invoices: InvoiceFact[]
 }
 
 export type AssistantAnswer = {
@@ -72,6 +74,13 @@ export class AssistantAgent {
           input.today,
         ),
       ),
+      invoices: input.invoices.map((invoice) => ({
+        number: invoice.number,
+        total: invoice.total,
+        status: invoice.status,
+        issued: invoice.issuedAt ? describeAgo(invoice.issuedAt.slice(0, 10), input.today) : null,
+        paid: invoice.paidAt ? describeAgo(invoice.paidAt.slice(0, 10), input.today) : null,
+      })),
     }
     const completion = await this.provider.complete({
       system,

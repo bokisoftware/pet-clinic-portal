@@ -74,6 +74,8 @@ export function verifyToken(secret: string, token: string | undefined): JwtUser 
   }
 }
 
+export const API_SERVICE_SUBJECT = '00000000-0000-4000-8000-00000000a001'
+
 export class TokenService {
   private readonly signAccessToken
   private readonly signRefreshToken
@@ -90,6 +92,10 @@ export class TokenService {
 
   signAccess(user: JwtUser): string {
     return this.signAccessToken({ ...user })
+  }
+
+  signService(subject: string = API_SERVICE_SUBJECT): string {
+    return this.signAccessToken({ sub: subject, role: 'service' })
   }
 
   signRefresh(userId: string): string {
