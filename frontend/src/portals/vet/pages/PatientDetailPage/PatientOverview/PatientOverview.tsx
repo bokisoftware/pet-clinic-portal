@@ -18,8 +18,8 @@ import { LoadingState } from '../../../../../components/LoadingState'
 import { StatusDot } from '../../../../../components/StatusDot'
 import type { Tone } from '../../../../../lib/status'
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status'
-import { DetailPanel } from '../DetailPanel'
-import { vaccinationStatuses, type VaccinationStatus } from '../patientRecords'
+import { DetailPanel } from '../../../components/DetailPanel'
+import { vaccinationStatuses, type VaccinationStatus } from '../../../lib/patientRecords'
 import { WeightTrendChart } from '../WeightTrendChart'
 
 type Props = {

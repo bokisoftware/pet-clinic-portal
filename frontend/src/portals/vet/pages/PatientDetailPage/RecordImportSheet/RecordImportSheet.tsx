@@ -16,7 +16,12 @@ import { formatDate } from '../../../../../api/format'
 import { useCreateRecord } from '../../../../../api/hooks/useRecords'
 import { useVetPatientRecordImport } from '../../../../../api/hooks/useVetPatientRecordImport'
 import { FormSheet } from '../../../../../components/FormSheet'
-import { describeData, RECORD_KIND_LABEL, toCandidate, type RecordCandidate } from '../patientRecords'
+import {
+  describeData,
+  RECORD_KIND_LABEL,
+  toCandidate,
+  type RecordCandidate,
+} from '../../../lib/patientRecords'
 
 type Props = { open: boolean; petId: string; onClose: () => void; onImported: (count: number) => void }
 

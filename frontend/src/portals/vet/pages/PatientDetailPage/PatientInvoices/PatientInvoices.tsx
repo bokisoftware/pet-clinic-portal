@@ -10,7 +10,7 @@ import { DataTable, type Column } from '../../../../../components/DataTable/Data
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
 import { StatusDot } from '../../../../../components/StatusDot'
-import { invoiceStatusLabel, invoiceStatusTone, money } from '../invoices'
+import { invoiceStatusLabel, invoiceStatusTone, money } from '../../../lib/invoices'
 import { InvoiceSheet } from '../InvoiceSheet'
 
 type Props = { petId: string }

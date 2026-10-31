@@ -16,19 +16,19 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
-import type { InvoiceDetail } from '../../../../../api/billing'
-import { ApiError } from '../../../../../api/client'
-import { formatDate } from '../../../../../api/format'
+import type { InvoiceDetail } from '../../../../api/billing'
+import { ApiError } from '../../../../api/client'
+import { formatDate } from '../../../../api/format'
 import {
   useAddInvoiceLine,
   useIssueInvoice,
   useRemoveInvoiceLine,
   useVoidInvoice,
-} from '../../../../../api/hooks/useInvoices'
-import { usePriceList } from '../../../../../api/hooks/usePriceList'
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { invoiceStatusLabel, invoiceStatusTone, money } from '../invoices'
+} from '../../../../api/hooks/useInvoices'
+import { usePriceList } from '../../../../api/hooks/usePriceList'
+import { ConfirmDialog } from '../../../../components/ConfirmDialog'
+import { StatusDot } from '../../../../components/StatusDot'
+import { invoiceStatusLabel, invoiceStatusTone, money } from '../../lib/invoices'
 
 type Props = { invoice: InvoiceDetail; showNumber?: boolean }
 

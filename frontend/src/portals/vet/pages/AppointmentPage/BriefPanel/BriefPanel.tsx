@@ -15,8 +15,8 @@ import { ErrorState } from '../../../../../components/ErrorState'
 import { HistorySummary } from '../../../../../components/HistorySummary'
 import { LoadingState } from '../../../../../components/LoadingState'
 import { StatusDot } from '../../../../../components/StatusDot'
-import { DetailPanel } from '../../PatientDetailPage/DetailPanel'
-import { RecordList } from '../../PatientDetailPage/RecordList'
+import { DetailPanel } from '../../../components/DetailPanel'
+import { RecordList } from '../../../components/RecordList'
 
 type Props = { appointment: Appointment }
 

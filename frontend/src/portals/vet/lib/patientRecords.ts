@@ -1,5 +1,5 @@
-import { formatDate } from '../../../../api/format'
-import type { CreateRecordInput, RecordItem, RecordKind } from '../../../../api/types'
+import { formatDate } from '../../../api/format'
+import type { CreateRecordInput, RecordItem, RecordKind } from '../../../api/types'
 
 export const VET_RECORD_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as const
 

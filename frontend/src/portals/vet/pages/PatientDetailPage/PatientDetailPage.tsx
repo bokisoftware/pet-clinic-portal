@@ -34,7 +34,7 @@ import { PatientInvoices } from './PatientInvoices'
 import { PatientOverview } from './PatientOverview'
 import { PatientPhotoButton } from './PatientPhotoButton'
 import { PatientRecords } from './PatientRecords'
-import { VET_RECORD_KINDS } from './patientRecords'
+import { VET_RECORD_KINDS } from '../../lib/patientRecords'
 import { RecordImportSheet } from './RecordImportSheet'
 
 type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices'

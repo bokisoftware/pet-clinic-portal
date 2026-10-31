@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { RecordItem } from '../../../../api/types'
+import type { RecordItem } from '../../../api/types'
 import { toCandidate, vaccinationStatuses } from './patientRecords'
 
 function vaccination(id: string, vaccine: string, occurredAt: string, nextDueAt?: string): RecordItem {

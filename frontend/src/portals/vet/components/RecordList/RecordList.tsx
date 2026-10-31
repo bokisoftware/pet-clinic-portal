@@ -12,9 +12,9 @@ import MedicationIcon from '@mui/icons-material/MedicationOutlined'
 import StethoscopeIcon from '@mui/icons-material/MedicalServicesOutlined'
 import NoteIcon from '@mui/icons-material/StickyNote2Outlined'
 import clsx from 'clsx'
-import { describeRecord, formatDate } from '../../../../../api/format'
-import type { RecordItem, RecordKind } from '../../../../../api/types'
-import { RECORD_KIND_LABEL } from '../patientRecords'
+import { describeRecord, formatDate } from '../../../../api/format'
+import type { RecordItem, RecordKind } from '../../../../api/types'
+import { RECORD_KIND_LABEL } from '../../lib/patientRecords'
 
 type Props = {
   records: RecordItem[]

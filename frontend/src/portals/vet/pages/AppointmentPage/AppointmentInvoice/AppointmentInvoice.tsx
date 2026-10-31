@@ -5,7 +5,7 @@ import { useInvoice, usePetInvoices } from '../../../../../api/hooks/useInvoices
 import { EmptyState } from '../../../../../components/EmptyState'
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
-import { InvoiceView } from '../../PatientDetailPage/InvoiceView'
+import { InvoiceView } from '../../../components/InvoiceView'
 
 type Props = { appointmentId: string; petId: string }
 

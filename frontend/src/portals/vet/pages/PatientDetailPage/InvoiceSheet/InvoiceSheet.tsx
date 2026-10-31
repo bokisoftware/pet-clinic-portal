@@ -11,7 +11,7 @@ import clsx from 'clsx'
 import { useInvoice } from '../../../../../api/hooks/useInvoices'
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
-import { InvoiceView } from '../InvoiceView'
+import { InvoiceView } from '../../../components/InvoiceView'
 
 type Props = { invoiceId: string | null; onClose: () => void }
 

@@ -6,8 +6,8 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { useSearchParams } from 'react-router'
 import type { RecordItem, RecordKind } from '../../../../../api/types'
 import { EmptyState } from '../../../../../components/EmptyState'
-import { isRecordKind, RECORD_KIND_FILTER_LABEL, VET_RECORD_KINDS } from '../patientRecords'
-import { RecordList } from '../RecordList'
+import { isRecordKind, RECORD_KIND_FILTER_LABEL, VET_RECORD_KINDS } from '../../../lib/patientRecords'
+import { RecordList } from '../../../components/RecordList'
 
 type Props = { records: RecordItem[] }
 

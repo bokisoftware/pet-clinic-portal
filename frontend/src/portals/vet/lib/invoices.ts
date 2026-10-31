@@ -1,5 +1,5 @@
-import { formatCents, type InvoiceStatus } from '../../../../api/billing'
-import type { Tone } from '../../../../lib/status'
+import { formatCents, type InvoiceStatus } from '../../../api/billing'
+import type { Tone } from '../../../lib/status'
 
 const INVOICE_TONE: Record<InvoiceStatus, Tone> = {
   draft: 'neutral',
