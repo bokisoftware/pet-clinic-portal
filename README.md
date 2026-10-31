@@ -11,8 +11,9 @@ from it live in `docs/adr/`. Build progress is tracked in `docs/PROGRESS.md`.
 
 ```sh
 cp backend/.env.example backend/.env
-make reset        # drop volumes, start db, migrate, seed
-make up           # db + api (watch mode) + web (vite)
+cp .env.example .env    # set MODELS_DIR to the folder with the GGUF files (see Local AI)
+make reset              # drop volumes, start db, migrate, seed
+make up                 # db + local models + api (watch mode) + web (vite)
 ```
 
 | What | URL |
@@ -21,6 +22,7 @@ make up           # db + api (watch mode) + web (vite)
 | API (dev, direct) | http://localhost:3000 — health at `/health`, docs at `/api/docs` |
 | Web (production image, `make test-e2e` or `prod-build`) | http://localhost:8080 |
 | Postgres (GUI clients only) | localhost:5432, user/password/db `pet_portal` |
+| Local models (from this machine only) | chat 127.0.0.1:8180, embeddings :8181, reranker :8182 |
 
 If a host port is already taken, copy `.env.example` to `.env` at the repo root and change the
 port variables there. The containers are unaffected; only the host-side mapping moves.
@@ -63,6 +65,8 @@ Run `make help` for the full list. The ones used daily:
 | `make test-e2e` | Playwright against the production images; report in `e2e/report/` |
 | `make test-all` | all of the above test targets |
 | `make job-vaccination-reminders` / `make job-appointment-reminders` | run a scheduled job once |
+| `make ai-up` / `make ai-down` | start only the local models / stop them and free the GPU |
+| `make reindex-knowledge` | re-embed every knowledge article, after changing the embedding model |
 | `make lock` | regenerate the three `pnpm-lock.yaml` files after editing a `package.json` |
 | `make clean-deps` | drop the container-owned `node_modules` volumes after a lockfile change |
 
@@ -94,3 +98,38 @@ Root `.env.example` lists the host port overrides.
 ## Pet photos
 
 One photo per pet, stored in Postgres (`pet_photos`, ADR 0011). Owners upload, replace and remove it on the pet page; clinic staff see it on the patient list and page and can replace it. JPEG, PNG, WebP and AVIF up to 5 MB; the type is read from the bytes. The seed gives Max a dog photo and Luna a cat photo from `backend/src/domain/seed/assets/`.
+
+## Local AI
+
+The AI features run on models on this machine, in three llama.cpp containers that `make up` starts
+(ADR 0012). Nothing is sent to an outside service.
+
+| Feature | Where | Model work |
+|---|---|---|
+| Assistant | owner portal, Assistant | answers about one pet from its records and the clinic's articles, with sources; suggests a visit when the pet needs one |
+| Triage | when an owner books | urgency and a one-line note for the vet |
+| History summary | vet appointment brief, vet patient page | up to four lines: problems, medicines, weight trend, vaccines due |
+| Visit notes | vet appointment page | turns raw notes into diagnosis, medicines and follow-up date; writes the owner's summary |
+| Article drafts | admin Knowledge, "Draft with AI" | a first draft from the title |
+| Analytics | admin Analytics | answers questions with database look-ups it shows underneath |
+
+Requirements: an NVIDIA GPU with 16 GB and the NVIDIA container runtime. The models, which
+`MODELS_DIR` in the root `.env` points to:
+
+```sh
+hf download ggml-org/gpt-oss-20b-GGUF gpt-oss-20b-MXFP4.gguf --local-dir ~/models
+hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.f16.gguf --local-dir ~/models
+hf download gpustack/bge-reranker-v2-m3-GGUF bge-reranker-v2-m3-FP16.gguf --local-dir ~/models
+```
+
+The containers take about 14 GB of VRAM. Run `make ai-down` before starting another large model on
+the GPU. While the models are down, the stack keeps working: booking skips triage, and the other
+features show a retryable error in place. `AI_PROVIDER=fake` in `backend/.env` switches to the
+offline scripted provider that the tests use. Any OpenAI-compatible server works through
+`AI_BASE_URL`, `AI_EMBED_BASE_URL` and `AI_RERANK_BASE_URL`.
+
+## Code rules
+
+There are no comments in the code (ADR 0013). ESLint, Stylelint and `scripts/audit.sh` fail
+`make check` on any comment.
+

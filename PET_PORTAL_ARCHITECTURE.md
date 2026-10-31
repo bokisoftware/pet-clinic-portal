@@ -417,7 +417,7 @@ Index: `(recipient_user_id, read_at, created_at desc)`.
 `clinic_id fk clinics nullable` (null = global), `title`, `body text`, `species text[] nullable`, `published bool`.
 
 ### knowledge_chunks
-`article_id fk knowledge_articles`, `chunk_index int`, `content text`, `embedding vector(1536)`.
+`article_id fk knowledge_articles`, `chunk_index int`, `content text`, `embedding vector(768)` (nomic-embed-text v1.5; ADR 0012).
 
 Index: `hnsw (embedding vector_cosine_ops)`.
 
@@ -603,7 +603,7 @@ export function createProvider(config: AiConfig): ModelProvider   // config.prov
 
 `Completion` carries `text`, optional `toolCalls`, optional parsed `json`, and `usage`. Adapters:
 
-- **openai-compatible.provider.ts**: works with OpenAI, local servers, most hosted vendors. Model names come from config.
+- **openai-compatible.provider.ts**: works with OpenAI, local servers, most hosted vendors. Model names come from config. Sends `reasoning_effort`, constrains JSON with `json_schema`, retries a truncated answer once with double the budget, sends assistant `tool_calls` back, aborts after `AI_TIMEOUT_MS`, prefixes embeddings for nomic, and re-scores retrieval hits with a reranker (ADR 0012).
 - **fake.provider.ts**: deterministic and offline. `embed` returns a vector derived from a hash of the text (stable across runs, so vector search returns stable neighbours). `complete` returns scripted output by agent: assistant → `{ answer: "Scripted answer for: <question>", citations: [first retrieved chunk], suggestBooking: question contains "book" }`; triage → `{ urgency: reason contains "blood" or "breath" ? 'urgent' : 'routine', note, durationMinutes: 30 }`; records structure → a fixed visit draft echoing the first line of the notes as diagnosis; analytics → one tool call then an answer quoting the tool result. Selected by `AI_PROVIDER=fake`; used in all tests and in dev when no key is configured.
 
 ### Agents
@@ -734,12 +734,14 @@ Jobs are system-level and cross clinics. The repository methods they use are the
 NODE_ENV, PORT, LOG_LEVEL
 DATABASE_URL
 JWT_SECRET, JWT_ACCESS_TTL, JWT_REFRESH_TTL
-AI_PROVIDER (fake | openai-compatible), AI_BASE_URL, AI_API_KEY, AI_CHAT_MODEL, AI_EMBED_MODEL
+AI_PROVIDER (fake | openai-compatible), AI_BASE_URL, AI_API_KEY, AI_CHAT_MODEL, AI_REASONING_EFFORT, AI_TIMEOUT_MS,
+AI_EMBED_BASE_URL, AI_EMBED_MODEL, AI_EMBED_QUERY_PREFIX, AI_EMBED_DOCUMENT_PREFIX, AI_RETRIEVAL_MAX_DISTANCE,
+AI_RERANK_BASE_URL, AI_RERANK_MODEL, AI_RERANK_MIN_SCORE
 ASSISTANT_DAILY_LIMIT
 JOBS_ENABLED, VACCINATION_REMINDER_DAYS (10), APPOINTMENT_REMINDER_HOURS (24)
 ```
 
-`backend/.env.example` lists all of them with dev defaults (`AI_PROVIDER=fake`, `JOBS_ENABLED=true`). `make up` fails fast if `backend/.env` is missing.
+`backend/.env.example` lists all of them with dev defaults (`AI_PROVIDER=openai-compatible` against the local model containers of ADR 0012, `JOBS_ENABLED=true`). `make up` fails fast if `backend/.env` is missing.
 
 ---
 
@@ -897,7 +899,7 @@ Run after every build step that touches the frontend, before marking the step do
 - Services return domain objects or throw `AppError`. Never return `{ ok, error }` unions.
 - Repositories return rows typed by Drizzle `$inferSelect`; take `$inferInsert` for writes. No business logic. Clinic-scoped methods take `clinicId` first.
 - IDs are UUID strings everywhere. Dates are `Date` in code, ISO strings on the wire.
-- No `any`. No `as` casts outside `test/` (`as const` is fine). No default exports. No `console.log` (use the logger). No `process.env` outside `common/config.ts`. No `TODO` comments: open items go in `docs/PROGRESS.md` under Known gaps.
+- No `any`. No `as` casts outside `test/` (`as const` is fine). No default exports. No `console.log` (use the logger). No `process.env` outside `common/config.ts`. No comments at all (ADR 0013; ESLint `local/no-comments`, Stylelint, `scripts/audit.sh`): open items go in `docs/PROGRESS.md` under Known gaps.
 - Every public function in `services/` has a one-line JSDoc stating the rule it enforces or the side effect it has.
 - Commits: Conventional Commits. PRs under ~400 lines.
 
@@ -1381,7 +1383,7 @@ This section exists so nothing is missed. Every item is a yes/no question with a
 - Never tick a step with a failing, skipped, or missing test.
 - Never hard-code a seed id, email, or password outside `manifest.json`.
 
-`scripts/audit.sh` mechanically checks what it can of this list: `sx=`/`style=` in `.tsx`; `process.env` outside `common/config.ts`; `console.log` in `src/`; `: any`, `as any`, `as unknown as`; `.only(`/`.skip(` in tests; `TODO`/`FIXME`; `AllClinics(` outside `jobs/` and `domain/repositories/`; `fetch(` outside `frontend/src/api/`; `waitForTimeout(` in `e2e/`; `clinicId` in a request schema without a trailing `// admin-only` comment on the same line. It exits non-zero on any hit and prints file and line.
+`scripts/audit.sh` mechanically checks what it can of this list: `sx=`/`style=` in `.tsx`; `process.env` outside `common/config.ts`; `console.log` in `src/`; `: any`, `as any`, `as unknown as`; `.only(`/`.skip(` in tests; `TODO`/`FIXME`; `AllClinics(` outside `jobs/` and `domain/repositories/`; `fetch(` outside `frontend/src/api/`; `waitForTimeout(` in `e2e/`; `clinicId: Type.…` in a request schema instead of the named `AdminClinicId` / `AdminArticleClinicId`; any comment in shell, Docker, compose, Makefile, env, nginx, SQL migration or HTML files. It exits non-zero on any hit and prints file and line.
 
 ### 22.10 Final acceptance (step 24)
 - [ ] Fresh clone → `make reset` → `make test-all` is green with nothing but docker, compose, make, and git installed.

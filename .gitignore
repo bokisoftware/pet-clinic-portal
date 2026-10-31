@@ -10,3 +10,4 @@ e2e/playwright-report/
 .vscode/
 *.log
 .mcp.json
+/models/

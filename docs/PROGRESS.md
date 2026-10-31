@@ -23,10 +23,13 @@
 - [x] 20 Vet brief (API + web)
 - [x] 21 Admin analytics (API + web + e2e)
 - [x] 22 OpenAPI and client review
-- [x] 23 ADRs 0003–0008 (later: 0009 separate entry points, 0010 readable type and short ids, 0011 pet photos in Postgres)
+- [x] 23 ADRs 0003–0008 (later: 0009 separate entry points, 0010 readable type and short ids, 0011 pet photos in Postgres, 0012 local models in Docker, 0013 no comments in code)
 - [x] 24 Final acceptance
 
 ## Known gaps
 - [step 22] `frontend/src/api/client.generated.ts`: the only `unknown` left is the `headers: { [name: string]: unknown }` boilerplate openapi-typescript emits for every response; none of the project's schemas produce one.
 - [step 01] smoke procedure 16.5: no Playwright MCP is available in this environment, so browser smoke checks run through the `e2e` container (`make test-e2e`) instead of an interactive MCP session. Same assertions, same `data-testid`s.
 - [step 01] `make prod-build`: this host's Docker has no buildx plugin, so plain `docker build` cannot use BuildKit cache mounts; the target builds the runtime images through compose instead and tags them `:local`.
+- [round 2026-10-31] A deactivated user's open socket stays connected until it reconnects. Every HTTP request and every new socket connection checks the account (15 s cache), so data access stops; pushes to that socket do not.
+- [round 2026-10-31] Admins do not see deactivated vets in the staff table. Adding a vet with the same email reactivates the old account instead of failing.
+- [round 2026-10-31] Triage runs inside the booking request with an 8 s deadline; a slow model means the booking is saved without an urgency rather than delayed further.

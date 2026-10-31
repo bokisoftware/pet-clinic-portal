@@ -75,7 +75,7 @@ services:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
     profiles: [ai]
     volumes:
-      - ${MODELS_DIR:?set MODELS_DIR in .env}:/models:ro
+      - ${MODELS_DIR:-./models}:/models:ro
     command: >-
       -m /models/${AI_CHAT_GGUF:-gpt-oss-20b-MXFP4.gguf} --alias chat
       --host 0.0.0.0 --port 8080 -ngl 99 -c ${AI_CHAT_CONTEXT:-32768} --parallel 4 --jinja
@@ -99,7 +99,7 @@ services:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
     profiles: [ai]
     volumes:
-      - ${MODELS_DIR:?set MODELS_DIR in .env}:/models:ro
+      - ${MODELS_DIR:-./models}:/models:ro
     command: >-
       -m /models/${AI_EMBED_GGUF:-nomic-embed-text-v1.5.f16.gguf} --alias embed --embedding
       --host 0.0.0.0 --port 8080 -ngl 0 -c 2048 -b 2048 -ub 2048 --parallel 2
@@ -116,7 +116,7 @@ services:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
     profiles: [ai]
     volumes:
-      - ${MODELS_DIR:?set MODELS_DIR in .env}:/models:ro
+      - ${MODELS_DIR:-./models}:/models:ro
     command: >-
       -m /models/${AI_RERANK_GGUF:-bge-reranker-v2-m3-FP16.gguf} --alias rerank --reranking
       --host 0.0.0.0 --port 8080 -ngl 99 -c 4096 -b 4096 -ub 4096 --parallel 1
