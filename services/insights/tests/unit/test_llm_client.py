@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from typing import Any
 
 import httpx
@@ -29,10 +30,12 @@ class ScriptedServer:
         self.responses = list(responses)
         self.bodies: list[dict[str, Any]] = []
         self.urls: list[str] = []
+        self.authorizations: list[str | None] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.bodies.append(json.loads(request.content))
         self.urls.append(str(request.url))
+        self.authorizations.append(request.headers.get("authorization"))
         response = self.responses.pop(0)
         if isinstance(response, Exception):
             raise response
@@ -58,6 +61,15 @@ async def test_sends_reasoning_effort_and_json_schema() -> None:
     }
     assert body["messages"][0] == {"role": "system", "content": "sys"}
     assert body["max_tokens"] == 100
+
+
+async def test_sends_a_bearer_token_only_when_a_key_is_set() -> None:
+    keyed = ScriptedServer(httpx.Response(200, json=completion('{"ok": true}')))
+    await client_for(keyed, replace(SETTINGS, api_key="secret")).complete_json(REQUEST)
+    assert keyed.authorizations == ["Bearer secret"]
+    keyless = ScriptedServer(httpx.Response(200, json=completion('{"ok": true}')))
+    await client_for(keyless, replace(SETTINGS, api_key="")).complete_json(REQUEST)
+    assert keyless.authorizations == [None]
 
 
 async def test_reasoning_effort_none_is_not_sent() -> None:

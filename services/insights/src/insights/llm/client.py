@@ -86,7 +86,7 @@ class OpenAiCompatibleClient:
 
     async def complete_once(self, request: JsonCompletionRequest, max_tokens: int) -> Any:
         url = f"{self.settings.base_url.rstrip('/')}/chat/completions"
-        headers = {"authorization": f"Bearer {self.settings.api_key}"}
+        headers = {"authorization": f"Bearer {self.settings.api_key}"} if self.settings.api_key else {}
         try:
             async with httpx.AsyncClient(
                 timeout=self.settings.timeout_seconds, transport=self.transport
