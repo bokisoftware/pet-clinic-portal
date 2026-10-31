@@ -21,6 +21,7 @@ from insights.kafka.publisher import EventPublisher, KafkaEventPublisher
 from insights.llm.client import JsonChatClient, LlmSettings, OpenAiCompatibleClient
 from insights.services.detector import InsightDetector
 from insights.services.model_registry import ModelRegistry
+from insights.services.outbox import OutboxRelay, pending_count
 from insights.services.trainer import ModelTrainer
 from insights.settings import Settings
 
@@ -36,12 +37,14 @@ class RuntimeOverrides:
     llm: JsonChatClient | None = None
     clock: Clock | None = None
     consumer_factory: Callable[[], Any] | None = None
+    background_relay: bool = True
 
 
 class Runtime:
     def __init__(self, settings: Settings, overrides: RuntimeOverrides | None = None) -> None:
         chosen = overrides or RuntimeOverrides()
         self.settings = settings
+        self.background_relay = chosen.background_relay
         self.clock: Clock = chosen.clock or system_clock
         self.engine: AsyncEngine = create_async_engine(
             settings.database_url,
@@ -65,17 +68,19 @@ class Runtime:
         self.consumer_status = ConsumerStatus(
             state=ConsumerState.CONNECTING if settings.kafka_enabled else ConsumerState.DISABLED
         )
-        self.detector = InsightDetector(self.engine, self.publisher, self.registry, self.clock)
+        self.detector = InsightDetector(self.registry, self.clock)
+        self.relay = OutboxRelay(self.engine, self.publisher, self.clock)
         self.trainer = ModelTrainer(
             self.engine,
             self.registry,
             self.detector,
+            self.relay,
             self.clock,
             settings.retrain_interval_seconds,
             settings.untrained_retry_seconds,
         )
         self.consumer = KafkaProjectionConsumer(
-            EventProcessor(self.engine, self.detector, self.clock, self.consumer_status),
+            EventProcessor(self.engine, self.detector, self.relay, self.clock, self.consumer_status),
             chosen.consumer_factory
             or default_consumer_factory(settings.kafka_bootstrap_servers, settings.kafka_group_id),
             self.consumer_status,
@@ -88,6 +93,8 @@ class Runtime:
     async def start(self) -> None:
         self.spawn("bootstrap", self.bootstrap())
         self.spawn("trainer", self.trainer.run(self.database_ready))
+        if self.background_relay:
+            self.spawn("outbox-relay", self.relay.run(self.database_ready))
         if self.settings.kafka_enabled:
             self.spawn("consumer", self.consumer.run(self.database_ready))
 
@@ -121,6 +128,13 @@ class Runtime:
         except Exception:
             return False
         return True
+
+    async def outbox_pending(self) -> int | None:
+        try:
+            async with asyncio.timeout(DATABASE_CHECK_TIMEOUT_SECONDS), self.engine.connect() as connection:
+                return await pending_count(connection)
+        except Exception:
+            return None
 
     async def stop(self) -> None:
         for task in self.tasks:

@@ -1,4 +1,8 @@
+import asyncio
+import io
 import json
+import subprocess
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -16,14 +20,16 @@ from insights.records_import.extraction import (
     ordinal,
     validated_candidates,
 )
+from insights.records_import.pdf_worker import extract_limited, run
 from insights.records_import.source_text import (
     UnreadableDocumentError,
     is_pdf,
     normalise_whitespace,
-    pdf_text,
+    parse_worker_output,
+    pdf_text_isolated,
     plain_text,
 )
-from tests.pdf_builder import minimal_pdf
+from tests.pdf_builder import minimal_pdf, multi_page_pdf, slow_pdf
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden"
 
@@ -130,14 +136,71 @@ def test_ordinals() -> None:
 def test_pdf_text_extraction() -> None:
     content = minimal_pdf(["Visit on 14 March 2026", "Weight 32.4 kg (stable)"])
     assert is_pdf(content)
-    text = pdf_text(content)
+    text = extract_limited(content)
     assert "14 March 2026" in text
     assert "32.4 kg (stable)" in text
 
 
-def test_broken_pdf_and_text_decoding() -> None:
-    with pytest.raises(UnreadableDocumentError):
-        pdf_text(b"%PDF-1.4 garbage")
+def test_extraction_stops_at_the_page_cap() -> None:
+    text = extract_limited(multi_page_pdf([f"page {number} of forty" for number in range(1, 41)]))
+    assert "page 30 of forty" in text
+    assert "page 31 of forty" not in text
+
+
+def test_extraction_stops_once_enough_text_is_read() -> None:
+    pages = [f"page{number} " + "w" * 1100 for number in range(1, 11)]
+    text = extract_limited(multi_page_pdf(pages), max_chars=3000)
+    assert "page3 " in text
+    assert "page4 " not in text
+
+
+def test_worker_reports_text_or_error_as_json() -> None:
+    sink = io.StringIO()
+    assert run(io.BytesIO(minimal_pdf(["Weight 3 kg"])), sink) == 0
+    assert json.loads(sink.getvalue()) == {"text": "Weight 3 kg"}
+    broken = io.StringIO()
+    run(io.BytesIO(b"%PDF-1.4 garbage"), broken)
+    assert "error" in json.loads(broken.getvalue())
+
+
+def test_worker_output_parsing() -> None:
+    assert parse_worker_output(b'{"text": "ok"}') == "ok"
+    for output in (b"", b"not json", b'{"error": "PdfReadError"}', b"[1]"):
+        with pytest.raises(UnreadableDocumentError):
+            parse_worker_output(output)
+
+
+async def test_isolated_extraction_runs_in_a_subprocess() -> None:
+    text = await pdf_text_isolated(minimal_pdf(["Visit on 14 March 2026"]), timeout_seconds=30)
+    assert text == "Visit on 14 March 2026"
+    with pytest.raises(UnreadableDocumentError, match="could not be read"):
+        await pdf_text_isolated(b"%PDF-1.4 garbage", timeout_seconds=30)
+
+
+async def test_pathological_pdf_is_killed_at_the_timeout_without_blocking_the_loop() -> None:
+    content = slow_pdf()
+    assert len(content) < 100_000
+    ticks = 0
+
+    async def heartbeat() -> None:
+        nonlocal ticks
+        while True:
+            await asyncio.sleep(0.05)
+            ticks += 1
+
+    beating = asyncio.create_task(heartbeat())
+    started = time.monotonic()
+    with pytest.raises(UnreadableDocumentError, match="took too long"):
+        await pdf_text_isolated(content, timeout_seconds=1.5)
+    elapsed = time.monotonic() - started
+    beating.cancel()
+    assert elapsed < 5
+    assert ticks >= 15
+    processes = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, check=True).stdout
+    assert "insights.records_import.pdf_worker" not in processes
+
+
+def test_text_decoding() -> None:
     with pytest.raises(UnreadableDocumentError):
         plain_text(b"\xff\xfe\xfa")
     assert plain_text(b"  Weight 3 kg  ") == "Weight 3 kg"

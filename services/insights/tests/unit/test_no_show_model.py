@@ -5,7 +5,7 @@ from uuid import uuid4
 import numpy as np
 import pytest
 
-from insights.analytics.no_show_features import FEATURE_NAMES, GLOBAL_NO_SHOW_PRIOR
+from insights.analytics.no_show_features import FEATURE_NAMES, GLOBAL_NO_SHOW_PRIOR, as_of_booking
 from insights.analytics.no_show_model import (
     MIN_TRAINING_ROWS,
     InsufficientData,
@@ -16,7 +16,7 @@ from insights.analytics.no_show_model import (
 )
 from insights.services.model_registry import ModelRegistry
 from insights.services.risk import assess
-from tests.factories import CLINIC_ID, NOW, OTHER_CLINIC_ID, appointment, synthetic_history
+from tests.factories import CLINIC_ID, NOW, OTHER_CLINIC_ID, appointment, drifting_history, synthetic_history
 
 
 def trained(rows: int = 600) -> TrainedModel:
@@ -32,7 +32,7 @@ def test_training_is_deterministic_and_reports_metadata() -> None:
     assert first.metadata.rows > MIN_TRAINING_ROWS
     assert first.metadata.holdout_rows == first.metadata.rows - int(first.metadata.rows * 0.8)
     assert first.metadata.auc is not None
-    assert first.metadata.auc > 0.6
+    assert first.metadata.auc > 0.55
     assert 0.05 < first.metadata.positive_rate < 0.4
     assert first.metadata.features == FEATURE_NAMES
     assert first.metadata.trained_at == NOW
@@ -55,13 +55,30 @@ def test_model_learns_owner_history_and_lead_time() -> None:
         owner_user_id=flaky_owner, starts_at=NOW + timedelta(days=60), booked_at=NOW - timedelta(days=5)
     )
     registry = ModelRegistry(model=model)
-    scores = {row.appointment.appointment_id: row for row in assess([good, bad], reliable + flaky, registry)}
+    scores = {
+        row.appointment.appointment_id: row for row in assess([good, bad], reliable + flaky, registry, NOW)
+    }
     assert scores[bad.appointment_id].probability > scores[good.appointment_id].probability
     assert scores[bad.appointment_id].source == "model"
     factors = scores[bad.appointment_id].top_factors
     assert len(factors) == 3
     assert factors[0].feature == "owner_prior_no_show_rate"
     assert abs(factors[0].contribution) >= abs(factors[1].contribution)
+
+
+def holdout_auc_with(cutoff_name: str) -> float:
+    cutoffs = {"start": lambda row: row.starts_at, "booking": as_of_booking}
+    model = train_no_show_model(drifting_history(250), NOW, cutoffs[cutoff_name])
+    assert isinstance(model, TrainedModel)
+    assert model.metadata.auc is not None
+    return model.metadata.auc
+
+
+def test_history_as_of_booking_removes_the_leak_and_its_inflated_auc() -> None:
+    leaky = holdout_auc_with("start")
+    honest = holdout_auc_with("booking")
+    print(f"holdout AUC with history up to the start: {leaky}, as of booking: {honest}")
+    assert leaky > honest + 0.15
 
 
 def test_too_few_rows_are_rejected() -> None:
@@ -106,7 +123,7 @@ def test_clinic_base_rates_are_shrunk_toward_global_prior() -> None:
 
 def test_fallback_assessment_uses_base_rate() -> None:
     registry = ModelRegistry(base_rates={CLINIC_ID: 0.4})
-    [result] = assess([appointment()], [], registry)
+    [result] = assess([appointment()], [], registry, NOW)
     assert result.source == "base_rate"
     assert result.probability == 0.4
     assert result.level == "high"

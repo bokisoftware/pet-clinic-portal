@@ -1,13 +1,18 @@
-import io
+import asyncio
+import contextlib
+import json
+import sys
 from typing import Final
-
-from pypdf import PdfReader
-from pypdf.errors import PdfReadError
 
 PDF_MAGIC: Final = b"%PDF-"
 MAX_UPLOAD_BYTES: Final = 5 * 1024 * 1024
 PDF_CONTENT_TYPE: Final = "application/pdf"
 TEXT_CONTENT_TYPE: Final = "text/plain"
+WORKER_MODULE: Final = "insights.records_import.pdf_worker"
+DEFAULT_PDF_TIMEOUT_SECONDS: Final = 20.0
+MAX_CONCURRENT_PDF_WORKERS: Final = 2
+
+pdf_worker_slots = asyncio.Semaphore(MAX_CONCURRENT_PDF_WORKERS)
 
 
 class UnreadableDocumentError(Exception):
@@ -18,13 +23,37 @@ def is_pdf(content: bytes) -> bool:
     return content.startswith(PDF_MAGIC)
 
 
-def pdf_text(content: bytes) -> str:
+def parse_worker_output(output: bytes) -> str:
     try:
-        reader = PdfReader(io.BytesIO(content))
-        pages = [page.extract_text() or "" for page in reader.pages]
-    except (PdfReadError, ValueError, KeyError, TypeError) as error:
+        result = json.loads(output)
+    except ValueError as error:
         raise UnreadableDocumentError("The PDF could not be read") from error
-    return "\n\n".join(page.strip() for page in pages if page.strip())
+    text = result.get("text") if isinstance(result, dict) else None
+    if not isinstance(text, str):
+        raise UnreadableDocumentError("The PDF could not be read")
+    return text
+
+
+async def pdf_text_isolated(content: bytes, timeout_seconds: float = DEFAULT_PDF_TIMEOUT_SECONDS) -> str:
+    async with pdf_worker_slots:
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-m",
+            WORKER_MODULE,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            output, _ = await asyncio.wait_for(process.communicate(content), timeout=timeout_seconds)
+        except TimeoutError as error:
+            raise UnreadableDocumentError("The PDF took too long to read") from error
+        finally:
+            if process.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    process.kill()
+                await process.wait()
+    return parse_worker_output(output)
 
 
 def plain_text(content: bytes) -> str:

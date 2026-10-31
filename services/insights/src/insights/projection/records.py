@@ -27,10 +27,15 @@ class AppointmentRecord:
     reason: str
     urgency: Urgency | None
     clinic_name: str | None = None
+    status_time: datetime | None = None
 
     @property
     def is_finished(self) -> bool:
         return self.status in FINISHED_STATUSES
+
+    @property
+    def outcome_known_at(self) -> datetime:
+        return max(self.status_time or self.ends_at, self.starts_at)
 
     @property
     def is_no_show(self) -> bool:
@@ -54,6 +59,7 @@ class AppointmentRecord:
             reason=row["reason"],
             urgency=row["urgency"],
             clinic_name=row["clinic_name"],
+            status_time=row["status_time"],
         )
 
 

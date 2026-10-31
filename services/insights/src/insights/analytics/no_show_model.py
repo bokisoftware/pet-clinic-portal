@@ -15,6 +15,8 @@ from sklearn.preprocessing import StandardScaler
 from insights.analytics.no_show_features import (
     FEATURE_NAMES,
     GLOBAL_NO_SHOW_PRIOR,
+    HistoryCutoff,
+    as_of_booking,
     feature_matrix,
     owner_priors,
 )
@@ -107,7 +109,9 @@ def holdout_auc(matrix: NDArray[np.float64], labels: NDArray[np.int_]) -> tuple[
 
 
 def train_no_show_model(
-    appointments: Sequence[AppointmentRecord], trained_at: datetime
+    appointments: Sequence[AppointmentRecord],
+    trained_at: datetime,
+    history_cutoff: HistoryCutoff = as_of_booking,
 ) -> TrainedModel | InsufficientData:
     rows = labelled_rows(appointments)
     if len(rows) < MIN_TRAINING_ROWS:
@@ -115,7 +119,7 @@ def train_no_show_model(
     labels = np.asarray([int(row.is_no_show) for row in rows], dtype=np.int_)
     if labels.min() == labels.max():
         return InsufficientData(reason="needs both completed and no-show appointments", rows=len(rows))
-    matrix = feature_matrix(rows, owner_priors(appointments))
+    matrix = feature_matrix(rows, owner_priors(appointments, history_cutoff))
     auc, holdout_rows = holdout_auc(matrix, labels)
     pipeline = fit_pipeline(matrix, labels)
     scaler: StandardScaler = pipeline.named_steps["scale"]

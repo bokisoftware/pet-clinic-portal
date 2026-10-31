@@ -15,7 +15,7 @@ from insights.records_import.source_text import (
     UnreadableDocumentError,
     is_pdf,
     normalise_whitespace,
-    pdf_text,
+    pdf_text_isolated,
     plain_text,
 )
 
@@ -26,11 +26,11 @@ def media_type(upload: UploadFile) -> str:
     return (upload.content_type or "").split(";")[0].strip().lower()
 
 
-def document_text(kind: str, content: bytes) -> str:
+async def document_text(kind: str, content: bytes, pdf_timeout_seconds: float) -> str:
     if kind == PDF_CONTENT_TYPE:
         if not is_pdf(content):
             raise ApiError(415, "The file is not a PDF")
-        return pdf_text(content)
+        return await pdf_text_isolated(content, pdf_timeout_seconds)
     return plain_text(content)
 
 
@@ -38,7 +38,7 @@ def document_text(kind: str, content: bytes) -> str:
     "/extract",
     response_model=ExtractResponse,
     summary="Turn a PDF or text document into candidate records for the vet to confirm",
-    responses=error_responses(400, 401, 403, 413, 415, 422, 502),
+    responses=error_responses(400, 401, 403, 411, 413, 415, 422, 502),
 )
 async def extract(
     file: Annotated[UploadFile, File(description="application/pdf or text/plain, at most 5 MB")],
@@ -52,7 +52,9 @@ async def extract(
     if len(content) > MAX_UPLOAD_BYTES:
         raise ApiError(413, "The file is larger than 5 MB")
     try:
-        text = normalise_whitespace(document_text(kind, content))
+        text = normalise_whitespace(
+            await document_text(kind, content, runtime.settings.pdf_extract_timeout_seconds)
+        )
     except UnreadableDocumentError as error:
         raise ApiError(422, str(error), code="UNREADABLE_DOCUMENT") from error
     if not text:

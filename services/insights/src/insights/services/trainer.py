@@ -13,6 +13,7 @@ from insights.clock import Clock
 from insights.db.repository import all_appointments, save_model_run
 from insights.services.detector import InsightDetector
 from insights.services.model_registry import ModelRegistry
+from insights.services.outbox import OutboxRelay
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,7 @@ class ModelTrainer:
         engine: AsyncEngine,
         registry: ModelRegistry,
         detector: InsightDetector,
+        relay: OutboxRelay,
         clock: Clock,
         retrain_interval_seconds: float,
         untrained_retry_seconds: float,
@@ -30,6 +32,7 @@ class ModelTrainer:
         self.engine = engine
         self.registry = registry
         self.detector = detector
+        self.relay = relay
         self.clock = clock
         self.retrain_interval_seconds = retrain_interval_seconds
         self.untrained_retry_seconds = untrained_retry_seconds
@@ -52,9 +55,11 @@ class ModelTrainer:
         else:
             self.registry.last_insufficient = outcome
             logger.info("no-show model not trained", extra={"reason": outcome.reason, "rows": outcome.rows})
-        published = await self.detector.sweep_upcoming()
-        if published:
-            logger.info("no-show risks published", extra={"count": published})
+        async with self.engine.begin() as connection:
+            enqueued = await self.detector.sweep_upcoming(connection)
+        if enqueued:
+            self.relay.notify()
+            logger.info("no-show risks queued", extra={"count": enqueued})
         return outcome
 
     def next_delay(self) -> float:

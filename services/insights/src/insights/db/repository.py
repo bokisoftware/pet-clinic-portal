@@ -4,11 +4,10 @@ from typing import Any
 from uuid import UUID
 
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from insights.analytics.no_show_model import ModelMetadata
-from insights.db.tables import appointments, model_runs, published_insights, weights
+from insights.db.tables import appointments, model_runs, weights
 from insights.projection.records import UPCOMING_STATUSES, AppointmentRecord, WeightRecord
 
 
@@ -56,18 +55,11 @@ async def upcoming_appointments(connection: AsyncConnection, now: datetime) -> l
 
 async def pet_weights(connection: AsyncConnection, pet_id: UUID) -> list[WeightRecord]:
     result = await connection.execute(
-        sa.select(weights).where(weights.c.pet_id == pet_id).order_by(weights.c.measured_at)
+        sa.select(weights)
+        .where(weights.c.pet_id == pet_id)
+        .order_by(weights.c.measured_at, weights.c.record_id)
     )
     return [WeightRecord.from_row(row) for row in result.mappings()]
-
-
-async def weight_by_record(connection: AsyncConnection, record_id: UUID) -> WeightRecord | None:
-    row = (
-        (await connection.execute(sa.select(weights).where(weights.c.record_id == record_id)))
-        .mappings()
-        .first()
-    )
-    return WeightRecord.from_row(row) if row else None
 
 
 async def latest_pet_appointment(connection: AsyncConnection, pet_id: UUID) -> AppointmentRecord | None:
@@ -84,23 +76,6 @@ async def latest_pet_appointment(connection: AsyncConnection, pet_id: UUID) -> A
         .first()
     )
     return AppointmentRecord.from_row(row) if row else None
-
-
-async def is_published(connection: AsyncConnection, insight_key: str) -> bool:
-    statement = sa.select(published_insights.c.insight_key).where(
-        published_insights.c.insight_key == insight_key
-    )
-    return (await connection.execute(statement)).first() is not None
-
-
-async def record_published(
-    connection: AsyncConnection, insight_key: str, event_id: UUID, event_type: str, published_at: datetime
-) -> None:
-    await connection.execute(
-        insert(published_insights)
-        .values(insight_key=insight_key, event_id=event_id, event_type=event_type, published_at=published_at)
-        .on_conflict_do_nothing(index_elements=[published_insights.c.insight_key])
-    )
 
 
 async def save_model_run(connection: AsyncConnection, metadata: ModelMetadata) -> None:

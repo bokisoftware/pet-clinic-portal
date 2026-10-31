@@ -19,7 +19,7 @@ from insights.llm.fake import FakeJsonChatClient
 from insights.projection.apply import ProjectionOutcome
 from insights.runtime import Runtime, RuntimeOverrides
 from insights.settings import Settings
-from tests.factories import JWT_SECRET, NOW
+from tests.factories import JWT_SECRET, FakeClock
 
 POSTGRES_IMAGE = "pgvector/pgvector:pg16"
 
@@ -56,6 +56,10 @@ class ApiHarness:
     runtime: Runtime
     publisher: RecordingPublisher
     llm: FakeJsonChatClient
+    clock: FakeClock
+
+    async def flush(self) -> int:
+        return await self.runtime.relay.relay_once()
 
     async def project(self, event: dict[str, Any]) -> ProjectionOutcome:
         return await self.runtime.consumer.processor.process(json.dumps(event).encode())
@@ -77,8 +81,10 @@ def settings_for(database_url: str, **overrides: Any) -> Settings:
 async def api(engine: AsyncEngine, database_url: str) -> AsyncIterator[ApiHarness]:
     publisher = RecordingPublisher()
     llm = FakeJsonChatClient()
+    clock = FakeClock()
     app = create_app(
-        settings_for(database_url), RuntimeOverrides(publisher=publisher, llm=llm, clock=lambda: NOW)
+        settings_for(database_url),
+        RuntimeOverrides(publisher=publisher, llm=llm, clock=clock, background_relay=False),
     )
     async with app.router.lifespan_context(app):
         runtime: Runtime = app.state.runtime
@@ -86,4 +92,4 @@ async def api(engine: AsyncEngine, database_url: str) -> AsyncIterator[ApiHarnes
         await asyncio.wait_for(runtime.trainer.first_attempt_done.wait(), 60)
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://insights.test") as client:
-            yield ApiHarness(client=client, runtime=runtime, publisher=publisher, llm=llm)
+            yield ApiHarness(client=client, runtime=runtime, publisher=publisher, llm=llm, clock=clock)

@@ -40,7 +40,7 @@ async def appointment_risk(
     runtime: RuntimeDep,
     connection: ConnectionDep,
 ) -> list[AppointmentRisk]:
-    assessments = await assess_appointments(connection, runtime.registry, parse_ids(ids))
+    assessments = await assess_appointments(connection, runtime.registry, parse_ids(ids), runtime.clock())
     return [
         AppointmentRisk(
             appointment_id=item.appointment.appointment_id,

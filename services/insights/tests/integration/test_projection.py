@@ -36,7 +36,7 @@ async def test_appointment_is_projected_with_every_field(engine: AsyncEngine) ->
     assert outcome == AppointmentProjected(appointment_id=record.appointment_id, applied=True)
     async with engine.connect() as connection:
         stored = await appointment_by_id(connection, record.appointment_id)
-    assert stored == record
+    assert stored == replace(record, status_time=record.booked_at)
 
 
 async def test_redelivered_event_is_processed_once(engine: AsyncEngine) -> None:
@@ -92,7 +92,7 @@ async def test_newer_event_updates_rescheduled_times(engine: AsyncEngine) -> Non
     await apply(engine, appointment_event(moved, time=NOW - timedelta(days=1)))
     async with engine.connect() as connection:
         stored = await appointment_by_id(connection, record.appointment_id)
-    assert stored == moved
+    assert stored == replace(moved, status_time=NOW - timedelta(days=1))
 
 
 async def test_weight_records_are_projected_and_other_kinds_skipped(engine: AsyncEngine) -> None:
@@ -124,7 +124,7 @@ async def test_event_without_clinic_name_from_before_the_contract_change(engine:
     await apply(engine, document)
     async with engine.connect() as connection:
         stored = await appointment_by_id(connection, record.appointment_id)
-    assert stored == replace(record, clinic_name=None)
+    assert stored == replace(record, clinic_name=None, status_time=record.booked_at)
 
 
 async def test_unknown_types_and_invalid_data_are_skipped_without_marking(engine: AsyncEngine) -> None:

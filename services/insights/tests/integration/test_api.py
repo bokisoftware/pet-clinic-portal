@@ -1,3 +1,4 @@
+from collections.abc import AsyncIterator
 from datetime import timedelta
 from uuid import uuid4
 
@@ -17,7 +18,7 @@ from tests.factories import (
     weight_event,
 )
 from tests.integration.conftest import ApiHarness
-from tests.pdf_builder import minimal_pdf
+from tests.pdf_builder import minimal_pdf, slow_pdf
 
 VET = bearer("vet")
 ADMIN = bearer("admin", sub="admin", clinic_id=None)
@@ -35,6 +36,7 @@ async def test_health_without_kafka_is_ok(api: ApiHarness) -> None:
         assert body["database"] == "up"
         assert body["kafka"]["state"] == "disabled"
         assert body["modelTrained"] is False
+        assert body["outboxPending"] == 0
 
 
 async def test_openapi_and_docs_are_served_under_the_prefix(api: ApiHarness) -> None:
@@ -240,6 +242,47 @@ async def test_extract_rejects_bad_uploads(
     )
     assert response.status_code == status
     assert response.json()["error"]["code"] == code
+
+
+async def test_extract_rejects_oversized_and_chunked_uploads_before_parsing(api: ApiHarness) -> None:
+    declared = await api.client.post(
+        "/api/insights/records/extract",
+        headers={
+            **VET,
+            "content-length": str(MAX_UPLOAD_BYTES * 2),
+            "content-type": "multipart/form-data; boundary=x",
+        },
+        content=b"--x--",
+    )
+    assert declared.status_code == 413
+    assert declared.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
+
+    async def stream() -> AsyncIterator[bytes]:
+        yield b"--x--"
+
+    chunked = await api.client.post(
+        "/api/insights/records/extract",
+        headers={**VET, "content-type": "multipart/form-data; boundary=x"},
+        content=stream(),
+    )
+    assert chunked.status_code == 411
+    assert chunked.json()["error"]["code"] == "LENGTH_REQUIRED"
+
+
+async def test_extract_maps_slow_pdfs_to_unreadable(api: ApiHarness) -> None:
+    api.runtime.settings.pdf_extract_timeout_seconds = 1.0
+    response = await api.client.post(
+        "/api/insights/records/extract",
+        headers=VET,
+        files={"file": ("slow.pdf", slow_pdf(), "application/pdf")},
+    )
+    assert response.status_code == 422
+    assert response.json()["error"] == {
+        "code": "UNREADABLE_DOCUMENT",
+        "message": "The PDF took too long to read",
+    }
+    health = await api.client.get("/health")
+    assert health.status_code == 200
 
 
 async def test_extract_is_vet_only_and_maps_llm_failures(api: ApiHarness) -> None:

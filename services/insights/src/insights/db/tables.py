@@ -51,13 +51,24 @@ processed_events = sa.Table(
     sa.Column("processed_at", sa.DateTime(timezone=True), nullable=False),
 )
 
-published_insights = sa.Table(
-    "published_insights",
+insight_outbox = sa.Table(
+    "insight_outbox",
     metadata,
     sa.Column("insight_key", sa.Text(), primary_key=True),
     sa.Column("event_id", UUID(as_uuid=True), nullable=False),
+    sa.Column("topic", sa.Text(), nullable=False),
     sa.Column("event_type", sa.Text(), nullable=False),
-    sa.Column("published_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("envelope", JSONB(), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("attempts", sa.Integer(), nullable=False),
+    sa.Column("next_attempt_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("last_error", sa.Text(), nullable=True),
+    sa.Column("published_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Index(
+        "insight_outbox_pending_idx",
+        "next_attempt_at",
+        postgresql_where=sa.text("published_at IS NULL"),
+    ),
 )
 
 model_runs = sa.Table(

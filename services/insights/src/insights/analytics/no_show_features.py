@@ -1,7 +1,9 @@
+from bisect import bisect_left
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
+from itertools import accumulate
 from typing import Final
 from uuid import UUID
 
@@ -44,22 +46,36 @@ class OwnerPrior:
         )
 
 
-def owner_priors(appointments: Iterable[AppointmentRecord]) -> dict[UUID, OwnerPrior]:
+type HistoryCutoff = Callable[[AppointmentRecord], datetime]
+
+
+def as_of_booking(appointment: AppointmentRecord) -> datetime:
+    return appointment.booked_at
+
+
+def as_of(moment: datetime) -> HistoryCutoff:
+    def cutoff(_: AppointmentRecord) -> datetime:
+        return moment
+
+    return cutoff
+
+
+def owner_priors(appointments: Iterable[AppointmentRecord], cutoff: HistoryCutoff) -> dict[UUID, OwnerPrior]:
     by_owner: dict[UUID, list[AppointmentRecord]] = defaultdict(list)
     for appointment in appointments:
         by_owner[appointment.owner_user_id].append(appointment)
     priors: dict[UUID, OwnerPrior] = {}
     for rows in by_owner.values():
-        ordered = sorted(rows, key=lambda row: row.starts_at)
-        finished = [row for row in ordered if row.is_finished]
-        cursor = 0
-        visits = 0
-        no_shows = 0
-        for row in ordered:
-            while cursor < len(finished) and finished[cursor].starts_at < row.starts_at:
-                visits += 1
-                no_shows += int(finished[cursor].is_no_show)
-                cursor += 1
+        finished = sorted((row for row in rows if row.is_finished), key=lambda row: row.outcome_known_at)
+        known_times = [row.outcome_known_at for row in finished]
+        no_show_totals = list(accumulate((int(row.is_no_show) for row in finished), initial=0))
+        for row in rows:
+            moment = cutoff(row)
+            count = bisect_left(known_times, moment)
+            visits, no_shows = count, no_show_totals[count]
+            if row.is_finished and row.outcome_known_at < moment:
+                visits -= 1
+                no_shows -= int(row.is_no_show)
             priors[row.appointment_id] = OwnerPrior(visits=visits, no_shows=no_shows)
     return priors
 

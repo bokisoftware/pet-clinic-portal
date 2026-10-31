@@ -14,6 +14,7 @@ from insights.events.envelope import parse_envelope
 from insights.events.types import CONSUMED_TOPICS
 from insights.projection.apply import Duplicate, ProjectionOutcome, Skipped, apply_event
 from insights.services.detector import InsightDetector
+from insights.services.outbox import OutboxRelay
 
 logger = logging.getLogger(__name__)
 
@@ -52,10 +53,16 @@ def default_consumer_factory(bootstrap_servers: str, group_id: str) -> Callable[
 
 class EventProcessor:
     def __init__(
-        self, engine: AsyncEngine, detector: InsightDetector, clock: Clock, status: ConsumerStatus
+        self,
+        engine: AsyncEngine,
+        detector: InsightDetector,
+        relay: OutboxRelay,
+        clock: Clock,
+        status: ConsumerStatus,
     ) -> None:
         self.engine = engine
         self.detector = detector
+        self.relay = relay
         self.clock = clock
         self.status = status
 
@@ -71,13 +78,15 @@ class EventProcessor:
             return Skipped(reason="not a CloudEvent")
         async with self.engine.begin() as connection:
             outcome = await apply_event(connection, event, self.clock())
+            enqueued = await self.detector.handle(connection, outcome)
         if isinstance(outcome, Skipped):
             self.status.skipped += 1
         elif isinstance(outcome, Duplicate):
             self.status.duplicates += 1
         else:
             self.status.processed += 1
-            await self.detector.handle(outcome)
+        if enqueued:
+            self.relay.notify()
         return outcome
 
 

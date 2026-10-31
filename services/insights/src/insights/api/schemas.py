@@ -26,6 +26,7 @@ class HealthResponse(ApiModel):
     database: Literal["up", "down"]
     kafka: KafkaHealth
     model_trained: bool
+    outbox_pending: int | None
 
 
 class Factor(ApiModel):

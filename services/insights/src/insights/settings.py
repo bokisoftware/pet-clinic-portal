@@ -18,4 +18,5 @@ class Settings(BaseSettings):
     retrain_interval_seconds: float = Field(default=3600.0, gt=0)
     untrained_retry_seconds: float = Field(default=120.0, gt=0)
     database_connect_timeout_seconds: int = Field(default=10, ge=1)
+    pdf_extract_timeout_seconds: float = Field(default=20.0, gt=0)
     log_level: str = "INFO"

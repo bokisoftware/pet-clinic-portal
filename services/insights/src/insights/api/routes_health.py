@@ -25,6 +25,7 @@ async def health_report(runtime: Runtime) -> HealthResponse:
             duplicates=status.duplicates,
         ),
         model_trained=runtime.registry.model is not None,
+        outbox_pending=await runtime.outbox_pending() if database_up else None,
     )
 
 

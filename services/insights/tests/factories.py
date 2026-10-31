@@ -21,6 +21,17 @@ JWT_SECRET = "test-secret-that-is-long-enough-for-hs256"
 CONTRACTS_DIR = Path(__file__).resolve().parents[3] / "contracts" / "events"
 
 
+class FakeClock:
+    def __init__(self, now: datetime = NOW) -> None:
+        self.now = now
+
+    def __call__(self) -> datetime:
+        return self.now
+
+    def advance(self, delta: timedelta) -> None:
+        self.now += delta
+
+
 def appointment(
     *,
     starts_at: datetime = NOW + timedelta(days=2),
@@ -72,7 +83,31 @@ def synthetic_history(rows: int, seed: int = 7, end: datetime = NOW) -> list[App
             owner_user_id=owner,
             reason="x" * generator.randint(5, 80),
         )
-        records.append(replace(record, species=generator.choice(SPECIES)))
+        records.append(
+            replace(
+                record,
+                species=generator.choice(SPECIES),
+                status_time=record.ends_at + timedelta(minutes=generator.randint(0, 120)),
+            )
+        )
+    return records
+
+
+def drifting_history(owners: int, seed: int = 11, end: datetime = NOW) -> list[AppointmentRecord]:
+    generator = random.Random(seed)
+    records = []
+    for _ in range(owners):
+        owner = uuid4()
+        turns_flaky = generator.random() < 0.3
+        first = end - timedelta(days=generator.randint(90, 700), hours=generator.randint(0, 9))
+        for visit in range(6):
+            starts = (first + timedelta(days=10 * visit)).replace(minute=0, second=0, microsecond=0)
+            chance = 0.7 if turns_flaky and visit >= 2 else 0.03
+            status: AppointmentStatus = "no_show" if generator.random() < chance else "completed"
+            record = appointment(
+                starts_at=starts, booked_at=starts - timedelta(days=45), status=status, owner_user_id=owner
+            )
+            records.append(replace(record, status_time=record.ends_at))
     return records
 
 
