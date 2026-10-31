@@ -41,6 +41,9 @@ export class FakeClinicsRepository implements ClinicsRepo {
   async findBySlug(slug: string): Promise<Clinic | undefined> {
     return this.rows.find((c) => c.slug === slug)
   }
+  async findByName(name: string): Promise<Clinic | undefined> {
+    return this.rows.find((c) => c.name.toLowerCase() === name.toLowerCase())
+  }
   async findById(id: string): Promise<Clinic | undefined> {
     return this.rows.find((c) => c.id === id)
   }

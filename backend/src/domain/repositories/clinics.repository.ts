@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { clinics, type Clinic, type NewClinic } from '../schema/clinics.js'
 import { users, type NewUser, type User } from '../schema/users.js'
@@ -7,6 +7,7 @@ export interface ClinicsRepo {
   listActive(): Promise<Clinic[]>
   listAll(): Promise<Clinic[]>
   findBySlug(slug: string): Promise<Clinic | undefined>
+  findByName(name: string): Promise<Clinic | undefined>
   findById(id: string): Promise<Clinic | undefined>
   create(row: NewClinic): Promise<Clinic>
   update(id: string, patch: Partial<NewClinic>): Promise<Clinic | undefined>
@@ -29,6 +30,15 @@ export class ClinicsRepository implements ClinicsRepo {
 
   async findBySlug(slug: string): Promise<Clinic | undefined> {
     const [row] = await this.db.select().from(clinics).where(eq(clinics.slug, slug)).limit(1)
+    return row
+  }
+
+  async findByName(name: string): Promise<Clinic | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(clinics)
+      .where(sql`lower(${clinics.name}) = lower(${name})`)
+      .limit(1)
     return row
   }
 

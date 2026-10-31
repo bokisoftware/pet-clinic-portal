@@ -10,6 +10,7 @@ import {
 } from '../common/booking.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { formatWhen } from '../common/notify-text.js'
+import { canonicalTimeZone } from '../common/timezone.js'
 import { MINUTE_MS, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
@@ -102,7 +103,11 @@ export class ClinicsService {
         { path: 'slug', message: 'Already taken' },
       ])
     }
-    return this.clinics.create({ ...input, isActive: true })
+    return this.clinics.create({
+      ...input,
+      timezone: canonicalTimeZone(input.timezone) ?? input.timezone,
+      isActive: true,
+    })
   }
 
   async isManagerOf(actor: Actor, clinicId: string): Promise<boolean> {
@@ -124,16 +129,6 @@ export class ClinicsService {
     return (await this.users.listClinicStaff(clinicId)).map(toStaffDetail)
   }
 
-  private async keepOneManager(clinicId: string, userId: string, losesManagerRole: boolean): Promise<void> {
-    if (!losesManagerRole) return
-    const target = await this.users.findVet(clinicId, userId)
-    if (!target?.isManager || !target.isActive) return
-    if ((await this.users.countActiveManagers(clinicId)) <= 1)
-      throw new ValidationError('A clinic needs at least one manager', [
-        { path: 'isManager', message: 'Make someone else a manager first' },
-      ])
-  }
-
   async update(id: string, patch: UpdateClinicInput, actor: Actor): Promise<Clinic> {
     if (actor.role === 'owner') throw new ForbiddenError('Owners cannot update a clinic')
     if (actor.role === 'vet' && actor.clinicId !== id)
@@ -149,7 +144,11 @@ export class ClinicsService {
         ])
       }
     }
-    const updated = await this.clinics.update(id, patch)
+    const canonical =
+      patch.timezone === undefined
+        ? patch
+        : { ...patch, timezone: canonicalTimeZone(patch.timezone) ?? patch.timezone }
+    const updated = await this.clinics.update(id, canonical)
     if (!updated) throw new NotFoundError('Clinic not found')
     return updated
   }
@@ -226,12 +225,12 @@ export class ClinicsService {
     await this.getById(clinicId)
     const existing = await this.users.findVet(clinicId, userId)
     if (!existing) throw new NotFoundError('Staff member not found')
-    await this.keepOneManager(clinicId, userId, patch.isManager === false)
     const changes: { displayName?: string; specialties?: string[]; isManager?: boolean } = {}
     if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim()
     if (patch.specialties !== undefined) changes.specialties = patch.specialties
     if (patch.isManager !== undefined) changes.isManager = patch.isManager
-    const updated = await this.users.update(clinicId, userId, changes)
+    const updated = await this.users.updateKeepingAManager(clinicId, userId, changes)
+    if (updated === 'last-manager') throw lastManagerError()
     if (!updated) throw new NotFoundError('Staff member not found')
     return toStaffDetail(updated)
   }
@@ -241,8 +240,8 @@ export class ClinicsService {
     await this.getById(clinicId)
     const existing = await this.users.findVet(clinicId, userId)
     if (!existing) throw new NotFoundError('Staff member not found')
-    await this.keepOneManager(clinicId, userId, true)
-    const updated = await this.users.update(clinicId, userId, { isActive: false })
+    const updated = await this.users.updateKeepingAManager(clinicId, userId, { isActive: false })
+    if (updated === 'last-manager') throw lastManagerError()
     if (!updated) throw new NotFoundError('Staff member not found')
     this.notifications.endSessions([userId])
     const cancelledAppointments = await this.appointments.cancelOpenForVet(
@@ -323,7 +322,7 @@ function validateClinicFields(input: Partial<CreateClinicInput>): void {
   const details: { path: string; message: string }[] = []
   if (input.slug !== undefined && !SLUG.test(input.slug))
     details.push({ path: 'slug', message: 'Use lowercase letters, digits and dashes' })
-  if (input.timezone !== undefined && !isValidTimeZone(input.timezone))
+  if (input.timezone !== undefined && canonicalTimeZone(input.timezone) === null)
     details.push({ path: 'timezone', message: 'Not an IANA time zone' })
   if (input.openingHours !== undefined) {
     for (const [day, hours] of Object.entries(input.openingHours)) {
@@ -334,13 +333,10 @@ function validateClinicFields(input: Partial<CreateClinicInput>): void {
   if (details.length > 0) throw new ValidationError('Invalid clinic', details)
 }
 
-function isValidTimeZone(tz: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: tz })
-    return true
-  } catch {
-    return false
-  }
+function lastManagerError(): ValidationError {
+  return new ValidationError('A clinic needs at least one manager', [
+    { path: 'isManager', message: 'Make someone else a manager first' },
+  ])
 }
 
 function toStaffMember(u: User): StaffMember {

@@ -8,6 +8,7 @@ import {
   ValidationError,
 } from '../common/errors.js'
 import type { OpeningHours } from '../domain/schema/clinics.js'
+import { canonicalTimeZone } from '../common/timezone.js'
 import type { Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
@@ -51,6 +52,8 @@ const UNKNOWN_USER_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS)
 export const MAX_FAILED_LOGINS = 10
 export const FAILED_LOGIN_WINDOW_MS = 15 * 60 * 1000
 const MAX_TRACKED_LOGINS = 10_000
+export const MAX_SIGNUPS_PER_WINDOW = 10
+export const SIGNUP_WINDOW_MS = 60 * 60 * 1000
 const MAX_SLUG_ATTEMPTS = 50
 const WEEKDAY = { open: '09:00', close: '17:00' }
 export const DEFAULT_OPENING_HOURS: OpeningHours = {
@@ -73,15 +76,6 @@ export function slugFromName(name: string): string {
     .slice(0, 48)
     .replace(/-+$/g, '')
   return slug || 'clinic'
-}
-
-export function isValidTimeZone(timeZone: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone })
-    return true
-  } catch {
-    return false
-  }
 }
 
 export class AuthService {
@@ -136,8 +130,23 @@ export class AuthService {
     return this.issue(user, clinic.slug)
   }
 
-  async signupClinic(input: SignupInput): Promise<AuthResult> {
-    if (!isValidTimeZone(input.timezone))
+  private readonly signupsByIp = new Map<string, number[]>()
+
+  private throttleSignup(ip: string): void {
+    const since = this.clock.now().getTime() - SIGNUP_WINDOW_MS
+    if (this.signupsByIp.size > MAX_TRACKED_LOGINS)
+      for (const [tracked, times] of this.signupsByIp)
+        if (times.every((at) => at <= since)) this.signupsByIp.delete(tracked)
+    const recent = (this.signupsByIp.get(ip) ?? []).filter((at) => at > since)
+    if (recent.length >= MAX_SIGNUPS_PER_WINDOW)
+      throw new RateLimitError('Too many sign-ups from this address. Try again later.')
+    this.signupsByIp.set(ip, [...recent, this.clock.now().getTime()])
+  }
+
+  async signupClinic(input: SignupInput, ip = 'unknown'): Promise<AuthResult> {
+    this.throttleSignup(ip)
+    const timezone = canonicalTimeZone(input.timezone)
+    if (timezone === null)
       throw new ValidationError('Invalid sign-up', [{ path: 'timezone', message: 'Not an IANA time zone' }])
     const email = normalizeEmail(input.email)
     if ((await this.users.findVetByEmail(email)) || (await this.users.findAdminByEmail(email)))
@@ -145,7 +154,7 @@ export class AuthService {
         { path: 'email', message: 'Already in use' },
       ])
     const name = input.clinicName.trim()
-    if ((await this.clinics.listAll()).some((c) => c.name.toLowerCase() === name.toLowerCase()))
+    if (await this.clinics.findByName(name))
       throw new ConflictError('A clinic with this name already exists', [
         { path: 'clinicName', message: 'Already taken' },
       ])
@@ -156,7 +165,7 @@ export class AuthService {
         slug,
         name,
         address: input.address.trim(),
-        timezone: input.timezone,
+        timezone,
         openingHours: DEFAULT_OPENING_HOURS,
         isActive: true,
       },

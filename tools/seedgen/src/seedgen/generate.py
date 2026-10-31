@@ -513,7 +513,7 @@ class Generator:
         if start is None:
             return None
         lead = lead_days_for(self.rng, urgency)
-        booked = day - timedelta(days=lead)
+        booked = min(day - timedelta(days=lead), ANCHOR - timedelta(days=1))
         if past:
             roll = self.rng.random()
             if roll < 0.09:

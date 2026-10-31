@@ -62,6 +62,18 @@ export class FakeUsersRepository implements UsersRepo {
     return this.rows.filter((u) => u.clinicId === clinicId && u.role === 'vet' && u.isActive && u.isManager)
       .length
   }
+  async updateKeepingAManager(
+    clinicId: string,
+    userId: string,
+    patch: Partial<NewUser>,
+  ): Promise<User | undefined | 'last-manager'> {
+    const managers = this.rows.filter(
+      (u) => u.clinicId === clinicId && u.role === 'vet' && u.isActive && u.isManager,
+    )
+    const losesRole = patch.isManager === false || patch.isActive === false
+    if (losesRole && managers.length <= 1 && managers.some((m) => m.id === userId)) return 'last-manager'
+    return this.update(clinicId, userId, patch)
+  }
   async deactivateAllInClinic(clinicId: string): Promise<string[]> {
     const ids: string[] = []
     this.rows = this.rows.map((u) => {

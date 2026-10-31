@@ -209,7 +209,12 @@ export function generatedRows(
       reason: a.reason,
       urgency: a.urgency,
       cancelReason: a.cancelReason,
-      createdAt: bookedAt < startsAt ? bookedAt : addMinutes(startsAt, -60),
+      createdAt: new Date(
+        Math.min(
+          bookedAt < startsAt ? bookedAt.getTime() : addMinutes(startsAt, -60).getTime(),
+          now.getTime(),
+        ),
+      ),
     })
     if (a.status === 'completed') keptVisits.add(`${a.petId}|${a.date}`)
   }

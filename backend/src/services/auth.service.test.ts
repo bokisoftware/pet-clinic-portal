@@ -6,7 +6,7 @@ import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import { AuthService, MAX_FAILED_LOGINS, slugFromName } from './auth.service.js'
+import { AuthService, MAX_FAILED_LOGINS, MAX_SIGNUPS_PER_WINDOW, slugFromName } from './auth.service.js'
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
 const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
@@ -230,6 +230,45 @@ describe('AuthService', () => {
       await expect(signup({ clinicName: 'Tz', timezone: 'Mars/Base' })).rejects.toBeInstanceOf(
         ValidationError,
       )
+    })
+
+    it('stores the canonical time zone and throttles sign-ups per address', async () => {
+      const first = await signup({
+        timezone: 'europe/belgrade',
+        clinicName: 'Zone Clinic',
+        email: 'z@zone.test',
+      })
+      expect((await clinics.findBySlug(first.user.clinicSlug ?? ''))?.timezone).toBe('Europe/Belgrade')
+      await expect(
+        signup({ clinicName: 'Offset', email: 'o@zone.test', timezone: '+01:00' }),
+      ).rejects.toBeInstanceOf(ValidationError)
+      for (let i = 0; i < MAX_SIGNUPS_PER_WINDOW; i++)
+        await service
+          .signupClinic(
+            {
+              clinicName: `Flood ${i}`,
+              address: 'x',
+              timezone: 'UTC',
+              displayName: 'F',
+              email: `f${i}@flood.test`,
+              password: 'Passw0rd!',
+            },
+            '203.0.113.9',
+          )
+          .catch(() => undefined)
+      await expect(
+        service.signupClinic(
+          {
+            clinicName: 'One more',
+            address: 'x',
+            timezone: 'UTC',
+            displayName: 'F',
+            email: 'more@flood.test',
+            password: 'Passw0rd!',
+          },
+          '203.0.113.9',
+        ),
+      ).rejects.toBeInstanceOf(RateLimitError)
     })
 
     it('turns any name into a portal address', () => {

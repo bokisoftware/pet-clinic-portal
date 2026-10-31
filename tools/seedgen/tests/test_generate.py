@@ -82,6 +82,7 @@ def test_past_and_future_statuses(data: dict[str, Any]) -> None:
         else:
             assert row["status"] in {"requested", "confirmed"}
         assert date.fromisoformat(row["bookedDate"]) <= date.fromisoformat(row["date"])
+        assert date.fromisoformat(row["bookedDate"]) < ANCHOR
         assert (row["cancelReason"] is not None) == (row["status"] == "cancelled")
 
 

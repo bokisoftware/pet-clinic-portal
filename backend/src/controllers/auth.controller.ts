@@ -52,10 +52,10 @@ export function authController(
           tags: ['auth'],
           summary: 'Create a clinic and its first vet, who manages it',
           body: SignupBody,
-          response: { 201: AuthResponse, ...errorResponses(400, 409) },
+          response: { 201: AuthResponse, ...errorResponses(400, 409, 429) },
         },
       },
-      async (request, reply) => send(reply, 201, await service.signupClinic(request.body)),
+      async (request, reply) => send(reply, 201, await service.signupClinic(request.body, request.ip)),
     )
 
     app.post(

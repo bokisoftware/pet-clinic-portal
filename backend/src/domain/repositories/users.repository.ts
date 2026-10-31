@@ -15,6 +15,11 @@ export interface UsersRepo {
   updateById(userId: string, patch: Partial<NewUser>): Promise<User | undefined>
   listClinicStaff(clinicId: string): Promise<User[]>
   countActiveManagers(clinicId: string): Promise<number>
+  updateKeepingAManager(
+    clinicId: string,
+    userId: string,
+    patch: Partial<NewUser>,
+  ): Promise<User | undefined | 'last-manager'>
   deactivateAllInClinic(clinicId: string): Promise<string[]>
 }
 
@@ -120,6 +125,35 @@ export class UsersRepository implements UsersRepo {
         ),
       )
     return rows.length
+  }
+
+  async updateKeepingAManager(
+    clinicId: string,
+    userId: string,
+    patch: Partial<NewUser>,
+  ): Promise<User | undefined | 'last-manager'> {
+    return this.db.transaction(async (tx) => {
+      const managers = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.clinicId, clinicId),
+            eq(users.role, 'vet'),
+            eq(users.isActive, true),
+            eq(users.isManager, true),
+          ),
+        )
+        .for('update')
+      const losesRole = patch.isManager === false || patch.isActive === false
+      if (losesRole && managers.length <= 1 && managers.some((m) => m.id === userId)) return 'last-manager'
+      const [updated] = await tx
+        .update(users)
+        .set(patch)
+        .where(and(eq(users.clinicId, clinicId), eq(users.id, userId)))
+        .returning()
+      return updated
+    })
   }
 
   async deactivateAllInClinic(clinicId: string): Promise<string[]> {

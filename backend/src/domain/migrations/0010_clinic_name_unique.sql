@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "clinics_name_lower_unique" ON "clinics" USING btree (lower("name"));
