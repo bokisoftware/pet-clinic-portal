@@ -1,3 +1,4 @@
+import { ActiveUsers } from './common/active-users.js'
 import multipart, { ajvFilePlugin } from '@fastify/multipart'
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify'
 import swagger from '@fastify/swagger'
@@ -214,6 +215,13 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     publisher: opts.overrides?.publisher ?? new SocketIoPublisher(app.io),
   })
   app.decorate('deps', deps)
+  app.decorate(
+    'activeUsers',
+    new ActiveUsers(
+      async (userId) => (await deps.repos.users.findById(userId))?.isActive === true,
+      deps.clock,
+    ),
+  )
   app.addHook('onClose', async () => {
     await deps.closeDb()
   })

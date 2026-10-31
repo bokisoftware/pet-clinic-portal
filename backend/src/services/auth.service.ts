@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import type { JwtUser, TokenService } from '../common/auth.js'
-import { ConflictError, UnauthorizedError, ValidationError } from '../common/errors.js'
+import { ConflictError, RateLimitError, UnauthorizedError, ValidationError } from '../common/errors.js'
 import type { Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
@@ -28,6 +28,9 @@ export type MeView = {
 export type AuthResult = { accessToken: string; refreshToken: string; user: MeView }
 
 const BCRYPT_ROUNDS = 10
+const UNKNOWN_USER_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS)
+export const MAX_FAILED_LOGINS = 10
+export const FAILED_LOGIN_WINDOW_MS = 15 * 60 * 1000
 
 export class AuthService {
   constructor(
@@ -37,6 +40,16 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly clock: Clock,
   ) {}
+
+  private readonly failedLogins = new Map<string, number[]>()
+
+  private recentFailures(key: string): number[] {
+    const since = this.clock.now().getTime() - FAILED_LOGIN_WINDOW_MS
+    const recent = (this.failedLogins.get(key) ?? []).filter((at) => at > since)
+    if (recent.length === 0) this.failedLogins.delete(key)
+    else this.failedLogins.set(key, recent)
+    return recent
+  }
 
   async register(input: RegisterInput): Promise<AuthResult> {
     const clinic = await this.clinics.findBySlug(input.clinicSlug)
@@ -82,9 +95,15 @@ export class AuthService {
       user = (await this.users.findAdminByEmail(email)) ?? (await this.users.findVetByEmail(email))
       if (user) clinicSlug = await this.slugFor(user)
     }
-    if (!user || !user.isActive) throw new UnauthorizedError('Invalid credentials')
-    const ok = await bcrypt.compare(input.password, user.passwordHash)
-    if (!ok) throw new UnauthorizedError('Invalid credentials')
+    const throttleKey = `${input.clinicSlug ?? ''}:${email}`
+    if (this.recentFailures(throttleKey).length >= MAX_FAILED_LOGINS)
+      throw new RateLimitError('Too many failed attempts. Try again in 15 minutes.')
+    const ok = await bcrypt.compare(input.password, user?.passwordHash ?? UNKNOWN_USER_HASH)
+    if (!user || !user.isActive || !ok) {
+      this.failedLogins.set(throttleKey, [...this.recentFailures(throttleKey), this.clock.now().getTime()])
+      throw new UnauthorizedError('Invalid credentials')
+    }
+    this.failedLogins.delete(throttleKey)
     return this.issue(user, clinicSlug)
   }
 

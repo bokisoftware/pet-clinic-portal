@@ -1,12 +1,12 @@
 import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TokenService } from '../common/auth.js'
-import { ConflictError, UnauthorizedError, ValidationError } from '../common/errors.js'
+import { ConflictError, RateLimitError, UnauthorizedError, ValidationError } from '../common/errors.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import { AuthService } from './auth.service.js'
+import { AuthService, MAX_FAILED_LOGINS } from './auth.service.js'
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
 const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
@@ -101,6 +101,15 @@ describe('AuthService', () => {
   })
 
   describe('login', () => {
+    it('locks an email out after too many wrong passwords, even the right one', async () => {
+      await register({ clinicSlug: 'a' })
+      const attempt = (password: string) =>
+        service.login({ clinicSlug: 'a', email: 'mia@example.com', password })
+      for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
+        await expect(attempt('wrong')).rejects.toBeInstanceOf(UnauthorizedError)
+      await expect(attempt('Passw0rd!')).rejects.toBeInstanceOf(RateLimitError)
+    })
+
     it('with clinicSlug matches an owner of that clinic only', async () => {
       await register({ clinicSlug: 'a' })
       const ok = await service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' })

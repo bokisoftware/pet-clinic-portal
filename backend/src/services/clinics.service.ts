@@ -124,6 +124,7 @@ export class ClinicsService {
     const deactivatedUsers = await this.users.deactivateAllInClinic(id)
     const cancelledAppointments = await this.appointments.cancelOpenInClinic(
       id,
+      this.clock.now(),
       actor.sub,
       'Clinic deactivated',
     )
@@ -135,18 +136,31 @@ export class ClinicsService {
     const clinic = await this.getById(clinicId)
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated')
     const email = input.email.trim().toLowerCase()
+    const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
+    const returningVet = await this.users.findVetByEmail(email)
+    if (returningVet && !returningVet.isActive && returningVet.clinicId === clinic.id) {
+      const reactivated = await this.users.update(clinic.id, returningVet.id, {
+        isActive: true,
+        passwordHash,
+        displayName: input.displayName.trim(),
+        specialties: input.specialties ?? [],
+      })
+      if (!reactivated) throw new NotFoundError('Staff member not found')
+      return toStaffDetail(reactivated)
+    }
     if (
+      returningVet ||
       (await this.users.findStaffOrOwnerByEmail(clinic.id, email)) ||
-      (await this.users.findVetByEmail(email))
+      (await this.users.findAdminByEmail(email))
     ) {
-      throw new ConflictError('A staff account with this email already exists', [
+      throw new ConflictError('An account with this email already exists', [
         { path: 'email', message: 'Already in use' },
       ])
     }
     const user = await this.users.create({
       clinicId: clinic.id,
       email,
-      passwordHash: await bcrypt.hash(input.password, BCRYPT_ROUNDS),
+      passwordHash,
       role: 'vet',
       displayName: input.displayName.trim(),
       specialties: input.specialties ?? [],
@@ -184,6 +198,7 @@ export class ClinicsService {
     const cancelledAppointments = await this.appointments.cancelOpenForVet(
       clinicId,
       userId,
+      this.clock.now(),
       actor.sub,
       'Vet no longer available',
     )

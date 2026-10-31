@@ -94,6 +94,16 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
     this.rows[idx] = updated
     return updated
   }
+  async transition(
+    clinicId: string,
+    id: string,
+    fromStatuses: readonly Appointment['status'][],
+    patch: Partial<NewAppointment>,
+  ): Promise<Appointment | undefined> {
+    const current = this.rows.find((a) => a.clinicId === clinicId && a.id === id)
+    if (!current || !fromStatuses.includes(current.status)) return undefined
+    return this.update(clinicId, id, patch)
+  }
   async findOpenForVetBetween(
     clinicId: string,
     vetUserId: string,
@@ -112,19 +122,21 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
   }
   async cancelOpenInClinic(
     clinicId: string,
+    after: Date,
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]> {
-    return this.cancelWhere((a) => a.clinicId === clinicId, cancelledByUserId, reason)
+    return this.cancelWhere((a) => a.clinicId === clinicId && a.startsAt >= after, cancelledByUserId, reason)
   }
   async cancelOpenForVet(
     clinicId: string,
     vetUserId: string,
+    after: Date,
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]> {
     return this.cancelWhere(
-      (a) => a.clinicId === clinicId && a.vetUserId === vetUserId,
+      (a) => a.clinicId === clinicId && a.vetUserId === vetUserId && a.startsAt >= after,
       cancelledByUserId,
       reason,
     )

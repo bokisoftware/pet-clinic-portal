@@ -74,9 +74,10 @@ export class RecordsService {
         { path: 'occurredAt', message: 'Cannot be in the future' },
       ])
     }
+    const schema = RECORD_DATA_SCHEMAS[input.kind]
     const data = parseOrThrow(
-      RECORD_DATA_SCHEMAS[input.kind],
-      input.data,
+      schema,
+      Value.Clean(schema, structuredClone(input.data)),
       `Invalid data for a ${input.kind} record`,
     )
     const summary = input.kind === 'visit' ? await this.summarizeVisit(data, pet) : null

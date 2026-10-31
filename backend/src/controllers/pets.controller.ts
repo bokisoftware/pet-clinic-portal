@@ -163,7 +163,7 @@ export function photoReply(
       'Content-Type': photo.contentType,
       'Content-Length': String(photo.byteSize),
       ETag: etag,
-      'Cache-Control': 'private, max-age=31536000',
+      'Cache-Control': 'private, no-cache',
     },
     body: photo.data,
   }

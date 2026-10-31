@@ -5,6 +5,7 @@ import { Value } from '@sinclair/typebox/value'
 import { createSigner, createVerifier } from 'fast-jwt'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import fp from 'fastify-plugin'
+import type { ActiveUsers } from './active-users.js'
 import type { JwtConfig } from './config.js'
 import { ForbiddenError, UnauthorizedError } from './errors.js'
 import { parseDuration } from './time.js'
@@ -18,6 +19,12 @@ const JwtUserSchema = Type.Object({
   role: Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]),
   clinicId: Type.Optional(Type.String()),
 })
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    activeUsers: ActiveUsers
+  }
+}
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
@@ -39,6 +46,8 @@ export const jwtPlugin = fp<JwtConfig>(
 export function requireRole(...roles: Role[]) {
   return async function requireRoleHandler(request: FastifyRequest): Promise<void> {
     await request.jwtVerify()
+    if (!(await request.server.activeUsers.isActive(request.user.sub)))
+      throw new UnauthorizedError('Account is not active')
     if (!roles.includes(request.user.role)) {
       throw new ForbiddenError(`This action requires role ${roles.join(' or ')}`)
     }

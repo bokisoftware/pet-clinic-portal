@@ -186,7 +186,14 @@ describe('auth API', () => {
       expect(res.statusCode).toBe(200)
       expect(res.json().user.id).toBe(seedUser('miaWalker').id)
       const none = await app.inject({ method: 'POST', url: '/api/v1/auth/refresh' })
-      expect(none.statusCode).toBe(401)
+      expect(none.statusCode).toBe(204)
+      expect(none.body).toBe('')
+      const forged = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/refresh',
+        cookies: { pp_refresh: 'not-a-token' },
+      })
+      expect(forged.statusCode).toBe(401)
     })
 
     it('200: logout clears the cookie', async () => {

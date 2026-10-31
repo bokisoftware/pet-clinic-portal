@@ -88,6 +88,13 @@ export class RecordsRepository implements RecordsRepo {
           lte(nextDueAt, to),
           isNull(pets.archivedAt),
           eq(users.isActive, true),
+          sql`not exists (
+            select 1 from ${records} as later
+            where later.pet_id = ${records.petId}
+              and later.kind = 'vaccination'
+              and lower(later.data->>'vaccine') = lower(${vaccine})
+              and later.occurred_at > ${records.occurredAt}
+          )`,
         ),
       )
       .orderBy(nextDueAt, records.id)

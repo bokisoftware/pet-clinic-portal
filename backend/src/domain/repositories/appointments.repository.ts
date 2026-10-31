@@ -58,11 +58,23 @@ export interface AppointmentsRepo {
   listForOwner(clinicId: string, ownerId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
   listForClinic(clinicId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
   update(clinicId: string, id: string, patch: Partial<NewAppointment>): Promise<Appointment | undefined>
+  transition(
+    clinicId: string,
+    id: string,
+    fromStatuses: readonly Appointment['status'][],
+    patch: Partial<NewAppointment>,
+  ): Promise<Appointment | undefined>
   findOpenForVetBetween(clinicId: string, vetUserId: string, from: Date, to: Date): Promise<Appointment[]>
-  cancelOpenInClinic(clinicId: string, cancelledByUserId: string, reason: string): Promise<Appointment[]>
+  cancelOpenInClinic(
+    clinicId: string,
+    after: Date,
+    cancelledByUserId: string,
+    reason: string,
+  ): Promise<Appointment[]>
   cancelOpenForVet(
     clinicId: string,
     vetUserId: string,
+    after: Date,
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]>
@@ -173,6 +185,27 @@ export class AppointmentsRepository implements AppointmentsRepo {
     return updated
   }
 
+  async transition(
+    clinicId: string,
+    id: string,
+    fromStatuses: readonly Appointment['status'][],
+    patch: Partial<NewAppointment>,
+  ): Promise<Appointment | undefined> {
+    const [updated] = await this.db
+      .update(appointments)
+      .set(patch)
+      .where(
+        inClinic(
+          appointments,
+          clinicId,
+          eq(appointments.id, id),
+          inArray(appointments.status, [...fromStatuses]),
+        ),
+      )
+      .returning()
+    return updated
+  }
+
   async findOpenForVetBetween(
     clinicId: string,
     vetUserId: string,
@@ -197,19 +230,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
 
   async cancelOpenInClinic(
     clinicId: string,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]> {
-    return this.db
-      .update(appointments)
-      .set({ status: 'cancelled', cancelledByUserId, cancelReason: reason })
-      .where(inClinic(appointments, clinicId, inArray(appointments.status, [...OPEN_STATUSES])))
-      .returning()
-  }
-
-  async cancelOpenForVet(
-    clinicId: string,
-    vetUserId: string,
+    after: Date,
     cancelledByUserId: string,
     reason: string,
   ): Promise<Appointment[]> {
@@ -217,9 +238,33 @@ export class AppointmentsRepository implements AppointmentsRepo {
       .update(appointments)
       .set({ status: 'cancelled', cancelledByUserId, cancelReason: reason })
       .where(
-        and(
-          inClinic(appointments, clinicId, eq(appointments.vetUserId, vetUserId)),
+        inClinic(
+          appointments,
+          clinicId,
           inArray(appointments.status, [...OPEN_STATUSES]),
+          gte(appointments.startsAt, after),
+        ),
+      )
+      .returning()
+  }
+
+  async cancelOpenForVet(
+    clinicId: string,
+    vetUserId: string,
+    after: Date,
+    cancelledByUserId: string,
+    reason: string,
+  ): Promise<Appointment[]> {
+    return this.db
+      .update(appointments)
+      .set({ status: 'cancelled', cancelledByUserId, cancelReason: reason })
+      .where(
+        inClinic(
+          appointments,
+          clinicId,
+          eq(appointments.vetUserId, vetUserId),
+          inArray(appointments.status, [...OPEN_STATUSES]),
+          gte(appointments.startsAt, after),
         ),
       )
       .returning()

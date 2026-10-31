@@ -21,7 +21,7 @@ import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
-import type { Appointment, AppointmentStatus } from '../domain/schema/appointments.js'
+import { appointmentStatus, type Appointment, type AppointmentStatus } from '../domain/schema/appointments.js'
 import type { Owner } from '../domain/schema/owners.js'
 import type { RecordRow } from '../domain/schema/records.js'
 import type { NotificationsService } from './notifications.service.js'
@@ -196,7 +196,7 @@ export class AppointmentsService {
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const current = await this.require(clinicId, id)
     this.assertTransition(current, 'confirmed')
-    const view = await this.apply(clinicId, id, { status: 'confirmed' })
+    const view = await this.apply(clinicId, current, { status: 'confirmed' })
     await this.notifications.notify({
       clinicId,
       recipientUserId: view.ownerUserId,
@@ -231,7 +231,7 @@ export class AppointmentsService {
         { path: 'reason', message: 'Required' },
       ])
     }
-    const view = await this.apply(clinicId, id, {
+    const view = await this.apply(clinicId, current, {
       status: 'cancelled',
       cancelledByUserId: actor.sub,
       cancelReason: trimmed || null,
@@ -255,7 +255,7 @@ export class AppointmentsService {
     if (current.vetUserId !== actor.sub)
       throw new ForbiddenError('Only the assigned vet can complete an appointment')
     this.assertTransition(current, 'completed')
-    const view = await this.apply(clinicId, id, { status: 'completed' })
+    const view = await this.apply(clinicId, current, { status: 'completed' })
     await this.notifications.notify({
       clinicId,
       recipientUserId: view.ownerUserId,
@@ -272,7 +272,7 @@ export class AppointmentsService {
     const clinicId = this.clinicFor(actor, clinicIdForAdmin)
     const current = await this.require(clinicId, id)
     this.assertTransition(current, 'no_show')
-    return this.apply(clinicId, id, { status: 'no_show' })
+    return this.apply(clinicId, current, { status: 'no_show' })
   }
 
   async brief(actor: Actor, id: string): Promise<Brief> {
@@ -336,10 +336,17 @@ export class AppointmentsService {
     return current
   }
 
-  private async apply(clinicId: string, id: string, patch: Partial<Appointment>): Promise<AppointmentView> {
-    const updated = await this.appointments.update(clinicId, id, patch)
-    if (!updated) throw new NotFoundError('Appointment not found')
-    return this.view(clinicId, id)
+  private async apply(
+    clinicId: string,
+    current: Appointment,
+    patch: Partial<Appointment> & { status: AppointmentStatus },
+  ): Promise<AppointmentView> {
+    const allowedFrom = appointmentStatus.enumValues.filter((status) =>
+      TRANSITIONS[status].includes(patch.status),
+    )
+    const updated = await this.appointments.transition(clinicId, current.id, allowedFrom, patch)
+    if (!updated) throw new ConflictError('The appointment changed in the meantime; reload and try again')
+    return this.view(clinicId, current.id)
   }
 
   private async when(clinicId: string, at: Date): Promise<string> {
@@ -385,9 +392,16 @@ export function ageInYears(birthDate: string | null, now: Date): number | null {
 export function dueVaccinations(records: RecordRow[], now: Date): Brief['dueVaccinations'] {
   const today = now.toISOString().slice(0, 10)
   const horizon = new Date(now.getTime() + DUE_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10)
-  const out: Brief['dueVaccinations'] = []
+  const latestByVaccine = new Map<string, RecordRow>()
   for (const r of records) {
-    if (r.kind !== 'vaccination' || !('vaccine' in r.data) || !r.data.nextDueAt) continue
+    if (r.kind !== 'vaccination' || !('vaccine' in r.data)) continue
+    const key = r.data.vaccine.trim().toLowerCase()
+    const known = latestByVaccine.get(key)
+    if (!known || r.occurredAt > known.occurredAt) latestByVaccine.set(key, r)
+  }
+  const out: Brief['dueVaccinations'] = []
+  for (const r of latestByVaccine.values()) {
+    if (!('vaccine' in r.data) || !r.data.nextDueAt) continue
     if (r.data.nextDueAt > horizon) continue
     out.push({
       recordId: r.id,

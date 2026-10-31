@@ -133,6 +133,15 @@ describe('RecordsService', () => {
       await expect(service.create(mia, maxId, weight(-2))).rejects.toBeInstanceOf(ValidationError)
     })
 
+    it('drops properties the kind does not define', async () => {
+      const note = await service.create(mia, maxId, {
+        kind: 'note',
+        occurredAt: '2026-06-15T09:00:00.000Z',
+        data: { text: 'hi', kg: 3 },
+      })
+      expect(note.data).toEqual({ text: 'hi' })
+    })
+
     it('data must match the kind: a weight payload is rejected for a note', async () => {
       await expect(
         service.create(mia, maxId, { kind: 'note', occurredAt: '2026-06-15T09:00:00.000Z', data: { kg: 3 } }),

@@ -1,13 +1,22 @@
 import Fastify from 'fastify'
 import { describe, expect, it } from 'vitest'
 import { errorHandler } from './errors.js'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { ActiveUsers } from './active-users.js'
 import { jwtPlugin, requireRole, TokenService, verifyToken } from './auth.js'
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
 
-async function appWithRoutes() {
+async function appWithRoutes(inactive: string[] = []) {
   const app = Fastify()
   await app.register(jwtPlugin, jwt)
+  app.decorate(
+    'activeUsers',
+    new ActiveUsers(
+      async (userId) => !inactive.includes(userId),
+      new FakeClock(new Date('2026-10-30T10:00:00Z')),
+    ),
+  )
   app.setErrorHandler(errorHandler)
   app.get('/vet-only', { preHandler: requireRole('vet') }, async (req) => ({ sub: req.user.sub }))
   app.get('/vet-or-admin', { preHandler: requireRole('vet', 'admin') }, async () => ({ ok: true }))
@@ -55,6 +64,17 @@ describe('requireRole', () => {
         })
       ).statusCode,
     ).toBe(200)
+  })
+
+  it('rejects a valid token of a deactivated account with 401', async () => {
+    const app = await appWithRoutes(['u1'])
+    const token = tokens.signAccess({ sub: 'u1', role: 'vet', clinicId: 'c1' })
+    const res = await app.inject({
+      method: 'GET',
+      url: '/vet-only',
+      headers: { authorization: `Bearer ${token}` },
+    })
+    expect(res.statusCode).toBe(401)
   })
 
   it('rejects a refresh token used as an access token', async () => {

@@ -3,7 +3,7 @@ import type { FastifyReply } from 'fastify'
 import { REFRESH_COOKIE, requireAuth, type TokenService } from '../common/auth.js'
 import type { Config } from '../common/config.js'
 import { AuthResponse, LoginBody, LogoutResponse, MeResponse, RegisterBody } from '../schemas/auth.schema.js'
-import { errorResponses } from '../schemas/common.schema.js'
+import { errorResponses, NoBody } from '../schemas/common.schema.js'
 import type { AuthResult, AuthService } from '../services/auth.service.js'
 
 export function authController(
@@ -55,11 +55,15 @@ export function authController(
       {
         schema: {
           tags: ['auth'],
-          summary: 'Exchange the refresh cookie for a new access token',
-          response: { 200: AuthResponse, ...errorResponses(401) },
+          summary: 'Exchange the refresh cookie for a new access token; 204 when there is no session',
+          response: { 200: AuthResponse, 204: NoBody, ...errorResponses(401) },
         },
       },
-      async (request, reply) => send(reply, 200, await service.refresh(request.cookies[REFRESH_COOKIE])),
+      async (request, reply) => {
+        const refreshToken = request.cookies[REFRESH_COOKIE]
+        if (!refreshToken) return reply.status(204).send()
+        return send(reply, 200, await service.refresh(refreshToken))
+      },
     )
 
     app.post(

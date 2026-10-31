@@ -23,13 +23,22 @@ export const socketPlugin = fp<{ jwt: JwtConfig }>(
     )
 
     io.use((socket, next) => {
+      let user: JwtUser
       try {
         const token: unknown = socket.handshake.auth['token']
-        socket.data.user = verifyToken(opts.jwt.secret, typeof token === 'string' ? token : undefined)
-        next()
+        user = verifyToken(opts.jwt.secret, typeof token === 'string' ? token : undefined)
       } catch (err) {
         next(err instanceof Error ? err : new Error('unauthorized'))
+        return
       }
+      app.activeUsers.isActive(user.sub).then(
+        (active) => {
+          if (!active) return next(new Error('Account is not active'))
+          socket.data.user = user
+          next()
+        },
+        (err: unknown) => next(err instanceof Error ? err : new Error('unauthorized')),
+      )
     })
 
     io.on('connection', (socket) => {
