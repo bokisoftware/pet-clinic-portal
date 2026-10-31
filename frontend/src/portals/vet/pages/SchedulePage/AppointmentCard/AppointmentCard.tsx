@@ -36,7 +36,7 @@ export function AppointmentCard({ appointment }: Props) {
             label={appointmentStatusLabel(appointment.status)}
             tone={appointmentStatusTone(appointment.status)}
           />
-          {appointment.urgency && (
+          {appointment.urgency && appointment.urgency !== 'routine' && (
             <StatusDot
               label={appointment.urgency}
               tone={urgencyTone(appointment.urgency)}

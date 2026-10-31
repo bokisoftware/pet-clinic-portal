@@ -1,0 +1,42 @@
+import './AgendaList.css'
+import Paper from '@mui/material/Paper'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import clsx from 'clsx'
+import type { Appointment } from '../../../../../api/types'
+import { EmptyState } from '../../../../../components/EmptyState'
+import { AppointmentCard } from '../AppointmentCard'
+
+export type AgendaDay = { date: string; label: string; isToday: boolean; appointments: Appointment[] }
+
+type Props = { days: AgendaDay[] }
+
+export function AgendaList({ days }: Props) {
+  const total = days.reduce((sum, day) => sum + day.appointments.length, 0)
+  if (total === 0)
+    return (
+      <Paper variant="outlined">
+        <EmptyState message="No appointments" testId="schedule-empty" />
+      </Paper>
+    )
+  return (
+    <Stack className="agenda-list">
+      {days.map((day) => (
+        <Stack key={day.date} className="day" data-testid="day-view" data-date={day.date}>
+          {days.length > 1 && (
+            <Typography variant="subtitle2" className={clsx('day-label', day.isToday && 'today')}>
+              {day.label}
+            </Typography>
+          )}
+          {day.appointments.length === 0 ? (
+            <Typography variant="body2" className="none">
+              No appointments
+            </Typography>
+          ) : (
+            day.appointments.map((a) => <AppointmentCard key={a.id} appointment={a} />)
+          )}
+        </Stack>
+      ))}
+    </Stack>
+  )
+}

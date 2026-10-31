@@ -1,0 +1,105 @@
+import type { Appointment, OpeningHours } from '../../../../api/types'
+
+export type View = 'day' | 'week'
+export type Scope = 'mine' | 'clinic'
+export type PlacedAppointment = {
+  appointment: Appointment
+  startMinute: number
+  endMinute: number
+  lane: number
+  lanes: number
+}
+
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
+const DEFAULT_RANGE = { start: 8 * 60, end: 18 * 60 }
+
+export function minutesInZone(iso: string, timeZone: string | undefined): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso))
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0)
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0)
+  return hour * 60 + minute
+}
+
+export function toMinutes(hhmm: string): number {
+  const [hours = '0', minutes = '0'] = hhmm.split(':')
+  return Number(hours) * 60 + Number(minutes)
+}
+
+export function weekdayOf(dateIso: string): (typeof WEEKDAYS)[number] {
+  return WEEKDAYS[new Date(`${dateIso}T12:00:00Z`).getUTCDay()] ?? 'mon'
+}
+
+export function visibleRange(
+  hours: OpeningHours | undefined,
+  days: string[],
+  placed: PlacedAppointment[],
+): { start: number; end: number } {
+  let start = Number.POSITIVE_INFINITY
+  let end = Number.NEGATIVE_INFINITY
+  for (const day of days) {
+    const span = hours?.[weekdayOf(day)]
+    if (span) {
+      start = Math.min(start, toMinutes(span.open))
+      end = Math.max(end, toMinutes(span.close))
+    }
+  }
+  for (const p of placed) {
+    start = Math.min(start, p.startMinute)
+    end = Math.max(end, p.endMinute)
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return DEFAULT_RANGE
+  return { start: Math.floor(start / 60) * 60, end: Math.ceil(end / 60) * 60 }
+}
+
+export function placeInLanes(appointments: Appointment[], timeZone: string | undefined): PlacedAppointment[] {
+  const items = appointments
+    .map((appointment) => ({
+      appointment,
+      startMinute: minutesInZone(appointment.startsAt, timeZone),
+      endMinute: Math.max(
+        minutesInZone(appointment.endsAt, timeZone),
+        minutesInZone(appointment.startsAt, timeZone) + 10,
+      ),
+      lane: 0,
+      lanes: 1,
+    }))
+    .sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute)
+  let cluster: typeof items = []
+  let clusterEnd = -1
+  const flush = () => {
+    const laneEnds: number[] = []
+    for (const item of cluster) {
+      const free = laneEnds.findIndex((end) => end <= item.startMinute)
+      item.lane = free === -1 ? laneEnds.length : free
+      laneEnds[item.lane] = item.endMinute
+    }
+    for (const item of cluster) item.lanes = laneEnds.length
+  }
+  for (const item of items) {
+    if (item.startMinute >= clusterEnd && cluster.length > 0) {
+      flush()
+      cluster = []
+    }
+    cluster.push(item)
+    clusterEnd = Math.max(clusterEnd, item.endMinute)
+  }
+  if (cluster.length > 0) flush()
+  return items
+}
+
+export function formatClock(minute: number): string {
+  const date = new Date(Date.UTC(2000, 0, 1, Math.floor(minute / 60), minute % 60))
+  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(
+    date,
+  )
+}
+
+export function formatHour(minute: number): string {
+  const date = new Date(Date.UTC(2000, 0, 1, Math.floor(minute / 60), minute % 60))
+  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', timeZone: 'UTC' }).format(date)
+}

@@ -1,0 +1,15 @@
+.agenda-list {
+  gap: 20px;
+
+  .day {
+    gap: 8px;
+  }
+
+  .day-label.today {
+    color: var(--mui-palette-primary-main);
+  }
+
+  .none {
+    color: var(--mui-palette-text-secondary);
+  }
+}

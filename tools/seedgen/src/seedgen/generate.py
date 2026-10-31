@@ -24,8 +24,8 @@ from seedgen.catalog import (
 ANCHOR = date(2026, 11, 2)
 HISTORY_DAYS = 730
 EXISTING_HISTORY_END_DAYS = 60
-FUTURE_START_DAYS = 3
-FUTURE_END_DAYS = 42
+FUTURE_START_DAYS = 1
+FUTURE_END_DAYS = 35
 GENERATED_ROW_BASE = 10_000_000
 SLOT_STEP_MINUTES = 15
 
@@ -75,9 +75,9 @@ class ClinicPlan:
 
 
 CLINIC_PLANS = (
-    ClinicPlan("northPaws", "north-paws", "", "", "Europe/Berlin", WEEKDAY_HOURS, "northpaws.test", 2, 80),
+    ClinicPlan("northPaws", "north-paws", "", "", "Europe/Berlin", WEEKDAY_HOURS, "northpaws.test", 2, 160),
     ClinicPlan(
-        "southTails", "south-tails", "", "", "America/New_York", OFFICE_HOURS, "southtails.test", 2, 70
+        "southTails", "south-tails", "", "", "America/New_York", OFFICE_HOURS, "southtails.test", 2, 140
     ),
     ClinicPlan(
         "canalStreet",
@@ -88,7 +88,7 @@ CLINIC_PLANS = (
         LONG_HOURS,
         "canalstreet.test",
         3,
-        50,
+        100,
     ),
     ClinicPlan(
         "prairie",
@@ -99,7 +99,7 @@ CLINIC_PLANS = (
         WEEKDAY_HOURS,
         "prairie.test",
         3,
-        45,
+        90,
     ),
 )
 
@@ -366,7 +366,9 @@ class Generator:
                 history_to=ANCHOR - timedelta(days=1),
             )
             self.add_history(pet, vets)
-            if self.rng.random() < 0.6:
+            if self.rng.random() < 0.9:
+                self.add_future_visit(pet, vets)
+            if self.rng.random() < 0.4:
                 self.add_future_visit(pet, vets)
 
     def add_pet(
@@ -470,7 +472,7 @@ class Generator:
                         self.book(pet, vets, follow_day, past=True, reason="Follow-up visit")
             elif visit is not None:
                 visit.pop("_condition", None)
-            day += timedelta(days=self.rng.randint(45, 150))
+            day += timedelta(days=self.rng.randint(30, 100))
 
     def add_future_visit(self, pet: PetState, vets: list[Vet]) -> None:
         day = ANCHOR + timedelta(days=self.rng.randint(FUTURE_START_DAYS, FUTURE_END_DAYS))
