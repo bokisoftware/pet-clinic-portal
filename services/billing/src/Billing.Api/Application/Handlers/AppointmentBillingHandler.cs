@@ -12,6 +12,7 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
         var appointment = CloudEventParser.ReadData<AppointmentEventData>(envelope);
         var priceList = await priceLists.EnsureForClinicAsync(
             appointment.ClinicId,
+            appointment.ClinicName,
             appointment.ClinicTimezone,
             envelope.Time,
             cancellationToken);
@@ -79,10 +80,12 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
     {
         var serviceDate = ServiceDay.Of(appointment.StartsAt);
         var sequence = await store.InvoiceNumbers.NextAsync(appointment.ClinicId, serviceDate.Year, cancellationToken);
+        var clinicName = ClinicName.Normalize(appointment.ClinicName) ?? priceList.ClinicName;
         var header = new InvoiceHeader(
             Guid.CreateVersion7(envelope.Time),
-            InvoiceNumber.For(appointment.ClinicId, serviceDate.Year, sequence),
+            InvoiceNumber.For(appointment.ClinicId, clinicName, serviceDate.Year, sequence),
             appointment.ClinicId,
+            clinicName,
             appointment.AppointmentId,
             appointment.PetId,
             appointment.PetName,

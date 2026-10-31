@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Billing.Api.Application.Events;
 using Billing.Api.Application.Outbox;
 using Billing.Api.Domain;
@@ -21,6 +22,7 @@ public sealed class ContractTests
         envelope.Id.ShouldBe(Guid.Parse("2a000000-0000-4000-8000-000000000001"));
         envelope.Time.ShouldBe(new DateTimeOffset(2026, 10, 17, 8, 31, 0, TimeSpan.Zero));
         data.PetName.ShouldBe("Max");
+        data.ClinicName.ShouldBe("North Paws Veterinary Clinic");
         data.ClinicTimezone.ShouldBe("Europe/Berlin");
         data.EndsAt.ShouldBe(new DateTimeOffset(2026, 10, 17, 8, 30, 0, TimeSpan.Zero));
     }
@@ -51,6 +53,30 @@ public sealed class ContractTests
             invoice.TotalCents.ShouldBe(6000);
             invoice.Lines.Select(line => line.Code).ShouldBe([PriceCodes.Consult, PriceCodes.Medication]);
         }
+    }
+
+    [Fact]
+    public async Task Example_appointment_numbers_the_invoice_with_the_clinic_initials()
+    {
+        var harness = new BillingHarness();
+
+        await harness.ProcessAsync(CloudEventParser.ParseEnvelope(Encoding.UTF8.GetBytes(ContractSchemas.ReadExample("appointment.completed.json"))));
+
+        harness.Store.InvoiceRows.ShouldHaveSingleItem().Number.ShouldBe("NP-2026-000001");
+    }
+
+    [Fact]
+    public async Task An_older_appointment_event_without_clinic_name_is_still_billed()
+    {
+        var example = JsonNode.Parse(ContractSchemas.ReadExample("appointment.completed.json"))!;
+        example["data"]!.AsObject().Remove("clinicName");
+        var harness = new BillingHarness();
+
+        await harness.ProcessAsync(CloudEventParser.ParseEnvelope(Encoding.UTF8.GetBytes(example.ToJsonString())));
+
+        var invoice = harness.Store.InvoiceRows.ShouldHaveSingleItem();
+        invoice.ClinicName.ShouldBeNull();
+        invoice.Number.ShouldBe($"{ClinicPrefix.FromClinicId(invoice.ClinicId)}-2026-000001");
     }
 
     [Theory]

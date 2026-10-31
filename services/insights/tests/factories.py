@@ -47,6 +47,7 @@ def appointment(
         status=status,
         reason=reason,
         urgency="routine",
+        clinic_name="North Paws Veterinary Clinic",
     )
 
 
@@ -108,7 +109,7 @@ def appointment_event(
         "data": {
             "appointmentId": str(record.appointment_id),
             "clinicId": str(record.clinic_id),
-            "clinicName": "North Paws Veterinary Clinic",
+            "clinicName": record.clinic_name,
             "clinicTimezone": record.clinic_timezone,
             "petId": str(record.pet_id),
             "petName": "Max",

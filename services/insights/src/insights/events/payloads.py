@@ -22,6 +22,7 @@ class OutboundPayload(BaseModel):
 class AppointmentData(InboundPayload):
     appointment_id: UUID
     clinic_id: UUID
+    clinic_name: str | None = None
     clinic_timezone: str
     pet_id: UUID
     pet_name: str

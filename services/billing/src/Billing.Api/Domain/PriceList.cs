@@ -23,15 +23,29 @@ public sealed class PriceList
 
     public string Currency { get; private set; }
 
+    public string? ClinicName { get; private set; }
+
     public DateTimeOffset UpdatedAt { get; private set; }
 
     public IReadOnlyList<PriceListItem> Items => _items;
 
-    public static PriceList CreateDefault(Guid clinicId, string currency, DateTimeOffset createdAt)
+    public static PriceList CreateDefault(Guid clinicId, string currency, DateTimeOffset createdAt, string? clinicName = null)
     {
-        var priceList = new PriceList(Guid.CreateVersion7(createdAt), clinicId, currency, createdAt);
+        var priceList = new PriceList(Guid.CreateVersion7(createdAt), clinicId, currency, createdAt)
+        {
+            ClinicName = Domain.ClinicName.Normalize(clinicName),
+        };
         priceList._items.AddRange(DefaultPriceList.CreateItems());
         return priceList;
+    }
+
+    public void RenameClinic(string? clinicName)
+    {
+        var normalized = Domain.ClinicName.Normalize(clinicName);
+        if (normalized is not null)
+        {
+            ClinicName = normalized;
+        }
     }
 
     public PriceListItem ItemFor(string code) =>

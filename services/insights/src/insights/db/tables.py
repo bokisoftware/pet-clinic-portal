@@ -8,6 +8,7 @@ appointments = sa.Table(
     metadata,
     sa.Column("appointment_id", UUID(as_uuid=True), primary_key=True),
     sa.Column("clinic_id", UUID(as_uuid=True), nullable=False),
+    sa.Column("clinic_name", sa.Text(), nullable=True),
     sa.Column("clinic_timezone", sa.Text(), nullable=False),
     sa.Column("pet_id", UUID(as_uuid=True), nullable=False),
     sa.Column("owner_user_id", UUID(as_uuid=True), nullable=False),

@@ -22,8 +22,15 @@ reads no other service's data.
 - The first appointment event of a clinic creates its price list: `CONSULT` 4500,
   `VACCINE` 3500, `MEDICATION` 1500, `NO_SHOW` 2500 cents, `USD` for `America/*` timezones and
   `EUR` otherwise. Codes missing from an edited price list fall back to these prices.
-- Invoice numbers are `XX-YYYY-NNNNNN`: a two-letter clinic prefix derived from a hash of the
-  clinic id, the year of the appointment, and a per-clinic, per-year sequence.
+- Invoice numbers are `PREFIX-YYYY-NNNNNN`: a clinic prefix, the year of the appointment and a
+  per-clinic, per-year sequence. The prefix is the initials of up to three words of the
+  clinic name, skipping `the`, `and`, `of`, `animal`, `veterinary`, `clinic`, `hospital`,
+  `vets`, `vet`, `practice` (`North Paws Veterinary Clinic` → `NP`); when only one such word
+  is left, its first two letters (`Prairie Animal Clinic` → `PR`). Events without
+  `clinicName` (older messages) use the name stored for the clinic, or else two letters from a
+  hash of the clinic id.
+- The clinic name from appointment events is stored on the price list and on each invoice;
+  invoice and price list responses include `clinicName` (null when never received).
 - A scheduler issues drafts once the appointment ended `AutoIssueAfterHours` ago, with
   `issuedAt = endsAt + AutoIssueAfterHours`, so replayed history gets historical dates. Drafts
   that have no lines left are voided instead. With `AutoPayIssuedOlderThanDays` set, issued
@@ -109,7 +116,7 @@ dotnet test
 
 Integration tests start Postgres and Kafka with Testcontainers, so Docker must be running.
 `coverage.sh` prints line, branch and method coverage of `Billing.Api` (migrations excluded)
-and fails below `MIN_LINE_COVERAGE` (default 80). A unit test parses every `.cs` file under
+and fails below `MIN_LINE_COVERAGE` (default 90). A unit test parses every `.cs` file under
 `src/` and `tests/` and fails on any comment.
 
 New migrations: `./add-migration.sh <Name>` (runs `dotnet ef` and strips the generated

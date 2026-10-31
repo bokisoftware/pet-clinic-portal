@@ -21,7 +21,7 @@ COPY --chown=node:node src ./src
 RUN pnpm build
 
 FROM nginx:alpine AS runtime
-ENV API_UPSTREAM=api
+ENV API_UPSTREAM=api BILLING_UPSTREAM=billing INSIGHTS_UPSTREAM=insights DNS_RESOLVER=127.0.0.11
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 EXPOSE 80

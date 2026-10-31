@@ -81,6 +81,7 @@ class DailyCountOut(ApiModel):
 
 class ForecastResponse(ApiModel):
     clinic_id: UUID
+    clinic_name: str | None
     timezone: str
     today: date
     method: str
@@ -99,6 +100,7 @@ class RateBucketOut(ApiModel):
 
 class NoShowStatsResponse(ApiModel):
     clinic_id: UUID
+    clinic_name: str | None
     timezone: str
     overall: RateBucketOut
     by_weekday: list[RateBucketOut]

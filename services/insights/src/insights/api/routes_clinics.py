@@ -28,12 +28,14 @@ router = APIRouter(prefix="/clinics", tags=["clinics"])
 CLINIC_ERRORS = error_responses(400, 401, 403, 404, 503)
 
 
-async def load_clinic(connection: ConnectionDep, clinic_id: UUID) -> tuple[list[AppointmentRecord], str]:
+async def load_clinic(
+    connection: ConnectionDep, clinic_id: UUID
+) -> tuple[list[AppointmentRecord], AppointmentRecord]:
     rows = await clinic_appointments(connection, clinic_id)
     if not rows:
         raise not_found("No appointments are known for this clinic")
     latest = max(rows, key=lambda row: row.starts_at)
-    return rows, latest.clinic_timezone
+    return rows, latest
 
 
 def bucket_out(bucket: RateBucket) -> RateBucketOut:
@@ -59,7 +61,8 @@ async def clinic_forecast(
     connection: ConnectionDep,
 ) -> ForecastResponse:
     ensure_clinic_access(principal, clinic_id)
-    rows, timezone = await load_clinic(connection, clinic_id)
+    rows, latest = await load_clinic(connection, clinic_id)
+    timezone = latest.clinic_timezone
     today = local_date(runtime.clock(), timezone)
     demand = [row for row in rows if row.status != "cancelled"]
     days = Counter(local_date(row.starts_at, timezone) for row in demand)
@@ -68,6 +71,7 @@ async def clinic_forecast(
     forecast = forecast_demand(history, booked, today)
     return ForecastResponse(
         clinic_id=clinic_id,
+        clinic_name=latest.clinic_name,
         timezone=timezone,
         today=today,
         method=METHOD,
@@ -104,10 +108,12 @@ async def clinic_no_show_stats(
     connection: ConnectionDep,
 ) -> NoShowStatsResponse:
     ensure_clinic_access(principal, clinic_id)
-    rows, timezone = await load_clinic(connection, clinic_id)
+    rows, latest = await load_clinic(connection, clinic_id)
+    timezone = latest.clinic_timezone
     stats = no_show_stats(rows, timezone, local_date(runtime.clock(), timezone))
     return NoShowStatsResponse(
         clinic_id=clinic_id,
+        clinic_name=latest.clinic_name,
         timezone=timezone,
         overall=bucket_out(stats.overall),
         by_weekday=buckets_out(stats.by_weekday),

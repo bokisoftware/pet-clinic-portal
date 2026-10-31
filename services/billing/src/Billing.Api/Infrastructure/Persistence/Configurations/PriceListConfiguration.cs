@@ -12,6 +12,7 @@ internal sealed class PriceListConfiguration : IEntityTypeConfiguration<PriceLis
         builder.HasKey(priceList => priceList.Id);
         builder.Property(priceList => priceList.Id).ValueGeneratedNever();
         builder.Property(priceList => priceList.Currency).HasMaxLength(3).IsFixedLength();
+        builder.Property(priceList => priceList.ClinicName).HasMaxLength(ClinicName.MaxLength);
         builder.HasIndex(priceList => priceList.ClinicId).IsUnique();
         builder.OwnsMany(priceList => priceList.Items, items =>
         {

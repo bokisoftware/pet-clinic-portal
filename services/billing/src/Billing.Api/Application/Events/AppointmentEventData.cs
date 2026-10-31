@@ -6,6 +6,8 @@ public sealed record AppointmentEventData
 
     public required Guid ClinicId { get; init; }
 
+    public string? ClinicName { get; init; }
+
     public required string ClinicTimezone { get; init; }
 
     public required Guid PetId { get; init; }

@@ -1,0 +1,19 @@
+.settings-section {
+  padding: 20px 24px 24px;
+  scroll-margin-top: 72px;
+
+  .head {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .body {
+    gap: 16px;
+  }
+
+  @media (width <= 719px) {
+    padding: 16px;
+  }
+}

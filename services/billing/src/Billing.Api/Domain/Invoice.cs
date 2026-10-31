@@ -17,6 +17,7 @@ public sealed class Invoice
         Id = header.InvoiceId;
         Number = header.Number;
         ClinicId = header.ClinicId;
+        ClinicName = Domain.ClinicName.Normalize(header.ClinicName);
         AppointmentId = header.AppointmentId;
         PetId = header.PetId;
         PetName = header.PetName;
@@ -33,6 +34,8 @@ public sealed class Invoice
     public string Number { get; private set; }
 
     public Guid ClinicId { get; private set; }
+
+    public string? ClinicName { get; private set; }
 
     public Guid AppointmentId { get; private set; }
 

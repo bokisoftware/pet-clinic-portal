@@ -56,7 +56,8 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         draft.Currency.ShouldBe("EUR");
         draft.Lines.Select(line => line.Code).ShouldBe([PriceCodes.Consult, PriceCodes.Vaccine, PriceCodes.Medication]);
         draft.TotalCents.ShouldBe(4500 + 3500 + 1500);
-        draft.Number.ShouldMatch(@"^[A-Z]{2}-\d{4}-000001$");
+        draft.Number.ShouldMatch(@"^NP-\d{4}-000001$");
+        draft.ClinicName.ShouldBe("North Paws Veterinary Clinic");
 
         (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/invoices/{draft.Id}", TestTokens.Owner(clinic))).ShouldBe(HttpStatusCode.NotFound);
         (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Owner(clinic))).Total.ShouldBe(0);
@@ -64,7 +65,9 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Vet(otherClinic))).Total.ShouldBe(0);
 
         var adminPage = await _client.GetAsync<InvoicePageResponse>($"/api/billing/invoices?clinicId={clinic.ClinicId}&status=draft", TestTokens.Admin());
-        adminPage.Items.ShouldHaveSingleItem().Id.ShouldBe(draft.Id);
+        var listed = adminPage.Items.ShouldHaveSingleItem();
+        listed.Id.ShouldBe(draft.Id);
+        listed.ClinicName.ShouldBe("North Paws Veterinary Clinic");
     }
 
     [Fact]
@@ -120,7 +123,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
     [Fact]
     public async Task No_show_is_issued_at_once_and_voiding_publishes_an_event()
     {
-        var clinic = TestClinic.Create("America/New_York");
+        var clinic = TestClinic.Create("America/New_York", clinicName: null);
         var appointmentId = Guid.NewGuid();
         await fixture.Events.AppointmentAsync(clinic, "cancelled", Guid.NewGuid(), RecentVisit);
         await fixture.Events.AppointmentAsync(clinic, "no_show", appointmentId, RecentVisit);
@@ -130,6 +133,8 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
 
         invoice.Status.ShouldBe(InvoiceStatus.Issued);
         invoice.Currency.ShouldBe("USD");
+        invoice.ClinicName.ShouldBeNull();
+        invoice.Number.ShouldStartWith(Billing.Api.Domain.ClinicPrefix.FromClinicId(clinic.ClinicId) + "-");
         invoice.Lines.ShouldHaveSingleItem().Code.ShouldBe(PriceCodes.NoShow);
         (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Vet(clinic))).Total.ShouldBe(1);
         await fixture.BillingTopic.WaitForAsync(invoice.Id, EventTypes.InvoiceIssued);
@@ -142,7 +147,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
     [Fact]
     public async Task Historical_drafts_are_issued_by_the_finaliser_at_ends_at_plus_the_delay()
     {
-        var clinic = TestClinic.Create();
+        var clinic = TestClinic.Create(clinicName: "Canal Street Vets");
         var appointmentId = Guid.NewGuid();
         var historicalStart = new DateTimeOffset(2024, 11, 4, 9, 0, 0, TimeSpan.Zero);
         await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, historicalStart);
@@ -150,7 +155,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         var issued = await WaitForDetailAsync(appointmentId, TestTokens.Vet(clinic), detail => detail.Status == InvoiceStatus.Issued);
 
         issued.IssuedAt.ShouldBe(historicalStart.AddMinutes(30).AddHours(24));
-        issued.Number.ShouldEndWith("-2024-000001");
+        issued.Number.ShouldBe("CS-2024-000001");
         issued.ServiceDate.ShouldBe(new DateOnly(2024, 11, 4));
         await fixture.BillingTopic.WaitForAsync(issued.Id, EventTypes.InvoiceIssued);
 

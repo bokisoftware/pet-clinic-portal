@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-minimum_line_coverage="${MIN_LINE_COVERAGE:-80}"
+minimum_line_coverage="${MIN_LINE_COVERAGE:-90}"
 results_dir="TestResults/coverage"
 
 rm -rf "$results_dir"

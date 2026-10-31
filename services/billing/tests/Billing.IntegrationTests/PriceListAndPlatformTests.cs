@@ -21,6 +21,7 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         var vet = TestTokens.Vet(clinic);
 
         var defaults = await _client.GetAsync<PriceListResponse>("/api/billing/price-list", vet);
+        defaults.ClinicName.ShouldBeNull();
         defaults.Items.Select(item => item.Code).ShouldBe(["CONSULT", "VACCINE", "MEDICATION", "NO_SHOW"]);
 
         using var saved = await _client.SendAsync(HttpMethod.Put, "/api/billing/price-list", vet, new

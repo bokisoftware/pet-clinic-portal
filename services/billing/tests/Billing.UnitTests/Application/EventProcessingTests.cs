@@ -25,7 +25,8 @@ public sealed class EventProcessingTests
         invoice.AppointmentId.ShouldBe(appointmentId);
         invoice.PetName.ShouldBe("Max");
         invoice.Currency.ShouldBe("EUR");
-        invoice.Number.ShouldEndWith("-2026-000001");
+        invoice.Number.ShouldBe("NP-2026-000001");
+        invoice.ClinicName.ShouldBe(TestEvents.NorthPaws);
         invoice.AppointmentEndsAt.ShouldBe(VisitStart.AddMinutes(30));
         invoice.Lines.ShouldHaveSingleItem().Code.ShouldBe(PriceCodes.Consult);
         invoice.TotalCents.ShouldBe(4500);
@@ -186,6 +187,41 @@ public sealed class EventProcessingTests
         var priceList = Store.PriceListRows.ShouldHaveSingleItem();
         priceList.Currency.ShouldBe("USD");
         Store.InvoiceRows.ShouldHaveSingleItem().Currency.ShouldBe("USD");
+    }
+
+    [Fact]
+    public async Task Older_events_without_a_clinic_name_use_the_hash_prefix()
+    {
+        await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart, clinicName: null));
+
+        var invoice = Store.InvoiceRows.ShouldHaveSingleItem();
+        invoice.Number.ShouldBe($"{ClinicPrefix.FromClinicId(TestEvents.ClinicId)}-2026-000001");
+        invoice.ClinicName.ShouldBeNull();
+        Store.PriceListRows.ShouldHaveSingleItem().ClinicName.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task The_stored_clinic_name_is_used_when_a_later_event_has_none()
+    {
+        await _harness.ProcessAsync(
+            TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, clinicName: null),
+            TestEvents.Appointment("requested", Guid.NewGuid(), VisitStart, clinicName: "Canal Street Vets"),
+            TestEvents.Appointment("no_show", Guid.NewGuid(), VisitStart, clinicName: null));
+
+        Store.PriceListRows.ShouldHaveSingleItem().ClinicName.ShouldBe("Canal Street Vets");
+        var invoice = Store.InvoiceRows.ShouldHaveSingleItem();
+        invoice.Number.ShouldBe("CS-2026-000001");
+        invoice.ClinicName.ShouldBe("Canal Street Vets");
+    }
+
+    [Fact]
+    public async Task A_renamed_clinic_updates_the_stored_name()
+    {
+        await _harness.ProcessAsync(
+            TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart),
+            TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, clinicName: "Prairie Animal Clinic"));
+
+        Store.PriceListRows.ShouldHaveSingleItem().ClinicName.ShouldBe("Prairie Animal Clinic");
     }
 
     [Fact]

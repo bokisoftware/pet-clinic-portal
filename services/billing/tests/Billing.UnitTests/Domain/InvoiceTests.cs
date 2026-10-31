@@ -12,6 +12,7 @@ public sealed class InvoiceTests
             Guid.NewGuid(),
             "AB-2026-000001",
             Guid.NewGuid(),
+            "North Paws Veterinary Clinic",
             Guid.NewGuid(),
             Guid.NewGuid(),
             "Max",

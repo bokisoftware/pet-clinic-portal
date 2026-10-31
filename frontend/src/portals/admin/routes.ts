@@ -1,0 +1,26 @@
+import { createElement } from 'react'
+import { Navigate, type RouteObject } from 'react-router'
+import { RoleGate } from '../../app/Router/RoleGate'
+import { AdminShell } from './AdminShell'
+import { AnalyticsPage } from './pages/AnalyticsPage'
+import { ClinicDetailPage } from './pages/ClinicDetailPage'
+import { ClinicsPage } from './pages/ClinicsPage'
+import { KnowledgePage } from './pages/KnowledgePage'
+
+export const adminRoutes: RouteObject[] = [
+  {
+    element: createElement(RoleGate, { role: 'admin' }),
+    children: [
+      {
+        Component: AdminShell,
+        children: [
+          { index: true, element: createElement(Navigate, { to: 'clinics', replace: true }) },
+          { path: 'clinics', Component: ClinicsPage },
+          { path: 'clinics/:clinicId', Component: ClinicDetailPage },
+          { path: 'knowledge', Component: KnowledgePage },
+          { path: 'analytics', Component: AnalyticsPage },
+        ],
+      },
+    ],
+  },
+]

@@ -68,6 +68,7 @@ async def test_older_status_event_does_not_overwrite_a_newer_one(engine: AsyncEn
         stored = await appointment_by_id(connection, record.appointment_id)
     assert stored is not None
     assert stored.status == "completed"
+    assert stored.clinic_name == "North Paws Veterinary Clinic"
     assert await count(engine, processed_events) == 3
 
 
@@ -114,6 +115,16 @@ async def test_duplicate_weight_record_ids_are_ignored(engine: AsyncEngine) -> N
     async with engine.connect() as connection:
         weights = await pet_weights(connection, pet_id)
     assert [row.kg for row in weights] == [12.5]
+
+
+async def test_event_without_clinic_name_from_before_the_contract_change(engine: AsyncEngine) -> None:
+    record = appointment()
+    document = appointment_event(record)
+    del document["data"]["clinicName"]
+    await apply(engine, document)
+    async with engine.connect() as connection:
+        stored = await appointment_by_id(connection, record.appointment_id)
+    assert stored == replace(record, clinic_name=None)
 
 
 async def test_unknown_types_and_invalid_data_are_skipped_without_marking(engine: AsyncEngine) -> None:

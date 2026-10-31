@@ -61,6 +61,8 @@ services:
 
   web:
     build: { context: ./frontend, target: runtime }
+    environment:
+      DNS_RESOLVER: 127.0.0.11
     ports:
       - "${WEB_PORT:-8080}:80"
     depends_on:
@@ -99,6 +101,22 @@ services:
       timeout: 10s
       retries: 30
       start_period: 15s
+
+  billing:
+    build:
+      context: ./services/billing
+      dockerfile: src/Billing.Api/Dockerfile
+    profiles: [platform]
+    env_file: backend/.env
+    environment:
+      ConnectionStrings__Billing: Host=db;Database=billing;Username=pet_portal;Password=pet_portal
+      Kafka__BootstrapServers: kafka:9092
+      Billing__AutoIssueAfterHours: "24"
+      Billing__AutoPayIssuedOlderThanDays: "${BILLING_AUTO_PAY_DAYS:-21}"
+    expose: ["8080"]
+    depends_on:
+      db: { condition: service_healthy }
+      kafka: { condition: service_started }
 
   kafka-ui:
     image: kafbat/kafka-ui:v1.3.0

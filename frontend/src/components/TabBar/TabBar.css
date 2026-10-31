@@ -1,0 +1,7 @@
+.tab-bar {
+  margin: 0 -8px;
+
+  .MuiTab-root {
+    padding-inline: 12px;
+  }
+}

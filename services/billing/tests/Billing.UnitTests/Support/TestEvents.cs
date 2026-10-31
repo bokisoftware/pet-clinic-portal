@@ -8,6 +8,8 @@ internal static class TestEvents
     public static readonly Guid ClinicId = Guid.Parse("0c000000-0000-4000-8000-000000000001");
     public static readonly Guid PetId = Guid.Parse("0b000000-0000-4000-8000-000000000001");
     public static readonly Guid OwnerUserId = Guid.Parse("0e000000-0000-4000-8000-000000000001");
+    public const string NorthPaws = "North Paws Veterinary Clinic";
+
     public static readonly Guid VetUserId = Guid.Parse("0e000000-0000-4000-8000-000000000002");
 
     public static CloudEventEnvelope Appointment(
@@ -17,12 +19,14 @@ internal static class TestEvents
         string clinicTimezone = "Europe/Berlin",
         Guid? petId = null,
         Guid? eventId = null,
-        Guid? clinicId = null)
+        Guid? clinicId = null,
+        string? clinicName = NorthPaws)
     {
         var data = new
         {
             appointmentId,
             clinicId = clinicId ?? ClinicId,
+            clinicName,
             clinicTimezone,
             petId = petId ?? PetId,
             petName = "Max",

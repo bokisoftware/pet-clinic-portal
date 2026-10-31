@@ -1,0 +1,29 @@
+.page-header {
+  gap: 8px;
+  margin-bottom: 20px;
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    font-size: 14px;
+  }
+
+  .row {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .title {
+    min-width: 0;
+  }
+
+  .actions {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

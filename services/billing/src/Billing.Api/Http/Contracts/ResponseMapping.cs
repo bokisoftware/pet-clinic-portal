@@ -13,6 +13,7 @@ public static class ResponseMapping
             invoice.Number,
             invoice.Status,
             invoice.ClinicId,
+            invoice.ClinicName,
             invoice.PetId,
             invoice.PetName,
             invoice.AppointmentId,
@@ -31,6 +32,7 @@ public static class ResponseMapping
             invoice.Number,
             invoice.Status,
             invoice.ClinicId,
+            invoice.ClinicName,
             invoice.PetId,
             invoice.PetName,
             invoice.OwnerUserId,
@@ -72,6 +74,7 @@ public static class ResponseMapping
         ArgumentNullException.ThrowIfNull(priceList);
         return new PriceListResponse(
             priceList.ClinicId,
+            priceList.ClinicName,
             priceList.Currency,
             priceList.UpdatedAt,
             priceList.Items.Select(item => new PriceListItemDto(item.Code, item.Name, item.UnitPriceCents)).ToList());

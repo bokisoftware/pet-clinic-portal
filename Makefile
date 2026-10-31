@@ -26,11 +26,11 @@ backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
 up: backend/.env ## db + kafka + local models + api (watch) + web (vite)
-	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui llm embed rerank api web
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
-	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka llm embed rerank
+	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
 	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"

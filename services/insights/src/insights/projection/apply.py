@@ -70,6 +70,7 @@ async def project_appointment(
     values = {
         "appointment_id": data.appointment_id,
         "clinic_id": data.clinic_id,
+        "clinic_name": data.clinic_name,
         "clinic_timezone": data.clinic_timezone,
         "pet_id": data.pet_id,
         "owner_user_id": data.owner_user_id,

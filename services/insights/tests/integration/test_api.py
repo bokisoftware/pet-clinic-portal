@@ -150,6 +150,7 @@ async def test_forecast_and_no_show_stats(api: ApiHarness) -> None:
     assert forecast.status_code == 200
     body = forecast.json()
     assert body["timezone"] == "Europe/Berlin"
+    assert body["clinicName"] == "North Paws Veterinary Clinic"
     assert len(body["days"]) == 28
     assert len(body["actuals"]) == 56
     assert len(body["weekdayAverages"]) == 7

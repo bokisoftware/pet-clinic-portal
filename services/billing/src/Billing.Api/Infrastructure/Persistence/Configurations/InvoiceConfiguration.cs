@@ -13,6 +13,7 @@ internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(invoice => invoice.Id).ValueGeneratedNever();
         builder.Property(invoice => invoice.Number).HasMaxLength(32);
         builder.Property(invoice => invoice.PetName).HasMaxLength(200);
+        builder.Property(invoice => invoice.ClinicName).HasMaxLength(ClinicName.MaxLength);
         builder.Property(invoice => invoice.Currency).HasMaxLength(3).IsFixedLength();
         builder.Property(invoice => invoice.Status)
             .HasConversion(status => status.ToName(), name => InvoiceStatusNames.Parse(name))

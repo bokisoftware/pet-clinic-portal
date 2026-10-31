@@ -26,6 +26,7 @@ class AppointmentRecord:
     status: AppointmentStatus
     reason: str
     urgency: Urgency | None
+    clinic_name: str | None = None
 
     @property
     def is_finished(self) -> bool:
@@ -52,6 +53,7 @@ class AppointmentRecord:
             status=row["status"],
             reason=row["reason"],
             urgency=row["urgency"],
+            clinic_name=row["clinic_name"],
         )
 
 

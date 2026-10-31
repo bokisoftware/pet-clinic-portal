@@ -13,6 +13,6 @@ public static class InvoiceNumber
             $"{clinicPrefix}-{year:D4}-{sequence:D6}");
     }
 
-    public static string For(Guid clinicId, int year, long sequence) =>
-        Format(ClinicPrefix.FromClinicId(clinicId), year, sequence);
+    public static string For(Guid clinicId, string? clinicName, int year, long sequence) =>
+        Format(ClinicPrefix.For(clinicId, clinicName), year, sequence);
 }

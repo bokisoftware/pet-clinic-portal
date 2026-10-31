@@ -6,8 +6,9 @@ public sealed record TestClinic(
     Guid OwnerUserId,
     Guid VetUserId,
     string Timezone = "Europe/Berlin",
+    string? ClinicName = "North Paws Veterinary Clinic",
     string PetName = "Max")
 {
-    public static TestClinic Create(string timezone = "Europe/Berlin") =>
-        new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), timezone);
+    public static TestClinic Create(string timezone = "Europe/Berlin", string? clinicName = "North Paws Veterinary Clinic") =>
+        new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), timezone, clinicName);
 }

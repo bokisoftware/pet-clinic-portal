@@ -41,6 +41,7 @@ public sealed class EventProducer(string bootstrapServers) : IDisposable
             {
                 appointmentId,
                 clinicId = clinic.ClinicId,
+                clinicName = clinic.ClinicName,
                 clinicTimezone = clinic.Timezone,
                 petId = clinic.PetId,
                 petName = clinic.PetName,
