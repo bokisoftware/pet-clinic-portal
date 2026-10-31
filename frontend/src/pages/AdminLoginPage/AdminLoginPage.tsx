@@ -1,6 +1,9 @@
 import './AdminLoginPage.css'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import PetsIcon from '@mui/icons-material/PetsOutlined'
 import { Navigate, useNavigate } from 'react-router'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
@@ -21,11 +24,19 @@ export function AdminLoginPage() {
   }
 
   return (
-    <Container className="admin-login-page" maxWidth="xs" data-testid="admin-login-page">
-      <Typography className="title" variant="h4" component="h1">
-        Admin login
-      </Typography>
-      <LoginForm onSubmit={onSubmit} />
-    </Container>
+    <Box className="admin-login-page" data-testid="admin-login-page">
+      <Container maxWidth="xs">
+        <Card className="card">
+          <Typography className="brand" component="p">
+            <PetsIcon fontSize="small" />
+            Pet Portal
+          </Typography>
+          <Typography className="title" variant="h4" component="h1">
+            Admin login
+          </Typography>
+          <LoginForm onSubmit={onSubmit} />
+        </Card>
+      </Container>
+    </Box>
   )
 }

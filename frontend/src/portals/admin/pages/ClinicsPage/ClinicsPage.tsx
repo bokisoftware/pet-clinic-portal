@@ -8,7 +8,6 @@ import TableHead from '@mui/material/TableHead'
 import TableBody from '@mui/material/TableBody'
 import TableRow from '@mui/material/TableRow'
 import TableCell from '@mui/material/TableCell'
-import Chip from '@mui/material/Chip'
 import Link from '@mui/material/Link'
 import { Link as RouterLink } from 'react-router'
 import { toShortId } from '../../../../lib/ids'
@@ -16,6 +15,7 @@ import { useAdminClinics, useCreateClinic } from '../../../../api/hooks/useAdmin
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { StatusDot } from '../../../../components/StatusDot'
 
 export function ClinicsPage() {
   const clinics = useAdminClinics()
@@ -62,11 +62,10 @@ export function ClinicsPage() {
                   <TableCell>{c.slug}</TableCell>
                   <TableCell>{c.timezone}</TableCell>
                   <TableCell>
-                    <Chip
+                    <StatusDot
                       label={c.isActive ? 'active' : 'inactive'}
-                      size="small"
-                      color={c.isActive ? 'success' : 'default'}
-                      data-testid="clinic-status"
+                      tone={c.isActive ? 'success' : 'neutral'}
+                      testId="clinic-status"
                     />
                   </TableCell>
                 </TableRow>

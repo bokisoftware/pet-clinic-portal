@@ -22,6 +22,7 @@ const EnvSchema = Type.Object({
   JWT_SECRET: Type.String({ minLength: 16 }),
   JWT_ACCESS_TTL: Type.String({ default: '1h' }),
   JWT_REFRESH_TTL: Type.String({ default: '7d' }),
+  COOKIE_SECURE: Type.Optional(Type.Boolean()),
   AI_PROVIDER: Type.Union([Type.Literal('fake'), Type.Literal('openai-compatible')], { default: 'fake' }),
   AI_BASE_URL: Type.String({ default: 'http://llm:8080/v1' }),
   AI_API_KEY: Type.String({ default: '' }),
@@ -71,6 +72,7 @@ export type Config = {
   logLevel: Env['LOG_LEVEL']
   databaseUrl: string
   jwt: JwtConfig
+  cookieSecure: boolean
   ai: AiConfig
   assistantDailyLimit: number
   jobsEnabled: boolean
@@ -104,6 +106,7 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     logLevel: env.LOG_LEVEL,
     databaseUrl: env.DATABASE_URL,
     jwt: { secret: env.JWT_SECRET, accessTtl: env.JWT_ACCESS_TTL, refreshTtl: env.JWT_REFRESH_TTL },
+    cookieSecure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
     ai: {
       provider: env.AI_PROVIDER,
       baseUrl: env.AI_BASE_URL,

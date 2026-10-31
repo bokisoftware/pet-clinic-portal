@@ -2,6 +2,7 @@ import './OwnerLoginPage.css'
 import Container from '@mui/material/Container'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
+import PetsIcon from '@mui/icons-material/PetsOutlined'
 import Link from '@mui/material/Link'
 import Alert from '@mui/material/Alert'
 import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router'
@@ -38,7 +39,8 @@ export function OwnerLoginPage() {
           )}
           {clinic.isSuccess && (
             <>
-              <Typography className="brand" variant="overline">
+              <Typography className="brand" component="p">
+                <PetsIcon fontSize="small" />
                 Pet Portal
               </Typography>
               <Typography className="title" variant="h4" component="h1" data-testid="login-clinic-name">

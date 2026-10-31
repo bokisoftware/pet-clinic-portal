@@ -31,7 +31,7 @@
 
   .summary {
     color: var(--mui-palette-text-secondary);
-    border-left: 3px solid var(--mui-palette-primary-light);
+    border-left: 2px solid var(--mui-palette-divider);
     padding-left: 8px;
     margin-top: 4px;
   }

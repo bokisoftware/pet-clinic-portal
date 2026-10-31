@@ -11,8 +11,6 @@
     align-items: center;
     gap: 4px;
     color: var(--mui-palette-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .ai-mark {

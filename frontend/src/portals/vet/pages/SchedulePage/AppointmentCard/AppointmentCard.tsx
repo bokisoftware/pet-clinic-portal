@@ -2,23 +2,16 @@ import './AppointmentCard.css'
 import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
 import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
 import clsx from 'clsx'
 import { Link } from 'react-router'
 import { formatTime } from '../../../../../api/format'
 import { useClinicTimeZone } from '../../../../../api/hooks/useClinics'
-import type { Appointment, AppointmentStatus } from '../../../../../api/types'
+import type { Appointment } from '../../../../../api/types'
 import { toShortId } from '../../../../../lib/ids'
+import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status'
+import { StatusDot } from '../../../../../components/StatusDot'
 
 type Props = { appointment: Appointment }
-
-const STATUS_COLOR: Record<AppointmentStatus, 'default' | 'primary' | 'success' | 'warning' | 'error'> = {
-  requested: 'warning',
-  confirmed: 'primary',
-  completed: 'success',
-  cancelled: 'default',
-  no_show: 'error',
-}
 
 export function AppointmentCard({ appointment }: Props) {
   const timeZone = useClinicTimeZone()
@@ -39,26 +32,15 @@ export function AppointmentCard({ appointment }: Props) {
           <Typography className="time" variant="subtitle2">
             {formatTime(appointment.startsAt, timeZone)} – {formatTime(appointment.endsAt, timeZone)}
           </Typography>
-          <Chip
-            className="status"
-            label={appointment.status.replace('_', ' ')}
-            size="small"
-            color={STATUS_COLOR[appointment.status]}
+          <StatusDot
+            label={appointmentStatusLabel(appointment.status)}
+            tone={appointmentStatusTone(appointment.status)}
           />
           {appointment.urgency && (
-            <Chip
-              className="urgency"
+            <StatusDot
               label={appointment.urgency}
-              size="small"
-              variant="outlined"
-              color={
-                appointment.urgency === 'urgent'
-                  ? 'error'
-                  : appointment.urgency === 'soon'
-                    ? 'warning'
-                    : 'default'
-              }
-              data-testid="appointment-urgency"
+              tone={urgencyTone(appointment.urgency)}
+              testId="appointment-urgency"
             />
           )}
         </div>

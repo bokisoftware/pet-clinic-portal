@@ -2,7 +2,6 @@ import './ClinicDetailPage.css'
 import { useState } from 'react'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import Link from '@mui/material/Link'
 import { Link as RouterLink, useParams } from 'react-router'
 import { useAdminClinics, useDeactivateClinic, useUpdateClinic } from '../../../../api/hooks/useAdmin'
@@ -13,6 +12,7 @@ import { LoadingState } from '../../../../components/LoadingState'
 import { PatientsTable } from './PatientsTable'
 import { StaffTable } from './StaffTable'
 import { toUuid } from '../../../../lib/ids'
+import { StatusDot } from '../../../../components/StatusDot'
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
@@ -43,11 +43,10 @@ export function ClinicDetailPage() {
               <Typography variant="h4" component="h2" data-testid="clinic-name">
                 {clinic.name}
               </Typography>
-              <Chip
+              <StatusDot
                 label={clinic.isActive ? 'active' : 'inactive'}
-                size="small"
-                color={clinic.isActive ? 'success' : 'default'}
-                data-testid="clinic-status"
+                tone={clinic.isActive ? 'success' : 'neutral'}
+                testId="clinic-status"
               />
             </div>
             <div className="actions">

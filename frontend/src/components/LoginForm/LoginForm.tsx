@@ -71,8 +71,8 @@ export function LoginForm({ onSubmit, disabled = false }: Props) {
       <Button
         className="submit"
         type="submit"
+        fullWidth
         variant="contained"
-        size="large"
         disabled={disabled || form.formState.isSubmitting}
         data-testid="login-button"
       >

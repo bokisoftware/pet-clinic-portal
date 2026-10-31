@@ -15,6 +15,7 @@ import type { KnowledgeArticle } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { ArticleFormDialog } from './ArticleFormDialog'
+import { StatusDot } from '../../../../components/StatusDot'
 
 export function KnowledgePage() {
   const articles = useKnowledgeArticles()
@@ -64,19 +65,12 @@ export function KnowledgePage() {
                   </TableCell>
                   <TableCell>
                     <div className="chips">
-                      <Chip
+                      <StatusDot
                         label={a.published ? 'published' : 'draft'}
-                        size="small"
-                        color={a.published ? 'success' : 'default'}
+                        tone={a.published ? 'success' : 'neutral'}
                       />
                       {a.chunkCount === 0 && (
-                        <Chip
-                          label="not searchable"
-                          size="small"
-                          color="warning"
-                          variant="outlined"
-                          data-testid="article-not-indexed"
-                        />
+                        <StatusDot label="not searchable" tone="warning" testId="article-not-indexed" />
                       )}
                     </div>
                   </TableCell>

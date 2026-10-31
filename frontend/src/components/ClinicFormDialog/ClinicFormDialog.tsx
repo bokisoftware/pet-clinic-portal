@@ -1,11 +1,6 @@
 import './ClinicFormDialog.css'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -13,6 +8,7 @@ import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import type { Clinic, CreateClinicInput, OpeningHours } from '../../api/types'
+import { FormSheet } from '../FormSheet'
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 type Day = (typeof DAYS)[number]
@@ -138,93 +134,79 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
   )
 
   return (
-    <Dialog
+    <FormSheet
       className="clinic-form-dialog"
       open={open}
       onClose={onClose}
-      fullWidth
       maxWidth="sm"
-      data-testid="clinic-form-dialog"
+      title={clinic ? `Edit ${clinic.name}` : 'New clinic'}
+      onSubmit={form.handleSubmit(submit)}
+      submitLabel={clinic ? 'Save' : 'Create clinic'}
+      submitting={form.formState.isSubmitting}
+      submitTestId="save-clinic-button"
+      testId="clinic-form-dialog"
     >
-      <form onSubmit={form.handleSubmit(submit)} noValidate>
-        <DialogTitle>{clinic ? `Edit ${clinic.name}` : 'New clinic'}</DialogTitle>
-        <DialogContent className="content">
-          {text('name', 'Name', 'clinic-name-input')}
-          <div className="row">
-            {text('slug', 'Portal name', 'clinic-slug-input', clinic !== undefined && !allowSlug)}
-            {text('timezone', 'Time zone', 'clinic-timezone-input')}
+      {text('name', 'Name', 'clinic-name-input')}
+      <div className="row">
+        {text('slug', 'Portal name', 'clinic-slug-input', clinic !== undefined && !allowSlug)}
+        {text('timezone', 'Time zone', 'clinic-timezone-input')}
+      </div>
+      {text('address', 'Address', 'clinic-address-input')}
+      <Typography variant="subtitle2">Opening hours</Typography>
+      <div className="hours">
+        {DAYS.map((d) => (
+          <div className="day" key={d} data-testid={`hours-${d}`}>
+            <Controller
+              name={`hours.${d}.open`}
+              control={form.control}
+              render={({ field }) => (
+                <FormControlLabel
+                  className="day-label"
+                  label={DAY_LABEL[d]}
+                  control={
+                    <Checkbox
+                      checked={field.value}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                      data-testid={`hours-${d}-open-checkbox`}
+                    />
+                  }
+                />
+              )}
+            />
+            <Controller
+              name={`hours.${d}.from`}
+              control={form.control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  type="time"
+                  size="small"
+                  disabled={!form.watch(`hours.${d}.open`)}
+                  slotProps={{ htmlInput: { 'data-testid': `hours-${d}-from-input` } }}
+                />
+              )}
+            />
+            <Controller
+              name={`hours.${d}.to`}
+              control={form.control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  type="time"
+                  size="small"
+                  disabled={!form.watch(`hours.${d}.open`)}
+                  slotProps={{ htmlInput: { 'data-testid': `hours-${d}-to-input` } }}
+                />
+              )}
+            />
           </div>
-          {text('address', 'Address', 'clinic-address-input')}
-          <Typography variant="subtitle2">Opening hours</Typography>
-          <div className="hours">
-            {DAYS.map((d) => (
-              <div className="day" key={d} data-testid={`hours-${d}`}>
-                <Controller
-                  name={`hours.${d}.open`}
-                  control={form.control}
-                  render={({ field }) => (
-                    <FormControlLabel
-                      className="day-label"
-                      label={DAY_LABEL[d]}
-                      control={
-                        <Checkbox
-                          checked={field.value}
-                          onChange={(e) => field.onChange(e.target.checked)}
-                          data-testid={`hours-${d}-open-checkbox`}
-                        />
-                      }
-                    />
-                  )}
-                />
-                <Controller
-                  name={`hours.${d}.from`}
-                  control={form.control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="time"
-                      size="small"
-                      disabled={!form.watch(`hours.${d}.open`)}
-                      slotProps={{ htmlInput: { 'data-testid': `hours-${d}-from-input` } }}
-                    />
-                  )}
-                />
-                <Controller
-                  name={`hours.${d}.to`}
-                  control={form.control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="time"
-                      size="small"
-                      disabled={!form.watch(`hours.${d}.open`)}
-                      slotProps={{ htmlInput: { 'data-testid': `hours-${d}-to-input` } }}
-                    />
-                  )}
-                />
-              </div>
-            ))}
-          </div>
-          {rootError && (
-            <Alert severity="error" data-testid="clinic-form-error">
-              {rootError}
-            </Alert>
-          )}
-        </DialogContent>
-        <DialogActions className="actions">
-          <Button onClick={onClose} data-testid="cancel-button">
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={form.formState.isSubmitting}
-            data-testid="save-clinic-button"
-          >
-            {clinic ? 'Save' : 'Create clinic'}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+        ))}
+      </div>
+      {rootError && (
+        <Alert severity="error" data-testid="clinic-form-error">
+          {rootError}
+        </Alert>
+      )}
+    </FormSheet>
   )
 }

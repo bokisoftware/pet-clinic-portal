@@ -1,6 +1,4 @@
 .appointment-card {
-  border-left: 4px solid transparent;
-
   .action {
     padding: 14px 18px;
     display: flex;
@@ -20,17 +18,5 @@
   .meta,
   .reason {
     color: var(--mui-palette-text-secondary);
-  }
-
-  &.requested {
-    border-left-color: var(--mui-palette-warning-main);
-  }
-
-  &.confirmed {
-    border-left-color: var(--mui-palette-primary-main);
-  }
-
-  &.urgent {
-    border-left-color: var(--mui-palette-error-main);
   }
 }

@@ -1,6 +1,4 @@
-@import url('@fontsource/roboto/400.css');
-@import url('@fontsource/roboto/500.css');
-@import url('@fontsource/roboto/700.css');
+@import url('@fontsource-variable/figtree');
 
 html,
 body,
@@ -16,6 +14,7 @@ html {
 
 body {
   margin: 0;
+  font-variant-numeric: tabular-nums;
   color: var(--mui-palette-text-primary);
   background: var(--mui-palette-background-default);
 }
@@ -48,4 +47,21 @@ input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--mui-palette-text-primary);
   caret-color: var(--mui-palette-text-primary);
   transition: background-color 9999s ease-out;
+}
+
+:root {
+  --page-pad: 28px;
+  --topbar-height: 56px;
+  --sidebar-width: 224px;
+  --sidebar-rail: 60px;
+}
+
+@media (width <= 719px) {
+  :root {
+    --page-pad: 16px;
+  }
+
+  .table-scroll .MuiTableCell-root {
+    white-space: nowrap;
+  }
 }

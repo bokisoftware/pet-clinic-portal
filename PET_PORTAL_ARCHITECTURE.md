@@ -223,7 +223,7 @@ frontend/
           AnalyticsPage/
       vet/pages/ClinicSettingsPage/  clinic name, address, hours, portal name (slug) and the owner-portal link (ADR 0009)
     components/                 shared components, same folder rules
-      AppShell/                 AppBar, navigation slot, NotificationBell slot, logout, footer (clinic address, today's hours, nav)
+      AppShell/                 sidebar (rail, phone drawer), NotificationBell, logout, footer (clinic address, today's hours)
       NotificationBell/         NotificationList/, NotificationItem/
       ErrorState/
       LoadingState/
@@ -733,7 +733,7 @@ Jobs are system-level and cross clinics. The repository methods they use are the
 ```
 NODE_ENV, PORT, LOG_LEVEL
 DATABASE_URL
-JWT_SECRET, JWT_ACCESS_TTL, JWT_REFRESH_TTL
+JWT_SECRET, JWT_ACCESS_TTL, JWT_REFRESH_TTL, COOKIE_SECURE (defaults to true in production)
 AI_PROVIDER (fake | openai-compatible), AI_BASE_URL, AI_API_KEY, AI_CHAT_MODEL, AI_REASONING_EFFORT, AI_TIMEOUT_MS,
 AI_EMBED_BASE_URL, AI_EMBED_MODEL, AI_EMBED_QUERY_PREFIX, AI_EMBED_DOCUMENT_PREFIX, AI_RETRIEVAL_MAX_DISTANCE,
 AI_RERANK_BASE_URL, AI_RERANK_MODEL, AI_RERANK_MIN_SCORE
@@ -933,7 +933,7 @@ These are enforced by ESLint and `scripts/check-components.mjs`, both part of `m
 13. Every rule in the CSS file is nested under the root class using native CSS nesting, so `.header` in one component never collides with `.header` in another.
 14. Conditional classes are composed with `clsx`: `className={clsx('row', isUrgent && 'urgent')}`.
 15. Palette and shape come from MUI's CSS variables: `var(--mui-palette-primary-main)`, `var(--mui-palette-text-secondary)`, `var(--mui-shape-borderRadius)`. Spacing is written in px as multiples of 8. No hex colours in component CSS.
-16. Responsive rules are media queries in the same CSS file. Every page must work at 390px: the `AppShell` header wraps its navigation onto a second, scrollable row below 760px, every `Table` sits in a `TableContainer` with the global `table-scroll` class, and running text is capped at 72ch (`p`, `.measure` in `global.css`) (ADR 0010).
+16. Responsive rules are media queries in the same CSS file. Every page must work at 390px: below 720px the `AppShell` sidebar becomes a drawer opened from a top bar and every form opens as a full-screen `FormSheet` page, every `Table` sits in a `TableContainer` with the global `table-scroll` class, and running text is capped at 72ch (`p`, `.measure` in `global.css`) (ADRs 0010, 0014).
 
 ```tsx
 // components/AppointmentCard/AppointmentCard.tsx

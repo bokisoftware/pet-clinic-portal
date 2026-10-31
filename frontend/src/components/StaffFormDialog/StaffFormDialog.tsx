@@ -1,15 +1,11 @@
 import './StaffFormDialog.css'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import type { CreateStaffInput, StaffMember, UpdateStaffInput } from '../../api/types'
+import { FormSheet } from '../FormSheet'
 
 export type StaffFormValues = { email: string; password: string; displayName: string; specialties: string }
 
@@ -76,103 +72,89 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
   }
 
   return (
-    <Dialog
+    <FormSheet
       className="staff-form-dialog"
       open={open}
       onClose={onClose}
-      fullWidth
       maxWidth="xs"
-      data-testid="staff-form-dialog"
+      title={staff ? `Edit ${staff.displayName}` : 'New staff member'}
+      onSubmit={form.handleSubmit(submit)}
+      submitLabel={staff ? 'Save' : 'Create'}
+      submitting={form.formState.isSubmitting}
+      submitTestId="save-staff-button"
+      testId="staff-form-dialog"
     >
-      <form onSubmit={form.handleSubmit(submit)} noValidate>
-        <DialogTitle>{staff ? `Edit ${staff.displayName}` : 'New staff member'}</DialogTitle>
-        <DialogContent className="content">
+      <Controller
+        name="displayName"
+        control={form.control}
+        rules={{ required: 'Name is required' }}
+        render={({ field, fieldState }) => (
+          <TextField
+            {...field}
+            label="Name"
+            fullWidth
+            error={fieldState.invalid}
+            helperText={fieldState.error?.message}
+            slotProps={{ htmlInput: { 'data-testid': 'staff-name-input' } }}
+          />
+        )}
+      />
+      {!staff && (
+        <>
           <Controller
-            name="displayName"
+            name="email"
             control={form.control}
-            rules={{ required: 'Name is required' }}
+            rules={{ required: 'Email is required' }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
-                label="Name"
+                type="email"
+                label="Email"
                 fullWidth
                 error={fieldState.invalid}
                 helperText={fieldState.error?.message}
-                slotProps={{ htmlInput: { 'data-testid': 'staff-name-input' } }}
+                slotProps={{ htmlInput: { 'data-testid': 'staff-email-input' } }}
               />
             )}
           />
-          {!staff && (
-            <>
-              <Controller
-                name="email"
-                control={form.control}
-                rules={{ required: 'Email is required' }}
-                render={({ field, fieldState }) => (
-                  <TextField
-                    {...field}
-                    type="email"
-                    label="Email"
-                    fullWidth
-                    error={fieldState.invalid}
-                    helperText={fieldState.error?.message}
-                    slotProps={{ htmlInput: { 'data-testid': 'staff-email-input' } }}
-                  />
-                )}
-              />
-              <Controller
-                name="password"
-                control={form.control}
-                rules={{
-                  required: 'Password is required',
-                  minLength: { value: 8, message: 'At least 8 characters' },
-                }}
-                render={({ field, fieldState }) => (
-                  <TextField
-                    {...field}
-                    type="password"
-                    label="Password"
-                    fullWidth
-                    error={fieldState.invalid}
-                    helperText={fieldState.error?.message}
-                    slotProps={{ htmlInput: { 'data-testid': 'staff-password-input' } }}
-                  />
-                )}
-              />
-            </>
-          )}
           <Controller
-            name="specialties"
+            name="password"
             control={form.control}
-            render={({ field }) => (
+            rules={{
+              required: 'Password is required',
+              minLength: { value: 8, message: 'At least 8 characters' },
+            }}
+            render={({ field, fieldState }) => (
               <TextField
                 {...field}
-                label="Specialties"
+                type="password"
+                label="Password"
                 fullWidth
-                slotProps={{ htmlInput: { 'data-testid': 'staff-specialties-input' } }}
+                error={fieldState.invalid}
+                helperText={fieldState.error?.message}
+                slotProps={{ htmlInput: { 'data-testid': 'staff-password-input' } }}
               />
             )}
           />
-          {rootError && (
-            <Alert severity="error" data-testid="staff-form-error">
-              {rootError}
-            </Alert>
-          )}
-        </DialogContent>
-        <DialogActions className="actions">
-          <Button onClick={onClose} data-testid="cancel-button">
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={form.formState.isSubmitting}
-            data-testid="save-staff-button"
-          >
-            {staff ? 'Save' : 'Create'}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+        </>
+      )}
+      <Controller
+        name="specialties"
+        control={form.control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="Specialties"
+            fullWidth
+            slotProps={{ htmlInput: { 'data-testid': 'staff-specialties-input' } }}
+          />
+        )}
+      />
+      {rootError && (
+        <Alert severity="error" data-testid="staff-form-error">
+          {rootError}
+        </Alert>
+      )}
+    </FormSheet>
   )
 }

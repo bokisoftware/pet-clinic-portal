@@ -1,7 +1,6 @@
 import './AppointmentPage.css'
 import { useState } from 'react'
 import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
 import Link from '@mui/material/Link'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
@@ -22,6 +21,8 @@ import {
   useNoShowAppointment,
 } from '../../../../api/hooks/useAppointments'
 import { useAuth } from '../../../../auth/useAuth'
+import { StatusDot } from '../../../../components/StatusDot'
+import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { BriefPanel } from './BriefPanel'
@@ -78,9 +79,13 @@ export function AppointmentPage() {
             <Typography variant="h4" component="h2" data-testid="appointment-pet-name">
               {a.petName}
             </Typography>
-            <Chip label={a.status.replace('_', ' ')} size="small" data-testid="appointment-status" />
+            <StatusDot
+              label={appointmentStatusLabel(a.status)}
+              tone={appointmentStatusTone(a.status)}
+              testId="appointment-status"
+            />
             {a.urgency && (
-              <Chip label={a.urgency} size="small" variant="outlined" data-testid="appointment-urgency" />
+              <StatusDot label={a.urgency} tone={urgencyTone(a.urgency)} testId="appointment-urgency" />
             )}
           </div>
           <dl className="facts">

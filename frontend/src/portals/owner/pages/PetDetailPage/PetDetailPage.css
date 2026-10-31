@@ -10,7 +10,7 @@
   .header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 16px;
   }
 
@@ -56,19 +56,18 @@
     }
   }
 
-  @media (width <= 600px) {
+  @media (width <= 719px) {
+    gap: 20px;
+
     .header,
     .records-header {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .actions {
       flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
     }
 
-    .actions > * {
-      flex: 1 1 140px;
+    .profile {
+      gap: 20px;
     }
   }
 }

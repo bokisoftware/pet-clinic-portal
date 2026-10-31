@@ -1,6 +1,9 @@
 import './RegisterPage.css'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import PetsIcon from '@mui/icons-material/PetsOutlined'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
@@ -61,63 +64,66 @@ export function RegisterPage() {
   }
 
   return (
-    <Container className="register-page" maxWidth="xs" data-testid="register-page">
-      {clinic.isPending && <LoadingState label="Loading clinic" />}
-      {clinic.isError && (
-        <ErrorState message="This clinic could not be loaded." onRetry={() => void clinic.refetch()} />
-      )}
-      {clinic.isSuccess && (
-        <>
-          <Typography className="clinic" variant="overline">
-            {clinic.data.name}
-          </Typography>
-          <Typography className="title" variant="h4" component="h1">
-            Register
-          </Typography>
-          <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
-            {FIELDS.map((f) => (
-              <Controller
-                key={f.name}
-                name={f.name}
-                control={form.control}
-                rules={{ required: `${f.label} is required` }}
-                render={({ field, fieldState }) => (
-                  <TextField
-                    {...field}
-                    label={f.label}
-                    type={f.type}
-                    autoComplete={f.autoComplete}
-                    fullWidth
-                    error={fieldState.invalid}
-                    helperText={fieldState.error?.message}
-                    slotProps={{ htmlInput: { 'data-testid': f.testId } }}
+    <Box className="register-page" data-testid="register-page">
+      <Container maxWidth="xs">
+        <Card className="card">
+          {clinic.isPending && <LoadingState label="Loading clinic" />}
+          {clinic.isError && (
+            <ErrorState message="This clinic could not be loaded." onRetry={() => void clinic.refetch()} />
+          )}
+          {clinic.isSuccess && (
+            <>
+              <Typography className="brand" component="p">
+                <PetsIcon fontSize="small" />
+                {clinic.data.name}
+              </Typography>
+              <Typography className="title" variant="h4" component="h1">
+                Register
+              </Typography>
+              <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
+                {FIELDS.map((f) => (
+                  <Controller
+                    key={f.name}
+                    name={f.name}
+                    control={form.control}
+                    rules={{ required: `${f.label} is required` }}
+                    render={({ field, fieldState }) => (
+                      <TextField
+                        {...field}
+                        label={f.label}
+                        type={f.type}
+                        autoComplete={f.autoComplete}
+                        fullWidth
+                        error={fieldState.invalid}
+                        helperText={fieldState.error?.message}
+                        slotProps={{ htmlInput: { 'data-testid': f.testId } }}
+                      />
+                    )}
                   />
+                ))}
+                {rootError && (
+                  <Alert severity="error" data-testid="register-error">
+                    {rootError}
+                  </Alert>
                 )}
-              />
-            ))}
-            {rootError && (
-              <Alert severity="error" data-testid="register-error">
-                {rootError}
-              </Alert>
-            )}
-            <Button
-              className="submit"
-              type="submit"
-              variant="contained"
-              size="large"
-              disabled={form.formState.isSubmitting}
-              data-testid="register-button"
-            >
-              Register
-            </Button>
-          </form>
-          <Typography className="hint" variant="body2">
-            <Link component={RouterLink} to={`/portal/${clinicSlug}`} data-testid="login-link">
-              Log in
-            </Link>
-          </Typography>
-        </>
-      )}
-    </Container>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={form.formState.isSubmitting}
+                  data-testid="register-button"
+                >
+                  Register
+                </Button>
+              </form>
+              <Typography className="hint" variant="body2">
+                <Link component={RouterLink} to={`/portal/${clinicSlug}`} data-testid="login-link">
+                  Log in
+                </Link>
+              </Typography>
+            </>
+          )}
+        </Card>
+      </Container>
+    </Box>
   )
 }

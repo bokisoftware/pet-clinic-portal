@@ -243,7 +243,9 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   )
   app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler)
 
-  await app.register(authController(deps.services.auth, deps.tokens, opts.config.env), { prefix: '/api/v1' })
+  await app.register(authController(deps.services.auth, deps.tokens, opts.config.cookieSecure), {
+    prefix: '/api/v1',
+  })
   await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
   await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' })
   await app.register(

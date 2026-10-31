@@ -3,24 +3,17 @@ import { useState } from 'react'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
-import Chip from '@mui/material/Chip'
 import { Link as RouterLink, useParams } from 'react-router'
 import clsx from 'clsx'
 import { formatDateTime } from '../../../../api/format'
 import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { useAppointments, useCancelAppointment } from '../../../../api/hooks/useAppointments'
-import type { Appointment, AppointmentStatus } from '../../../../api/types'
+import type { Appointment } from '../../../../api/types'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
-
-const STATUS_COLOR: Record<AppointmentStatus, 'default' | 'primary' | 'success' | 'warning' | 'error'> = {
-  requested: 'warning',
-  confirmed: 'primary',
-  completed: 'success',
-  cancelled: 'default',
-  no_show: 'error',
-}
+import { StatusDot } from '../../../../components/StatusDot'
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status'
 
 export const OWNER_CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000
 
@@ -73,11 +66,10 @@ export function AppointmentsPage() {
           </Typography>
         </div>
         <div className="side">
-          <Chip
-            label={a.status.replace('_', ' ')}
-            size="small"
-            color={STATUS_COLOR[a.status]}
-            data-testid="appointment-status"
+          <StatusDot
+            label={appointmentStatusLabel(a.status)}
+            tone={appointmentStatusTone(a.status)}
+            testId="appointment-status"
           />
           {canOwnerCancel(a, now) && (
             <Button

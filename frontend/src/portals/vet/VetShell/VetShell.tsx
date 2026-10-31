@@ -1,6 +1,9 @@
 import './VetShell.css'
 import { useClinic } from '../../../api/hooks/useClinics'
 import { useAuth } from '../../../auth/useAuth'
+import ScheduleIcon from '@mui/icons-material/CalendarMonthOutlined'
+import PatientsIcon from '@mui/icons-material/PetsOutlined'
+import SettingsIcon from '@mui/icons-material/SettingsOutlined'
 import { AppShell } from '../../../components/AppShell'
 
 export function VetShell() {
@@ -13,9 +16,9 @@ export function VetShell() {
         title={clinic.data?.name ?? 'Pet Portal'}
         clinic={clinic.data}
         nav={[
-          { to: '/clinic/schedule', label: 'Schedule', testId: 'nav-schedule' },
-          { to: '/clinic/patients', label: 'Patients', testId: 'nav-patients' },
-          { to: '/clinic/settings', label: 'Settings', testId: 'nav-settings' },
+          { to: '/clinic/schedule', label: 'Schedule', testId: 'nav-schedule', icon: <ScheduleIcon /> },
+          { to: '/clinic/patients', label: 'Patients', testId: 'nav-patients', icon: <PatientsIcon /> },
+          { to: '/clinic/settings', label: 'Settings', testId: 'nav-settings', icon: <SettingsIcon /> },
         ]}
       />
     </div>

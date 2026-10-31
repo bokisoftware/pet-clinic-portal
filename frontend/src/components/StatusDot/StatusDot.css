@@ -1,0 +1,37 @@
+.status-dot {
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  .dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mui-palette-text-disabled);
+  }
+
+  .text {
+    font-weight: 500;
+  }
+
+  .text::first-letter {
+    text-transform: uppercase;
+  }
+
+  &.primary .dot {
+    background: var(--mui-palette-primary-main);
+  }
+
+  &.success .dot {
+    background: var(--mui-palette-success-main);
+  }
+
+  &.warning .dot {
+    background: var(--mui-palette-warning-main);
+  }
+
+  &.error .dot {
+    background: var(--mui-palette-error-main);
+  }
+}

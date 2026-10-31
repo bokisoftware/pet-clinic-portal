@@ -39,8 +39,6 @@
 
   .label {
     color: var(--mui-palette-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .tool-list {

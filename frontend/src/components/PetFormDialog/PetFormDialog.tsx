@@ -1,17 +1,13 @@
 import './PetFormDialog.css'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Checkbox from '@mui/material/Checkbox'
 import Alert from '@mui/material/Alert'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import type { CreatePetInput, Pet, PetSex, PetSpecies } from '../../api/types'
+import { FormSheet } from '../FormSheet'
 
 export type PetFormValues = {
   name: string
@@ -83,155 +79,141 @@ export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
   }
 
   return (
-    <Dialog
+    <FormSheet
       className="pet-form-dialog"
       open={open}
       onClose={onClose}
-      fullWidth
       maxWidth="sm"
-      data-testid="pet-form-dialog"
+      title={pet ? `Edit ${pet.name}` : 'Add a pet'}
+      onSubmit={form.handleSubmit(submit)}
+      submitLabel={pet ? 'Save' : 'Add pet'}
+      submitting={form.formState.isSubmitting}
+      submitTestId="save-pet-button"
+      testId="pet-form-dialog"
     >
-      <form onSubmit={form.handleSubmit(submit)} noValidate>
-        <DialogTitle>{pet ? `Edit ${pet.name}` : 'Add a pet'}</DialogTitle>
-        <DialogContent className="content">
-          <Controller
-            name="name"
-            control={form.control}
-            rules={{ required: 'Name is required' }}
-            render={({ field, fieldState }) => (
-              <TextField
-                {...field}
-                label="Name"
-                fullWidth
-                error={fieldState.invalid}
-                helperText={fieldState.error?.message}
-                slotProps={{ htmlInput: { 'data-testid': 'pet-name-input' } }}
-              />
-            )}
+      <Controller
+        name="name"
+        control={form.control}
+        rules={{ required: 'Name is required' }}
+        render={({ field, fieldState }) => (
+          <TextField
+            {...field}
+            label="Name"
+            fullWidth
+            error={fieldState.invalid}
+            helperText={fieldState.error?.message}
+            slotProps={{ htmlInput: { 'data-testid': 'pet-name-input' } }}
           />
-          <div className="row">
-            <Controller
-              name="species"
-              control={form.control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label="Species"
-                  fullWidth
-                  slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-species-select' } }}
-                >
-                  {SPECIES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </TextField>
-              )}
-            />
-            <Controller
-              name="sex"
-              control={form.control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label="Sex"
-                  fullWidth
-                  slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-sex-select' } }}
-                >
-                  {SEXES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </TextField>
-              )}
-            />
-          </div>
-          <Controller
-            name="breed"
-            control={form.control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Breed"
-                fullWidth
-                slotProps={{ htmlInput: { 'data-testid': 'pet-breed-input' } }}
-              />
-            )}
-          />
-          <div className="row">
-            <Controller
-              name="birthDate"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <TextField
-                  {...field}
-                  type="date"
-                  label="Born"
-                  fullWidth
-                  error={fieldState.invalid}
-                  helperText={fieldState.error?.message}
-                  slotProps={{
-                    inputLabel: { shrink: true },
-                    htmlInput: { 'data-testid': 'pet-birth-date-input' },
-                  }}
-                />
-              )}
-            />
-            <Controller
-              name="microchip"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <TextField
-                  {...field}
-                  label="Microchip"
-                  fullWidth
-                  error={fieldState.invalid}
-                  helperText={fieldState.error?.message}
-                  slotProps={{ htmlInput: { 'data-testid': 'pet-microchip-input' } }}
-                />
-              )}
-            />
-          </div>
-          <Controller
-            name="neutered"
-            control={form.control}
-            render={({ field }) => (
-              <FormControlLabel
-                className="neutered"
-                label="Neutered"
-                control={
-                  <Checkbox
-                    checked={field.value}
-                    onChange={(e) => field.onChange(e.target.checked)}
-                    data-testid="pet-neutered-checkbox"
-                  />
-                }
-              />
-            )}
-          />
-          {rootError && (
-            <Alert severity="error" data-testid="pet-form-error">
-              {rootError}
-            </Alert>
+        )}
+      />
+      <div className="row">
+        <Controller
+          name="species"
+          control={form.control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              select
+              label="Species"
+              fullWidth
+              slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-species-select' } }}
+            >
+              {SPECIES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </TextField>
           )}
-        </DialogContent>
-        <DialogActions className="actions">
-          <Button onClick={onClose} data-testid="cancel-button">
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={form.formState.isSubmitting}
-            data-testid="save-pet-button"
-          >
-            {pet ? 'Save' : 'Add pet'}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+        />
+        <Controller
+          name="sex"
+          control={form.control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              select
+              label="Sex"
+              fullWidth
+              slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-sex-select' } }}
+            >
+              {SEXES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </TextField>
+          )}
+        />
+      </div>
+      <Controller
+        name="breed"
+        control={form.control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="Breed"
+            fullWidth
+            slotProps={{ htmlInput: { 'data-testid': 'pet-breed-input' } }}
+          />
+        )}
+      />
+      <div className="row">
+        <Controller
+          name="birthDate"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <TextField
+              {...field}
+              type="date"
+              label="Born"
+              fullWidth
+              error={fieldState.invalid}
+              helperText={fieldState.error?.message}
+              slotProps={{
+                inputLabel: { shrink: true },
+                htmlInput: { 'data-testid': 'pet-birth-date-input' },
+              }}
+            />
+          )}
+        />
+        <Controller
+          name="microchip"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <TextField
+              {...field}
+              label="Microchip"
+              fullWidth
+              error={fieldState.invalid}
+              helperText={fieldState.error?.message}
+              slotProps={{ htmlInput: { 'data-testid': 'pet-microchip-input' } }}
+            />
+          )}
+        />
+      </div>
+      <Controller
+        name="neutered"
+        control={form.control}
+        render={({ field }) => (
+          <FormControlLabel
+            className="neutered"
+            label="Neutered"
+            control={
+              <Checkbox
+                checked={field.value}
+                onChange={(e) => field.onChange(e.target.checked)}
+                data-testid="pet-neutered-checkbox"
+              />
+            }
+          />
+        )}
+      />
+      {rootError && (
+        <Alert severity="error" data-testid="pet-form-error">
+          {rootError}
+        </Alert>
+      )}
+    </FormSheet>
   )
 }

@@ -1,7 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import type { FastifyReply } from 'fastify'
 import { REFRESH_COOKIE, requireAuth, type TokenService } from '../common/auth.js'
-import type { Config } from '../common/config.js'
 import { AuthResponse, LoginBody, LogoutResponse, MeResponse, RegisterBody } from '../schemas/auth.schema.js'
 import { errorResponses, NoBody } from '../schemas/common.schema.js'
 import type { AuthResult, AuthService } from '../services/auth.service.js'
@@ -9,12 +8,12 @@ import type { AuthResult, AuthService } from '../services/auth.service.js'
 export function authController(
   service: AuthService,
   tokens: TokenService,
-  env: Config['env'],
+  cookieSecure: boolean,
 ): FastifyPluginAsyncTypebox {
   const cookieBase = {
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure: env === 'production',
+    secure: cookieSecure,
     path: '/api/v1/auth',
   }
 

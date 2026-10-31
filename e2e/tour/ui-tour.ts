@@ -28,6 +28,11 @@ async function shoot(target: Page, name: string): Promise<void> {
   await target.waitForLoadState('networkidle').catch(() => undefined)
   for (const width of widths) {
     await target.setViewportSize({ width, height: width > 600 ? 900 : 844 })
+    await target
+      .getByTestId('loading-state')
+      .first()
+      .waitFor({ state: 'detached', timeout: 15_000 })
+      .catch(() => undefined)
     await target.screenshot({ path: `${outDir}/${name}-${width}.png`, fullPage: true })
   }
   await target.setViewportSize({ width: 1440, height: 900 })

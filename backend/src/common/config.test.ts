@@ -26,6 +26,12 @@ describe('parseConfig', () => {
     expect(c.logLevel).toBe('info')
   })
 
+  it('marks the refresh cookie secure in production unless COOKIE_SECURE says otherwise', () => {
+    expect(parseConfig(base).cookieSecure).toBe(false)
+    expect(parseConfig({ ...base, NODE_ENV: 'production' }).cookieSecure).toBe(true)
+    expect(parseConfig({ ...base, NODE_ENV: 'production', COOKIE_SECURE: 'false' }).cookieSecure).toBe(false)
+  })
+
   it('lists every invalid variable in one readable error', () => {
     expect(() => parseConfig({ JWT_SECRET: 'short', PORT: 'abc' })).toThrow(ConfigError)
     try {

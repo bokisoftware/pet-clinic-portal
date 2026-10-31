@@ -7,7 +7,7 @@ test.describe('entry points', () => {
   }) => {
     await page.goto('/')
     const root = page.getByTestId('clinic-login-page')
-    await expect(root).toContainText('Welcome to Pet Portal')
+    await expect(root).toContainText('Log in')
     await expect(root).not.toContainText(clinic('northPaws').name)
     await expect(root).not.toContainText(/admin|API|Database/i)
     const c = credentials('weiChen')

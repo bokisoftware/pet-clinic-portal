@@ -2,6 +2,7 @@ import './ClinicLoginPage.css'
 import Container from '@mui/material/Container'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
+import PetsIcon from '@mui/icons-material/PetsOutlined'
 import { Navigate, useNavigate } from 'react-router'
 import type { LoginCredentials } from '../../api/hooks/useAuthApi'
 import { homeFor } from '../../auth/store'
@@ -24,11 +25,12 @@ export function ClinicLoginPage() {
     <div className="clinic-login-page" data-testid="clinic-login-page">
       <Container maxWidth="xs">
         <Card className="card">
-          <Typography className="brand" variant="overline">
+          <Typography className="brand" component="p">
+            <PetsIcon fontSize="small" />
             Pet Portal
           </Typography>
           <Typography className="title" variant="h4" component="h1">
-            Welcome to Pet Portal
+            Log in
           </Typography>
           <LoginForm onSubmit={onSubmit} />
         </Card>

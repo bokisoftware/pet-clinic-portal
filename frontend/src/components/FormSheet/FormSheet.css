@@ -1,0 +1,41 @@
+.form-sheet {
+  .sheet-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .actions {
+    padding: 8px 24px 20px;
+  }
+
+  &.phone {
+    .sheet-form {
+      height: 100%;
+    }
+
+    .sheet-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      align-items: center;
+      gap: 8px;
+      min-height: var(--topbar-height);
+      padding: env(safe-area-inset-top) 12px 0 8px;
+      background: var(--mui-palette-background-paper);
+      border-bottom: 1px solid var(--mui-palette-divider);
+    }
+
+    .sheet-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+}

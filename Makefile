@@ -10,11 +10,12 @@ export
 
 COMPOSE_BASE := docker compose -f docker-compose.yml
 COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 
-.PHONY: help up down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
+.PHONY: help up serve down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build
 
@@ -27,6 +28,12 @@ backend/.env:
 up: backend/.env ## db + local models + api (watch) + web (vite)
 	$(COMPOSE_DEV) --profile ai up --build -d db llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
+
+serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
+	$(COMPOSE_SERVE) --profile ai up --build -d db llm embed rerank
+	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
+	$(COMPOSE_SERVE) up --build -d --wait api web
+	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
 
 down: ## stop everything
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai down --remove-orphans

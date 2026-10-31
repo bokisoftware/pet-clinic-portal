@@ -3,7 +3,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-left: 4px solid var(--mui-palette-primary-main);
 
   .body {
     display: grid;
@@ -19,8 +18,6 @@
 
   .label {
     color: var(--mui-palette-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .synopsis {

@@ -138,6 +138,7 @@ export function ChatPanel({ petName, messages, busy, error, onAsk, onBook }: Pro
           onKeyDown={onKeyDown}
           placeholder={`Ask about ${petName}`}
           fullWidth
+          hiddenLabel
           multiline
           maxRows={5}
           slotProps={{

@@ -1,0 +1,6 @@
+services:
+  api:
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      COOKIE_SECURE: "false"

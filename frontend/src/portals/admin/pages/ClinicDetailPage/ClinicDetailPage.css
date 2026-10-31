@@ -41,9 +41,13 @@
   }
 
   .hours {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
+    display: grid;
+    grid-template-columns: max-content max-content;
+    gap: 2px 16px;
+  }
+
+  .hour {
+    display: contents;
   }
 
   .day {

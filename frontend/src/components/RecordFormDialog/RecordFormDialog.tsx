@@ -1,10 +1,6 @@
 import { useEffect } from 'react'
 import './RecordFormDialog.css'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
@@ -13,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import { nowLocalInput } from '../../api/format'
 import type { CreateRecordInput, RecordKind } from '../../api/types'
+import { FormSheet } from '../FormSheet'
 
 export type RecordFormValues = {
   kind: RecordKind
@@ -182,160 +179,146 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
   )
 
   return (
-    <Dialog
+    <FormSheet
       className="record-form-dialog"
       open={open}
       onClose={onClose}
-      fullWidth
       maxWidth="sm"
-      data-testid="add-record-dialog"
+      title="Add a record"
+      onSubmit={form.handleSubmit(submit)}
+      submitLabel="Save record"
+      submitting={form.formState.isSubmitting}
+      submitTestId="save-record-button"
+      testId="add-record-dialog"
     >
-      <form onSubmit={form.handleSubmit(submit)} noValidate>
-        <DialogTitle>Add a record</DialogTitle>
-        <DialogContent className="content">
+      <div className="row">
+        <Controller
+          name="kind"
+          control={form.control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              select
+              label="Kind"
+              fullWidth
+              slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'record-kind-select' } }}
+            >
+              {kinds.map((option) => (
+                <option key={option} value={option}>
+                  {KIND_LABEL[option]}
+                </option>
+              ))}
+            </TextField>
+          )}
+        />
+        {text('occurredAt', 'When', 'record-occurred-at-input', { type: 'datetime-local' })}
+      </div>
+
+      {kind === 'weight' &&
+        text(
+          'kg',
+          'Weight (kg)',
+          'record-kg-input',
+          { type: 'number', step: '0.1', min: '0' },
+          true,
+          (value) => (Number(value) > 0 ? true : 'Must be above 0'),
+        )}
+      {kind === 'vaccination' && (
+        <div className="row">
+          {text('vaccine', 'Vaccine', 'record-vaccine-input')}
+          {text('nextDueAt', 'Next due', 'record-next-due-input', { type: 'date' }, false)}
+        </div>
+      )}
+      {kind === 'medication' && (
+        <>
+          {text('name', 'Medication', 'record-medication-name-input')}
           <div className="row">
-            <Controller
-              name="kind"
-              control={form.control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label="Kind"
-                  fullWidth
-                  slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'record-kind-select' } }}
-                >
-                  {kinds.map((option) => (
-                    <option key={option} value={option}>
-                      {KIND_LABEL[option]}
-                    </option>
-                  ))}
-                </TextField>
-              )}
-            />
-            {text('occurredAt', 'When', 'record-occurred-at-input', { type: 'datetime-local' })}
-          </div>
-
-          {kind === 'weight' &&
-            text(
-              'kg',
-              'Weight (kg)',
-              'record-kg-input',
-              { type: 'number', step: '0.1', min: '0' },
-              true,
-              (value) => (Number(value) > 0 ? true : 'Must be above 0'),
+            {text('dosage', 'Dosage', 'record-dosage-input')}
+            {text(
+              'durationDays',
+              'Days (optional)',
+              'record-duration-input',
+              { type: 'number', min: '1' },
+              false,
             )}
-          {kind === 'vaccination' && (
-            <div className="row">
-              {text('vaccine', 'Vaccine', 'record-vaccine-input')}
-              {text('nextDueAt', 'Next due', 'record-next-due-input', { type: 'date' }, false)}
-            </div>
-          )}
-          {kind === 'medication' && (
-            <>
-              {text('name', 'Medication', 'record-medication-name-input')}
-              <div className="row">
-                {text('dosage', 'Dosage', 'record-dosage-input')}
-                {text(
-                  'durationDays',
-                  'Days (optional)',
-                  'record-duration-input',
-                  { type: 'number', min: '1' },
-                  false,
-                )}
-              </div>
-            </>
-          )}
-          {kind === 'visit' && (
-            <>
-              {text('diagnosis', 'Diagnosis', 'record-diagnosis-input')}
-              <div className="medications" data-testid="visit-medications">
-                {medications.fields.map((m, i) => (
-                  <div className="medication" key={m.id} data-testid="visit-medication-row">
-                    <Controller
-                      name={`medications.${i}.name`}
-                      control={form.control}
-                      rules={{ required: 'Required' }}
-                      render={({ field, fieldState }) => (
-                        <TextField
-                          {...field}
-                          label="Medication"
-                          error={fieldState.invalid}
-                          slotProps={{ htmlInput: { 'data-testid': 'visit-medication-name-input' } }}
-                        />
-                      )}
+          </div>
+        </>
+      )}
+      {kind === 'visit' && (
+        <>
+          {text('diagnosis', 'Diagnosis', 'record-diagnosis-input')}
+          <div className="medications" data-testid="visit-medications">
+            {medications.fields.map((m, i) => (
+              <div className="medication" key={m.id} data-testid="visit-medication-row">
+                <Controller
+                  name={`medications.${i}.name`}
+                  control={form.control}
+                  rules={{ required: 'Required' }}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      label="Medication"
+                      error={fieldState.invalid}
+                      slotProps={{ htmlInput: { 'data-testid': 'visit-medication-name-input' } }}
                     />
-                    <Controller
-                      name={`medications.${i}.dosage`}
-                      control={form.control}
-                      rules={{ required: 'Required' }}
-                      render={({ field, fieldState }) => (
-                        <TextField
-                          {...field}
-                          label="Dosage"
-                          error={fieldState.invalid}
-                          slotProps={{ htmlInput: { 'data-testid': 'visit-medication-dosage-input' } }}
-                        />
-                      )}
+                  )}
+                />
+                <Controller
+                  name={`medications.${i}.dosage`}
+                  control={form.control}
+                  rules={{ required: 'Required' }}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      label="Dosage"
+                      error={fieldState.invalid}
+                      slotProps={{ htmlInput: { 'data-testid': 'visit-medication-dosage-input' } }}
                     />
-                    <Controller
-                      name={`medications.${i}.durationDays`}
-                      control={form.control}
-                      rules={{ validate: (v) => !v || Number(v) >= 1 || 'Days ≥ 1' }}
-                      render={({ field, fieldState }) => (
-                        <TextField
-                          {...field}
-                          type="number"
-                          label="Days"
-                          error={fieldState.invalid}
-                          slotProps={{
-                            htmlInput: { 'data-testid': 'visit-medication-days-input', min: '1' },
-                          }}
-                        />
-                      )}
+                  )}
+                />
+                <Controller
+                  name={`medications.${i}.durationDays`}
+                  control={form.control}
+                  rules={{ validate: (v) => !v || Number(v) >= 1 || 'Days ≥ 1' }}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      type="number"
+                      label="Days"
+                      error={fieldState.invalid}
+                      slotProps={{
+                        htmlInput: { 'data-testid': 'visit-medication-days-input', min: '1' },
+                      }}
                     />
-                    <IconButton
-                      aria-label="Remove medication"
-                      onClick={() => medications.remove(i)}
-                      data-testid="remove-medication-button"
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  </div>
-                ))}
-                <Button
-                  size="small"
-                  onClick={() => medications.append({ name: '', dosage: '', durationDays: '' })}
-                  data-testid="add-medication-button"
+                  )}
+                />
+                <IconButton
+                  aria-label="Remove medication"
+                  onClick={() => medications.remove(i)}
+                  data-testid="remove-medication-button"
                 >
-                  Add medication
-                </Button>
+                  <DeleteIcon />
+                </IconButton>
               </div>
-              {text('followUpAt', 'Follow-up', 'record-follow-up-input', { type: 'date' }, false)}
-            </>
-          )}
-          {kind === 'note' && text('text', 'Note', 'record-note-input')}
+            ))}
+            <Button
+              size="small"
+              onClick={() => medications.append({ name: '', dosage: '', durationDays: '' })}
+              data-testid="add-medication-button"
+            >
+              Add medication
+            </Button>
+          </div>
+          {text('followUpAt', 'Follow-up', 'record-follow-up-input', { type: 'date' }, false)}
+        </>
+      )}
+      {kind === 'note' && text('text', 'Note', 'record-note-input')}
 
-          {rootError && (
-            <Alert severity="error" data-testid="record-form-error">
-              {rootError}
-            </Alert>
-          )}
-        </DialogContent>
-        <DialogActions className="actions">
-          <Button onClick={onClose} data-testid="cancel-button">
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={form.formState.isSubmitting}
-            data-testid="save-record-button"
-          >
-            Save record
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+      {rootError && (
+        <Alert severity="error" data-testid="record-form-error">
+          {rootError}
+        </Alert>
+      )}
+    </FormSheet>
   )
 }

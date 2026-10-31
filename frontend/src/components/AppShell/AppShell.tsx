@@ -1,10 +1,19 @@
 import './AppShell.css'
-import AppBar from '@mui/material/AppBar'
-import Toolbar from '@mui/material/Toolbar'
+import { useEffect, useState, type ReactNode } from 'react'
+import Box from '@mui/material/Box'
+import Stack from '@mui/material/Stack'
+import Drawer from '@mui/material/Drawer'
+import IconButton from '@mui/material/IconButton'
+import List from '@mui/material/List'
+import ListItemButton from '@mui/material/ListItemButton'
+import ListItemIcon from '@mui/material/ListItemIcon'
+import ListItemText from '@mui/material/ListItemText'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import useMediaQuery from '@mui/material/useMediaQuery'
+import MenuIcon from '@mui/icons-material/Menu'
+import LogoutIcon from '@mui/icons-material/LogoutOutlined'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import clsx from 'clsx'
 import { useAuth } from '../../auth/useAuth'
 import { loginFor } from '../../auth/store'
@@ -12,7 +21,7 @@ import { NotificationBell } from '../NotificationBell'
 import type { Clinic } from '../../api/types'
 import { describeTodayHours } from '../../lib/clinic'
 
-export type NavItem = { to: string; label: string; testId: string }
+export type NavItem = { to: string; label: string; testId: string; icon: ReactNode }
 
 type Props = {
   title: string
@@ -21,9 +30,20 @@ type Props = {
   clinic?: Clinic | undefined
 }
 
+const PHONE_QUERY = '(max-width: 719px)'
+const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)'
+
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const rail = useMediaQuery(RAIL_QUERY, { noSsr: true })
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
 
   async function onLogout() {
     const target = user ? loginFor(user.role, user.clinicSlug) : '/'
@@ -31,75 +51,103 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
     void navigate(target, { replace: true })
   }
 
-  return (
-    <div className={clsx('app-shell', portal)} data-testid={`${portal}-shell`}>
-      <AppBar position="static" color="primary" elevation={1}>
-        <Toolbar className="toolbar">
-          <Typography className="title" variant="h6" component="h1">
-            {title}
-          </Typography>
-          <nav className="nav" aria-label="Portal navigation">
-            {nav.map((item) => (
-              <Button
-                key={item.to}
-                className="nav-link"
-                color="inherit"
-                component={NavLink}
-                to={item.to}
-                data-testid={item.testId}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </nav>
-          <div className="spacer" />
-          <div className="bell-slot">
-            <NotificationBell />
-          </div>
-          <Typography className="user" variant="body2" data-testid="shell-user-name">
-            {user?.displayName}
-          </Typography>
-          <Button
-            className="logout"
-            color="inherit"
-            variant="outlined"
-            size="small"
-            onClick={onLogout}
-            data-testid="logout-button"
+  const brand = (
+    <Typography className="shell-brand" component="p" title={title}>
+      {title}
+    </Typography>
+  )
+
+  const links = (large: boolean) => (
+    <List component="nav" aria-label="Portal navigation" className="shell-nav" disablePadding>
+      {nav.map((item) => (
+        <Tooltip key={item.to} title={rail ? item.label : ''} placement="right">
+          <ListItemButton
+            component={NavLink}
+            to={item.to}
+            className={clsx('shell-nav-item', large && 'shell-large')}
+            data-testid={item.testId}
           >
-            Log out
-          </Button>
-        </Toolbar>
-      </AppBar>
-      <Container className="content" maxWidth="lg" component="main">
-        <Outlet />
-      </Container>
-      <footer className="footer" data-testid="shell-footer">
-        <Container maxWidth="lg" className="footer-inner">
-          <div className="footer-clinic">
-            <Typography variant="subtitle1" component="p" className="footer-title">
-              {title}
+            <ListItemIcon className="shell-nav-icon">{item.icon}</ListItemIcon>
+            <ListItemText primary={item.label} className="shell-nav-label" />
+          </ListItemButton>
+        </Tooltip>
+      ))}
+    </List>
+  )
+
+  const account = (
+    <Stack direction="row" className="shell-account">
+      <Typography className="shell-user" variant="body2" data-testid="shell-user-name" noWrap>
+        {user?.displayName}
+      </Typography>
+      <Tooltip title="Log out">
+        <IconButton
+          className="shell-logout"
+          onClick={onLogout}
+          aria-label="Log out"
+          data-testid="logout-button"
+        >
+          <LogoutIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </Stack>
+  )
+
+  return (
+    <Stack direction="row" className={clsx('app-shell', portal)} data-testid={`${portal}-shell`}>
+      {!phone && (
+        <Stack component="aside" className="shell-sidebar">
+          <Stack direction="row" className="shell-sidebar-head">
+            {brand}
+            <NotificationBell />
+          </Stack>
+          {links(false)}
+          {account}
+        </Stack>
+      )}
+
+      <Stack className="shell-main">
+        {phone && (
+          <Stack component="header" direction="row" className="shell-topbar">
+            <IconButton edge="start" aria-label="Menu" onClick={() => setMenuOpen(true)}>
+              <MenuIcon />
+            </IconButton>
+            {brand}
+            <NotificationBell />
+          </Stack>
+        )}
+        <Box component="main" className="shell-content">
+          <Outlet />
+        </Box>
+        {clinic && (
+          <Box component="footer" className="shell-footer" data-testid="shell-footer">
+            <Typography variant="body2" className="shell-footer-title">
+              {clinic.name}
             </Typography>
-            {clinic && (
-              <>
-                <Typography variant="body2" className="footer-line">
-                  {clinic.address}
-                </Typography>
-                <Typography variant="body2" className="footer-line" data-testid="footer-hours">
-                  {describeTodayHours(clinic)}
-                </Typography>
-              </>
-            )}
-          </div>
-          <nav className="footer-nav" aria-label="Footer navigation">
-            {nav.map((item) => (
-              <NavLink key={item.to} to={item.to} className="footer-link">
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </Container>
-      </footer>
-    </div>
+            <Typography variant="body2" className="shell-footer-line">
+              {clinic.address}
+            </Typography>
+            <Typography variant="body2" className="shell-footer-line" data-testid="footer-hours">
+              {describeTodayHours(clinic)}
+            </Typography>
+          </Box>
+        )}
+      </Stack>
+
+      {phone && (
+        <Drawer
+          anchor="left"
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          classes={{ paper: clsx('app-shell-drawer', portal) }}
+        >
+          <Stack direction="row" className="shell-sidebar-head">
+            {brand}
+          </Stack>
+          {links(true)}
+          {account}
+        </Drawer>
+      )}
+    </Stack>
   )
 }
