@@ -17,6 +17,7 @@ import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { useRemovePetPhoto } from '../../../../api/hooks/usePetPhoto'
 import { useArchivePet, usePet, useUpdatePet } from '../../../../api/hooks/usePets'
 import { usePetRecords } from '../../../../api/hooks/useRecords'
+import { allergiesOf } from '../../../../lib/records'
 import type { Pet } from '../../../../api/types'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { ErrorState } from '../../../../components/ErrorState'
@@ -123,6 +124,14 @@ export function PetDetailPage() {
                 {pet.data.archivedAt && (
                   <StatusDot label="Archived" tone="neutral" testId="pet-archived-chip" />
                 )}
+                {allergiesOf(records.data ?? []).map((allergy) => (
+                  <StatusDot
+                    key={allergy.substance}
+                    label={`Allergic to ${allergy.substance}`}
+                    tone="error"
+                    testId="allergy-alert"
+                  />
+                ))}
               </>
             }
             facts={factsOf(pet.data)}

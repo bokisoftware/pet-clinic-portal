@@ -7,6 +7,10 @@ export const RecordKindSchema = Type.Union([
   Type.Literal('medication'),
   Type.Literal('visit'),
   Type.Literal('note'),
+  Type.Literal('lab'),
+  Type.Literal('imaging'),
+  Type.Literal('procedure'),
+  Type.Literal('allergy'),
 ])
 export type RecordKind = Static<typeof RecordKindSchema>
 
@@ -52,6 +56,49 @@ export const NoteData = Type.Object(
   { $id: 'NoteData' },
 )
 
+export const LabData = Type.Object(
+  {
+    test: Type.String({ minLength: 1, maxLength: 120 }),
+    result: Type.String({ minLength: 1, maxLength: 200 }),
+    unit: Type.Optional(Type.String({ maxLength: 40 })),
+    referenceRange: Type.Optional(Type.String({ maxLength: 80 })),
+    flag: Type.Optional(Type.Union([Type.Literal('low'), Type.Literal('normal'), Type.Literal('high')])),
+  },
+  { $id: 'LabData' },
+)
+
+export const ImagingData = Type.Object(
+  {
+    modality: Type.Union([
+      Type.Literal('xray'),
+      Type.Literal('ultrasound'),
+      Type.Literal('ct'),
+      Type.Literal('mri'),
+      Type.Literal('other'),
+    ]),
+    region: Type.String({ minLength: 1, maxLength: 120 }),
+    findings: Type.String({ minLength: 1, maxLength: 2000 }),
+  },
+  { $id: 'ImagingData' },
+)
+
+export const ProcedureData = Type.Object(
+  {
+    procedure: Type.String({ minLength: 1, maxLength: 160 }),
+    notes: Type.Optional(Type.String({ maxLength: 2000 })),
+  },
+  { $id: 'ProcedureData' },
+)
+
+export const AllergyData = Type.Object(
+  {
+    substance: Type.String({ minLength: 1, maxLength: 120 }),
+    reaction: Type.Optional(Type.String({ maxLength: 200 })),
+    severity: Type.Union([Type.Literal('mild'), Type.Literal('moderate'), Type.Literal('severe')]),
+  },
+  { $id: 'AllergyData' },
+)
+
 export type WeightDataT = Static<typeof WeightData>
 export type VaccinationDataT = Static<typeof VaccinationData>
 export type MedicationDataT = Static<typeof MedicationData>
@@ -64,9 +111,23 @@ export const RECORD_DATA_SCHEMAS = {
   medication: MedicationData,
   visit: VisitData,
   note: NoteData,
+  lab: LabData,
+  imaging: ImagingData,
+  procedure: ProcedureData,
+  allergy: AllergyData,
 } as const
 
-export const RecordDataSchema = Type.Union([WeightData, VaccinationData, MedicationData, VisitData, NoteData])
+export const RecordDataSchema = Type.Union([
+  WeightData,
+  VaccinationData,
+  MedicationData,
+  VisitData,
+  NoteData,
+  LabData,
+  ImagingData,
+  ProcedureData,
+  AllergyData,
+])
 
 export const CreateRecordBody = Type.Object({
   kind: RecordKindSchema,

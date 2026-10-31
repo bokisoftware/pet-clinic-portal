@@ -254,16 +254,17 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     expect(await screen.findByText('No weights recorded')).toBeInTheDocument()
   })
 
-  it('filters records by kind on the records tab', async () => {
+  it('groups records by category on the records tab and filters one category', async () => {
     const { user, router } = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE })
     await user.click(await screen.findByTestId('tab-records'))
     expect(router.state.location.search).toBe('?tab=records')
     expect(await screen.findAllByTestId('record-item')).toHaveLength(3)
-    await user.click(screen.getByTestId('record-kind-weight'))
-    expect(router.state.location.search).toBe('?tab=records&kind=weight')
+    expect(screen.getAllByTestId('record-group')).toHaveLength(3)
+    await user.click(screen.getByTestId('record-category-measurements'))
+    expect(router.state.location.search).toBe('?tab=records&category=measurements')
     await waitFor(() => expect(screen.getAllByTestId('record-item')).toHaveLength(1))
-    expect(screen.queryByTestId('record-kind-visit')).not.toBeInTheDocument()
-    await user.click(screen.getByTestId('record-kind-all'))
+    expect(screen.queryByTestId('record-category-diagnostics')).not.toBeInTheDocument()
+    await user.click(screen.getByTestId('record-category-all'))
     await waitFor(() => expect(screen.getAllByTestId('record-item')).toHaveLength(3))
   })
 

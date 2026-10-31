@@ -39,11 +39,11 @@ test.describe('vet patients', () => {
     await page.getByTestId('save-record-button').click()
     await expect(page.getByTestId('add-record-dialog')).toHaveCount(0)
     await expect(items).toHaveCount(before + 1)
-    await expect(items.first()).toContainText('Leptospirosis')
+    await expect(items.filter({ hasText: 'Leptospirosis' })).toHaveCount(1)
 
-    await page.getByTestId('record-kind-vaccination').click()
+    await page.getByTestId('record-category-preventive').click()
     await expect(page.locator('[data-testid="record-item"]:not([data-kind="vaccination"])')).toHaveCount(0)
-    await page.getByTestId('record-kind-all').click()
+    await page.getByTestId('record-category-all').click()
     await expect(items).toHaveCount(before + 1)
 
     await page.getByTestId('tab-appointments').click()

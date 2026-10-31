@@ -1,0 +1,1 @@
+export { RecordCategoryView } from './RecordCategoryView'

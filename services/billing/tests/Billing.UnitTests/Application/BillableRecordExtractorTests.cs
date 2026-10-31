@@ -56,8 +56,21 @@ public sealed class BillableRecordExtractorTests
     }
 
     [Theory]
+    [InlineData("lab", "test", "Blood panel", PriceCodes.Lab)]
+    [InlineData("imaging", "region", "Thorax", PriceCodes.Imaging)]
+    [InlineData("procedure", "procedure", "Dental cleaning", PriceCodes.Procedure)]
+    public void Diagnostics_and_procedures_become_one_line_each(string kind, string property, string name, string code)
+    {
+        var data = new Dictionary<string, string> { [property] = name, ["findings"] = "x", ["result"] = "y" };
+        var record = BillableRecordExtractor.Extract(Record(kind, data)).ShouldHaveSingleItem();
+        record.Code.ShouldBe(code);
+        record.Description.ShouldBe(name);
+    }
+
+    [Theory]
     [InlineData("weight")]
     [InlineData("note")]
+    [InlineData("allergy")]
     [InlineData("surgery")]
     public void Other_kinds_are_not_billable(string kind)
     {

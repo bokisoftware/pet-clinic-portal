@@ -15,17 +15,6 @@
     }
   }
 
-  .icon {
-    flex: 0 0 34px;
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--mui-palette-action-hover);
-    color: var(--mui-palette-text-secondary);
-  }
-
   .body {
     flex: 1 1 auto;
     min-width: 0;

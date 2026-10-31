@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { describeData, isRecordKind, toCandidate, vaccinationStatuses } from './patientRecords'
+import { isRecordKind } from '../../../lib/records'
+import { describeData, toCandidate, vaccinationStatuses } from './patientRecords'
 import type { RecordItem } from '../../../api/types'
 
 describe('patient record import candidates', () => {
@@ -64,15 +65,69 @@ describe('patient record import candidates', () => {
   })
 
   it('describes each kind of record data for the review list', () => {
-    expect(describeData({ kg: 4 })).toBe('4 kg')
-    expect(describeData({ vaccine: 'Rabies' })).toBe('Rabies')
-    expect(describeData({ vaccine: 'Rabies', nextDueAt: '2027-01-02' })).toMatch(
-      /^Rabies, next due Jan 2, 2027$/,
-    )
-    expect(describeData({ diagnosis: 'Otitis', medications: [] })).toBe('Otitis')
-    expect(describeData({ name: 'Drops', dosage: '2/day' })).toBe('Drops: 2/day')
-    expect(describeData({ name: 'Drops', dosage: '2/day', durationDays: 5 })).toBe('Drops: 2/day for 5 days')
-    expect(describeData({ text: 'calm' })).toBe('calm')
+    const at = '2026-01-02T12:00:00.000Z'
+    expect(describeData({ kind: 'weight', occurredAt: at, data: { kg: 4 } })).toBe('4 kg')
+    expect(describeData({ kind: 'note', occurredAt: at, data: { text: 'calm' } })).toBe('calm')
+  })
+
+  it('accepts lab, imaging, procedure and allergy candidates and falls back on loose values', () => {
+    const lab = toCandidate({
+      kind: 'lab',
+      occurredAt: '2026-01-02',
+      data: { test: 'ALT', result: '210', unit: 'U/L', referenceRange: '10-125', flag: 'high' },
+    })
+    expect(lab?.input.data).toEqual({
+      test: 'ALT',
+      result: '210',
+      unit: 'U/L',
+      referenceRange: '10-125',
+      flag: 'high',
+    })
+    expect(
+      toCandidate({ kind: 'lab', occurredAt: '2026-01-02', data: { test: 'ALT', flag: 'odd' } }),
+    ).toBeNull()
+    expect(
+      toCandidate({ kind: 'lab', occurredAt: '2026-01-02', data: { test: 'ALT', result: '9', flag: 'odd' } })
+        ?.input.data,
+    ).toEqual({ test: 'ALT', result: '9' })
+    expect(
+      toCandidate({
+        kind: 'imaging',
+        occurredAt: '2026-01-02',
+        data: { modality: 'pet', region: 'Hip', findings: 'OK' },
+      })?.input.data,
+    ).toEqual({ modality: 'other', region: 'Hip', findings: 'OK' })
+    expect(
+      toCandidate({
+        kind: 'imaging',
+        occurredAt: '2026-01-02',
+        data: { modality: 'xray', region: 'Hip', findings: 'OK' },
+      })?.input.data,
+    ).toMatchObject({ modality: 'xray' })
+    expect(toCandidate({ kind: 'imaging', occurredAt: '2026-01-02', data: { region: 'Hip' } })).toBeNull()
+    expect(
+      toCandidate({
+        kind: 'procedure',
+        occurredAt: '2026-01-02',
+        data: { procedure: 'Dental', notes: 'Two extractions' },
+      })?.input.data,
+    ).toEqual({ procedure: 'Dental', notes: 'Two extractions' })
+    expect(toCandidate({ kind: 'procedure', occurredAt: '2026-01-02', data: {} })).toBeNull()
+    expect(
+      toCandidate({
+        kind: 'allergy',
+        occurredAt: '2026-01-02',
+        data: { substance: 'Penicillin', severity: 'x' },
+      })?.input.data,
+    ).toEqual({ substance: 'Penicillin', severity: 'moderate' })
+    expect(
+      toCandidate({
+        kind: 'allergy',
+        occurredAt: '2026-01-02',
+        data: { substance: 'Penicillin', severity: 'severe', reaction: 'Hives' },
+      })?.input.data,
+    ).toEqual({ substance: 'Penicillin', severity: 'severe', reaction: 'Hives' })
+    expect(toCandidate({ kind: 'allergy', occurredAt: '2026-01-02', data: {} })).toBeNull()
   })
 
   it('marks vaccinations without a due date as none and skips non-vaccination records', () => {

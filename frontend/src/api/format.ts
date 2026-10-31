@@ -1,4 +1,3 @@
-import type { RecordItem } from './types'
 import { dateTimeFormat, displayZone, getRegional, isoDate } from '../lib/regional'
 
 function usesIsoDates(): boolean {
@@ -54,16 +53,6 @@ export function nowLocalInput(): string {
   const d = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
-export function describeRecord(r: RecordItem): string {
-  const d = r.data
-  if ('kg' in d) return `${d.kg} kg`
-  if ('vaccine' in d) return d.nextDueAt ? `${d.vaccine}, next due ${formatDate(d.nextDueAt)}` : d.vaccine
-  if ('diagnosis' in d) return d.diagnosis
-  if ('dosage' in d) return `${d.name}: ${d.dosage}${d.durationDays ? ` for ${d.durationDays} days` : ''}`
-  if ('text' in d) return d.text
-  return ''
 }
 
 export function addDaysIso(dateIso: string, days: number): string {

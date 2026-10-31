@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import { nowLocalInput } from '../../api/format'
 import type { CreateRecordInput, RecordKind } from '../../api/types'
+import { RECORD_KIND_LABEL } from '../../lib/records'
 import { FormSheet } from '../FormSheet'
 
 export type RecordFormValues = {
@@ -24,6 +25,19 @@ export type RecordFormValues = {
   medications: { name: string; dosage: string; durationDays: string }[]
   followUpAt: string
   text: string
+  test: string
+  result: string
+  unit: string
+  referenceRange: string
+  flag: '' | 'low' | 'normal' | 'high'
+  modality: 'xray' | 'ultrasound' | 'ct' | 'mri' | 'other'
+  region: string
+  findings: string
+  procedure: string
+  notes: string
+  substance: string
+  reaction: string
+  severity: 'mild' | 'moderate' | 'severe'
 }
 
 type Props = {
@@ -31,14 +45,6 @@ type Props = {
   kinds: readonly RecordKind[]
   onSubmit: (body: CreateRecordInput) => Promise<void>
   onClose: () => void
-}
-
-const KIND_LABEL: Record<RecordKind, string> = {
-  vaccination: 'Vaccination',
-  visit: 'Visit',
-  weight: 'Weight',
-  medication: 'Medication',
-  note: 'Note',
 }
 
 const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
@@ -52,6 +58,16 @@ const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   diagnosis: 'diagnosis',
   followUpAt: 'followUpAt',
   text: 'text',
+  test: 'test',
+  result: 'result',
+  unit: 'unit',
+  referenceRange: 'referenceRange',
+  region: 'region',
+  findings: 'findings',
+  procedure: 'procedure',
+  notes: 'notes',
+  substance: 'substance',
+  reaction: 'reaction',
 }
 
 export function toRecordInput(v: RecordFormValues): CreateRecordInput {
@@ -88,10 +104,52 @@ export function toRecordInput(v: RecordFormValues): CreateRecordInput {
       if (v.followUpAt) data.followUpAt = v.followUpAt
       return { kind: 'visit', occurredAt, data }
     }
+    case 'lab':
+      return {
+        kind: 'lab',
+        occurredAt,
+        data: {
+          test: v.test.trim(),
+          result: v.result.trim(),
+          ...(v.unit.trim() ? { unit: v.unit.trim() } : {}),
+          ...(v.referenceRange.trim() ? { referenceRange: v.referenceRange.trim() } : {}),
+          ...(v.flag ? { flag: v.flag } : {}),
+        },
+      }
+    case 'imaging':
+      return {
+        kind: 'imaging',
+        occurredAt,
+        data: { modality: v.modality, region: v.region.trim(), findings: v.findings.trim() },
+      }
+    case 'procedure':
+      return {
+        kind: 'procedure',
+        occurredAt,
+        data: { procedure: v.procedure.trim(), ...(v.notes.trim() ? { notes: v.notes.trim() } : {}) },
+      }
+    case 'allergy':
+      return {
+        kind: 'allergy',
+        occurredAt,
+        data: {
+          substance: v.substance.trim(),
+          severity: v.severity,
+          ...(v.reaction.trim() ? { reaction: v.reaction.trim() } : {}),
+        },
+      }
     default:
       return { kind: 'note', occurredAt, data: { text: v.text.trim() } }
   }
 }
+
+const MODALITIES: { value: RecordFormValues['modality']; label: string }[] = [
+  { value: 'xray', label: 'X-ray' },
+  { value: 'ultrasound', label: 'Ultrasound' },
+  { value: 'ct', label: 'CT' },
+  { value: 'mri', label: 'MRI' },
+  { value: 'other', label: 'Other' },
+]
 
 const emptyValues = (kind: RecordKind): RecordFormValues => ({
   kind,
@@ -106,6 +164,19 @@ const emptyValues = (kind: RecordKind): RecordFormValues => ({
   medications: [],
   followUpAt: '',
   text: '',
+  test: '',
+  result: '',
+  unit: '',
+  referenceRange: '',
+  flag: '',
+  modality: 'xray',
+  region: '',
+  findings: '',
+  procedure: '',
+  notes: '',
+  substance: '',
+  reaction: '',
+  severity: 'moderate',
 })
 
 export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
@@ -178,6 +249,37 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
     />
   )
 
+  const choice = (
+    name: 'flag' | 'modality' | 'severity',
+    label: string,
+    testId: string,
+    options: { value: string; label: string }[],
+  ) => (
+    <Controller
+      name={name}
+      control={form.control}
+      render={({ field }) => (
+        <TextField
+          {...field}
+          select
+          label={label}
+          fullWidth
+          slotProps={{
+            select: { native: true },
+            inputLabel: { shrink: true },
+            htmlInput: { 'data-testid': testId },
+          }}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </TextField>
+      )}
+    />
+  )
+
   return (
     <FormSheet
       className="record-form-dialog"
@@ -205,7 +307,7 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
             >
               {kinds.map((option) => (
                 <option key={option} value={option}>
-                  {KIND_LABEL[option]}
+                  {RECORD_KIND_LABEL[option]}
                 </option>
               ))}
             </TextField>
@@ -313,6 +415,52 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose }: Props) {
         </>
       )}
       {kind === 'note' && text('text', 'Note', 'record-note-input')}
+      {kind === 'lab' && (
+        <>
+          <div className="row">
+            {text('test', 'Test', 'record-lab-test-input')}
+            {text('result', 'Result', 'record-lab-result-input')}
+          </div>
+          <div className="row">
+            {text('unit', 'Unit', 'record-lab-unit-input', {}, false)}
+            {text('referenceRange', 'Reference range', 'record-lab-range-input', {}, false)}
+            {choice('flag', 'Flag', 'record-lab-flag-select', [
+              { value: '', label: '—' },
+              { value: 'low', label: 'Low' },
+              { value: 'normal', label: 'Normal' },
+              { value: 'high', label: 'High' },
+            ])}
+          </div>
+        </>
+      )}
+      {kind === 'imaging' && (
+        <>
+          <div className="row">
+            {choice('modality', 'Modality', 'record-imaging-modality-select', MODALITIES)}
+            {text('region', 'Region', 'record-imaging-region-input')}
+          </div>
+          {text('findings', 'Findings', 'record-imaging-findings-input')}
+        </>
+      )}
+      {kind === 'procedure' && (
+        <>
+          {text('procedure', 'Procedure', 'record-procedure-input')}
+          {text('notes', 'Notes', 'record-procedure-notes-input', {}, false)}
+        </>
+      )}
+      {kind === 'allergy' && (
+        <>
+          <div className="row">
+            {text('substance', 'Substance', 'record-allergy-substance-input')}
+            {choice('severity', 'Severity', 'record-allergy-severity-select', [
+              { value: 'mild', label: 'Mild' },
+              { value: 'moderate', label: 'Moderate' },
+              { value: 'severe', label: 'Severe' },
+            ])}
+          </div>
+          {text('reaction', 'Reaction', 'record-allergy-reaction-input', {}, false)}
+        </>
+      )}
 
       {rootError && (
         <Alert severity="error" data-testid="record-form-error">

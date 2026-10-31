@@ -16,12 +16,8 @@ import { formatDate } from '../../../../../api/format'
 import { useCreateRecord } from '../../../../../api/hooks/useRecords'
 import { useVetPatientRecordImport } from '../../../../../api/hooks/useVetPatientRecordImport'
 import { FormSheet } from '../../../../../components/FormSheet'
-import {
-  describeData,
-  RECORD_KIND_LABEL,
-  toCandidate,
-  type RecordCandidate,
-} from '../../../lib/patientRecords'
+import { RECORD_KIND_LABEL } from '../../../../../lib/records'
+import { describeData, toCandidate, type RecordCandidate } from '../../../lib/patientRecords'
 
 type Props = { open: boolean; petId: string; onClose: () => void; onImported: (count: number) => void }
 
@@ -191,11 +187,11 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
                         checked={selected.has(index) || saved.has(index)}
                         tabIndex={-1}
                         disableRipple
-                        slotProps={{ input: { 'aria-label': describeData(candidate.input.data) } }}
+                        slotProps={{ input: { 'aria-label': describeData(candidate.input) } }}
                       />
                     </ListItemIcon>
                     <ListItemText
-                      primary={describeData(candidate.input.data)}
+                      primary={describeData(candidate.input)}
                       secondary={`${RECORD_KIND_LABEL[candidate.kind]} · ${formatDate(candidate.occurredAt)}`}
                     />
                   </ListItemButton>

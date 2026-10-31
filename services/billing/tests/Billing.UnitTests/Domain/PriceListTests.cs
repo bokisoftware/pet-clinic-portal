@@ -7,7 +7,7 @@ public sealed class PriceListTests
     private static readonly DateTimeOffset Now = new(2026, 10, 31, 9, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void Default_price_list_has_the_four_standard_items()
+    public void Default_price_list_has_the_seven_standard_items()
     {
         var priceList = PriceList.CreateDefault(Guid.NewGuid(), "EUR", Now);
 
@@ -17,6 +17,9 @@ public sealed class PriceListTests
             (PriceCodes.Vaccine, 3500L),
             (PriceCodes.Medication, 1500L),
             (PriceCodes.NoShow, 2500L),
+            (PriceCodes.Lab, 4000L),
+            (PriceCodes.Imaging, 9000L),
+            (PriceCodes.Procedure, 12000L),
         ]);
     }
 
@@ -42,7 +45,7 @@ public sealed class PriceListTests
             Now));
 
         error.Errors.ShouldContainKey("items.code");
-        priceList.Items.Count.ShouldBe(4);
+        priceList.Items.Count.ShouldBe(7);
     }
 
     [Fact]

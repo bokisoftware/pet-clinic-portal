@@ -419,3 +419,47 @@ NOTES: Final = (
     "Body condition score 5 of 9.",
     "Teeth cleaned, mild tartar remains.",
 )
+
+
+@dataclass(frozen=True)
+class LabTest:
+    name: str
+    unit: str
+    low: float
+    high: float
+    decimals: int
+
+
+LAB_TESTS: Final = (
+    LabTest("ALT", "U/L", 10, 125, 0),
+    LabTest("Creatinine", "mg/dL", 0.5, 1.8, 1),
+    LabTest("Glucose", "mg/dL", 70, 143, 0),
+    LabTest("BUN", "mg/dL", 7, 27, 0),
+    LabTest("Hematocrit", "%", 37, 55, 0),
+    LabTest("White blood cells", "10^9/L", 5.5, 16.9, 1),
+    LabTest("Total protein", "g/dL", 5.2, 8.2, 1),
+)
+
+IMAGING_BY_REASON: Final = (
+    ("Limp", "xray", "Front limb", "No fracture; mild soft tissue swelling around the carpus."),
+    ("Vomit", "xray", "Abdomen", "No foreign body; gas pattern within normal limits."),
+    ("Cough", "xray", "Thorax", "Mild bronchial pattern; heart size normal."),
+    ("Lump", "ultrasound", "Flank mass", "Well-defined subcutaneous mass, likely lipoma."),
+    ("Lethargy", "ultrasound", "Abdomen", "Liver and spleen unremarkable; no free fluid."),
+)
+
+PROCEDURES: Final[dict[str, tuple[str, ...]]] = {
+    "dog": ("Dental scale and polish", "Anal gland expression", "Wound cleaning and bandage"),
+    "cat": ("Dental scale and polish", "Abscess lancing and flush"),
+    "rabbit": ("Molar burring under sedation", "Nail trim"),
+    "bird": ("Beak and nail trim",),
+    "reptile": ("Retained shed removal",),
+}
+
+ALLERGIES: Final = (
+    ("Penicillin", "Hives and facial swelling", "severe"),
+    ("Chicken protein", "Itchy skin and ear inflammation", "moderate"),
+    ("Flea saliva", "Hair loss over the lower back", "moderate"),
+    ("Meloxicam", "Vomiting after the first dose", "moderate"),
+    ("Grass pollen", "Seasonal itching of the paws", "mild"),
+)

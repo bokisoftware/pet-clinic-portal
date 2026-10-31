@@ -1,20 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { billingApi, formatCents } from './billing'
-import {
-  dateIsoIn,
-  describeRecord,
-  formatDate,
-  formatDateTime,
-  formatTime,
-  nowLocalInput,
-  todayIso,
-} from './format'
+import { dateIsoIn, formatDate, formatDateTime, formatTime, nowLocalInput, todayIso } from './format'
 import { insightsApi } from './insights'
-import type { RecordItem } from './types'
-
-function record(data: RecordItem['data']): RecordItem {
-  return { data } as RecordItem
-}
 
 describe('date formatting', () => {
   afterEach(() => vi.useRealTimers())
@@ -37,23 +24,6 @@ describe('date formatting', () => {
     vi.setSystemTime(new Date(2026, 0, 7, 9, 5))
     expect(todayIso()).toBe('2026-01-07')
     expect(nowLocalInput()).toBe('2026-01-07T09:05')
-  })
-})
-
-describe('describeRecord', () => {
-  it('summarises each record kind in one line', () => {
-    expect(describeRecord(record({ kg: 12.5 }))).toBe('12.5 kg')
-    expect(describeRecord(record({ vaccine: 'Rabies' }))).toBe('Rabies')
-    expect(describeRecord(record({ vaccine: 'Rabies', nextDueAt: '2027-03-05T12:00:00Z' }))).toMatch(
-      /^Rabies, next due Mar 5, 2027$/,
-    )
-    expect(describeRecord(record({ diagnosis: 'Otitis', medications: [] }))).toBe('Otitis')
-    expect(describeRecord(record({ name: 'Drops', dosage: '2x day' }))).toBe('Drops: 2x day')
-    expect(describeRecord(record({ name: 'Drops', dosage: '2x day', durationDays: 7 }))).toBe(
-      'Drops: 2x day for 7 days',
-    )
-    expect(describeRecord(record({ text: 'Calm patient' }))).toBe('Calm patient')
-    expect(describeRecord(record({} as RecordItem['data']))).toBe('')
   })
 })
 

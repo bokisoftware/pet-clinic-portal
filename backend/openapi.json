@@ -12642,6 +12642,30 @@
                             "enum": [
                               "note"
                             ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "lab"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "imaging"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "procedure"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "allergy"
+                            ]
                           }
                         ]
                       },
@@ -12768,6 +12792,170 @@
                               }
                             },
                             "title": "NoteData"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "test",
+                              "result"
+                            ],
+                            "properties": {
+                              "test": {
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "type": "string"
+                              },
+                              "result": {
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "type": "string"
+                              },
+                              "unit": {
+                                "maxLength": 40,
+                                "type": "string"
+                              },
+                              "referenceRange": {
+                                "maxLength": 80,
+                                "type": "string"
+                              },
+                              "flag": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "low"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "normal"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "high"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "title": "LabData"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "modality",
+                              "region",
+                              "findings"
+                            ],
+                            "properties": {
+                              "modality": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "xray"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "ultrasound"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "ct"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "mri"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "other"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "region": {
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "type": "string"
+                              },
+                              "findings": {
+                                "minLength": 1,
+                                "maxLength": 2000,
+                                "type": "string"
+                              }
+                            },
+                            "title": "ImagingData"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "procedure"
+                            ],
+                            "properties": {
+                              "procedure": {
+                                "minLength": 1,
+                                "maxLength": 160,
+                                "type": "string"
+                              },
+                              "notes": {
+                                "maxLength": 2000,
+                                "type": "string"
+                              }
+                            },
+                            "title": "ProcedureData"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "substance",
+                              "severity"
+                            ],
+                            "properties": {
+                              "substance": {
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "type": "string"
+                              },
+                              "reaction": {
+                                "maxLength": 200,
+                                "type": "string"
+                              },
+                              "severity": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "mild"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "moderate"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "severe"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "title": "AllergyData"
                           }
                         ]
                       },
@@ -13034,6 +13222,30 @@
                         "enum": [
                           "note"
                         ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "lab"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "imaging"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "procedure"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "allergy"
+                        ]
                       }
                     ]
                   },
@@ -13155,6 +13367,166 @@
                             "type": "string"
                           }
                         }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "test",
+                          "result"
+                        ],
+                        "properties": {
+                          "test": {
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "type": "string"
+                          },
+                          "result": {
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "type": "string"
+                          },
+                          "unit": {
+                            "maxLength": 40,
+                            "type": "string"
+                          },
+                          "referenceRange": {
+                            "maxLength": 80,
+                            "type": "string"
+                          },
+                          "flag": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "low"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "normal"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "high"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "modality",
+                          "region",
+                          "findings"
+                        ],
+                        "properties": {
+                          "modality": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "xray"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ultrasound"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ct"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "mri"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "other"
+                                ]
+                              }
+                            ]
+                          },
+                          "region": {
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "type": "string"
+                          },
+                          "findings": {
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "procedure"
+                        ],
+                        "properties": {
+                          "procedure": {
+                            "minLength": 1,
+                            "maxLength": 160,
+                            "type": "string"
+                          },
+                          "notes": {
+                            "maxLength": 2000,
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "substance",
+                          "severity"
+                        ],
+                        "properties": {
+                          "substance": {
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "type": "string"
+                          },
+                          "reaction": {
+                            "maxLength": 200,
+                            "type": "string"
+                          },
+                          "severity": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "mild"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "moderate"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "severe"
+                                ]
+                              }
+                            ]
+                          }
+                        }
                       }
                     ]
                   }
@@ -13244,6 +13616,30 @@
                           "type": "string",
                           "enum": [
                             "note"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "lab"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "imaging"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "procedure"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "allergy"
                           ]
                         }
                       ]
@@ -13364,6 +13760,166 @@
                               "minLength": 1,
                               "maxLength": 2000,
                               "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "test",
+                            "result"
+                          ],
+                          "properties": {
+                            "test": {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            "result": {
+                              "minLength": 1,
+                              "maxLength": 200,
+                              "type": "string"
+                            },
+                            "unit": {
+                              "maxLength": 40,
+                              "type": "string"
+                            },
+                            "referenceRange": {
+                              "maxLength": 80,
+                              "type": "string"
+                            },
+                            "flag": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "low"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "normal"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "high"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "modality",
+                            "region",
+                            "findings"
+                          ],
+                          "properties": {
+                            "modality": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "xray"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "ultrasound"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "ct"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "mri"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "other"
+                                  ]
+                                }
+                              ]
+                            },
+                            "region": {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            "findings": {
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "procedure"
+                          ],
+                          "properties": {
+                            "procedure": {
+                              "minLength": 1,
+                              "maxLength": 160,
+                              "type": "string"
+                            },
+                            "notes": {
+                              "maxLength": 2000,
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "substance",
+                            "severity"
+                          ],
+                          "properties": {
+                            "substance": {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            "reaction": {
+                              "maxLength": 200,
+                              "type": "string"
+                            },
+                            "severity": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "mild"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "moderate"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "severe"
+                                  ]
+                                }
+                              ]
                             }
                           }
                         }
@@ -14020,6 +14576,30 @@
                           "enum": [
                             "note"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "lab"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "imaging"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "procedure"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "allergy"
+                          ]
                         }
                       ]
                     },
@@ -14139,6 +14719,166 @@
                               "minLength": 1,
                               "maxLength": 2000,
                               "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "test",
+                            "result"
+                          ],
+                          "properties": {
+                            "test": {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            "result": {
+                              "minLength": 1,
+                              "maxLength": 200,
+                              "type": "string"
+                            },
+                            "unit": {
+                              "maxLength": 40,
+                              "type": "string"
+                            },
+                            "referenceRange": {
+                              "maxLength": 80,
+                              "type": "string"
+                            },
+                            "flag": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "low"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "normal"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "high"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "modality",
+                            "region",
+                            "findings"
+                          ],
+                          "properties": {
+                            "modality": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "xray"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "ultrasound"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "ct"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "mri"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "other"
+                                  ]
+                                }
+                              ]
+                            },
+                            "region": {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            "findings": {
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "procedure"
+                          ],
+                          "properties": {
+                            "procedure": {
+                              "minLength": 1,
+                              "maxLength": 160,
+                              "type": "string"
+                            },
+                            "notes": {
+                              "maxLength": 2000,
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "substance",
+                            "severity"
+                          ],
+                          "properties": {
+                            "substance": {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            "reaction": {
+                              "maxLength": 200,
+                              "type": "string"
+                            },
+                            "severity": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "mild"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "moderate"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "severe"
+                                  ]
+                                }
+                              ]
                             }
                           }
                         }
@@ -14669,6 +15409,30 @@
                                 "enum": [
                                   "note"
                                 ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "lab"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "imaging"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "procedure"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "allergy"
+                                ]
                               }
                             ]
                           },
@@ -14788,6 +15552,166 @@
                                     "minLength": 1,
                                     "maxLength": 2000,
                                     "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "test",
+                                  "result"
+                                ],
+                                "properties": {
+                                  "test": {
+                                    "minLength": 1,
+                                    "maxLength": 120,
+                                    "type": "string"
+                                  },
+                                  "result": {
+                                    "minLength": 1,
+                                    "maxLength": 200,
+                                    "type": "string"
+                                  },
+                                  "unit": {
+                                    "maxLength": 40,
+                                    "type": "string"
+                                  },
+                                  "referenceRange": {
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  },
+                                  "flag": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "low"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "normal"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "high"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "modality",
+                                  "region",
+                                  "findings"
+                                ],
+                                "properties": {
+                                  "modality": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "xray"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "ultrasound"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "ct"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "mri"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "other"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "region": {
+                                    "minLength": 1,
+                                    "maxLength": 120,
+                                    "type": "string"
+                                  },
+                                  "findings": {
+                                    "minLength": 1,
+                                    "maxLength": 2000,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "procedure"
+                                ],
+                                "properties": {
+                                  "procedure": {
+                                    "minLength": 1,
+                                    "maxLength": 160,
+                                    "type": "string"
+                                  },
+                                  "notes": {
+                                    "maxLength": 2000,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "substance",
+                                  "severity"
+                                ],
+                                "properties": {
+                                  "substance": {
+                                    "minLength": 1,
+                                    "maxLength": 120,
+                                    "type": "string"
+                                  },
+                                  "reaction": {
+                                    "maxLength": 200,
+                                    "type": "string"
+                                  },
+                                  "severity": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "mild"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "moderate"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "severe"
+                                        ]
+                                      }
+                                    ]
                                   }
                                 }
                               }

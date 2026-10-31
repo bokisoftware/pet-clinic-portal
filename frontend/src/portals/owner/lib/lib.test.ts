@@ -5,7 +5,8 @@ import { formatCalendarDate, formatDayMonth, formatLongDate, formatWeekdayDate }
 import { hourIn } from '../../../api/format'
 import { INVOICE_STATUSES, invoiceLabel, invoiceTone, money } from './invoices'
 import { speciesLabel } from './pets'
-import { isRecordKind, OWNER_RECORD_KINDS, RECORD_KIND_FILTER_LABEL, RECORD_KIND_LABEL } from './records'
+import { isRecordKind, RECORD_KIND_LABEL } from '../../../lib/records'
+import { OWNER_RECORD_KINDS } from './records'
 import { formatKg, formatKgChange, weightSeries } from './weights'
 
 describe('owner booking helpers', () => {
@@ -61,8 +62,7 @@ describe('owner pet and record labels', () => {
   it('names species and record kinds', () => {
     expect(speciesLabel('rabbit')).toBe('Rabbit')
     expect(RECORD_KIND_LABEL.vaccination).toBe('Vaccination')
-    expect(RECORD_KIND_FILTER_LABEL.note).toBe('Notes')
-    expect(OWNER_RECORD_KINDS).toEqual(['weight', 'medication', 'note'])
+    expect(OWNER_RECORD_KINDS).toEqual(['weight', 'medication', 'note', 'allergy'])
   })
 
   it('accepts only known record kinds from the URL', () => {

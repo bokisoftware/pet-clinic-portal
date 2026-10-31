@@ -4213,7 +4213,7 @@ export interface paths {
                             clinicId: string;
                             /** Format: uuid */
                             authorUserId: string;
-                            kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                            kind: "weight" | "vaccination" | "medication" | "visit" | "note" | "lab" | "imaging" | "procedure" | "allergy";
                             /** Format: date-time */
                             occurredAt: string;
                             data: {
@@ -4237,6 +4237,23 @@ export interface paths {
                                 followUpAt?: string;
                             } | {
                                 text: string;
+                            } | {
+                                test: string;
+                                result: string;
+                                unit?: string;
+                                referenceRange?: string;
+                                flag?: "low" | "normal" | "high";
+                            } | {
+                                modality: "xray" | "ultrasound" | "ct" | "mri" | "other";
+                                region: string;
+                                findings: string;
+                            } | {
+                                procedure: string;
+                                notes?: string;
+                            } | {
+                                substance: string;
+                                reaction?: string;
+                                severity: "mild" | "moderate" | "severe";
                             };
                             summary: string | null;
                             /** Format: date-time */
@@ -4332,7 +4349,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                        kind: "weight" | "vaccination" | "medication" | "visit" | "note" | "lab" | "imaging" | "procedure" | "allergy";
                         /** Format: date-time */
                         occurredAt: string;
                         data: {
@@ -4356,6 +4373,23 @@ export interface paths {
                             followUpAt?: string;
                         } | {
                             text: string;
+                        } | {
+                            test: string;
+                            result: string;
+                            unit?: string;
+                            referenceRange?: string;
+                            flag?: "low" | "normal" | "high";
+                        } | {
+                            modality: "xray" | "ultrasound" | "ct" | "mri" | "other";
+                            region: string;
+                            findings: string;
+                        } | {
+                            procedure: string;
+                            notes?: string;
+                        } | {
+                            substance: string;
+                            reaction?: string;
+                            severity: "mild" | "moderate" | "severe";
                         };
                     };
                 };
@@ -4376,7 +4410,7 @@ export interface paths {
                             clinicId: string;
                             /** Format: uuid */
                             authorUserId: string;
-                            kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                            kind: "weight" | "vaccination" | "medication" | "visit" | "note" | "lab" | "imaging" | "procedure" | "allergy";
                             /** Format: date-time */
                             occurredAt: string;
                             data: {
@@ -4400,6 +4434,23 @@ export interface paths {
                                 followUpAt?: string;
                             } | {
                                 text: string;
+                            } | {
+                                test: string;
+                                result: string;
+                                unit?: string;
+                                referenceRange?: string;
+                                flag?: "low" | "normal" | "high";
+                            } | {
+                                modality: "xray" | "ultrasound" | "ct" | "mri" | "other";
+                                region: string;
+                                findings: string;
+                            } | {
+                                procedure: string;
+                                notes?: string;
+                            } | {
+                                substance: string;
+                                reaction?: string;
+                                severity: "mild" | "moderate" | "severe";
                             };
                             summary: string | null;
                             /** Format: date-time */
@@ -4667,7 +4718,7 @@ export interface paths {
                             clinicId: string;
                             /** Format: uuid */
                             authorUserId: string;
-                            kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                            kind: "weight" | "vaccination" | "medication" | "visit" | "note" | "lab" | "imaging" | "procedure" | "allergy";
                             /** Format: date-time */
                             occurredAt: string;
                             data: {
@@ -4691,6 +4742,23 @@ export interface paths {
                                 followUpAt?: string;
                             } | {
                                 text: string;
+                            } | {
+                                test: string;
+                                result: string;
+                                unit?: string;
+                                referenceRange?: string;
+                                flag?: "low" | "normal" | "high";
+                            } | {
+                                modality: "xray" | "ultrasound" | "ct" | "mri" | "other";
+                                region: string;
+                                findings: string;
+                            } | {
+                                procedure: string;
+                                notes?: string;
+                            } | {
+                                substance: string;
+                                reaction?: string;
+                                severity: "mild" | "moderate" | "severe";
                             };
                             summary: string | null;
                             /** Format: date-time */
@@ -4847,7 +4915,7 @@ export interface paths {
                                 clinicId: string;
                                 /** Format: uuid */
                                 authorUserId: string;
-                                kind: "weight" | "vaccination" | "medication" | "visit" | "note";
+                                kind: "weight" | "vaccination" | "medication" | "visit" | "note" | "lab" | "imaging" | "procedure" | "allergy";
                                 /** Format: date-time */
                                 occurredAt: string;
                                 data: {
@@ -4871,6 +4939,23 @@ export interface paths {
                                     followUpAt?: string;
                                 } | {
                                     text: string;
+                                } | {
+                                    test: string;
+                                    result: string;
+                                    unit?: string;
+                                    referenceRange?: string;
+                                    flag?: "low" | "normal" | "high";
+                                } | {
+                                    modality: "xray" | "ultrasound" | "ct" | "mri" | "other";
+                                    region: string;
+                                    findings: string;
+                                } | {
+                                    procedure: string;
+                                    notes?: string;
+                                } | {
+                                    substance: string;
+                                    reaction?: string;
+                                    severity: "mild" | "moderate" | "severe";
                                 };
                                 summary: string | null;
                                 /** Format: date-time */

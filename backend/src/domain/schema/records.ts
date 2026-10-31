@@ -4,7 +4,17 @@ import { clinics } from './clinics.js'
 import { pets } from './pets.js'
 import { users } from './users.js'
 
-export const recordKind = pgEnum('record_kind', ['weight', 'vaccination', 'medication', 'visit', 'note'])
+export const recordKind = pgEnum('record_kind', [
+  'weight',
+  'vaccination',
+  'medication',
+  'visit',
+  'note',
+  'lab',
+  'imaging',
+  'procedure',
+  'allergy',
+])
 export type RecordKind = (typeof recordKind.enumValues)[number]
 
 export type WeightData = { kg: number }
@@ -13,7 +23,23 @@ export type MedicationData = { name: string; dosage: string; durationDays?: numb
 export type VisitMedication = { name: string; dosage: string; durationDays?: number }
 export type VisitData = { diagnosis: string; medications: VisitMedication[]; followUpAt?: string }
 export type NoteData = { text: string }
-export type RecordData = WeightData | VaccinationData | MedicationData | VisitData | NoteData
+export type LabFlag = 'low' | 'normal' | 'high'
+export type LabData = { test: string; result: string; unit?: string; referenceRange?: string; flag?: LabFlag }
+export type ImagingModality = 'xray' | 'ultrasound' | 'ct' | 'mri' | 'other'
+export type ImagingData = { modality: ImagingModality; region: string; findings: string }
+export type ProcedureData = { procedure: string; notes?: string }
+export type AllergySeverity = 'mild' | 'moderate' | 'severe'
+export type AllergyData = { substance: string; reaction?: string; severity: AllergySeverity }
+export type RecordData =
+  | WeightData
+  | VaccinationData
+  | MedicationData
+  | VisitData
+  | NoteData
+  | LabData
+  | ImagingData
+  | ProcedureData
+  | AllergyData
 
 export const records = pgTable(
   'records',

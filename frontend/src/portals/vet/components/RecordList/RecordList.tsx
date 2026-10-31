@@ -1,20 +1,15 @@
 import './RecordList.css'
-import { Fragment, type ReactNode } from 'react'
-import Box from '@mui/material/Box'
+import { Fragment } from 'react'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListSubheader from '@mui/material/ListSubheader'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import MonitorWeightIcon from '@mui/icons-material/MonitorWeightOutlined'
-import VaccinesIcon from '@mui/icons-material/VaccinesOutlined'
-import MedicationIcon from '@mui/icons-material/MedicationOutlined'
-import StethoscopeIcon from '@mui/icons-material/MedicalServicesOutlined'
-import NoteIcon from '@mui/icons-material/StickyNote2Outlined'
 import clsx from 'clsx'
-import { describeRecord, formatDate } from '../../../../api/format'
-import type { RecordItem, RecordKind } from '../../../../api/types'
-import { RECORD_KIND_LABEL } from '../../lib/patientRecords'
+import { formatDate } from '../../../../api/format'
+import type { RecordItem } from '../../../../api/types'
+import { RecordKindIcon } from '../../../../components/RecordKindIcon'
+import { describeRecord, labFlag, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records'
 
 type Props = {
   records: RecordItem[]
@@ -22,26 +17,6 @@ type Props = {
   itemTestId?: string
   testId?: string
   className?: string
-}
-
-const KIND_ICON: Record<RecordKind, ReactNode> = {
-  visit: <StethoscopeIcon fontSize="small" />,
-  vaccination: <VaccinesIcon fontSize="small" />,
-  weight: <MonitorWeightIcon fontSize="small" />,
-  medication: <MedicationIcon fontSize="small" />,
-  note: <NoteIcon fontSize="small" />,
-}
-
-function detailsOf(record: RecordItem): string[] {
-  const data = record.data
-  const lines: string[] = []
-  if ('medications' in data) {
-    for (const m of data.medications) {
-      lines.push(`${m.name}: ${m.dosage}${m.durationDays ? `, ${m.durationDays} days` : ''}`)
-    }
-    if (data.followUpAt) lines.push(`Follow-up ${formatDate(data.followUpAt)}`)
-  }
-  return lines
 }
 
 function yearOf(record: RecordItem): string {
@@ -69,7 +44,7 @@ export function RecordList({
               </ListSubheader>
             )}
             <ListItem disableGutters className="item" data-testid={itemTestId} data-kind={record.kind}>
-              <Box className={clsx('icon', record.kind)}>{KIND_ICON[record.kind]}</Box>
+              <RecordKindIcon kind={record.kind} />
               <Stack className="body">
                 <Stack direction="row" className="head">
                   <Typography variant="body1" className="text" data-testid="record-text">
@@ -81,8 +56,18 @@ export function RecordList({
                 </Stack>
                 <Typography variant="body2" className="kind">
                   {RECORD_KIND_LABEL[record.kind]}
+                  {labFlag(record) && (
+                    <Typography
+                      component="span"
+                      variant="body2"
+                      className={clsx('flag', labFlag(record))}
+                      data-testid="lab-flag"
+                    >
+                      {labFlag(record) === 'high' ? 'High' : 'Low'}
+                    </Typography>
+                  )}
                 </Typography>
-                {detailsOf(record).map((line) => (
+                {recordDetails(record).map((line) => (
                   <Typography key={line} variant="body2" className="detail">
                     {line}
                   </Typography>

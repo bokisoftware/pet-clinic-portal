@@ -12,7 +12,7 @@ import pytest
 from insights.llm.client import LlmError
 from insights.llm.fake import FakeJsonChatClient
 from insights.llm.prompts import load_prompt, render_prompt
-from insights.records_import.candidates import parse_candidate
+from insights.records_import.candidates import candidate_to_wire, parse_candidate
 from insights.records_import.extraction import (
     MAX_PROMPT_CHARS,
     date_mentioned,
@@ -214,3 +214,45 @@ def test_whitespace_is_normalised() -> None:
 def test_prompts_load_and_render() -> None:
     assert "occurredAt" in load_prompt("records-extract")
     assert render_prompt("records-extract", {"unused": "x"}) == load_prompt("records-extract")
+
+
+def test_lab_imaging_procedure_and_allergy_candidates_round_trip() -> None:
+    raws = [
+        {
+            "kind": "lab",
+            "occurredAt": "2026-03-01",
+            "data": {
+                "test": "ALT",
+                "result": "210",
+                "unit": "U/L",
+                "referenceRange": "10-125",
+                "flag": "high",
+            },
+        },
+        {
+            "kind": "imaging",
+            "occurredAt": "2026-03-01",
+            "data": {"modality": "xray", "region": "Thorax", "findings": "Clear"},
+        },
+        {"kind": "procedure", "occurredAt": "2026-03-01", "data": {"procedure": "Dental cleaning"}},
+        {
+            "kind": "allergy",
+            "occurredAt": "2026-03-01",
+            "data": {"substance": "Penicillin", "severity": "severe"},
+        },
+    ]
+    for raw in raws:
+        candidate = parse_candidate(raw)
+        assert candidate is not None
+        assert candidate_to_wire(candidate) == raw
+    defaults = parse_candidate(
+        {"kind": "imaging", "occurredAt": "2026-03-01", "data": {"region": "Hip", "findings": "OK"}}
+    )
+    assert defaults is not None and candidate_to_wire(defaults)["data"]["modality"] == "other"
+    assert (
+        parse_candidate({"kind": "lab", "occurredAt": "2026-03-01", "data": {"test": "ALT", "flag": "x"}})
+        is None
+    )
+    assert (
+        parse_candidate({"kind": "allergy", "occurredAt": "2026-03-01", "data": {"severity": "mild"}}) is None
+    )

@@ -1,12 +1,15 @@
 import itertools
+import random
 from collections import Counter, defaultdict
 from datetime import date
 from typing import Any
 
+from seedgen.catalog import LabTest
 from seedgen.generate import (
     ANCHOR,
     CLINIC_PLANS,
     generate,
+    lab_result,
     no_show_probability,
     pick_weighted,
     to_hhmm,
@@ -103,7 +106,7 @@ def test_records_belong_to_completed_visits(data: dict[str, Any]) -> None:
 
 def test_record_shapes(data: dict[str, Any]) -> None:
     kinds = Counter(record["kind"] for record in data["records"])
-    assert set(kinds) == {"weight", "vaccination", "visit", "note"}
+    assert set(kinds) == {"weight", "vaccination", "visit", "note", "lab", "imaging", "procedure", "allergy"}
     for record in data["records"]:
         payload = record["data"]
         if record["kind"] == "weight":
@@ -113,8 +116,10 @@ def test_record_shapes(data: dict[str, Any]) -> None:
         elif record["kind"] == "visit":
             assert payload["diagnosis"]
             assert all(med["name"] and med["dosage"] for med in payload["medications"])
-        else:
+        elif record["kind"] == "note":
             assert payload["text"]
+        else:
+            assert payload
 
 
 def test_existing_pets_get_history_and_existing_owners_get_extra_pets(
@@ -159,3 +164,25 @@ def test_pick_weighted_falls_back_to_last_option() -> None:
 def test_fixture_pets_keep_their_own_vaccinations(manifest: dict[str, Any], data: dict[str, Any]) -> None:
     fixture_pets = {pet["id"] for pet in manifest["pets"].values()}
     assert not [r for r in data["records"] if r["petId"] in fixture_pets and r["kind"] == "vaccination"]
+
+
+def test_clinical_records_cover_labs_imaging_procedures_and_allergies(data: dict[str, Any]) -> None:
+    by_kind: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in data["records"]:
+        by_kind[row["kind"]].append(row["data"])
+    assert {"lab", "imaging", "procedure", "allergy"} <= set(by_kind)
+    assert all(lab["flag"] in {"low", "normal", "high"} and lab["unit"] for lab in by_kind["lab"])
+    assert {lab["flag"] for lab in by_kind["lab"]} == {"low", "normal", "high"}
+    assert all(
+        image["modality"] in {"xray", "ultrasound"} and image["findings"] for image in by_kind["imaging"]
+    )
+    assert all(allergy["severity"] in {"mild", "moderate", "severe"} for allergy in by_kind["allergy"])
+    allergic_pets = [row["petId"] for row in data["records"] if row["kind"] == "allergy"]
+    assert len(allergic_pets) == len(set(allergic_pets))
+
+
+def test_lab_results_are_flagged_against_their_reference_range() -> None:
+    test = LabTest("Glucose", "mg/dL", 70, 143, 0)
+    flags = {lab_result(test, random.Random(seed))["flag"] for seed in range(60)}
+    assert flags == {"low", "normal", "high"}
+    assert lab_result(test, random.Random(1))["referenceRange"] == "70-143"

@@ -2,7 +2,8 @@ import './RecordTimeline.css'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import Card from '@mui/material/Card'
-import { describeRecord, formatDateTime } from '../../api/format'
+import { formatDateTime } from '../../api/format'
+import { describeRecord, RECORD_KIND_LABEL } from '../../lib/records'
 import type { RecordItem } from '../../api/types'
 import { ErrorState } from '../ErrorState'
 import { LoadingState } from '../LoadingState'
@@ -27,7 +28,7 @@ export function RecordTimeline({ records, isPending, isError, onRetry }: Props) 
                 <div className="head">
                   <Chip
                     className="kind"
-                    label={r.kind}
+                    label={RECORD_KIND_LABEL[r.kind]}
                     size="small"
                     color={r.kind === 'visit' ? 'primary' : 'default'}
                   />

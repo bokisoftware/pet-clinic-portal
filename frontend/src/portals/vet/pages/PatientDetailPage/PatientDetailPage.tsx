@@ -32,6 +32,7 @@ import { StatusDot } from '../../../../components/StatusDot'
 import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
 import { toShortId, toUuid } from '../../../../lib/ids'
 import { describeAge, sexLabel } from '../../../../lib/pets'
+import { allergiesOf } from '../../../../lib/records'
 import { PatientAppointments } from './PatientAppointments'
 import { PatientInvoices } from './PatientInvoices'
 import { PatientOverview } from './PatientOverview'
@@ -134,6 +135,14 @@ export function PatientDetailPage() {
                 {patient.data.pet.archivedAt && (
                   <StatusDot label="Archived" tone="neutral" testId="patient-archived" />
                 )}
+                {allergiesOf(records.data ?? []).map((allergy) => (
+                  <StatusDot
+                    key={allergy.substance}
+                    label={`Allergic to ${allergy.substance}`}
+                    tone="error"
+                    testId="allergy-alert"
+                  />
+                ))}
               </>
             }
             facts={factsOf(patient.data)}

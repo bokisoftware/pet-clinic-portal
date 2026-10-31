@@ -27,6 +27,24 @@ const GeneratedRecordData = Type.Union([
     followUpAt: Type.Optional(IsoDate),
   }),
   Type.Object({ text: Type.String() }),
+  Type.Object({
+    test: Type.String(),
+    result: Type.String(),
+    unit: Type.String(),
+    referenceRange: Type.String(),
+    flag: Type.Union([Type.Literal('low'), Type.Literal('normal'), Type.Literal('high')]),
+  }),
+  Type.Object({
+    modality: Type.Union([Type.Literal('xray'), Type.Literal('ultrasound')]),
+    region: Type.String(),
+    findings: Type.String(),
+  }),
+  Type.Object({ procedure: Type.String() }),
+  Type.Object({
+    substance: Type.String(),
+    reaction: Type.String(),
+    severity: Type.Union([Type.Literal('mild'), Type.Literal('moderate'), Type.Literal('severe')]),
+  }),
 ])
 type GeneratedRecordData = Static<typeof GeneratedRecordData>
 
@@ -127,6 +145,10 @@ const GeneratedSchema = Type.Object({
         Type.Literal('medication'),
         Type.Literal('visit'),
         Type.Literal('note'),
+        Type.Literal('lab'),
+        Type.Literal('imaging'),
+        Type.Literal('procedure'),
+        Type.Literal('allergy'),
       ]),
       date: IsoDate,
       time: Clock,

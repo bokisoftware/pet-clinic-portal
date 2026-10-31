@@ -112,17 +112,20 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     )
   })
 
-  it('opens all records from the overview and filters them by kind', async () => {
+  it('opens all records from the overview, grouped by category, and filters one category', async () => {
     const { user } = renderPet(maxPet.id)
     await user.click(await screen.findByTestId('all-records-link'))
     expect(screen.getByTestId('location')).toHaveTextContent('?tab=records')
     expect(await screen.findAllByTestId('record-item')).toHaveLength(5)
     expect(screen.getByTestId('record-summary')).toHaveTextContent('Teeth cleaned under sedation.')
     expect(screen.getByText('Chlorhexidine gel: twice daily, 7 days')).toBeInTheDocument()
-    await user.click(screen.getByTestId('record-kind-weight'))
+    expect(screen.getAllByTestId('record-group').map((group) => group.dataset['category'])).toContain(
+      'measurements',
+    )
+    await user.click(screen.getByTestId('record-category-measurements'))
     expect(screen.getAllByTestId('record-item')).toHaveLength(2)
-    expect(screen.getByTestId('location')).toHaveTextContent('kind=weight')
-    await user.click(screen.getByTestId('record-kind-all'))
+    expect(screen.getByTestId('location')).toHaveTextContent('category=measurements')
+    await user.click(screen.getByTestId('record-category-all'))
     expect(screen.getAllByTestId('record-item')).toHaveLength(5)
   })
 

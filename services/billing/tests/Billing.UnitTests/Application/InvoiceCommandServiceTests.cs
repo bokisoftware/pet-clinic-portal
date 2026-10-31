@@ -129,7 +129,7 @@ public sealed class InvoiceCommandServiceTests
         var clinicId = Guid.NewGuid();
 
         var defaults = await _harness.PriceLists.GetAsync(clinicId, CancellationToken.None);
-        defaults.Items.Count.ShouldBe(4);
+        defaults.Items.Count.ShouldBe(7);
         _harness.Store.PriceListRows.ShouldBeEmpty();
 
         var saved = await _harness.PriceLists.ReplaceItemsAsync(clinicId, [new PriceListItem("CONSULT", "Exam", 5000)], CancellationToken.None);

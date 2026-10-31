@@ -23,17 +23,6 @@
     }
   }
 
-  .icon {
-    flex: 0 0 32px;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--mui-palette-action-hover);
-    color: var(--mui-palette-text-secondary);
-  }
-
   .body {
     flex: 1 1 auto;
     min-width: 0;
@@ -65,5 +54,15 @@
     margin-top: 4px;
     color: var(--mui-palette-text-secondary);
     max-width: 72ch;
+  }
+
+  .flag {
+    margin-left: 8px;
+    font-weight: 600;
+
+    &.high,
+    &.low {
+      color: var(--mui-palette-error-main);
+    }
   }
 }

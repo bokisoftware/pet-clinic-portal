@@ -5,20 +5,25 @@ from datetime import date, timedelta
 from typing import Any
 
 from seedgen.catalog import (
+    ALLERGIES,
     BREEDS,
     CANCEL_REASONS,
     CHECKUP_REASONS,
     CONDITIONS,
     FIRST_NAMES,
+    IMAGING_BY_REASON,
+    LAB_TESTS,
     LAST_NAMES,
     NOTES,
     PET_NAMES,
+    PROCEDURES,
     SPECIALTIES,
     SPECIES_WEIGHTS,
     VACCINES,
     VET_FIRST_NAMES,
     VET_LAST_NAMES,
     Condition,
+    LabTest,
 )
 
 ANCHOR = date(2026, 11, 2)
@@ -157,6 +162,7 @@ class PetState:
     history_to: date
     vaccines_due: dict[str, date] = field(default_factory=dict)
     has_fixture_vaccinations: bool = False
+    allergy_checked: bool = False
 
 
 def to_minutes(hhmm: str) -> int:
@@ -178,7 +184,7 @@ def table_code(manifest: dict[str, Any], table: str) -> int:
         if table in ("clinics", "users", "owners", "pets")
         else next(iter(manifest[table].values()))
     )
-    return int(first_id.split("-")[-1][:4])
+    return int(first_id.rsplit("-", maxsplit=1)[-1][:4])
 
 
 def pick_weighted(rng: random.Random, options: tuple[tuple[str, float], ...]) -> str:
@@ -241,6 +247,7 @@ class Generator:
 
     def __post_init__(self) -> None:
         self.rng = random.Random(self.seed)
+        self.clinical_rng = random.Random(self.seed + 1)
         codes = {table: table_code(self.manifest, table) for table in ("clinics", "users", "owners", "pets")}
         codes["records"] = table_code(self.manifest, "records")
         codes["appointments"] = table_code(self.manifest, "appointments")
@@ -594,6 +601,30 @@ class Generator:
                 )
         if self.rng.random() < 0.15:
             self.record(pet, vet, day, minute + 3, "note", {"text": self.rng.choice(NOTES)})
+        self.add_clinical_records(pet, vet, day, minute + 4, condition)
+
+    def add_clinical_records(
+        self, pet: PetState, vet: Vet, day: date, minute: int, condition: Condition | None
+    ) -> None:
+        rng = self.clinical_rng
+        if not pet.allergy_checked:
+            pet.allergy_checked = True
+            if rng.random() < 0.07:
+                substance, reaction, severity = rng.choice(ALLERGIES)
+                allergy = {"substance": substance, "reaction": reaction, "severity": severity}
+                self.record(pet, vet, day, minute, "allergy", allergy)
+        sick = condition is not None and condition.diagnosis != "Healthy, no findings"
+        if sick and rng.random() < 0.3:
+            for test in rng.sample(LAB_TESTS, 3):
+                self.record(pet, vet, day, minute + 1, "lab", lab_result(test, rng))
+        if condition is not None:
+            for keyword, modality, region, findings in IMAGING_BY_REASON:
+                if keyword.lower() in condition.reason.lower() and rng.random() < 0.6:
+                    imaging = {"modality": modality, "region": region, "findings": findings}
+                    self.record(pet, vet, day, minute + 2, "imaging", imaging)
+        if rng.random() < 0.06:
+            procedure = {"procedure": rng.choice(PROCEDURES[pet.species])}
+            self.record(pet, vet, day, minute + 3, "procedure", procedure)
 
 
 EXISTING_PETS = {
@@ -602,6 +633,20 @@ EXISTING_PETS = {
     "rocky": ("dog", "German Shepherd", 33.0),
     "biscuit": ("rabbit", "Holland Lop", 1.7),
 }
+
+
+def lab_result(test: LabTest, rng: random.Random) -> dict[str, str]:
+    middle = (test.low + test.high) / 2
+    value = rng.gauss(middle, (test.high - test.low) / 3)
+    value = max(value, 0.0)
+    flag = "low" if value < test.low else "high" if value > test.high else "normal"
+    return {
+        "test": test.name,
+        "result": f"{value:.{test.decimals}f}",
+        "unit": test.unit,
+        "referenceRange": f"{test.low:g}-{test.high:g}",
+        "flag": flag,
+    }
 
 
 def plan_for(clinic_key: str) -> ClinicPlan:

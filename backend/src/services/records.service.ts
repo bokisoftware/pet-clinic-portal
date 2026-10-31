@@ -22,7 +22,7 @@ export type { Actor }
 
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown }
 
-export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(['weight', 'medication', 'note'])
+export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(['weight', 'medication', 'note', 'allergy'])
 
 export class RecordsService {
   private readonly agent: RecordsAgent

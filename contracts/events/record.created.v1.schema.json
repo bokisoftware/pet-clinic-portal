@@ -37,7 +37,11 @@
         "vaccination",
         "medication",
         "visit",
-        "note"
+        "note",
+        "lab",
+        "imaging",
+        "procedure",
+        "allergy"
       ]
     },
     "occurredAt": {

@@ -35,6 +35,34 @@ class NoteData(CandidateModel):
     text: NonEmptyText
 
 
+type ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class LabData(CandidateModel):
+    test: ShortText
+    result: ShortText
+    unit: ShortText | None = None
+    reference_range: ShortText | None = Field(default=None, alias="referenceRange")
+    flag: Literal["low", "normal", "high"] | None = None
+
+
+class ImagingData(CandidateModel):
+    modality: Literal["xray", "ultrasound", "ct", "mri", "other"] = "other"
+    region: ShortText
+    findings: NonEmptyText
+
+
+class ProcedureData(CandidateModel):
+    procedure: ShortText
+    notes: NonEmptyText | None = None
+
+
+class AllergyData(CandidateModel):
+    substance: ShortText
+    reaction: ShortText | None = None
+    severity: Literal["mild", "moderate", "severe"] = "moderate"
+
+
 class WeightCandidate(CandidateModel):
     kind: Literal["weight"]
     occurred_at: date = Field(alias="occurredAt")
@@ -65,8 +93,40 @@ class NoteCandidate(CandidateModel):
     data: NoteData
 
 
+class LabCandidate(CandidateModel):
+    kind: Literal["lab"]
+    occurred_at: date = Field(alias="occurredAt")
+    data: LabData
+
+
+class ImagingCandidate(CandidateModel):
+    kind: Literal["imaging"]
+    occurred_at: date = Field(alias="occurredAt")
+    data: ImagingData
+
+
+class ProcedureCandidate(CandidateModel):
+    kind: Literal["procedure"]
+    occurred_at: date = Field(alias="occurredAt")
+    data: ProcedureData
+
+
+class AllergyCandidate(CandidateModel):
+    kind: Literal["allergy"]
+    occurred_at: date = Field(alias="occurredAt")
+    data: AllergyData
+
+
 type RecordCandidate = Annotated[
-    WeightCandidate | VaccinationCandidate | MedicationCandidate | VisitCandidate | NoteCandidate,
+    WeightCandidate
+    | VaccinationCandidate
+    | MedicationCandidate
+    | VisitCandidate
+    | NoteCandidate
+    | LabCandidate
+    | ImagingCandidate
+    | ProcedureCandidate
+    | AllergyCandidate,
     Field(discriminator="kind"),
 ]
 
@@ -103,7 +163,17 @@ CANDIDATE_RESPONSE_SCHEMA: dict[str, Any] = {
                 "properties": {
                     "kind": {
                         "type": "string",
-                        "enum": ["weight", "vaccination", "medication", "visit", "note"],
+                        "enum": [
+                            "weight",
+                            "vaccination",
+                            "medication",
+                            "visit",
+                            "note",
+                            "lab",
+                            "imaging",
+                            "procedure",
+                            "allergy",
+                        ],
                     },
                     "occurredAt": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
                     "data": {"type": "object"},

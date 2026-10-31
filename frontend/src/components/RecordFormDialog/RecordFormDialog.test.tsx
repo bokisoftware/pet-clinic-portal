@@ -22,9 +22,80 @@ const base: RecordFormValues = {
   medications: [],
   followUpAt: '',
   text: '',
+  test: '',
+  result: '',
+  unit: '',
+  referenceRange: '',
+  flag: '',
+  modality: 'xray',
+  region: '',
+  findings: '',
+  procedure: '',
+  notes: '',
+  substance: '',
+  reaction: '',
+  severity: 'moderate',
 }
 
 describe('RecordFormDialog', { timeout: 20000 }, () => {
+  it('maps lab, imaging, procedure and allergy values to their payloads', () => {
+    expect(
+      toRecordInput({
+        ...base,
+        kind: 'lab',
+        test: ' ALT ',
+        result: '210',
+        unit: 'U/L',
+        referenceRange: '10-125',
+        flag: 'high',
+      }).data,
+    ).toEqual({ test: 'ALT', result: '210', unit: 'U/L', referenceRange: '10-125', flag: 'high' })
+    expect(toRecordInput({ ...base, kind: 'lab', test: 'ALT', result: '20' }).data).toEqual({
+      test: 'ALT',
+      result: '20',
+    })
+    expect(toRecordInput({ ...base, kind: 'imaging', region: 'Thorax', findings: 'Clear' }).data).toEqual({
+      modality: 'xray',
+      region: 'Thorax',
+      findings: 'Clear',
+    })
+    expect(toRecordInput({ ...base, kind: 'procedure', procedure: 'Dental', notes: ' ' }).data).toEqual({
+      procedure: 'Dental',
+    })
+    expect(
+      toRecordInput({ ...base, kind: 'procedure', procedure: 'Dental', notes: 'Two teeth' }).data,
+    ).toEqual({
+      procedure: 'Dental',
+      notes: 'Two teeth',
+    })
+    expect(
+      toRecordInput({ ...base, kind: 'allergy', substance: 'Penicillin', severity: 'severe' }).data,
+    ).toEqual({
+      substance: 'Penicillin',
+      severity: 'severe',
+    })
+    expect(
+      toRecordInput({ ...base, kind: 'allergy', substance: 'Penicillin', reaction: 'Hives' }).data,
+    ).toEqual({ substance: 'Penicillin', severity: 'moderate', reaction: 'Hives' })
+  })
+
+  it('records a lab result with its flag through the form', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    renderWithProviders(
+      <RecordFormDialog open kinds={['lab', 'allergy']} onSubmit={onSubmit} onClose={() => undefined} />,
+    )
+    const user = userEvent.setup()
+    await user.type(screen.getByTestId('record-lab-test-input'), 'Glucose')
+    await user.type(screen.getByTestId('record-lab-result-input'), '180')
+    await user.selectOptions(screen.getByTestId('record-lab-flag-select'), 'high')
+    await user.click(screen.getByTestId('save-record-button'))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+      kind: 'lab',
+      data: { test: 'Glucose', result: '180', flag: 'high' },
+    })
+  })
+
   it('maps every kind to its API payload, with optional dates and days left out when empty', () => {
     expect(toRecordInput({ ...base, kind: 'weight', kg: '32.5' })).toMatchObject({
       kind: 'weight',

@@ -1,27 +1,7 @@
-import { formatDate } from '../../../api/format'
+import { isRecordKind, RECORD_KINDS, describeRecord } from '../../../lib/records'
 import type { CreateRecordInput, RecordItem, RecordKind } from '../../../api/types'
 
-export const VET_RECORD_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as const
-
-export const RECORD_KIND_LABEL: Record<RecordKind, string> = {
-  visit: 'Visit',
-  vaccination: 'Vaccination',
-  weight: 'Weight',
-  medication: 'Medication',
-  note: 'Note',
-}
-
-export const RECORD_KIND_FILTER_LABEL: Record<RecordKind, string> = {
-  visit: 'Visits',
-  vaccination: 'Vaccinations',
-  weight: 'Weights',
-  medication: 'Medications',
-  note: 'Notes',
-}
-
-export function isRecordKind(value: unknown): value is RecordKind {
-  return typeof value === 'string' && value in RECORD_KIND_LABEL
-}
+export const VET_RECORD_KINDS: readonly RecordKind[] = RECORD_KINDS
 
 export type VaccinationState = 'overdue' | 'due' | 'current' | 'none'
 
@@ -123,7 +103,52 @@ function dataOf(kind: RecordKind, data: Fields): CreateRecordInput['data'] | nul
       const note = text(data['text'])
       return note ? { text: note } : null
     }
+    case 'lab': {
+      const test = text(data['test'])
+      const result = text(data['result'])
+      if (!test || !result) return null
+      const flag = data['flag']
+      return {
+        test,
+        result,
+        ...optional('unit', text(data['unit'])),
+        ...optional('referenceRange', text(data['referenceRange'])),
+        ...(flag === 'low' || flag === 'normal' || flag === 'high' ? { flag } : {}),
+      }
+    }
+    case 'imaging': {
+      const region = text(data['region'])
+      const findings = text(data['findings'])
+      if (!region || !findings) return null
+      const modality = data['modality']
+      return {
+        modality:
+          modality === 'xray' || modality === 'ultrasound' || modality === 'ct' || modality === 'mri'
+            ? modality
+            : 'other',
+        region,
+        findings,
+      }
+    }
+    case 'procedure': {
+      const procedure = text(data['procedure'])
+      return procedure ? { procedure, ...optional('notes', text(data['notes'])) } : null
+    }
+    case 'allergy': {
+      const substance = text(data['substance'])
+      if (!substance) return null
+      const severity = data['severity']
+      return {
+        substance,
+        severity: severity === 'mild' || severity === 'severe' ? severity : 'moderate',
+        ...optional('reaction', text(data['reaction'])),
+      }
+    }
   }
+}
+
+function optional<K extends string>(key: K, value: string | null): Partial<Record<K, string>> {
+  return value ? ({ [key]: value } as Record<K, string>) : {}
 }
 
 export function toCandidate(raw: Fields): RecordCandidate | null {
@@ -137,12 +162,6 @@ export function toCandidate(raw: Fields): RecordCandidate | null {
   return { kind, occurredAt: day, input: { kind, occurredAt, data: parsed } }
 }
 
-export function describeData(data: CreateRecordInput['data']): string {
-  if ('kg' in data) return `${data.kg} kg`
-  if ('vaccine' in data)
-    return data.nextDueAt ? `${data.vaccine}, next due ${formatDate(data.nextDueAt)}` : data.vaccine
-  if ('diagnosis' in data) return data.diagnosis
-  if ('dosage' in data)
-    return `${data.name}: ${data.dosage}${data.durationDays ? ` for ${data.durationDays} days` : ''}`
-  return data.text
+export function describeData(input: CreateRecordInput): string {
+  return describeRecord(input)
 }

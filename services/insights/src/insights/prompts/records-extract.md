@@ -5,6 +5,10 @@ Record kinds and their data:
 - vaccination: { "vaccine": string, "nextDueAt": "YYYY-MM-DD" or null }.
 - medication: { "name": string, "dosage": string, "durationDays": integer or null }. dosage is the whole instruction as written.
 - visit: { "diagnosis": string, "medications": [{ "name": string, "dosage": string, "durationDays": integer or null }], "followUpAt": "YYYY-MM-DD" or null }.
+- lab: { "test": string, "result": string, "unit": string or null, "referenceRange": string or null, "flag": "low" | "normal" | "high" or null }. One record per test; flag only when the document marks the value or gives a range it falls outside.
+- imaging: { "modality": "xray" | "ultrasound" | "ct" | "mri" | "other", "region": string, "findings": string }.
+- procedure: { "procedure": string, "notes": string or null } for surgery, dentistry and other procedures.
+- allergy: { "substance": string, "reaction": string or null, "severity": "mild" | "moderate" | "severe" }. Only allergies or intolerances the document states.
 - note: { "text": string } for anything clinically relevant that fits no other kind.
 
 Rules:

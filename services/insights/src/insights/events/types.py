@@ -13,7 +13,9 @@ NO_SHOW_RISK_TYPE: Final = "petportal.insight.no_show_risk.v1"
 type AppointmentStatus = Literal["requested", "confirmed", "completed", "cancelled", "no_show"]
 type Species = Literal["dog", "cat", "rabbit", "bird", "reptile", "other"]
 type Urgency = Literal["routine", "soon", "urgent"]
-type RecordKind = Literal["weight", "vaccination", "medication", "visit", "note"]
+type RecordKind = Literal[
+    "weight", "vaccination", "medication", "visit", "note", "lab", "imaging", "procedure", "allergy"
+]
 
 APPOINTMENT_STATUSES: Final[tuple[AppointmentStatus, ...]] = (
     "requested",

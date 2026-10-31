@@ -10,6 +10,9 @@ public static class BillableRecordExtractor
     public const string VaccinationKind = "vaccination";
     public const string MedicationKind = "medication";
     public const string VisitKind = "visit";
+    public const string LabKind = "lab";
+    public const string ImagingKind = "imaging";
+    public const string ProcedureKind = "procedure";
 
     public static IReadOnlyList<BillableRecord> Extract(RecordCreatedData record)
     {
@@ -19,6 +22,9 @@ public static class BillableRecordExtractor
             VaccinationKind => FromNamedRecord(record, "vaccine", PriceCodes.Vaccine),
             MedicationKind => FromNamedRecord(record, "name", PriceCodes.Medication),
             VisitKind => FromVisitMedications(record),
+            LabKind => FromNamedRecord(record, "test", PriceCodes.Lab),
+            ImagingKind => FromNamedRecord(record, "region", PriceCodes.Imaging),
+            ProcedureKind => FromNamedRecord(record, "procedure", PriceCodes.Procedure),
             _ => [],
         };
     }
