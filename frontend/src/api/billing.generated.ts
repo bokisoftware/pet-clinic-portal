@@ -184,6 +184,8 @@ export interface components {
             ownerUserId: string;
             /** Format: uuid */
             appointmentId: string;
+            /** Format: uuid */
+            followUpOfInvoiceId: null | string;
             /** Format: date */
             serviceDate: string;
             /** Format: int64 */
@@ -236,6 +238,8 @@ export interface components {
             petName: string;
             /** Format: uuid */
             appointmentId: string;
+            /** Format: uuid */
+            followUpOfInvoiceId: null | string;
             /** Format: int64 */
             totalCents: number | string;
             currency: string;
@@ -280,6 +284,7 @@ export interface components {
             /** Format: uuid */
             clinicId: string;
             clinicName: null | string;
+            clinicTimezone: null | string;
             currency: string;
             /** Format: date-time */
             updatedAt: string;

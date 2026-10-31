@@ -491,6 +491,7 @@
                     "petName",
                     "ownerUserId",
                     "appointmentId",
+                    "followUpOfInvoiceId",
                     "serviceDate",
                     "totalCents",
                     "currency",
@@ -536,6 +537,13 @@
                     },
                     "appointmentId": {
                         "type": "string",
+                        "format": "uuid"
+                    },
+                    "followUpOfInvoiceId": {
+                        "type": [
+                            "null",
+                            "string"
+                        ],
                         "format": "uuid"
                     },
                     "serviceDate": {
@@ -705,6 +713,7 @@
                     "petId",
                     "petName",
                     "appointmentId",
+                    "followUpOfInvoiceId",
                     "totalCents",
                     "currency",
                     "issuedAt",
@@ -742,6 +751,13 @@
                     },
                     "appointmentId": {
                         "type": "string",
+                        "format": "uuid"
+                    },
+                    "followUpOfInvoiceId": {
+                        "type": [
+                            "null",
+                            "string"
+                        ],
                         "format": "uuid"
                     },
                     "totalCents": {
@@ -897,6 +913,7 @@
                 "required": [
                     "clinicId",
                     "clinicName",
+                    "clinicTimezone",
                     "currency",
                     "updatedAt",
                     "items"
@@ -908,6 +925,12 @@
                         "format": "uuid"
                     },
                     "clinicName": {
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "clinicTimezone": {
                         "type": [
                             "null",
                             "string"

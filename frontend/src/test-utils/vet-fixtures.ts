@@ -94,6 +94,7 @@ export const team: StaffDetail[] = [
 export const priceList: PriceList = {
   clinicId: clinic.id,
   clinicName: clinic.name,
+  clinicTimezone: 'Europe/Berlin',
   currency: 'EUR',
   updatedAt: '2026-05-01T10:00:00Z',
   items: [
@@ -112,6 +113,7 @@ export function invoiceSummary(id: string, over: Partial<InvoiceSummary> = {}): 
     petId: PET_ID,
     petName: 'Rex',
     appointmentId: '88888888-8888-4888-8888-888888888888',
+    followUpOfInvoiceId: null,
     totalCents: 5500,
     currency: 'EUR',
     issuedAt: null,
@@ -136,6 +138,7 @@ export function invoiceDetail(id: string, over: Partial<InvoiceDetail> = {}): In
     petName: 'Rex',
     ownerUserId: OWNER_ID,
     appointmentId: '88888888-8888-4888-8888-888888888888',
+    followUpOfInvoiceId: null,
     serviceDate: '2026-06-17',
     totalCents: 5500,
     currency: 'EUR',
