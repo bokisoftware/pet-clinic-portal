@@ -173,6 +173,18 @@ describe('appointments API', () => {
   })
 
   describe('GET /appointments and /appointments/:id', () => {
+    it('filters by pet for a vet of the clinic', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/api/v1/appointments?petId=${seedPet('max').id}`,
+        headers: authHeader(app, 'anaNovak'),
+      })
+      expect(res.statusCode).toBe(200)
+      const rows = res.json<{ petId: string }[]>()
+      expect(rows.length).toBeGreaterThan(0)
+      expect(rows.every((row) => row.petId === seedPet('max').id)).toBe(true)
+    })
+
     it('owner: own pets only; vet: own clinic with ?mine; admin: ?clinicId required with filters', async () => {
       const mia = await app.inject({ method: 'GET', url: url(), headers: authHeader(app, 'miaWalker') })
       expect(mia.statusCode).toBe(200)

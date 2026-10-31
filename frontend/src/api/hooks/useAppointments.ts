@@ -6,6 +6,7 @@ export const APPOINTMENTS_KEY = ['appointments'] as const
 
 export type AppointmentFilters = {
   mine?: boolean
+  petId?: string
   status?: AppointmentStatus
   from?: string
   to?: string

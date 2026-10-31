@@ -57,6 +57,7 @@ export const CancelAppointmentBody = Type.Object({
 export const AppointmentsListQuery = Type.Object({
   clinicId: AdminClinicId,
   mine: Type.Optional(Type.Boolean()),
+  petId: Type.Optional(Id),
   status: Type.Optional(AppointmentStatusSchema),
   from: Type.Optional(DateTime),
   to: Type.Optional(DateTime),

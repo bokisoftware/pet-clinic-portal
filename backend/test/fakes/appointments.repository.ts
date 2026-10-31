@@ -258,6 +258,7 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
 
 function matches(a: Appointment, f: AppointmentFilters): boolean {
   if (f.vetUserId && a.vetUserId !== f.vetUserId) return false
+  if (f.petId && a.petId !== f.petId) return false
   if (f.status && a.status !== f.status) return false
   if (f.from && a.startsAt < f.from) return false
   if (f.to && a.startsAt >= f.to) return false

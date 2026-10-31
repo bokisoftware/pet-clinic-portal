@@ -35,7 +35,13 @@ export type CreateAppointmentInput = {
   durationMinutes: number
   reason: string
 }
-export type ListFilters = { mine?: boolean; status?: AppointmentStatus; from?: string; to?: string }
+export type ListFilters = {
+  mine?: boolean
+  petId?: string
+  status?: AppointmentStatus
+  from?: string
+  to?: string
+}
 export type AppointmentDetail = AppointmentView
 
 export type Brief = {
@@ -187,6 +193,7 @@ export class AppointmentsService {
     if (filters.status) repoFilters.status = filters.status
     if (filters.from) repoFilters.from = new Date(filters.from)
     if (filters.to) repoFilters.to = new Date(filters.to)
+    if (filters.petId) repoFilters.petId = filters.petId
     if (actor.role === 'owner') {
       const owner = await requireOwner(this.owners, actor)
       return this.appointments.listForOwner(owner.clinicId, owner.id, repoFilters)

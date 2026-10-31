@@ -4347,6 +4347,7 @@ export interface paths {
                     /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
                     clinicId?: string;
                     mine?: boolean;
+                    petId?: string;
                     status?: "requested" | "confirmed" | "completed" | "cancelled" | "no_show";
                     from?: string;
                     to?: string;

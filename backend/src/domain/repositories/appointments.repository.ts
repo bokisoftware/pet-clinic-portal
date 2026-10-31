@@ -46,6 +46,7 @@ export type DurationTotal = { count: number; minutes: number }
 
 export type AppointmentFilters = {
   vetUserId?: string
+  petId?: string
   status?: AppointmentStatus
   from?: Date
   to?: Date
@@ -107,6 +108,7 @@ function adminClauses(f: AdminFilters): (SQL | undefined)[] {
 function filterClauses(f: AppointmentFilters): (SQL | undefined)[] {
   return [
     f.vetUserId ? eq(appointments.vetUserId, f.vetUserId) : undefined,
+    f.petId ? eq(appointments.petId, f.petId) : undefined,
     f.status ? eq(appointments.status, f.status) : undefined,
     f.from ? gte(appointments.startsAt, f.from) : undefined,
     f.to ? lt(appointments.startsAt, f.to) : undefined,
