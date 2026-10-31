@@ -35,8 +35,8 @@ const page = {
 
 const silent = { warn: vi.fn() }
 
-function respond(status: number, body: unknown): typeof fetch {
-  return vi.fn(async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch
+function respond(status: number, body: unknown) {
+  return vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }))
 }
 
 describe('billing client', () => {
@@ -80,9 +80,9 @@ describe('billing client', () => {
         respond(200, { odd: true }),
       ).recentForPet('p'),
     ).toEqual([])
-    const failing = vi.fn(async () => {
+    const failing = vi.fn<typeof fetch>(async () => {
       throw new Error('connection refused')
-    }) as unknown as typeof fetch
+    })
     expect(
       await new BillingHttpClient('http://b', () => 't', silent, 1000, failing).recentForPet('p'),
     ).toEqual([])

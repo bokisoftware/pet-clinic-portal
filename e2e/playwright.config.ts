@@ -18,9 +18,15 @@ export default defineConfig({
     { name: 'smoke', testMatch: /auth\/login\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'chromium',
-      testIgnore: /auth\/login\.spec\.ts/,
+      testIgnore: [/auth\/login\.spec\.ts/, /phone\//],
       dependencies: ['smoke'],
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'phone',
+      testMatch: /phone\/.*\.spec\.ts/,
+      dependencies: ['smoke'],
+      use: { ...devices['Pixel 7'] },
     },
   ],
 })

@@ -1,0 +1,142 @@
+# Deploy
+
+Two ways to run the production images outside Docker Compose:
+
+- `k8s/`: Kubernetes manifests built with kustomize.
+- `podman/`: one pod for `podman kube play`.
+
+Both run the same six workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
+insights and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
+runs with `AI_PROVIDER=fake`, so nothing needs a GPU. Insights AI features (records import) and
+the api assistant need the local models, which are optional.
+
+## Images
+
+The manifests use `petportal/api`, `petportal/web`, `petportal/billing` and
+`petportal/insights`. Build them with the tag `local`:
+
+```sh
+docker compose -p petportal-kube -f docker-compose.yml --profile platform build api web billing insights
+for n in api web billing insights; do docker tag petportal-kube-$n petportal/$n:local; done
+```
+
+The host has no buildx, and the api and web Dockerfiles use `RUN --mount=type=cache`, which the
+legacy `docker build` rejects. Compose builds with BuildKit. The separate project name keeps the
+`pet-portal-*` image tags of the running compose stack untouched.
+
+With Podman: `podman build --target runtime -t petportal/api:local backend`, and the same for
+`frontend` (`petportal/web:local`), `podman build -t petportal/billing:local -f
+services/billing/src/Billing.Api/Dockerfile services/billing` and `podman build -t
+petportal/insights:local services/insights`.
+
+## Kubernetes layout
+
+| Path | What |
+|---|---|
+| `k8s/base` | Namespace `petportal`, Postgres and Kafka StatefulSets with PVCs, api, billing, insights and web Deployments and Services, the `migrate` Job, an Ingress for `petportal.localtest.me`, a PodDisruptionBudget for web, ConfigMaps and the Secret |
+| `k8s/components/seed` | The demo `seed` Job (runs the migrations in an init container first) |
+| `k8s/components/local-models` | llm, embed and rerank (llama.cpp, CUDA) and the api settings that point at them |
+| `k8s/components/api-scaling` | HorizontalPodAutoscaler (2 to 4) and PodDisruptionBudget for the api |
+| `k8s/overlays/local` | kind: images `:local`, seed, ingress-nginx, one web replica, `COOKIE_SECURE=false`, dev secrets |
+| `k8s/overlays/cluster` | Template for a real cluster: registry images, real secrets, real host |
+
+Every workload runs as a non-root user with a read-only root filesystem, no capabilities and the
+`RuntimeDefault` seccomp profile, except Kafka, whose image writes its generated config into the
+image filesystem. nginx runs as uid 101 on port 80 through the pod sysctl
+`net.ipv4.ip_unprivileged_port_start=0`.
+
+Probes: api `GET /health`; billing and insights `GET /health` for readiness and a TCP check for
+liveness, because their `/health` fails while Postgres is down and a restart would not help;
+Postgres `pg_isready`; Kafka `kafka-broker-api-versions.sh` for readiness.
+
+## Run on kind
+
+Needs `kind`, `kubectl` (kustomize is built in) and the images above.
+
+```sh
+kind create cluster --name petportal --config deploy/k8s/overlays/local/kind-cluster.yaml
+kind load docker-image --name petportal petportal/api:local petportal/web:local petportal/billing:local petportal/insights:local
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
+kubectl -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
+kubectl apply -k deploy/k8s/overlays/local
+kubectl -n petportal wait --for=condition=complete job/migrate job/seed --timeout=600s
+```
+
+Open http://petportal.localtest.me:18080 (`localtest.me` resolves to 127.0.0.1; the kind config
+maps host port 18080 to the ingress controller). Without the ingress:
+`kubectl -n petportal port-forward svc/web 8088:80` and open http://localhost:8088.
+
+Billing and insights build their data from the seed's Kafka events; invoices appear within a
+minute of the seed finishing.
+
+Remove everything with `kind delete cluster --name petportal`.
+
+## Run on another cluster
+
+1. Push the four images to a registry and set their names and tags in
+   `k8s/overlays/cluster/kustomization.yaml`.
+2. `cp deploy/k8s/overlays/cluster/secrets.env.example deploy/k8s/overlays/cluster/secrets.env`
+   and fill in real values. `secrets.env` is git-ignored.
+3. Set the Ingress host in the same kustomization. The base Ingress has no `ingressClassName`, so
+   the cluster's default class is used; add one the way `overlays/local` does if needed.
+4. `kubectl apply -k deploy/k8s/overlays/cluster`.
+
+The cluster overlay does not include the seed; add `../../components/seed` under `components:` for
+demo data. The seed truncates every api table, so never add it to a cluster with real data.
+
+Assumptions: a default StorageClass for the two 5 Gi PVCs, cluster DNS at
+`kube-dns.kube-system.svc.cluster.local` with the domain `cluster.local`, and the namespace
+`petportal`. nginx resolves billing and insights at request time with its own resolver, which
+does not use search domains, so `k8s/base/web.env` holds their full names. Changing the namespace
+or cluster domain means changing that file.
+
+The `migrate` Job deletes itself an hour after it finishes, so the next `kubectl apply` runs the
+migrations again (they are idempotent). Before a new image tag, delete a finished Job that still
+exists: `kubectl -n petportal delete job migrate --ignore-not-found`.
+
+## Secrets
+
+The Secret `petportal-secrets` holds `POSTGRES_PASSWORD`, `JWT_SECRET` (at least 16 characters;
+the same value signs and verifies tokens in api, billing and insights) and `AI_API_KEY` (optional).
+The base generates it from `k8s/base/secrets.env.example`, which holds placeholders. Each overlay
+replaces it with `secretGenerator` and `behavior: replace`: `overlays/local/secrets.dev.env` holds
+the dev values used by compose, `overlays/cluster/secrets.env` is created by hand and never
+committed. The generated name carries a content hash, so changing a value rolls the pods that use
+it. The connection strings are built in the pod spec from `POSTGRES_USER` in the `db-config`
+ConfigMap and the password, so the password must not contain characters that need escaping in a
+URL or an Npgsql connection string.
+
+## Scaling
+
+The api runs one replica. Socket.io has no cross-instance adapter and the browser client starts
+with long polling, so more replicas need sticky sessions and an adapter before realtime
+notifications work everywhere. `components/api-scaling` adds the HPA, a PDB and
+`sessionAffinity: ClientIP` on the api Service for when that is in place; the HPA needs
+metrics-server. Billing and insights run one replica each: both run schedulers and insights trains
+its model in process. Postgres and Kafka are single instances.
+
+## Local models
+
+`components/local-models` adds llm, embed and rerank Deployments and Services with the same
+models and flags as compose, and switches the api to `AI_PROVIDER=openai-compatible`. llm and
+rerank request `nvidia.com/gpu: 1` each, so the node needs the NVIDIA device plugin and either two
+GPUs or GPU time-slicing. The models are read from a 40 Gi PVC named `models`; copy the GGUF files
+into it (or patch the volume to a hostPath) before the pods can start. Add it to an overlay:
+
+```yaml
+components:
+  - ../../components/local-models
+```
+
+This component renders and validates but was not run on a cluster.
+
+## Check the manifests
+
+```sh
+kubectl kustomize deploy/k8s/overlays/local > /tmp/petportal.yaml
+docker run --rm -v /tmp/petportal.yaml:/m.yaml:ro ghcr.io/yannh/kubeconform:latest -strict -summary -kubernetes-version 1.34.0 /m.yaml
+```
+
+## Podman
+
+See `podman/README.md`.

@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+here=$(cd "$(dirname "$0")" && pwd)
+podman=${PODMAN:-podman}
+
+$podman kube play --replace "$here/petportal.yaml"
+
+i=0
+until $podman exec petportal-db pg_isready -h 127.0.0.1 -U pet_portal -d pet_portal >/dev/null 2>&1; do
+  i=$((i + 1))
+  [ "$i" -gt 60 ] && echo "postgres did not become ready" && exit 1
+  sleep 2
+done
+
+$podman exec petportal-api node dist/domain/migrate.js
+
+if [ "${SEED:-1}" = "1" ]; then
+  $podman exec -e NODE_ENV=development petportal-api node dist/domain/seed/index.js
+fi
+
+i=0
+until $podman exec petportal-api wget -qO- http://127.0.0.1:3000/health >/dev/null 2>&1; do
+  i=$((i + 1))
+  [ "$i" -gt 60 ] && echo "api did not become healthy" && exit 1
+  sleep 2
+done
+
+echo "web: http://localhost:8088"

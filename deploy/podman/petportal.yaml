@@ -1,0 +1,193 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: petportal-secrets
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: pet_portal
+  JWT_SECRET: dev-only-jwt-secret-not-for-production-use
+  DATABASE_URL: postgres://pet_portal:pet_portal@127.0.0.1:5432/pet_portal
+  BILLING_CONNECTION: Host=127.0.0.1;Database=billing;Username=pet_portal;Password=pet_portal
+  INSIGHTS_DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:5432/insights
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: petportal-pgdata
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: petportal-kafkadata
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: petportal
+  labels:
+    app.kubernetes.io/name: petportal
+    app.kubernetes.io/part-of: petportal
+spec:
+  restartPolicy: Always
+  containers:
+    - name: db
+      image: pgvector/pgvector:pg16
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: POSTGRES_USER
+          value: pet_portal
+        - name: POSTGRES_DB
+          value: pet_portal
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: POSTGRES_PASSWORD
+      volumeMounts:
+        - name: pgdata
+          mountPath: /var/lib/postgresql/data
+    - name: kafka
+      image: apache/kafka:4.1.0
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: KAFKA_NODE_ID
+          value: "1"
+        - name: KAFKA_PROCESS_ROLES
+          value: broker,controller
+        - name: KAFKA_LISTENERS
+          value: PLAINTEXT://:9092,CONTROLLER://:9093
+        - name: KAFKA_ADVERTISED_LISTENERS
+          value: PLAINTEXT://127.0.0.1:9092
+        - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+          value: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+        - name: KAFKA_CONTROLLER_LISTENER_NAMES
+          value: CONTROLLER
+        - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+          value: 1@127.0.0.1:9093
+        - name: KAFKA_INTER_BROKER_LISTENER_NAME
+          value: PLAINTEXT
+        - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+          value: "1"
+        - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+          value: "1"
+        - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+          value: "1"
+        - name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS
+          value: "0"
+        - name: KAFKA_NUM_PARTITIONS
+          value: "3"
+        - name: KAFKA_LOG_DIRS
+          value: /var/lib/kafka/data/logs
+        - name: KAFKA_HEAP_OPTS
+          value: -Xms512m -Xmx512m
+      volumeMounts:
+        - name: kafkadata
+          mountPath: /var/lib/kafka/data
+    - name: api
+      image: petportal/api:local
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: NODE_ENV
+          value: production
+        - name: PORT
+          value: "3000"
+        - name: LOG_LEVEL
+          value: info
+        - name: COOKIE_SECURE
+          value: "false"
+        - name: AI_PROVIDER
+          value: fake
+        - name: JOBS_ENABLED
+          value: "true"
+        - name: EVENTS_ENABLED
+          value: "true"
+        - name: KAFKA_BROKERS
+          value: 127.0.0.1:9092
+        - name: BILLING_URL
+          value: http://127.0.0.1:8080
+        - name: INSIGHTS_URL
+          value: http://127.0.0.1:8000
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: DATABASE_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: JWT_SECRET
+    - name: billing
+      image: petportal/billing:local
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: Kafka__BootstrapServers
+          value: 127.0.0.1:9092
+        - name: Billing__AutoIssueAfterHours
+          value: "24"
+        - name: Billing__AutoPayIssuedOlderThanDays
+          value: "21"
+        - name: ConnectionStrings__Billing
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: BILLING_CONNECTION
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: JWT_SECRET
+    - name: insights
+      image: petportal/insights:local
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: 127.0.0.1:9092
+        - name: AI_BASE_URL
+          value: http://127.0.0.1:8180/v1
+        - name: LOG_LEVEL
+          value: INFO
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: INSIGHTS_DATABASE_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: JWT_SECRET
+    - name: web
+      image: petportal/web:local
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: API_UPSTREAM
+          value: 127.0.0.1
+        - name: BILLING_UPSTREAM
+          value: 127.0.0.1
+        - name: INSIGHTS_UPSTREAM
+          value: 127.0.0.1
+        - name: DNS_RESOLVER
+          value: 127.0.0.1
+      ports:
+        - containerPort: 80
+          hostPort: 8088
+  volumes:
+    - name: pgdata
+      persistentVolumeClaim:
+        claimName: petportal-pgdata
+    - name: kafkadata
+      persistentVolumeClaim:
+        claimName: petportal-kafkadata

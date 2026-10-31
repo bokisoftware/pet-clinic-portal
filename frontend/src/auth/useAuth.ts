@@ -10,7 +10,7 @@ import {
   type RegisterInput,
   type SignupInput,
 } from '../api/hooks/useAuthApi'
-import { clearSession, getAuthState, setSession, subscribeAuth } from './store'
+import { endSession, getAuthState, setSession, subscribeAuth } from './store'
 
 let bootstrapped = false
 
@@ -48,12 +48,9 @@ export function useAuth() {
   }
 
   async function logout() {
-    try {
-      await logoutRequest()
-    } finally {
-      clearSession()
-      queryClient.clear()
-    }
+    endSession()
+    queryClient.clear()
+    await logoutRequest().catch(() => undefined)
   }
 
   return { ...state, login, register, signup, logout }

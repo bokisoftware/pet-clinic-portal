@@ -1,6 +1,6 @@
 import createClient, { type Middleware } from 'openapi-fetch'
 import type { paths } from './client.generated'
-import { clearSession, getAccessToken, setSession } from '../auth/store'
+import { clearSession, getAccessToken, sessionGeneration, setSession } from '../auth/store'
 
 export type ApiErrorBody = { error: { code: string; message: string; details?: unknown } }
 
@@ -74,6 +74,7 @@ let refreshInFlight: Promise<boolean> | null = null
 
 export function refreshSession(): Promise<boolean> {
   refreshInFlight ??= (async () => {
+    const generation = sessionGeneration()
     try {
       const res = await fetch(`${ORIGIN}${AUTH_PREFIX}refresh`, {
         method: 'POST',
@@ -84,6 +85,7 @@ export function refreshSession(): Promise<boolean> {
         return false
       }
       const body: RefreshResponse = await res.json()
+      if (generation !== sessionGeneration()) return false
       setSession(body.accessToken, body.user)
       return true
     } catch {

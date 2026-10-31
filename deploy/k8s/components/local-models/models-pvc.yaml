@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: models
+  labels:
+    app.kubernetes.io/name: models
+    app.kubernetes.io/instance: petportal
+    app.kubernetes.io/component: local-models
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 40Gi

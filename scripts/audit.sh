@@ -60,7 +60,10 @@ lines() {
 {
   for f in scripts/*.sh; do lines "$f" '^[[:space:]]*#' | grep -v "^$f:1:#!"; done
   for f in backend/Dockerfile frontend/Dockerfile e2e/Dockerfile; do lines "$f" '^[[:space:]]*#' | grep -v ':# syntax='; done
-  for f in docker-compose.yml docker-compose.dev.yml docker-compose.test.yml; do lines "$f" '(^|[[:space:]])#'; done
+  for f in docker-compose.yml docker-compose.dev.yml docker-compose.test.yml docker-compose.serve.yml; do lines "$f" '(^|[[:space:]])#'; done
+  for f in services/billing/src/Billing.Api/Dockerfile services/insights/Dockerfile; do lines "$f" '^[[:space:]]*#' | grep -v ':# syntax='; done
+  for f in deploy/podman/*.sh; do lines "$f" '^[[:space:]]*#' | grep -v "^$f:1:#!"; done
+  find deploy contracts -name '*.yaml' -o -name '*.env' -o -name '*.example' | while read -r f; do lines "$f" '(^|[[:space:]])#'; done
   for f in Makefile .env.example backend/.env.example frontend/nginx.conf; do lines "$f" '^[[:space:]]*#'; done
   for f in backend/src/domain/migrations/*.sql; do lines "$f" '^[[:space:]]*--' | grep -v 'statement-breakpoint'; done
   lines frontend/index.html '<!--'

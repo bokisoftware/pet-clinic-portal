@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: petportal
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: petportal
+      app.kubernetes.io/managed-by: kustomize
+    includeSelectors: false
+    includeTemplates: true
+
+resources:
+  - namespace.yaml
+  - db.yaml
+  - kafka.yaml
+  - api.yaml
+  - migrate-job.yaml
+  - billing.yaml
+  - insights.yaml
+  - web.yaml
+  - ingress.yaml
+
+configMapGenerator:
+  - name: db-config
+    envs: [db.env]
+  - name: api-config
+    envs: [api.env]
+  - name: billing-config
+    envs: [billing.env]
+  - name: insights-config
+    envs: [insights.env]
+  - name: web-config
+    envs: [web.env]
+
+secretGenerator:
+  - name: petportal-secrets
+    envs: [secrets.env.example]
+
+images:
+  - name: petportal/api
+  - name: petportal/web
+  - name: petportal/billing
+  - name: petportal/insights

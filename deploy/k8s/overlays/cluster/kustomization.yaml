@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: petportal
+
+resources:
+  - ../../base
+
+images:
+  - name: petportal/api
+    newName: registry.example.com/petportal/api
+    newTag: "1.0.0"
+  - name: petportal/web
+    newName: registry.example.com/petportal/web
+    newTag: "1.0.0"
+  - name: petportal/billing
+    newName: registry.example.com/petportal/billing
+    newTag: "1.0.0"
+  - name: petportal/insights
+    newName: registry.example.com/petportal/insights
+    newTag: "1.0.0"
+
+secretGenerator:
+  - name: petportal-secrets
+    behavior: replace
+    envs: [secrets.env]
+
+patches:
+  - target:
+      kind: Ingress
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: petportal.example.com

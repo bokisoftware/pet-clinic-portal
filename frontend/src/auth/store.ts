@@ -9,6 +9,7 @@ export type AuthState = {
 }
 
 let state: AuthState = { status: 'loading', accessToken: null, user: null }
+let logoutGeneration = 0
 const listeners = new Set<() => void>()
 
 function emit() {
@@ -38,6 +39,15 @@ export function setSession(accessToken: string, user: Me): void {
 export function clearSession(): void {
   state = { status: 'anonymous', accessToken: null, user: null }
   emit()
+}
+
+export function endSession(): void {
+  logoutGeneration += 1
+  clearSession()
+}
+
+export function sessionGeneration(): number {
+  return logoutGeneration
 }
 
 export function homeFor(user: Me): string {

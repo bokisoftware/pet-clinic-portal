@@ -17,7 +17,8 @@ PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 
 .PHONY: help up serve down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
-        typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build
+        typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build \
+        serve kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
@@ -145,6 +146,45 @@ prod-build: ## build the runtime images (through compose, which uses BuildKit) a
 	$(COMPOSE_BASE) build api web
 	docker tag pet-portal-api pet-portal-api:local
 	docker tag pet-portal-web pet-portal-web:local
+
+KIND         ?= kind
+KUBECTL      ?= kubectl
+KIND_CLUSTER ?= petportal
+KUBE_IMAGES  := api web billing insights
+INGRESS_NGINX := https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
+
+kube-images: backend/.env ## build the runtime images as petportal/<name>:local
+	$(COMPOSE_BASE) -p petportal-kube --profile platform build $(KUBE_IMAGES)
+	for n in $(KUBE_IMAGES); do docker tag petportal-kube-$$n petportal/$$n:local; done
+
+kube-check: ## render the local overlay and validate it with kubeconform
+	$(KUBECTL) kustomize deploy/k8s/overlays/local > /tmp/petportal-local.yaml
+	docker run --rm -v /tmp/petportal-local.yaml:/m.yaml:ro ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary -kubernetes-version 1.34.0 /m.yaml
+
+kube-up: kube-images ## kind cluster with ingress-nginx and the local overlay on http://petportal.localtest.me:18080
+	$(KIND) get clusters | grep -qx $(KIND_CLUSTER) || $(KIND) create cluster --name $(KIND_CLUSTER) --config deploy/k8s/overlays/local/kind-cluster.yaml --wait 120s
+	$(KIND) load docker-image --name $(KIND_CLUSTER) $(foreach n,$(KUBE_IMAGES),petportal/$(n):local)
+	$(KUBECTL) apply -f $(INGRESS_NGINX)
+	$(KUBECTL) -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
+	$(KUBECTL) apply -k deploy/k8s/overlays/local
+	$(KUBECTL) -n petportal wait --for=condition=complete job/migrate job/seed --timeout=600s
+	for d in api web billing insights; do $(KUBECTL) -n petportal rollout status deployment/$$d --timeout=300s; done
+	@echo "web: http://petportal.localtest.me:18080"
+
+kube-down: ## delete the kind cluster
+	$(KIND) delete cluster --name $(KIND_CLUSTER)
+
+podman-images: ## build the runtime images with podman as petportal/<name>:local
+	podman build --target runtime -t petportal/api:local backend
+	podman build --target runtime -t petportal/web:local frontend
+	podman build -t petportal/billing:local -f services/billing/src/Billing.Api/Dockerfile services/billing
+	podman build -t petportal/insights:local services/insights
+
+podman-up: ## run the stack as one pod with podman kube play on http://localhost:8088
+	sh deploy/podman/up.sh
+
+podman-down: ## remove the podman pod (keeps the volumes)
+	sh deploy/podman/down.sh
 
 lock: lock-api lock-web lock-e2e ## regenerate all lockfiles (after editing a package.json)
 

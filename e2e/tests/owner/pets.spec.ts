@@ -12,7 +12,11 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-list-page')).toContainText('Pepper')
     await expect(page.getByTestId('pet-list-page')).not.toContainText(pet('luna').name)
 
-    await page.getByTestId('pet-item').filter({ hasText: pet('max').name }).getByTestId('pet-link').click()
+    await page
+      .getByTestId('pet-item')
+      .filter({ hasText: pet('max').name })
+      .getByTestId('pet-link')
+      .click()
     await expect(page).toHaveURL(/\/portal\/[^/]+\/pets\/[0-9A-Za-z]{1,22}$/)
     expect(page.url()).not.toContain(pet('max').id)
     await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name)
