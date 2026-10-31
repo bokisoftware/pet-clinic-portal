@@ -6,6 +6,7 @@ const owner: Me = {
   id: 'u1',
   email: 'o@x',
   role: 'owner',
+  roles: ['owner'],
   displayName: 'Mia',
   clinicId: 'c1',
   clinicSlug: 'north-paws',
@@ -61,6 +62,7 @@ describe('notificationLink', () => {
       notificationLink(n('insight.no_show_risk', { appointmentId: '00000000-0000-4000-8000-0000000000a1' }), {
         ...owner,
         role: 'vet',
+        roles: ['vet'],
       }),
     ).toMatch(/^\/clinic\/appointments\//)
   })

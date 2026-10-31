@@ -24,6 +24,7 @@ export function userRows(
       displayName: u.displayName,
       specialties: u.role === 'vet' ? (SPECIALTIES[key] ?? []) : null,
       isManager: managerIds.has(u.id),
+      isAdmin: u.isAdmin ?? false,
       isActive: true,
     }
   })

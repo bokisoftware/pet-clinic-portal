@@ -70,7 +70,7 @@ describe('staff and admin login pages', () => {
     await user.click(screen.getByTestId('demo-account-button'))
     await user.click(await screen.findByTestId('demo-account-option'))
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics'))
-    expect(body).toEqual({ email: 'admin@test.com', password: 'Passw0rd!' })
+    expect(body).toEqual({ email: 'admin@test.com', password: 'Passw0rd!', as: 'admin' })
   })
 
   it('redirects a signed-in admin away from the admin login', () => {

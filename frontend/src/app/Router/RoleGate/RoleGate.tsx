@@ -9,7 +9,7 @@ import { LoadingState } from '../../../components/LoadingState'
 type Props = { role: Role }
 
 export function RoleGate({ role }: Props) {
-  const { status, user, logout } = useAuth()
+  const { status, user, logout, switchRole } = useAuth()
   const { clinicSlug } = useParams()
   const slugMismatch =
     status === 'authenticated' &&
@@ -18,11 +18,23 @@ export function RoleGate({ role }: Props) {
     clinicSlug !== undefined &&
     user.clinicSlug !== clinicSlug
 
+  const staffRole = role === 'owner' ? null : role
+  const switching =
+    status === 'authenticated' &&
+    user !== null &&
+    staffRole !== null &&
+    user.role !== staffRole &&
+    user.roles.includes(staffRole)
+
   useEffect(() => {
     if (slugMismatch) void logout()
   }, [slugMismatch, logout])
 
-  if (status === 'loading' || slugMismatch) {
+  useEffect(() => {
+    if (switching && staffRole) void switchRole(staffRole).catch(() => logout())
+  }, [switching, staffRole, switchRole, logout])
+
+  if (status === 'loading' || slugMismatch || switching) {
     return (
       <div className="role-gate">
         <LoadingState label="Checking your session" />

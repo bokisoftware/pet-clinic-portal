@@ -85,6 +85,13 @@
       "when": 1793481311599,
       "tag": "0011_client_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793484238510,
+      "tag": "0012_admin_vets",
+      "breakpoints": true
     }
   ]
 }

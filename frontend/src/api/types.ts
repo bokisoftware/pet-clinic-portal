@@ -71,3 +71,4 @@ export type VisitDraft = Json<paths['/api/v1/pets/{id}/visit-notes/structure']['
 export type Brief = Json<paths['/api/v1/appointments/{id}/brief']['get']['responses']['200']>
 
 export type AdminAnswer = Json<paths['/api/v1/admin/ask']['post']['responses']['200']>
+export type Administrator = Json<paths['/api/v1/admin/administrators']['get']['responses']['200']>[number]

@@ -1,0 +1,2 @@
+ALTER TABLE "users" ADD COLUMN "is_admin" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_admin_flag_vets_only_check" CHECK (not "users"."is_admin" or "users"."role" = 'vet');

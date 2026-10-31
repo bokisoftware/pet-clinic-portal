@@ -89,6 +89,30 @@ describe('AppShell', () => {
     expect(screen.getByText('Patients page')).toBeInTheDocument()
   })
 
+  it('switches a vet who is also an admin to the admin console', async () => {
+    let requested: unknown
+    server.use(
+      http.post('/api/v1/auth/role', async ({ request }) => {
+        requested = await request.json()
+        return HttpResponse.json({
+          accessToken: 'admin-token',
+          user: { ...vetUser, role: 'admin', roles: ['vet', 'admin'] },
+        })
+      }),
+    )
+    setSession('tok', { ...vetUser, roles: ['vet', 'admin'] })
+    const { user } = renderShell()
+    await user.click(screen.getByTestId('switch-role-button'))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics'))
+    expect(requested).toEqual({ role: 'admin' })
+    expect(getAuthState().user?.role).toBe('admin')
+  })
+
+  it('offers no switch to an account with one role', () => {
+    renderShell()
+    expect(screen.queryByTestId('switch-role-button')).not.toBeInTheDocument()
+  })
+
   it('logs out, ends the session and returns to the clinic login', async () => {
     const { user } = renderShell()
     await user.click(screen.getByRole('button', { name: 'Log out' }))

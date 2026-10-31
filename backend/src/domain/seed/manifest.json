@@ -30,6 +30,7 @@
       "role": "vet",
       "clinic": "northPaws",
       "displayName": "Dr. Ana Novak",
+      "isAdmin": true,
       "expectedUnread": 1
     },
     "benCarter": {

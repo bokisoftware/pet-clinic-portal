@@ -9,6 +9,7 @@ import {
   LogoutResponse,
   MeResponse,
   RegisterBody,
+  SwitchRoleBody,
   SignupBody,
   UpdateProfileBody,
 } from '../schemas/auth.schema.js'
@@ -73,6 +74,22 @@ export function authController(
     )
 
     app.post(
+      '/auth/role',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['auth'],
+          summary: 'Switch the session to another role this account holds (vet ⇄ admin)',
+          security: [{ bearerAuth: [] }],
+          body: SwitchRoleBody,
+          response: { 200: AuthResponse, ...errorResponses(400, 401, 403) },
+        },
+      },
+      async (request, reply) =>
+        send(reply, 200, await service.switchRole(request.user.sub, request.body.role)),
+    )
+
+    app.post(
       '/auth/login',
       {
         schema: {
@@ -123,7 +140,7 @@ export function authController(
           response: { 200: MeResponse, ...errorResponses(401) },
         },
       },
-      async (request) => service.me(request.user.sub),
+      async (request) => service.me(request.user.sub, request.user.role),
     )
 
     app.patch(
@@ -138,7 +155,7 @@ export function authController(
           response: { 200: MeResponse, ...errorResponses(400, 401) },
         },
       },
-      async (request) => service.updateProfile(request.user.sub, request.body),
+      async (request) => service.updateProfile(request.user.sub, request.body, request.user.role),
     )
 
     app.post(
@@ -154,7 +171,7 @@ export function authController(
         },
       },
       async (request, reply) => {
-        const result = await service.changePassword(request.user.sub, request.body)
+        const result = await service.changePassword(request.user.sub, request.body, request.user.role)
         request.server.activeUsers.forget(request.user.sub)
         return send(reply, 200, result)
       },

@@ -17,6 +17,7 @@ const ManifestSchema = Type.Object({
       id: Id,
       email: Type.String({ format: 'email' }),
       role: Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]),
+      isAdmin: Type.Optional(Type.Boolean()),
       clinic: Type.Union([Type.String(), Type.Null()]),
       displayName: Type.String(),
       expectedUnread: Type.Integer({ minimum: 0 }),

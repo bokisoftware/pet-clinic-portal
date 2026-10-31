@@ -31,7 +31,7 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
   const { user } = useAuth()
   const slug = user?.clinicSlug ?? undefined
   const clinic = useClinic(slug)
-  const staff = useClinicStaff(slug)
+  const staff = useClinicStaff(open ? slug : undefined)
   const patients = usePatients(undefined, false, open && !patient)
   const create = useCreateAppointment()
   const timeZone = clinic.data?.timezone

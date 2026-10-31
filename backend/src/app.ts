@@ -16,6 +16,7 @@ import { SocketIoPublisher } from './common/realtime/socket-io.publisher.js'
 import { socketPlugin } from './common/realtime/socket.plugin.js'
 import { systemClock, type Clock } from './common/time.js'
 import { adminController } from './controllers/admin.controller.js'
+import { administratorsController } from './controllers/administrators.controller.js'
 import { appointmentsController } from './controllers/appointments.controller.js'
 import { assistantController } from './controllers/assistant.controller.js'
 import { authController } from './controllers/auth.controller.js'
@@ -48,6 +49,7 @@ import { RecordsRepository, type RecordsRepo } from './domain/repositories/recor
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
 import { HealthResponse } from './schemas/common.schema.js'
 import { AdminService } from './services/admin.service.js'
+import { AdministratorsService } from './services/administrators.service.js'
 import { AssistantService } from './services/assistant.service.js'
 import { AuthService } from './services/auth.service.js'
 import { ClientsService } from './services/clients.service.js'
@@ -81,6 +83,7 @@ export type Services = {
   appointments: AppointmentsService
   notifications: NotificationsService
   admin: AdminService
+  administrators: AdministratorsService
   assistant: AssistantService
   platformEvents: PlatformEventsService
 }
@@ -157,6 +160,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     notifications,
+    administrators: new AdministratorsService(repos.users),
     admin: new AdminService(repos.clinics, repos.appointments, repos.pets, repos.knowledge, provider, clock),
     assistant: new AssistantService(
       repos.pets,
@@ -286,6 +290,9 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(appointmentsController(deps.services.appointments), { prefix: '/api/v1/appointments' })
   await app.register(notificationsController(deps.services.notifications), {
     prefix: '/api/v1/notifications',
+  })
+  await app.register(administratorsController(deps.services.administrators), {
+    prefix: '/api/v1/admin/administrators',
   })
   await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' })
   await app.register(assistantController(deps.services.assistant), { prefix: '/api/v1' })

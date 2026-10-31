@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { users, type NewUser, type User } from '../schema/users.js'
 
@@ -22,6 +22,8 @@ export interface UsersRepo {
     patch: Partial<NewUser>,
   ): Promise<User | undefined | 'last-manager'>
   deactivateAllInClinic(clinicId: string): Promise<string[]>
+  listAdministrators(): Promise<User[]>
+  setAdminKeepingOne(userId: string, isAdmin: boolean): Promise<User | undefined | 'last-admin'>
 }
 
 export class UsersRepository implements UsersRepo {
@@ -170,4 +172,26 @@ export class UsersRepository implements UsersRepo {
       .returning({ id: users.id })
     return rows.map((row) => row.id)
   }
+
+  async listAdministrators(): Promise<User[]> {
+    return this.db.select().from(users).where(administrators).orderBy(users.displayName)
+  }
+
+  async setAdminKeepingOne(userId: string, isAdmin: boolean): Promise<User | undefined | 'last-admin'> {
+    return this.db.transaction(async (tx) => {
+      const current = await tx.select({ id: users.id }).from(users).where(administrators).for('update')
+      if (!isAdmin && current.length <= 1 && current.some((u) => u.id === userId)) return 'last-admin'
+      const [updated] = await tx
+        .update(users)
+        .set({ isAdmin, tokenVersion: sql`${users.tokenVersion} + 1` })
+        .where(and(eq(users.id, userId), eq(users.role, 'vet')))
+        .returning()
+      return updated
+    })
+  }
 }
+
+const administrators = and(
+  eq(users.isActive, true),
+  or(eq(users.role, 'admin'), and(eq(users.role, 'vet'), eq(users.isAdmin, true))),
+)

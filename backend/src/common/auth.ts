@@ -13,7 +13,7 @@ import { parseDuration } from './time.js'
 export type Role = 'owner' | 'vet' | 'admin'
 
 export type JwtUser = { sub: string; role: Role; clinicId?: string; ver?: number }
-export type RefreshClaims = { sub: string; version: number }
+export type RefreshClaims = { sub: string; version: number; role?: Role }
 
 const JwtUserSchema = Type.Object({
   sub: Type.String(),
@@ -58,6 +58,10 @@ export function requireRole(...roles: Role[]) {
 
 export const requireAuth = requireRole('owner', 'vet', 'admin')
 
+export function isRole(value: unknown): value is Role {
+  return value === 'owner' || value === 'vet' || value === 'admin'
+}
+
 function toJwtUser(payload: unknown): JwtUser {
   if (!Value.Check(JwtUserSchema, payload)) throw new UnauthorizedError('Invalid token payload')
   const user: JwtUser = { sub: payload.sub, role: payload.role }
@@ -101,8 +105,10 @@ export class TokenService {
     return this.signAccessToken({ sub: subject, role: 'service' })
   }
 
-  signRefresh(userId: string, version = 0): string {
-    return this.signRefreshToken({ sub: userId, ver: version })
+  signRefresh(userId: string, version = 0, role?: Role): string {
+    return this.signRefreshToken(
+      role ? { sub: userId, ver: version, act: role } : { sub: userId, ver: version },
+    )
   }
 
   verifyAccess(token: string): JwtUser {
@@ -128,11 +134,14 @@ export class TokenService {
       payload !== null &&
       'sub' in payload &&
       typeof payload.sub === 'string'
-    )
-      return {
+    ) {
+      const claims: RefreshClaims = {
         sub: payload.sub,
         version: 'ver' in payload && typeof payload.ver === 'number' ? payload.ver : 0,
       }
+      if ('act' in payload && isRole(payload.act)) claims.role = payload.act
+      return claims
+    }
     return null
   }
 }

@@ -11,6 +11,7 @@ const owner = {
   id: 'u1',
   email: 'o@x',
   role: 'owner' as const,
+  roles: ['owner' as const],
   displayName: 'Mia',
   clinicId: 'c1',
   clinicSlug: 'north-paws',
@@ -82,5 +83,31 @@ describe('RoleGate', () => {
     await waitFor(() => expect(screen.getByTestId('login')).toBeInTheDocument())
     expect(logoutCalls).toBe(1)
     expect(screen.queryByTestId('pets')).not.toBeInTheDocument()
+  })
+
+  it('switches a vet who is also an admin into the admin role when they open an admin page', async () => {
+    server.use(
+      http.post('/api/v1/auth/role', () =>
+        HttpResponse.json({
+          accessToken: 'admin',
+          user: { ...owner, role: 'admin', roles: ['vet', 'admin'], clinicSlug: null },
+        }),
+      ),
+    )
+    setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] })
+    renderAt('/admin/clinics')
+    expect(await screen.findByTestId('admin')).toBeInTheDocument()
+  })
+
+  it('logs out when the role switch is refused', async () => {
+    server.use(
+      http.post('/api/v1/auth/role', () =>
+        HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
+      ),
+      http.post('/api/v1/auth/logout', () => HttpResponse.json({ ok: true })),
+    )
+    setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] })
+    renderAt('/admin/clinics')
+    expect(await screen.findByTestId('admin-login')).toBeInTheDocument()
   })
 })

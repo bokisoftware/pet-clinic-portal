@@ -3,7 +3,7 @@ import { api, unwrap } from '../client'
 import type { Me } from '../types'
 
 export type LoginCredentials = { email: string; password: string }
-export type LoginInput = LoginCredentials & { clinicSlug?: string }
+export type LoginInput = LoginCredentials & { clinicSlug?: string; as?: 'vet' | 'admin' }
 export type RegisterInput = {
   clinicSlug: string
   email: string
@@ -36,6 +36,10 @@ export async function signupRequest(body: SignupInput): Promise<AuthResult> {
 
 export async function activateRequest(body: ActivateInput): Promise<AuthResult> {
   return unwrap(await api.POST('/api/v1/auth/activate', { body }))
+}
+
+export async function switchRoleRequest(role: 'vet' | 'admin'): Promise<AuthResult> {
+  return unwrap(await api.POST('/api/v1/auth/role', { body: { role } }))
 }
 
 export async function logoutRequest(): Promise<void> {

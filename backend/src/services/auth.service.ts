@@ -1,7 +1,8 @@
 import bcrypt from 'bcryptjs'
-import type { JwtUser, TokenService } from '../common/auth.js'
+import type { JwtUser, Role, TokenService } from '../common/auth.js'
 import {
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   RateLimitError,
   UnauthorizedError,
@@ -23,7 +24,7 @@ export type RegisterInput = {
   displayName: string
   phone: string
 }
-export type LoginInput = { clinicSlug?: string; email: string; password: string }
+export type LoginInput = { clinicSlug?: string; email: string; password: string; as?: 'vet' | 'admin' }
 export type SignupInput = {
   clinicName: string
   address: string
@@ -40,6 +41,7 @@ export type MeView = {
   id: string
   email: string
   role: User['role']
+  roles: Role[]
   displayName: string
   clinicId: string | null
   clinicSlug: string | null
@@ -78,6 +80,10 @@ export function slugFromName(name: string): string {
     .slice(0, 48)
     .replace(/-+$/g, '')
   return slug || 'clinic'
+}
+
+export function rolesOf(user: Pick<User, 'role' | 'isAdmin'>): Role[] {
+  return user.role === 'vet' && user.isAdmin ? ['vet', 'admin'] : [user.role]
 }
 
 export class AuthService {
@@ -204,7 +210,7 @@ export class AuthService {
     return this.issue(updated, await this.slugFor(updated))
   }
 
-  async updateProfile(userId: string, patch: ProfilePatch): Promise<MeView> {
+  async updateProfile(userId: string, patch: ProfilePatch, activeRole?: Role): Promise<MeView> {
     const user = await this.activeUser(userId)
     const changes: { displayName?: string } = {}
     if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim()
@@ -217,10 +223,10 @@ export class AuthService {
         ])
       await this.owners.updatePhone(user.clinicId, user.id, patch.phone.trim())
     }
-    return this.me(updated.id)
+    return this.me(updated.id, activeRole)
   }
 
-  async changePassword(userId: string, change: PasswordChange): Promise<AuthResult> {
+  async changePassword(userId: string, change: PasswordChange, activeRole?: Role): Promise<AuthResult> {
     const user = await this.activeUser(userId)
     if (!(await bcrypt.compare(change.currentPassword, user.passwordHash ?? UNKNOWN_USER_HASH)))
       throw new ValidationError('Invalid password', [{ path: 'currentPassword', message: 'Incorrect' }])
@@ -233,7 +239,7 @@ export class AuthService {
       tokenVersion: user.tokenVersion + 1,
     })
     if (!updated) throw new NotFoundError('Account not found')
-    return this.issue(updated, await this.slugFor(updated))
+    return this.issue(updated, await this.slugFor(updated), activeRole)
   }
 
   private async activeUser(userId: string): Promise<User> {
@@ -273,7 +279,11 @@ export class AuthService {
     const ok = await bcrypt.compare(input.password, user?.passwordHash ?? UNKNOWN_USER_HASH)
     if (!user || !user.isActive || !ok) throw new UnauthorizedError('Invalid credentials')
     this.failedLogins.delete(throttleKey)
-    return this.issue(user, clinicSlug)
+    if (input.as && !rolesOf(user).includes(input.as))
+      throw new ForbiddenError(
+        input.as === 'admin' ? 'This account has no admin access' : 'This account is not clinic staff',
+      )
+    return this.issue(user, clinicSlug, input.as)
   }
 
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
@@ -281,12 +291,18 @@ export class AuthService {
     const user = await this.users.findById(claims.sub)
     if (!user || !user.isActive) throw new UnauthorizedError('Account is not active')
     if (user.tokenVersion !== claims.version) throw new UnauthorizedError('This session has ended')
-    return this.issue(user, await this.slugFor(user))
+    return this.issue(user, await this.slugFor(user), claims.role)
   }
 
-  async me(userId: string): Promise<MeView> {
+  async switchRole(userId: string, role: Role): Promise<AuthResult> {
     const user = await this.activeUser(userId)
-    return toMeView(user, await this.slugFor(user), await this.phoneFor(user))
+    if (!rolesOf(user).includes(role)) throw new ForbiddenError('This account does not have that role')
+    return this.issue(user, await this.slugFor(user), role)
+  }
+
+  async me(userId: string, activeRole?: Role): Promise<MeView> {
+    const user = await this.activeUser(userId)
+    return toMeView(user, activeRoleOf(user, activeRole), await this.slugFor(user), await this.phoneFor(user))
   }
 
   private async phoneFor(user: User): Promise<string | null> {
@@ -301,15 +317,20 @@ export class AuthService {
     return clinic?.slug ?? null
   }
 
-  private async issue(user: User, clinicSlug: string | null): Promise<AuthResult> {
+  private async issue(user: User, clinicSlug: string | null, requested?: Role): Promise<AuthResult> {
+    const role = activeRoleOf(user, requested)
     const claims: JwtUser =
-      user.clinicId === null
-        ? { sub: user.id, role: user.role, ver: user.tokenVersion }
-        : { sub: user.id, role: user.role, clinicId: user.clinicId, ver: user.tokenVersion }
+      user.clinicId === null || role === 'admin'
+        ? { sub: user.id, role, ver: user.tokenVersion }
+        : { sub: user.id, role, clinicId: user.clinicId, ver: user.tokenVersion }
     return {
       accessToken: this.tokens.signAccess(claims),
-      refreshToken: this.tokens.signRefresh(user.id, user.tokenVersion),
-      user: toMeView(user, clinicSlug, await this.phoneFor(user)),
+      refreshToken: this.tokens.signRefresh(
+        user.id,
+        user.tokenVersion,
+        role === user.role ? undefined : role,
+      ),
+      user: toMeView(user, role, clinicSlug, await this.phoneFor(user)),
     }
   }
 }
@@ -318,11 +339,16 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
-function toMeView(user: User, clinicSlug: string | null, phone: string | null): MeView {
+function activeRoleOf(user: User, requested: Role | undefined): Role {
+  return requested && rolesOf(user).includes(requested) ? requested : user.role
+}
+
+function toMeView(user: User, role: Role, clinicSlug: string | null, phone: string | null): MeView {
   return {
     id: user.id,
     email: user.email,
-    role: user.role,
+    role,
+    roles: rolesOf(user),
     displayName: user.displayName,
     clinicId: user.clinicId,
     clinicSlug,

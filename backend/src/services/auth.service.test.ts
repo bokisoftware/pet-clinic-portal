@@ -1,7 +1,13 @@
 import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TokenService } from '../common/auth.js'
-import { ConflictError, RateLimitError, UnauthorizedError, ValidationError } from '../common/errors.js'
+import {
+  ConflictError,
+  ForbiddenError,
+  RateLimitError,
+  UnauthorizedError,
+  ValidationError,
+} from '../common/errors.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
@@ -99,6 +105,53 @@ describe('AuthService', () => {
       const stored = users.rows.find((u) => u.email === 'mia@example.com')
       expect(stored?.passwordHash).not.toBe('Passw0rd!')
       expect(await bcrypt.compare('Passw0rd!', stored?.passwordHash ?? '')).toBe(true)
+    })
+  })
+
+  describe('vet who is also an administrator', () => {
+    const addVet = async (isAdmin: boolean) =>
+      users.create({
+        clinicId: clinicA,
+        email: 'dual@x.com',
+        passwordHash: await bcrypt.hash('Passw0rd!', 4),
+        role: 'vet',
+        displayName: 'Dr. Dual',
+        isAdmin,
+      })
+
+    it('logs in as a vet by default and as an admin when asked, and switches both ways', async () => {
+      await addVet(true)
+      const asVet = await service.login({ email: 'dual@x.com', password: 'Passw0rd!' })
+      expect(asVet.user).toMatchObject({ role: 'vet', roles: ['vet', 'admin'], clinicSlug: 'a' })
+      expect(tokens.verifyAccess(asVet.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA })
+
+      const asAdmin = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' })
+      expect(asAdmin.user.role).toBe('admin')
+      expect(tokens.verifyAccess(asAdmin.accessToken)).toEqual({
+        sub: asAdmin.user.id,
+        role: 'admin',
+        ver: 0,
+      })
+      const refreshed = await service.refresh(asAdmin.refreshToken)
+      expect(refreshed.user.role).toBe('admin')
+
+      const back = await service.switchRole(asAdmin.user.id, 'vet')
+      expect(tokens.verifyAccess(back.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA })
+      expect((await service.refresh(back.refreshToken)).user.role).toBe('vet')
+      expect((await service.me(back.user.id, 'admin')).role).toBe('admin')
+    })
+
+    it('refuses the admin role to a plain vet, at login and on a switch', async () => {
+      const vet = await addVet(false)
+      await expect(
+        service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' }),
+      ).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.switchRole(vet.id, 'admin')).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(
+        service.login({ email: 'admin@x.com', password: 'Passw0rd!', as: 'vet' }),
+      ).rejects.toBeInstanceOf(ForbiddenError)
+      const vetSession = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'vet' })
+      expect(vetSession.user.roles).toEqual(['vet'])
     })
   })
 

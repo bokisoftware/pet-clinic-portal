@@ -6,7 +6,7 @@ export const demoAccountsEnabled = import.meta.env['VITE_DEMO_ACCOUNTS'] !== 'fa
 export const adminDemoEnabled = import.meta.env['VITE_DEMO_ADMIN'] === 'true'
 
 export const STAFF_DEMO_ACCOUNTS: DemoAccount[] = [
-  { label: 'Dr. Ana Novak', detail: 'Clinic manager', email: 'ana.novak@test.com' },
+  { label: 'Dr. Ana Novak', detail: 'Clinic manager and administrator', email: 'ana.novak@test.com' },
   { label: 'Dr. Ben Carter', detail: 'Vet', email: 'ben.carter@test.com' },
   { label: 'Dr. Wei Chen', detail: 'Clinic manager, second clinic', email: 'wei.chen@test.com' },
 ]

@@ -40,8 +40,13 @@ export const ActivateBody = Type.Object({
 
 export const LoginBody = Type.Object({
   clinicSlug: Type.Optional(Type.String({ minLength: 1 })),
+  as: Type.Optional(Type.Union([Type.Literal('vet'), Type.Literal('admin')])),
   email: Type.String({ format: 'email', maxLength: 254 }),
   password: Type.String({ minLength: 1, maxLength: 128 }),
+})
+
+export const SwitchRoleBody = Type.Object({
+  role: Type.Union([Type.Literal('vet'), Type.Literal('admin')]),
 })
 
 export const MeResponse = Type.Object(
@@ -49,6 +54,7 @@ export const MeResponse = Type.Object(
     id: Id,
     email: Type.String(),
     role: RoleSchema,
+    roles: Type.Array(RoleSchema),
     displayName: Type.String(),
     clinicId: Nullable(Id),
     clinicSlug: Nullable(Type.String()),

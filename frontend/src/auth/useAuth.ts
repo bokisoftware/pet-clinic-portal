@@ -7,6 +7,7 @@ import {
   logoutRequest,
   registerRequest,
   signupRequest,
+  switchRoleRequest,
   type ActivateInput,
   type AuthResult,
   type LoginInput,
@@ -51,11 +52,15 @@ export function useAuth() {
     return start(await activateRequest(input))
   }
 
+  async function switchRole(role: 'vet' | 'admin') {
+    return start(await switchRoleRequest(role))
+  }
+
   async function logout() {
     endSession()
     queryClient.clear()
     await logoutRequest().catch(() => undefined)
   }
 
-  return { ...state, login, register, signup, activate, logout }
+  return { ...state, login, register, signup, activate, switchRole, logout }
 }

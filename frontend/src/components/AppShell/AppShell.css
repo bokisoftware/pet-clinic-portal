@@ -92,7 +92,8 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  .shell-logout {
+  .shell-logout,
+  .shell-switch {
     color: var(--mui-palette-text-secondary);
   }
 }

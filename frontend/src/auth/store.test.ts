@@ -5,6 +5,7 @@ const owner = {
   id: 'u1',
   email: 'o@x',
   role: 'owner' as const,
+  roles: ['owner' as const],
   displayName: 'O',
   clinicId: 'c1',
   clinicSlug: 'north-paws',

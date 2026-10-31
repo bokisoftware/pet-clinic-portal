@@ -88,6 +88,18 @@ export class FakeUsersRepository implements UsersRepo {
     })
     return ids
   }
+  async listAdministrators(): Promise<User[]> {
+    return this.rows
+      .filter((u) => u.isActive && (u.role === 'admin' || (u.role === 'vet' && u.isAdmin)))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName))
+  }
+  async setAdminKeepingOne(userId: string, isAdmin: boolean): Promise<User | undefined | 'last-admin'> {
+    const current = await this.listAdministrators()
+    if (!isAdmin && current.length <= 1 && current.some((u) => u.id === userId)) return 'last-admin'
+    const user = this.rows.find((u) => u.id === userId && u.role === 'vet')
+    if (!user) return undefined
+    return this.replace(user, { isAdmin, tokenVersion: user.tokenVersion + 1 })
+  }
 }
 
 export function materializeUser(row: NewUser): User {
@@ -103,6 +115,7 @@ export function materializeUser(row: NewUser): User {
     displayName: row.displayName,
     specialties: row.specialties ?? null,
     isManager: row.isManager ?? false,
+    isAdmin: row.isAdmin ?? false,
     tokenVersion: row.tokenVersion ?? 0,
     isActive: row.isActive ?? true,
     createdAt: row.createdAt ?? base.createdAt,

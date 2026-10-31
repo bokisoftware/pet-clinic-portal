@@ -13,10 +13,12 @@ import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import MenuIcon from '@mui/icons-material/Menu'
 import LogoutIcon from '@mui/icons-material/LogoutOutlined'
+import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
+import ClinicIcon from '@mui/icons-material/LocalHospitalOutlined'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import clsx from 'clsx'
 import { useAuth } from '../../auth/useAuth'
-import { loginFor } from '../../auth/store'
+import { homeFor, loginFor } from '../../auth/store'
 import { NotificationBell } from '../NotificationBell'
 import type { Clinic } from '../../api/types'
 import { describeTodayHours } from '../../lib/clinic'
@@ -34,7 +36,7 @@ const PHONE_QUERY = '(max-width: 719px)'
 const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)'
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
-  const { user, logout } = useAuth()
+  const { user, logout, switchRole } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
@@ -49,6 +51,15 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
     const target = user ? loginFor(user.role, user.clinicSlug) : '/'
     await logout()
     void navigate(target, { replace: true })
+  }
+
+  const otherRole = user?.roles.find(
+    (role): role is 'vet' | 'admin' => role !== user.role && role !== 'owner',
+  )
+
+  async function onSwitch(role: 'vet' | 'admin') {
+    const me = await switchRole(role)
+    void navigate(homeFor(me), { replace: true })
   }
 
   const brand = (
@@ -80,6 +91,18 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
       <Typography className="shell-user" variant="body2" data-testid="shell-user-name" noWrap>
         {user?.displayName}
       </Typography>
+      {otherRole && (
+        <Tooltip title={otherRole === 'admin' ? 'Admin console' : 'Clinic portal'}>
+          <IconButton
+            className="shell-switch"
+            onClick={() => void onSwitch(otherRole)}
+            aria-label={otherRole === 'admin' ? 'Switch to the admin console' : 'Switch to the clinic portal'}
+            data-testid="switch-role-button"
+          >
+            {otherRole === 'admin' ? <AdminIcon fontSize="small" /> : <ClinicIcon fontSize="small" />}
+          </IconButton>
+        </Tooltip>
+      )}
       <Tooltip title="Log out">
         <IconButton
           className="shell-logout"

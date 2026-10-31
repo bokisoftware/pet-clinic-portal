@@ -20,7 +20,7 @@ export function AdminLoginPage() {
   }
 
   async function onSubmit(values: LoginCredentials) {
-    const me = await login(values)
+    const me = await login({ ...values, as: 'admin' })
     void navigate(homeFor(me), { replace: true })
   }
 

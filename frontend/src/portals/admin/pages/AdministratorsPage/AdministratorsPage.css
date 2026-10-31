@@ -1,0 +1,18 @@
+.administrators-page {
+  .name {
+    font-weight: 500;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}
+
+.grant-admin-sheet {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+}

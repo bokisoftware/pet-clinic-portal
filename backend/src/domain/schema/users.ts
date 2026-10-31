@@ -29,6 +29,7 @@ export const users = pgTable(
     displayName: text('display_name').notNull(),
     specialties: text('specialties').array(),
     isManager: boolean('is_manager').notNull().default(false),
+    isAdmin: boolean('is_admin').notNull().default(false),
     tokenVersion: integer('token_version').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,
@@ -45,6 +46,7 @@ export const users = pgTable(
     uniqueIndex('users_invite_token_unique')
       .on(t.inviteTokenHash)
       .where(sql`${t.inviteTokenHash} is not null`),
+    check('users_admin_flag_vets_only_check', sql`not ${t.isAdmin} or ${t.role} = 'vet'`),
     check('users_password_unless_owner_check', sql`${t.passwordHash} is not null or ${t.role} = 'owner'`),
   ],
 )

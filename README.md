@@ -76,7 +76,7 @@ is `Passw0rd!`.
 | Role | Log in at | Email |
 |---|---|---|
 | admin | `/admin/login` | `admin@test.com` |
-| vet, clinic manager (North Paws) | `/` | `ana.novak@test.com` |
+| vet, clinic manager (North Paws) and administrator | `/` or `/admin/login` | `ana.novak@test.com` |
 | vet (North Paws) | `/` | `ben.carter@test.com` |
 | vet, clinic manager (South Tails) | `/` | `wei.chen@test.com` |
 | vet (South Tails) | `/` | `lucia.romero@test.com` |

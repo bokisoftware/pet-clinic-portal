@@ -41,6 +41,7 @@ const vet = {
   id: 'v1',
   email: 'v@x',
   role: 'vet' as const,
+  roles: ['vet' as const],
   displayName: 'Dr',
   clinicId: 'c1',
   clinicSlug: 'north-paws',
