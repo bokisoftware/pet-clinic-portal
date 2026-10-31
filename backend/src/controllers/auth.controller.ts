@@ -133,15 +133,16 @@ export function authController(
         preHandler: requireAuth,
         schema: {
           tags: ['auth'],
-          summary: 'Change the password of the authenticated user',
+          summary: 'Change the password; every other session ends and this one gets new tokens',
           security: [{ bearerAuth: [] }],
           body: ChangePasswordBody,
-          response: { 204: NoBody, ...errorResponses(400, 401) },
+          response: { 200: AuthResponse, ...errorResponses(400, 401) },
         },
       },
       async (request, reply) => {
-        await service.changePassword(request.user.sub, request.body)
-        return reply.status(204).send()
+        const result = await service.changePassword(request.user.sub, request.body)
+        request.server.activeUsers.forget(request.user.sub)
+        return send(reply, 200, result)
       },
     )
   }

@@ -64,6 +64,13 @@
       "when": 1793465631690,
       "tag": "0008_outbox_dead_letters",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793466373652,
+      "tag": "0009_session_token_version",
+      "breakpoints": true
     }
   ]
 }

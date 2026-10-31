@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { boolean, check, pgEnum, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { boolean, check, integer, pgEnum, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { idColumn, timestamps } from './_shared.js'
 import { clinics } from './clinics.js'
 
@@ -17,6 +17,7 @@ export const users = pgTable(
     displayName: text('display_name').notNull(),
     specialties: text('specialties').array(),
     isManager: boolean('is_manager').notNull().default(false),
+    tokenVersion: integer('token_version').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,
   },

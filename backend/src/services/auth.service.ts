@@ -189,7 +189,7 @@ export class AuthService {
     return this.me(updated.id)
   }
 
-  async changePassword(userId: string, change: PasswordChange): Promise<void> {
+  async changePassword(userId: string, change: PasswordChange): Promise<AuthResult> {
     const user = await this.activeUser(userId)
     if (!(await bcrypt.compare(change.currentPassword, user.passwordHash)))
       throw new ValidationError('Invalid password', [{ path: 'currentPassword', message: 'Incorrect' }])
@@ -197,9 +197,12 @@ export class AuthService {
       throw new ValidationError('Invalid password', [
         { path: 'newPassword', message: 'Must differ from the current password' },
       ])
-    await this.users.updateById(user.id, {
+    const updated = await this.users.updateById(user.id, {
       passwordHash: await bcrypt.hash(change.newPassword, BCRYPT_ROUNDS),
+      tokenVersion: user.tokenVersion + 1,
     })
+    if (!updated) throw new NotFoundError('Account not found')
+    return this.issue(updated, await this.slugFor(updated))
   }
 
   private async activeUser(userId: string): Promise<User> {
@@ -243,9 +246,10 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
-    const userId = this.tokens.verifyRefresh(refreshToken)
-    const user = await this.users.findById(userId)
+    const claims = this.tokens.verifyRefresh(refreshToken)
+    const user = await this.users.findById(claims.sub)
     if (!user || !user.isActive) throw new UnauthorizedError('Account is not active')
+    if (user.tokenVersion !== claims.version) throw new UnauthorizedError('This session has ended')
     return this.issue(user, await this.slugFor(user))
   }
 
@@ -269,11 +273,11 @@ export class AuthService {
   private async issue(user: User, clinicSlug: string | null): Promise<AuthResult> {
     const claims: JwtUser =
       user.clinicId === null
-        ? { sub: user.id, role: user.role }
-        : { sub: user.id, role: user.role, clinicId: user.clinicId }
+        ? { sub: user.id, role: user.role, ver: user.tokenVersion }
+        : { sub: user.id, role: user.role, clinicId: user.clinicId, ver: user.tokenVersion }
     return {
       accessToken: this.tokens.signAccess(claims),
-      refreshToken: this.tokens.signRefresh(user.id),
+      refreshToken: this.tokens.signRefresh(user.id, user.tokenVersion),
       user: toMeView(user, clinicSlug, await this.phoneFor(user)),
     }
   }

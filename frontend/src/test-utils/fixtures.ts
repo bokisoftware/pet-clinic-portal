@@ -1,0 +1,60 @@
+import type { Clinic, Me } from '../api/types'
+
+export const ownerUser: Me = {
+  id: '11111111-1111-4111-8111-111111111111',
+  email: 'mia@example.com',
+  role: 'owner',
+  displayName: 'Mia Owner',
+  clinicId: '22222222-2222-4222-8222-222222222222',
+  clinicSlug: 'north-paws',
+  isManager: false,
+  phone: '+381 60 123 4567',
+}
+
+export const vetUser: Me = {
+  id: '33333333-3333-4333-8333-333333333333',
+  email: 'vet@northpaws.test',
+  role: 'vet',
+  displayName: 'Dr Ana Vet',
+  clinicId: '22222222-2222-4222-8222-222222222222',
+  clinicSlug: 'north-paws',
+  isManager: false,
+  phone: null,
+}
+
+export const managerUser: Me = {
+  ...vetUser,
+  id: '44444444-4444-4444-8444-444444444444',
+  email: 'boss@northpaws.test',
+  displayName: 'Dr Marko Manager',
+  isManager: true,
+}
+
+export const adminUser: Me = {
+  id: '55555555-5555-4555-8555-555555555555',
+  email: 'admin@petportal.test',
+  role: 'admin',
+  displayName: 'Platform Admin',
+  clinicId: null,
+  clinicSlug: null,
+  isManager: false,
+  phone: null,
+}
+
+export const clinic: Clinic = {
+  id: '22222222-2222-4222-8222-222222222222',
+  slug: 'north-paws',
+  name: 'North Paws',
+  address: 'Bulevar 1, Novi Sad',
+  timezone: 'Europe/Belgrade',
+  openingHours: {
+    mon: { open: '08:00', close: '17:00' },
+    tue: { open: '08:00', close: '17:00' },
+    wed: { open: '08:00', close: '17:00' },
+    thu: { open: '08:00', close: '17:00' },
+    fri: { open: '08:00', close: '17:00' },
+    sat: { open: '09:00', close: '13:00' },
+    sun: null,
+  },
+  isActive: true,
+}

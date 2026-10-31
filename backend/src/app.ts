@@ -240,10 +240,10 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   app.decorate('deps', deps)
   app.decorate(
     'activeUsers',
-    new ActiveUsers(
-      async (userId) => (await deps.repos.users.findById(userId))?.isActive === true,
-      deps.clock,
-    ),
+    new ActiveUsers(async (userId) => {
+      const user = await deps.repos.users.findById(userId)
+      return user?.isActive === true ? user.tokenVersion : null
+    }, deps.clock),
   )
   app.addHook('onClose', async () => {
     await deps.closeDb()

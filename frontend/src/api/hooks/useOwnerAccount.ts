@@ -29,8 +29,8 @@ export function useUpdateOwnerProfile() {
 export function useChangeOwnerPassword() {
   return useMutation({
     mutationFn: async (body: OwnerPasswordInput) => {
-      const result = await api.POST('/api/v1/me/password', { body })
-      if (!result.response.ok) unwrap({ error: result.error, response: result.response })
+      const session = unwrap(await api.POST('/api/v1/me/password', { body }))
+      setSession(session.accessToken, session.user)
     },
   })
 }

@@ -1,0 +1,119 @@
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { clearSession, getAuthState, setSession } from '../../auth/store'
+import { clinic, ownerUser, vetUser } from '../../test-utils/fixtures'
+import { setPhone } from '../../test-utils/media'
+import { server } from '../../test-utils/msw'
+import { LocationProbe, renderRoute } from '../../test-utils/router'
+
+vi.mock('../../realtime/socket', () => ({
+  socket: { on: () => undefined, off: () => undefined, connected: false },
+  connectSocket: () => undefined,
+  disconnectSocket: () => undefined,
+}))
+
+import { AppShell } from '.'
+import type { NavItem } from './AppShell'
+
+const nav: NavItem[] = [
+  { to: '/clinic/today', label: 'Today', testId: 'nav-today', icon: <span>T</span> },
+  { to: '/clinic/patients', label: 'Patients', testId: 'nav-patients', icon: <span>P</span> },
+]
+
+function renderShell(props: { withClinic?: boolean; route?: string } = {}) {
+  return renderRoute(null, {
+    route: props.route ?? '/clinic/today',
+    routes: [
+      {
+        path: '/clinic',
+        element: (
+          <AppShell
+            title="North Paws"
+            portal="vet"
+            nav={nav}
+            clinic={props.withClinic === false ? undefined : clinic}
+          />
+        ),
+        children: [
+          { path: 'today', element: <p>Today page</p> },
+          { path: 'patients', element: <p>Patients page</p> },
+        ],
+      },
+      { path: '*', element: <LocationProbe /> },
+    ],
+  })
+}
+
+describe('AppShell', () => {
+  let logoutCalls = 0
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterAll(() => server.close())
+  beforeEach(() => {
+    logoutCalls = 0
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T10:00:00Z') })
+    setSession('tok', vetUser)
+    server.use(
+      http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
+      http.post('/api/v1/auth/logout', () => {
+        logoutCalls++
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+  })
+  afterEach(() => {
+    cleanup()
+    server.resetHandlers()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    clearSession()
+  })
+
+  it('shows a sidebar with navigation, the user and the clinic footer on desktop', () => {
+    renderShell()
+    expect(screen.getByTestId('vet-shell')).toBeInTheDocument()
+    const navigation = screen.getByRole('navigation', { name: 'Portal navigation' })
+    expect(within(navigation).getByRole('link', { name: /Today/ })).toHaveClass('active')
+    expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ana Vet')
+    expect(screen.getByText('Today page')).toBeInTheDocument()
+    expect(screen.getByTestId('shell-footer')).toHaveTextContent('Bulevar 1, Novi Sad')
+    expect(screen.getByTestId('footer-hours')).toHaveTextContent('Open today 08:00–17:00')
+    expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
+  })
+
+  it('omits the footer without a clinic and navigates with the sidebar links', async () => {
+    const { user } = renderShell({ withClinic: false })
+    expect(screen.queryByTestId('shell-footer')).not.toBeInTheDocument()
+    await user.click(screen.getByTestId('nav-patients'))
+    expect(screen.getByText('Patients page')).toBeInTheDocument()
+  })
+
+  it('logs out, ends the session and returns to the clinic login', async () => {
+    const { user } = renderShell()
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/))
+    expect(getAuthState().status).toBe('anonymous')
+    expect(logoutCalls).toBe(1)
+  })
+
+  it('sends an owner back to their clinic portal on logout', async () => {
+    setSession('tok', ownerUser)
+    const { user } = renderShell()
+    await user.click(screen.getByTestId('logout-button'))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws'))
+  })
+
+  it('uses a top bar and a drawer menu on a phone that closes after navigating', async () => {
+    setPhone(true)
+    const { user } = renderShell()
+    expect(screen.queryByRole('navigation', { name: 'Portal navigation' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    const drawer = await screen.findByRole('presentation')
+    await user.click(within(drawer).getByTestId('nav-patients'))
+    expect(screen.getByText('Patients page')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('navigation', { name: 'Portal navigation' })).not.toBeInTheDocument(),
+    )
+  })
+})

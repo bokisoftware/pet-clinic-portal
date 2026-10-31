@@ -16,6 +16,7 @@ describe('accounts API', () => {
   })
   beforeEach(async () => {
     await seedAll(app.deps.db)
+    app.activeUsers.clear()
   })
 
   const signupBody = {
@@ -135,7 +136,14 @@ describe('accounts API', () => {
         headers: authHeader(app, 'miaWalker'),
         payload: { currentPassword: manifest().password, newPassword: 'BrandNew123!' },
       })
-      expect(ok.statusCode).toBe(204)
+      expect(ok.statusCode).toBe(200)
+      expect(ok.json<{ accessToken: string }>().accessToken).toEqual(expect.any(String))
+      const staleAccess = await app.inject({
+        method: 'GET',
+        url: '/api/v1/me',
+        headers: authHeader(app, 'miaWalker'),
+      })
+      expect(staleAccess.statusCode).toBe(401)
       const login = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',

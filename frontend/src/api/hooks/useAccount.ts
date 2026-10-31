@@ -18,8 +18,8 @@ export function useUpdateProfile() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: async (body: PasswordChange) => {
-      const result = await api.POST('/api/v1/me/password', { body })
-      if (!result.response.ok) unwrap(result)
+      const session = unwrap(await api.POST('/api/v1/me/password', { body }))
+      setSession(session.accessToken, session.user)
     },
   })
 }

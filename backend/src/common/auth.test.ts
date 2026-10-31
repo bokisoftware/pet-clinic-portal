@@ -13,7 +13,7 @@ async function appWithRoutes(inactive: string[] = []) {
   app.decorate(
     'activeUsers',
     new ActiveUsers(
-      async (userId) => !inactive.includes(userId),
+      async (userId) => (inactive.includes(userId) ? null : 0),
       new FakeClock(new Date('2026-10-30T10:00:00Z')),
     ),
   )

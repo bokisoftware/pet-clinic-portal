@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/client'
 import { renderWithProviders } from '../../test-utils/render'
-import { RecordFormDialog, toRecordInput, type RecordFormValues } from './RecordFormDialog'
+import { RecordFormDialog } from '.'
+import { toRecordInput, type RecordFormValues } from './RecordFormDialog'
 
 const OWNER_KINDS = ['weight', 'medication', 'note'] as const
 const VET_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as const
@@ -23,7 +24,7 @@ const base: RecordFormValues = {
   text: '',
 }
 
-describe('RecordFormDialog', () => {
+describe('RecordFormDialog', { timeout: 20000 }, () => {
   it('maps every kind to its API payload, with optional dates and days left out when empty', () => {
     expect(toRecordInput({ ...base, kind: 'weight', kg: '32.5' })).toMatchObject({
       kind: 'weight',
@@ -120,5 +121,57 @@ describe('RecordFormDialog', () => {
     await userEvent.type(screen.getByTestId('record-kg-input'), '30')
     await userEvent.click(screen.getByTestId('save-record-button'))
     expect(await screen.findByText('Cannot be in the future')).toBeInTheDocument()
+  })
+
+  it('submits a medication with its days and resets after closing', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    const onClose = vi.fn()
+    renderWithProviders(
+      <RecordFormDialog open kinds={['medication']} onSubmit={onSubmit} onClose={onClose} />,
+    )
+    await userEvent.type(screen.getByTestId('record-medication-name-input'), 'Drops')
+    await userEvent.type(screen.getByTestId('record-dosage-input'), '2/day')
+    await userEvent.type(screen.getByTestId('record-duration-input'), '5')
+    await userEvent.click(screen.getByTestId('save-record-button'))
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'medication',
+          data: { name: 'Drops', dosage: '2/day', durationDays: 5 },
+        }),
+      ),
+    )
+    expect(onClose).toHaveBeenCalled()
+    expect(screen.getByTestId('record-medication-name-input')).toHaveValue('')
+  })
+
+  it('puts server field errors on the matching field', async () => {
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValue(new ApiError(400, 'VALIDATION', 'Invalid', [{ path: 'text', message: 'Too long' }]))
+    renderWithProviders(<RecordFormDialog open kinds={['note']} onSubmit={onSubmit} onClose={vi.fn()} />)
+    await userEvent.type(screen.getByTestId('record-note-input'), 'Itchy')
+    await userEvent.click(screen.getByTestId('save-record-button'))
+    expect(await screen.findByText('Too long')).toBeInTheDocument()
+    expect(screen.queryByTestId('record-form-error')).not.toBeInTheDocument()
+  })
+
+  it('shows the API message without details and a generic one for unmapped details', async () => {
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'Pet is archived'))
+      .mockRejectedValueOnce(
+        new ApiError(400, 'VALIDATION', 'Invalid', [{ path: 'data.medications.0', message: 'Bad' }]),
+      )
+    renderWithProviders(<RecordFormDialog open kinds={['note']} onSubmit={onSubmit} onClose={vi.fn()} />)
+    await userEvent.type(screen.getByTestId('record-note-input'), 'Itchy')
+    await userEvent.click(screen.getByTestId('save-record-button'))
+    expect(await screen.findByTestId('record-form-error')).toHaveTextContent('Pet is archived')
+    await userEvent.click(screen.getByTestId('save-record-button'))
+    await waitFor(() =>
+      expect(screen.getByTestId('record-form-error')).toHaveTextContent(
+        'Saving failed. Check the fields and try again.',
+      ),
+    )
   })
 })

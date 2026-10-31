@@ -1,0 +1,148 @@
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { clearSession, setSession } from '../../../../auth/store'
+import { toShortId } from '../../../../lib/ids'
+import { ownerUser } from '../../../../test-utils/fixtures'
+import { setPhone } from '../../../../test-utils/media'
+import { server } from '../../../../test-utils/msw'
+import {
+  NOW,
+  ownerData,
+  ownerHandlers,
+  pepperPet,
+  upcomingCheckup,
+  type OwnerData,
+} from '../../../../test-utils/owner-fixtures'
+import { renderRoute } from '../../../../test-utils/router'
+import { AppointmentsPage } from './AppointmentsPage'
+
+const renderAppointments = (search = '') =>
+  renderRoute(<AppointmentsPage />, {
+    path: '/portal/:clinicSlug/appointments',
+    route: `/portal/north-paws/appointments${search}`,
+  })
+
+describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
+  let data: OwnerData
+  let cancelled: { id: string; body: unknown }[]
+
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterAll(() => server.close())
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+    setSession('tok', ownerUser)
+    data = ownerData()
+    cancelled = []
+    server.use(
+      http.post('/api/v1/appointments/:id/cancel', async ({ params, request }) => {
+        cancelled.push({ id: String(params['id']), body: await request.json() })
+        data.appointments = data.appointments.map((a) =>
+          a.id === params['id'] ? { ...a, status: 'cancelled' as const } : a,
+        )
+        return HttpResponse.json({ ...upcomingCheckup, status: 'cancelled' })
+      }),
+      ...ownerHandlers(data),
+    )
+  })
+  afterEach(() => {
+    cleanup()
+    server.resetHandlers()
+    clearSession()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('lists upcoming visits soonest first and only offers cancel outside the two hour cutoff', async () => {
+    renderAppointments()
+    const rows = await screen.findAllByTestId('appointment-item')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent('Limping on the left paw')
+    expect(within(rows[0]!).queryByTestId('cancel-appointment-button')).not.toBeInTheDocument()
+    expect(within(rows[1]!).getByTestId('cancel-appointment-button')).toBeInTheDocument()
+    expect(screen.getByTestId('new-appointment-button')).toHaveAttribute(
+      'href',
+      '/portal/north-paws/appointments/new',
+    )
+  })
+
+  it('cancels an appointment after confirmation and drops it from upcoming', async () => {
+    const { user } = renderAppointments()
+    const rows = await screen.findAllByTestId('appointment-item')
+    await user.click(within(rows[1]!).getByTestId('cancel-appointment-button'))
+    await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'))
+    await waitFor(() => expect(screen.getAllByTestId('appointment-item')).toHaveLength(1))
+    expect(cancelled).toEqual([{ id: upcomingCheckup.id, body: {} }])
+    await waitFor(() => expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument())
+  })
+
+  it('keeps the confirmation open with the reason when cancelling fails', async () => {
+    server.use(
+      http.post('/api/v1/appointments/:id/cancel', () =>
+        HttpResponse.json(
+          { error: { code: 'TOO_LATE', message: 'Too late to cancel online' } },
+          { status: 409 },
+        ),
+      ),
+    )
+    const { user } = renderAppointments()
+    const rows = await screen.findAllByTestId('appointment-item')
+    await user.click(within(rows[1]!).getByTestId('cancel-appointment-button'))
+    await user.click(await screen.findByTestId('confirm-button'))
+    expect(await screen.findByTestId('confirm-error')).toHaveTextContent('Too late to cancel online')
+  })
+
+  it('switches to past visits newest first and keeps the tab in the URL', async () => {
+    const { user } = renderAppointments()
+    await screen.findAllByTestId('appointment-item')
+    await user.click(screen.getByTestId('tab-past'))
+    expect(screen.getByTestId('location')).toHaveTextContent('?tab=past')
+    const rows = await screen.findAllByTestId('appointment-item')
+    expect(rows.map((row) => within(row).getByTestId('appointment-status').textContent)).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent('Dental cleaning')
+    expect(rows[1]).toHaveTextContent('Ear infection')
+  })
+
+  it('filters by pet and status from the toolbar', async () => {
+    const { user } = renderAppointments()
+    await screen.findAllByTestId('appointment-item')
+    await user.click(screen.getByRole('combobox', { name: 'Pet' }))
+    await user.click(await screen.findByRole('option', { name: 'Pepper' }))
+    expect(screen.getByTestId('location')).toHaveTextContent(`pet=${toShortId(pepperPet.id)}`)
+    expect(screen.getAllByTestId('appointment-item')).toHaveLength(1)
+    await user.click(screen.getByRole('combobox', { name: 'Status' }))
+    await user.click(await screen.findByRole('option', { name: 'Any status' }))
+    await user.click(screen.getByRole('combobox', { name: 'Pet' }))
+    await user.click(await screen.findByRole('option', { name: 'Any pet' }))
+    expect(screen.getAllByTestId('appointment-item')).toHaveLength(2)
+  })
+
+  it('reads filters from the link and shows the empty message when nothing matches', async () => {
+    const first = renderAppointments('?tab=past&status=completed')
+    await waitFor(() => expect(screen.getAllByTestId('appointment-item')).toHaveLength(1))
+    expect(screen.getByTestId('appointment-item')).toHaveTextContent('Dental cleaning')
+    first.unmount()
+    data.appointments = []
+    renderAppointments()
+    expect(await screen.findByText('Nothing booked')).toBeInTheDocument()
+  })
+
+  it('shows phone cards with the pet and a cancel button', async () => {
+    setPhone(true)
+    renderAppointments()
+    const cards = await screen.findAllByTestId('appointment-item')
+    expect(within(cards[1]!).getByTestId('appointment-pet')).toHaveTextContent('Max')
+    expect(within(cards[1]!).getByTestId('cancel-appointment-button')).toBeInTheDocument()
+  })
+
+  it('offers a retry when appointments fail to load', async () => {
+    server.use(
+      http.get('/api/v1/appointments', () =>
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
+      ),
+    )
+    renderAppointments()
+    expect(await screen.findByText('Appointments could not be loaded.')).toBeInTheDocument()
+  })
+})

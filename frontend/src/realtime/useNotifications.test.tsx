@@ -1,0 +1,149 @@
+import type { ReactNode } from 'react'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Notification } from '../api/types'
+import { clearSession, setSession } from '../auth/store'
+import { vetUser } from '../test-utils/fixtures'
+import { server } from '../test-utils/msw'
+import { createTestQueryClient, TestProviders } from '../test-utils/router'
+import { socket } from './socket'
+import { useNotifications } from './useNotifications'
+
+function notification(id: string, over: Partial<Notification> = {}): Notification {
+  return {
+    id,
+    clinicId: vetUser.clinicId ?? '',
+    recipientUserId: vetUser.id,
+    kind: 'appointment.requested',
+    title: `Booking ${id}`,
+    body: 'Max on Monday',
+    data: { appointmentId: `appt-${id}`, petId: 'pet-1' },
+    readAt: null,
+    createdAt: '2026-10-30T09:00:00.000Z',
+    ...over,
+  }
+}
+
+function fire(event: string, payload?: unknown) {
+  for (const listener of socket.listeners(event)) listener(payload)
+}
+
+function setup() {
+  const queryClient = createTestQueryClient()
+  const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <TestProviders queryClient={queryClient}>{children}</TestProviders>
+  )
+  return { queryClient, invalidate, ...renderHook(() => useNotifications(), { wrapper }) }
+}
+
+function invalidatedKeys(invalidate: { mock: { calls: unknown[][] } }) {
+  return invalidate.mock.calls.map((call) => (call[0] as { queryKey: unknown }).queryKey)
+}
+
+describe('useNotifications', () => {
+  let items: Notification[] = []
+  let unread = 0
+  const reads: string[] = []
+  let readAll = 0
+
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterAll(() => server.close())
+  beforeEach(() => {
+    items = [notification('1'), notification('2', { readAt: '2026-10-30T10:00:00.000Z' })]
+    unread = 1
+    reads.length = 0
+    readAll = 0
+    server.use(
+      http.get('*/api/v1/notifications', () => HttpResponse.json({ items, nextCursor: null })),
+      http.get('*/api/v1/notifications/unread-count', () => HttpResponse.json({ count: unread })),
+      http.post('*/api/v1/notifications/read-all', () => {
+        readAll += 1
+        unread = 0
+        return HttpResponse.json({ updated: 1 })
+      }),
+      http.post('*/api/v1/notifications/:id/read', ({ params }) => {
+        reads.push(String(params['id']))
+        return HttpResponse.json(notification(String(params['id']), { readAt: '2026-10-31T08:00:00.000Z' }))
+      }),
+    )
+  })
+  afterEach(() => {
+    server.resetHandlers()
+    clearSession()
+  })
+
+  it('does not load anything while signed out', () => {
+    clearSession()
+    const { result } = setup()
+    expect(result.current.items).toEqual([])
+    expect(result.current.unreadCount).toBe(0)
+    expect(socket.listeners('notification:new')).toHaveLength(0)
+  })
+
+  it('loads the inbox and the unread count for a signed-in user', async () => {
+    setSession('tok', vetUser)
+    const { result } = setup()
+    await waitFor(() => expect(result.current.items).toHaveLength(2))
+    expect(result.current.unreadCount).toBe(1)
+    expect(result.current.isError).toBe(false)
+  })
+
+  it('prepends live notifications without duplicates and refreshes the affected lists', async () => {
+    setSession('tok', vetUser)
+    const { result, invalidate } = setup()
+    await waitFor(() => expect(result.current.items).toHaveLength(2))
+    act(() => fire('notification:new', { notification: notification('3') }))
+    act(() => fire('notification:new', { notification: notification('3', { title: 'Updated' }) }))
+    await waitFor(() => expect(result.current.items.map((n) => n.id)).toEqual(['3', '1', '2']))
+    expect(result.current.items[0]?.title).toBe('Updated')
+    expect(invalidatedKeys(invalidate)).toContainEqual(['appointments'])
+    invalidate.mockClear()
+    act(() => fire('notification:new', { notification: notification('4', { kind: 'record.created' }) }))
+    expect(invalidatedKeys(invalidate)).toEqual([['pets'], ['patients']])
+  })
+
+  it('takes the live unread count and refetches everything after a reconnect', async () => {
+    setSession('tok', vetUser)
+    const { result, invalidate } = setup()
+    await waitFor(() => expect(result.current.unreadCount).toBe(1))
+    act(() => fire('notification:unread-count', { count: 7 }))
+    await waitFor(() => expect(result.current.unreadCount).toBe(7))
+    act(() => fire('connect'))
+    expect(invalidatedKeys(invalidate)).toEqual([
+      ['notifications', 'list'],
+      ['notifications', 'unread-count'],
+    ])
+  })
+
+  it('marking one read swaps it in the list', async () => {
+    setSession('tok', vetUser)
+    const { result } = setup()
+    await waitFor(() => expect(result.current.items).toHaveLength(2))
+    await act(async () => {
+      await result.current.markRead.mutateAsync('1')
+    })
+    expect(reads).toEqual(['1'])
+    await waitFor(() => expect(result.current.items[0]?.readAt).toBe('2026-10-31T08:00:00.000Z'))
+  })
+
+  it('marking all read refetches the inbox and the badge', async () => {
+    setSession('tok', vetUser)
+    const { result } = setup()
+    await waitFor(() => expect(result.current.unreadCount).toBe(1))
+    await act(async () => {
+      await result.current.markAllRead.mutateAsync()
+    })
+    expect(readAll).toBe(1)
+    await waitFor(() => expect(result.current.unreadCount).toBe(0))
+  })
+
+  it('stops listening when unmounted', async () => {
+    setSession('tok', vetUser)
+    const { unmount } = setup()
+    expect(socket.listeners('notification:new')).toHaveLength(1)
+    unmount()
+    expect(socket.listeners('notification:new')).toHaveLength(0)
+  })
+})

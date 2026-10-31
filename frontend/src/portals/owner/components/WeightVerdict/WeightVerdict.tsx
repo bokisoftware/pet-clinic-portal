@@ -12,7 +12,7 @@ export function WeightVerdict({ trend }: Props) {
   return (
     <Box className="weight-verdict" data-testid="weight-verdict">
       <StatusDot
-        label={trend.anomaly ? `${VERDICT_LABEL[trend.verdict]}, unusual` : VERDICT_LABEL[trend.verdict]}
+        label={trend.anomaly ? 'Off trend' : VERDICT_LABEL[trend.verdict]}
         tone={trend.anomaly ? 'warning' : trend.verdict === 'stable' ? 'success' : 'neutral'}
       />
     </Box>

@@ -12,12 +12,14 @@ import { parseDuration } from './time.js'
 
 export type Role = 'owner' | 'vet' | 'admin'
 
-export type JwtUser = { sub: string; role: Role; clinicId?: string }
+export type JwtUser = { sub: string; role: Role; clinicId?: string; ver?: number }
+export type RefreshClaims = { sub: string; version: number }
 
 const JwtUserSchema = Type.Object({
   sub: Type.String(),
   role: Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]),
   clinicId: Type.Optional(Type.String()),
+  ver: Type.Optional(Type.Integer({ minimum: 0 })),
 })
 
 declare module 'fastify' {
@@ -46,7 +48,7 @@ export const jwtPlugin = fp<JwtConfig>(
 export function requireRole(...roles: Role[]) {
   return async function requireRoleHandler(request: FastifyRequest): Promise<void> {
     await request.jwtVerify()
-    if (!(await request.server.activeUsers.isActive(request.user.sub)))
+    if (!(await request.server.activeUsers.isActive(request.user.sub, request.user.ver ?? 0)))
       throw new UnauthorizedError('Account is not active')
     if (!roles.includes(request.user.role)) {
       throw new ForbiddenError(`This action requires role ${roles.join(' or ')}`)
@@ -58,9 +60,10 @@ export const requireAuth = requireRole('owner', 'vet', 'admin')
 
 function toJwtUser(payload: unknown): JwtUser {
   if (!Value.Check(JwtUserSchema, payload)) throw new UnauthorizedError('Invalid token payload')
-  return payload.clinicId === undefined
-    ? { sub: payload.sub, role: payload.role }
-    : { sub: payload.sub, role: payload.role, clinicId: payload.clinicId }
+  const user: JwtUser = { sub: payload.sub, role: payload.role }
+  if (payload.clinicId !== undefined) user.clinicId = payload.clinicId
+  if (payload.ver !== undefined) user.ver = payload.ver
+  return user
 }
 
 export function verifyToken(secret: string, token: string | undefined): JwtUser {
@@ -98,22 +101,22 @@ export class TokenService {
     return this.signAccessToken({ sub: subject, role: 'service' })
   }
 
-  signRefresh(userId: string): string {
-    return this.signRefreshToken({ sub: userId })
+  signRefresh(userId: string, version = 0): string {
+    return this.signRefreshToken({ sub: userId, ver: version })
   }
 
   verifyAccess(token: string): JwtUser {
     return verifyToken(this.config.secret, token)
   }
 
-  verifyRefresh(token: string | undefined): string {
+  verifyRefresh(token: string | undefined): RefreshClaims {
     if (!token) throw new UnauthorizedError('Missing refresh token')
-    const subject = this.refreshSubject(token)
-    if (subject === null) throw new UnauthorizedError('Invalid or expired refresh token')
-    return subject
+    const claims = this.refreshClaims(token)
+    if (claims === null) throw new UnauthorizedError('Invalid or expired refresh token')
+    return claims
   }
 
-  private refreshSubject(token: string): string | null {
+  private refreshClaims(token: string): RefreshClaims | null {
     let payload: unknown
     try {
       payload = this.verifyRefreshToken(token)
@@ -126,7 +129,10 @@ export class TokenService {
       'sub' in payload &&
       typeof payload.sub === 'string'
     )
-      return payload.sub
+      return {
+        sub: payload.sub,
+        version: 'ver' in payload && typeof payload.ver === 'number' ? payload.ver : 0,
+      }
     return null
   }
 }

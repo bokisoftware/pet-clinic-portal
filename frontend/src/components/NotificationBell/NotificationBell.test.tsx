@@ -116,4 +116,50 @@ describe('NotificationBell', () => {
     await waitFor(() => expect(readCalls).toEqual(['1']))
     await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveClass(/MuiBadge-invisible/))
   })
+
+  it('shows an empty inbox and disables mark all read when nothing is unread', async () => {
+    items = []
+    unread = 0
+    renderWithProviders(<NotificationBell />)
+    await userEvent.click(screen.getByTestId('notification-bell'))
+    expect(await screen.findByTestId('notification-empty')).toHaveTextContent('No notifications')
+    expect(screen.getByTestId('notification-mark-all-read')).toBeDisabled()
+  })
+
+  it('mark all read posts read-all and refreshes the badge', async () => {
+    let readAll = 0
+    server.use(
+      http.post('/api/v1/notifications/read-all', () => {
+        readAll++
+        unread = 0
+        return HttpResponse.json({ marked: 1 })
+      }),
+    )
+    renderWithProviders(<NotificationBell />)
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
+    await userEvent.click(screen.getByTestId('notification-bell'))
+    await userEvent.click(await screen.findByTestId('notification-mark-all-read'))
+    await waitFor(() => expect(readAll).toBe(1))
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveClass(/MuiBadge-invisible/))
+  })
+
+  it('shows an error when the inbox cannot be loaded', async () => {
+    server.use(
+      http.get('/api/v1/notifications', () =>
+        HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
+      ),
+    )
+    renderWithProviders(<NotificationBell />)
+    await userEvent.click(screen.getByTestId('notification-bell'))
+    expect(await screen.findByText('Notifications could not be loaded.')).toBeInTheDocument()
+  })
+
+  it('selecting an already read item navigates without marking it again', async () => {
+    renderWithProviders(<NotificationBell />)
+    await userEvent.click(screen.getByTestId('notification-bell'))
+    const rows = await screen.findAllByTestId('notification-item')
+    await userEvent.click(rows[1]!)
+    await waitFor(() => expect(screen.queryByTestId('notification-menu')).not.toBeInTheDocument())
+    expect(readCalls).toEqual([])
+  })
 })

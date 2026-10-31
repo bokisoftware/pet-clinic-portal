@@ -71,6 +71,7 @@ describe('AuthService', () => {
         sub: result.user.id,
         role: 'owner',
         clinicId: clinicA,
+        ver: 0,
       })
       expect(owners.rows).toHaveLength(1)
       expect(owners.rows[0]?.clinicId).toBe(clinicA)
@@ -131,7 +132,7 @@ describe('AuthService', () => {
       const admin = await service.login({ email: 'admin@x.com', password: 'Passw0rd!' })
       expect(admin.user.role).toBe('admin')
       expect(admin.user.clinicId).toBeNull()
-      expect(tokens.verifyAccess(admin.accessToken)).toEqual({ sub: admin.user.id, role: 'admin' })
+      expect(tokens.verifyAccess(admin.accessToken)).toEqual({ sub: admin.user.id, role: 'admin', ver: 0 })
       await register()
       await expect(service.login({ email: 'mia@example.com', password: 'Passw0rd!' })).rejects.toBeInstanceOf(
         UnauthorizedError,
@@ -204,7 +205,7 @@ describe('AuthService', () => {
       const clinic = await clinics.findBySlug('happy-tails-clinic')
       expect(clinic?.openingHours.mon).toEqual({ open: '09:00', close: '17:00' })
       expect(clinic?.openingHours.sun).toBeNull()
-      expect(tokens.verifyRefresh(result.refreshToken)).toBe(result.user.id)
+      expect(tokens.verifyRefresh(result.refreshToken)).toEqual({ sub: result.user.id, version: 0 })
     })
 
     it('finds a free portal address, rejects a taken name, a used vet email and an unknown time zone', async () => {

@@ -1,0 +1,323 @@
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import type { PriceListItem } from '../../../../api/billing'
+import type { Clinic, Me, UpdateClinicInput } from '../../../../api/types'
+import { clearSession, setSession } from '../../../../auth/store'
+import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures'
+import { server } from '../../../../test-utils/msw'
+import { renderRoute } from '../../../../test-utils/router'
+import { priceList, team } from '../../../../test-utils/vet-fixtures'
+import { ClinicSettingsPage } from './ClinicSettingsPage'
+
+type Calls = {
+  clinicPatches: UpdateClinicInput[]
+  staffPatches: { userId: string; body: unknown }[]
+  deactivated: string[]
+  prices: PriceListItem[][]
+  passwords: unknown[]
+}
+
+let calls: Calls
+let current: Clinic
+
+function renderAs(user: Me) {
+  setSession('tok', user)
+  return renderRoute(<ClinicSettingsPage />, { path: '/clinic/settings' })
+}
+
+async function sectionLoaded() {
+  await screen.findByTestId('clinic-name-input')
+  await screen.findByTestId('team-table')
+  await screen.findAllByTestId('price-row')
+}
+
+describe('ClinicSettingsPage', { timeout: 20000 }, () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterAll(() => server.close())
+  afterEach(() => {
+    cleanup()
+    server.resetHandlers()
+    clearSession()
+  })
+  beforeEach(() => {
+    calls = { clinicPatches: [], staffPatches: [], deactivated: [], prices: [], passwords: [] }
+    current = structuredClone(clinic)
+    server.use(
+      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(current)),
+      http.patch('/api/v1/clinics/:id', async ({ request }) => {
+        const body = (await request.json()) as UpdateClinicInput
+        calls.clinicPatches.push(body)
+        current = { ...current, ...body } as Clinic
+        return HttpResponse.json(current)
+      }),
+      http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
+      http.patch('/api/v1/clinics/:id/staff/:userId', async ({ request, params }) => {
+        const body = await request.json()
+        calls.staffPatches.push({ userId: String(params['userId']), body })
+        return HttpResponse.json({ ...team[0], ...(body as object) })
+      }),
+      http.post('/api/v1/clinics/:id/staff/:userId/deactivate', ({ params }) => {
+        calls.deactivated.push(String(params['userId']))
+        return HttpResponse.json({ ...team[0], isActive: false })
+      }),
+      http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
+      http.put('/api/billing/price-list', async ({ request }) => {
+        const body = (await request.json()) as { items: PriceListItem[] }
+        calls.prices.push(body.items)
+        return HttpResponse.json({ ...priceList, items: body.items })
+      }),
+      http.post('/api/v1/me/password', async ({ request }) => {
+        calls.passwords.push(await request.json())
+        return HttpResponse.json({ accessToken: 'renewed', user: managerUser })
+      }),
+    )
+  })
+
+  it('shows a plain vet read-only clinic fields, no team or price actions, but an editable profile', async () => {
+    renderAs(vetUser)
+    await sectionLoaded()
+    expect(screen.getByTestId('clinic-name-input')).toBeDisabled()
+    expect(screen.getByTestId('clinic-address-input')).toBeDisabled()
+    expect(screen.getByTestId('clinic-slug-input')).toBeDisabled()
+    expect(screen.getByRole('switch', { name: 'Monday open' })).toBeDisabled()
+    expect(screen.getByText('Only a clinic manager can change these.')).toBeInTheDocument()
+    expect(screen.queryByTestId('add-vet-button')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('add-price-button')).not.toBeInTheDocument()
+    for (const input of within(screen.getByTestId('section-prices')).getAllByLabelText('Code'))
+      expect(input).toBeDisabled()
+    expect(await screen.findByTestId('profile-name-input')).toBeEnabled()
+    expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument()
+  })
+
+  it('lets a manager edit the clinic and the save bar patches only the changed fields', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    const name = screen.getByTestId('clinic-name-input')
+    expect(name).toBeEnabled()
+    await user.clear(name)
+    await user.type(name, '  North Paws Centar  ')
+    expect(await screen.findByTestId('save-bar')).toHaveTextContent('Unsaved changes')
+    await user.click(screen.getByTestId('save-bar-save'))
+    await waitFor(() => expect(calls.clinicPatches).toEqual([{ name: 'North Paws Centar' }]))
+    await waitFor(() => expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument())
+    expect(await screen.findByText('Saved')).toBeInTheDocument()
+    expect(screen.getByTestId('clinic-name-input')).toHaveValue('North Paws Centar')
+  })
+
+  it('saves opening hours as a full week with closed days as null', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    await user.click(screen.getByRole('switch', { name: 'Sunday open' }))
+    await user.click(screen.getByRole('switch', { name: 'Saturday open' }))
+    expect(within(screen.getByTestId('hours-sat')).getByText('Closed')).toBeInTheDocument()
+    await user.click(await screen.findByTestId('save-bar-save'))
+    await waitFor(() => expect(calls.clinicPatches).toHaveLength(1))
+    expect(calls.clinicPatches[0]).toEqual({
+      openingHours: {
+        ...clinic.openingHours,
+        sat: null,
+        sun: { open: '09:00', close: '17:00' },
+      },
+    })
+  })
+
+  it('refuses hours that close before they open', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    const closes = screen.getByLabelText('Monday closes')
+    await user.clear(closes)
+    await user.type(closes, '07:00')
+    await user.click(await screen.findByTestId('save-bar-save'))
+    expect(await screen.findByText('Closes before it opens')).toBeInTheDocument()
+    expect(calls.clinicPatches).toEqual([])
+    expect(screen.getByTestId('save-bar')).toHaveTextContent('Some changes could not be saved')
+  })
+
+  it('discard puts every dirty section back to the saved values', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    await user.type(screen.getByTestId('clinic-address-input'), ' 2')
+    await user.click(screen.getByRole('switch', { name: 'Sunday open' }))
+    await user.click(await screen.findByTestId('save-bar-discard'))
+    await waitFor(() => expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument())
+    expect(screen.getByTestId('clinic-address-input')).toHaveValue(clinic.address)
+    expect(screen.getByRole('switch', { name: 'Sunday open' })).not.toBeChecked()
+    expect(calls.clinicPatches).toEqual([])
+  })
+
+  it('keeps the bar and shows the server field error when the new portal address is taken', async () => {
+    server.use(
+      http.patch('/api/v1/clinics/:id', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONFLICT',
+              message: 'Slug taken',
+              details: [{ path: 'slug', message: 'That address is taken' }],
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    const slug = screen.getByTestId('clinic-slug-input')
+    await user.clear(slug)
+    await user.type(slug, 'south-paws')
+    expect(screen.getByTestId('copy-portal-link')).toBeDisabled()
+    await user.click(await screen.findByTestId('save-bar-save'))
+    expect(await screen.findByText('That address is taken')).toBeInTheDocument()
+    expect(screen.getByTestId('save-bar')).toHaveTextContent('Some changes could not be saved')
+  })
+
+  it('shows a root error when the server rejects without field details', async () => {
+    server.use(
+      http.patch('/api/v1/clinics/:id', () =>
+        HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Not your clinic' } }, { status: 403 }),
+      ),
+    )
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    await user.type(screen.getByTestId('clinic-name-input'), 'x')
+    await user.click(await screen.findByTestId('save-bar-save'))
+    expect(await screen.findByText('Not your clinic')).toBeInTheDocument()
+  })
+
+  it('validates the portal address format before saving', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    const slug = screen.getByTestId('clinic-slug-input')
+    await user.clear(slug)
+    await user.type(slug, 'Bad Slug')
+    await user.click(await screen.findByTestId('save-bar-save'))
+    expect(await screen.findByText('Lowercase letters, numbers and dashes')).toBeInTheDocument()
+    expect(calls.clinicPatches).toEqual([])
+  })
+
+  it('replaces the price list with trimmed upper-case codes and cents', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    await user.click(screen.getByTestId('add-price-button'))
+    const rows = screen.getAllByTestId('price-row')
+    expect(rows).toHaveLength(3)
+    const added = within(rows[2]!)
+    await user.type(added.getByLabelText('Code'), ' xray ')
+    await user.type(added.getByLabelText('Item'), 'X-ray')
+    const price = added.getByLabelText('Price')
+    await user.clear(price)
+    await user.type(price, '42.5')
+    await user.click(within(rows[1]!).getByRole('button', { name: 'Remove item' }))
+    await user.click(await screen.findByTestId('save-bar-save'))
+    await waitFor(() => expect(calls.prices).toHaveLength(1))
+    expect(calls.prices[0]).toEqual([
+      { code: 'EXAM', name: 'General examination', unitPriceCents: 3500 },
+      { code: 'XRAY', name: 'X-ray', unitPriceCents: 4250 },
+    ])
+  })
+
+  it('rejects duplicate price codes', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    await user.click(screen.getByTestId('add-price-button'))
+    const added = within(screen.getAllByTestId('price-row')[2]!)
+    await user.type(added.getByLabelText('Code'), 'exam')
+    await user.type(added.getByLabelText('Item'), 'Again')
+    await user.click(await screen.findByTestId('save-bar-save'))
+    expect((await screen.findAllByText('Codes must be unique')).length).toBeGreaterThan(0)
+    expect(calls.prices).toEqual([])
+  })
+
+  it('saves the vet profile name through the staff endpoint', async () => {
+    const { user } = renderAs(vetUser)
+    await sectionLoaded()
+    const name = await screen.findByTestId('profile-name-input')
+    await user.clear(name)
+    await user.type(name, ' Dr Ana Novak ')
+    await user.click(await screen.findByTestId('save-bar-save'))
+    await waitFor(() =>
+      expect(calls.staffPatches).toEqual([
+        { userId: vetUser.id, body: { displayName: 'Dr Ana Novak', specialties: ['general'] } },
+      ]),
+    )
+  })
+
+  it('lets a manager promote a colleague and deactivate them after confirming', async () => {
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    const rows = screen.getAllByTestId('team-row')
+    expect(rows.map((r) => within(r).getAllByRole('cell')[0]!.textContent)).toEqual([
+      expect.stringContaining('Dr Ana Vet'),
+      expect.stringContaining('Dr Marko Manager'),
+      expect.stringContaining('Dr Old Timer'),
+    ])
+    expect(within(rows[1]!).getByText('You')).toBeInTheDocument()
+    expect(within(rows[2]!).getByTestId('manager-switch').querySelector('input')).toBeDisabled()
+    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }))
+    await waitFor(() =>
+      expect(calls.staffPatches).toEqual([{ userId: vetUser.id, body: { isManager: true } }]),
+    )
+    await user.click(screen.getByRole('button', { name: 'Actions for Dr Ana Vet' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }))
+    expect(await screen.findByText('Deactivate Dr Ana Vet?')).toBeInTheDocument()
+    await user.click(screen.getByTestId('confirm-button'))
+    await waitFor(() => expect(calls.deactivated).toEqual([vetUser.id]))
+    expect(screen.queryByRole('button', { name: 'Actions for Dr Marko Manager' })).not.toBeInTheDocument()
+  })
+
+  it('changes the password after validating the repeat and reports server errors', async () => {
+    const { user } = renderAs(vetUser)
+    await sectionLoaded()
+    const section = within(screen.getByTestId('section-password'))
+    await user.type(section.getByLabelText('Current password'), 'old-pass')
+    await user.type(section.getByLabelText('New password'), 'short')
+    await user.type(section.getByLabelText('Repeat new password'), 'other')
+    await user.click(section.getByRole('button', { name: 'Change password' }))
+    expect(await section.findByText('At least 8 characters')).toBeInTheDocument()
+    expect(section.getByText('Does not match')).toBeInTheDocument()
+    await user.clear(section.getByLabelText('New password'))
+    await user.type(section.getByLabelText('New password'), 'new-password')
+    await user.clear(section.getByLabelText('Repeat new password'))
+    await user.type(section.getByLabelText('Repeat new password'), 'new-password')
+    await user.click(section.getByRole('button', { name: 'Change password' }))
+    expect(await section.findByText('Password changed')).toBeInTheDocument()
+    expect(calls.passwords).toEqual([{ currentPassword: 'old-pass', newPassword: 'new-password' }])
+    expect(section.getByLabelText('Current password')).toHaveValue('')
+    server.use(
+      http.post('/api/v1/me/password', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'VALIDATION',
+              message: 'Invalid',
+              details: [{ path: 'currentPassword', message: 'Wrong password' }],
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    await user.type(section.getByLabelText('Current password'), 'nope-nope')
+    await user.type(section.getByLabelText('New password'), 'new-password')
+    await user.type(section.getByLabelText('Repeat new password'), 'new-password')
+    await user.click(section.getByRole('button', { name: 'Change password' }))
+    expect(await section.findByText('Wrong password')).toBeInTheDocument()
+  })
+
+  it('offers a retry when the clinic cannot be loaded', async () => {
+    let fail = true
+    server.use(
+      http.get('/api/v1/clinics/:slug', () =>
+        fail
+          ? HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 })
+          : HttpResponse.json(current),
+      ),
+    )
+    const { user } = renderAs(vetUser)
+    expect(await screen.findByText('Settings could not be loaded.')).toBeInTheDocument()
+    fail = false
+    await user.click(screen.getByRole('button', { name: /retry/i }))
+    expect(await screen.findByTestId('clinic-name-input')).toBeInTheDocument()
+  })
+})

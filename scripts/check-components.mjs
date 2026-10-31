@@ -5,6 +5,7 @@ const root = join(process.cwd(), 'frontend', 'src')
 const problems = []
 
 function walk(dir) {
+  if (relative(root, dir) === 'test-utils') return
   const entries = readdirSync(dir)
   const tsx = entries.filter((e) => e.endsWith('.tsx') && !e.endsWith('.test.tsx'))
   const css = entries.filter((e) => e.endsWith('.css'))

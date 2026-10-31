@@ -590,7 +590,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Change the password of the authenticated user */
+        /** Change the password; every other session ends and this one gets new tokens */
         post: {
             parameters: {
                 query?: never;
@@ -608,11 +608,26 @@ export interface paths {
             };
             responses: {
                 /** @description Default Response */
-                204: {
+                200: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            accessToken: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string;
+                                role: "owner" | "vet" | "admin";
+                                displayName: string;
+                                clinicId: string | null;
+                                clinicSlug: string | null;
+                                isManager: boolean;
+                                phone: string | null;
+                            };
+                        };
+                    };
                 };
                 /** @description Default Response */
                 400: {
