@@ -43,6 +43,7 @@ export class SynopsisAgent {
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
+      .map((line) => line.charAt(0).toUpperCase() + line.slice(1))
       .slice(0, MAX_SYNOPSIS_LINES)
     if (lines.length === 0) throw new UpstreamError('The model returned an empty synopsis')
     return lines

@@ -39,7 +39,7 @@ describe('SynopsisAgent', () => {
 
   it('strips bullets, drops blank lines and keeps at most four lines', async () => {
     const lines = await new SynopsisAgent(scripted('- one\n\n* two\n• three\nfour\nfive')).run(input)
-    expect(lines).toEqual(['one', 'two', 'three', 'four'])
+    expect(lines).toEqual(['One', 'Two', 'Three', 'Four'])
     expect(lines.length).toBeLessThanOrEqual(MAX_SYNOPSIS_LINES)
   })
 
