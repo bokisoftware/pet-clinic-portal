@@ -1,5 +1,6 @@
 import { UpstreamError } from '../../errors.js'
 import { interpolate, loadPrompt } from '../prompt.js'
+import { toPlainText } from '../plain-text.js'
 import type { ModelProvider } from '../provider.js'
 
 export type ArticleDraftInput = { title: string; species: string[] }
@@ -16,16 +17,7 @@ export class ArticleDraftAgent {
       messages: [{ role: 'user', content: input.title }],
       maxTokens: 2000,
     })
-    const body = completion.text
-      .split(/\n\s*\n/)
-      .map((paragraph) =>
-        paragraph
-          .replace(/^#+\s*/, '')
-          .replace(/\*\*/g, '')
-          .trim(),
-      )
-      .filter(Boolean)
-      .join('\n\n')
+    const body = toPlainText(completion.text)
     if (!body) throw new UpstreamError('The model returned an empty draft')
     return body
   }

@@ -53,6 +53,22 @@ describe('AdminService knowledge', () => {
     expect(knowledge.chunks.get(r.article.id)?.[0]?.embedding).toHaveLength(EMBEDDING_DIMENSIONS)
   })
 
+  it('saves the article without chunks when the embedding model is down', async () => {
+    const down = new FakeProvider()
+    down.embed = async () => Promise.reject(new Error('embedding server down'))
+    const offline = new AdminService(
+      clinics,
+      new FakeAppointmentsRepository(),
+      new FakePetsRepository(new FakeOwnersRepository(new FakeUsersRepository()), new FakeUsersRepository()),
+      knowledge,
+      down,
+      new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
+    )
+    const r = await offline.createArticle({ title: 'Ears', body: longBody, published: true })
+    expect(r.chunkCount).toBe(0)
+    expect((await service.listArticles()).find((row) => row.article.id === r.article.id)?.chunkCount).toBe(0)
+  })
+
   it('a global article has no clinic; an unknown clinic is a ValidationError', async () => {
     const r = await service.createArticle({ title: 'Global', body: 'Short body.' })
     expect(r.article.clinicId).toBeNull()

@@ -1,7 +1,7 @@
 import { AnalyticsAgent, type AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js'
 import { ArticleDraftAgent } from '../common/ai/agents/article-draft.agent.js'
 import type { AnalyticsSource, RangeFilter } from '../common/ai/agents/tools/analytics.tools.js'
-import { embedArticle } from '../common/ai/embeddings.js'
+import { embedArticle, type EmbeddedChunk } from '../common/ai/embeddings.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { NotFoundError, ValidationError } from '../common/errors.js'
 import type { Clock } from '../common/time.js'
@@ -70,24 +70,23 @@ export class AdminService {
         return {
           completedAppointments: t.count,
           totalMinutes: t.minutes,
-          proxy: t.minutes,
         }
       },
     }
   }
 
   async listArticles(): Promise<ArticleWithChunks[]> {
-    const articles = await this.knowledge.listAll()
-    const out: ArticleWithChunks[] = []
-    for (const article of articles)
-      out.push({ article, chunkCount: await this.knowledge.countChunks(article.id) })
-    return out
+    const [articles, counts] = await Promise.all([
+      this.knowledge.listAll(),
+      this.knowledge.countChunksByArticle(),
+    ])
+    return articles.map((article) => ({ article, chunkCount: counts.get(article.id) ?? 0 }))
   }
 
   async createArticle(input: ArticleInput): Promise<ArticleWithChunks> {
     await this.assertClinic(input.clinicId)
     const body = input.body.trim()
-    const chunks = await embedArticle(this.provider, body)
+    const chunks = await this.embedOrNothing(body)
     const article = await this.knowledge.create({
       clinicId: input.clinicId ?? null,
       title: input.title.trim(),
@@ -104,7 +103,7 @@ export class AdminService {
     if (!existing) throw new NotFoundError('Article not found')
     const newBody = patch.body?.trim()
     const chunks =
-      newBody !== undefined && newBody !== existing.body ? await embedArticle(this.provider, newBody) : null
+      newBody !== undefined && newBody !== existing.body ? await this.embedOrNothing(newBody) : null
     if (patch.clinicId !== undefined) await this.assertClinic(patch.clinicId)
     const changes: Partial<KnowledgeArticle> = {}
     if (patch.title !== undefined) changes.title = patch.title.trim()
@@ -124,6 +123,10 @@ export class AdminService {
     const trimmed = title.trim()
     if (!trimmed) throw new ValidationError('Title is empty', [{ path: 'title', message: 'Required' }])
     return this.articleDraft.run({ title: trimmed, species })
+  }
+
+  private async embedOrNothing(body: string): Promise<EmbeddedChunk[]> {
+    return embedArticle(this.provider, body).catch(() => [])
   }
 
   async reindexKnowledge(): Promise<{ articles: number; chunks: number }> {

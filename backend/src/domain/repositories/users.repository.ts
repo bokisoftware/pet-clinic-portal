@@ -12,7 +12,7 @@ export interface UsersRepo {
   findVet(clinicId: string, userId: string): Promise<User | undefined>
   create(row: NewUser): Promise<User>
   update(clinicId: string, userId: string, patch: Partial<NewUser>): Promise<User | undefined>
-  deactivateAllInClinic(clinicId: string): Promise<number>
+  deactivateAllInClinic(clinicId: string): Promise<string[]>
 }
 
 export class UsersRepository implements UsersRepo {
@@ -91,12 +91,12 @@ export class UsersRepository implements UsersRepo {
     return updated
   }
 
-  async deactivateAllInClinic(clinicId: string): Promise<number> {
+  async deactivateAllInClinic(clinicId: string): Promise<string[]> {
     const rows = await this.db
       .update(users)
       .set({ isActive: false })
       .where(and(eq(users.clinicId, clinicId), eq(users.isActive, true)))
       .returning({ id: users.id })
-    return rows.length
+    return rows.map((row) => row.id)
   }
 }

@@ -1,13 +1,13 @@
+import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import type { Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PatientRow, PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { Appointment } from '../domain/schema/appointments.js'
-import type { Owner } from '../domain/schema/owners.js'
 import type { Pet, PetSex, PetSpecies } from '../domain/schema/pets.js'
 
-export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
+export type { Actor }
 
 export type CreatePetInput = {
   name: string
@@ -31,12 +31,12 @@ export class PetsService {
   ) {}
 
   async listMine(actor: Actor): Promise<Pet[]> {
-    const owner = await this.ownerOf(actor)
+    const owner = await requireOwner(this.owners, actor)
     return this.pets.listByOwner(owner.clinicId, owner.id)
   }
 
   async create(actor: Actor, input: CreatePetInput): Promise<Pet> {
-    const owner = await this.ownerOf(actor)
+    const owner = await requireOwner(this.owners, actor)
     validatePetFields(input, this.clock.now())
     const microchip = normalizeChip(input.microchip)
     if (microchip && (await this.pets.findByMicrochip(owner.clinicId, microchip))) {
@@ -58,7 +58,7 @@ export class PetsService {
   }
 
   async getMine(actor: Actor, petId: string): Promise<Pet> {
-    const owner = await this.ownerOf(actor)
+    const owner = await requireOwner(this.owners, actor)
     const pet = await this.pets.findById(owner.clinicId, petId)
     if (!pet) throw new NotFoundError('Pet not found')
     if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
@@ -66,7 +66,7 @@ export class PetsService {
   }
 
   async update(actor: Actor, petId: string, patch: UpdatePetInput): Promise<Pet> {
-    const owner = await this.ownerOf(actor)
+    const owner = await requireOwner(this.owners, actor)
     const pet = await this.getMine(actor, petId)
     validatePetFields(patch, this.clock.now())
     const changes: Partial<Pet> = {}
@@ -94,7 +94,7 @@ export class PetsService {
   }
 
   async archive(actor: Actor, petId: string): Promise<ArchiveResult> {
-    const owner = await this.ownerOf(actor)
+    const owner = await requireOwner(this.owners, actor)
     const pet = await this.getMine(actor, petId)
     const now = this.clock.now()
     const archived = pet.archivedAt
@@ -116,34 +116,15 @@ export class PetsService {
     clinicIdForAdmin: string | undefined,
     includeArchived = false,
   ): Promise<PatientRow[]> {
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     return this.pets.listPatients(clinicId, { includeArchived })
   }
 
   async getPatient(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<PatientRow> {
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     const row = await this.pets.findPatient(clinicId, petId)
     if (!row) throw new NotFoundError('Patient not found')
     return row
-  }
-
-  private clinicFor(actor: Actor, clinicIdForAdmin: string | undefined): string {
-    if (actor.role === 'admin') {
-      if (!clinicIdForAdmin)
-        throw new ValidationError('clinicId is required for admins', [
-          { path: 'clinicId', message: 'Required' },
-        ])
-      return clinicIdForAdmin
-    }
-    if (!actor.clinicId) throw new ForbiddenError('No clinic in token')
-    return actor.clinicId
-  }
-
-  private async ownerOf(actor: Actor): Promise<Owner> {
-    if (actor.role !== 'owner' || !actor.clinicId) throw new ForbiddenError('Owner account required')
-    const owner = await this.owners.findByUserId(actor.clinicId, actor.sub)
-    if (!owner) throw new ForbiddenError('Owner profile not found')
-    return owner
   }
 }
 

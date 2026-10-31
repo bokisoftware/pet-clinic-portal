@@ -31,6 +31,7 @@ const BCRYPT_ROUNDS = 10
 const UNKNOWN_USER_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS)
 export const MAX_FAILED_LOGINS = 10
 export const FAILED_LOGIN_WINDOW_MS = 15 * 60 * 1000
+const MAX_TRACKED_LOGINS = 10_000
 
 export class AuthService {
   constructor(
@@ -45,6 +46,9 @@ export class AuthService {
 
   private recentFailures(key: string): number[] {
     const since = this.clock.now().getTime() - FAILED_LOGIN_WINDOW_MS
+    if (this.failedLogins.size > MAX_TRACKED_LOGINS)
+      for (const [tracked, times] of this.failedLogins)
+        if (times.every((at) => at <= since)) this.failedLogins.delete(tracked)
     const recent = (this.failedLogins.get(key) ?? []).filter((at) => at > since)
     if (recent.length === 0) this.failedLogins.delete(key)
     else this.failedLogins.set(key, recent)
@@ -96,13 +100,13 @@ export class AuthService {
       if (user) clinicSlug = await this.slugFor(user)
     }
     const throttleKey = `${input.clinicSlug ?? ''}:${email}`
-    if (this.recentFailures(throttleKey).length >= MAX_FAILED_LOGINS)
+    const attempts = this.recentFailures(throttleKey)
+    if (attempts.length >= MAX_FAILED_LOGINS)
       throw new RateLimitError('Too many failed attempts. Try again in 15 minutes.')
+    const attemptAt = this.clock.now().getTime()
+    this.failedLogins.set(throttleKey, [...attempts, attemptAt])
     const ok = await bcrypt.compare(input.password, user?.passwordHash ?? UNKNOWN_USER_HASH)
-    if (!user || !user.isActive || !ok) {
-      this.failedLogins.set(throttleKey, [...this.recentFailures(throttleKey), this.clock.now().getTime()])
-      throw new UnauthorizedError('Invalid credentials')
-    }
+    if (!user || !user.isActive || !ok) throw new UnauthorizedError('Invalid credentials')
     this.failedLogins.delete(throttleKey)
     return this.issue(user, clinicSlug)
   }
@@ -127,7 +131,6 @@ export class AuthService {
   }
 
   private issue(user: User, clinicSlug: string | null): AuthResult {
-    void this.clock
     const claims: JwtUser =
       user.clinicId === null
         ? { sub: user.id, role: user.role }

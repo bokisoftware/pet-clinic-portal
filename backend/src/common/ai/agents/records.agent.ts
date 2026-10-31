@@ -2,6 +2,7 @@ import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import { UpstreamError } from '../../errors.js'
 import { interpolate, loadPrompt } from '../prompt.js'
+import { toPlainText } from '../plain-text.js'
 import type { ModelProvider } from '../provider.js'
 import { parseJson } from './json.js'
 
@@ -24,6 +25,8 @@ const ModelVisitDraft = Type.Object({
 type ModelVisitDraft = Static<typeof ModelVisitDraft>
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+export const SUMMARY_MAX_TOKENS = 500
+export const SUMMARY_TIMEOUT_MS = 15_000
 const MAX_MEDICATIONS = 20
 
 function toDraft(raw: ModelVisitDraft, today: string): VisitDraft {
@@ -75,8 +78,10 @@ export class RecordsAgent {
     const completion = await this.provider.complete({
       system,
       messages: [{ role: 'user', content: JSON.stringify({ petName: pet.name, ...visit }) }],
+      maxTokens: SUMMARY_MAX_TOKENS,
+      timeoutMs: SUMMARY_TIMEOUT_MS,
     })
-    const text = completion.text.trim()
+    const text = toPlainText(completion.text)
     if (!text) throw new UpstreamError('The model returned an empty summary')
     return text
   }

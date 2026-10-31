@@ -21,7 +21,7 @@ function source(calls: unknown[][]): AnalyticsSource {
     },
     revenueProxy: async (f) => {
       calls.push(['revenueProxy', f])
-      return { completedAppointments: 3, totalMinutes: 90, proxy: 90 }
+      return { completedAppointments: 3, totalMinutes: 90 }
     },
   }
 }
@@ -54,7 +54,6 @@ describe('analytics tools', () => {
     expect(await runAnalyticsTool(s, 'revenueProxy', {})).toEqual({
       completedAppointments: 3,
       totalMinutes: 90,
-      proxy: 90,
     })
     await runAnalyticsTool(s, 'appointmentsByVet', { clinicId: 'c1' })
     expect(calls.at(-1)).toEqual(['appointmentsByVet', 'c1', {}])

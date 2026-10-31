@@ -9,7 +9,7 @@ const source: AnalyticsSource = {
   noShowRate: async () => ({ completed: 3, noShow: 1, rate: 0.25 }),
   appointmentsByVet: async () => [],
   patientsByClinic: async () => [],
-  revenueProxy: async () => ({ completedAppointments: 3, totalMinutes: 90, proxy: 90 }),
+  revenueProxy: async () => ({ completedAppointments: 3, totalMinutes: 90 }),
 }
 
 describe('AnalyticsAgent', () => {

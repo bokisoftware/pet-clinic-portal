@@ -16559,17 +16559,13 @@
                                 "type": "object",
                                 "required": [
                                   "completedAppointments",
-                                  "totalMinutes",
-                                  "proxy"
+                                  "totalMinutes"
                                 ],
                                 "properties": {
                                   "completedAppointments": {
                                     "type": "integer"
                                   },
                                   "totalMinutes": {
-                                    "type": "integer"
-                                  },
-                                  "proxy": {
                                     "type": "integer"
                                   }
                                 }

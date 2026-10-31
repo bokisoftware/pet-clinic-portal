@@ -79,6 +79,10 @@ export class NotificationsService {
     return { marked }
   }
 
+  endSessions(userIds: string[]): void {
+    for (const userId of userIds) this.publisher.disconnect(userId)
+  }
+
   private async pushUnreadCount(userId: string): Promise<void> {
     const count = await this.repo.unreadCount(userId)
     this.push(userId, 'notification:unread-count', { count })

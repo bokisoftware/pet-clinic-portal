@@ -11,6 +11,7 @@ import {
   type ModelProvider,
   type ToolCall,
 } from '../provider.js'
+import { parseJson } from '../agents/json.js'
 
 type WireToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } }
 
@@ -89,14 +90,6 @@ function parseArguments(raw: string): Record<string, unknown> {
     return isRecord(value) ? value : {}
   } catch {
     return {}
-  }
-}
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return undefined
   }
 }
 
@@ -242,7 +235,14 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     }
     if (!response.ok)
       throw new UpstreamError(`The model server returned ${response.status}`, { status: response.status })
-    const data: unknown = await response.json()
+    let data: unknown
+    try {
+      data = await response.json()
+    } catch (error) {
+      throw new UpstreamError('The model server sent an unreadable answer', {
+        cause: error instanceof Error ? error.message : String(error),
+      })
+    }
     if (!Value.Check(schema, data))
       throw new UpstreamError('The model server returned an unexpected response shape')
     return data

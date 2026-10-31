@@ -176,6 +176,7 @@ describe('ClinicsService', () => {
         cancelReason: 'Clinic deactivated',
       })
       expect(users.rows.filter((u) => u.clinicId === clinicA).every((u) => !u.isActive)).toBe(true)
+      expect(notifications.publisher.disconnected).toHaveLength(result.deactivatedUsers)
     })
   })
 

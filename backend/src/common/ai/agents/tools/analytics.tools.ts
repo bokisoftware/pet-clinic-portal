@@ -5,12 +5,8 @@ import type { ToolSpec } from '../../provider.js'
 
 const Range = {
   clinicId: Type.Optional(Type.String({ description: 'Clinic id; omit for all clinics' })),
-  from: Type.Optional(
-    Type.String({ format: 'date-time', description: 'Start of the range (inclusive), ISO date-time' }),
-  ),
-  to: Type.Optional(
-    Type.String({ format: 'date-time', description: 'End of the range (exclusive), ISO date-time' }),
-  ),
+  from: Type.Optional(Type.String({ description: 'Start of the range (inclusive), ISO date or date-time' })),
+  to: Type.Optional(Type.String({ description: 'End of the range (exclusive), ISO date or date-time' })),
 }
 
 const CountArgs = Type.Object({
@@ -40,9 +36,7 @@ export interface AnalyticsSource {
   patientsByClinic(
     range: Omit<RangeFilter, 'clinicId'>,
   ): Promise<{ clinicId: string; clinicName: string; count: number }[]>
-  revenueProxy(
-    filters: RangeFilter,
-  ): Promise<{ completedAppointments: number; totalMinutes: number; proxy: number }>
+  revenueProxy(filters: RangeFilter): Promise<{ completedAppointments: number; totalMinutes: number }>
 }
 
 export const ANALYTICS_TOOL_SPECS: ToolSpec[] = [
@@ -68,7 +62,7 @@ export const ANALYTICS_TOOL_SPECS: ToolSpec[] = [
   },
   {
     name: 'revenueProxy',
-    description: 'Revenue proxy: completed appointments × their duration in minutes.',
+    description: 'Billable time: completed appointments and their total minutes.',
     parameters: RangeArgs,
   },
 ]

@@ -7,4 +7,8 @@ export class SocketIoPublisher implements NotificationPublisher {
   publish(userId: string, event: NotificationEvent, payload: unknown): void {
     this.io.to(`user:${userId}`).emit(event, payload)
   }
+
+  disconnect(userId: string): void {
+    this.io.in(`user:${userId}`).disconnectSockets(true)
+  }
 }

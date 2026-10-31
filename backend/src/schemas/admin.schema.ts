@@ -47,7 +47,7 @@ export const ToolResult = Type.Union([
   Type.Object({
     byClinic: Type.Array(Type.Object({ clinicId: Id, clinicName: Type.String(), count: Type.Integer() })),
   }),
-  Type.Object({ completedAppointments: Type.Integer(), totalMinutes: Type.Integer(), proxy: Type.Integer() }),
+  Type.Object({ completedAppointments: Type.Integer(), totalMinutes: Type.Integer() }),
   Type.Object({ error: Type.String(), expected: Type.Optional(Type.String()) }),
 ])
 

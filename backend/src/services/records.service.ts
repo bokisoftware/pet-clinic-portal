@@ -1,3 +1,4 @@
+import { type Actor, clinicFor } from '../common/actor.js'
 import { RecordsAgent } from '../common/ai/agents/records.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
@@ -17,7 +18,7 @@ import {
 } from '../schemas/records.schema.js'
 import type { NotificationsService } from './notifications.service.js'
 
-export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
+export type { Actor }
 
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown }
 
@@ -52,7 +53,7 @@ export class RecordsService {
   }
 
   async getById(actor: Actor, recordId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow> {
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     const record = await this.records.findById(clinicId, recordId)
     if (!record) throw new NotFoundError('Record not found')
     await this.readablePet(actor, record.petId, clinicIdForAdmin)
@@ -116,7 +117,7 @@ export class RecordsService {
   }
 
   private async readablePet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<Pet> {
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     const pet = await this.pets.findById(clinicId, petId)
     if (!pet) throw new NotFoundError('Pet not found')
     if (actor.role === 'owner') {
@@ -124,17 +125,5 @@ export class RecordsService {
       if (!owner || pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
     }
     return pet
-  }
-
-  private clinicFor(actor: Actor, clinicIdForAdmin: string | undefined): string {
-    if (actor.role === 'admin') {
-      if (!clinicIdForAdmin)
-        throw new ValidationError('clinicId is required for admins', [
-          { path: 'clinicId', message: 'Required' },
-        ])
-      return clinicIdForAdmin
-    }
-    if (!actor.clinicId) throw new ForbiddenError('No clinic in token')
-    return actor.clinicId
   }
 }

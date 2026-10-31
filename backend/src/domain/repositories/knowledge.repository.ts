@@ -23,6 +23,7 @@ export interface KnowledgeRepo {
   update(id: string, patch: Partial<NewKnowledgeArticle>): Promise<KnowledgeArticle | undefined>
   replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number>
   countChunks(articleId: string): Promise<number>
+  countChunksByArticle(): Promise<Map<string, number>>
   searchChunks(
     clinicId: string,
     species: string | null,
@@ -69,6 +70,14 @@ export class KnowledgeRepository implements KnowledgeRepo {
         )
       return chunks.length
     })
+  }
+
+  async countChunksByArticle(): Promise<Map<string, number>> {
+    const rows = await this.db
+      .select({ articleId: knowledgeChunks.articleId, n: sql<number>`count(*)::int` })
+      .from(knowledgeChunks)
+      .groupBy(knowledgeChunks.articleId)
+    return new Map(rows.map((row) => [row.articleId, row.n]))
   }
 
   async countChunks(articleId: string): Promise<number> {

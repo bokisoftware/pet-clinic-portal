@@ -7,6 +7,12 @@ export class FakePublisher implements NotificationPublisher {
     this.calls.push({ userId, event, payload })
   }
 
+  disconnected: string[] = []
+
+  disconnect(userId: string): void {
+    this.disconnected.push(userId)
+  }
+
   of(event: NotificationEvent) {
     return this.calls.filter((c) => c.event === event)
   }

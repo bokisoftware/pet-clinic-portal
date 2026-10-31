@@ -42,16 +42,16 @@ export class FakeUsersRepository implements UsersRepo {
     this.rows[idx] = updated
     return updated
   }
-  async deactivateAllInClinic(clinicId: string): Promise<number> {
-    let n = 0
+  async deactivateAllInClinic(clinicId: string): Promise<string[]> {
+    const ids: string[] = []
     this.rows = this.rows.map((u) => {
       if (u.clinicId === clinicId && u.isActive) {
-        n++
+        ids.push(u.id)
         return { ...u, isActive: false }
       }
       return u
     })
-    return n
+    return ids
   }
 }
 

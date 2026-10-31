@@ -1,3 +1,4 @@
+import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
 import {
   insideOpeningHours,
   isAllowedDuration,
@@ -10,7 +11,7 @@ import { TriageAgent } from '../common/ai/agents/triage.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { formatWhen } from '../common/notify-text.js'
-import { MINUTE_MS, type Clock } from '../common/time.js'
+import { addDaysIso, MINUTE_MS, zonedDateIso, type Clock } from '../common/time.js'
 import type {
   AppointmentFilters,
   AppointmentsRepo,
@@ -22,11 +23,10 @@ import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import { appointmentStatus, type Appointment, type AppointmentStatus } from '../domain/schema/appointments.js'
-import type { Owner } from '../domain/schema/owners.js'
 import type { RecordRow } from '../domain/schema/records.js'
 import type { NotificationsService } from './notifications.service.js'
 
-export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
+export type { Actor }
 
 export type CreateAppointmentInput = {
   petId: string
@@ -54,6 +54,23 @@ export type Brief = {
 }
 
 const BRIEF_RECORDS = 5
+const SYNOPSIS_RECENT_RECORDS = 30
+const SYNOPSIS_SUMMARY_CHARS = 300
+
+export function recordsForSynopsis(records: RecordRow[]): RecordRow[] {
+  const newestFirst = [...records].sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
+  const chosen = new Set(newestFirst.slice(0, SYNOPSIS_RECENT_RECORDS))
+  const latestOfKind = new Set<string>()
+  for (const record of newestFirst) {
+    const vaccine =
+      record.kind === 'vaccination' && 'vaccine' in record.data ? record.data.vaccine.toLowerCase() : ''
+    const key = `${record.kind}:${vaccine}`
+    if (latestOfKind.has(key)) continue
+    latestOfKind.add(key)
+    chosen.add(record)
+  }
+  return newestFirst.filter((record) => chosen.has(record))
+}
 const DUE_WINDOW_DAYS = 30
 
 const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
@@ -67,7 +84,7 @@ const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
 export class AppointmentsService {
   private readonly triage: TriageAgent
   private readonly synopsisAgent: SynopsisAgent
-  private readonly synopsisCache = new Map<string, string[]>()
+  private readonly synopsisCache = new Map<string, Promise<string[]>>()
 
   constructor(
     private readonly appointments: AppointmentsRepo,
@@ -85,7 +102,7 @@ export class AppointmentsService {
   }
 
   async create(actor: Actor, input: CreateAppointmentInput): Promise<AppointmentView> {
-    const owner = await this.ownerOf(actor)
+    const owner = await requireOwner(this.owners, actor)
     const pet = await this.pets.findById(owner.clinicId, input.petId)
     if (!pet) throw new NotFoundError('Pet not found')
     if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
@@ -146,10 +163,9 @@ export class AppointmentsService {
       ageYears: ageInYears(pet.birthDate, now),
     })
     if (triage)
-      await this.appointments.update(owner.clinicId, created.id, {
-        urgency: triage.urgency,
-        triageNote: triage.note,
-      })
+      await this.appointments
+        .update(owner.clinicId, created.id, { urgency: triage.urgency, triageNote: triage.note })
+        .catch(() => undefined)
     const view = await this.view(owner.clinicId, created.id)
     await this.notifications.notify({
       clinicId: view.appointment.clinicId,
@@ -172,20 +188,20 @@ export class AppointmentsService {
     if (filters.from) repoFilters.from = new Date(filters.from)
     if (filters.to) repoFilters.to = new Date(filters.to)
     if (actor.role === 'owner') {
-      const owner = await this.ownerOf(actor)
+      const owner = await requireOwner(this.owners, actor)
       return this.appointments.listForOwner(owner.clinicId, owner.id, repoFilters)
     }
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     if (actor.role === 'vet' && filters.mine) repoFilters.vetUserId = actor.sub
     return this.appointments.listForClinic(clinicId, repoFilters)
   }
 
   async get(actor: Actor, id: string, clinicIdForAdmin: string | undefined): Promise<AppointmentView> {
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     const view = await this.appointments.findView(clinicId, id)
     if (!view) throw new NotFoundError('Appointment not found')
     if (actor.role === 'owner') {
-      const owner = await this.ownerOf(actor)
+      const owner = await requireOwner(this.owners, actor)
       if (view.ownerId !== owner.id) throw new ForbiddenError('This appointment belongs to another owner')
     }
     return view
@@ -193,7 +209,7 @@ export class AppointmentsService {
 
   async confirm(actor: Actor, id: string, clinicIdForAdmin: string | undefined): Promise<AppointmentView> {
     if (actor.role === 'owner') throw new ForbiddenError('Owners cannot confirm appointments')
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     const current = await this.require(clinicId, id)
     this.assertTransition(current, 'confirmed')
     const view = await this.apply(clinicId, current, { status: 'confirmed' })
@@ -214,12 +230,12 @@ export class AppointmentsService {
     reason: string | undefined,
     clinicIdForAdmin: string | undefined,
   ): Promise<AppointmentView> {
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     const current = await this.require(clinicId, id)
     this.assertTransition(current, 'cancelled')
     const trimmed = reason?.trim() ?? ''
     if (actor.role === 'owner') {
-      const owner = await this.ownerOf(actor)
+      const owner = await requireOwner(this.owners, actor)
       const pet = await this.pets.findById(clinicId, current.petId)
       if (!pet || pet.ownerId !== owner.id)
         throw new ForbiddenError('This appointment belongs to another owner')
@@ -250,7 +266,7 @@ export class AppointmentsService {
 
   async complete(actor: Actor, id: string): Promise<AppointmentView> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only the assigned vet can complete an appointment')
-    const clinicId = this.clinicFor(actor, undefined)
+    const clinicId = clinicFor(actor, undefined)
     const current = await this.require(clinicId, id)
     if (current.vetUserId !== actor.sub)
       throw new ForbiddenError('Only the assigned vet can complete an appointment')
@@ -269,7 +285,7 @@ export class AppointmentsService {
 
   async noShow(actor: Actor, id: string, clinicIdForAdmin: string | undefined): Promise<AppointmentView> {
     if (actor.role === 'owner') throw new ForbiddenError('Owners cannot mark no-shows')
-    const clinicId = this.clinicFor(actor, clinicIdForAdmin)
+    const clinicId = clinicFor(actor, clinicIdForAdmin)
     const current = await this.require(clinicId, id)
     this.assertTransition(current, 'no_show')
     return this.apply(clinicId, current, { status: 'no_show' })
@@ -277,7 +293,7 @@ export class AppointmentsService {
 
   async brief(actor: Actor, id: string): Promise<Brief> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the pre-visit brief')
-    const clinicId = this.clinicFor(actor, undefined)
+    const clinicId = clinicFor(actor, undefined)
     const view = await this.appointments.findView(clinicId, id)
     if (!view) throw new NotFoundError('Appointment not found')
     const records = await this.records.listByPet(clinicId, view.appointment.petId, 200)
@@ -287,14 +303,18 @@ export class AppointmentsService {
       triageNote: view.appointment.triageNote,
       urgency: view.appointment.urgency,
       lastRecords: records.slice(0, BRIEF_RECORDS),
-      dueVaccinations: dueVaccinations(records, this.clock.now()),
+      dueVaccinations: dueVaccinations(
+        records,
+        this.clock.now(),
+        (await this.clinics.findById(clinicId))?.timezone,
+      ),
       lastWeight: weightTrend(records),
     }
   }
 
   async synopsis(actor: Actor, id: string): Promise<string[]> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the pre-visit brief')
-    const clinicId = this.clinicFor(actor, undefined)
+    const clinicId = clinicFor(actor, undefined)
     const view = await this.appointments.findView(clinicId, id)
     if (!view) throw new NotFoundError('Appointment not found')
     return this.synopsisForPet(clinicId, view.appointment.petId)
@@ -302,35 +322,43 @@ export class AppointmentsService {
 
   async patientSynopsis(actor: Actor, petId: string): Promise<string[]> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the history summary')
-    return this.synopsisForPet(this.clinicFor(actor, undefined), petId)
+    return this.synopsisForPet(clinicFor(actor, undefined), petId)
   }
 
   private async synopsisForPet(clinicId: string, petId: string): Promise<string[]> {
     const pet = await this.pets.findById(clinicId, petId)
     if (!pet) throw new NotFoundError('Patient not found')
     const records = await this.records.listByPet(clinicId, pet.id, 200)
-    const newest = records.reduce((latest, record) => Math.max(latest, record.updatedAt.getTime()), 0)
-    const cacheKey = `${pet.id}:${records.length}:${newest}`
-    const cached = this.synopsisCache.get(cacheKey)
-    if (cached) return cached
+    if (records.length === 0) return []
+    const clinic = await this.clinics.findById(clinicId)
     const now = this.clock.now()
-    const lines = await this.synopsisAgent.run({
-      petName: pet.name,
-      species: pet.species,
-      breed: pet.breed,
-      ageYears: ageInYears(pet.birthDate, now),
-      today: now.toISOString().slice(0, 10),
-      records: records.map((record) => ({
-        kind: record.kind,
-        occurredAt: record.occurredAt.toISOString().slice(0, 10),
-        data: record.data,
-        summary: record.summary,
-      })),
-    })
+    const today = zonedDateIso(now, clinic?.timezone ?? 'UTC')
+    const newest = records.reduce((latest, record) => Math.max(latest, record.updatedAt.getTime()), 0)
+    const cacheKey = `${pet.id}:${today}:${records.length}:${newest}`
+    const known = this.synopsisCache.get(cacheKey)
+    if (known) return known
+    const pending = this.synopsisAgent
+      .run({
+        petName: pet.name,
+        species: pet.species,
+        breed: pet.breed,
+        ageYears: ageInYears(pet.birthDate, now),
+        today,
+        records: recordsForSynopsis(records).map((record) => ({
+          kind: record.kind,
+          occurredAt: record.occurredAt.toISOString().slice(0, 10),
+          data: record.data,
+          summary: record.summary ? record.summary.slice(0, SYNOPSIS_SUMMARY_CHARS) : null,
+        })),
+      })
+      .catch((error: unknown) => {
+        this.synopsisCache.delete(cacheKey)
+        throw error
+      })
     for (const key of this.synopsisCache.keys())
       if (key.startsWith(`${pet.id}:`)) this.synopsisCache.delete(key)
-    this.synopsisCache.set(cacheKey, lines)
-    return lines
+    this.synopsisCache.set(cacheKey, pending)
+    return pending
   }
 
   private assertTransition(current: Appointment, next: AppointmentStatus): void {
@@ -368,25 +396,6 @@ export class AppointmentsService {
     if (!view) throw new NotFoundError('Appointment not found')
     return view
   }
-
-  private clinicFor(actor: Actor, clinicIdForAdmin: string | undefined): string {
-    if (actor.role === 'admin') {
-      if (!clinicIdForAdmin)
-        throw new ValidationError('clinicId is required for admins', [
-          { path: 'clinicId', message: 'Required' },
-        ])
-      return clinicIdForAdmin
-    }
-    if (!actor.clinicId) throw new ForbiddenError('No clinic in token')
-    return actor.clinicId
-  }
-
-  private async ownerOf(actor: Actor): Promise<Owner> {
-    if (actor.role !== 'owner' || !actor.clinicId) throw new ForbiddenError('Owner account required')
-    const owner = await this.owners.findByUserId(actor.clinicId, actor.sub)
-    if (!owner) throw new ForbiddenError('Owner profile not found')
-    return owner
-  }
 }
 
 export function ageInYears(birthDate: string | null, now: Date): number | null {
@@ -398,9 +407,9 @@ export function ageInYears(birthDate: string | null, now: Date): number | null {
   return Math.max(age, 0)
 }
 
-export function dueVaccinations(records: RecordRow[], now: Date): Brief['dueVaccinations'] {
-  const today = now.toISOString().slice(0, 10)
-  const horizon = new Date(now.getTime() + DUE_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10)
+export function dueVaccinations(records: RecordRow[], now: Date, timeZone = 'UTC'): Brief['dueVaccinations'] {
+  const today = zonedDateIso(now, timeZone)
+  const horizon = addDaysIso(today, DUE_WINDOW_DAYS)
   const latestByVaccine = new Map<string, RecordRow>()
   for (const r of records) {
     if (r.kind !== 'vaccination' || !('vaccine' in r.data)) continue

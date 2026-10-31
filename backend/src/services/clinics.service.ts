@@ -1,3 +1,4 @@
+import { type Actor } from '../common/actor.js'
 import bcrypt from 'bcryptjs'
 import {
   isAllowedDuration,
@@ -20,7 +21,7 @@ import type { Clinic, OpeningHours } from '../domain/schema/clinics.js'
 import type { User } from '../domain/schema/users.js'
 import type { NotificationsService } from './notifications.service.js'
 
-export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
+export type { Actor }
 
 export type StaffMember = { id: string; displayName: string; specialties: string[] }
 export type StaffDetail = StaffMember & { email: string; isActive: boolean; clinicId: string }
@@ -121,7 +122,9 @@ export class ClinicsService {
     await this.getById(id)
     const clinic = await this.clinics.update(id, { isActive: false })
     if (!clinic) throw new NotFoundError('Clinic not found')
-    const deactivatedUsers = await this.users.deactivateAllInClinic(id)
+    const deactivatedUserIds = await this.users.deactivateAllInClinic(id)
+    this.notifications.endSessions(deactivatedUserIds)
+    const deactivatedUsers = deactivatedUserIds.length
     const cancelledAppointments = await this.appointments.cancelOpenInClinic(
       id,
       this.clock.now(),
@@ -195,6 +198,7 @@ export class ClinicsService {
     if (!existing) throw new NotFoundError('Staff member not found')
     const updated = await this.users.update(clinicId, userId, { isActive: false })
     if (!updated) throw new NotFoundError('Staff member not found')
+    this.notifications.endSessions([userId])
     const cancelledAppointments = await this.appointments.cancelOpenForVet(
       clinicId,
       userId,

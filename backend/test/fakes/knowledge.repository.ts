@@ -54,6 +54,9 @@ export class FakeKnowledgeRepository implements KnowledgeRepo {
     this.chunks.set(articleId, chunks)
     return chunks.length
   }
+  async countChunksByArticle(): Promise<Map<string, number>> {
+    return new Map([...this.chunks.entries()].map(([articleId, chunks]) => [articleId, chunks.length]))
+  }
   async countChunks(articleId: string): Promise<number> {
     return this.chunks.get(articleId)?.length ?? 0
   }

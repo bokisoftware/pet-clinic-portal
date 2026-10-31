@@ -4,6 +4,7 @@ import { UpstreamError } from '../../errors.js'
 import { interpolate, loadPrompt } from '../prompt.js'
 import type { Message, ModelProvider } from '../provider.js'
 import type { KnowledgeHit, RecordContext } from '../retrieval.js'
+import { toPlainText } from '../plain-text.js'
 import { withDateFacts } from '../record-facts.js'
 import { parseJson } from './json.js'
 
@@ -85,7 +86,7 @@ export class AssistantAgent {
       ...input.records.map((record) => record.id),
     ])
     const answer: AssistantAnswer = {
-      answer: raw.answer.trim(),
+      answer: toPlainText(raw.answer),
       citations: raw.citations.filter(
         (citation) =>
           (citation.articleId ?? citation.recordId) !== undefined &&

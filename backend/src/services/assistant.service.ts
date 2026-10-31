@@ -1,15 +1,17 @@
+import { requireOwner, type Actor } from '../common/actor.js'
 import { AssistantAgent, type ConversationTurn } from '../common/ai/agents/assistant.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { retrieve, type RetrievalSources } from '../common/ai/retrieval.js'
 import { ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js'
-import type { Clock } from '../common/time.js'
+import { zonedDateIso, type Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
+import type { Pet } from '../domain/schema/pets.js'
 
-export type Actor = { sub: string; role: 'owner' | 'vet' | 'admin'; clinicId?: string }
+export type { Actor }
 
 export type Citation = { recordId?: string; articleId?: string; label: string }
 export type AssistantReply = {
@@ -17,6 +19,17 @@ export type AssistantReply = {
   citations: Citation[]
   suggestedAppointment?: { urgency: 'routine' | 'soon' | 'urgent'; durationMinutes: number }
 }
+
+const RECORD_LABEL: Record<string, string> = {
+  weight: 'Weight',
+  vaccination: 'Vaccination',
+  medication: 'Medication',
+  visit: 'Visit',
+  note: 'Note',
+}
+
+const CITATION_DATE = (timeZone: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone })
 
 export class AssistantService {
   private readonly agent: AssistantAgent
@@ -44,15 +57,27 @@ export class AssistantService {
     question: string,
     history: ConversationTurn[] = [],
   ): Promise<AssistantReply> {
-    if (actor.role !== 'owner' || !actor.clinicId) throw new ForbiddenError('Owner account required')
-    const owner = await this.owners.findByUserId(actor.clinicId, actor.sub)
-    if (!owner) throw new ForbiddenError('Owner profile not found')
+    const owner = await requireOwner(this.owners, actor)
     const pet = await this.pets.findById(owner.clinicId, petId)
     if (!pet) throw new NotFoundError('Pet not found')
     if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
-    const quotaKey = this.checkQuota(owner.id)
+    const quotaKey = this.reserveQuota(owner.id)
+    try {
+      return await this.answer(pet, owner.clinicId, question, history)
+    } catch (error) {
+      this.usage.set(quotaKey, Math.max(0, (this.usage.get(quotaKey) ?? 1) - 1))
+      throw error
+    }
+  }
 
-    const clinic = await this.clinics.findById(owner.clinicId)
+  private async answer(
+    pet: Pet,
+    clinicId: string,
+    question: string,
+    history: ConversationTurn[],
+  ): Promise<AssistantReply> {
+    const clinic = await this.clinics.findById(clinicId)
+    const timeZone = clinic?.timezone ?? 'UTC'
     const sources: RetrievalSources = {
       searchKnowledge: (_scope, embedding, limit) =>
         this.knowledge.searchChunks(pet.clinicId, pet.species, embedding, limit),
@@ -68,7 +93,7 @@ export class AssistantService {
       },
     }
     const context = await retrieve(this.provider, sources, {
-      ownerId: owner.id,
+      ownerId: pet.ownerId,
       petId: pet.id,
       question,
       limit: 5,
@@ -79,11 +104,10 @@ export class AssistantService {
       petName: pet.name,
       species: pet.species,
       clinicName: clinic?.name ?? 'your clinic',
-      today: this.clock.now().toISOString().slice(0, 10),
+      today: zonedDateIso(this.clock.now(), timeZone),
       chunks: context.chunks,
       records: context.records,
     })
-    this.usage.set(quotaKey, (this.usage.get(quotaKey) ?? 0) + 1)
 
     const citations: Citation[] = []
     for (const citation of result.citations) {
@@ -96,7 +120,7 @@ export class AssistantService {
         if (record && !citations.some((existing) => existing.recordId === citation.recordId))
           citations.push({
             recordId: citation.recordId,
-            label: `${record.kind} record, ${record.occurredAt.slice(0, 10)}`,
+            label: `${RECORD_LABEL[record.kind] ?? 'Record'}, ${CITATION_DATE(timeZone).format(new Date(record.occurredAt))}`,
           })
       }
     }
@@ -106,12 +130,14 @@ export class AssistantService {
     return reply
   }
 
-  private checkQuota(ownerId: string): string {
+  private reserveQuota(ownerId: string): string {
     const today = this.clock.now().toISOString().slice(0, 10)
     for (const key of this.usage.keys()) if (!key.endsWith(today)) this.usage.delete(key)
     const key = `${ownerId}:${today}`
-    if ((this.usage.get(key) ?? 0) >= this.dailyLimit)
+    const used = this.usage.get(key) ?? 0
+    if (used >= this.dailyLimit)
       throw new RateLimitError(`You have reached today's limit of ${this.dailyLimit} questions`)
+    this.usage.set(key, used + 1)
     return key
   }
 }

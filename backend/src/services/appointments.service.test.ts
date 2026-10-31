@@ -222,6 +222,40 @@ describe('AppointmentsService', () => {
     })
   })
 
+  describe('history summary', () => {
+    it('does not ask the model about a pet with no records, and caches a summary for the day', async () => {
+      const provider = new FakeProvider()
+      const summarising = new AppointmentsService(
+        appointments,
+        pets,
+        users,
+        clinics,
+        owners,
+        records,
+        notifications.service,
+        provider,
+        clock,
+      )
+      expect(await summarising.patientSynopsis(vetA, maxId)).toEqual([])
+      expect(provider.requests).toHaveLength(0)
+      await records.create({
+        petId: maxId,
+        clinicId: clinicA,
+        authorUserId: 'v',
+        kind: 'weight',
+        occurredAt: new Date('2026-06-10T09:00:00.000Z'),
+        data: { kg: 30 },
+      })
+      const [first, second] = await Promise.all([
+        summarising.patientSynopsis(vetA, maxId),
+        summarising.patientSynopsis(vetA, maxId),
+      ])
+      expect(first).toEqual(second)
+      expect(first?.length).toBeGreaterThan(0)
+      expect(provider.requests).toHaveLength(1)
+    })
+  })
+
   describe('brief (section 7)', () => {
     const rec = (
       kind: 'weight' | 'vaccination' | 'note',

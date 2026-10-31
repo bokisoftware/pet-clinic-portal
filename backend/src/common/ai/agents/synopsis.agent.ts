@@ -1,6 +1,7 @@
 import { UpstreamError } from '../../errors.js'
 import { interpolate, loadPrompt } from '../prompt.js'
 import type { ModelProvider } from '../provider.js'
+import { toPlainText } from '../plain-text.js'
 import { withDateFacts } from '../record-facts.js'
 
 export type SynopsisRecord = { kind: string; occurredAt: string; data: unknown; summary: string | null }
@@ -38,9 +39,9 @@ export class SynopsisAgent {
         },
       ],
     })
-    const lines = completion.text
+    const lines = toPlainText(completion.text)
       .split('\n')
-      .map((line) => line.replace(/^[\s*•-]+/, '').trim())
+      .map((line) => line.trim())
       .filter(Boolean)
       .slice(0, MAX_SYNOPSIS_LINES)
     if (lines.length === 0) throw new UpstreamError('The model returned an empty synopsis')
