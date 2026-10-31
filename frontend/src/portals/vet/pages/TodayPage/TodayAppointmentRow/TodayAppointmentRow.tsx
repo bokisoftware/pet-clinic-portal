@@ -4,12 +4,24 @@ import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import clsx from 'clsx'
 import { Link } from 'react-router'
-import { formatDateTime, formatTime } from '../../../../../api/format'
+import { formatTime } from '../../../../../api/format'
 import type { Appointment } from '../../../../../api/types'
 import { StatusDot } from '../../../../../components/StatusDot'
 import { toShortId } from '../../../../../lib/ids'
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status'
+
+export function formatDayAndTime(iso: string, timeZone: string | undefined): string {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+  }).format(new Date(iso))
+}
 
 type Props = {
   appointment: Appointment
@@ -22,7 +34,7 @@ type Props = {
 export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, action }: Props) {
   return (
     <ListItem
-      className="today-appointment-row"
+      className={clsx('today-appointment-row', action !== undefined && 'with-action')}
       disablePadding
       secondaryAction={action}
       data-testid="today-item"
@@ -34,7 +46,7 @@ export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, ac
       >
         <Typography variant="body2" className="when">
           {withDate
-            ? formatDateTime(appointment.startsAt, timeZone)
+            ? formatDayAndTime(appointment.startsAt, timeZone)
             : formatTime(appointment.startsAt, timeZone)}
         </Typography>
         <Stack className="what">
@@ -48,7 +60,9 @@ export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, ac
             {appointment.ownerDisplayName} · {appointment.reason}
           </Typography>
         </Stack>
-        {aside ?? (
+        {aside !== undefined ? (
+          <Stack className="aside">{aside}</Stack>
+        ) : (
           <StatusDot
             label={appointmentStatusLabel(appointment.status)}
             tone={appointmentStatusTone(appointment.status)}

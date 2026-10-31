@@ -150,6 +150,7 @@ await step('admin portal', async () => {
   await page.goto(baseUrl + '/admin/clinics')
   await shoot(page, 'admin-clinics')
   await page.getByTestId('clinic-link').first().click()
+  await page.waitForURL(/\/admin\/clinics\/./)
   await shoot(page, 'admin-clinic')
   for (const tab of ['team', 'patients', 'settings']) {
     await page.goto(`${page.url().split('?')[0]}?tab=${tab}`)

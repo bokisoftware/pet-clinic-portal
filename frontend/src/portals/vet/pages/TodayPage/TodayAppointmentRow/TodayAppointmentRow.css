@@ -28,7 +28,23 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  &.MuiListItem-secondaryAction .row {
+  &.with-action .row {
     padding-right: 112px;
+  }
+
+  @media (width <= 719px) {
+    .row {
+      flex-wrap: wrap;
+      gap: 2px 12px;
+    }
+
+    .when {
+      flex-basis: 100%;
+      min-width: 0;
+    }
+
+    &.with-action .aside {
+      display: none;
+    }
   }
 }
