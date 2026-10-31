@@ -9,6 +9,8 @@ const owner: Me = {
   displayName: 'Mia',
   clinicId: 'c1',
   clinicSlug: 'north-paws',
+  isManager: false,
+  phone: null,
 }
 const vet: Me = { ...owner, id: 'v1', role: 'vet' }
 const admin: Me = { ...owner, id: 'a1', role: 'admin', clinicId: null, clinicSlug: null }

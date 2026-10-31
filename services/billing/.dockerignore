@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+TestResults/
+tests/
+.config/
+*.md
+coverage.*
+add-migration.sh

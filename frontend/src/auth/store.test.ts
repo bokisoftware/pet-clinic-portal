@@ -8,6 +8,8 @@ const owner = {
   displayName: 'O',
   clinicId: 'c1',
   clinicSlug: 'north-paws',
+  isManager: false,
+  phone: null,
 }
 
 describe('auth store', () => {

@@ -44,6 +44,8 @@ const vet = {
   displayName: 'Dr',
   clinicId: 'c1',
   clinicSlug: 'north-paws',
+  isManager: false,
+  phone: null,
 }
 const n = (id: string, over: Partial<Notification> = {}): Notification => ({
   id,

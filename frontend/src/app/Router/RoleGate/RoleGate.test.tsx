@@ -14,6 +14,8 @@ const owner = {
   displayName: 'Mia',
   clinicId: 'c1',
   clinicSlug: 'north-paws',
+  isManager: false,
+  phone: null,
 }
 
 function renderAt(route: string) {

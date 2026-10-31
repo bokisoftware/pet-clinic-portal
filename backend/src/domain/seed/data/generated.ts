@@ -13,6 +13,22 @@ const Id = Type.String({ format: 'uuid' })
 const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
 const Clock = Type.String({ pattern: '^\\d{2}:\\d{2}$' })
 const Span = Type.Union([Type.Object({ open: Clock, close: Clock }), Type.Null()])
+const Medication = Type.Object({
+  name: Type.String(),
+  dosage: Type.String(),
+  durationDays: Type.Optional(Type.Integer()),
+})
+const GeneratedRecordData = Type.Union([
+  Type.Object({ kg: Type.Number() }),
+  Type.Object({ vaccine: Type.String(), nextDueAt: Type.Optional(IsoDate) }),
+  Type.Object({
+    diagnosis: Type.String(),
+    medications: Type.Array(Medication),
+    followUpAt: Type.Optional(IsoDate),
+  }),
+  Type.Object({ text: Type.String() }),
+])
+type GeneratedRecordData = Static<typeof GeneratedRecordData>
 
 const GeneratedSchema = Type.Object({
   anchor: IsoDate,
@@ -114,7 +130,7 @@ const GeneratedSchema = Type.Object({
       ]),
       date: IsoDate,
       time: Clock,
-      data: Type.Record(Type.String(), Type.Unknown()),
+      data: GeneratedRecordData,
     }),
   ),
 })
@@ -132,7 +148,6 @@ export type GeneratedRows = {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
-const SHIFTED_DATE_FIELDS = ['nextDueAt', 'followUpAt'] as const
 
 export function loadGenerated(): GeneratedData {
   const raw: unknown = JSON.parse(readFileSync(new URL('../generated.json', import.meta.url), 'utf8'))
@@ -144,13 +159,12 @@ export function weekShiftDays(anchor: string, now: Date): number {
   return Math.floor(days / 7) * 7
 }
 
-function shiftRecordData(data: Record<string, unknown>, shift: number): RecordData {
-  const shifted: Record<string, unknown> = { ...data }
-  for (const field of SHIFTED_DATE_FIELDS) {
-    const value = shifted[field]
-    if (typeof value === 'string') shifted[field] = addDaysIso(value, shift)
-  }
-  return shifted as RecordData
+function shiftRecordData(data: GeneratedRecordData, shift: number): RecordData {
+  if ('vaccine' in data && data.nextDueAt !== undefined)
+    return { ...data, nextDueAt: addDaysIso(data.nextDueAt, shift) }
+  if ('diagnosis' in data && data.followUpAt !== undefined)
+    return { ...data, followUpAt: addDaysIso(data.followUpAt, shift) }
+  return data
 }
 
 function overlaps(a: { startsAt: Date; endsAt: Date }, b: { startsAt: Date; endsAt: Date }): boolean {
