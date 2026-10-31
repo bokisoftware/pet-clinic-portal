@@ -1,0 +1,36 @@
+.team-section {
+  .who {
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .member-card {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+
+  .you {
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--mui-palette-action-selected);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .email {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}

@@ -1,0 +1,43 @@
+.hours-section {
+  gap: 4px;
+
+  .day {
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+  }
+
+  .day-name {
+    flex: 0 0 110px;
+  }
+
+  .span {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dash,
+  .closed {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  @media (width <= 719px) {
+    .day {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--mui-palette-divider);
+    }
+
+    .span,
+    .closed {
+      grid-column: 1 / -1;
+    }
+
+    .span {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+  }
+}

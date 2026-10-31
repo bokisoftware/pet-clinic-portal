@@ -11,7 +11,7 @@ export function useAdminClinics() {
   })
 }
 
-function useClinicMutation<TVars>(mutationFn: (vars: TVars) => Promise<unknown>) {
+function useClinicMutation<TVars, TResult>(mutationFn: (vars: TVars) => Promise<TResult>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,

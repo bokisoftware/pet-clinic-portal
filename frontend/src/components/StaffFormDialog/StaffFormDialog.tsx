@@ -3,11 +3,19 @@ import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Switch from '@mui/material/Switch'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import type { CreateStaffInput, StaffMember, UpdateStaffInput } from '../../api/types'
 import { FormSheet } from '../FormSheet'
 
-export type StaffFormValues = { email: string; password: string; displayName: string; specialties: string }
+export type StaffFormValues = {
+  email: string
+  password: string
+  displayName: string
+  specialties: string
+  isManager: boolean
+}
 
 export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
   return {
@@ -15,6 +23,7 @@ export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
     password: v.password,
     displayName: v.displayName.trim(),
     specialties: splitSpecialties(v.specialties),
+    isManager: v.isManager,
   }
 }
 
@@ -39,7 +48,7 @@ type Props = {
 
 export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Props) {
   const form = useForm<StaffFormValues>({
-    defaultValues: { email: '', password: '', displayName: '', specialties: '' },
+    defaultValues: { email: '', password: '', displayName: '', specialties: '', isManager: false },
   })
   const rootError = form.formState.errors.root?.message
 
@@ -50,6 +59,7 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
         password: '',
         displayName: staff?.displayName ?? '',
         specialties: staff?.specialties.join(', ') ?? '',
+        isManager: false,
       })
   }, [open, staff, form])
 
@@ -150,6 +160,24 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
           />
         )}
       />
+      {!staff && (
+        <Controller
+          name="isManager"
+          control={form.control}
+          render={({ field }) => (
+            <FormControlLabel
+              label="Clinic manager"
+              control={
+                <Switch
+                  checked={field.value}
+                  onChange={(event) => field.onChange(event.target.checked)}
+                  data-testid="staff-manager-switch"
+                />
+              }
+            />
+          )}
+        />
+      )}
       {rootError && (
         <Alert severity="error" data-testid="staff-form-error">
           {rootError}

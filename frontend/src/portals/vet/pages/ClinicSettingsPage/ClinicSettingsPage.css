@@ -1,60 +1,33 @@
 .clinic-settings-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  max-width: 760px;
+  padding-bottom: 72px;
 
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .layout {
+    align-items: flex-start;
+    gap: 32px;
   }
 
-  .portal {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px;
-    border: 1px solid var(--mui-palette-divider);
-    border-radius: var(--mui-shape-borderRadius);
+  .anchors {
+    position: sticky;
+    top: 24px;
+    flex: 0 0 180px;
+    padding: 0;
   }
 
-  .link-row {
-    display: flex;
-    gap: 8px;
-  }
-
-  .muted {
+  .anchor {
+    border-radius: 8px;
     color: var(--mui-palette-text-secondary);
   }
 
-  .facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 8px 24px;
-    margin: 0;
+  .sections {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 880px;
+    gap: 20px;
+  }
 
-    dt {
-      color: var(--mui-palette-text-secondary);
+  @media (width <= 1099px) {
+    .anchors {
+      display: none;
     }
-
-    dd {
-      margin: 0;
-    }
-  }
-
-  .hours {
-    display: grid;
-    grid-template-columns: max-content max-content;
-    gap: 2px 16px;
-  }
-
-  .hour {
-    display: contents;
-  }
-
-  .day {
-    text-transform: capitalize;
-    color: var(--mui-palette-text-secondary);
   }
 }

@@ -1,0 +1,42 @@
+.prices-section {
+  gap: 12px;
+
+  .price-row {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .code {
+    flex: 0 0 140px;
+  }
+
+  .item {
+    flex: 1 1 auto;
+  }
+
+  .price {
+    flex: 0 0 160px;
+  }
+
+  .remove {
+    margin-top: 8px;
+  }
+
+  @media (width <= 719px) {
+    .price-row {
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--mui-palette-divider);
+    }
+
+    .code,
+    .price {
+      flex: 1 1 120px;
+    }
+
+    .item {
+      flex-basis: 100%;
+      order: -1;
+    }
+  }
+}

@@ -1,107 +1,86 @@
 import './ClinicSettingsPage.css'
-import { useState } from 'react'
-import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
-import Alert from '@mui/material/Alert'
-import { refreshSession } from '../../../../api/client'
-import { useUpdateClinic } from '../../../../api/hooks/useAdmin'
+import List from '@mui/material/List'
+import ListItemButton from '@mui/material/ListItemButton'
+import ListItemText from '@mui/material/ListItemText'
+import Stack from '@mui/material/Stack'
+import { useQueryClient } from '@tanstack/react-query'
+import { useUpdateClinic, useUpdateStaff } from '../../../../api/hooks/useAdmin'
+import { teamKey, useClinicTeam } from '../../../../api/hooks/useClinicTeam'
 import { useClinic } from '../../../../api/hooks/useClinics'
 import { useAuth } from '../../../../auth/useAuth'
-import { ClinicFormDialog } from '../../../../components/ClinicFormDialog'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { PageHeader } from '../../../../components/PageHeader'
+import { SaveBar } from '../../../../components/SaveBar'
+import { GeneralSection } from './GeneralSection'
+import { HoursSection } from './HoursSection'
+import { PasswordSection } from './PasswordSection'
+import { PricesSection } from './PricesSection'
+import { ProfileSection } from './ProfileSection'
+import { TeamSection } from './TeamSection'
 
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+const SECTIONS = [
+  ['general', 'Clinic'],
+  ['hours', 'Opening hours'],
+  ['team', 'Team'],
+  ['prices', 'Prices'],
+  ['profile', 'Your profile'],
+  ['password', 'Password'],
+] as const
 
 export function ClinicSettingsPage() {
   const { user } = useAuth()
   const clinic = useClinic(user?.clinicSlug ?? undefined)
-  const update = useUpdateClinic()
-  const [editing, setEditing] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const portalUrl = clinic.data ? `${window.location.origin}/portal/${clinic.data.slug}` : ''
+  const team = useClinicTeam(user?.clinicId ?? undefined)
+  const updateClinic = useUpdateClinic()
+  const updateStaff = useUpdateStaff()
+  const queryClient = useQueryClient()
+  const isManager = user?.isManager === true
+  const me = team.data?.find((member) => member.id === user?.id)
 
-  async function copy() {
-    await navigator.clipboard.writeText(portalUrl)
-    setCopied(true)
+  async function saveClinic(patch: Parameters<typeof updateClinic.mutateAsync>[0]['body']) {
+    if (!clinic.data) return
+    const updated = await updateClinic.mutateAsync({ id: clinic.data.id, body: patch })
+    queryClient.setQueryData(['clinics', clinic.data.slug], updated)
+    if (updated.slug !== clinic.data.slug) await queryClient.invalidateQueries({ queryKey: ['clinics'] })
   }
 
   return (
-    <section className="clinic-settings-page" data-testid="clinic-settings-page">
-      <div className="header">
-        <Typography variant="h4" component="h2">
-          Clinic settings
-        </Typography>
-        <Button
-          variant="contained"
-          onClick={() => setEditing(true)}
-          disabled={!clinic.data}
-          data-testid="edit-clinic-button"
-        >
-          Edit
-        </Button>
-      </div>
-      {clinic.isPending && <LoadingState label="Loading clinic" />}
+    <Stack className="clinic-settings-page" data-testid="clinic-settings-page">
+      <PageHeader title="Settings" />
+      {clinic.isPending && <LoadingState label="Loading settings" />}
       {clinic.isError && (
-        <ErrorState message="The clinic could not be loaded." onRetry={() => void clinic.refetch()} />
+        <ErrorState message="Settings could not be loaded." onRetry={() => void clinic.refetch()} />
       )}
-      {clinic.data && (
-        <>
-          <div className="portal">
-            <Typography variant="h6" component="h3">
-              Owner portal link
-            </Typography>
-            <div className="link-row">
-              <TextField
-                value={portalUrl}
-                fullWidth
-                size="small"
-                slotProps={{ htmlInput: { readOnly: true, 'data-testid': 'portal-link' } }}
-              />
-              <Button variant="outlined" onClick={() => void copy()} data-testid="copy-portal-link-button">
-                Copy
-              </Button>
-            </div>
-            {copied && (
-              <Alert severity="success" onClose={() => setCopied(false)}>
-                Copied
-              </Alert>
-            )}
-          </div>
-          <dl className="facts">
-            <dt>Name</dt>
-            <dd data-testid="clinic-name">{clinic.data.name}</dd>
-            <dt>Portal name</dt>
-            <dd data-testid="clinic-slug">{clinic.data.slug}</dd>
-            <dt>Address</dt>
-            <dd data-testid="clinic-address">{clinic.data.address}</dd>
-            <dt>Time zone</dt>
-            <dd>{clinic.data.timezone}</dd>
-            <dt>Hours</dt>
-            <dd className="hours">
-              {DAYS.map((d) => {
-                const h = clinic.data.openingHours[d]
-                return (
-                  <span key={d} className="hour">
-                    <span className="day">{d}</span> {h ? `${h.open}–${h.close}` : 'closed'}
-                  </span>
-                )
-              })}
-            </dd>
-          </dl>
-          <ClinicFormDialog
-            open={editing}
-            clinic={clinic.data}
-            allowSlug
-            onClose={() => setEditing(false)}
-            onSubmit={async (body) => {
-              await update.mutateAsync({ id: clinic.data.id, body })
-              await refreshSession()
-            }}
-          />
-        </>
+      {clinic.data && user && (
+        <SaveBar>
+          <Stack direction="row" className="layout">
+            <List component="nav" aria-label="Settings sections" className="anchors" dense>
+              {SECTIONS.map(([id, label]) => (
+                <ListItemButton key={id} component="a" href={`#${id}`} className="anchor">
+                  <ListItemText primary={label} />
+                </ListItemButton>
+              ))}
+            </List>
+            <Stack className="sections">
+              <GeneralSection clinic={clinic.data} canEdit={isManager} onSave={saveClinic} />
+              <HoursSection clinic={clinic.data} canEdit={isManager} onSave={saveClinic} />
+              <TeamSection clinicId={clinic.data.id} currentUserId={user.id} isManager={isManager} />
+              <PricesSection canEdit={isManager} />
+              {me && (
+                <ProfileSection
+                  me={me}
+                  onSave={async (body) => {
+                    await updateStaff.mutateAsync({ clinicId: clinic.data.id, userId: me.id, body })
+                    await queryClient.invalidateQueries({ queryKey: teamKey(clinic.data.id) })
+                  }}
+                />
+              )}
+              <PasswordSection />
+            </Stack>
+          </Stack>
+        </SaveBar>
       )}
-    </section>
+    </Stack>
   )
 }
