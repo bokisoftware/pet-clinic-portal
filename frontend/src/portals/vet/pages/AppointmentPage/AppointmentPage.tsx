@@ -1,18 +1,18 @@
 import './AppointmentPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
-import Link from '@mui/material/Link'
-import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
+import Link from '@mui/material/Link'
 import TextField from '@mui/material/TextField'
 import { Link as RouterLink, useParams } from 'react-router'
 import { ApiError } from '../../../../api/client'
 import { formatDateTime, formatTime } from '../../../../api/format'
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import {
   useAppointment,
   useCancelAppointment,
@@ -20,20 +20,52 @@ import {
   useConfirmAppointment,
   useNoShowAppointment,
 } from '../../../../api/hooks/useAppointments'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
+import { usePatient } from '../../../../api/hooks/usePatients'
+import type { Appointment } from '../../../../api/types'
 import { useAuth } from '../../../../auth/useAuth'
-import { StatusDot } from '../../../../components/StatusDot'
-import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
+import { PetAvatar } from '../../../../components/PetAvatar'
+import { StatusDot } from '../../../../components/StatusDot'
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
+import { toUuid } from '../../../../lib/ids'
+import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status'
+import { AppointmentInvoice } from './AppointmentInvoice'
 import { BriefPanel } from './BriefPanel'
 import { VisitNotesEditor } from './VisitNotesEditor'
-import { toUuid } from '../../../../lib/ids'
+
+type AppointmentTab = 'brief' | 'visit-notes' | 'invoice'
+
+const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' }
+const NOTES_TAB: TabItem<AppointmentTab> = {
+  value: 'visit-notes',
+  label: 'Visit notes',
+  testId: 'tab-visit-notes',
+}
+const INVOICE_TAB: TabItem<AppointmentTab> = { value: 'invoice', label: 'Invoice', testId: 'tab-invoice' }
+
+function tabsFor(appointment: Appointment | undefined, isAssigned: boolean): TabItem<AppointmentTab>[] {
+  const tabs = [BRIEF_TAB]
+  if (!appointment) return tabs
+  const visited = appointment.status === 'confirmed' || appointment.status === 'completed'
+  if (visited && isAssigned) tabs.push(NOTES_TAB)
+  if (appointment.status === 'completed' || appointment.status === 'no_show') tabs.push(INVOICE_TAB)
+  return tabs
+}
+
+function speciesLabel(species: string): string {
+  return species.charAt(0).toUpperCase() + species.slice(1)
+}
 
 export function AppointmentPage() {
   const { appointmentId: appointmentParam = '' } = useParams()
   const appointmentId = toUuid(appointmentParam)
   const { user } = useAuth()
   const appointment = useAppointment(appointmentId)
+  const a = appointment.data
+  const patient = usePatient(a?.petId)
   const timeZone = useClinicTimeZone()
   const confirm = useConfirmAppointment()
   const complete = useCompleteAppointment()
@@ -42,6 +74,9 @@ export function AppointmentPage() {
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const isAssigned = a !== undefined && user !== null && a.vetUserId === user.id
+  const tabs = tabsFor(a, isAssigned)
+  const tab = useTab(tabs)
 
   async function run(action: () => Promise<unknown>) {
     setError(null)
@@ -52,20 +87,54 @@ export function AppointmentPage() {
     }
   }
 
-  const a = appointment.data
   const busy = confirm.isPending || complete.isPending || noShow.isPending || cancel.isPending
-  const isAssigned = a !== undefined && user !== null && a.vetUserId === user.id
+
+  function factsOf(appointment: Appointment): ObjectFact[] {
+    const owner = patient.data?.owner
+    const facts: ObjectFact[] = [
+      {
+        label: 'When',
+        testId: 'appointment-when',
+        value: `${formatDateTime(appointment.startsAt, timeZone)} – ${formatTime(appointment.endsAt, timeZone)}`,
+      },
+      { label: 'Vet', value: appointment.vetDisplayName },
+      {
+        label: 'Owner',
+        value: (
+          <Box component="span" className="owner">
+            <Box component="span">{appointment.ownerDisplayName}</Box>
+            {owner && (
+              <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="contact">
+                {owner.phone}
+              </Link>
+            )}
+          </Box>
+        ),
+      },
+      {
+        label: 'Reason',
+        value: (
+          <Box component="span" data-testid="appointment-reason">
+            {appointment.reason}
+          </Box>
+        ),
+      },
+    ]
+    if (appointment.cancelReason) {
+      facts.push({
+        label: 'Cancellation reason',
+        value: (
+          <Box component="span" data-testid="appointment-cancel-reason">
+            {appointment.cancelReason}
+          </Box>
+        ),
+      })
+    }
+    return facts
+  }
 
   return (
-    <section className="appointment-page" data-testid="appointment-page">
-      <Link
-        className="back"
-        component={RouterLink}
-        to={`/clinic/schedule`}
-        data-testid="back-to-schedule-link"
-      >
-        ← Schedule
-      </Link>
+    <Box component="section" className="appointment-page" data-testid="appointment-page">
       {appointment.isPending && <LoadingState label="Loading appointment" />}
       {appointment.isError && (
         <ErrorState
@@ -75,110 +144,118 @@ export function AppointmentPage() {
       )}
       {a && (
         <>
-          <div className="header">
-            <Typography variant="h4" component="h2" data-testid="appointment-pet-name">
-              {a.petName}
-            </Typography>
-            <StatusDot
-              label={appointmentStatusLabel(a.status)}
-              tone={appointmentStatusTone(a.status)}
-              testId="appointment-status"
-            />
-            {a.urgency && (
-              <StatusDot label={a.urgency} tone={urgencyTone(a.urgency)} testId="appointment-urgency" />
-            )}
-          </div>
-          <dl className="facts">
-            <dt>When</dt>
-            <dd data-testid="appointment-when">
-              {formatDateTime(a.startsAt, timeZone)} – {formatTime(a.endsAt, timeZone)}
-            </dd>
-            <dt>Patient</dt>
-            <dd>
-              <Link component={RouterLink} to={`/clinic/patients/${a.petId}`} data-testid="patient-link">
-                {a.petName} ({a.petSpecies})
-              </Link>
-            </dd>
-            <dt>Owner</dt>
-            <dd>{a.ownerDisplayName}</dd>
-            <dt>Vet</dt>
-            <dd>{a.vetDisplayName}</dd>
-            <dt>Reason</dt>
-            <dd data-testid="appointment-reason">{a.reason}</dd>
-            {a.triageNote && (
+          <ObjectHeader
+            testId="appointment-header"
+            back={{ to: '/clinic/schedule', label: 'Schedule', testId: 'back-to-schedule-link' }}
+            avatar={
+              <PetAvatar
+                className="avatar"
+                pet={
+                  patient.data?.pet ?? {
+                    id: a.petId,
+                    name: a.petName,
+                    species: patient.data?.pet.species ?? 'other',
+                    photoUpdatedAt: null,
+                  }
+                }
+              />
+            }
+            title={
+              <Box component="span" data-testid="appointment-pet-name">
+                {a.petName}
+              </Box>
+            }
+            badges={
               <>
-                <dt>Triage</dt>
-                <dd data-testid="appointment-triage-note">{a.triageNote}</dd>
+                <Chip label={speciesLabel(a.petSpecies)} size="small" variant="outlined" />
+                <StatusDot
+                  label={appointmentStatusLabel(a.status)}
+                  tone={appointmentStatusTone(a.status)}
+                  testId="appointment-status"
+                />
+                {a.urgency && (
+                  <StatusDot label={a.urgency} tone={urgencyTone(a.urgency)} testId="appointment-urgency" />
+                )}
               </>
-            )}
-            {a.cancelReason && (
+            }
+            facts={factsOf(a)}
+            actions={
               <>
-                <dt>Cancelled</dt>
-                <dd data-testid="appointment-cancel-reason">{a.cancelReason}</dd>
+                <Button
+                  variant="outlined"
+                  component={RouterLink}
+                  to={`/clinic/patients/${a.petId}`}
+                  data-testid="patient-link"
+                >
+                  Open patient
+                </Button>
+                {(a.status === 'requested' || a.status === 'confirmed') && (
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    disabled={busy}
+                    onClick={() => setCancelOpen(true)}
+                    data-testid="cancel-button"
+                  >
+                    Cancel
+                  </Button>
+                )}
+                {a.status === 'confirmed' && (
+                  <Button
+                    variant="outlined"
+                    disabled={busy}
+                    onClick={() => void run(() => noShow.mutateAsync({ id: a.id }))}
+                    data-testid="no-show-button"
+                  >
+                    No-show
+                  </Button>
+                )}
+                {a.status === 'requested' && (
+                  <Button
+                    variant="contained"
+                    disabled={busy}
+                    onClick={() => void run(() => confirm.mutateAsync({ id: a.id }))}
+                    data-testid="confirm-button"
+                  >
+                    Confirm
+                  </Button>
+                )}
+                {a.status === 'confirmed' && isAssigned && (
+                  <Button
+                    variant="contained"
+                    disabled={busy}
+                    onClick={() => void run(() => complete.mutateAsync({ id: a.id }))}
+                    data-testid="complete-button"
+                  >
+                    Complete
+                  </Button>
+                )}
               </>
-            )}
-          </dl>
-          <BriefPanel appointmentId={a.id} />
+            }
+            tabs={<TabBar tabs={tabs} label="Appointment sections" />}
+          />
 
           {error && (
-            <Alert severity="error" onClose={() => setError(null)} data-testid="appointment-error">
+            <Alert
+              severity="error"
+              className="error"
+              onClose={() => setError(null)}
+              data-testid="appointment-error"
+            >
               {error}
             </Alert>
           )}
 
-          <div className="actions">
-            {a.status === 'requested' && (
-              <Button
-                variant="contained"
-                disabled={busy}
-                onClick={() => void run(() => confirm.mutateAsync({ id: a.id }))}
-                data-testid="confirm-button"
-              >
-                Confirm
-              </Button>
-            )}
-            {a.status === 'confirmed' && isAssigned && (
-              <Button
-                variant="contained"
-                disabled={busy}
-                onClick={() => void run(() => complete.mutateAsync({ id: a.id }))}
-                data-testid="complete-button"
-              >
-                Complete
-              </Button>
-            )}
-            {a.status === 'confirmed' && (
-              <Button
-                variant="outlined"
-                color="warning"
-                disabled={busy}
-                onClick={() => void run(() => noShow.mutateAsync({ id: a.id }))}
-                data-testid="no-show-button"
-              >
-                No-show
-              </Button>
-            )}
-            {(a.status === 'requested' || a.status === 'confirmed') && (
-              <Button
-                variant="outlined"
-                color="error"
-                disabled={busy}
-                onClick={() => setCancelOpen(true)}
-                data-testid="cancel-button"
-              >
-                Cancel
-              </Button>
-            )}
-          </div>
-          {(a.status === 'confirmed' || a.status === 'completed') && isAssigned && (
-            <VisitNotesEditor appointment={a} onSaved={() => undefined} />
-          )}
+          {tab === 'brief' && <BriefPanel appointment={a} />}
+          {tab === 'visit-notes' && <VisitNotesEditor appointment={a} onSaved={() => undefined} />}
+          {tab === 'invoice' && <AppointmentInvoice appointmentId={a.id} petId={a.petId} />}
 
           <Dialog
             open={cancelOpen}
             onClose={() => setCancelOpen(false)}
             fullWidth
             maxWidth="xs"
+            className="cancel-dialog"
             data-testid="cancel-dialog"
           >
             <DialogTitle>Cancel this appointment?</DialogTitle>
@@ -215,6 +292,6 @@ export function AppointmentPage() {
           </Dialog>
         </>
       )}
-    </section>
+    </Box>
   )
 }

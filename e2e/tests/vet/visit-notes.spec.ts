@@ -8,6 +8,8 @@ test.describe('visit notes', () => {
     const vetPage = await vetContext.newPage()
     await loginViaUi(vetPage, 'weiChen')
     await vetPage.goto(`/clinic/appointments/${manifest().appointments['rockyLimpingCompleted']}`)
+    await vetPage.getByTestId('tab-visit-notes').click()
+    await expect(vetPage).toHaveURL(/tab=visit-notes/)
     await expect(vetPage.getByTestId('visit-notes-editor')).toBeVisible()
     await vetPage
       .getByTestId('visit-notes-input')

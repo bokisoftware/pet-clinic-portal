@@ -1,0 +1,46 @@
+import './AppointmentInvoice.css'
+import { useEffect } from 'react'
+import Paper from '@mui/material/Paper'
+import { useInvoice, usePetInvoices } from '../../../../../api/hooks/useInvoices'
+import { EmptyState } from '../../../../../components/EmptyState'
+import { ErrorState } from '../../../../../components/ErrorState'
+import { LoadingState } from '../../../../../components/LoadingState'
+import { InvoiceView } from '../../PatientDetailPage/InvoiceView'
+
+type Props = { appointmentId: string; petId: string }
+
+const POLL_MS = 3000
+const POLL_ATTEMPTS = 10
+
+export function AppointmentInvoice({ appointmentId, petId }: Props) {
+  const invoices = usePetInvoices(petId)
+  const summary = invoices.data?.find((invoice) => invoice.appointmentId === appointmentId)
+  const invoice = useInvoice(summary?.id ?? null)
+  const waiting = invoices.isSuccess && !summary
+  const { refetch } = invoices
+
+  useEffect(() => {
+    if (!waiting) return
+    let attempts = 0
+    const timer = window.setInterval(() => {
+      attempts += 1
+      if (attempts > POLL_ATTEMPTS) window.clearInterval(timer)
+      else void refetch()
+    }, POLL_MS)
+    return () => window.clearInterval(timer)
+  }, [waiting, refetch])
+
+  return (
+    <Paper variant="outlined" className="appointment-invoice" data-testid="appointment-invoice">
+      {(invoices.isPending || (summary && invoice.isPending)) && <LoadingState label="Loading invoice" />}
+      {invoices.isError && (
+        <ErrorState message="Invoices could not be loaded." onRetry={() => void invoices.refetch()} />
+      )}
+      {invoice.isError && (
+        <ErrorState message="This invoice could not be loaded." onRetry={() => void invoice.refetch()} />
+      )}
+      {waiting && <EmptyState message="No invoice" testId="appointment-no-invoice" />}
+      {invoice.data && <InvoiceView invoice={invoice.data} />}
+    </Paper>
+  )
+}

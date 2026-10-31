@@ -1,0 +1,19 @@
+.patient-invoices {
+  .phone-card {
+    gap: 2px;
+  }
+
+  .card-head {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-title {
+    font-weight: 500;
+  }
+
+  .card-muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

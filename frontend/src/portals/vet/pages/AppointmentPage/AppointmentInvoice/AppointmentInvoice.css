@@ -1,0 +1,8 @@
+.appointment-invoice {
+  max-width: 760px;
+  padding: 20px;
+
+  @media (width <= 719px) {
+    padding: 16px;
+  }
+}

@@ -1,98 +1,206 @@
 import './PatientDetailPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
-import Link from '@mui/material/Link'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import { Link as RouterLink, useParams } from 'react-router'
-import { usePatient, usePatientSynopsis } from '../../../../api/hooks/usePatients'
+import Chip from '@mui/material/Chip'
+import IconButton from '@mui/material/IconButton'
+import Link from '@mui/material/Link'
+import ListItemIcon from '@mui/material/ListItemIcon'
+import ListItemText from '@mui/material/ListItemText'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import Snackbar from '@mui/material/Snackbar'
+import AddIcon from '@mui/icons-material/Add'
+import MoreIcon from '@mui/icons-material/MoreVert'
+import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
+import { useParams } from 'react-router'
+import { formatDate } from '../../../../api/format'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
+import { usePatient } from '../../../../api/hooks/usePatients'
 import { useCreateRecord, usePetRecords } from '../../../../api/hooks/useRecords'
+import { useVetPatientAppointments } from '../../../../api/hooks/useVetPatientAppointments'
+import type { Patient } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
-import { HistorySummary } from '../../../../components/HistorySummary'
 import { LoadingState } from '../../../../components/LoadingState'
-import { PetPhotoPanel } from '../../../../components/PetPhotoPanel'
-import { RecordTimeline } from '../../../../components/RecordTimeline'
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
 import { RecordFormDialog } from '../../../../components/RecordFormDialog'
+import { StatusDot } from '../../../../components/StatusDot'
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
 import { toUuid } from '../../../../lib/ids'
 import { describeAge, sexLabel } from '../../../../lib/pets'
+import { PatientAppointments } from './PatientAppointments'
+import { PatientInvoices } from './PatientInvoices'
+import { PatientOverview } from './PatientOverview'
+import { PatientPhotoButton } from './PatientPhotoButton'
+import { PatientRecords } from './PatientRecords'
+import { VET_RECORD_KINDS } from './patientRecords'
+import { RecordImportSheet } from './RecordImportSheet'
 
-const VET_RECORD_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as const
+type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices'
+
+const TABS: readonly TabItem<PatientTab>[] = [
+  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
+  { value: 'records', label: 'Records', testId: 'tab-records' },
+  { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
+  { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
+]
+
+const SPECIES_LABEL: Record<Patient['pet']['species'], string> = {
+  dog: 'Dog',
+  cat: 'Cat',
+  rabbit: 'Rabbit',
+  bird: 'Bird',
+  reptile: 'Reptile',
+  other: 'Other',
+}
+
+function factsOf({ pet, owner }: Patient): ObjectFact[] {
+  const age = describeAge(pet.birthDate)
+  return [
+    {
+      label: 'Owner',
+      testId: 'patient-owner',
+      value: (
+        <Box component="span" className="owner">
+          <Box component="span">{owner.displayName}</Box>
+          <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="contact">
+            {owner.phone}
+          </Link>
+          <Link href={`mailto:${owner.email}`} className="contact">
+            {owner.email}
+          </Link>
+        </Box>
+      ),
+    },
+    { label: 'Breed', value: pet.breed ?? '—' },
+    { label: 'Sex', value: sexLabel(pet.sex) ?? 'Unknown' },
+    {
+      label: 'Age',
+      value: pet.birthDate ? `${age ?? '—'} · ${formatDate(pet.birthDate)}` : '—',
+    },
+    { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
+    { label: 'Microchip', value: pet.microchip ?? '—' },
+  ]
+}
 
 export function PatientDetailPage() {
   const { petId: petParam = '' } = useParams()
   const petId = toUuid(petParam)
   const patient = usePatient(petId)
   const records = usePetRecords(petId)
-  const synopsis = usePatientSynopsis(petId)
+  const appointments = useVetPatientAppointments(petId)
   const createRecord = useCreateRecord(petId)
+  const timeZone = useClinicTimeZone()
+  const tab = useTab(TABS)
   const [adding, setAdding] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const usesRecords = tab === 'overview' || tab === 'records'
 
   return (
-    <section className="patient-detail-page" data-testid="patient-detail-page">
-      <Link
-        className="back"
-        component={RouterLink}
-        to={`/clinic/patients`}
-        data-testid="back-to-patients-link"
-      >
-        ← Patients
-      </Link>
+    <Box component="section" className="patient-detail-page" data-testid="patient-detail-page">
       {patient.isPending && <LoadingState label="Loading patient" />}
       {patient.isError && (
         <ErrorState message="This patient could not be loaded." onRetry={() => void patient.refetch()} />
       )}
       {patient.isSuccess && (
         <>
-          <div className="header">
-            <div className="title">
-              <Typography variant="h4" component="h2" data-testid="patient-name">
+          <ObjectHeader
+            testId="patient-header"
+            back={{ to: '/clinic/patients', label: 'Patients', testId: 'back-to-patients-link' }}
+            avatar={<PatientPhotoButton pet={patient.data.pet} onError={setPhotoError} />}
+            title={
+              <Box component="span" data-testid="patient-name">
                 {patient.data.pet.name}
-              </Typography>
-              <Chip label={patient.data.pet.species} size="small" />
-              {patient.data.pet.archivedAt && <Chip label="archived" size="small" color="warning" />}
-            </div>
-            <Button variant="contained" onClick={() => setAdding(true)} data-testid="add-record-button">
-              Add record
-            </Button>
-          </div>
-          <div className="profile">
-            <PetPhotoPanel pet={patient.data.pet} scope="patients" canRemove={false} />
-            <dl className="facts" data-testid="patient-facts">
-              <dt>Owner</dt>
-              <dd data-testid="patient-owner">
-                {patient.data.owner.displayName} · {patient.data.owner.email} · {patient.data.owner.phone}
-              </dd>
-              <dt>Breed</dt>
-              <dd>{patient.data.pet.breed ?? '—'}</dd>
-              <dt>Sex</dt>
-              <dd>{sexLabel(patient.data.pet.sex) ?? 'Unknown'}</dd>
-              <dt>Born</dt>
-              <dd>
-                {patient.data.pet.birthDate
-                  ? `${patient.data.pet.birthDate} (${describeAge(patient.data.pet.birthDate) ?? 'unknown age'})`
-                  : '—'}
-              </dd>
-              <dt>Neutered</dt>
-              <dd>{patient.data.pet.neutered ? 'yes' : 'no'}</dd>
-              <dt>Microchip</dt>
-              <dd>{patient.data.pet.microchip ?? '—'}</dd>
-            </dl>
-          </div>
-          <HistorySummary
-            lines={synopsis.data?.lines}
-            isPending={synopsis.isPending}
-            isError={synopsis.isError}
-            onRetry={() => void synopsis.refetch()}
+              </Box>
+            }
+            badges={
+              <>
+                <Chip label={SPECIES_LABEL[patient.data.pet.species]} size="small" variant="outlined" />
+                {patient.data.pet.archivedAt && (
+                  <StatusDot label="Archived" tone="neutral" testId="patient-archived" />
+                )}
+              </>
+            }
+            facts={factsOf(patient.data)}
+            actions={
+              <>
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => setAdding(true)}
+                  data-testid="add-record-button"
+                >
+                  Add record
+                </Button>
+                <IconButton
+                  aria-label="More actions"
+                  onClick={(event) => setMenuAnchor(event.currentTarget)}
+                  data-testid="patient-actions-button"
+                >
+                  <MoreIcon />
+                </IconButton>
+              </>
+            }
+            tabs={<TabBar tabs={TABS} label="Patient sections" />}
           />
-          <Typography variant="h5" component="h3">
-            Records
-          </Typography>
-          <RecordTimeline
-            records={records.data}
-            isPending={records.isPending}
-            isError={records.isError}
-            onRetry={() => void records.refetch()}
-          />
+          <Menu
+            anchorEl={menuAnchor}
+            open={menuAnchor !== null}
+            onClose={() => setMenuAnchor(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          >
+            <MenuItem
+              onClick={() => {
+                setMenuAnchor(null)
+                setImporting(true)
+              }}
+              data-testid="import-records-button"
+            >
+              <ListItemIcon>
+                <UploadFileIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>Import records from PDF</ListItemText>
+            </MenuItem>
+          </Menu>
+          {photoError && (
+            <Alert
+              severity="error"
+              className="photo-error"
+              onClose={() => setPhotoError(null)}
+              data-testid="photo-error"
+            >
+              {photoError}
+            </Alert>
+          )}
+          {usesRecords && records.isPending && <LoadingState label="Loading records" />}
+          {usesRecords && records.isError && (
+            <ErrorState message="Records could not be loaded." onRetry={() => void records.refetch()} />
+          )}
+          {tab === 'overview' && records.isSuccess && (
+            <PatientOverview
+              petId={petId}
+              records={records.data}
+              appointments={appointments.data ?? (appointments.isError ? [] : undefined)}
+              timeZone={timeZone}
+            />
+          )}
+          {tab === 'records' && records.isSuccess && <PatientRecords records={records.data} />}
+          {tab === 'appointments' && appointments.isPending && <LoadingState label="Loading appointments" />}
+          {tab === 'appointments' && appointments.isError && (
+            <ErrorState
+              message="Appointments could not be loaded."
+              onRetry={() => void appointments.refetch()}
+            />
+          )}
+          {tab === 'appointments' && appointments.data && (
+            <PatientAppointments appointments={appointments.data} timeZone={timeZone} />
+          )}
+          {tab === 'invoices' && <PatientInvoices petId={petId} />}
           <RecordFormDialog
             kinds={VET_RECORD_KINDS}
             open={adding}
@@ -101,8 +209,22 @@ export function PatientDetailPage() {
               await createRecord.mutateAsync(body)
             }}
           />
+          <RecordImportSheet
+            open={importing}
+            petId={petId}
+            onClose={() => setImporting(false)}
+            onImported={(count) => setNotice(count === 1 ? '1 record added' : `${count} records added`)}
+          />
+          <Snackbar
+            open={notice !== null}
+            autoHideDuration={4000}
+            onClose={() => setNotice(null)}
+            message={notice}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            data-testid="patient-notice"
+          />
         </>
       )}
-    </section>
+    </Box>
   )
 }

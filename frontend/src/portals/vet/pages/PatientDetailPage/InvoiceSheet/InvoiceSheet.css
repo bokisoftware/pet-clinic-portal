@@ -1,0 +1,35 @@
+.invoice-sheet {
+  .sheet-bar {
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 8px 16px 0 24px;
+  }
+
+  .sheet-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .content {
+    padding: 8px 24px 24px;
+  }
+
+  &.phone {
+    .sheet-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      min-height: var(--topbar-height);
+      padding: env(safe-area-inset-top) 12px 0 8px;
+      background: var(--mui-palette-background-paper);
+      border-bottom: 1px solid var(--mui-palette-divider);
+    }
+
+    .content {
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+}

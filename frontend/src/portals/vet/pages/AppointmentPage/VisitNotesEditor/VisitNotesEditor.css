@@ -1,10 +1,9 @@
 .visit-notes-editor {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--mui-palette-divider);
-  border-radius: var(--mui-shape-borderRadius);
+  gap: 16px;
+  max-width: 760px;
+  padding: 20px;
 
   .row {
     display: flex;
@@ -14,9 +13,9 @@
   .draft {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--mui-palette-divider);
+    gap: 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--mui-palette-divider);
   }
 
   .medications {
@@ -28,11 +27,18 @@
 
   .medication {
     display: flex;
+    align-self: stretch;
     gap: 8px;
     align-items: center;
   }
 
-  @media (width <= 600px) {
+  .medication .MuiTextField-root:first-child {
+    flex: 1 1 auto;
+  }
+
+  @media (width <= 719px) {
+    padding: 16px;
+
     .medication {
       flex-direction: column;
       align-items: stretch;

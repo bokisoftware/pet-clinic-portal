@@ -1,124 +1,114 @@
 import './BriefPanel.css'
-import Card from '@mui/material/Card'
+import Box from '@mui/material/Box'
+import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
+import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import TrendingDownIcon from '@mui/icons-material/TrendingDown'
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat'
-import clsx from 'clsx'
-import { describeRecord, formatDate, formatDateTime } from '../../../../../api/format'
+import { formatDate } from '../../../../../api/format'
 import { useAppointmentBrief, useAppointmentSynopsis } from '../../../../../api/hooks/useBrief'
+import type { Appointment } from '../../../../../api/types'
+import { EmptyState } from '../../../../../components/EmptyState'
 import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
 import { HistorySummary } from '../../../../../components/HistorySummary'
+import { LoadingState } from '../../../../../components/LoadingState'
+import { StatusDot } from '../../../../../components/StatusDot'
+import { DetailPanel } from '../../PatientDetailPage/DetailPanel'
+import { RecordList } from '../../PatientDetailPage/RecordList'
 
-type Props = { appointmentId: string }
+type Props = { appointment: Appointment }
 
-export function BriefPanel({ appointmentId }: Props) {
-  const brief = useAppointmentBrief(appointmentId)
-  const synopsis = useAppointmentSynopsis(appointmentId)
+function signed(kg: number): string {
+  return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${Math.abs(kg)} kg`
+}
+
+export function BriefPanel({ appointment }: Props) {
+  const brief = useAppointmentBrief(appointment.id)
+  const synopsis = useAppointmentSynopsis(appointment.id)
 
   return (
-    <Card className="brief-panel" data-testid="brief-panel">
-      <Typography variant="h6" component="h3">
-        Pre-visit brief
-      </Typography>
-      {brief.isPending && <LoadingState label="Preparing brief" />}
-      {brief.isError && (
-        <ErrorState message="The brief could not be loaded." onRetry={() => void brief.refetch()} />
-      )}
-      {brief.isSuccess && (
-        <div className="body">
-          <HistorySummary
-            className="synopsis"
-            lines={synopsis.data?.lines}
-            isPending={synopsis.isPending}
-            isError={synopsis.isError}
-            onRetry={() => void synopsis.refetch()}
-          />
-
-          <div className="block">
-            <Typography className="label" variant="caption">
-              Owner's reason
+    <Box className="brief-panel" data-testid="brief-panel">
+      <Stack className="main">
+        {appointment.triageNote && (
+          <DetailPanel title="Triage" testId="appointment-triage-note">
+            <Typography variant="body1" className="triage" data-testid="brief-triage">
+              {appointment.triageNote}
             </Typography>
-            <Typography variant="body1" data-testid="brief-reason">
-              {brief.data.reason}
-            </Typography>
-            {brief.data.triageNote && (
-              <Typography className="triage" variant="body2" data-testid="brief-triage">
-                Triage{brief.data.urgency ? ` (${brief.data.urgency})` : ''}: {brief.data.triageNote}
-              </Typography>
-            )}
-          </div>
-
-          <div className="block">
-            <Typography className="label" variant="caption">
-              Weight
-            </Typography>
-            {brief.data.lastWeight ? (
-              <div className={clsx('weight', brief.data.lastWeight.trend)} data-testid="brief-weight">
-                <Typography variant="body1">{brief.data.lastWeight.kg} kg</Typography>
-                {brief.data.lastWeight.trend === 'up' && <TrendingUpIcon fontSize="small" />}
-                {brief.data.lastWeight.trend === 'down' && <TrendingDownIcon fontSize="small" />}
-                {brief.data.lastWeight.trend === 'stable' && <TrendingFlatIcon fontSize="small" />}
-                {brief.data.lastWeight.deltaKg !== null && (
-                  <Typography variant="caption" data-testid="brief-weight-delta">
-                    {brief.data.lastWeight.deltaKg > 0 ? '+' : ''}
-                    {brief.data.lastWeight.deltaKg} kg since the previous weighing
+          </DetailPanel>
+        )}
+        <HistorySummary
+          lines={synopsis.data?.lines}
+          isPending={synopsis.isPending}
+          isError={synopsis.isError}
+          onRetry={() => void synopsis.refetch()}
+        />
+        <DetailPanel title="Last records" className="records">
+          {brief.isPending && <LoadingState label="Preparing brief" />}
+          {brief.isError && (
+            <ErrorState message="The brief could not be loaded." onRetry={() => void brief.refetch()} />
+          )}
+          {brief.data &&
+            (brief.data.lastRecords.length === 0 ? (
+              <EmptyState message="No records" />
+            ) : (
+              <RecordList records={brief.data.lastRecords} itemTestId="brief-record" testId="brief-records" />
+            ))}
+        </DetailPanel>
+      </Stack>
+      <Stack className="side">
+        <DetailPanel title="Weight">
+          {brief.data &&
+            (brief.data.lastWeight ? (
+              <Stack className="weight" data-testid="brief-weight">
+                <Stack direction="row" className="weight-value">
+                  <Typography variant="h5" component="p">
+                    {brief.data.lastWeight.kg} kg
                   </Typography>
-                )}
-                <Typography className="muted" variant="caption">
+                  {brief.data.lastWeight.trend === 'up' && <TrendingUpIcon className="muted" />}
+                  {brief.data.lastWeight.trend === 'down' && <TrendingDownIcon className="muted" />}
+                  {brief.data.lastWeight.trend === 'stable' && <TrendingFlatIcon className="muted" />}
+                </Stack>
+                <Typography variant="body2" className="muted">
+                  {brief.data.lastWeight.deltaKg !== null && (
+                    <Box component="span" data-testid="brief-weight-delta">
+                      {signed(brief.data.lastWeight.deltaKg)} since the previous weighing ·{' '}
+                    </Box>
+                  )}
                   {formatDate(brief.data.lastWeight.occurredAt)}
                 </Typography>
-              </div>
+              </Stack>
             ) : (
-              <Typography className="muted" variant="body2">
-                None
-              </Typography>
-            )}
-          </div>
-
-          <div className="block">
-            <Typography className="label" variant="caption">
-              Vaccinations due
-            </Typography>
-            {brief.data.dueVaccinations.length === 0 ? (
-              <Typography className="muted" variant="body2" data-testid="brief-no-vaccinations">
-                None
-              </Typography>
+              <EmptyState message="No weights recorded" />
+            ))}
+        </DetailPanel>
+        <DetailPanel title="Vaccinations due">
+          {brief.data &&
+            (brief.data.dueVaccinations.length === 0 ? (
+              <EmptyState message="None due" testId="brief-no-vaccinations" />
             ) : (
-              <div className="chips">
-                {brief.data.dueVaccinations.map((v) => (
-                  <Chip
-                    key={v.recordId}
-                    size="small"
-                    color={v.overdue ? 'error' : 'warning'}
-                    label={`${v.vaccine} · ${v.overdue ? 'overdue' : 'due'} ${formatDate(v.nextDueAt)}`}
+              <List disablePadding>
+                {brief.data.dueVaccinations.map((vaccination) => (
+                  <ListItem
+                    key={vaccination.recordId}
+                    disableGutters
+                    className="vaccination"
                     data-testid="brief-vaccination"
-                  />
+                  >
+                    <Typography variant="body1" className="vaccine">
+                      {vaccination.vaccine}
+                    </Typography>
+                    <StatusDot
+                      tone={vaccination.overdue ? 'error' : 'warning'}
+                      label={`${vaccination.overdue ? 'Overdue since' : 'Due'} ${formatDate(vaccination.nextDueAt)}`}
+                    />
+                  </ListItem>
                 ))}
-              </div>
-            )}
-          </div>
-
-          <div className="block">
-            <Typography className="label" variant="caption">
-              Last records
-            </Typography>
-            <ul className="records" data-testid="brief-records">
-              {brief.data.lastRecords.map((r) => (
-                <li key={r.id} className="record" data-testid="brief-record">
-                  <Chip className="kind" label={r.kind} size="small" />
-                  <Typography variant="body2">{describeRecord(r)}</Typography>
-                  <Typography className="muted" variant="caption">
-                    {formatDateTime(r.occurredAt)}
-                  </Typography>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-    </Card>
+              </List>
+            ))}
+        </DetailPanel>
+      </Stack>
+    </Box>
   )
 }

@@ -1,0 +1,43 @@
+.record-import-sheet {
+  .body {
+    gap: 16px;
+    padding-top: 4px;
+  }
+
+  .file {
+    display: none;
+  }
+
+  .picker {
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .picker .MuiButton-root {
+    flex: none;
+  }
+
+  .file-name {
+    min-width: 0;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .candidates {
+    margin: 0 -8px;
+  }
+
+  .candidate {
+    align-items: flex-start;
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+
+  .check {
+    min-width: 40px;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

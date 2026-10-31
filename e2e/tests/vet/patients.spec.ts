@@ -21,6 +21,11 @@ test.describe('vet patients', () => {
     await expect(page.getByTestId('patient-detail-page')).toBeVisible()
     await expect(page.getByTestId('patient-name')).toHaveText(pet('max').name)
     await expect(page.getByTestId('patient-owner')).toContainText(user('miaWalker').displayName)
+    await expect(page.getByTestId('patient-overview')).toBeVisible()
+    await expect(page.getByTestId('patient-vaccination').first()).toBeVisible()
+
+    await page.getByTestId('tab-records').click()
+    await expect(page).toHaveURL(/tab=records/)
     const items = page.getByTestId('record-item')
     await expect(items.first()).toBeVisible()
     const before = await items.count()
@@ -34,11 +39,21 @@ test.describe('vet patients', () => {
     await expect(page.getByTestId('add-record-dialog')).toHaveCount(0)
     await expect(items).toHaveCount(before + 1)
     await expect(items.first()).toContainText('Leptospirosis')
+
+    await page.getByTestId('record-kind-vaccination').click()
+    await expect(page.locator('[data-testid="record-item"]:not([data-kind="vaccination"])')).toHaveCount(0)
+    await page.getByTestId('record-kind-all').click()
+    await expect(items).toHaveCount(before + 1)
+
+    await page.getByTestId('tab-appointments').click()
+    await expect(page.getByTestId('patient-appointment-row').first()).toBeVisible()
+    await page.getByTestId('patient-appointment-row').first().click()
+    await expect(page.getByTestId('appointment-pet-name')).toHaveText(pet('max').name)
   })
 
   test('adds a visit with a medication row', async ({ page }) => {
     await loginViaUi(page, 'weiChen')
-    await page.goto(`/clinic/patients/${pet('rocky').id}`)
+    await page.goto(`/clinic/patients/${pet('rocky').id}?tab=records`)
     await page.getByTestId('add-record-button').click()
     await page.getByTestId('record-kind-select').selectOption('visit')
     await page.getByTestId('record-diagnosis-input').fill('Mild dermatitis')

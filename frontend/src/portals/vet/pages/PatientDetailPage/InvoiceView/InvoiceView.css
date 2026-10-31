@@ -1,0 +1,92 @@
+.invoice-view {
+  gap: 16px;
+
+  .heading {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .dates {
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0;
+  }
+
+  .value {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .lines {
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 12px;
+  }
+
+  .description {
+    min-width: 160px;
+  }
+
+  .remove-cell {
+    width: 48px;
+    padding-left: 0;
+    padding-right: 8px;
+  }
+
+  .total .MuiTableCell-root {
+    border-bottom: 0;
+    color: var(--mui-palette-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .add-line {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .item {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .quantity {
+    flex: 0 0 88px;
+  }
+
+  .add-line .MuiButton-root {
+    flex: none;
+  }
+
+  .actions {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  @media (width <= 719px) {
+    .price-col {
+      display: none;
+    }
+
+    .lines .description {
+      min-width: 0;
+      white-space: normal;
+    }
+
+    .add-line {
+      flex-wrap: wrap;
+    }
+
+    .item {
+      flex-basis: 100%;
+    }
+
+    .quantity {
+      flex: 1 1 0;
+    }
+  }
+}

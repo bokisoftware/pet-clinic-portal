@@ -1,0 +1,1 @@
+export { WeightTrendChart } from './WeightTrendChart'

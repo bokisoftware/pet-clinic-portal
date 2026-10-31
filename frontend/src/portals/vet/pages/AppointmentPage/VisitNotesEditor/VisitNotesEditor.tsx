@@ -1,6 +1,7 @@
 import './VisitNotesEditor.css'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
@@ -98,10 +99,12 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
     !createRecord.isPending
 
   return (
-    <section className="visit-notes-editor" data-testid="visit-notes-editor">
-      <Typography variant="h6" component="h3">
-        Visit notes
-      </Typography>
+    <Paper
+      variant="outlined"
+      component="section"
+      className="visit-notes-editor"
+      data-testid="visit-notes-editor"
+    >
       <TextField
         label="Raw notes"
         value={notes}
@@ -129,7 +132,9 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
 
       {draft && (
         <div className="draft" data-testid="visit-draft">
-          <Typography variant="subtitle1">Visit</Typography>
+          <Typography variant="h6" component="h2">
+            Visit record
+          </Typography>
           <TextField
             label="Diagnosis"
             value={draft.diagnosis}
@@ -214,6 +219,6 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
           {saved.summary ?? 'Visit saved.'}
         </Alert>
       )}
-    </section>
+    </Paper>
   )
 }

@@ -15,7 +15,8 @@
     "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "generate:client": "openapi-typescript ../backend/openapi.json -o src/api/client.generated.ts && openapi-typescript ../services/billing/openapi.json -o src/api/billing.generated.ts && openapi-typescript ../services/insights/openapi.json -o src/api/insights.generated.ts"
+    "generate:client": "openapi-typescript ../backend/openapi.json -o src/api/client.generated.ts && openapi-typescript ../services/billing/openapi.json -o src/api/billing.generated.ts && openapi-typescript ../services/insights/openapi.json -o src/api/insights.generated.ts",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -42,6 +43,7 @@
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.1",
+    "@vitest/coverage-v8": "^3.2.4",
     "eslint": "^9.33.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",

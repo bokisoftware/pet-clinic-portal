@@ -1,39 +1,59 @@
 .appointment-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-
-  .back {
-    align-self: flex-start;
-  }
-
-  .header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 8px 24px;
-    margin: 0;
-
-    dt {
-      color: var(--mui-palette-text-secondary);
-    }
-
-    dd {
-      margin: 0;
-    }
-  }
-
-  .actions {
-    display: flex;
-    gap: 8px;
+  .owner {
+    display: inline-flex;
     flex-wrap: wrap;
+    column-gap: 10px;
   }
 
+  .contact {
+    font-weight: 400;
+    color: var(--mui-palette-text-secondary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--mui-palette-primary-main);
+      text-decoration: underline;
+    }
+  }
+
+  .error {
+    margin-bottom: 16px;
+  }
+
+  .avatar.pet-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    font-size: 64px;
+  }
+
+  @media (width >= 720px) {
+    .object-header .actions {
+      flex: none;
+      flex-wrap: nowrap;
+    }
+  }
+
+  @media (width <= 719px) {
+    .object-header .identity .names {
+      flex: 1 1 0;
+    }
+
+    .object-header .actions .MuiButton-contained {
+      order: -1;
+      flex-basis: 100%;
+    }
+
+    .avatar.pet-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      font-size: 48px;
+    }
+  }
+}
+
+.cancel-dialog {
   .cancel-content {
     padding-top: 8px;
   }

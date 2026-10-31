@@ -1,0 +1,1 @@
+export { AppointmentInvoice } from './AppointmentInvoice'

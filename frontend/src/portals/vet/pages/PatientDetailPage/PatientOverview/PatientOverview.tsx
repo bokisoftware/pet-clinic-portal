@@ -1,0 +1,167 @@
+import './PatientOverview.css'
+import Box from '@mui/material/Box'
+import Link from '@mui/material/Link'
+import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
+import ListItemButton from '@mui/material/ListItemButton'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { Link as RouterLink, useSearchParams } from 'react-router'
+import { formatDate, formatDateTime } from '../../../../../api/format'
+import { usePatientSynopsis } from '../../../../../api/hooks/usePatients'
+import { useVetPatientWeightTrend } from '../../../../../api/hooks/useVetPatientWeightTrend'
+import type { Appointment, RecordItem } from '../../../../../api/types'
+import { EmptyState } from '../../../../../components/EmptyState'
+import { ErrorState } from '../../../../../components/ErrorState'
+import { HistorySummary } from '../../../../../components/HistorySummary'
+import { LoadingState } from '../../../../../components/LoadingState'
+import { StatusDot } from '../../../../../components/StatusDot'
+import type { Tone } from '../../../../../lib/status'
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status'
+import { DetailPanel } from '../DetailPanel'
+import { vaccinationStatuses, type VaccinationStatus } from '../patientRecords'
+import { WeightTrendChart } from '../WeightTrendChart'
+
+type Props = {
+  petId: string
+  records: RecordItem[]
+  appointments: Appointment[] | undefined
+  timeZone: string | undefined
+}
+
+const UPCOMING_SHOWN = 4
+
+const VACCINATION_TONE: Record<VaccinationStatus['state'], Tone> = {
+  overdue: 'error',
+  due: 'warning',
+  current: 'success',
+  none: 'neutral',
+}
+
+function vaccinationLabel(status: VaccinationStatus): string {
+  if (!status.nextDueAt) return 'No booster set'
+  const date = formatDate(status.nextDueAt)
+  if (status.state === 'overdue') return `Overdue since ${date}`
+  return `Due ${date}`
+}
+
+function isUpcoming(appointment: Appointment, now: number): boolean {
+  return (
+    (appointment.status === 'requested' || appointment.status === 'confirmed') &&
+    Date.parse(appointment.endsAt) >= now
+  )
+}
+
+export function PatientOverview({ petId, records, appointments, timeZone }: Props) {
+  const synopsis = usePatientSynopsis(petId)
+  const trend = useVetPatientWeightTrend(petId)
+  const [params] = useSearchParams()
+  const vaccinations = vaccinationStatuses(records)
+  const now = Date.now()
+  const upcoming = (appointments ?? [])
+    .filter((appointment) => isUpcoming(appointment, now))
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+  const appointmentsTab = new URLSearchParams(params)
+  appointmentsTab.set('tab', 'appointments')
+
+  return (
+    <Box className="patient-overview" data-testid="patient-overview">
+      <HistorySummary
+        className="history"
+        lines={synopsis.data?.lines}
+        isPending={synopsis.isPending}
+        isError={synopsis.isError}
+        onRetry={() => void synopsis.refetch()}
+      />
+      <DetailPanel title="Weight" testId="patient-weight" className="weight">
+        {trend.isPending && <LoadingState label="Loading weight" />}
+        {trend.isError && (
+          <ErrorState message="The weight trend could not be loaded." onRetry={() => void trend.refetch()} />
+        )}
+        {trend.data &&
+          (trend.data.history.length === 0 ? (
+            <EmptyState message="No weights recorded" />
+          ) : (
+            <WeightTrendChart trend={trend.data} />
+          ))}
+      </DetailPanel>
+      <Stack className="side">
+        <DetailPanel title="Vaccinations" testId="patient-vaccinations">
+          {vaccinations.length === 0 ? (
+            <EmptyState message="No vaccinations recorded" />
+          ) : (
+            <List disablePadding className="rows">
+              {vaccinations.map((status) => (
+                <ListItem
+                  key={status.vaccine}
+                  disableGutters
+                  className="row"
+                  data-testid="patient-vaccination"
+                >
+                  <Stack className="row-main">
+                    <Typography variant="body1" className="row-title">
+                      {status.vaccine}
+                    </Typography>
+                    <Typography variant="body2" className="muted">
+                      Given {formatDate(status.givenAt)}
+                    </Typography>
+                  </Stack>
+                  <StatusDot tone={VACCINATION_TONE[status.state]} label={vaccinationLabel(status)} />
+                </ListItem>
+              ))}
+            </List>
+          )}
+        </DetailPanel>
+        <DetailPanel
+          title="Upcoming"
+          testId="patient-upcoming"
+          action={
+            appointments &&
+            appointments.length > 0 && (
+              <Link
+                component={RouterLink}
+                to={`?${appointmentsTab.toString()}`}
+                replace
+                variant="body2"
+                data-testid="all-appointments-link"
+              >
+                All appointments
+              </Link>
+            )
+          }
+        >
+          {appointments === undefined ? (
+            <LoadingState label="Loading appointments" />
+          ) : upcoming.length === 0 ? (
+            <EmptyState message="No upcoming appointments" />
+          ) : (
+            <List disablePadding className="rows">
+              {upcoming.slice(0, UPCOMING_SHOWN).map((appointment) => (
+                <ListItemButton
+                  key={appointment.id}
+                  component={RouterLink}
+                  to={`/clinic/appointments/${appointment.id}`}
+                  className="row link"
+                  data-testid="patient-upcoming-item"
+                >
+                  <Stack className="row-main">
+                    <Typography variant="body1" className="row-title">
+                      {formatDateTime(appointment.startsAt, timeZone)}
+                    </Typography>
+                    <Typography variant="body2" className="muted" noWrap>
+                      {appointment.reason} · {appointment.vetDisplayName}
+                    </Typography>
+                  </Stack>
+                  <StatusDot
+                    tone={appointmentStatusTone(appointment.status)}
+                    label={appointmentStatusLabel(appointment.status)}
+                  />
+                </ListItemButton>
+              ))}
+            </List>
+          )}
+        </DetailPanel>
+      </Stack>
+    </Box>
+  )
+}

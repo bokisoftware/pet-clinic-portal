@@ -1,0 +1,72 @@
+import './PatientAppointments.css'
+import Box from '@mui/material/Box'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { formatDateTime } from '../../../../../api/format'
+import type { Appointment } from '../../../../../api/types'
+import { DataTable, type Column } from '../../../../../components/DataTable/DataTable'
+import { StatusDot } from '../../../../../components/StatusDot'
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status'
+
+type Props = { appointments: Appointment[]; timeZone: string | undefined }
+
+function statusOf(appointment: Appointment) {
+  return (
+    <StatusDot
+      tone={appointmentStatusTone(appointment.status)}
+      label={appointmentStatusLabel(appointment.status)}
+    />
+  )
+}
+
+export function PatientAppointments({ appointments, timeZone }: Props) {
+  const columns: Column<Appointment>[] = [
+    {
+      key: 'date',
+      header: 'Date',
+      render: (a) => formatDateTime(a.startsAt, timeZone),
+      sortValue: (a) => Date.parse(a.startsAt),
+    },
+    { key: 'vet', header: 'Vet', render: (a) => a.vetDisplayName, sortValue: (a) => a.vetDisplayName },
+    {
+      key: 'reason',
+      header: 'Reason',
+      render: (a) => (
+        <Typography variant="body2" className="reason">
+          {a.reason}
+        </Typography>
+      ),
+    },
+    { key: 'status', header: 'Status', render: statusOf, sortValue: (a) => a.status },
+  ]
+
+  return (
+    <Box className="patient-appointments">
+      <DataTable
+        rows={appointments}
+        columns={columns}
+        getRowId={(a) => a.id}
+        rowHref={(a) => `/clinic/appointments/${a.id}`}
+        searchText={(a) => `${a.reason} ${a.vetDisplayName} ${a.status}`}
+        searchPlaceholder="Search appointments"
+        defaultSort={{ key: 'date', direction: 'desc' }}
+        emptyMessage="No appointments"
+        testId="patient-appointments"
+        rowTestId="patient-appointment-row"
+        phoneCard={(a) => (
+          <Stack className="phone-card">
+            <Stack direction="row" className="card-head">
+              <Typography variant="body1" className="card-title">
+                {formatDateTime(a.startsAt, timeZone)}
+              </Typography>
+              {statusOf(a)}
+            </Stack>
+            <Typography variant="body2" className="card-muted">
+              {a.reason} · {a.vetDisplayName}
+            </Typography>
+          </Stack>
+        )}
+      />
+    </Box>
+  )
+}

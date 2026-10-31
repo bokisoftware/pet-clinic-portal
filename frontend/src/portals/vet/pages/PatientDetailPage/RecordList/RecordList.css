@@ -1,0 +1,69 @@
+.record-list {
+  .year {
+    padding: 16px 0 4px;
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    &:first-child {
+      padding-top: 0;
+    }
+  }
+
+  .item {
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--mui-palette-divider);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .icon {
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--mui-palette-action-hover);
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .head {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .text {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .when {
+    flex: none;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .kind {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .summary {
+    margin-top: 4px;
+    color: var(--mui-palette-text-secondary);
+    max-width: 72ch;
+  }
+}

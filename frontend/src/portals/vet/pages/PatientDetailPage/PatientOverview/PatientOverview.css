@@ -1,0 +1,43 @@
+.patient-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+
+  .history {
+    grid-column: 1 / -1;
+  }
+
+  .side {
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .rows {
+    margin: 0 -8px;
+  }
+
+  .row {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px;
+    border-radius: 8px;
+  }
+
+  .row-main {
+    min-width: 0;
+  }
+
+  .row-title {
+    font-weight: 500;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  @media (width <= 959px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
