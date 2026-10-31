@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { apiAs, nextMondayUtc } from '../../fixtures/api.js'
-import { pet, user } from '../../fixtures/seed.js'
+import { apiAs, freeSlotStart } from '../../fixtures/api.js'
+import { clinic, pet, user } from '../../fixtures/seed.js'
 
 test.describe('api: appointment status machine', () => {
   test('requested → confirmed → completed; terminal states refuse further transitions with 409', async () => {
@@ -10,7 +10,7 @@ test.describe('api: appointment status machine', () => {
       data: {
         petId: pet('max').id,
         vetUserId: user('benCarter').id,
-        startsAt: nextMondayUtc(15),
+        startsAt: await freeSlotStart(mia, clinic('northPaws').slug, user('benCarter').id, 15, 2),
         durationMinutes: 15,
         reason: 'API status machine',
       },
@@ -41,7 +41,7 @@ test.describe('api: appointment status machine', () => {
       data: {
         petId: pet('max').id,
         vetUserId: user('benCarter').id,
-        startsAt: nextMondayUtc(15, 30),
+        startsAt: await freeSlotStart(mia, clinic('northPaws').slug, user('benCarter').id, 15, 3),
         durationMinutes: 15,
         reason: 'API cancel',
       },

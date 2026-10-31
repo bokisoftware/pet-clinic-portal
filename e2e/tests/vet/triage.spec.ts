@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { apiAs, nextMondayUtc } from '../../fixtures/api.js'
+import { apiAs, freeSlotStart } from '../../fixtures/api.js'
 import { loginViaUi } from '../../fixtures/auth.js'
-import { pet, user } from '../../fixtures/seed.js'
+import { clinic, pet, user } from '../../fixtures/seed.js'
 
 test.describe('triage', () => {
   test('an urgent reason shows an urgent badge for the vet', async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('triage', () => {
       data: {
         petId: pet('max').id,
         vetUserId: user('anaNovak').id,
-        startsAt: nextMondayUtc(14, 30),
+        startsAt: await freeSlotStart(mia, clinic('northPaws').slug, user('anaNovak').id, 30, 1),
         durationMinutes: 30,
         reason: 'Coughing and short of breath',
       },

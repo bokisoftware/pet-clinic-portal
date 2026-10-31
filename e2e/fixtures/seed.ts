@@ -98,7 +98,7 @@ export function loginUrl(key: string): string {
 export function homeUrl(key: string): string {
   const c = credentials(key)
   if (c.role === 'admin') return '/admin/clinics'
-  if (c.role === 'vet') return '/clinic/schedule'
+  if (c.role === 'vet') return '/clinic/today'
   return `/portal/${c.clinicSlug}/home`
 }
 

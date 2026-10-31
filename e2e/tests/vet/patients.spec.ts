@@ -7,11 +7,12 @@ test.describe('vet patients', () => {
     await loginViaUi(page, 'benCarter')
     await page.getByTestId('nav-patients').click()
     await expect(page.getByTestId('patients-page')).toBeVisible()
+    await expect(page.getByTestId('patient-item')).toHaveCount(25)
+    await page.getByTestId('patient-search-input').fill(pet('rocky').name)
+    await expect(page.getByTestId('patient-item')).toHaveCount(0)
+    await page.getByTestId('patient-search-input').fill(user('miaWalker').displayName)
     await expect(page.getByTestId('patient-item')).toHaveCount(2)
-    await expect(page.getByTestId('patients-table')).not.toContainText(pet('rocky').name)
-    await page.getByTestId('patient-search-input').fill('lun')
-    await expect(page.getByTestId('patient-item')).toHaveCount(1)
-    await page.getByTestId('patient-search-input').fill('')
+    await expect(page).toHaveURL(/q=Mia/)
 
     await page
       .getByTestId('patient-item')

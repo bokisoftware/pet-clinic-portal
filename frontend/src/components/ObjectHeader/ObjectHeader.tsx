@@ -41,11 +41,11 @@ export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs
           {facts && facts.length > 0 && (
             <Stack direction="row" component="dl" className="facts">
               {facts.map((fact) => (
-                <Stack key={fact.label} className="fact" data-testid={fact.testId}>
+                <Stack key={fact.label} className="fact">
                   <Typography component="dt" variant="caption" className="fact-label">
                     {fact.label}
                   </Typography>
-                  <Typography component="dd" variant="body2" className="fact-value">
+                  <Typography component="dd" variant="body2" className="fact-value" data-testid={fact.testId}>
                     {fact.value}
                   </Typography>
                 </Stack>

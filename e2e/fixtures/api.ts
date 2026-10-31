@@ -18,9 +18,22 @@ export async function apiAs(userKey: string): Promise<APIRequestContext> {
   })
 }
 
-export function nextMondayUtc(hour: number, minute = 0): string {
-  const d = new Date()
-  d.setUTCDate(d.getUTCDate() + 7)
-  while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1)
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour, minute)).toISOString()
+export async function freeSlotStart(
+  api: APIRequestContext,
+  clinicSlug: string,
+  vetUserId: string,
+  durationMinutes: number,
+  variant: number,
+): Promise<string> {
+  for (let offset = 7 + variant; offset < 7 + variant + 21; offset++) {
+    const day = new Date(Date.now() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    const res = await api.get(`/api/v1/clinics/${clinicSlug}/availability`, {
+      params: { vetUserId, date: day, durationMinutes },
+    })
+    if (!res.ok()) continue
+    const { slots } = (await res.json()) as { slots: { startsAt: string }[] }
+    const slot = slots[(variant * 3) % Math.max(slots.length, 1)]
+    if (slot) return slot.startsAt
+  }
+  throw new Error(`no free ${durationMinutes}-minute slot for ${vetUserId}`)
 }

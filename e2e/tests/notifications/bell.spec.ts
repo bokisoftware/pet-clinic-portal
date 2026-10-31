@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { apiAs, nextMondayUtc } from '../../fixtures/api.js'
+import { apiAs, freeSlotStart } from '../../fixtures/api.js'
 import { loginViaUi } from '../../fixtures/auth.js'
-import { pet, user } from '../../fixtures/seed.js'
+import { clinic, pet, user } from '../../fixtures/seed.js'
 
 test.describe('notification bell', () => {
   test('a vet sees a booking arrive live, opens it, and lands on the appointment', async ({ browser }) => {
@@ -23,7 +23,7 @@ test.describe('notification bell', () => {
       data: {
         petId: pet('max').id,
         vetUserId: user('benCarter').id,
-        startsAt: nextMondayUtc(13),
+        startsAt: await freeSlotStart(mia, clinic('northPaws').slug, user('benCarter').id, 30, 4),
         durationMinutes: 30,
         reason: 'Limping after walks',
       },

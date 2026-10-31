@@ -29,7 +29,7 @@ test.describe('clinic settings', () => {
     expect(
       (
         await admin.post(`/api/v1/clinics/${id}/staff`, {
-          data: { email: vetEmail, password: 'Passw0rd!', displayName: 'Dr Config' },
+          data: { email: vetEmail, password: 'Passw0rd!', displayName: 'Dr Config', isManager: true },
         })
       ).status(),
     ).toBe(201)
@@ -42,16 +42,18 @@ test.describe('clinic settings', () => {
     await expect(page.getByTestId('vet-shell')).toBeVisible()
     await page.getByTestId('nav-settings').click()
     await expect(page.getByTestId('clinic-settings-page')).toBeVisible()
-    await expect(page.getByTestId('portal-link')).toHaveValue(new RegExp(`/portal/settings-${stamp}$`))
-    await expect(page.getByTestId('clinic-name')).toHaveText('Settings Clinic')
+    await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`settings-${stamp}`)
+    await expect(page.getByTestId('clinic-name-input')).toHaveValue('Settings Clinic')
+    await expect(page.getByTestId('save-bar')).toHaveCount(0)
 
-    await page.getByTestId('edit-clinic-button').click()
     await page.getByTestId('clinic-slug-input').fill(`configured-${stamp}`)
     await page.getByTestId('clinic-address-input').fill('2 Config Lane')
-    await page.getByTestId('save-clinic-button').click()
-    await expect(page.getByTestId('clinic-slug')).toHaveText(`configured-${stamp}`)
-    await expect(page.getByTestId('clinic-address')).toHaveText('2 Config Lane')
-    await expect(page.getByTestId('portal-link')).toHaveValue(new RegExp(`/portal/configured-${stamp}$`))
+    await expect(page.getByTestId('save-bar')).toBeVisible()
+    await page.getByTestId('save-bar-save').click()
+    await expect(page.getByTestId('save-bar')).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`configured-${stamp}`)
+    await expect(page.getByTestId('clinic-address-input')).toHaveValue('2 Config Lane')
 
     await page.goto(`/portal/configured-${stamp}`)
     await expect(page.getByTestId('login-clinic-name')).toHaveText('Settings Clinic')

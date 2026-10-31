@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
 import type { AppointmentStatus, CreateAppointmentInput } from '../types'
 
@@ -16,6 +16,7 @@ export type AppointmentFilters = {
 export function useAppointments(filters: AppointmentFilters = {}) {
   return useQuery({
     queryKey: [...APPOINTMENTS_KEY, filters],
+    placeholderData: keepPreviousData,
     queryFn: async () => unwrap(await api.GET('/api/v1/appointments', { params: { query: filters } })),
   })
 }

@@ -125,11 +125,11 @@ test.describe('api: authorization matrix', () => {
         data: CLINIC_BODY,
       },
       {
-        actor: 'anaNovak',
+        actor: 'benCarter',
         method: 'post',
         path: `/api/v1/clinics/${north.id}/staff`,
         expect: 403,
-        note: 'vets cannot create staff',
+        note: 'a vet who is not a manager cannot create staff',
         data: STAFF_BODY,
       },
     ]
