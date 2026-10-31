@@ -1,0 +1,38 @@
+.record-form-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .medications {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .medication {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .actions {
+    padding: 16px 24px;
+  }
+
+  @media (width <= 600px) {
+    .row,
+    .medication {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

@@ -13,7 +13,7 @@ test.describe('admin analytics', () => {
     const entry = page.getByTestId('analytics-entry').first()
     await expect(entry.getByTestId('analytics-answer')).toContainText('Based on the data:')
     await expect(entry.getByTestId('analytics-tool-call')).toHaveCount(1)
-    await expect(entry.getByTestId('analytics-tool-call')).toContainText('countAppointments')
+    await expect(entry.getByTestId('analytics-tool-call')).toContainText('Count appointments')
     await expect(entry.getByTestId('analytics-tool-call')).toContainText(clinic('southTails').name)
     await expect(entry.getByTestId('analytics-tool-call')).not.toContainText(clinic('southTails').id)
     await expect(entry.getByTestId('analytics-tool-call')).toContainText('count:')

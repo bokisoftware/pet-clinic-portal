@@ -27,7 +27,7 @@ export function AssistantPage() {
   const ask = useAskAssistant()
   const [conversations, setConversations] = useState<Conversations>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [pendingFor, setPendingFor] = useState<string | null>(null)
+  const [pending, setPending] = useState<Record<string, boolean>>({})
 
   function append(forPet: string, message: ChatMessage) {
     setConversations((current) => ({ ...current, [forPet]: [...(current[forPet] ?? []), message] }))
@@ -39,7 +39,7 @@ export function AssistantPage() {
     const history = conversationHistory(conversations[forPet] ?? [])
     setErrors((current) => ({ ...current, [forPet]: '' }))
     append(forPet, { id: `${Date.now()}-q`, role: 'user', text: question })
-    setPendingFor(forPet)
+    setPending((current) => ({ ...current, [forPet]: true }))
     try {
       const reply = await ask.mutateAsync({ petId: forPet, question, history })
       append(forPet, { id: `${Date.now()}-a`, role: 'assistant', reply, question })
@@ -47,7 +47,7 @@ export function AssistantPage() {
       const message = error instanceof ApiError ? error.message : 'The assistant is unavailable. Try again.'
       setErrors((current) => ({ ...current, [forPet]: message }))
     } finally {
-      setPendingFor(null)
+      setPending((current) => ({ ...current, [forPet]: false }))
     }
   }
 
@@ -107,7 +107,7 @@ export function AssistantPage() {
           key={chosen.id}
           petName={chosen.name}
           messages={conversations[chosen.id] ?? []}
-          busy={pendingFor === chosen.id}
+          busy={pending[chosen.id] === true}
           error={errors[chosen.id] || null}
           onAsk={(question) => void onAsk(question)}
           onBook={onBook}

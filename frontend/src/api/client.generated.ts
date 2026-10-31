@@ -5822,7 +5822,6 @@ export interface paths {
                                 } | {
                                     completedAppointments: number;
                                     totalMinutes: number;
-                                    proxy: number;
                                 } | {
                                     error: string;
                                     expected?: string;

@@ -11,11 +11,13 @@ import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
-import { AddRecordDialog } from './AddRecordDialog'
+import { RecordFormDialog } from '../../../../components/RecordFormDialog'
 import { RecordTimeline } from '../../../../components/RecordTimeline'
 import { PetPhotoPanel } from '../../../../components/PetPhotoPanel'
 import { toUuid } from '../../../../lib/ids'
 import { describeAge, sexLabel } from '../../../../lib/pets'
+
+const OWNER_RECORD_KINDS = ['weight', 'medication', 'note'] as const
 
 export function PetDetailPage() {
   const { clinicSlug = '', petId: petParam = '' } = useParams()
@@ -122,7 +124,8 @@ export function PetDetailPage() {
             isError={records.isError}
             onRetry={() => void records.refetch()}
           />
-          <AddRecordDialog
+          <RecordFormDialog
+            kinds={OWNER_RECORD_KINDS}
             open={addingRecord}
             onClose={() => setAddingRecord(false)}
             onSubmit={async (body) => {

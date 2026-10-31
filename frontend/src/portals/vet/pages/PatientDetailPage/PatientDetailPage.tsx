@@ -12,9 +12,11 @@ import { HistorySummary } from '../../../../components/HistorySummary'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PetPhotoPanel } from '../../../../components/PetPhotoPanel'
 import { RecordTimeline } from '../../../../components/RecordTimeline'
-import { AddVetRecordDialog } from './AddVetRecordDialog'
+import { RecordFormDialog } from '../../../../components/RecordFormDialog'
 import { toUuid } from '../../../../lib/ids'
 import { describeAge, sexLabel } from '../../../../lib/pets'
+
+const VET_RECORD_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as const
 
 export function PatientDetailPage() {
   const { petId: petParam = '' } = useParams()
@@ -91,7 +93,8 @@ export function PatientDetailPage() {
             isError={records.isError}
             onRetry={() => void records.refetch()}
           />
-          <AddVetRecordDialog
+          <RecordFormDialog
+            kinds={VET_RECORD_KINDS}
             open={adding}
             onClose={() => setAdding(false)}
             onSubmit={async (body) => {
