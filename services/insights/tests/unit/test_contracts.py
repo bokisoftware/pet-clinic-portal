@@ -19,7 +19,9 @@ from insights.events.payloads import (
 from insights.events.types import NO_SHOW_RISK_TYPE, WEIGHT_ANOMALY_TYPE
 from tests.factories import CLINIC_ID, CONTRACTS_DIR, OWNER_USER_ID, VET_USER_ID
 
-pytestmark = pytest.mark.skipif(not CONTRACTS_DIR.is_dir(), reason="contracts/events is outside this checkout")
+pytestmark = pytest.mark.skipif(
+    not CONTRACTS_DIR.is_dir(), reason="contracts/events is outside this checkout"
+)
 
 SCHEMA_FOR_TYPE = {
     "petportal.record.created.v1": "record.created.v1.schema.json",

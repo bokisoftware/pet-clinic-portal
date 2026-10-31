@@ -99,7 +99,10 @@ async def test_risk_uses_base_rate_until_trained_then_the_model(api: ApiHarness)
     for headers in (ADMIN, SERVICE):
         response = await api.client.get(f"/api/insights/appointments/risk?ids={ids}", headers=headers)
         body = response.json()
-        assert [item["appointmentId"] for item in body] == [str(upcoming.appointment_id), str(elsewhere.appointment_id)]
+        assert [item["appointmentId"] for item in body] == [
+            str(upcoming.appointment_id),
+            str(elsewhere.appointment_id),
+        ]
         assert len(body[0]["topFactors"]) == 3
         assert 0 < body[0]["probability"] < 1
 
@@ -121,7 +124,9 @@ async def test_weight_trend_access_and_shape(api: ApiHarness) -> None:
     for headers in (OTHER_VET, bearer("owner", sub=uuid4())):
         response = await api.client.get(f"/api/insights/pets/{pet_id}/weight-trend", headers=headers)
         assert response.status_code == 404
-    assert (await api.client.get(f"/api/insights/pets/{pet_id}/weight-trend", headers=SERVICE)).status_code == 403
+    assert (
+        await api.client.get(f"/api/insights/pets/{pet_id}/weight-trend", headers=SERVICE)
+    ).status_code == 403
 
 
 async def test_weight_trend_for_pet_known_only_from_appointments(api: ApiHarness) -> None:
@@ -158,9 +163,15 @@ async def test_forecast_and_no_show_stats(api: ApiHarness) -> None:
     assert len(payload["byLeadTime"]) == 4
     assert len(payload["byMonth"]) == 12
     for path in ("forecast", "no-show-stats"):
-        assert (await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OTHER_VET)).status_code == 403
-        assert (await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OWNER)).status_code == 403
-        assert (await api.client.get(f"/api/insights/clinics/{uuid4()}/{path}", headers=ADMIN)).status_code == 404
+        assert (
+            await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OTHER_VET)
+        ).status_code == 403
+        assert (
+            await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OWNER)
+        ).status_code == 403
+        assert (
+            await api.client.get(f"/api/insights/clinics/{uuid4()}/{path}", headers=ADMIN)
+        ).status_code == 404
 
 
 async def test_model_metadata_before_and_after_training(api: ApiHarness) -> None:
@@ -191,10 +202,17 @@ async def test_extract_from_text_and_pdf(api: ApiHarness) -> None:
     api.llm.answers.extend([answer, answer])
     text = "Visit on 14 March 2026. Weight 32.4 kg."
     response = await api.client.post(
-        "/api/insights/records/extract", headers=VET, files={"file": ("notes.txt", text.encode(), "text/plain")}
+        "/api/insights/records/extract",
+        headers=VET,
+        files={"file": ("notes.txt", text.encode(), "text/plain")},
     )
     assert response.status_code == 200
-    assert response.json() == {"records": answer["records"], "dropped": 0, "sourceChars": len(text), "truncated": False}
+    assert response.json() == {
+        "records": answer["records"],
+        "dropped": 0,
+        "sourceChars": len(text),
+        "truncated": False,
+    }
     pdf = minimal_pdf(["Visit on 14 March 2026.", "Weight 32.4 kg."])
     response = await api.client.post(
         "/api/insights/records/extract", headers=VET, files={"file": ("notes.pdf", pdf, "application/pdf")}
@@ -226,10 +244,15 @@ async def test_extract_rejects_bad_uploads(
 async def test_extract_is_vet_only_and_maps_llm_failures(api: ApiHarness) -> None:
     files = {"file": ("a.txt", b"Weight 3 kg on 2026-01-01", "text/plain")}
     for headers in (OWNER, ADMIN):
-        assert (await api.client.post("/api/insights/records/extract", headers=headers, files=files)).status_code == 403
+        assert (
+            await api.client.post("/api/insights/records/extract", headers=headers, files=files)
+        ).status_code == 403
     api.llm.error = LlmError("The model took too long to answer")
     response = await api.client.post("/api/insights/records/extract", headers=VET, files=files)
     assert response.status_code == 502
-    assert response.json()["error"] == {"code": "UPSTREAM_ERROR", "message": "The model took too long to answer"}
+    assert response.json()["error"] == {
+        "code": "UPSTREAM_ERROR",
+        "message": "The model took too long to answer",
+    }
     missing = await api.client.post("/api/insights/records/extract", headers=VET)
     assert missing.status_code == 400

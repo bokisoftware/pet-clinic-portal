@@ -14,7 +14,10 @@ PYTHON_FILES = sorted(
 )
 HASH_COMMENT_FILES = sorted(
     [
-        *(SERVICE_ROOT / name for name in ("Dockerfile", "Makefile", "pyproject.toml", ".gitignore", ".dockerignore")),
+        *(
+            SERVICE_ROOT / name
+            for name in ("Dockerfile", "Makefile", "pyproject.toml", ".gitignore", ".dockerignore")
+        ),
         *(SERVICE_ROOT / "evals").glob("*.yaml"),
     ]
 )
@@ -38,8 +41,17 @@ def test_python_file_has_no_comments(path: Path) -> None:
 @pytest.mark.parametrize("path", PYTHON_FILES, ids=lambda path: str(path.relative_to(SERVICE_ROOT)))
 def test_python_file_has_no_docstrings(path: Path) -> None:
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    owners = [tree, *(node for node in ast.walk(tree) if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef))]
-    documented = [getattr(owner, "name", "<module>") for owner in owners if ast.get_docstring(owner) is not None]
+    owners = [
+        tree,
+        *(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
+        ),
+    ]
+    documented = [
+        getattr(owner, "name", "<module>") for owner in owners if ast.get_docstring(owner) is not None
+    ]
     assert documented == []
 
 

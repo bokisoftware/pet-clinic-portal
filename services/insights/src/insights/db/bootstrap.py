@@ -17,13 +17,13 @@ def libpq_dsn(url: URL) -> str:
     return url.set(drivername="postgresql").render_as_string(hide_password=False)
 
 
-def ensure_database(database_url: str) -> bool:
+def ensure_database(database_url: str, connect_timeout_seconds: int = 10) -> bool:
     url = make_url(database_url)
     name = url.database
     if not name:
         raise ValueError("DATABASE_URL has no database name")
     maintenance = libpq_dsn(url.set(database=MAINTENANCE_DATABASE))
-    with psycopg.connect(maintenance, autocommit=True) as connection:
+    with psycopg.connect(maintenance, autocommit=True, connect_timeout=connect_timeout_seconds) as connection:
         exists = connection.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,)).fetchone()
         if exists:
             return False
@@ -38,8 +38,8 @@ def migrations_config() -> Config:
     return config
 
 
-def run_migrations(database_url: str) -> None:
-    engine = create_engine(database_url)
+def run_migrations(database_url: str, connect_timeout_seconds: int = 10) -> None:
+    engine = create_engine(database_url, connect_args={"connect_timeout": connect_timeout_seconds})
     try:
         with engine.begin() as connection:
             config = migrations_config()

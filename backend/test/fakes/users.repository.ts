@@ -1,7 +1,6 @@
 import type { UsersRepo } from '../../src/domain/repositories/users.repository.js'
 import type { NewUser, User } from '../../src/domain/schema/users.js'
-import { stripUndefined } from './clinics.repository.js'
-import { baseRow } from './ids.js'
+import { baseRow, stripUndefined } from './ids.js'
 
 export class FakeUsersRepository implements UsersRepo {
   rows: User[] = []

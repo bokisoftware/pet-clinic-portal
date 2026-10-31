@@ -97,7 +97,9 @@ async def test_training_sweeps_upcoming_appointments(api: ApiHarness) -> None:
     upcoming = appointment()
     await api.project(appointment_event(upcoming))
     for _ in range(25):
-        await api.project(appointment_event(appointment(starts_at=NOW - timedelta(days=10), status="no_show")))
+        await api.project(
+            appointment_event(appointment(starts_at=NOW - timedelta(days=10), status="no_show"))
+        )
     await api.runtime.trainer.train_once()
     assert api.runtime.registry.model is None
     assert [event.subject for _, event in api.publisher.sent] == [str(upcoming.appointment_id)]

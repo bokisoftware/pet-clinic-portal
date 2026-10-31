@@ -43,7 +43,11 @@ class Runtime:
         chosen = overrides or RuntimeOverrides()
         self.settings = settings
         self.clock: Clock = chosen.clock or system_clock
-        self.engine: AsyncEngine = create_async_engine(settings.database_url, pool_pre_ping=True)
+        self.engine: AsyncEngine = create_async_engine(
+            settings.database_url,
+            pool_pre_ping=True,
+            connect_args={"connect_timeout": settings.database_connect_timeout_seconds},
+        )
         self.registry = ModelRegistry()
         self.publisher: EventPublisher = chosen.publisher or KafkaEventPublisher(
             settings.kafka_bootstrap_servers
@@ -91,8 +95,14 @@ class Runtime:
         backoff = 1.0
         while True:
             try:
-                await asyncio.to_thread(ensure_database, self.settings.database_url)
-                await asyncio.to_thread(run_migrations, self.settings.database_url)
+                await asyncio.to_thread(
+                    ensure_database,
+                    self.settings.database_url,
+                    self.settings.database_connect_timeout_seconds,
+                )
+                await asyncio.to_thread(
+                    run_migrations, self.settings.database_url, self.settings.database_connect_timeout_seconds
+                )
             except Exception as error:
                 logger.warning("database not ready", extra={"error": str(error), "retryInSeconds": backoff})
                 await asyncio.sleep(backoff)

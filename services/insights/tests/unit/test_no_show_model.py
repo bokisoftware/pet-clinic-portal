@@ -41,11 +41,19 @@ def test_training_is_deterministic_and_reports_metadata() -> None:
 def test_model_learns_owner_history_and_lead_time() -> None:
     model = trained()
     owner = uuid4()
-    reliable = [appointment(starts_at=NOW - timedelta(days=100 - i), status="completed", owner_user_id=owner) for i in range(6)]
+    reliable = [
+        appointment(starts_at=NOW - timedelta(days=100 - i), status="completed", owner_user_id=owner)
+        for i in range(6)
+    ]
     flaky_owner = uuid4()
-    flaky = [appointment(starts_at=NOW - timedelta(days=100 - i), status="no_show", owner_user_id=flaky_owner) for i in range(6)]
+    flaky = [
+        appointment(starts_at=NOW - timedelta(days=100 - i), status="no_show", owner_user_id=flaky_owner)
+        for i in range(6)
+    ]
     good = appointment(owner_user_id=owner, booked_at=NOW - timedelta(days=1))
-    bad = appointment(owner_user_id=flaky_owner, starts_at=NOW + timedelta(days=60), booked_at=NOW - timedelta(days=5))
+    bad = appointment(
+        owner_user_id=flaky_owner, starts_at=NOW + timedelta(days=60), booked_at=NOW - timedelta(days=5)
+    )
     registry = ModelRegistry(model=model)
     scores = {row.appointment.appointment_id: row for row in assess([good, bad], reliable + flaky, registry)}
     assert scores[bad.appointment_id].probability > scores[good.appointment_id].probability
@@ -87,7 +95,9 @@ def test_auc_is_none_when_holdout_has_one_class() -> None:
 
 
 def test_clinic_base_rates_are_shrunk_toward_global_prior() -> None:
-    rows = [appointment(status="no_show") for _ in range(20)] + [appointment(status="completed") for _ in range(20)]
+    rows = [appointment(status="no_show") for _ in range(20)] + [
+        appointment(status="completed") for _ in range(20)
+    ]
     rows.append(appointment(status="cancelled", clinic_id=OTHER_CLINIC_ID))
     rates = clinic_base_rates(rows)
     assert rates[CLINIC_ID] == pytest.approx((20 + GLOBAL_NO_SHOW_PRIOR * 20) / 60)
@@ -105,6 +115,8 @@ def test_fallback_assessment_uses_base_rate() -> None:
     assert result.top_factors == []
 
 
-@pytest.mark.parametrize(("probability", "level"), [(0.0, "low"), (0.19, "low"), (0.2, "medium"), (0.35, "high")])
+@pytest.mark.parametrize(
+    ("probability", "level"), [(0.0, "low"), (0.19, "low"), (0.2, "medium"), (0.35, "high")]
+)
 def test_risk_levels(probability: float, level: str) -> None:
     assert risk_level(probability) == level

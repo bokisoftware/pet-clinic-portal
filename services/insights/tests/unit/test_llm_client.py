@@ -15,7 +15,9 @@ from insights.llm.client import (
 SETTINGS = LlmSettings(
     base_url="http://llm.test/v1/", model="chat", reasoning_effort="low", timeout_seconds=5, api_key="k"
 )
-REQUEST = JsonCompletionRequest(system="sys", user="usr", schema_name="answer", schema={"type": "object"}, max_tokens=100)
+REQUEST = JsonCompletionRequest(
+    system="sys", user="usr", schema_name="answer", schema={"type": "object"}, max_tokens=100
+)
 
 
 def completion(content: str | None, finish_reason: str = "stop") -> dict[str, Any]:
@@ -49,13 +51,19 @@ async def test_sends_reasoning_effort_and_json_schema() -> None:
     assert body["model"] == "chat"
     assert body["reasoning_effort"] == "low"
     assert body["chat_template_kwargs"] == {"reasoning_effort": "low"}
-    assert body["response_format"]["json_schema"] == {"name": "answer", "schema": {"type": "object"}, "strict": False}
+    assert body["response_format"]["json_schema"] == {
+        "name": "answer",
+        "schema": {"type": "object"},
+        "strict": False,
+    }
     assert body["messages"][0] == {"role": "system", "content": "sys"}
     assert body["max_tokens"] == 100
 
 
 async def test_reasoning_effort_none_is_not_sent() -> None:
-    settings = LlmSettings(base_url="http://llm.test/v1", model="m", reasoning_effort="none", timeout_seconds=5, api_key="k")
+    settings = LlmSettings(
+        base_url="http://llm.test/v1", model="m", reasoning_effort="none", timeout_seconds=5, api_key="k"
+    )
     server = ScriptedServer(httpx.Response(200, json=completion("{}")))
     await client_for(server, settings).complete_json(REQUEST)
     assert "reasoning_effort" not in server.bodies[0]

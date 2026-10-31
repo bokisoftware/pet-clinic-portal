@@ -16,7 +16,9 @@ KNOWLEDGE_SEED = SERVICE_ROOT.parents[1] / "backend" / "src" / "domain" / "seed"
 
 
 def outcome(case_id: str, rank: int | None, error: str | None = None) -> CaseOutcome:
-    return CaseOutcome(case_id, f"question {case_id}", "Expected", ("A", "Expected") if rank else (), rank, error)
+    return CaseOutcome(
+        case_id, f"question {case_id}", "Expected", ("A", "Expected") if rank else (), rank, error
+    )
 
 
 def test_first_rank_matches_titles_loosely() -> None:
@@ -28,7 +30,13 @@ def test_first_rank_matches_titles_loosely() -> None:
 
 
 def test_hit_at_k_and_mrr() -> None:
-    outcomes = [outcome("a", 1), outcome("b", 2), outcome("c", 4), outcome("d", None), outcome("e", None, "boom")]
+    outcomes = [
+        outcome("a", 1),
+        outcome("b", 2),
+        outcome("c", 4),
+        outcome("d", None),
+        outcome("e", None, "boom"),
+    ]
     result = score(outcomes, (1, 3, 5))
     assert result.cases == 5
     assert result.errors == 1
@@ -125,12 +133,16 @@ async def test_network_failure_is_reported() -> None:
     def refuse(_: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("refused")
 
-    outcomes = await cli.run_retrieval("http://portal.test", [case("a", "ear")], "p", 5, transport=httpx.MockTransport(refuse))
+    outcomes = await cli.run_retrieval(
+        "http://portal.test", [case("a", "ear")], "p", 5, transport=httpx.MockTransport(refuse)
+    )
     assert outcomes[0].error is not None
     assert "refused" in outcomes[0].error
 
 
-def test_main_writes_table_and_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_writes_table_and_json(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     cases_file = tmp_path / "cases.yaml"
     cases_file.write_text(
         "cases:\n  - id: ears\n    clinicSlug: north-paws\n    email: mia@example.test\n    pet: Max\n"
@@ -143,7 +155,19 @@ def test_main_writes_table_and_json(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(cli, "run_retrieval", fake_run)
     out = tmp_path / "nested" / "results.json"
-    code = cli.main(["retrieval", "--base-url", "http://portal.test", "--cases", str(cases_file), "--out", str(out), "--k", "1"])
+    code = cli.main(
+        [
+            "retrieval",
+            "--base-url",
+            "http://portal.test",
+            "--cases",
+            str(cases_file),
+            "--out",
+            str(out),
+            "--k",
+            "1",
+        ]
+    )
     assert code == 0
     assert "hit@1 1.000" in capsys.readouterr().out
     assert json.loads(out.read_text())["summary"]["mrr"] == 1.0

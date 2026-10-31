@@ -4,8 +4,7 @@ import type {
   PetsRepo,
 } from '../../src/domain/repositories/pets.repository.js'
 import type { NewPet, Pet } from '../../src/domain/schema/pets.js'
-import { stripUndefined } from './clinics.repository.js'
-import { baseRow } from './ids.js'
+import { baseRow, stripUndefined } from './ids.js'
 import type { FakeOwnersRepository } from './owners.repository.js'
 import type { FakeUsersRepository } from './users.repository.js'
 

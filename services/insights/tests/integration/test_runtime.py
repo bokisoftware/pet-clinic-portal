@@ -77,13 +77,18 @@ async def wait_for(condition: Any, timeout: float = 20.0) -> None:
             await asyncio.sleep(0.05)
 
 
-async def test_consumer_survives_broker_outage_and_processes_messages(engine: AsyncEngine, database_url: str) -> None:
+async def test_consumer_survives_broker_outage_and_processes_messages(
+    engine: AsyncEngine, database_url: str
+) -> None:
     record = appointment()
     good = json.dumps(appointment_event(record)).encode()
     script = ConsumerScript(
         [
             FakeConsumer(batches=[], fail_start=True),
-            FakeConsumer(batches=[[FakeMessage(good), FakeMessage(b"{not json"), FakeMessage(None)]], fail_after_batches=True),
+            FakeConsumer(
+                batches=[[FakeMessage(good), FakeMessage(b"{not json"), FakeMessage(None)]],
+                fail_after_batches=True,
+            ),
             FakeConsumer(batches=[[FakeMessage(good)]]),
         ]
     )
@@ -101,7 +106,9 @@ async def test_consumer_survives_broker_outage_and_processes_messages(engine: As
         healthy = (await client.get("/health")).json()
         assert healthy["status"] == "ok"
         assert healthy["kafka"]["processed"] == 1
-        risk = await client.get(f"/api/insights/appointments/risk?ids={record.appointment_id}", headers=bearer("vet"))
+        risk = await client.get(
+            f"/api/insights/appointments/risk?ids={record.appointment_id}", headers=bearer("vet")
+        )
         assert len(risk.json()) == 1
     assert all(consumer.stopped for consumer in script.built)
     assert script.built[1].commits == 1
@@ -109,14 +116,18 @@ async def test_consumer_survives_broker_outage_and_processes_messages(engine: As
 
 
 async def test_unreachable_database_keeps_the_service_up_but_down() -> None:
-    settings = settings_for("postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:1/insights")
+    settings = settings_for(
+        "postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:1/insights", database_connect_timeout_seconds=1
+    )
     app = create_app(settings, RuntimeOverrides(publisher=RecordingPublisher()))
     async with running(app) as (client, runtime):
         response = await client.get("/health")
         assert response.status_code == 503
         assert response.json()["status"] == "down"
         assert response.json()["database"] == "down"
-        risk = await client.get(f"/api/insights/appointments/risk?ids={appointment().appointment_id}", headers=bearer("vet"))
+        risk = await client.get(
+            f"/api/insights/appointments/risk?ids={appointment().appointment_id}", headers=bearer("vet")
+        )
         assert risk.status_code == 503
         assert risk.json()["error"]["code"] == "SERVICE_UNAVAILABLE"
         assert await runtime.database_up() is False

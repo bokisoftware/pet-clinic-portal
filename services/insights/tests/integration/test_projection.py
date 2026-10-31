@@ -57,7 +57,9 @@ async def test_redelivered_event_is_processed_once(engine: AsyncEngine) -> None:
 async def test_older_status_event_does_not_overwrite_a_newer_one(engine: AsyncEngine) -> None:
     record = appointment(starts_at=NOW - timedelta(days=400), status="completed")
     completed = appointment_event(record, time=record.starts_at + timedelta(minutes=30))
-    confirmed = appointment_event(replace(record, status="confirmed"), time=record.booked_at + timedelta(hours=1))
+    confirmed = appointment_event(
+        replace(record, status="confirmed"), time=record.booked_at + timedelta(hours=1)
+    )
     requested = appointment_event(replace(record, status="requested"), time=record.booked_at)
     assert await apply(engine, completed) == AppointmentProjected(record.appointment_id, applied=True)
     assert await apply(engine, confirmed) == AppointmentProjected(record.appointment_id, applied=False)
@@ -83,7 +85,9 @@ async def test_terminal_status_wins_a_tie_on_time(engine: AsyncEngine) -> None:
 async def test_newer_event_updates_rescheduled_times(engine: AsyncEngine) -> None:
     record = appointment(status="confirmed")
     await apply(engine, appointment_event(record, time=NOW - timedelta(days=2)))
-    moved = replace(record, starts_at=record.starts_at + timedelta(days=1), ends_at=record.ends_at + timedelta(days=1))
+    moved = replace(
+        record, starts_at=record.starts_at + timedelta(days=1), ends_at=record.ends_at + timedelta(days=1)
+    )
     await apply(engine, appointment_event(moved, time=NOW - timedelta(days=1)))
     async with engine.connect() as connection:
         stored = await appointment_by_id(connection, record.appointment_id)

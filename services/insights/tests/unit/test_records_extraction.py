@@ -77,7 +77,11 @@ async def test_fake_client_without_answers_or_with_error() -> None:
         {"kind": "weight", "occurredAt": "2026-02-30", "data": {"kg": 3}},
         {"kind": "visit", "occurredAt": "2026-03-01", "data": {"medications": []}},
         {"kind": "note", "occurredAt": "2026-03-01", "data": {"text": "   "}},
-        {"kind": "medication", "occurredAt": "2026-03-01", "data": {"name": "A", "dosage": "1", "durationDays": 0}},
+        {
+            "kind": "medication",
+            "occurredAt": "2026-03-01",
+            "data": {"name": "A", "dosage": "1", "durationDays": 0},
+        },
         {"kind": "surgery", "occurredAt": "2026-03-01", "data": {}},
     ],
 )

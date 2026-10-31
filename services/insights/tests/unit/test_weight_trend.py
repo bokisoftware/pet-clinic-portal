@@ -15,7 +15,9 @@ from tests.factories import NOW
 
 def series(kilos: list[float], step_days: int = 30) -> list[WeightPoint]:
     start = NOW - timedelta(days=step_days * (len(kilos) - 1))
-    return [WeightPoint(measured_at=start + timedelta(days=step_days * i), kg=kg) for i, kg in enumerate(kilos)]
+    return [
+        WeightPoint(measured_at=start + timedelta(days=step_days * i), kg=kg) for i, kg in enumerate(kilos)
+    ]
 
 
 def test_theil_sen_recovers_a_line_despite_an_outlier() -> None:
@@ -40,7 +42,8 @@ def test_theil_sen_rejects_bad_input() -> None:
 
 
 @pytest.mark.parametrize(
-    ("pct", "verdict"), [(0.0, "stable"), (0.99, "stable"), (1.0, "gaining"), (-1.5, "losing"), (-0.5, "stable")]
+    ("pct", "verdict"),
+    [(0.0, "stable"), (0.99, "stable"), (1.0, "gaining"), (-1.5, "losing"), (-0.5, "stable")],
 )
 def test_verdict_thresholds(pct: float, verdict: str) -> None:
     assert classify_verdict(pct) == verdict

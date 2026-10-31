@@ -12,7 +12,9 @@ def test_rates_by_weekday_lead_time_and_month() -> None:
     rows = [
         appointment(starts_at=monday, booked_at=monday - timedelta(hours=5), status="no_show"),
         appointment(starts_at=monday, booked_at=monday - timedelta(days=40), status="completed"),
-        appointment(starts_at=monday - timedelta(days=60), booked_at=monday - timedelta(days=65), status="completed"),
+        appointment(
+            starts_at=monday - timedelta(days=60), booked_at=monday - timedelta(days=65), status="completed"
+        ),
         appointment(starts_at=monday, status="cancelled"),
         appointment(starts_at=monday + timedelta(days=10), status="confirmed"),
     ]

@@ -1,7 +1,7 @@
 import type { ClinicsRepo } from '../../src/domain/repositories/clinics.repository.js'
 import type { Clinic, NewClinic } from '../../src/domain/schema/clinics.js'
 import type { NewUser, User } from '../../src/domain/schema/users.js'
-import { baseRow } from './ids.js'
+import { baseRow, stripUndefined } from './ids.js'
 import type { FakeUsersRepository } from './users.repository.js'
 
 export function materializeClinic(row: NewClinic): Clinic {
@@ -17,14 +17,6 @@ export function materializeClinic(row: NewClinic): Clinic {
     createdAt: row.createdAt ?? base.createdAt,
     updatedAt: row.updatedAt ?? base.updatedAt,
   }
-}
-
-export function stripUndefined<T extends object>(obj: T): Partial<T> {
-  const out: Partial<T> = {}
-  for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined) Object.assign(out, { [k]: v })
-  }
-  return out
 }
 
 export class FakeClinicsRepository implements ClinicsRepo {

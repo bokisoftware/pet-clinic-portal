@@ -4,8 +4,7 @@ import type {
   KnowledgeRepo,
 } from '../../src/domain/repositories/knowledge.repository.js'
 import type { KnowledgeArticle, NewKnowledgeArticle } from '../../src/domain/schema/knowledge.js'
-import { stripUndefined } from './clinics.repository.js'
-import { baseRow } from './ids.js'
+import { baseRow, stripUndefined } from './ids.js'
 
 export function materializeArticle(row: NewKnowledgeArticle): KnowledgeArticle {
   const base = baseRow()

@@ -16,7 +16,10 @@ TODAY = date(2026, 10, 31)
 
 def weekly_pattern(weeks: int, per_weekday: tuple[int, ...]) -> dict[date, int]:
     start = TODAY - timedelta(days=weeks * 7)
-    return {start + timedelta(days=i): per_weekday[(start + timedelta(days=i)).weekday()] for i in range(weeks * 7)}
+    return {
+        start + timedelta(days=i): per_weekday[(start + timedelta(days=i)).weekday()]
+        for i in range(weeks * 7)
+    }
 
 
 def test_same_weekday_history_never_uses_today_or_later() -> None:
@@ -49,7 +52,9 @@ def test_blend_of_last_week_and_eight_week_mean() -> None:
     last_monday = max(day for day in counts if day.weekday() == 0)
     counts[last_monday] = 12
     target = last_monday + timedelta(days=7)
-    assert estimate_day(counts, target, TODAY, min(counts)) == pytest.approx(0.5 * 12 + 0.5 * (4 * 7 + 12) / 8)
+    assert estimate_day(counts, target, TODAY, min(counts)) == pytest.approx(
+        0.5 * 12 + 0.5 * (4 * 7 + 12) / 8
+    )
 
 
 def test_noisy_history_gives_an_interval_that_contains_the_point() -> None:
@@ -74,7 +79,9 @@ def test_biased_residuals_still_bracket_the_point() -> None:
 def test_short_history_ignores_days_before_the_first_appointment() -> None:
     counts = {TODAY - timedelta(days=3): 5}
     forecast = forecast_demand(counts, {}, TODAY)
-    same_weekday = [day for day in forecast.days if day.day.weekday() == (TODAY - timedelta(days=3)).weekday()]
+    same_weekday = [
+        day for day in forecast.days if day.day.weekday() == (TODAY - timedelta(days=3)).weekday()
+    ]
     assert all(day.expected == 5 for day in same_weekday)
     other = [day for day in forecast.days if day.day.weekday() != (TODAY - timedelta(days=3)).weekday()]
     assert all(day.expected == 0 for day in other)

@@ -77,7 +77,9 @@ def settings_for(database_url: str, **overrides: Any) -> Settings:
 async def api(engine: AsyncEngine, database_url: str) -> AsyncIterator[ApiHarness]:
     publisher = RecordingPublisher()
     llm = FakeJsonChatClient()
-    app = create_app(settings_for(database_url), RuntimeOverrides(publisher=publisher, llm=llm, clock=lambda: NOW))
+    app = create_app(
+        settings_for(database_url), RuntimeOverrides(publisher=publisher, llm=llm, clock=lambda: NOW)
+    )
     async with app.router.lifespan_context(app):
         runtime: Runtime = app.state.runtime
         await asyncio.wait_for(runtime.database_ready.wait(), 60)
