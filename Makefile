@@ -100,6 +100,12 @@ test-e2e: ## playwright against the production images
 	$(COMPOSE_TEST) --profile e2e up --build --abort-on-container-exit --exit-code-from e2e e2e; \
 	status=$$?; $(COMPOSE_TEST) --profile e2e rm -sf e2e web-e2e api-e2e; exit $$status
 
+ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px into e2e/report/tour (TOUR_AI=1 also asks the models)
+	$(COMPOSE_TEST) build e2e
+	mkdir -p e2e/report/tour
+	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-5173} -e TOUR_AI=$${TOUR_AI:-0} \
+		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
+
 test-all: test test-int test-web test-e2e ## everything
 
 typecheck: ## tsc in all three packages

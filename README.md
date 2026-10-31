@@ -64,6 +64,7 @@ Run `make help` for the full list. The ones used daily:
 | `make test-int` | backend integration tests against a disposable Postgres |
 | `make test-e2e` | Playwright against the production images; report in `e2e/report/` |
 | `make test-all` | all of the above test targets |
+| `make ui-tour` | screenshots of every page of the running dev stack at 1440 and 390 px in `e2e/report/tour`, failing on console errors or failed requests; `TOUR_AI=1` also asks the models |
 | `make job-vaccination-reminders` / `make job-appointment-reminders` | run a scheduled job once |
 | `make ai-up` / `make ai-down` | start only the local models / stop them and free the GPU |
 | `make reindex-knowledge` | re-embed every knowledge article, after changing the embedding model |

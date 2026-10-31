@@ -74,6 +74,7 @@ services:
       - ./e2e/package.json:/app/package.json
       - ./e2e/tests:/app/tests
       - ./e2e/fixtures:/app/fixtures
+      - ./e2e/tour:/app/tour
       - ./e2e/playwright.config.ts:/app/playwright.config.ts
       - ./e2e/eslint.config.js:/app/eslint.config.js
       - ./e2e/report:/app/report
