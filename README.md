@@ -69,7 +69,9 @@ Host ports move with the variables in the root `.env`.
 `make reset` loads two years of history for four clinics: 14 vets, about 490 owners, 700 pets,
 9,500 appointments and 14,000 records, generated deterministically by `tools/seedgen` (Python).
 Replaying those events gives billing about 8,000 invoices and gives insights its training data.
-The login pages have a "Try a demo account" button; every seeded password is `Passw0rd!`.
+The login pages have a "Try a demo account" button (`VITE_DEMO_ACCOUNTS=false` hides it; the admin
+entry appears only with `VITE_DEMO_ADMIN=true`, which the dev stack sets). Every seeded password
+is `Passw0rd!`.
 
 | Role | Log in at | Email |
 |---|---|---|
