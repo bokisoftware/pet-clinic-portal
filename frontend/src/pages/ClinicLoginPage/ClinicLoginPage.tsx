@@ -3,11 +3,13 @@ import Container from '@mui/material/Container'
 import Card from '@mui/material/Card'
 import Typography from '@mui/material/Typography'
 import PetsIcon from '@mui/icons-material/PetsOutlined'
-import { Navigate, useNavigate } from 'react-router'
+import Link from '@mui/material/Link'
+import { Link as RouterLink, Navigate, useNavigate } from 'react-router'
 import type { LoginCredentials } from '../../api/hooks/useAuthApi'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { LoginForm } from '../../components/LoginForm'
+import { STAFF_DEMO_ACCOUNTS } from '../../lib/demoAccounts'
 
 export function ClinicLoginPage() {
   const { status, user, login } = useAuth()
@@ -32,7 +34,12 @@ export function ClinicLoginPage() {
           <Typography className="title" variant="h4" component="h1">
             Log in
           </Typography>
-          <LoginForm onSubmit={onSubmit} />
+          <LoginForm onSubmit={onSubmit} demoAccounts={STAFF_DEMO_ACCOUNTS} />
+          <Typography variant="body2" className="hint">
+            <Link component={RouterLink} to="/signup" data-testid="signup-link">
+              Create a clinic
+            </Link>
+          </Typography>
         </Card>
       </Container>
     </div>

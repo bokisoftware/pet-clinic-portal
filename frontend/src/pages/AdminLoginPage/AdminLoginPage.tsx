@@ -9,6 +9,7 @@ import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import type { LoginCredentials } from '../../api/hooks/useAuthApi'
 import { LoginForm } from '../../components/LoginForm'
+import { ADMIN_DEMO_ACCOUNTS } from '../../lib/demoAccounts'
 
 export function AdminLoginPage() {
   const { status, user, login } = useAuth()
@@ -34,7 +35,7 @@ export function AdminLoginPage() {
           <Typography className="title" variant="h4" component="h1">
             Admin login
           </Typography>
-          <LoginForm onSubmit={onSubmit} />
+          <LoginForm onSubmit={onSubmit} demoAccounts={ADMIN_DEMO_ACCOUNTS} />
         </Card>
       </Container>
     </Box>

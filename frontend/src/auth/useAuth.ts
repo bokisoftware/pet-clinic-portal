@@ -5,8 +5,10 @@ import {
   loginRequest,
   logoutRequest,
   registerRequest,
+  signupRequest,
   type LoginInput,
   type RegisterInput,
+  type SignupInput,
 } from '../api/hooks/useAuthApi'
 import { clearSession, getAuthState, setSession, subscribeAuth } from './store'
 
@@ -38,6 +40,13 @@ export function useAuth() {
     return result.user
   }
 
+  async function signup(input: SignupInput) {
+    const result = await signupRequest(input)
+    queryClient.clear()
+    setSession(result.accessToken, result.user)
+    return result.user
+  }
+
   async function logout() {
     try {
       await logoutRequest()
@@ -47,5 +56,5 @@ export function useAuth() {
     }
   }
 
-  return { ...state, login, register, logout }
+  return { ...state, login, register, signup, logout }
 }

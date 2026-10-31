@@ -13,6 +13,7 @@ import { useAuth } from '../../auth/useAuth'
 import { ErrorState } from '../../components/ErrorState'
 import { LoadingState } from '../../components/LoadingState'
 import { LoginForm } from '../../components/LoginForm'
+import { ownerDemoAccounts } from '../../lib/demoAccounts'
 
 export function OwnerLoginPage() {
   const { clinicSlug = '' } = useParams()
@@ -51,7 +52,11 @@ export function OwnerLoginPage() {
                   This clinic is no longer active.
                 </Alert>
               )}
-              <LoginForm onSubmit={onSubmit} disabled={!clinic.data.isActive} />
+              <LoginForm
+                onSubmit={onSubmit}
+                disabled={!clinic.data.isActive}
+                demoAccounts={ownerDemoAccounts(clinicSlug)}
+              />
               {clinic.data.isActive && (
                 <Typography className="hint" variant="body2">
                   <Link

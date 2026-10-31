@@ -3,15 +3,22 @@ import { Controller, useForm } from 'react-hook-form'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
+import ListItemText from '@mui/material/ListItemText'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import { useState } from 'react'
+import { DEMO_PASSWORD, demoAccountsEnabled, type DemoAccount } from '../../lib/demoAccounts'
 import { ApiError } from '../../api/client'
 import type { LoginCredentials } from '../../api/hooks/useAuthApi'
 
 type Props = {
   onSubmit: (values: LoginCredentials) => Promise<void>
   disabled?: boolean
+  demoAccounts?: DemoAccount[] | undefined
 }
 
-export function LoginForm({ onSubmit, disabled = false }: Props) {
+export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Props) {
+  const [demoMenu, setDemoMenu] = useState<HTMLElement | null>(null)
   const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } })
   const rootError = form.formState.errors.root?.message
 
@@ -78,6 +85,35 @@ export function LoginForm({ onSubmit, disabled = false }: Props) {
       >
         Log in
       </Button>
+      {demoAccountsEnabled && demoAccounts.length > 0 && (
+        <>
+          <Button
+            variant="outlined"
+            fullWidth
+            disabled={disabled || form.formState.isSubmitting}
+            onClick={(event) => setDemoMenu(event.currentTarget)}
+            data-testid="demo-account-button"
+          >
+            Try a demo account
+          </Button>
+          <Menu anchorEl={demoMenu} open={demoMenu !== null} onClose={() => setDemoMenu(null)}>
+            {demoAccounts.map((account) => (
+              <MenuItem
+                key={account.email}
+                data-testid="demo-account-option"
+                onClick={() => {
+                  setDemoMenu(null)
+                  form.setValue('email', account.email)
+                  form.setValue('password', DEMO_PASSWORD)
+                  void form.handleSubmit(submit)()
+                }}
+              >
+                <ListItemText primary={account.label} secondary={account.detail} />
+              </MenuItem>
+            ))}
+          </Menu>
+        </>
+      )}
     </form>
   )
 }

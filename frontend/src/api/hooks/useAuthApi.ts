@@ -11,6 +11,14 @@ export type RegisterInput = {
   displayName: string
   phone: string
 }
+export type SignupInput = {
+  clinicName: string
+  address: string
+  timezone: string
+  displayName: string
+  email: string
+  password: string
+}
 export type AuthResult = { accessToken: string; user: Me }
 
 export async function loginRequest(body: LoginInput): Promise<AuthResult> {
@@ -19,6 +27,10 @@ export async function loginRequest(body: LoginInput): Promise<AuthResult> {
 
 export async function registerRequest(body: RegisterInput): Promise<AuthResult> {
   return unwrap(await api.POST('/api/v1/auth/register', { body }))
+}
+
+export async function signupRequest(body: SignupInput): Promise<AuthResult> {
+  return unwrap(await api.POST('/api/v1/auth/signup', { body }))
 }
 
 export async function logoutRequest(): Promise<void> {
