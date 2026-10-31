@@ -35,5 +35,5 @@ convenient shape.
 ## Consequences
 
 - The model quality depends on the history replayed at seed time; on the demo data the holdout
-  AUC is about 0.61 once owner history is cut at booking time (0.80 with the leak it had first), which the UI reflects by showing risk only as "likely no-show" above a
+  AUC is about 0.61, with owner history cut at booking time so later outcomes cannot inflate it, which the UI reflects by showing risk only as "likely no-show" above a
   threshold.
