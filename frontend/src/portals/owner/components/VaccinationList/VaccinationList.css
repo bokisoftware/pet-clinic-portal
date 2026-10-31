@@ -1,6 +1,10 @@
 .vaccination-list {
   .item {
-    gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'text state side';
+    align-items: center;
+    gap: 2px 14px;
     padding: 10px 0;
     border-bottom: 1px solid var(--mui-palette-divider);
 
@@ -9,9 +13,33 @@
     }
   }
 
+  .avatar {
+    grid-area: avatar;
+  }
+
+  &.with-pets .item {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'avatar text state side';
+  }
+
   .text {
-    flex: 1 1 auto;
+    grid-area: text;
     min-width: 0;
+  }
+
+  .state {
+    grid-area: state;
+  }
+
+  .side {
+    grid-area: side;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  &.bookable .side {
+    min-width: 64px;
   }
 
   .name {
@@ -22,8 +50,23 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  .side {
-    align-items: center;
-    gap: 12px;
+  @media (width <= 719px) {
+    .item {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'text side'
+        'state side';
+    }
+
+    &.with-pets .item {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'avatar text side'
+        'avatar state side';
+    }
+
+    .state {
+      justify-self: start;
+    }
   }
 }

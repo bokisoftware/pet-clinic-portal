@@ -1,0 +1,48 @@
+.billing-page {
+  gap: 16px;
+
+  .overview {
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .revenue {
+    flex: 2 1 0;
+  }
+
+  .outstanding {
+    flex: 1 1 0;
+  }
+
+  .figures {
+    gap: 6px;
+  }
+
+  .secondary {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .drafts {
+    align-self: flex-start;
+    font-size: 14px;
+  }
+
+  .status-filter {
+    min-width: 170px;
+  }
+
+  .number {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .amount {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width <= 899px) {
+    .overview {
+      flex-direction: column;
+    }
+  }
+}

@@ -23,6 +23,7 @@ type Props = {
   emptyMessage: string
   testId: string
   toolbar?: ReactNode
+  searchable?: boolean
   onCancel: (appointment: Appointment) => void
 }
 
@@ -36,6 +37,7 @@ export function AppointmentTable({
   emptyMessage,
   testId,
   toolbar,
+  searchable = true,
   onCancel,
 }: Props) {
   const petsById = new Map(pets.map((pet) => [pet.id, pet]))
@@ -97,50 +99,56 @@ export function AppointmentTable({
       ? [{ key: 'pet', header: 'Pet', sortValue: (a: Appointment) => a.petName, render: petCell }]
       : []),
     { key: 'reason', header: 'Reason', render: (a) => a.reason },
-    { key: 'vet', header: 'Vet', sortValue: (a) => a.vetDisplayName, render: (a) => a.vetDisplayName, hideOnNarrow: true },
+    {
+      key: 'vet',
+      header: 'Vet',
+      sortValue: (a) => a.vetDisplayName,
+      render: (a) => a.vetDisplayName,
+      hideOnNarrow: true,
+    },
     { key: 'status', header: 'Status', sortValue: (a) => a.status, render: status },
     { key: 'actions', header: '', align: 'right', render: cancelButton },
   ]
 
   return (
     <Box className="appointment-table">
-    <DataTable
-      rows={appointments}
-      columns={columns}
-      getRowId={(a) => a.id}
-      searchText={(a) => `${a.reason} ${a.petName} ${a.vetDisplayName}`}
-      searchPlaceholder="Search appointments"
-      toolbar={toolbar}
-      defaultSort={{ key: 'when', direction: order }}
-      emptyMessage={emptyMessage}
-      testId={testId}
-      rowTestId="appointment-item"
-      phoneCard={(a) => (
-        <Stack className="appointment-table-card">
-          <Stack direction="row" className="card-top">
-            <Typography variant="subtitle1" className="card-reason">
-              {a.reason}
-            </Typography>
-            {status(a)}
-          </Stack>
-          <Typography variant="body2" className="muted">
-            {formatWeekdayDate(a.startsAt, timeZone)} · {formatTime(a.startsAt, timeZone)}
-          </Typography>
-          <Stack direction="row" className="card-bottom">
+      <DataTable
+        rows={appointments}
+        columns={columns}
+        getRowId={(a) => a.id}
+        searchText={searchable ? (a) => `${a.reason} ${a.petName} ${a.vetDisplayName}` : undefined}
+        searchPlaceholder="Search appointments"
+        toolbar={toolbar}
+        defaultSort={{ key: 'when', direction: order }}
+        emptyMessage={emptyMessage}
+        testId={testId}
+        rowTestId="appointment-item"
+        phoneCard={(a) => (
+          <Stack className="appointment-table-card">
+            <Stack direction="row" className="card-top">
+              <Typography variant="subtitle1" className="card-reason">
+                {a.reason}
+              </Typography>
+              {status(a)}
+            </Stack>
             <Typography variant="body2" className="muted">
-              {showPet && (
-                <Typography component="span" variant="body2" data-testid="appointment-pet">
-                  {a.petName}
-                </Typography>
-              )}
-              {showPet && ' · '}
-              {a.vetDisplayName}
+              {formatWeekdayDate(a.startsAt, timeZone)} · {formatTime(a.startsAt, timeZone)}
             </Typography>
-            {cancelButton(a)}
+            <Stack direction="row" className="card-bottom">
+              <Typography variant="body2" className="muted">
+                {showPet && (
+                  <Typography component="span" variant="body2" data-testid="appointment-pet">
+                    {a.petName}
+                  </Typography>
+                )}
+                {showPet && ' · '}
+                {a.vetDisplayName}
+              </Typography>
+              {cancelButton(a)}
+            </Stack>
           </Stack>
-        </Stack>
-      )}
-    />
+        )}
+      />
     </Box>
   )
 }

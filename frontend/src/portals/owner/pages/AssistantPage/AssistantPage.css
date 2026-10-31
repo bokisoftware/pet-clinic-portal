@@ -1,30 +1,43 @@
 .assistant-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 820px;
-  margin-inline: auto;
   width: 100%;
+  max-width: 880px;
+  height: calc(100dvh - 72px);
+  min-height: 480px;
+  margin-inline: auto;
 
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px 16px;
+  .page-header {
+    flex: none;
   }
 
-  .pet-picker {
-    flex-wrap: wrap;
+  .assistant-pet-picker {
+    align-self: flex-start;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .pet-option {
+    flex: none;
     gap: 8px;
-    padding: 4px 12px 4px 4px;
-    text-transform: none;
+    padding: 3px 12px 3px 3px;
   }
 
-  .no-pets {
-    align-self: flex-start;
+  .pet-option .pet-avatar.sm {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 26px;
+  }
+
+  @media (width <= 719px) {
+    height: auto;
+    min-height: calc(100dvh - var(--topbar-height) - 24px);
+
+    .page-header {
+      margin-bottom: 8px;
+    }
   }
 }

@@ -26,8 +26,8 @@ describe('auth store', () => {
   })
 
   it('maps users to their home and portals to their login route', () => {
-    expect(homeFor(owner)).toBe('/portal/north-paws/pets')
-    expect(homeFor({ ...owner, role: 'vet' })).toBe('/clinic/schedule')
+    expect(homeFor(owner)).toBe('/portal/north-paws/home')
+    expect(homeFor({ ...owner, role: 'vet' })).toBe('/clinic/today')
     expect(homeFor({ ...owner, role: 'admin', clinicId: null, clinicSlug: null })).toBe('/admin/clinics')
     expect(loginFor('owner', 'north-paws')).toBe('/portal/north-paws')
     expect(loginFor('vet', 'north-paws')).toBe('/')

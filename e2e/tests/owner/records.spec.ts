@@ -5,7 +5,7 @@ import { clinic, pet } from '../../fixtures/seed.js'
 test.describe('owner records', () => {
   test('shows the seeded timeline with the visit summary and adds a weight and a note', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')
-    await page.goto(`/portal/${clinic('northPaws').slug}/pets/${pet('max').id}`)
+    await page.goto(`/portal/${clinic('northPaws').slug}/pets/${pet('max').id}?tab=records`)
     await expect(page.getByTestId('record-timeline')).toBeVisible()
     const items = page.getByTestId('record-item')
     await expect(items).toHaveCount(8)
@@ -25,11 +25,16 @@ test.describe('owner records', () => {
     await page.getByTestId('save-record-button').click()
     await expect(items).toHaveCount(10)
     await expect(items.filter({ hasText: 'Slept through the night' })).toHaveCount(1)
+
+    await page.getByTestId('record-kind-weight').click()
+    await expect(page).toHaveURL(/kind=weight/)
+    await expect(items.first()).toContainText('33.2 kg')
+    await expect(page.locator('[data-testid="record-item"]:not([data-kind="weight"])')).toHaveCount(0)
   })
 
   test('a weight of zero is rejected before it reaches the API', async ({ page }) => {
     await loginViaUi(page, 'noahReed')
-    await page.goto(`/portal/${clinic('southTails').slug}/pets/${pet('rocky').id}`)
+    await page.goto(`/portal/${clinic('southTails').slug}/pets/${pet('rocky').id}?tab=records`)
     await page.getByTestId('add-record-button').click()
     await page.getByTestId('record-kg-input').fill('0')
     await page.getByTestId('save-record-button').click()

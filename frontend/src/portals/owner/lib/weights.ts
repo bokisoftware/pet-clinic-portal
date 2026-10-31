@@ -4,7 +4,9 @@ export type WeightPoint = { at: string; kg: number }
 
 export function weightSeries(records: RecordItem[]): WeightPoint[] {
   return records
-    .flatMap((record) => (record.kind === 'weight' && 'kg' in record.data ? [{ at: record.occurredAt, kg: record.data.kg }] : []))
+    .flatMap((record) =>
+      record.kind === 'weight' && 'kg' in record.data ? [{ at: record.occurredAt, kg: record.data.kg }] : [],
+    )
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
 }
 

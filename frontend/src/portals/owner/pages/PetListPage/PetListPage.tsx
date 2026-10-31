@@ -1,56 +1,106 @@
 import './PetListPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import ButtonBase from '@mui/material/ButtonBase'
-import AddIcon from '@mui/icons-material/Add'
+import InputAdornment from '@mui/material/InputAdornment'
+import Paper from '@mui/material/Paper'
+import TextField from '@mui/material/TextField'
+import SearchIcon from '@mui/icons-material/Search'
+import { useSearchParams } from 'react-router'
 import { useCreatePet, usePets } from '../../../../api/hooks/usePets'
+import type { Pet } from '../../../../api/types'
+import { EmptyState } from '../../../../components/EmptyState'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { PageHeader } from '../../../../components/PageHeader'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
-import { PetCard } from './PetCard'
+import { PetCard } from '../../components/PetCard'
+
+const SEARCH_FROM = 7
+
+function matches(pet: Pet, needle: string): boolean {
+  return [pet.name, pet.breed ?? '', pet.species, pet.microchip ?? '']
+    .join(' ')
+    .toLowerCase()
+    .includes(needle)
+}
 
 export function PetListPage() {
   const pets = usePets()
   const createPet = useCreatePet()
   const [adding, setAdding] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const needle = query.trim().toLowerCase()
+  const all = pets.data ?? []
+  const visible = needle ? all.filter((pet) => matches(pet, needle)) : all
+
+  function onSearch(value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set('q', value)
+    else next.delete('q')
+    setParams(next, { replace: true })
+  }
 
   return (
-    <section className="pet-list-page" data-testid="pet-list-page">
-      <div className="header">
-        <Typography variant="h4" component="h2">
-          Your pets
-        </Typography>
-        <Button variant="contained" onClick={() => setAdding(true)} data-testid="add-pet-button">
-          Add pet
-        </Button>
-      </div>
-
+    <Box component="section" className="pet-list-page" data-testid="pet-list-page">
+      <PageHeader
+        title="Pets"
+        actions={
+          <Button variant="contained" onClick={() => setAdding(true)} data-testid="add-pet-button">
+            Add pet
+          </Button>
+        }
+      />
       {pets.isPending && <LoadingState label="Loading pets" />}
       {pets.isError && (
         <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
       )}
-      {pets.isSuccess && (
-        <div className="grid">
-          {pets.data.map((pet) => (
+      {pets.isSuccess && all.length >= SEARCH_FROM && (
+        <TextField
+          className="search"
+          hiddenLabel
+          size="small"
+          value={query}
+          placeholder="Search pets"
+          onChange={(event) => onSearch(event.target.value)}
+          slotProps={{
+            htmlInput: { 'aria-label': 'Search pets', 'data-testid': 'pet-search-input' },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      )}
+      {pets.isSuccess && all.length === 0 && (
+        <Paper variant="outlined">
+          <EmptyState
+            message="No pets yet"
+            testId="pet-list-empty"
+            action={
+              <Button variant="outlined" onClick={() => setAdding(true)}>
+                Add pet
+              </Button>
+            }
+          />
+        </Paper>
+      )}
+      {pets.isSuccess && all.length > 0 && visible.length === 0 && (
+        <Paper variant="outlined">
+          <EmptyState message="No pets match" testId="pet-search-empty" />
+        </Paper>
+      )}
+      {visible.length > 0 && (
+        <Box className="grid">
+          {visible.map((pet) => (
             <PetCard key={pet.id} pet={pet} />
           ))}
-          <ButtonBase
-            className="add-tile"
-            focusRipple
-            onClick={() => setAdding(true)}
-            data-testid={pets.data.length === 0 ? 'pet-list-empty' : 'add-pet-tile'}
-          >
-            <span className="plus">
-              <AddIcon />
-            </span>
-            <span className="label">
-              {pets.data.length === 0 ? 'No pets yet. Add the first one' : 'Add another pet'}
-            </span>
-          </ButtonBase>
-        </div>
+        </Box>
       )}
-
       <PetFormDialog
         open={adding}
         onClose={() => setAdding(false)}
@@ -58,6 +108,6 @@ export function PetListPage() {
           await createPet.mutateAsync(values)
         }}
       />
-    </section>
+    </Box>
   )
 }

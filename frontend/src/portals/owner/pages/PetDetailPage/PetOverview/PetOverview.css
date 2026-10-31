@@ -1,0 +1,14 @@
+.pet-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+
+  .recent {
+    grid-column: 1 / -1;
+  }
+
+  @media (width <= 959px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

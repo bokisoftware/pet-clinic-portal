@@ -1,9 +1,12 @@
 import './OwnerShell.css'
 import { useParams } from 'react-router'
-import { useClinic } from '../../../api/hooks/useClinics'
+import HomeIcon from '@mui/icons-material/HomeOutlined'
 import PetsIcon from '@mui/icons-material/PetsOutlined'
 import EventIcon from '@mui/icons-material/EventOutlined'
+import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined'
 import AssistantIcon from '@mui/icons-material/ChatBubbleOutlineOutlined'
+import AccountIcon from '@mui/icons-material/PersonOutlineOutlined'
+import { useClinic } from '../../../api/hooks/useClinics'
 import { AppShell } from '../../../components/AppShell'
 
 export function OwnerShell() {
@@ -17,6 +20,7 @@ export function OwnerShell() {
         title={clinic.data?.name ?? 'Pet Portal'}
         clinic={clinic.data}
         nav={[
+          { to: `${base}/home`, label: 'Home', testId: 'nav-home', icon: <HomeIcon /> },
           { to: `${base}/pets`, label: 'Pets', testId: 'nav-pets', icon: <PetsIcon /> },
           {
             to: `${base}/appointments`,
@@ -24,7 +28,9 @@ export function OwnerShell() {
             testId: 'nav-appointments',
             icon: <EventIcon />,
           },
+          { to: `${base}/invoices`, label: 'Invoices', testId: 'nav-invoices', icon: <ReceiptIcon /> },
           { to: `${base}/assistant`, label: 'Assistant', testId: 'nav-assistant', icon: <AssistantIcon /> },
+          { to: `${base}/account`, label: 'Account', testId: 'nav-account', icon: <AccountIcon /> },
         ]}
       />
     </div>

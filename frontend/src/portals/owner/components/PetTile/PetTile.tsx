@@ -15,16 +15,22 @@ type Props = { pet: Pet }
 
 export function PetTile({ pet }: Props) {
   const { clinicSlug = '' } = useParams()
-  const line = [pet.breed ?? speciesLabel(pet.species), describeAge(pet.birthDate)].filter(Boolean).join(' · ')
+  const line = [pet.breed ?? speciesLabel(pet.species), describeAge(pet.birthDate)]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <Card className="pet-tile" data-testid="home-pet-item">
-      <CardActionArea className="action" component={Link} to={`/portal/${clinicSlug}/pets/${toShortId(pet.id)}`}>
+      <CardActionArea
+        className="action"
+        component={Link}
+        to={`/portal/${clinicSlug}/pets/${toShortId(pet.id)}`}
+      >
         <PetAvatar pet={pet} size="md" className="avatar" />
         <Stack className="text">
           <Typography variant="subtitle1" noWrap>
             {pet.name}
           </Typography>
-          <Typography variant="body2" className="line" noWrap>
+          <Typography variant="body2" className="line">
             {line}
           </Typography>
         </Stack>

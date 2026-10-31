@@ -5,15 +5,17 @@ import { pet } from '../../fixtures/seed.js'
 test.describe('pet photos', () => {
   test('a seeded photo shows on the list and the detail page', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')
+    await page.getByTestId('nav-pets').click()
     const card = page.getByTestId('pet-item').filter({ hasText: pet('max').name })
     await expect(card.getByTestId('pet-photo-img')).toBeVisible()
     await card.getByTestId('pet-link').click()
     await expect(page.getByTestId('pet-photo-panel').getByTestId('pet-photo-img')).toBeVisible()
-    await expect(page.getByTestId('upload-photo-button')).toHaveText('Replace photo')
+    await expect(page.getByTestId('upload-photo-button')).toHaveAttribute('aria-label', 'Replace photo')
   })
 
   test('owner uploads, sees, and removes a photo; a non-image is refused', async ({ page }) => {
     await loginViaUi(page, 'noahReed')
+    await page.getByTestId('nav-pets').click()
     await page
       .getByTestId('pet-item')
       .filter({ hasText: pet('rocky').name })
@@ -27,7 +29,7 @@ test.describe('pet photos', () => {
 
     await page.getByTestId('photo-input').setInputFiles('fixtures/assets/rocky.png')
     await expect(panel.getByTestId('pet-photo-img')).toBeVisible()
-    await expect(page.getByTestId('upload-photo-button')).toHaveText('Replace photo')
+    await expect(page.getByTestId('upload-photo-button')).toHaveAttribute('aria-label', 'Replace photo')
 
     await page.goto(page.url().replace(/\/pets\/.*$/, '/pets'))
     await expect(
@@ -42,9 +44,10 @@ test.describe('pet photos', () => {
       .filter({ hasText: pet('rocky').name })
       .getByTestId('pet-link')
       .click()
+    await page.getByTestId('pet-actions-button').click()
     await page.getByTestId('remove-photo-button').click()
     await expect(panel.getByTestId('pet-avatar')).toHaveAttribute('data-has-photo', 'false')
-    await expect(page.getByTestId('upload-photo-button')).toHaveText('Upload photo')
+    await expect(page.getByTestId('upload-photo-button')).toHaveAttribute('aria-label', 'Upload photo')
   })
 
   test('staff see the photo in the patient list and on the patient page', async ({ page }) => {

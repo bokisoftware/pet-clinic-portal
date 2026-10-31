@@ -29,7 +29,7 @@ export function PetCard({ pet }: Props) {
           <Typography className="name" variant="h6" component="h2" noWrap>
             {pet.name}
           </Typography>
-          <Typography className="line" variant="body2" noWrap>
+          <Typography className="line kind" variant="body2">
             {kind}
           </Typography>
           {facts && (

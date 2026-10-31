@@ -1,23 +1,38 @@
 import './BookAppointmentPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
-import TextField from '@mui/material/TextField'
-import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
-import Link from '@mui/material/Link'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Paper from '@mui/material/Paper'
+import Stack from '@mui/material/Stack'
+import Step from '@mui/material/Step'
+import StepButton from '@mui/material/StepButton'
+import Stepper from '@mui/material/Stepper'
+import TextField from '@mui/material/TextField'
+import clsx from 'clsx'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../../../../api/client'
-import { todayIso } from '../../../../api/format'
-import { useAvailability, useCreateAppointment } from '../../../../api/hooks/useAppointments'
+import { formatTime, todayIso } from '../../../../api/format'
+import { useCreateAppointment } from '../../../../api/hooks/useAppointments'
 import { useClinicStaff, useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { usePets } from '../../../../api/hooks/usePets'
+import { EmptyState } from '../../../../components/EmptyState'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
-import { ClinicStaffPicker } from './ClinicStaffPicker'
-import { SlotPicker } from './SlotPicker'
+import { PageHeader } from '../../../../components/PageHeader'
 import { toUuid } from '../../../../lib/ids'
+import { BOOKING_STEPS, durationFrom } from '../../lib/booking'
+import { formatWeekdayDate } from '../../lib/dates'
+import { ClinicStaffPicker } from './ClinicStaffPicker'
+import { PetPicker } from './PetPicker'
+import { ReviewStep } from './ReviewStep'
+import { TimeStep } from './TimeStep'
 
-const DURATIONS = [15, 30, 60]
+const PET = 0
+const VET = 1
+const TIME = 2
+const REASON = 3
+const REVIEW = 4
 
 export function BookAppointmentPage() {
   const { clinicSlug = '' } = useParams()
@@ -27,54 +42,53 @@ export function BookAppointmentPage() {
   const staff = useClinicStaff(clinicSlug)
   const create = useCreateAppointment()
   const timeZone = useClinicTimeZone()
+  const appointmentsUrl = `/portal/${clinicSlug}/appointments`
 
+  const [step, setStep] = useState(() => (search.get('petId') ? VET : PET))
   const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''))
   const [vetUserId, setVetUserId] = useState<string | undefined>(undefined)
-  const [date, setDate] = useState('')
-  const [durationMinutes, setDuration] = useState(() => {
-    const d = Number(search.get('duration'))
-    return DURATIONS.includes(d) ? d : 30
-  })
+  const [date, setDate] = useState(todayIso())
+  const [durationMinutes, setDuration] = useState(() => durationFrom(search.get('duration')))
   const [startsAt, setStartsAt] = useState<string | undefined>(undefined)
-  const [reason, setReason] = useState('')
+  const [reason, setReason] = useState(search.get('reason') ?? '')
   const [error, setError] = useState<string | null>(null)
 
-  const availability = useAvailability(clinicSlug, vetUserId, date || undefined, durationMinutes)
-  const chosenPet = petId || pets.data?.[0]?.id || ''
-  const canBook = Boolean(chosenPet && vetUserId && startsAt && reason.trim())
+  const chosenPet = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0]
+  const chosenVet = staff.data?.find((vet) => vet.id === vetUserId)
+  const ready = [Boolean(chosenPet), Boolean(chosenVet), Boolean(startsAt), Boolean(reason.trim()), true]
+  const reachable = (target: number) => ready.slice(0, target).every(Boolean)
 
   async function book() {
-    if (!vetUserId || !startsAt) return
+    if (!chosenPet || !vetUserId || !startsAt) return
     setError(null)
     try {
       await create.mutateAsync({
-        petId: chosenPet,
+        petId: chosenPet.id,
         vetUserId,
         startsAt,
         durationMinutes,
         reason: reason.trim(),
       })
-      void navigate(`/portal/${clinicSlug}/appointments`)
+      void navigate(appointmentsUrl)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Booking failed. Try again.')
-      void availability.refetch()
+      setStartsAt(undefined)
     }
   }
 
-  return (
-    <section className="book-appointment-page" data-testid="book-appointment-page">
-      <Link
-        className="back"
-        component={RouterLink}
-        to={`/portal/${clinicSlug}/appointments`}
-        data-testid="back-to-appointments-link"
-      >
-        ← Appointments
-      </Link>
-      <Typography variant="h4" component="h2">
-        Book an appointment
-      </Typography>
+  function changeSchedule(update: () => void) {
+    update()
+    setStartsAt(undefined)
+  }
 
+  const loaded = pets.isSuccess && staff.isSuccess
+
+  return (
+    <Box component="section" className="book-appointment-page" data-testid="book-appointment-page">
+      <PageHeader
+        title="Book a visit"
+        back={{ to: appointmentsUrl, label: 'Appointments', testId: 'back-to-appointments-link' }}
+      />
       {(pets.isPending || staff.isPending) && <LoadingState label="Loading" />}
       {(pets.isError || staff.isError) && (
         <ErrorState
@@ -85,128 +99,131 @@ export function BookAppointmentPage() {
           }}
         />
       )}
-      {pets.isSuccess && pets.data.length === 0 && (
-        <Button
-          className="add-pet"
-          variant="contained"
-          component={RouterLink}
-          to={`/portal/${clinicSlug}/pets`}
-          data-testid="book-add-pet"
-        >
-          Add a pet first
-        </Button>
+      {loaded && pets.data.length === 0 && (
+        <Paper variant="outlined">
+          <EmptyState
+            message="Add a pet before booking"
+            action={
+              <Button
+                variant="outlined"
+                component={RouterLink}
+                to={`/portal/${clinicSlug}/pets`}
+                data-testid="book-add-pet"
+              >
+                Add pet
+              </Button>
+            }
+          />
+        </Paper>
       )}
-      {pets.isSuccess && pets.data.length > 0 && staff.isSuccess && (
-        <div className="form">
-          <TextField
-            select
-            label="Pet"
-            value={chosenPet}
-            onChange={(e) => setPetId(e.target.value)}
-            slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-select' } }}
-          >
-            {pets.data.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
+      {loaded && pets.data.length > 0 && (
+        <Stack className="wizard">
+          <Stepper nonLinear activeStep={step} className="stepper">
+            {BOOKING_STEPS.map((label, index) => (
+              <Step
+                key={label}
+                className={clsx(index !== step && 'inactive')}
+                completed={index < step && ready[index]}
+              >
+                <StepButton
+                  disabled={!reachable(index)}
+                  onClick={() => setStep(index)}
+                  data-testid={`booking-step-${label.toLowerCase()}`}
+                >
+                  {label}
+                </StepButton>
+              </Step>
             ))}
-          </TextField>
-
-          <Typography variant="h6" component="h3">
-            Vet
-          </Typography>
-          <ClinicStaffPicker
-            staff={staff.data}
-            value={vetUserId}
-            onChange={(id) => {
-              setVetUserId(id)
-              setStartsAt(undefined)
-            }}
-          />
-
-          <Typography variant="h6" component="h3">
-            Day and length
-          </Typography>
-          <div className="row">
-            <TextField
-              type="date"
-              label="Date"
-              value={date}
-              onChange={(e) => {
-                setDate(e.target.value)
-                setStartsAt(undefined)
-              }}
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: { 'data-testid': 'date-input', min: todayIso() },
-              }}
-            />
-            <TextField
-              select
-              label="Length"
-              value={durationMinutes}
-              onChange={(e) => {
-                setDuration(Number(e.target.value))
-                setStartsAt(undefined)
-              }}
-              slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'duration-select' } }}
-            >
-              {DURATIONS.map((d) => (
-                <option key={d} value={d}>
-                  {d} minutes
-                </option>
-              ))}
-            </TextField>
-          </div>
-
-          {vetUserId && date && (
-            <>
-              <Typography variant="h6" component="h3">
-                Time
-              </Typography>
-              {availability.isError ? (
-                <ErrorState
-                  message="Free times could not be loaded."
-                  onRetry={() => void availability.refetch()}
-                />
-              ) : (
-                <SlotPicker
-                  slots={availability.data?.slots}
-                  isPending={availability.isPending}
-                  value={startsAt}
-                  timeZone={timeZone}
-                  onChange={setStartsAt}
-                />
-              )}
-            </>
-          )}
-
-          <TextField
-            label="Reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            multiline
-            minRows={2}
-            slotProps={{ htmlInput: { 'data-testid': 'reason-input' } }}
-          />
-
-          {error && (
-            <Alert severity="error" data-testid="booking-error">
-              {error}
-            </Alert>
-          )}
-          <Button
-            className="submit"
-            variant="contained"
-            size="large"
-            disabled={!canBook || create.isPending}
-            onClick={() => void book()}
-            data-testid="book-button"
-          >
-            Book
-          </Button>
-        </div>
+          </Stepper>
+          <Paper variant="outlined" className="step">
+            {step === PET && <PetPicker pets={pets.data} value={chosenPet?.id ?? ''} onChange={setPetId} />}
+            {step === VET && (
+              <ClinicStaffPicker
+                staff={staff.data}
+                value={vetUserId}
+                onChange={(id) => changeSchedule(() => setVetUserId(id))}
+              />
+            )}
+            {step === TIME && (
+              <TimeStep
+                clinicSlug={clinicSlug}
+                vetUserId={vetUserId}
+                date={date}
+                durationMinutes={durationMinutes}
+                startsAt={startsAt}
+                timeZone={timeZone}
+                onDate={(next) => changeSchedule(() => setDate(next))}
+                onDuration={(next) => changeSchedule(() => setDuration(next))}
+                onSlot={setStartsAt}
+              />
+            )}
+            {step === REASON && (
+              <TextField
+                label="Reason for the visit"
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                multiline
+                minRows={4}
+                fullWidth
+                autoFocus
+                slotProps={{ htmlInput: { 'data-testid': 'reason-input', maxLength: 500 } }}
+              />
+            )}
+            {step === REVIEW && (
+              <ReviewStep
+                onEdit={setStep}
+                rows={[
+                  { label: 'Pet', value: chosenPet?.name, step: PET },
+                  { label: 'Vet', value: chosenVet?.displayName, step: VET },
+                  {
+                    label: 'When',
+                    value: startsAt
+                      ? `${formatWeekdayDate(startsAt, timeZone)}, ${formatTime(startsAt, timeZone)} · ${durationMinutes} min`
+                      : '—',
+                    step: TIME,
+                  },
+                  { label: 'Reason', value: reason.trim(), step: REASON },
+                ]}
+              />
+            )}
+            {error && (
+              <Alert severity="error" className="error" data-testid="booking-error">
+                {error}
+              </Alert>
+            )}
+          </Paper>
+          <Stack direction="row" className="footer">
+            {step > PET ? (
+              <Button variant="outlined" onClick={() => setStep(step - 1)} data-testid="booking-back-button">
+                Back
+              </Button>
+            ) : (
+              <Button variant="outlined" component={RouterLink} to={appointmentsUrl}>
+                Cancel
+              </Button>
+            )}
+            {step < REVIEW ? (
+              <Button
+                variant="contained"
+                disabled={!ready[step]}
+                onClick={() => setStep(step + 1)}
+                data-testid="booking-next-button"
+              >
+                Continue
+              </Button>
+            ) : (
+              <Button
+                variant="contained"
+                disabled={!ready.every(Boolean) || create.isPending}
+                onClick={() => void book()}
+                data-testid="book-button"
+              >
+                {create.isPending ? 'Booking' : 'Book visit'}
+              </Button>
+            )}
+          </Stack>
+        </Stack>
       )}
-    </section>
+    </Box>
   )
 }

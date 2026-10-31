@@ -25,6 +25,7 @@ function renderAt(route: string) {
         <Route index element={<div data-testid="login">login</div>} />
         <Route element={<RoleGate role="owner" />}>
           <Route path="pets" element={<div data-testid="pets">pets</div>} />
+          <Route path="home" element={<div data-testid="home">home</div>} />
         </Route>
       </Route>
       <Route path="/clinic" element={<RoleGate role="vet" />}>
@@ -65,7 +66,7 @@ describe('RoleGate', () => {
   it('redirects a user with the wrong role to their own home', () => {
     setSession('tok', owner)
     renderAt('/clinic/schedule')
-    expect(screen.getByTestId('pets')).toBeInTheDocument()
+    expect(screen.getByTestId('home')).toBeInTheDocument()
   })
 
   it("logs out and redirects when the URL's clinic is not the token's clinic", async () => {

@@ -1,0 +1,8 @@
+.account-page {
+  max-width: 720px;
+  padding-bottom: 72px;
+
+  .sections {
+    gap: 20px;
+  }
+}

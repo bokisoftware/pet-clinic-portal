@@ -6,16 +6,21 @@ import IconButton from '@mui/material/IconButton'
 import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 import Alert from '@mui/material/Alert'
-import SendIcon from '@mui/icons-material/Send'
+import Box from '@mui/material/Box'
+import Stack from '@mui/material/Stack'
+import SendIcon from '@mui/icons-material/ArrowUpward'
 import clsx from 'clsx'
 import type { ChatMessage } from '../../../../../api/hooks/useAssistant'
 import type { AssistantReply } from '../../../../../api/types'
+import { StatusDot } from '../../../../../components/StatusDot'
+import { urgencyTone } from '../../../../../lib/status'
 import { CitationList } from '../CitationList'
 
 export type { ChatMessage }
 
 type Props = {
   petName: string
+  recordsHref?: string | undefined
   messages: ChatMessage[]
   busy: boolean
   error: string | null
@@ -33,7 +38,7 @@ function suggestionsFor(petName: string): string[] {
   ]
 }
 
-export function ChatPanel({ petName, messages, busy, error, onAsk, onBook }: Props) {
+export function ChatPanel({ petName, recordsHref, messages, busy, error, onAsk, onBook }: Props) {
   const [question, setQuestion] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -61,10 +66,10 @@ export function ChatPanel({ petName, messages, busy, error, onAsk, onBook }: Pro
   }
 
   return (
-    <div className="chat-panel" data-testid="chat-panel">
-      <div className="messages" data-testid="assistant-messages">
+    <Stack className="chat-panel" data-testid="chat-panel">
+      <Stack className="messages" data-testid="assistant-messages">
         {messages.length === 0 && !busy && (
-          <div className="suggestions">
+          <Stack className="suggestions">
             {suggestionsFor(petName).map((suggestion) => (
               <Chip
                 key={suggestion}
@@ -75,10 +80,10 @@ export function ChatPanel({ petName, messages, busy, error, onAsk, onBook }: Pro
                 data-testid="assistant-suggestion"
               />
             ))}
-          </div>
+          </Stack>
         )}
         {messages.map((message) => (
-          <div
+          <Stack
             key={message.id}
             className={clsx('message', message.role)}
             data-testid="assistant-message"
@@ -93,44 +98,47 @@ export function ChatPanel({ petName, messages, busy, error, onAsk, onBook }: Pro
                 <Typography variant="body1" data-testid="assistant-answer">
                   {message.reply.answer}
                 </Typography>
-                <CitationList citations={message.reply.citations} />
+                <CitationList citations={message.reply.citations} recordsHref={recordsHref} />
                 {message.reply.suggestedAppointment && (
-                  <div className="booking">
+                  <Stack direction="row" className="booking">
+                    <StatusDot
+                      label={URGENCY_LABEL[message.reply.suggestedAppointment.urgency]}
+                      tone={urgencyTone(message.reply.suggestedAppointment.urgency)}
+                    />
                     <Button
                       size="small"
-                      variant="contained"
+                      variant="outlined"
                       onClick={() => onBook(message.reply)}
                       data-testid="book-suggested-button"
                     >
                       Book a visit
                     </Button>
-                    <Typography
-                      variant="caption"
-                      className={clsx('urgency', message.reply.suggestedAppointment.urgency)}
-                    >
-                      {URGENCY_LABEL[message.reply.suggestedAppointment.urgency]}
-                    </Typography>
-                  </div>
+                  </Stack>
                 )}
               </>
             )}
-          </div>
+          </Stack>
         ))}
         {busy && (
-          <div className="message assistant thinking" data-testid="assistant-thinking" aria-label="Thinking">
-            <span className="dot" />
-            <span className="dot" />
-            <span className="dot" />
-          </div>
+          <Stack
+            direction="row"
+            className="message assistant thinking"
+            data-testid="assistant-thinking"
+            aria-label="Thinking"
+          >
+            <Box component="span" className="dot" />
+            <Box component="span" className="dot" />
+            <Box component="span" className="dot" />
+          </Stack>
         )}
-        <div ref={endRef} />
-      </div>
+        <Box ref={endRef} />
+      </Stack>
       {error && (
         <Alert severity="error" data-testid="assistant-error">
           {error}
         </Alert>
       )}
-      <form className="composer" onSubmit={submit}>
+      <Box component="form" className="composer" onSubmit={submit}>
         <TextField
           className="input"
           value={question}
@@ -152,14 +160,13 @@ export function ChatPanel({ petName, messages, busy, error, onAsk, onBook }: Pro
         <IconButton
           className="send"
           type="submit"
-          color="primary"
           aria-label="Send"
           disabled={busy || !question.trim()}
           data-testid="assistant-send-button"
         >
           <SendIcon />
         </IconButton>
-      </form>
-    </div>
+      </Box>
+    </Stack>
   )
 }

@@ -1,32 +1,44 @@
 import './CitationList.css'
-import Chip from '@mui/material/Chip'
+import Link from '@mui/material/Link'
+import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import ArticleIcon from '@mui/icons-material/Article'
-import DescriptionIcon from '@mui/icons-material/Description'
+import ArticleIcon from '@mui/icons-material/ArticleOutlined'
+import DescriptionIcon from '@mui/icons-material/DescriptionOutlined'
+import { Link as RouterLink } from 'react-router'
 import type { Citation } from '../../../../../api/types'
 
-type Props = { citations: Citation[] }
+type Props = { citations: Citation[]; recordsHref?: string | undefined }
 
-export function CitationList({ citations }: Props) {
+export function CitationList({ citations, recordsHref }: Props) {
   if (citations.length === 0) return null
   return (
-    <div className="citation-list" data-testid="citation-list">
-      <Typography className="label" variant="caption">
-        Sources
-      </Typography>
-      <div className="chips">
-        {citations.map((c) => (
-          <Chip
-            key={c.articleId ?? c.recordId ?? c.label}
-            className="citation"
-            size="small"
-            variant="outlined"
-            icon={c.articleId ? <ArticleIcon /> : <DescriptionIcon />}
-            label={c.label}
-            data-testid="citation-item"
-          />
-        ))}
-      </div>
-    </div>
+    <Stack direction="row" className="citation-list" data-testid="citation-list">
+      {citations.map((citation) => {
+        const key = citation.articleId ?? citation.recordId ?? citation.label
+        const icon = citation.articleId ? (
+          <ArticleIcon className="icon" fontSize="inherit" />
+        ) : (
+          <DescriptionIcon className="icon" fontSize="inherit" />
+        )
+        if (citation.recordId && recordsHref) {
+          return (
+            <Link key={key} component={RouterLink} to={recordsHref} variant="caption" className="source">
+              {icon}
+              <Typography component="span" variant="caption" data-testid="citation-item">
+                {citation.label}
+              </Typography>
+            </Link>
+          )
+        }
+        return (
+          <Typography key={key} component="span" variant="caption" className="source plain">
+            {icon}
+            <Typography component="span" variant="caption" data-testid="citation-item">
+              {citation.label}
+            </Typography>
+          </Typography>
+        )
+      })}
+    </Stack>
   )
 }

@@ -4,6 +4,7 @@ import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import clsx from 'clsx'
 import { Link as RouterLink, useParams } from 'react-router'
 import type { Pet } from '../../../../api/types'
 import { PetAvatar } from '../../../../components/PetAvatar'
@@ -27,7 +28,11 @@ export function VaccinationList({ vaccinations, pets, bookable = false }: Props)
   const { clinicSlug = '' } = useParams()
   const petsById = new Map((pets ?? []).map((pet) => [pet.id, pet]))
   return (
-    <List className="vaccination-list" disablePadding data-testid="vaccination-list">
+    <List
+      className={clsx('vaccination-list', pets && 'with-pets', bookable && 'bookable')}
+      disablePadding
+      data-testid="vaccination-list"
+    >
       {vaccinations.map((vaccination) => {
         const pet = petsById.get(vaccination.petId)
         const bookUrl = `/portal/${clinicSlug}/appointments/new?petId=${toShortId(vaccination.petId)}&reason=${encodeURIComponent(`${vaccination.vaccine} vaccination`)}`
@@ -38,19 +43,29 @@ export function VaccinationList({ vaccinations, pets, bookable = false }: Props)
             data-testid="vaccination-item"
             data-state={vaccination.state}
           >
-            {pet && <PetAvatar pet={pet} size="sm" />}
+            {pet && <PetAvatar pet={pet} size="sm" className="avatar" />}
             <Stack className="text">
-              <Typography variant="body1" className="name" noWrap>
+              <Typography variant="body1" className="name">
                 {pet ? `${pet.name} · ${vaccination.vaccine}` : vaccination.vaccine}
               </Typography>
               <Typography variant="body2" className="date">
                 {formatCalendarDate(vaccination.nextDueAt)}
               </Typography>
             </Stack>
+            <StatusDot
+              className="state"
+              label={STATE_LABEL[vaccination.state]}
+              tone={STATE_TONE[vaccination.state]}
+            />
             <Stack direction="row" className="side">
-              <StatusDot label={STATE_LABEL[vaccination.state]} tone={STATE_TONE[vaccination.state]} />
               {bookable && vaccination.state !== 'current' && (
-                <Button size="small" variant="outlined" component={RouterLink} to={bookUrl} data-testid="book-vaccination-button">
+                <Button
+                  size="small"
+                  variant="outlined"
+                  component={RouterLink}
+                  to={bookUrl}
+                  data-testid="book-vaccination-button"
+                >
                   Book
                 </Button>
               )}

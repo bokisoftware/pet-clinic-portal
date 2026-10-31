@@ -75,9 +75,10 @@ export function DataTable<T>({
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
-  const [sortKey = defaultSort?.key, sortDirection = defaultSort?.direction ?? 'asc'] = (
-    params.get('sort') ?? ''
-  ).split(':') as [string | undefined, SortDirection | undefined]
+  const [rawKey, rawDirection] = (params.get('sort') ?? '').split(':')
+  const sortKey = rawKey || defaultSort?.key
+  const sortDirection: SortDirection =
+    rawDirection === 'asc' || rawDirection === 'desc' ? rawDirection : (defaultSort?.direction ?? 'asc')
   const page = Math.max(0, Number(params.get('page') ?? '1') - 1)
 
   function update(changes: Record<string, string | null>) {

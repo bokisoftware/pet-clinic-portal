@@ -32,8 +32,9 @@ export function UpcomingVisitList({ appointments, timeZone }: Props) {
               {appointment.reason}
             </Typography>
             <Typography variant="body2" className="meta" noWrap>
-              {part(appointment.startsAt, { weekday: 'short' }, timeZone)} {formatTime(appointment.startsAt, timeZone)} ·{' '}
-              {appointment.petName} · {appointment.vetDisplayName}
+              {part(appointment.startsAt, { weekday: 'short' }, timeZone)}{' '}
+              {formatTime(appointment.startsAt, timeZone)} · {appointment.petName} ·{' '}
+              {appointment.vetDisplayName}
             </Typography>
           </Stack>
           <StatusDot

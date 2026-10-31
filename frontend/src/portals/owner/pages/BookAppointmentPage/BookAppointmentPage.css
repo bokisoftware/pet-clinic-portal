@@ -1,35 +1,66 @@
 .book-appointment-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  max-width: 880px;
 
-  .back {
-    align-self: flex-start;
+  .wizard {
+    gap: 16px;
   }
 
-  .form {
+  .stepper {
+    padding: 4px 0 8px;
+  }
+
+  .step {
+    padding: 20px;
+  }
+
+  .error {
+    margin-top: 16px;
+  }
+
+  .footer {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  @media (width <= 719px) {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    max-width: 720px;
-  }
+    min-height: calc(100dvh - var(--topbar-height) - 72px);
 
-  .row {
-    display: flex;
-    gap: 16px;
-  }
+    .wizard {
+      flex: 1 1 auto;
+    }
 
-  .hint {
-    color: var(--mui-palette-text-secondary);
-  }
+    .stepper .inactive .MuiStepLabel-labelContainer {
+      display: none;
+    }
 
-  .submit {
-    align-self: flex-start;
-  }
+    .stepper .MuiStepButton-root {
+      margin: 0;
+      padding: 8px 4px;
+    }
 
-  @media (width <= 600px) {
-    .row {
-      flex-direction: column;
+    .stepper .MuiStepConnector-root {
+      min-width: 8px;
+    }
+
+    .step {
+      padding: 16px;
+    }
+
+    .footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      margin: auto calc(-1 * var(--page-pad)) 0;
+      padding: 12px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
+      background: var(--mui-palette-background-paper);
+      border-top: 1px solid var(--mui-palette-divider);
+    }
+
+    .footer .MuiButton-root {
+      flex: 1 1 0;
+      min-height: 44px;
     }
   }
 }

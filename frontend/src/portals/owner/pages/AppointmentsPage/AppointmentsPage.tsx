@@ -1,40 +1,45 @@
 import './AppointmentsPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Card from '@mui/material/Card'
-import { Link as RouterLink, useParams } from 'react-router'
-import clsx from 'clsx'
-import { formatDateTime } from '../../../../api/format'
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
+import { Link as RouterLink, useParams, useSearchParams } from 'react-router'
 import { useAppointments, useCancelAppointment } from '../../../../api/hooks/useAppointments'
-import type { Appointment } from '../../../../api/types'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
+import { usePets } from '../../../../api/hooks/usePets'
+import type { Appointment, AppointmentStatus } from '../../../../api/types'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
-import { StatusDot } from '../../../../components/StatusDot'
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status'
+import { PageHeader } from '../../../../components/PageHeader'
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
+import { appointmentStatusLabel } from '../../../../lib/status'
+import { toShortId, toUuid } from '../../../../lib/ids'
+import { AppointmentTable } from '../../components/AppointmentTable'
+import { FilterSelect } from '../../components/FilterSelect'
+import { pastAppointments, upcomingAppointments } from '../../lib/appointments'
 
-export const OWNER_CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000
+type View = 'upcoming' | 'past'
 
-export function isOpenAppointment(a: Appointment): boolean {
-  return a.status === 'requested' || a.status === 'confirmed'
-}
+const TABS: readonly TabItem<View>[] = [
+  { value: 'upcoming', label: 'Upcoming', testId: 'tab-upcoming' },
+  { value: 'past', label: 'Past', testId: 'tab-past' },
+]
 
-export function isUpcoming(a: Appointment, now: number): boolean {
-  return isOpenAppointment(a) && Date.parse(a.endsAt) > now
-}
-
-export function canOwnerCancel(a: Appointment, now: number): boolean {
-  return isOpenAppointment(a) && Date.parse(a.startsAt) - now > OWNER_CANCEL_CUTOFF_MS
+const STATUSES: Record<View, AppointmentStatus[]> = {
+  upcoming: ['requested', 'confirmed'],
+  past: ['completed', 'cancelled', 'no_show', 'requested', 'confirmed'],
 }
 
 export function AppointmentsPage() {
   const { clinicSlug = '' } = useParams()
+  const [params] = useSearchParams()
+  const view = useTab(TABS)
   const appointments = useAppointments()
+  const pets = usePets()
   const timeZone = useClinicTimeZone()
   const cancel = useCancelAppointment()
   const [cancelling, setCancelling] = useState<Appointment | null>(null)
+  const now = Date.now()
 
   async function onConfirmCancel() {
     if (!cancelling) return
@@ -42,93 +47,75 @@ export function AppointmentsPage() {
     setCancelling(null)
   }
 
-  const now = Date.now()
-  const upcoming = (appointments.data ?? []).filter((a) => isUpcoming(a, now))
-  const past = (appointments.data ?? []).filter((a) => !isUpcoming(a, now)).reverse()
+  const petFilter = toUuid(params.get('pet') ?? '')
+  const statusFilter = params.get('status') ?? ''
+  const all = appointments.data ?? []
+  const inView = view === 'upcoming' ? upcomingAppointments(all, now) : pastAppointments(all, now)
+  const statusesInView = STATUSES[view].filter((status) => inView.some((a) => a.status === status))
+  const rows = inView.filter(
+    (a) => (!petFilter || a.petId === petFilter) && (!statusFilter || a.status === statusFilter),
+  )
+  const petsList = pets.data ?? []
 
-  function renderItem(a: Appointment) {
-    return (
-      <Card
-        key={a.id}
-        className={clsx('item', a.status)}
-        data-testid="appointment-item"
-        data-status={a.status}
-      >
-        <div className="main">
-          <Typography className="pet" variant="subtitle1" data-testid="appointment-pet">
-            {a.petName}
-          </Typography>
-          <Typography className="when" variant="body2">
-            {formatDateTime(a.startsAt, timeZone)} · {a.vetDisplayName}
-          </Typography>
-          <Typography className="reason" variant="body2">
-            {a.reason}
-          </Typography>
-        </div>
-        <div className="side">
-          <StatusDot
-            label={appointmentStatusLabel(a.status)}
-            tone={appointmentStatusTone(a.status)}
-            testId="appointment-status"
-          />
-          {canOwnerCancel(a, now) && (
-            <Button
-              size="small"
-              color="error"
-              onClick={() => setCancelling(a)}
-              data-testid="cancel-appointment-button"
-            >
-              Cancel
-            </Button>
-          )}
-        </div>
-      </Card>
-    )
-  }
+  const toolbar = (
+    <>
+      {petsList.length > 1 && (
+        <FilterSelect
+          param="pet"
+          label="Pet"
+          options={petsList.map((pet) => ({ value: toShortId(pet.id), label: pet.name }))}
+          testId="appointments-pet-filter"
+        />
+      )}
+      {statusesInView.length > 1 && (
+        <FilterSelect
+          param="status"
+          label="Status"
+          options={statusesInView.map((status) => ({
+            value: status,
+            label: appointmentStatusLabel(status).replace(/^./, (c) => c.toUpperCase()),
+          }))}
+          testId="appointments-status-filter"
+        />
+      )}
+    </>
+  )
 
   return (
-    <section className="appointments-page" data-testid="appointments-page">
-      <div className="header">
-        <Typography variant="h4" component="h2">
-          Appointments
-        </Typography>
-        <Button
-          variant="contained"
-          component={RouterLink}
-          to={`/portal/${clinicSlug}/appointments/new`}
-          data-testid="new-appointment-button"
-        >
-          Book
-        </Button>
-      </div>
+    <Box component="section" className="appointments-page" data-testid="appointments-page">
+      <PageHeader
+        title="Appointments"
+        actions={
+          <Button
+            variant="contained"
+            component={RouterLink}
+            to={`/portal/${clinicSlug}/appointments/new`}
+            data-testid="new-appointment-button"
+          >
+            Book a visit
+          </Button>
+        }
+      >
+        <TabBar tabs={TABS} label="Appointments" />
+      </PageHeader>
       {appointments.isPending && <LoadingState label="Loading appointments" />}
       {appointments.isError && (
         <ErrorState message="Appointments could not be loaded." onRetry={() => void appointments.refetch()} />
       )}
       {appointments.isSuccess && (
-        <>
-          <Typography variant="h6" component="h3">
-            Upcoming
-          </Typography>
-          {upcoming.length === 0 && (
-            <Typography className="empty" variant="body2" data-testid="appointments-empty">
-              Nothing booked
-            </Typography>
-          )}
-          <div className="list" data-testid="appointments-upcoming">
-            {upcoming.map(renderItem)}
-          </div>
-          {past.length > 0 && (
-            <>
-              <Typography variant="h6" component="h3">
-                Past
-              </Typography>
-              <div className="list" data-testid="appointments-past">
-                {past.map(renderItem)}
-              </div>
-            </>
-          )}
-        </>
+        <AppointmentTable
+          key={view}
+          appointments={rows}
+          pets={petsList}
+          now={now}
+          timeZone={timeZone}
+          order={view === 'upcoming' ? 'asc' : 'desc'}
+          showPet
+          toolbar={toolbar}
+          emptyMessage={view === 'upcoming' ? 'Nothing booked' : 'No past visits'}
+          testId={view === 'upcoming' ? 'appointments-upcoming' : 'appointments-past'}
+          onCancel={setCancelling}
+        />
       )}
       <ConfirmDialog
         open={cancelling !== null}
@@ -138,6 +125,6 @@ export function AppointmentsPage() {
         onConfirm={onConfirmCancel}
         onClose={() => setCancelling(null)}
       />
-    </section>
+    </Box>
   )
 }

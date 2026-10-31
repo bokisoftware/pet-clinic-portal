@@ -42,7 +42,7 @@ test.describe('clinic isolation', () => {
     await page.getByTestId('phone-input').fill('+1 555 0100')
     await page.getByTestId('password-input').fill('Passw0rd!')
     await page.getByTestId('register-button').click()
-    await expect(page).toHaveURL(`/portal/${south.slug}/pets`)
+    await expect(page).toHaveURL(`/portal/${south.slug}/home`)
     await expect(page.getByTestId('owner-shell')).toContainText(south.name)
   })
 })

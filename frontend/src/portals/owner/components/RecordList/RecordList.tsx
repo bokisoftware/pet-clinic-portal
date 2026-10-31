@@ -42,16 +42,11 @@ export function RecordList({ records, emptyMessage }: Props) {
         <ListItem key={record.id} className="item" data-testid="record-item" data-kind={record.kind}>
           <Box className="icon">{KIND_ICON[record.kind]}</Box>
           <Stack className="body">
-            <Stack direction="row" className="head">
-              <Typography variant="body1" className="text" data-testid="record-text">
-                {describeRecord(record)}
-              </Typography>
-              <Typography variant="body2" className="date">
-                {formatDate(record.occurredAt)}
-              </Typography>
-            </Stack>
+            <Typography variant="body1" className="text" data-testid="record-text">
+              {describeRecord(record)}
+            </Typography>
             <Typography variant="body2" className="kind">
-              {RECORD_KIND_LABEL[record.kind]}
+              {RECORD_KIND_LABEL[record.kind]} · {formatDate(record.occurredAt)}
             </Typography>
             {medicationsOf(record).map((line) => (
               <Typography key={line} variant="body2" className="detail">

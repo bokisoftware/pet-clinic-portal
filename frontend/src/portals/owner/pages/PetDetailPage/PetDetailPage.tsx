@@ -1,37 +1,88 @@
 import './PetDetailPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
-import Link from '@mui/material/Link'
+import Divider from '@mui/material/Divider'
+import IconButton from '@mui/material/IconButton'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import Typography from '@mui/material/Typography'
+import MoreIcon from '@mui/icons-material/MoreVert'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router'
+import { ApiError } from '../../../../api/client'
+import { useAppointments } from '../../../../api/hooks/useAppointments'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
+import { useRemovePetPhoto } from '../../../../api/hooks/usePetPhoto'
 import { useArchivePet, usePet, useUpdatePet } from '../../../../api/hooks/usePets'
-import { useCreateRecord, usePetRecords } from '../../../../api/hooks/useRecords'
+import { usePetRecords } from '../../../../api/hooks/useRecords'
+import type { Pet } from '../../../../api/types'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
-import { RecordFormDialog } from '../../../../components/RecordFormDialog'
-import { RecordTimeline } from '../../../../components/RecordTimeline'
-import { PetPhotoPanel } from '../../../../components/PetPhotoPanel'
+import { StatusDot } from '../../../../components/StatusDot'
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
 import { toUuid } from '../../../../lib/ids'
 import { describeAge, sexLabel } from '../../../../lib/pets'
+import { formatCalendarDate } from '../../lib/dates'
+import { speciesLabel } from '../../lib/pets'
+import { PetAppointments } from './PetAppointments'
+import { PetInvoices } from './PetInvoices'
+import { PetOverview } from './PetOverview'
+import { PetPhotoButton } from './PetPhotoButton'
+import { PetRecords } from './PetRecords'
 
-const OWNER_RECORD_KINDS = ['weight', 'medication', 'note'] as const
+type PetTab = 'overview' | 'records' | 'appointments' | 'invoices'
+
+const TABS: readonly TabItem<PetTab>[] = [
+  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
+  { value: 'records', label: 'Records', testId: 'tab-records' },
+  { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
+  { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
+]
+
+function factsOf(pet: Pet): ObjectFact[] {
+  const age = describeAge(pet.birthDate)
+  return [
+    {
+      label: 'Breed',
+      value: (
+        <Box component="span" data-testid="pet-breed">
+          {pet.breed ?? '—'}
+        </Box>
+      ),
+    },
+    { label: 'Sex', value: sexLabel(pet.sex) ?? 'Unknown' },
+    {
+      label: 'Born',
+      value: pet.birthDate ? `${formatCalendarDate(pet.birthDate)}${age ? ` · ${age}` : ''}` : '—',
+    },
+    { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
+    { label: 'Microchip', value: pet.microchip ?? '—' },
+  ]
+}
 
 export function PetDetailPage() {
   const { clinicSlug = '', petId: petParam = '' } = useParams()
   const petId = toUuid(petParam)
   const pet = usePet(petId)
+  const records = usePetRecords(petId)
+  const appointments = useAppointments()
+  const timeZone = useClinicTimeZone()
   const updatePet = useUpdatePet(petId)
   const archivePet = useArchivePet()
+  const removePhoto = useRemovePetPhoto(petId)
   const navigate = useNavigate()
-  const records = usePetRecords(petId)
-  const createRecord = useCreateRecord(petId)
+  const tab = useTab(TABS)
   const [editing, setEditing] = useState(false)
   const [archiving, setArchiving] = useState(false)
-  const [addingRecord, setAddingRecord] = useState(false)
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
   const listUrl = `/portal/${clinicSlug}/pets`
+  const usesRecords = tab === 'overview' || tab === 'records'
 
   async function onArchive() {
     await archivePet.mutateAsync(petId)
@@ -39,100 +90,118 @@ export function PetDetailPage() {
     void navigate(listUrl, { replace: true })
   }
 
-  return (
-    <section className="pet-detail-page" data-testid="pet-detail-page">
-      <Link className="back" component={RouterLink} to={listUrl} data-testid="back-to-pets-link">
-        ← All pets
-      </Link>
+  async function onRemovePhoto() {
+    setMenuAnchor(null)
+    setPhotoError(null)
+    try {
+      await removePhoto.mutateAsync()
+    } catch (err) {
+      setPhotoError(err instanceof ApiError ? err.message : 'Remove failed')
+    }
+  }
 
+  return (
+    <Box component="section" className="pet-detail-page" data-testid="pet-detail-page">
       {pet.isPending && <LoadingState label="Loading pet" />}
       {pet.isError && (
         <ErrorState message="This pet could not be loaded." onRetry={() => void pet.refetch()} />
       )}
       {pet.isSuccess && (
         <>
-          <div className="header">
-            <div className="title">
-              <Typography variant="h4" component="h2" data-testid="pet-detail-name">
+          <ObjectHeader
+            testId="pet-header"
+            back={{ to: listUrl, label: 'Pets', testId: 'back-to-pets-link' }}
+            avatar={<PetPhotoButton pet={pet.data} onError={setPhotoError} />}
+            title={
+              <Box component="span" data-testid="pet-detail-name">
                 {pet.data.name}
+              </Box>
+            }
+            badges={
+              <>
+                <Chip label={speciesLabel(pet.data.species)} size="small" variant="outlined" />
+                {pet.data.archivedAt && (
+                  <StatusDot label="Archived" tone="neutral" testId="pet-archived-chip" />
+                )}
+              </>
+            }
+            facts={factsOf(pet.data)}
+            actions={
+              <>
+                <Button variant="outlined" onClick={() => setEditing(true)} data-testid="edit-pet-button">
+                  Edit
+                </Button>
+                <Button
+                  variant="contained"
+                  component={RouterLink}
+                  to={`/portal/${clinicSlug}/appointments/new?petId=${petParam}`}
+                  data-testid="book-appointment-button"
+                >
+                  Book visit
+                </Button>
+                <IconButton
+                  aria-label="More actions"
+                  onClick={(event) => setMenuAnchor(event.currentTarget)}
+                  data-testid="pet-actions-button"
+                >
+                  <MoreIcon />
+                </IconButton>
+              </>
+            }
+            tabs={<TabBar tabs={TABS} label="Pet sections" />}
+          />
+          <Menu
+            anchorEl={menuAnchor}
+            open={menuAnchor !== null}
+            onClose={() => setMenuAnchor(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          >
+            {pet.data.photoUpdatedAt && (
+              <MenuItem onClick={() => void onRemovePhoto()} data-testid="remove-photo-button">
+                Remove photo
+              </MenuItem>
+            )}
+            {pet.data.photoUpdatedAt && <Divider />}
+            <MenuItem
+              onClick={() => {
+                setMenuAnchor(null)
+                setArchiving(true)
+              }}
+              data-testid="archive-pet-button"
+            >
+              <Typography variant="inherit" color="error">
+                Archive pet
               </Typography>
-              <Chip label={pet.data.species} size="small" />
-              {pet.data.archivedAt && (
-                <Chip label="archived" size="small" color="warning" data-testid="pet-archived-chip" />
-              )}
-            </div>
-            <div className="actions">
-              <Button variant="outlined" onClick={() => setEditing(true)} data-testid="edit-pet-button">
-                Edit
-              </Button>
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={() => setArchiving(true)}
-                data-testid="archive-pet-button"
-              >
-                Archive
-              </Button>
-            </div>
-          </div>
-
-          <div className="profile">
-            <PetPhotoPanel pet={pet.data} scope="pets" canRemove />
-            <dl className="facts" data-testid="pet-facts">
-              <dt>Breed</dt>
-              <dd data-testid="pet-breed">{pet.data.breed ?? '—'}</dd>
-              <dt>Sex</dt>
-              <dd>{sexLabel(pet.data.sex) ?? 'Unknown'}</dd>
-              <dt>Born</dt>
-              <dd>
-                {pet.data.birthDate
-                  ? `${pet.data.birthDate} (${describeAge(pet.data.birthDate) ?? 'unknown age'})`
-                  : '—'}
-              </dd>
-              <dt>Neutered</dt>
-              <dd>{pet.data.neutered ? 'yes' : 'no'}</dd>
-              <dt>Microchip</dt>
-              <dd>{pet.data.microchip ?? '—'}</dd>
-            </dl>
-          </div>
-
-          <div className="records-header">
-            <Typography variant="h5" component="h3">
-              Records
-            </Typography>
-            <div className="actions">
-              <Button
-                variant="outlined"
-                component={RouterLink}
-                to={`/portal/${clinicSlug}/appointments/new?petId=${petParam}`}
-                data-testid="book-appointment-button"
-              >
-                Book appointment
-              </Button>
-              <Button
-                variant="contained"
-                onClick={() => setAddingRecord(true)}
-                data-testid="add-record-button"
-              >
-                Add record
-              </Button>
-            </div>
-          </div>
-          <RecordTimeline
-            records={records.data}
-            isPending={records.isPending}
-            isError={records.isError}
-            onRetry={() => void records.refetch()}
-          />
-          <RecordFormDialog
-            kinds={OWNER_RECORD_KINDS}
-            open={addingRecord}
-            onClose={() => setAddingRecord(false)}
-            onSubmit={async (body) => {
-              await createRecord.mutateAsync(body)
-            }}
-          />
-
+            </MenuItem>
+          </Menu>
+          {photoError && (
+            <Alert
+              severity="error"
+              className="photo-error"
+              onClose={() => setPhotoError(null)}
+              data-testid="photo-error"
+            >
+              {photoError}
+            </Alert>
+          )}
+          {usesRecords && records.isPending && <LoadingState label="Loading records" />}
+          {usesRecords && records.isError && (
+            <ErrorState message="Records could not be loaded." onRetry={() => void records.refetch()} />
+          )}
+          {tab === 'overview' && records.isSuccess && <PetOverview petId={petId} records={records.data} />}
+          {tab === 'records' && records.isSuccess && <PetRecords petId={petId} records={records.data} />}
+          {tab === 'appointments' && appointments.isPending && <LoadingState label="Loading appointments" />}
+          {tab === 'appointments' && appointments.isError && (
+            <ErrorState
+              message="Appointments could not be loaded."
+              onRetry={() => void appointments.refetch()}
+            />
+          )}
+          {tab === 'appointments' && appointments.isSuccess && (
+            <PetAppointments pet={pet.data} appointments={appointments.data} timeZone={timeZone} />
+          )}
+          {tab === 'invoices' && <PetInvoices petId={petId} />}
           <PetFormDialog
             open={editing}
             pet={pet.data}
@@ -151,6 +220,6 @@ export function PetDetailPage() {
           />
         </>
       )}
-    </section>
+    </Box>
   )
 }

@@ -1,27 +1,44 @@
 .clinic-staff-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 12px;
 
-  .vet {
-    border: 2px solid transparent;
+  .option {
+    transition: border-color 150ms ease;
 
     &.selected {
       border-color: var(--mui-palette-primary-main);
+      box-shadow: 0 0 0 1px var(--mui-palette-primary-main);
     }
   }
 
   .action {
-    padding: 12px 16px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    padding: 12px;
   }
 
-  .specialties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+  .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
+    color: var(--mui-palette-primary-dark);
+  }
+
+  .text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .check {
+    color: var(--mui-palette-primary-main);
   }
 }

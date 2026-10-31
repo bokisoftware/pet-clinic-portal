@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RecordItem } from '../../../api/types'
-import { vaccinationsOf } from './vaccinations'
+import { groupByVisit, vaccinationsOf } from './vaccinations'
 
 function vaccination(vaccine: string, occurredAt: string, nextDueAt?: string): RecordItem {
   return {
@@ -29,5 +29,19 @@ describe('vaccinationsOf', () => {
       ['rabies', 'due'],
       ['Lepto', 'current'],
     ])
+  })
+})
+
+describe('groupByVisit', () => {
+  it('joins vaccines of one pet that fall due on the same day', () => {
+    const due = vaccinationsOf(
+      [
+        vaccination('Rabies', '2025-12-03T10:00:00Z', '2026-12-03'),
+        vaccination('DHPP', '2025-12-03T10:00:00Z', '2026-12-03'),
+        vaccination('Lepto', '2025-11-01T10:00:00Z', '2026-11-20'),
+      ],
+      '2026-10-31',
+    )
+    expect(groupByVisit(due).map((v) => v.vaccine)).toEqual(['Lepto', 'Rabies, DHPP'])
   })
 })

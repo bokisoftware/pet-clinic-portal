@@ -48,11 +48,17 @@ export function WeightChart({ points }: Props) {
   const innerWidth = Math.max(width - PAD.left - PAD.right, 1)
   const innerHeight = HEIGHT - PAD.top - PAD.bottom
 
-  const x = (time: number) => PAD.left + (last === first ? innerWidth / 2 : ((time - first) / (last - first)) * innerWidth)
+  const x = (time: number) =>
+    PAD.left + (last === first ? innerWidth / 2 : ((time - first) / (last - first)) * innerWidth)
   const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight
   const coords = points.map((point, index) => ({ x: x(times[index] ?? 0), y: y(point.kg) }))
-  const line = coords.map((c, index) => `${index === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')
-  const area = coords.length > 1 ? `${line} L${coords.at(-1)?.x ?? 0},${PAD.top + innerHeight} L${coords[0]?.x ?? 0},${PAD.top + innerHeight} Z` : ''
+  const line = coords
+    .map((c, index) => `${index === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+    .join(' ')
+  const area =
+    coords.length > 1
+      ? `${line} L${coords.at(-1)?.x ?? 0},${PAD.top + innerHeight} L${coords[0]?.x ?? 0},${PAD.top + innerHeight} Z`
+      : ''
   const shown = hovered ?? points.length - 1
   const shownPoint = points[shown]
   const shownCoord = coords[shown]
@@ -114,7 +120,13 @@ export function WeightChart({ points }: Props) {
             ))}
             {shownCoord && (
               <>
-                <line className="cursor" x1={shownCoord.x} x2={shownCoord.x} y1={PAD.top} y2={PAD.top + innerHeight} />
+                <line
+                  className="cursor"
+                  x1={shownCoord.x}
+                  x2={shownCoord.x}
+                  y1={PAD.top}
+                  y2={PAD.top + innerHeight}
+                />
                 <circle className="focus" cx={shownCoord.x} cy={shownCoord.y} r={5} />
               </>
             )}

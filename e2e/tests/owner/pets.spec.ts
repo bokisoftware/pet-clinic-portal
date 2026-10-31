@@ -5,6 +5,7 @@ import { clinic, pet } from '../../fixtures/seed.js'
 test.describe('owner pets', () => {
   test('lists only my pets and opens a detail page', async ({ page }) => {
     await loginViaUi(page, 'miaWalker')
+    await page.getByTestId('nav-pets').click()
     await expect(page.getByTestId('pet-list-page')).toBeVisible()
     await expect(page.getByTestId('pet-item')).toHaveCount(1)
     await expect(page.getByTestId('pet-item')).toContainText(pet('max').name)
@@ -21,6 +22,7 @@ test.describe('owner pets', () => {
     await loginViaUi(page, 'samRiversSouth')
     const name = `Pixel ${Date.now()}`
 
+    await page.getByTestId('nav-pets').click()
     await page.getByTestId('add-pet-button').click()
     await expect(page.getByTestId('pet-form-dialog')).toBeVisible()
     await page.getByTestId('pet-name-input').fill(name)
@@ -41,6 +43,7 @@ test.describe('owner pets', () => {
     await page.getByTestId('save-pet-button').click()
     await expect(page.getByTestId('pet-breed')).toHaveText('Ragdoll')
 
+    await page.getByTestId('pet-actions-button').click()
     await page.getByTestId('archive-pet-button').click()
     await expect(page.getByTestId('confirm-dialog')).toBeVisible()
     await page.getByTestId('confirm-button').click()
@@ -51,6 +54,7 @@ test.describe('owner pets', () => {
 
   test('shows the API validation error on the field (future birth date)', async ({ page }) => {
     await loginViaUi(page, 'noahReed')
+    await page.getByTestId('nav-pets').click()
     await page.getByTestId('add-pet-button').click()
     await page.getByTestId('pet-name-input').fill('Future')
     await page.getByTestId('pet-birth-date-input').fill('2999-01-01')

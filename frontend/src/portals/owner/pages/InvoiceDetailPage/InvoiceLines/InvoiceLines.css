@@ -1,0 +1,17 @@
+.invoice-lines {
+  .MuiTableCell-root {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .description {
+    min-width: 180px;
+  }
+
+  .total .MuiTableCell-root {
+    border-top: 1px solid var(--mui-palette-divider);
+    border-bottom: 0;
+    color: var(--mui-palette-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+  }
+}

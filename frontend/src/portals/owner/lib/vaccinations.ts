@@ -45,3 +45,13 @@ export function vaccinationsOf(records: RecordItem[], today: string): Vaccinatio
 export function needsAttention(vaccination: VaccinationDue): boolean {
   return vaccination.state !== 'current'
 }
+
+export function groupByVisit(vaccinations: VaccinationDue[]): VaccinationDue[] {
+  const groups = new Map<string, VaccinationDue>()
+  for (const vaccination of vaccinations) {
+    const key = `${vaccination.petId}|${vaccination.nextDueAt}`
+    const group = groups.get(key)
+    groups.set(key, group ? { ...group, vaccine: `${group.vaccine}, ${vaccination.vaccine}` } : vaccination)
+  }
+  return [...groups.values()]
+}

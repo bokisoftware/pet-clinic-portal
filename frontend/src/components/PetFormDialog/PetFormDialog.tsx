@@ -29,6 +29,10 @@ type Props = {
 const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other']
 const SEXES: PetSex[] = ['male', 'female', 'unknown']
 
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1)
+}
+
 function toValues(pet: Pet | undefined): PetFormValues {
   return {
     name: pet?.name ?? '',
@@ -120,7 +124,7 @@ export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
             >
               {SPECIES.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {capitalize(s)}
                 </option>
               ))}
             </TextField>
@@ -139,7 +143,7 @@ export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
             >
               {SEXES.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {capitalize(s)}
                 </option>
               ))}
             </TextField>

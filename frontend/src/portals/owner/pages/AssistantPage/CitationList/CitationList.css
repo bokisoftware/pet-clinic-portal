@@ -1,15 +1,19 @@
 .citation-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
 
-  .label {
+  .source {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .plain {
     color: var(--mui-palette-text-secondary);
   }
 
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+  .icon {
+    font-size: 15px;
   }
 }

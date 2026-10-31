@@ -1,0 +1,34 @@
+.today-appointment-row {
+  .row {
+    align-items: center;
+    gap: 16px;
+    padding: 10px 12px;
+  }
+
+  .when {
+    flex: 0 0 auto;
+    min-width: 72px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .what {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pet {
+    display: flex;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  .species,
+  .reason {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  &.MuiListItem-secondaryAction .row {
+    padding-right: 112px;
+  }
+}

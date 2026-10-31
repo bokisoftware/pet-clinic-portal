@@ -1,0 +1,42 @@
+.revenue-chart {
+  align-items: stretch;
+  gap: 8px;
+  height: 160px;
+
+  .month {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .bars {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    border-bottom: 1px solid var(--mui-palette-divider);
+  }
+
+  .bar {
+    width: 40%;
+    max-width: 22px;
+    height: var(--share);
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .issued {
+    background: rgb(var(--mui-palette-primary-mainChannel) / 30%);
+  }
+
+  .paid {
+    background: var(--mui-palette-primary-main);
+  }
+
+  .label {
+    color: var(--mui-palette-text-secondary);
+    text-align: center;
+  }
+}

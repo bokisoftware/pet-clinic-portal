@@ -1,0 +1,46 @@
+.today-page {
+  .columns {
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .main {
+    flex: 3 1 0;
+    min-width: 0;
+    gap: 20px;
+  }
+
+  .side {
+    flex: 2 1 0;
+    min-width: 0;
+    gap: 20px;
+  }
+
+  .list {
+    margin: 0 -12px;
+  }
+
+  .vet {
+    color: var(--mui-palette-text-secondary);
+    white-space: nowrap;
+  }
+
+  .drafts {
+    gap: 8px;
+  }
+
+  .draft {
+    justify-content: space-between;
+  }
+
+  .amount {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width <= 1099px) {
+    .columns {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

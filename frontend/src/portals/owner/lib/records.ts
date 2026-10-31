@@ -15,3 +15,11 @@ export const OWNER_RECORD_KINDS: readonly RecordKind[] = ['weight', 'medication'
 export function isRecordKind(value: string | null): value is RecordKind {
   return value !== null && (RECORD_KINDS as readonly string[]).includes(value)
 }
+
+export const RECORD_KIND_FILTER_LABEL: Record<RecordKind, string> = {
+  visit: 'Visits',
+  vaccination: 'Vaccinations',
+  weight: 'Weights',
+  medication: 'Medications',
+  note: 'Notes',
+}

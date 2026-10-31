@@ -1,0 +1,106 @@
+import './InvoiceTable.css'
+import type { ReactNode } from 'react'
+import Box from '@mui/material/Box'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { useParams } from 'react-router'
+import type { InvoiceSummary } from '../../../../api/billing'
+import { formatDate } from '../../../../api/format'
+import { DataTable, type Column } from '../../../../components/DataTable/DataTable'
+import { StatusDot } from '../../../../components/StatusDot'
+import { toShortId } from '../../../../lib/ids'
+import { invoiceLabel, invoiceTone, money } from '../../lib/invoices'
+
+type Props = {
+  invoices: InvoiceSummary[]
+  showPet: boolean
+  searchable: boolean
+  emptyMessage: string
+  testId: string
+  toolbar?: ReactNode
+}
+
+function dateOf(invoice: InvoiceSummary): string {
+  return invoice.issuedAt ?? invoice.createdAt
+}
+
+export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, testId, toolbar }: Props) {
+  const { clinicSlug = '' } = useParams()
+
+  function status(invoice: InvoiceSummary) {
+    return (
+      <StatusDot
+        label={invoiceLabel(invoice.status)}
+        tone={invoiceTone(invoice.status)}
+        testId="invoice-status"
+      />
+    )
+  }
+
+  const columns: Column<InvoiceSummary>[] = [
+    { key: 'number', header: 'Number', sortValue: (i) => i.number, render: (i) => i.number },
+    ...(showPet
+      ? [
+          {
+            key: 'pet',
+            header: 'Pet',
+            sortValue: (i: InvoiceSummary) => i.petName,
+            render: (i: InvoiceSummary) => i.petName,
+          },
+        ]
+      : []),
+    {
+      key: 'date',
+      header: 'Date',
+      sortValue: (i) => Date.parse(dateOf(i)),
+      render: (i) => formatDate(dateOf(i)),
+    },
+    {
+      key: 'total',
+      header: 'Total',
+      align: 'right',
+      sortValue: (i) => Number(i.totalCents),
+      render: (i) => (
+        <Typography component="span" variant="body2" className="amount">
+          {money(i.totalCents, i.currency)}
+        </Typography>
+      ),
+    },
+    { key: 'status', header: 'Status', sortValue: (i) => i.status, render: status },
+  ]
+
+  return (
+    <Box className="invoice-table">
+      <DataTable
+        rows={[...invoices].sort((a, b) => Date.parse(dateOf(b)) - Date.parse(dateOf(a)))}
+        columns={columns}
+        getRowId={(i) => i.id}
+        rowHref={(i) => `/portal/${clinicSlug}/invoices/${toShortId(i.id)}`}
+        searchText={searchable ? (i) => `${i.number} ${i.petName}` : undefined}
+        searchPlaceholder="Search invoices"
+        toolbar={toolbar}
+        defaultSort={{ key: 'date', direction: 'desc' }}
+        emptyMessage={emptyMessage}
+        testId={testId}
+        rowTestId="invoice-item"
+        phoneCard={(i) => (
+          <Stack className="card">
+            <Stack direction="row" className="card-row">
+              <Typography variant="subtitle1">{i.number}</Typography>
+              <Typography variant="subtitle1" className="amount">
+                {money(i.totalCents, i.currency)}
+              </Typography>
+            </Stack>
+            <Stack direction="row" className="card-row">
+              <Typography variant="body2" className="muted">
+                {showPet ? `${i.petName} · ` : ''}
+                {formatDate(dateOf(i))}
+              </Typography>
+              {status(i)}
+            </Stack>
+          </Stack>
+        )}
+      />
+    </Box>
+  )
+}

@@ -1,0 +1,20 @@
+.invoice-table {
+  .amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .card {
+    gap: 2px;
+  }
+
+  .card-row {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

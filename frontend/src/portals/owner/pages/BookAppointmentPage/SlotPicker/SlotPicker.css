@@ -1,11 +1,33 @@
 .slot-picker {
-  .hint {
+  gap: 16px;
+
+  .group {
+    gap: 8px;
+  }
+
+  .label {
     color: var(--mui-palette-text-secondary);
+    font-weight: 500;
   }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 8px;
+  }
+
+  .slot {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (width <= 719px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .slot {
+      padding-inline: 0;
+    }
   }
 }

@@ -1,0 +1,18 @@
+.filter-select {
+  min-width: 112px;
+  border-radius: 999px;
+  font-size: 14px;
+
+  .MuiSelect-select {
+    padding: 6px 32px 6px 14px;
+  }
+
+  &.active {
+    background: rgb(var(--mui-palette-primary-mainChannel) / 10%);
+    color: var(--mui-palette-primary-dark);
+  }
+
+  &.active .MuiOutlinedInput-notchedOutline {
+    border-color: rgb(var(--mui-palette-primary-mainChannel) / 40%);
+  }
+}

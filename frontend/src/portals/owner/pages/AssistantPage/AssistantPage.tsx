@@ -1,7 +1,8 @@
 import './AssistantPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Paper from '@mui/material/Paper'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -11,6 +12,8 @@ import { usePets } from '../../../../api/hooks/usePets'
 import type { AssistantReply } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { EmptyState } from '../../../../components/EmptyState'
+import { PageHeader } from '../../../../components/PageHeader'
 import { PetAvatar } from '../../../../components/PetAvatar'
 import { ChatPanel } from './ChatPanel'
 import { toShortId, toUuid } from '../../../../lib/ids'
@@ -58,14 +61,11 @@ export function AssistantPage() {
   }
 
   return (
-    <section className="assistant-page" data-testid="assistant-page">
-      <div className="header">
-        <Typography variant="h4" component="h2">
-          Assistant
-        </Typography>
+    <Box component="section" className="assistant-page" data-testid="assistant-page">
+      <PageHeader title="Assistant">
         {pets.isSuccess && pets.data.length > 1 && chosen && (
           <ToggleButtonGroup
-            className="pet-picker"
+            className="assistant-pet-picker"
             exclusive
             size="small"
             value={chosen.id}
@@ -86,26 +86,33 @@ export function AssistantPage() {
             ))}
           </ToggleButtonGroup>
         )}
-      </div>
+      </PageHeader>
       {pets.isPending && <LoadingState label="Loading pets" />}
       {pets.isError && (
         <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
       )}
       {pets.isSuccess && !chosen && (
-        <Button
-          className="no-pets"
-          variant="contained"
-          component={RouterLink}
-          to={`/portal/${clinicSlug}/pets`}
-          data-testid="assistant-no-pets"
-        >
-          Add a pet
-        </Button>
+        <Paper variant="outlined">
+          <EmptyState
+            message="Add a pet to ask about it"
+            action={
+              <Button
+                variant="outlined"
+                component={RouterLink}
+                to={`/portal/${clinicSlug}/pets`}
+                data-testid="assistant-no-pets"
+              >
+                Add pet
+              </Button>
+            }
+          />
+        </Paper>
       )}
       {chosen && (
         <ChatPanel
           key={chosen.id}
           petName={chosen.name}
+          recordsHref={`/portal/${clinicSlug}/pets/${toShortId(chosen.id)}?tab=records`}
           messages={conversations[chosen.id] ?? []}
           busy={pending[chosen.id] === true}
           error={errors[chosen.id] || null}
@@ -113,6 +120,6 @@ export function AssistantPage() {
           onBook={onBook}
         />
       )}
-    </section>
+    </Box>
   )
 }

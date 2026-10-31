@@ -1,0 +1,90 @@
+import './InvoiceDetailPage.css'
+import { useState } from 'react'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import { useParams } from 'react-router'
+import { formatDate, formatDateTime } from '../../../../api/format'
+import { useOwnerInvoice, usePayOwnerInvoice } from '../../../../api/hooks/useOwnerInvoices'
+import { ErrorState } from '../../../../components/ErrorState'
+import { LoadingState } from '../../../../components/LoadingState'
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
+import { StatusDot } from '../../../../components/StatusDot'
+import { toUuid } from '../../../../lib/ids'
+import { formatCalendarDate } from '../../lib/dates'
+import { invoiceLabel, invoiceTone, money } from '../../lib/invoices'
+import { InvoiceLines } from './InvoiceLines'
+import { PayDialog } from './PayDialog'
+
+export function InvoiceDetailPage() {
+  const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams()
+  const invoiceId = toUuid(invoiceParam)
+  const invoice = useOwnerInvoice(invoiceId)
+  const pay = usePayOwnerInvoice(invoiceId)
+  const [paying, setPaying] = useState(false)
+
+  async function onPay() {
+    await pay.mutateAsync()
+    setPaying(false)
+  }
+
+  const facts: ObjectFact[] = invoice.data
+    ? [
+        { label: 'Pet', value: invoice.data.petName },
+        { label: 'Visit', value: formatCalendarDate(invoice.data.serviceDate) },
+        ...(invoice.data.issuedAt ? [{ label: 'Issued', value: formatDate(invoice.data.issuedAt) }] : []),
+        ...(invoice.data.payment
+          ? [
+              {
+                label: 'Paid',
+                value: `${formatDateTime(invoice.data.payment.paidAt)} · ${invoice.data.payment.method}`,
+              },
+            ]
+          : []),
+        { label: 'Total', value: money(invoice.data.totalCents, invoice.data.currency) },
+      ]
+    : []
+
+  return (
+    <Box component="section" className="invoice-detail-page" data-testid="invoice-detail-page">
+      {invoice.isPending && <LoadingState label="Loading invoice" />}
+      {invoice.isError && (
+        <ErrorState message="This invoice could not be loaded." onRetry={() => void invoice.refetch()} />
+      )}
+      {invoice.isSuccess && (
+        <>
+          <ObjectHeader
+            back={{
+              to: `/portal/${clinicSlug}/invoices`,
+              label: 'Invoices',
+              testId: 'back-to-invoices-link',
+            }}
+            title={invoice.data.number}
+            badges={
+              <StatusDot
+                label={invoiceLabel(invoice.data.status)}
+                tone={invoiceTone(invoice.data.status)}
+                testId="invoice-status"
+              />
+            }
+            facts={facts}
+            actions={
+              invoice.data.status === 'issued' && (
+                <Button variant="contained" onClick={() => setPaying(true)} data-testid="pay-invoice-button">
+                  Pay {money(invoice.data.totalCents, invoice.data.currency)}
+                </Button>
+              )
+            }
+          />
+          <InvoiceLines invoice={invoice.data} />
+          <PayDialog
+            open={paying}
+            amount={money(invoice.data.totalCents, invoice.data.currency)}
+            busy={pay.isPending}
+            onPay={onPay}
+            onClose={() => setPaying(false)}
+          />
+        </>
+      )}
+    </Box>
+  )
+}

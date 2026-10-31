@@ -1,0 +1,34 @@
+.pet-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+
+  .option {
+    transition: border-color 150ms ease;
+
+    &.selected {
+      border-color: var(--mui-palette-primary-main);
+      box-shadow: 0 0 0 1px var(--mui-palette-primary-main);
+    }
+  }
+
+  .action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .check {
+    color: var(--mui-palette-primary-main);
+  }
+}

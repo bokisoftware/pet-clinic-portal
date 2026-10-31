@@ -47,7 +47,7 @@ describe('notificationLink', () => {
   })
 
   it('falls back to the home route', () => {
-    expect(notificationLink(n('appointment.reminder', {}), owner)).toBe('/portal/north-paws/pets')
+    expect(notificationLink(n('appointment.reminder', {}), owner)).toBe('/portal/north-paws/home')
     expect(notificationLink(n('appointment.requested', { appointmentId: 'a1' }), admin)).toBe(
       '/admin/clinics',
     )

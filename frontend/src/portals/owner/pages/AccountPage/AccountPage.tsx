@@ -1,0 +1,31 @@
+import './AccountPage.css'
+import Box from '@mui/material/Box'
+import Stack from '@mui/material/Stack'
+import { useOwnerProfile } from '../../../../api/hooks/useOwnerAccount'
+import { ErrorState } from '../../../../components/ErrorState'
+import { LoadingState } from '../../../../components/LoadingState'
+import { PageHeader } from '../../../../components/PageHeader'
+import { SaveBar } from '../../../../components/SaveBar'
+import { AccountPasswordSection } from './AccountPasswordSection'
+import { ProfileSection } from './ProfileSection'
+
+export function AccountPage() {
+  const profile = useOwnerProfile()
+  return (
+    <Box component="section" className="account-page" data-testid="account-page">
+      <PageHeader title="Account" />
+      {profile.isPending && <LoadingState label="Loading account" />}
+      {profile.isError && (
+        <ErrorState message="Your account could not be loaded." onRetry={() => void profile.refetch()} />
+      )}
+      {profile.isSuccess && (
+        <SaveBar>
+          <Stack className="sections">
+            <ProfileSection profile={profile.data} />
+            <AccountPasswordSection />
+          </Stack>
+        </SaveBar>
+      )}
+    </Box>
+  )
+}

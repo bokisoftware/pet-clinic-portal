@@ -1,0 +1,40 @@
+.pet-records {
+  gap: 12px;
+
+  .toolbar {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .kinds {
+    flex-wrap: wrap;
+  }
+
+  .list {
+    padding: 12px 20px;
+  }
+
+  @media (width <= 719px) {
+    .toolbar {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .kinds {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+
+    .kinds .MuiToggleButton-root {
+      flex: none;
+    }
+
+    .list {
+      padding: 8px 16px;
+    }
+  }
+}

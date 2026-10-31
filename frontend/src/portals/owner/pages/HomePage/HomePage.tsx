@@ -17,7 +17,7 @@ import { Panel } from '../../components/Panel'
 import { PetTile } from '../../components/PetTile'
 import { VaccinationList } from '../../components/VaccinationList'
 import { upcomingAppointments } from '../../lib/appointments'
-import { needsAttention, vaccinationsOf } from '../../lib/vaccinations'
+import { groupByVisit, needsAttention, vaccinationsOf } from '../../lib/vaccinations'
 import { UpcomingVisitList } from './UpcomingVisitList'
 
 const UPCOMING_SHOWN = 3
@@ -32,28 +32,37 @@ export function HomePage() {
 
   const upcoming = upcomingAppointments(appointments.data ?? [], Date.now()).slice(0, UPCOMING_SHOWN)
   const today = todayIso()
-  const due = (pets.data ?? [])
-    .flatMap((pet) =>
-      vaccinationsOf(
-        records.records.filter((record) => record.petId === pet.id),
-        today,
-      ),
-    )
-    .filter(needsAttention)
-    .sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
+  const due = groupByVisit(
+    (pets.data ?? [])
+      .flatMap((pet) =>
+        vaccinationsOf(
+          records.records.filter((record) => record.petId === pet.id),
+          today,
+        ),
+      )
+      .filter(needsAttention)
+      .sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)),
+  )
 
   return (
     <Box component="section" className="home-page" data-testid="home-page">
       <PageHeader
         title="Home"
         actions={
-          <Button variant="contained" component={RouterLink} to={`${base}/appointments/new`} data-testid="home-book-button">
+          <Button
+            variant="contained"
+            component={RouterLink}
+            to={`${base}/appointments/new`}
+            data-testid="home-book-button"
+          >
             Book a visit
           </Button>
         }
       />
       {pets.isPending && <LoadingState label="Loading" />}
-      {pets.isError && <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />}
+      {pets.isError && (
+        <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
+      )}
       {pets.isSuccess && (
         <Stack className="content">
           {pets.data.length === 0 ? (
@@ -80,14 +89,22 @@ export function HomePage() {
               title="Upcoming"
               testId="home-upcoming"
               action={
-                <Link component={RouterLink} to={`${base}/appointments`} variant="body2" data-testid="home-all-appointments">
+                <Link
+                  component={RouterLink}
+                  to={`${base}/appointments`}
+                  variant="body2"
+                  data-testid="home-all-appointments"
+                >
                   All appointments
                 </Link>
               }
             >
               {appointments.isPending && <LoadingState label="Loading appointments" />}
               {appointments.isError && (
-                <ErrorState message="Appointments could not be loaded." onRetry={() => void appointments.refetch()} />
+                <ErrorState
+                  message="Appointments could not be loaded."
+                  onRetry={() => void appointments.refetch()}
+                />
               )}
               {appointments.isSuccess &&
                 (upcoming.length === 0 ? (
@@ -98,7 +115,9 @@ export function HomePage() {
             </Panel>
             <Panel title="Due" testId="home-due">
               {records.isPending && <LoadingState label="Loading vaccinations" />}
-              {records.isError && <ErrorState message="Vaccinations could not be loaded." onRetry={records.refetch} />}
+              {records.isError && (
+                <ErrorState message="Vaccinations could not be loaded." onRetry={records.refetch} />
+              )}
               {!records.isPending &&
                 !records.isError &&
                 (due.length === 0 ? (

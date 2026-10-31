@@ -42,8 +42,8 @@ export function clearSession(): void {
 
 export function homeFor(user: Me): string {
   if (user.role === 'admin') return '/admin/clinics'
-  if (user.role === 'vet') return '/clinic/schedule'
-  return `/portal/${user.clinicSlug}/pets`
+  if (user.role === 'vet') return '/clinic/today'
+  return `/portal/${user.clinicSlug}/home`
 }
 
 export function loginFor(role: Role, clinicSlug: string | null): string {
