@@ -65,7 +65,7 @@ export function refreshSession(): Promise<boolean> {
         method: 'POST',
         credentials: 'same-origin',
       })
-      if (!res.ok) {
+      if (!res.ok || res.status === 204) {
         clearSession()
         return false
       }

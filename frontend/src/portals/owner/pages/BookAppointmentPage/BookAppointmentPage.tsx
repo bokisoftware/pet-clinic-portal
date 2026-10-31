@@ -9,7 +9,7 @@ import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'rea
 import { ApiError } from '../../../../api/client'
 import { todayIso } from '../../../../api/format'
 import { useAvailability, useCreateAppointment } from '../../../../api/hooks/useAppointments'
-import { useClinicStaff } from '../../../../api/hooks/useClinics'
+import { useClinicStaff, useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { usePets } from '../../../../api/hooks/usePets'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
@@ -26,6 +26,7 @@ export function BookAppointmentPage() {
   const pets = usePets()
   const staff = useClinicStaff(clinicSlug)
   const create = useCreateAppointment()
+  const timeZone = useClinicTimeZone()
 
   const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''))
   const [vetUserId, setVetUserId] = useState<string | undefined>(undefined)
@@ -75,8 +76,27 @@ export function BookAppointmentPage() {
       </Typography>
 
       {(pets.isPending || staff.isPending) && <LoadingState label="Loading" />}
-      {(pets.isError || staff.isError) && <ErrorState message="The booking form could not be loaded." />}
-      {pets.isSuccess && staff.isSuccess && (
+      {(pets.isError || staff.isError) && (
+        <ErrorState
+          message="The booking form could not be loaded."
+          onRetry={() => {
+            void pets.refetch()
+            void staff.refetch()
+          }}
+        />
+      )}
+      {pets.isSuccess && pets.data.length === 0 && (
+        <Button
+          className="add-pet"
+          variant="contained"
+          component={RouterLink}
+          to={`/portal/${clinicSlug}/pets`}
+          data-testid="book-add-pet"
+        >
+          Add a pet first
+        </Button>
+      )}
+      {pets.isSuccess && pets.data.length > 0 && staff.isSuccess && (
         <div className="form">
           <TextField
             select
@@ -139,18 +159,26 @@ export function BookAppointmentPage() {
             </TextField>
           </div>
 
-          <Typography variant="h6" component="h3">
-            Time
-          </Typography>
-          {!vetUserId || !date ? (
-            <SlotPicker slots={undefined} isPending={false} value={undefined} onChange={setStartsAt} />
-          ) : (
-            <SlotPicker
-              slots={availability.data?.slots}
-              isPending={availability.isPending}
-              value={startsAt}
-              onChange={setStartsAt}
-            />
+          {vetUserId && date && (
+            <>
+              <Typography variant="h6" component="h3">
+                Time
+              </Typography>
+              {availability.isError ? (
+                <ErrorState
+                  message="Free times could not be loaded."
+                  onRetry={() => void availability.refetch()}
+                />
+              ) : (
+                <SlotPicker
+                  slots={availability.data?.slots}
+                  isPending={availability.isPending}
+                  value={startsAt}
+                  timeZone={timeZone}
+                  onChange={setStartsAt}
+                />
+              )}
+            </>
           )}
 
           <TextField

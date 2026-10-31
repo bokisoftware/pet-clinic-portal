@@ -4,10 +4,6 @@
   gap: 16px;
   max-width: 920px;
 
-  .hint {
-    color: var(--mui-palette-text-secondary);
-  }
-
   .composer {
     display: flex;
     gap: 8px;
@@ -18,7 +14,7 @@
     flex: 1;
   }
 
-  .examples {
+  .suggestions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;

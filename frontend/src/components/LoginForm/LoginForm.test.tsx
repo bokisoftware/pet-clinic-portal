@@ -35,6 +35,6 @@ describe('LoginForm', () => {
     expect(await screen.findByTestId('login-error')).toHaveTextContent('Invalid credentials')
     onSubmit.mockRejectedValueOnce(new Error('network'))
     await userEvent.click(screen.getByTestId('login-button'))
-    expect(await screen.findByTestId('login-error')).toHaveTextContent('Login failed')
+    expect(await screen.findByTestId('login-error')).toHaveTextContent('Logging in failed. Try again.')
   })
 })

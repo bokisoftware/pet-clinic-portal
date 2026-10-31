@@ -143,7 +143,7 @@ export function PetDetailPage() {
             title={`Archive ${pet.data.name}?`}
             confirmLabel="Archive"
             busy={archivePet.isPending}
-            onConfirm={() => void onArchive()}
+            onConfirm={onArchive}
             onClose={() => setArchiving(false)}
           />
         </>

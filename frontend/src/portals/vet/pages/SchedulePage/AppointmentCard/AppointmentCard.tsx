@@ -6,6 +6,7 @@ import Chip from '@mui/material/Chip'
 import clsx from 'clsx'
 import { Link } from 'react-router'
 import { formatTime } from '../../../../../api/format'
+import { useClinicTimeZone } from '../../../../../api/hooks/useClinics'
 import type { Appointment, AppointmentStatus } from '../../../../../api/types'
 import { toShortId } from '../../../../../lib/ids'
 
@@ -20,6 +21,7 @@ const STATUS_COLOR: Record<AppointmentStatus, 'default' | 'primary' | 'success' 
 }
 
 export function AppointmentCard({ appointment }: Props) {
+  const timeZone = useClinicTimeZone()
   return (
     <Card
       className={clsx('appointment-card', appointment.status, appointment.urgency === 'urgent' && 'urgent')}
@@ -35,7 +37,7 @@ export function AppointmentCard({ appointment }: Props) {
       >
         <div className="header">
           <Typography className="time" variant="subtitle2">
-            {formatTime(appointment.startsAt)} – {formatTime(appointment.endsAt)}
+            {formatTime(appointment.startsAt, timeZone)} – {formatTime(appointment.endsAt, timeZone)}
           </Typography>
           <Chip
             className="status"

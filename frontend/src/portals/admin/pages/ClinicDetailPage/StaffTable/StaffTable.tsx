@@ -114,11 +114,10 @@ export function StaffTable({ clinic }: Props) {
         title={`Deactivate ${removing?.displayName ?? ''}?`}
         confirmLabel="Deactivate"
         busy={deactivate.isPending}
-        onConfirm={() => {
-          if (removing)
-            void deactivate
-              .mutateAsync({ clinicId: clinic.id, userId: removing.id })
-              .then(() => setRemoving(null))
+        onConfirm={async () => {
+          if (!removing) return
+          await deactivate.mutateAsync({ clinicId: clinic.id, userId: removing.id })
+          setRemoving(null)
         }}
         onClose={() => setRemoving(null)}
       />

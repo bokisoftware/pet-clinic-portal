@@ -1,4 +1,10 @@
 .confirm-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
   .MuiDialogActions-root {
     padding: 16px 24px;
   }

@@ -5,11 +5,18 @@ import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
 import Card from '@mui/material/Card'
+import Chip from '@mui/material/Chip'
 import { ApiError } from '../../../../api/client'
 import { useAdminClinics } from '../../../../api/hooks/useAdmin'
 import { useAskAdmin } from '../../../../api/hooks/useAnalytics'
 import type { AdminAnswer } from '../../../../api/types'
 import { toShortId } from '../../../../lib/ids'
+
+const SUGGESTIONS = [
+  'How many appointments were completed this month?',
+  'What is the no-show rate this year?',
+  'How many patients does each clinic have?',
+]
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -40,8 +47,12 @@ export function AnalyticsPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const q = question.trim()
-    if (!q) return
+    await askQuestion(question)
+  }
+
+  async function askQuestion(text: string) {
+    const q = text.trim()
+    if (!q || ask.isPending) return
     setError(null)
     try {
       const answer = await ask.mutateAsync(clinicId ? { question: q, clinicId } : { question: q })
@@ -64,7 +75,11 @@ export function AnalyticsPage() {
           label="Clinic"
           value={clinicId}
           onChange={(e) => setClinicId(e.target.value)}
-          slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'analytics-clinic-select' } }}
+          slotProps={{
+            select: { native: true },
+            inputLabel: { shrink: true },
+            htmlInput: { 'data-testid': 'analytics-clinic-select' },
+          }}
         >
           <option value="">All clinics</option>
           {(clinics.data ?? []).map((c) => (
@@ -88,13 +103,29 @@ export function AnalyticsPage() {
           disabled={ask.isPending || !question.trim()}
           data-testid="analytics-ask-button"
         >
-          {ask.isPending ? 'Loading' : 'Ask'}
+          {ask.isPending ? 'Working it out' : 'Ask'}
         </Button>
       </form>
       {error && (
         <Alert severity="error" onClose={() => setError(null)} data-testid="analytics-error">
           {error}
         </Alert>
+      )}
+      {history.length === 0 && !ask.isPending && (
+        <div className="suggestions">
+          {SUGGESTIONS.map((suggestion) => (
+            <Chip
+              key={suggestion}
+              label={suggestion}
+              variant="outlined"
+              onClick={() => {
+                setQuestion(suggestion)
+                void askQuestion(suggestion)
+              }}
+              data-testid="analytics-suggestion"
+            />
+          ))}
+        </div>
       )}
       <div className="history">
         {history.map((h, i) => (
@@ -108,7 +139,7 @@ export function AnalyticsPage() {
             {h.answer.toolCalls.length > 0 && (
               <div className="tools">
                 <Typography className="label" variant="caption">
-                  Tools used
+                  Looked up
                 </Typography>
                 <ul className="tool-list">
                   {h.answer.toolCalls.map((t, j) => (

@@ -8,15 +8,16 @@ type Props = {
   slots: Slot[] | undefined
   isPending: boolean
   value: string | undefined
+  timeZone?: string | undefined
   onChange: (startsAt: string) => void
 }
 
-export function SlotPicker({ slots, isPending, value, onChange }: Props) {
+export function SlotPicker({ slots, isPending, value, timeZone, onChange }: Props) {
   return (
     <div className="slot-picker" role="radiogroup" aria-label="Time" data-testid="slot-picker">
       {isPending && (
         <Typography className="hint" variant="body2">
-          Loading
+          Finding free times
         </Typography>
       )}
       {slots && slots.length === 0 && (
@@ -38,7 +39,7 @@ export function SlotPicker({ slots, isPending, value, onChange }: Props) {
               data-testid="slot-item"
               data-starts-at={slot.startsAt}
             >
-              {formatTime(slot.startsAt)}
+              {formatTime(slot.startsAt, timeZone)}
             </Button>
           ))}
         </div>

@@ -1,17 +1,25 @@
 import './SocketProvider.css'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../../auth/useAuth'
 import { connectSocket, disconnectSocket } from '../../../realtime/socket'
 
 type Props = { children: ReactNode }
 
 export function SocketProvider({ children }: Props) {
-  const { status } = useAuth()
+  const { status, user } = useAuth()
+  const userId = user?.id ?? null
+  const queryClient = useQueryClient()
+  const previousUserId = useRef<string | null>(null)
 
   useEffect(() => {
-    if (status === 'authenticated') connectSocket()
-    else if (status === 'anonymous') disconnectSocket()
-  }, [status])
+    if (previousUserId.current !== null && previousUserId.current !== userId) queryClient.clear()
+    previousUserId.current = userId
+    if (status === 'authenticated') {
+      disconnectSocket()
+      connectSocket()
+    } else if (status === 'anonymous') disconnectSocket()
+  }, [status, userId, queryClient])
 
   return <div className="socket-provider">{children}</div>
 }

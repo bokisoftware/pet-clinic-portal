@@ -239,7 +239,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Exchange the refresh cookie for a new access token */
+        /** Exchange the refresh cookie for a new access token; 204 when there is no session */
         post: {
             parameters: {
                 query?: never;
@@ -268,6 +268,13 @@ export interface paths {
                             };
                         };
                     };
+                };
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
                 /** @description Default Response */
                 401: {

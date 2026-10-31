@@ -18,18 +18,9 @@ export function PetListPage() {
   return (
     <section className="pet-list-page" data-testid="pet-list-page">
       <div className="header">
-        <div>
-          <Typography variant="h4" component="h2">
-            Your pets
-          </Typography>
-          {pets.isSuccess && (
-            <Typography className="count" variant="body2">
-              {pets.data.length === 0
-                ? 'Nothing here yet'
-                : `${pets.data.length} ${pets.data.length === 1 ? 'pet' : 'pets'} registered with the clinic`}
-            </Typography>
-          )}
-        </div>
+        <Typography variant="h4" component="h2">
+          Your pets
+        </Typography>
         <Button variant="contained" onClick={() => setAdding(true)} data-testid="add-pet-button">
           Add pet
         </Button>

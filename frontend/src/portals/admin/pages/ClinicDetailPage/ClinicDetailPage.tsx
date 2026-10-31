@@ -102,7 +102,10 @@ export function ClinicDetailPage() {
             title={`Deactivate ${clinic.name}?`}
             confirmLabel="Deactivate clinic"
             busy={deactivate.isPending}
-            onConfirm={() => void deactivate.mutateAsync(clinic.id).then(() => setDeactivating(false))}
+            onConfirm={async () => {
+              await deactivate.mutateAsync(clinic.id)
+              setDeactivating(false)
+            }}
             onClose={() => setDeactivating(false)}
           />
         </>

@@ -1,5 +1,6 @@
 import './VisitNotesEditor.css'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
@@ -22,13 +23,16 @@ export function toDraft(d: VisitDraft): Draft {
     medications: d.medications.map((m) => ({
       name: m.name,
       dosage: m.dosage,
-      durationDays: String(m.durationDays),
+      durationDays: m.durationDays === undefined ? '' : String(m.durationDays),
     })),
     followUpAt: d.followUpAt ?? '',
   }
 }
 
+const EMPTY_DRAFT: Draft = { diagnosis: '', medications: [], followUpAt: '' }
+
 export function VisitNotesEditor({ appointment, onSaved }: Props) {
+  const queryClient = useQueryClient()
   const structure = useStructureVisitNotes(appointment.petId)
   const createRecord = useCreateRecord(appointment.petId)
   const [notes, setNotes] = useState('')
@@ -61,18 +65,20 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
     try {
       const data: {
         diagnosis: string
-        medications: { name: string; dosage: string; durationDays: number }[]
+        medications: { name: string; dosage: string; durationDays?: number }[]
         followUpAt?: string
       } = {
         diagnosis: draft.diagnosis.trim(),
-        medications: draft.medications.map((m) => ({
-          name: m.name.trim(),
-          dosage: m.dosage.trim(),
-          durationDays: Number(m.durationDays),
-        })),
+        medications: draft.medications.map((m) =>
+          m.durationDays
+            ? { name: m.name.trim(), dosage: m.dosage.trim(), durationDays: Number(m.durationDays) }
+            : { name: m.name.trim(), dosage: m.dosage.trim() },
+        ),
       }
       if (draft.followUpAt) data.followUpAt = draft.followUpAt
-      const record = await createRecord.mutateAsync({ kind: 'visit', occurredAt: appointment.startsAt, data })
+      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString()
+      const record = await createRecord.mutateAsync({ kind: 'visit', occurredAt, data })
+      void queryClient.invalidateQueries({ queryKey: ['appointments', appointment.id] })
       setSaved(record)
       setDraft(null)
       setNotes('')
@@ -86,7 +92,9 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
   const canSave =
     draft !== null &&
     draft.diagnosis.trim().length > 0 &&
-    draft.medications.every((m) => m.name.trim() && m.dosage.trim() && Number(m.durationDays) >= 1) &&
+    draft.medications.every(
+      (m) => m.name.trim() && m.dosage.trim() && (!m.durationDays || Number(m.durationDays) >= 1),
+    ) &&
     !createRecord.isPending
 
   return (
@@ -110,8 +118,13 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
           onClick={() => void draftFromNotes()}
           data-testid="draft-from-notes-button"
         >
-          {structure.isPending ? 'Loading' : 'Draft from notes'}
+          {structure.isPending ? 'Reading the notes' : 'Draft from notes'}
         </Button>
+        {!draft && (
+          <Button onClick={() => setDraft(EMPTY_DRAFT)} data-testid="write-visit-button">
+            Write it myself
+          </Button>
+        )}
       </div>
 
       {draft && (
@@ -158,7 +171,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
             <Button
               size="small"
               onClick={() =>
-                update({ medications: [...draft.medications, { name: '', dosage: '', durationDays: '7' }] })
+                update({ medications: [...draft.medications, { name: '', dosage: '', durationDays: '' }] })
               }
               data-testid="draft-add-medication-button"
             >
@@ -198,7 +211,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       )}
       {saved && (
         <Alert severity="success" data-testid="visit-saved">
-          Saved. Summary: {saved.summary ?? 'not available'}
+          {saved.summary ?? 'Visit saved.'}
         </Alert>
       )}
     </section>

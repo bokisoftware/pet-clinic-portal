@@ -1,10 +1,13 @@
 import './ConfirmDialog.css'
+import { useEffect, useState } from 'react'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
+import { ApiError } from '../../api/client'
 
 type Props = {
   open: boolean
@@ -12,7 +15,7 @@ type Props = {
   message?: string
   confirmLabel?: string
   busy?: boolean
-  onConfirm: () => void
+  onConfirm: () => Promise<void> | void
   onClose: () => void
 }
 
@@ -25,6 +28,21 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: Props) {
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (open) setError(null)
+  }, [open])
+
+  async function confirm() {
+    setError(null)
+    try {
+      await onConfirm()
+    } catch (failure) {
+      setError(failure instanceof ApiError ? failure.message : 'That did not work. Try again.')
+    }
+  }
+
   return (
     <Dialog
       className="confirm-dialog"
@@ -33,9 +51,14 @@ export function ConfirmDialog({
       data-testid="confirm-dialog"
     >
       <DialogTitle>{title}</DialogTitle>
-      {message && (
-        <DialogContent>
-          <DialogContentText>{message}</DialogContentText>
+      {(message || error) && (
+        <DialogContent className="content">
+          {message && <DialogContentText>{message}</DialogContentText>}
+          {error && (
+            <Alert severity="error" data-testid="confirm-error">
+              {error}
+            </Alert>
+          )}
         </DialogContent>
       )}
       <DialogActions>
@@ -43,7 +66,7 @@ export function ConfirmDialog({
           Cancel
         </Button>
         <Button
-          onClick={onConfirm}
+          onClick={() => void confirm()}
           color="error"
           variant="contained"
           disabled={busy}

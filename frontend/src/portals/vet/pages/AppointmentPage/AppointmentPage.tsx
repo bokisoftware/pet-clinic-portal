@@ -12,7 +12,8 @@ import DialogActions from '@mui/material/DialogActions'
 import TextField from '@mui/material/TextField'
 import { Link as RouterLink, useParams } from 'react-router'
 import { ApiError } from '../../../../api/client'
-import { formatDateTime } from '../../../../api/format'
+import { formatDateTime, formatTime } from '../../../../api/format'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import {
   useAppointment,
   useCancelAppointment,
@@ -32,6 +33,7 @@ export function AppointmentPage() {
   const appointmentId = toUuid(appointmentParam)
   const { user } = useAuth()
   const appointment = useAppointment(appointmentId)
+  const timeZone = useClinicTimeZone()
   const confirm = useConfirmAppointment()
   const complete = useCompleteAppointment()
   const noShow = useNoShowAppointment()
@@ -84,7 +86,7 @@ export function AppointmentPage() {
           <dl className="facts">
             <dt>When</dt>
             <dd data-testid="appointment-when">
-              {formatDateTime(a.startsAt)} – {formatDateTime(a.endsAt)}
+              {formatDateTime(a.startsAt, timeZone)} – {formatTime(a.endsAt, timeZone)}
             </dd>
             <dt>Patient</dt>
             <dd>

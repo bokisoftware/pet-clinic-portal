@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import './AddVetRecordDialog.css'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import Dialog from '@mui/material/Dialog'
@@ -51,15 +52,15 @@ export function toVetRecordInput(v: VetRecordValues): CreateRecordInput {
     case 'visit': {
       const data: {
         diagnosis: string
-        medications: { name: string; dosage: string; durationDays: number }[]
+        medications: { name: string; dosage: string; durationDays?: number }[]
         followUpAt?: string
       } = {
         diagnosis: v.diagnosis.trim(),
-        medications: v.medications.map((m) => ({
-          name: m.name.trim(),
-          dosage: m.dosage.trim(),
-          durationDays: Number(m.durationDays),
-        })),
+        medications: v.medications.map((m) =>
+          m.durationDays
+            ? { name: m.name.trim(), dosage: m.dosage.trim(), durationDays: Number(m.durationDays) }
+            : { name: m.name.trim(), dosage: m.dosage.trim() },
+        ),
       }
       if (v.followUpAt) data.followUpAt = v.followUpAt
       return { kind: 'visit', occurredAt, data }
@@ -69,7 +70,7 @@ export function toVetRecordInput(v: VetRecordValues): CreateRecordInput {
   }
 }
 
-const EMPTY: VetRecordValues = {
+const emptyValues = (): VetRecordValues => ({
   kind: 'vaccination',
   occurredAt: nowLocalInput(),
   kg: '',
@@ -82,18 +83,22 @@ const EMPTY: VetRecordValues = {
   medications: [],
   followUpAt: '',
   text: '',
-}
+})
 
 export function AddVetRecordDialog({ open, onSubmit, onClose }: Props) {
-  const form = useForm<VetRecordValues>({ defaultValues: EMPTY })
+  const form = useForm<VetRecordValues>({ defaultValues: emptyValues() })
   const medications = useFieldArray({ control: form.control, name: 'medications' })
   const kind = form.watch('kind')
   const rootError = form.formState.errors.root?.message
 
+  useEffect(() => {
+    if (open) form.setValue('occurredAt', nowLocalInput())
+  }, [open, form])
+
   async function submit(values: VetRecordValues) {
     try {
       await onSubmit(toVetRecordInput(values))
-      form.reset({ ...EMPTY, kind: values.kind, occurredAt: nowLocalInput() })
+      form.reset({ ...emptyValues(), kind: values.kind })
       onClose()
     } catch (err) {
       const details = fieldErrorsOf(err)
@@ -221,7 +226,7 @@ export function AddVetRecordDialog({ open, onSubmit, onClose }: Props) {
                     <Controller
                       name={`medications.${i}.durationDays`}
                       control={form.control}
-                      rules={{ required: 'Required', validate: (v) => Number(v) >= 1 || 'Days ≥ 1' }}
+                      rules={{ validate: (v) => !v || Number(v) >= 1 || 'Days ≥ 1' }}
                       render={({ field, fieldState }) => (
                         <TextField
                           {...field}

@@ -4,11 +4,10 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import Chip from '@mui/material/Chip'
-import Alert from '@mui/material/Alert'
 import { Link as RouterLink, useParams } from 'react-router'
 import clsx from 'clsx'
-import { ApiError } from '../../../../api/client'
 import { formatDateTime } from '../../../../api/format'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { useAppointments, useCancelAppointment } from '../../../../api/hooks/useAppointments'
 import type { Appointment, AppointmentStatus } from '../../../../api/types'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
@@ -23,31 +22,36 @@ const STATUS_COLOR: Record<AppointmentStatus, 'default' | 'primary' | 'success' 
   no_show: 'error',
 }
 
+export const OWNER_CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000
+
 export function isOpenAppointment(a: Appointment): boolean {
   return a.status === 'requested' || a.status === 'confirmed'
+}
+
+export function isUpcoming(a: Appointment, now: number): boolean {
+  return isOpenAppointment(a) && Date.parse(a.endsAt) > now
+}
+
+export function canOwnerCancel(a: Appointment, now: number): boolean {
+  return isOpenAppointment(a) && Date.parse(a.startsAt) - now > OWNER_CANCEL_CUTOFF_MS
 }
 
 export function AppointmentsPage() {
   const { clinicSlug = '' } = useParams()
   const appointments = useAppointments()
+  const timeZone = useClinicTimeZone()
   const cancel = useCancelAppointment()
   const [cancelling, setCancelling] = useState<Appointment | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   async function onConfirmCancel() {
     if (!cancelling) return
-    setError(null)
-    try {
-      await cancel.mutateAsync({ id: cancelling.id })
-      setCancelling(null)
-    } catch (err) {
-      setCancelling(null)
-      setError(err instanceof ApiError ? err.message : 'Cancelling failed. Try again.')
-    }
+    await cancel.mutateAsync({ id: cancelling.id })
+    setCancelling(null)
   }
 
-  const upcoming = (appointments.data ?? []).filter(isOpenAppointment)
-  const past = (appointments.data ?? []).filter((a) => !isOpenAppointment(a)).reverse()
+  const now = Date.now()
+  const upcoming = (appointments.data ?? []).filter((a) => isUpcoming(a, now))
+  const past = (appointments.data ?? []).filter((a) => !isUpcoming(a, now)).reverse()
 
   function renderItem(a: Appointment) {
     return (
@@ -62,7 +66,7 @@ export function AppointmentsPage() {
             {a.petName}
           </Typography>
           <Typography className="when" variant="body2">
-            {formatDateTime(a.startsAt)} · {a.vetDisplayName}
+            {formatDateTime(a.startsAt, timeZone)} · {a.vetDisplayName}
           </Typography>
           <Typography className="reason" variant="body2">
             {a.reason}
@@ -75,7 +79,7 @@ export function AppointmentsPage() {
             color={STATUS_COLOR[a.status]}
             data-testid="appointment-status"
           />
-          {isOpenAppointment(a) && (
+          {canOwnerCancel(a, now) && (
             <Button
               size="small"
               color="error"
@@ -105,11 +109,6 @@ export function AppointmentsPage() {
           Book
         </Button>
       </div>
-      {error && (
-        <Alert severity="error" onClose={() => setError(null)} data-testid="appointments-error">
-          {error}
-        </Alert>
-      )}
       {appointments.isPending && <LoadingState label="Loading appointments" />}
       {appointments.isError && (
         <ErrorState message="Appointments could not be loaded." onRetry={() => void appointments.refetch()} />
@@ -121,18 +120,22 @@ export function AppointmentsPage() {
           </Typography>
           {upcoming.length === 0 && (
             <Typography className="empty" variant="body2" data-testid="appointments-empty">
-              None
+              Nothing booked
             </Typography>
           )}
           <div className="list" data-testid="appointments-upcoming">
             {upcoming.map(renderItem)}
           </div>
-          <Typography variant="h6" component="h3">
-            Past
-          </Typography>
-          <div className="list" data-testid="appointments-past">
-            {past.map(renderItem)}
-          </div>
+          {past.length > 0 && (
+            <>
+              <Typography variant="h6" component="h3">
+                Past
+              </Typography>
+              <div className="list" data-testid="appointments-past">
+                {past.map(renderItem)}
+              </div>
+            </>
+          )}
         </>
       )}
       <ConfirmDialog
@@ -140,7 +143,7 @@ export function AppointmentsPage() {
         title="Cancel this appointment?"
         confirmLabel="Cancel appointment"
         busy={cancel.isPending}
-        onConfirm={() => void onConfirmCancel()}
+        onConfirm={onConfirmCancel}
         onClose={() => setCancelling(null)}
       />
     </section>

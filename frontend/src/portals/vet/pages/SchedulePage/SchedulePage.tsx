@@ -8,8 +8,9 @@ import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { todayIso } from '../../../../api/format'
+import { dateIsoIn, todayIso } from '../../../../api/format'
 import { useAppointments } from '../../../../api/hooks/useAppointments'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import type { Appointment } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
@@ -39,8 +40,8 @@ export function windowFor(view: View, dateIso: string): { from: string; to: stri
   const count = view === 'day' ? 1 : 7
   const days = Array.from({ length: count }, (_, i) => shiftDays(start, i))
   return {
-    from: new Date(`${start}T00:00:00`).toISOString(),
-    to: new Date(`${shiftDays(start, count)}T00:00:00`).toISOString(),
+    from: new Date(`${shiftDays(start, -1)}T00:00:00`).toISOString(),
+    to: new Date(`${shiftDays(start, count + 1)}T00:00:00`).toISOString(),
     days,
   }
 }
@@ -69,15 +70,14 @@ export function SchedulePage() {
   const [date, setDate] = useState(todayIso())
   const window = windowFor(view, date)
   const appointments = useAppointments({ mine: scope === 'mine', from: window.from, to: window.to })
+  const timeZone = useClinicTimeZone()
 
   const byDay = new Map<string, Appointment[]>(window.days.map((d) => [d, []]))
   for (const a of appointments.data ?? []) {
-    const key = localDateIso(new Date(a.startsAt))
-    byDay.get(key)?.push(a)
+    byDay.get(dateIsoIn(a.startsAt, timeZone))?.push(a)
   }
 
   const today = todayIso()
-  const total = appointments.data?.length ?? 0
 
   return (
     <section className="schedule-page" data-testid="schedule-page">
@@ -88,12 +88,6 @@ export function SchedulePage() {
           </Typography>
           <Typography className="range" variant="subtitle1" component="p" data-testid="schedule-range">
             {rangeLabel(view, window.days)}
-            {appointments.isSuccess && (
-              <span className="count" data-testid="schedule-count">
-                {' · '}
-                {total} {total === 1 ? 'appointment' : 'appointments'}
-              </span>
-            )}
           </Typography>
         </div>
         <div className="controls">

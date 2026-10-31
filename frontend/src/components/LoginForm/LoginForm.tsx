@@ -19,7 +19,10 @@ export function LoginForm({ onSubmit, disabled = false }: Props) {
     try {
       await onSubmit(values)
     } catch (err) {
-      const message = err instanceof ApiError && err.status === 401 ? 'Invalid credentials' : 'Login failed'
+      const message =
+        err instanceof ApiError && err.status === 401
+          ? 'Invalid credentials'
+          : 'Logging in failed. Try again.'
       form.setError('root', { message })
     }
   }
@@ -73,7 +76,7 @@ export function LoginForm({ onSubmit, disabled = false }: Props) {
         disabled={disabled || form.formState.isSubmitting}
         data-testid="login-button"
       >
-        Login
+        Log in
       </Button>
     </form>
   )

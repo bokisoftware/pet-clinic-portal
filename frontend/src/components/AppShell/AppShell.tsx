@@ -98,9 +98,6 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
               </NavLink>
             ))}
           </nav>
-          <Typography variant="caption" className="footer-meta">
-            Pet Portal · {new Date().getFullYear()}
-          </Typography>
         </Container>
       </footer>
     </div>

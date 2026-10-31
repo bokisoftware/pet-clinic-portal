@@ -30,6 +30,12 @@ export function useNotifications() {
           ? { ...page, items: [notification, ...page.items.filter((n) => n.id !== notification.id)] }
           : page,
       )
+      if (notification.kind.startsWith('appointment.'))
+        void queryClient.invalidateQueries({ queryKey: ['appointments'] })
+      if (notification.kind === 'record.created') {
+        void queryClient.invalidateQueries({ queryKey: ['pets'] })
+        void queryClient.invalidateQueries({ queryKey: ['patients'] })
+      }
     }
     const onCount = ({ count }: { count: number }) => {
       queryClient.setQueryData(NOTIFICATIONS_UNREAD_KEY, { count })

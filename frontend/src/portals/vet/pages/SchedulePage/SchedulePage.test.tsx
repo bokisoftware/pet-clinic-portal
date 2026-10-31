@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { localDateIso, windowFor } from './SchedulePage'
 
 describe('SchedulePage windows', () => {
-  it('day view covers one local day', () => {
+  it('day view shows one day and fetches a day either side, so clinic-time bucketing never misses one', () => {
     const w = windowFor('day', '2026-06-17')
     expect(w.days).toEqual(['2026-06-17'])
-    expect(new Date(w.to).getTime() - new Date(w.from).getTime()).toBe(24 * 3_600_000)
+    expect(new Date(w.to).getTime() - new Date(w.from).getTime()).toBe(3 * 24 * 3_600_000)
   })
 
   it('week view starts on Monday and covers seven days', () => {

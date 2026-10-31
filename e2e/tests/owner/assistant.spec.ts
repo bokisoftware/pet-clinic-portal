@@ -31,7 +31,7 @@ test.describe('owner assistant', () => {
   }) => {
     await loginViaUi(page, 'samRiversSouth')
     await page.goto(`/portal/${clinic('southTails').slug}/assistant`)
-    await page.getByTestId('assistant-question-input').fill('Is Biscuit eating enough hay for her teeth?')
+    await page.getByTestId('assistant-question-input').fill("Are Biscuit's teeth wearing down properly?")
     await page.getByTestId('assistant-send-button').click()
     await expect(page.getByTestId('assistant-answer').first()).toBeVisible()
     await expect(page.getByTestId('citation-item').first()).toHaveText('Rabbit dental health basics')

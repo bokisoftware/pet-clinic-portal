@@ -106,11 +106,6 @@
     color: var(--mui-palette-primary-dark);
   }
 
-  .footer-meta {
-    align-self: flex-end;
-    white-space: nowrap;
-  }
-
   &.admin .MuiAppBar-root {
     background: var(--mui-palette-grey-900);
   }
@@ -151,10 +146,6 @@
       gap: 16px;
       padding-top: 20px;
       padding-bottom: 20px;
-    }
-
-    .footer-meta {
-      align-self: flex-start;
     }
   }
 }
