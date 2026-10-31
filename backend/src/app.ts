@@ -19,6 +19,7 @@ import { adminController } from './controllers/admin.controller.js'
 import { appointmentsController } from './controllers/appointments.controller.js'
 import { assistantController } from './controllers/assistant.controller.js'
 import { authController } from './controllers/auth.controller.js'
+import { clientsController } from './controllers/clients.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { notificationsController } from './controllers/notifications.controller.js'
 import { patientsController } from './controllers/patients.controller.js'
@@ -49,6 +50,7 @@ import { HealthResponse } from './schemas/common.schema.js'
 import { AdminService } from './services/admin.service.js'
 import { AssistantService } from './services/assistant.service.js'
 import { AuthService } from './services/auth.service.js'
+import { ClientsService } from './services/clients.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { NotificationsService } from './services/notifications.service.js'
 import { MAX_PHOTO_BYTES, PetPhotosService } from './services/pet-photos.service.js'
@@ -72,6 +74,7 @@ export type Repos = {
 export type Services = {
   auth: AuthService
   clinics: ClinicsService
+  clients: ClientsService
   pets: PetsService
   petPhotos: PetPhotosService
   records: RecordsService
@@ -138,6 +141,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       notifications,
       clock,
     ),
+    clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
     petPhotos: new PetPhotosService(repos.pets, repos.owners, repos.petPhotos, clock),
     records: new RecordsService(repos.records, repos.pets, repos.owners, notifications, provider, clock),
@@ -270,6 +274,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     prefix: '/api/v1',
   })
   await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
+  await app.register(clientsController(deps.services.clients), { prefix: '/api/v1/clients' })
   await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' })
   await app.register(
     patientsController(deps.services.pets, deps.services.petPhotos, deps.services.appointments),

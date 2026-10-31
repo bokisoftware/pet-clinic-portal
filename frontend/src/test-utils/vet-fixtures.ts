@@ -56,6 +56,7 @@ export function patient(
       displayName: 'Mia Owner',
       email: 'mia@example.com',
       phone: '+381 60 123 4567',
+      portalActive: true,
       ...owner,
     },
   }
@@ -84,7 +85,7 @@ export const team: StaffDetail[] = [
     id: '77777777-7777-4777-8777-777777777777',
     displayName: 'Dr Old Timer',
     specialties: [],
-    email: 'old@northpaws.test',
+    email: 'old@test.com',
     isActive: false,
     isManager: false,
     clinicId: clinic.id,

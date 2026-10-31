@@ -78,6 +78,13 @@
       "when": 1793467131811,
       "tag": "0010_clinic_name_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793481311599,
+      "tag": "0011_client_invites",
+      "breakpoints": true
     }
   ]
 }

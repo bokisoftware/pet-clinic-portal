@@ -8,6 +8,7 @@ export interface UsersRepo {
   findAdminByEmail(email: string): Promise<User | undefined>
   findVetByEmail(email: string): Promise<User | undefined>
   findOwnerByEmail(clinicId: string, email: string): Promise<User | undefined>
+  findByInviteTokenHash(tokenHash: string): Promise<User | undefined>
   listActiveVets(clinicId: string): Promise<User[]>
   findVet(clinicId: string, userId: string): Promise<User | undefined>
   create(row: NewUser): Promise<User>
@@ -64,6 +65,11 @@ export class UsersRepository implements UsersRepo {
       .from(users)
       .where(and(eq(users.clinicId, clinicId), eq(users.email, email), eq(users.role, 'owner')))
       .limit(1)
+    return row
+  }
+
+  async findByInviteTokenHash(tokenHash: string): Promise<User | undefined> {
+    const [row] = await this.db.select().from(users).where(eq(users.inviteTokenHash, tokenHash)).limit(1)
     return row
   }
 

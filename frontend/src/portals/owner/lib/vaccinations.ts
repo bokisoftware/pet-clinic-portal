@@ -1,3 +1,4 @@
+import { addDaysIso } from '../../../api/format'
 import type { RecordItem } from '../../../api/types'
 
 export type VaccinationState = 'overdue' | 'due' | 'current'
@@ -11,12 +12,6 @@ export type VaccinationDue = {
 }
 
 export const DUE_SOON_DAYS = 45
-
-export function addDaysIso(dateIso: string, days: number): string {
-  const date = new Date(`${dateIso}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
-}
 
 export function vaccinationStateOf(nextDueAt: string, today: string): VaccinationState {
   if (nextDueAt < today) return 'overdue'

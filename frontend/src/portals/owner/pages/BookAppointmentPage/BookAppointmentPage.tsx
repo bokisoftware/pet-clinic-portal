@@ -26,7 +26,7 @@ import { formatWeekdayDate } from '../../lib/dates'
 import { ClinicStaffPicker } from './ClinicStaffPicker'
 import { PetPicker } from './PetPicker'
 import { ReviewStep } from './ReviewStep'
-import { TimeStep } from './TimeStep'
+import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker'
 
 const PET = 0
 const VET = 1
@@ -145,7 +145,7 @@ export function BookAppointmentPage() {
               />
             )}
             {step === TIME && (
-              <TimeStep
+              <AppointmentTimePicker
                 clinicSlug={clinicSlug}
                 vetUserId={vetUserId}
                 date={date}

@@ -55,7 +55,7 @@ export function useAvailability(
   })
 }
 
-function useAppointmentMutation<TVars>(mutationFn: (vars: TVars) => Promise<unknown>) {
+function useAppointmentMutation<TVars, TResult>(mutationFn: (vars: TVars) => Promise<TResult>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,

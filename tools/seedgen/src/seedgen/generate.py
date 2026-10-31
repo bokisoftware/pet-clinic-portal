@@ -60,6 +60,8 @@ LONG_HOURS: Hours = {
     "sun": None,
 }
 
+EMAIL_DOMAIN = "test.com"
+
 
 @dataclass(frozen=True)
 class ClinicPlan:
@@ -69,16 +71,13 @@ class ClinicPlan:
     address: str
     timezone: str
     hours: Hours
-    email_domain: str
     new_vets: int
     new_owners: int
 
 
 CLINIC_PLANS = (
-    ClinicPlan("northPaws", "north-paws", "", "", "Europe/Berlin", WEEKDAY_HOURS, "northpaws.test", 2, 160),
-    ClinicPlan(
-        "southTails", "south-tails", "", "", "America/New_York", OFFICE_HOURS, "southtails.test", 2, 140
-    ),
+    ClinicPlan("northPaws", "north-paws", "", "", "Europe/Berlin", WEEKDAY_HOURS, 2, 160),
+    ClinicPlan("southTails", "south-tails", "", "", "America/New_York", OFFICE_HOURS, 2, 140),
     ClinicPlan(
         "canalStreet",
         "canal-street",
@@ -86,7 +85,6 @@ CLINIC_PLANS = (
         "41 Prinsengracht",
         "Europe/Amsterdam",
         LONG_HOURS,
-        "canalstreet.test",
         3,
         100,
     ),
@@ -97,7 +95,6 @@ CLINIC_PLANS = (
         "300 Lake Shore Drive",
         "America/Chicago",
         WEEKDAY_HOURS,
-        "prairie.test",
         3,
         90,
     ),
@@ -317,7 +314,7 @@ class Generator:
             {
                 "id": vet.id,
                 "clinicId": self.clinic_id(plan),
-                "email": self.unique_email(f"{first}.{last}".lower(), plan.email_domain),
+                "email": self.unique_email(f"{first}.{last}".lower(), EMAIL_DOMAIN),
                 "displayName": f"Dr. {first} {last}",
                 "specialties": specialties,
                 "isManager": is_manager,
@@ -343,7 +340,7 @@ class Generator:
                 "userId": user_id,
                 "ownerId": owner_id,
                 "clinicId": self.clinic_id(plan),
-                "email": self.unique_email(f"{first}.{last}".lower(), "mail.test"),
+                "email": self.unique_email(f"{first}.{last}".lower(), EMAIL_DOMAIN),
                 "displayName": f"{first} {last}",
                 "phone": self.phone_number(),
             }

@@ -83,7 +83,7 @@ describe('useAuth', () => {
       address: 'Main 1',
       timezone: 'Europe/Belgrade',
       displayName: 'Dr New',
-      email: 'new@clinic.test',
+      email: 'new@test.com',
       password: 'Passw0rd!',
     }
     await act(async () => {

@@ -18,7 +18,7 @@
   "users": {
     "admin": {
       "id": "00000000-0000-4000-8000-000200000001",
-      "email": "admin@petportal.test",
+      "email": "admin@test.com",
       "role": "admin",
       "clinic": null,
       "displayName": "Portal Admin",
@@ -26,7 +26,7 @@
     },
     "anaNovak": {
       "id": "00000000-0000-4000-8000-000200000002",
-      "email": "ana.novak@northpaws.test",
+      "email": "ana.novak@test.com",
       "role": "vet",
       "clinic": "northPaws",
       "displayName": "Dr. Ana Novak",
@@ -34,7 +34,7 @@
     },
     "benCarter": {
       "id": "00000000-0000-4000-8000-000200000003",
-      "email": "ben.carter@northpaws.test",
+      "email": "ben.carter@test.com",
       "role": "vet",
       "clinic": "northPaws",
       "displayName": "Dr. Ben Carter",
@@ -42,7 +42,7 @@
     },
     "weiChen": {
       "id": "00000000-0000-4000-8000-000200000004",
-      "email": "wei.chen@southtails.test",
+      "email": "wei.chen@test.com",
       "role": "vet",
       "clinic": "southTails",
       "displayName": "Dr. Wei Chen",
@@ -50,7 +50,7 @@
     },
     "luciaRomero": {
       "id": "00000000-0000-4000-8000-000200000005",
-      "email": "lucia.romero@southtails.test",
+      "email": "lucia.romero@test.com",
       "role": "vet",
       "clinic": "southTails",
       "displayName": "Dr. Lucia Romero",
@@ -58,7 +58,7 @@
     },
     "miaWalker": {
       "id": "00000000-0000-4000-8000-000200000006",
-      "email": "mia.walker@petportal.test",
+      "email": "mia.walker@test.com",
       "role": "owner",
       "clinic": "northPaws",
       "displayName": "Mia Walker",
@@ -66,7 +66,7 @@
     },
     "samRiversNorth": {
       "id": "00000000-0000-4000-8000-000200000007",
-      "email": "sam.rivers@petportal.test",
+      "email": "sam.rivers@test.com",
       "role": "owner",
       "clinic": "northPaws",
       "displayName": "Sam Rivers",
@@ -74,7 +74,7 @@
     },
     "noahReed": {
       "id": "00000000-0000-4000-8000-000200000008",
-      "email": "noah.reed@petportal.test",
+      "email": "noah.reed@test.com",
       "role": "owner",
       "clinic": "southTails",
       "displayName": "Noah Reed",
@@ -82,7 +82,7 @@
     },
     "samRiversSouth": {
       "id": "00000000-0000-4000-8000-000200000009",
-      "email": "sam.rivers@petportal.test",
+      "email": "sam.rivers@test.com",
       "role": "owner",
       "clinic": "southTails",
       "displayName": "Sam Rivers",

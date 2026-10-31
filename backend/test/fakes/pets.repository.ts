@@ -34,7 +34,9 @@ export class FakePetsRepository implements PetsRepo {
   constructor(
     private readonly owners: FakeOwnersRepository,
     private readonly users: FakeUsersRepository,
-  ) {}
+  ) {
+    owners.petRows = () => this.rows
+  }
 
   async create(row: NewPet): Promise<Pet> {
     const created = materializePet(row)
@@ -95,6 +97,12 @@ export class FakePetsRepository implements PetsRepo {
     const owner = this.owners.rows.find((o) => o.id === pet.ownerId)
     const user = owner ? this.users.rows.find((u) => u.id === owner.userId) : undefined
     if (!owner || !user) return undefined
-    return { pet, owner, ownerDisplayName: user.displayName, ownerEmail: user.email }
+    return {
+      pet,
+      owner,
+      ownerDisplayName: user.displayName,
+      ownerEmail: user.email,
+      ownerPortalActive: user.passwordHash !== null,
+    }
   }
 }

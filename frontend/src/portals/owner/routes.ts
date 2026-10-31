@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import type { RouteObject } from 'react-router'
 import { RoleGate } from '../../app/Router/RoleGate'
+import { ActivatePage } from '../../pages/ActivatePage'
 import { OwnerLoginPage } from '../../pages/OwnerLoginPage'
 import { RegisterPage } from '../../pages/RegisterPage'
 import { OwnerShell } from './OwnerShell'
@@ -17,6 +18,7 @@ import { PetListPage } from './pages/PetListPage'
 export const ownerRoutes: RouteObject[] = [
   { index: true, Component: OwnerLoginPage },
   { path: 'register', Component: RegisterPage },
+  { path: 'activate', Component: ActivatePage },
   {
     element: createElement(RoleGate, { role: 'owner' }),
     children: [

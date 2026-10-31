@@ -1,4 +1,4 @@
-export const DURATIONS = [15, 30, 60] as const
+import { DURATIONS } from '../../../lib/booking'
 
 export const BOOKING_STEPS = ['Pet', 'Vet', 'Time', 'Reason', 'Review'] as const
 

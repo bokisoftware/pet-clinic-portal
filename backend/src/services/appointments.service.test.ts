@@ -178,6 +178,27 @@ describe('AppointmentsService', () => {
       await expect(book({ startsAt: '2026-06-15T08:15:00.000Z', vetUserId: vetA2.sub })).resolves.toBeTruthy()
     })
 
+    it('a vet books any patient of the clinic as confirmed, with no lead time, and tells the owner and the assigned vet', async () => {
+      clock.set(new Date('2026-06-15T07:50:00.000Z'))
+      const v = await book({ vetUserId: vetA2.sub }, vetA)
+      expect(v.appointment).toMatchObject({ clinicId: clinicA, status: 'confirmed', vetUserId: vetA2.sub })
+      const recipients = notifications.repo.rows.map((n) => [n.recipientUserId, n.kind])
+      expect(recipients).toEqual(
+        expect.arrayContaining([
+          [mia.sub, 'appointment.confirmed'],
+          [vetA2.sub, 'appointment.confirmed'],
+        ]),
+      )
+      expect(recipients.some(([recipient]) => recipient === vetA.sub)).toBe(false)
+    })
+
+    it('a vet cannot book in the past or a patient of another clinic', async () => {
+      await expect(book({ startsAt: '2026-06-14T08:00:00.000Z' }, vetA)).rejects.toBeInstanceOf(
+        ValidationError,
+      )
+      await expect(book({ vetUserId: vetB.sub }, vetB)).rejects.toBeInstanceOf(NotFoundError)
+    })
+
     it('an archived pet cannot be booked', async () => {
       await pets.update(clinicA, maxId, { archivedAt: new Date() })
       await expect(book()).rejects.toBeInstanceOf(ValidationError)

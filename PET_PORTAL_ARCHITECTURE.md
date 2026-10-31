@@ -815,15 +815,15 @@ Dev stack (`make up`): frontend at `http://localhost:5173`, API at `http://local
 
 | # | Role | Clinic | Email | Password | Login URL (dev) | Lands on |
 |---|---|---|---|---|---|---|
-| 1 | admin | — | `admin@petportal.test` | `Passw0rd!` | `/admin/login` | `/admin/clinics` |
-| 2 | vet | north-paws | `ana.novak@northpaws.test` | `Passw0rd!` | `/` | `/clinic/schedule` |
-| 3 | vet | north-paws | `ben.carter@northpaws.test` | `Passw0rd!` | `/` | `/clinic/schedule` |
-| 4 | vet | south-tails | `wei.chen@southtails.test` | `Passw0rd!` | `/` | `/clinic/schedule` |
-| 5 | vet | south-tails | `lucia.romero@southtails.test` | `Passw0rd!` | `/` | `/clinic/schedule` |
-| 6 | owner | north-paws | `mia.walker@petportal.test` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
-| 7 | owner | north-paws | `sam.rivers@petportal.test` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
-| 8 | owner | south-tails | `noah.reed@petportal.test` | `Passw0rd!` | `/portal/south-tails` | `/portal/south-tails/pets` |
-| 9 | owner | south-tails | `sam.rivers@petportal.test` | `Passw0rd!` | `/portal/south-tails` | `/portal/south-tails/pets` |
+| 1 | admin | — | `admin@test.com` | `Passw0rd!` | `/admin/login` | `/admin/clinics` |
+| 2 | vet | north-paws | `ana.novak@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 3 | vet | north-paws | `ben.carter@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 4 | vet | south-tails | `wei.chen@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 5 | vet | south-tails | `lucia.romero@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 6 | owner | north-paws | `mia.walker@test.com` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
+| 7 | owner | north-paws | `sam.rivers@test.com` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
+| 8 | owner | south-tails | `noah.reed@test.com` | `Passw0rd!` | `/portal/south-tails` | `/portal/south-tails/pets` |
+| 9 | owner | south-tails | `sam.rivers@test.com` | `Passw0rd!` | `/portal/south-tails` | `/portal/south-tails/pets` |
 
 Rows 7 and 9 are the same email at two clinics: two accounts, two different pets. Logging in at `/portal/north-paws` with Sam's credentials must never show Biscuit (south-tails), and vice versa.
 

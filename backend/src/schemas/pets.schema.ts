@@ -43,6 +43,8 @@ export const CreatePetBody = Type.Object({
   microchip: Type.Optional(Nullable(Type.String({ maxLength: 40 }))),
 })
 
+export const CreatePatientBody = Type.Composite([Type.Object({ ownerId: Id }), CreatePetBody])
+
 export const UpdatePetBody = Type.Partial(CreatePetBody)
 
 export const PhotoUploadBody = Type.Object({
@@ -58,7 +60,13 @@ export const ArchivePetResponse = Type.Object({ pet: PetResponse, cancelledAppoi
 export const PatientResponse = Type.Object(
   {
     pet: PetResponse,
-    owner: Type.Object({ id: Id, displayName: Type.String(), email: Type.String(), phone: Type.String() }),
+    owner: Type.Object({
+      id: Id,
+      displayName: Type.String(),
+      email: Type.String(),
+      phone: Type.String(),
+      portalActive: Type.Boolean(),
+    }),
   },
   { $id: 'Patient' },
 )

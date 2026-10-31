@@ -194,6 +194,45 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(screen.queryByText('30.0 kg')).not.toBeInTheDocument())
   })
 
+  it('books an appointment for this patient and opens it', async () => {
+    server.use(
+      http.get('/api/v1/clinics/:slug/staff', () => HttpResponse.json([])),
+      http.get('/api/v1/clinics/:slug/availability', () =>
+        HttpResponse.json({ date: '', timezone: 'UTC', vetUserId: '', durationMinutes: 30, slots: [] }),
+      ),
+    )
+    const { user } = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE })
+    await user.click(await screen.findByTestId('book-appointment-button'))
+    const sheet = await screen.findByTestId('vet-booking-dialog')
+    expect(within(sheet).getByRole('heading', { name: 'Book Rex' })).toBeInTheDocument()
+    await user.click(within(sheet).getByTestId('cancel-button'))
+    await waitFor(() => expect(screen.queryByTestId('vet-booking-dialog')).not.toBeInTheDocument())
+  })
+
+  it('offers a portal invite only for an owner without portal access', async () => {
+    const { user, unmount } = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE })
+    await user.click(await screen.findByTestId('patient-actions-button'))
+    expect(screen.queryByTestId('invite-owner-button')).not.toBeInTheDocument()
+    unmount()
+    current = patient(PET_ID, { name: 'Rex' }, { portalActive: false })
+    server.use(
+      http.post('/api/v1/clients/:id/invite', () =>
+        HttpResponse.json({
+          path: '/portal/north-paws/activate?token=t',
+          expiresAt: '2026-06-22T10:00:00.000Z',
+        }),
+      ),
+    )
+    const second = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE })
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
+    await second.user.click(await screen.findByTestId('patient-actions-button'))
+    await second.user.click(await screen.findByTestId('invite-owner-button'))
+    await screen.findByTestId('invite-link-input')
+    await second.user.click(screen.getByTestId('copy-invite-button'))
+    expect(await screen.findByTestId('patient-notice')).toHaveTextContent('Invite link copied')
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/portal/north-paws/activate?token=t`)
+  })
+
   it('shows an archived badge and empty panels for a patient without history', async () => {
     current = patient(PET_ID, {
       archivedAt: '2026-01-01T00:00:00Z',

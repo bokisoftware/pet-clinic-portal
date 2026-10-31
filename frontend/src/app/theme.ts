@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material/styles'
 
 export const theme = createTheme({
-  cssVariables: true,
+  cssVariables: { colorSchemeSelector: 'class' },
   palette: {
     primary: { main: '#1f6b62', light: '#4e9a90', dark: '#154f49', contrastText: '#ffffff' },
     secondary: { main: '#c7742a', light: '#e3a46a', dark: '#9a5617', contrastText: '#ffffff' },

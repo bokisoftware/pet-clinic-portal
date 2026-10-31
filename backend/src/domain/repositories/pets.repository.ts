@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, isNull, lt } from 'drizzle-orm'
+import { and, count, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { clinics } from '../schema/clinics.js'
 import { owners, type Owner } from '../schema/owners.js'
@@ -6,7 +6,21 @@ import { pets, type NewPet, type Pet } from '../schema/pets.js'
 import { users } from '../schema/users.js'
 import { inClinic } from './_scoped.js'
 
-export type PatientRow = { pet: Pet; owner: Owner; ownerDisplayName: string; ownerEmail: string }
+export type PatientRow = {
+  pet: Pet
+  owner: Owner
+  ownerDisplayName: string
+  ownerEmail: string
+  ownerPortalActive: boolean
+}
+
+const patientColumns = {
+  pet: pets,
+  owner: owners,
+  ownerDisplayName: users.displayName,
+  ownerEmail: users.email,
+  ownerPortalActive: sql<boolean>`${users.passwordHash} is not null`,
+}
 
 export type ClinicPatientCount = { clinicId: string; clinicName: string; count: number }
 
@@ -69,7 +83,7 @@ export class PetsRepository implements PetsRepo {
 
   async listPatients(clinicId: string, opts: { includeArchived?: boolean } = {}): Promise<PatientRow[]> {
     const rows = await this.db
-      .select({ pet: pets, owner: owners, ownerDisplayName: users.displayName, ownerEmail: users.email })
+      .select(patientColumns)
       .from(pets)
       .innerJoin(owners, eq(owners.id, pets.ownerId))
       .innerJoin(users, eq(users.id, owners.userId))
@@ -80,7 +94,7 @@ export class PetsRepository implements PetsRepo {
 
   async findPatient(clinicId: string, petId: string): Promise<PatientRow | undefined> {
     const [row] = await this.db
-      .select({ pet: pets, owner: owners, ownerDisplayName: users.displayName, ownerEmail: users.email })
+      .select(patientColumns)
       .from(pets)
       .innerJoin(owners, eq(owners.id, pets.ownerId))
       .innerJoin(users, eq(users.id, owners.userId))

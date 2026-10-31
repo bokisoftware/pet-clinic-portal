@@ -3,6 +3,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '.
 import type { Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
+import type { Owner } from '../domain/schema/owners.js'
 import type { PatientRow, PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { Appointment } from '../domain/schema/appointments.js'
 import type { Pet, PetSex, PetSpecies } from '../domain/schema/pets.js'
@@ -37,6 +38,24 @@ export class PetsService {
 
   async create(actor: Actor, input: CreatePetInput): Promise<Pet> {
     const owner = await requireOwner(this.owners, actor)
+    return this.createFor(owner, input)
+  }
+
+  async createPatient(actor: Actor, ownerId: string, input: CreatePetInput): Promise<PatientRow> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff add patients')
+    const clinicId = clinicFor(actor, undefined)
+    const owner = await this.owners.findById(clinicId, ownerId)
+    if (!owner)
+      throw new ValidationError('Unknown client', [
+        { path: 'ownerId', message: 'Not a client of this clinic' },
+      ])
+    const pet = await this.createFor(owner, input)
+    const row = await this.pets.findPatient(clinicId, pet.id)
+    if (!row) throw new NotFoundError('Patient not found')
+    return row
+  }
+
+  private async createFor(owner: Owner, input: CreatePetInput): Promise<Pet> {
     validatePetFields(input, this.clock.now())
     const microchip = normalizeChip(input.microchip)
     if (microchip && (await this.pets.findByMicrochip(owner.clinicId, microchip))) {

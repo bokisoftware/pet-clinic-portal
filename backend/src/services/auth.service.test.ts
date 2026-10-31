@@ -189,7 +189,7 @@ describe('AuthService', () => {
         address: '1 Main St',
         timezone: 'Europe/Belgrade',
         displayName: 'Dr Jovana',
-        email: 'Jovana@Happy.test',
+        email: 'Jovana@Test.com',
         password: 'Passw0rd!',
         ...over,
       })
@@ -198,7 +198,7 @@ describe('AuthService', () => {
       const result = await signup()
       expect(result.user).toMatchObject({
         role: 'vet',
-        email: 'jovana@happy.test',
+        email: 'jovana@test.com',
         clinicSlug: 'happy-tails-clinic',
         isManager: true,
       })
@@ -216,12 +216,12 @@ describe('AuthService', () => {
         timezone: 'UTC',
         openingHours: hours,
       })
-      const second = await signup({ clinicName: 'Happy Tails', email: 'x@happy.test' })
+      const second = await signup({ clinicName: 'Happy Tails', email: 'x@test.com' })
       expect(second.user.clinicSlug).toBe('happy-tails-2')
-      await expect(signup({ clinicName: 'happy tails', email: 'y@happy.test' })).rejects.toBeInstanceOf(
+      await expect(signup({ clinicName: 'happy tails', email: 'y@test.com' })).rejects.toBeInstanceOf(
         ConflictError,
       )
-      await expect(signup({ clinicName: 'New One', email: 'X@happy.test' })).rejects.toBeInstanceOf(
+      await expect(signup({ clinicName: 'New One', email: 'X@test.com' })).rejects.toBeInstanceOf(
         ConflictError,
       )
       await expect(signup({ clinicName: 'Admin Clinic', email: 'admin@x.com' })).rejects.toBeInstanceOf(
@@ -236,11 +236,11 @@ describe('AuthService', () => {
       const first = await signup({
         timezone: 'europe/belgrade',
         clinicName: 'Zone Clinic',
-        email: 'z@zone.test',
+        email: 'z@test.com',
       })
       expect((await clinics.findBySlug(first.user.clinicSlug ?? ''))?.timezone).toBe('Europe/Belgrade')
       await expect(
-        signup({ clinicName: 'Offset', email: 'o@zone.test', timezone: '+01:00' }),
+        signup({ clinicName: 'Offset', email: 'o@test.com', timezone: '+01:00' }),
       ).rejects.toBeInstanceOf(ValidationError)
       for (let i = 0; i < MAX_SIGNUPS_PER_WINDOW; i++)
         await service
@@ -250,7 +250,7 @@ describe('AuthService', () => {
               address: 'x',
               timezone: 'UTC',
               displayName: 'F',
-              email: `f${i}@flood.test`,
+              email: `f${i}@test.com`,
               password: 'Passw0rd!',
             },
             '203.0.113.9',
@@ -263,7 +263,7 @@ describe('AuthService', () => {
             address: 'x',
             timezone: 'UTC',
             displayName: 'F',
-            email: 'more@flood.test',
+            email: 'more@test.com',
             password: 'Passw0rd!',
           },
           '203.0.113.9',
@@ -288,7 +288,7 @@ describe('AuthService', () => {
         address: 'x',
         timezone: 'UTC',
         displayName: 'V',
-        email: 'v@place.test',
+        email: 'v@test.com',
         password: 'Passw0rd!',
       })
       await expect(service.updateProfile(vet.user.id, { phone: '+1 2' })).rejects.toBeInstanceOf(

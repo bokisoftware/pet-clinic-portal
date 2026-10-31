@@ -1,4 +1,5 @@
 import './SchedulePage.css'
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import LinearProgress from '@mui/material/LinearProgress'
@@ -12,7 +13,8 @@ import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { useSearchParams } from 'react-router'
+import AddIcon from '@mui/icons-material/Add'
+import { useNavigate, useSearchParams } from 'react-router'
 import { dateIsoIn } from '../../../../api/format'
 import { useAppointments } from '../../../../api/hooks/useAppointments'
 import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics'
@@ -22,6 +24,8 @@ import { useAuth } from '../../../../auth/useAuth'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PageHeader } from '../../../../components/PageHeader'
+import { toShortId } from '../../../../lib/ids'
+import { VetBookingDialog } from '../../components/VetBookingDialog'
 import { AgendaList } from './AgendaList'
 import type { Scope, View } from './calendar'
 import { CalendarGrid } from './CalendarGrid'
@@ -92,6 +96,8 @@ export function SchedulePage() {
   const view: View = params.get('view') === 'day' || (phone && params.get('view') !== 'week') ? 'day' : 'week'
   const scope: Scope = params.get('scope') === 'clinic' ? 'clinic' : 'mine'
   const { user } = useAuth()
+  const navigate = useNavigate()
+  const [booking, setBooking] = useState(false)
   const clinic = useClinic(user?.clinicSlug ?? undefined)
   const staff = useClinicStaff(user?.clinicSlug ?? undefined)
   const timeZone = clinic.data?.timezone
@@ -146,6 +152,14 @@ export function SchedulePage() {
         title="Schedule"
         actions={
           <Stack direction="row" className="switches">
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => setBooking(true)}
+              data-testid="new-appointment-button"
+            >
+              New appointment
+            </Button>
             <ToggleButtonGroup
               exclusive
               size="small"
@@ -176,6 +190,12 @@ export function SchedulePage() {
             </ToggleButtonGroup>
           </Stack>
         }
+      />
+      <VetBookingDialog
+        open={booking}
+        date={date}
+        onClose={() => setBooking(false)}
+        onBooked={(appointment) => void navigate(`/clinic/appointments/${toShortId(appointment.id)}`)}
       />
       <Stack direction="row" className="navigation">
         <Button

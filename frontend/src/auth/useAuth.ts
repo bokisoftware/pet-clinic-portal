@@ -2,10 +2,13 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { refreshSession } from '../api/client'
 import {
+  activateRequest,
   loginRequest,
   logoutRequest,
   registerRequest,
   signupRequest,
+  type ActivateInput,
+  type AuthResult,
   type LoginInput,
   type RegisterInput,
   type SignupInput,
@@ -26,25 +29,26 @@ export function useAuth() {
   const state = useSyncExternalStore(subscribeAuth, getAuthState, getAuthState)
   const queryClient = useQueryClient()
 
-  async function login(input: LoginInput) {
-    const result = await loginRequest(input)
+  function start(result: AuthResult) {
     queryClient.clear()
     setSession(result.accessToken, result.user)
     return result.user
+  }
+
+  async function login(input: LoginInput) {
+    return start(await loginRequest(input))
   }
 
   async function register(input: RegisterInput) {
-    const result = await registerRequest(input)
-    queryClient.clear()
-    setSession(result.accessToken, result.user)
-    return result.user
+    return start(await registerRequest(input))
   }
 
   async function signup(input: SignupInput) {
-    const result = await signupRequest(input)
-    queryClient.clear()
-    setSession(result.accessToken, result.user)
-    return result.user
+    return start(await signupRequest(input))
+  }
+
+  async function activate(input: ActivateInput) {
+    return start(await activateRequest(input))
   }
 
   async function logout() {
@@ -53,5 +57,5 @@ export function useAuth() {
     await logoutRequest().catch(() => undefined)
   }
 
-  return { ...state, login, register, signup, logout }
+  return { ...state, login, register, signup, activate, logout }
 }

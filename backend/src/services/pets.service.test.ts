@@ -57,6 +57,23 @@ describe('PetsService', () => {
   const max = () => service.create(mia, { name: 'Max', species: 'dog', sex: 'male', microchip: '985-1' })
 
   describe('create', () => {
+    it('a vet adds a patient for a client of the clinic; owners and other clinics cannot', async () => {
+      const row = await service.createPatient(vetA, miaOwnerId, {
+        name: ' Bo ',
+        species: 'cat',
+        sex: 'female',
+      })
+      expect(row.pet).toMatchObject({ name: 'Bo', clinicId: CLINIC_A, ownerId: miaOwnerId })
+      expect(row).toMatchObject({ ownerDisplayName: 'Mia', ownerPortalActive: true })
+      await expect(
+        service.createPatient(mia, miaOwnerId, { name: 'X', species: 'cat', sex: 'female' }),
+      ).rejects.toBeInstanceOf(ForbiddenError)
+      const noahOwner = owners.rows.find((o) => o.userId === noah.sub)?.id ?? ''
+      await expect(
+        service.createPatient(vetA, noahOwner, { name: 'X', species: 'cat', sex: 'female' }),
+      ).rejects.toBeInstanceOf(ValidationError)
+    })
+
     it("copies the clinic from the owner's account, never from the request", async () => {
       const pet = await max()
       expect(pet.clinicId).toBe(CLINIC_A)

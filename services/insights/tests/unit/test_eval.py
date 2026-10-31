@@ -94,7 +94,7 @@ def fake_portal(request: httpx.Request) -> httpx.Response:
     if path == "/api/v1/pets":
         return httpx.Response(200, json=[{"id": "pet-1", "name": "Max"}])
     if path == "/api/v1/pets/pet-1/assistant":
-        assert request.headers["authorization"] == "Bearer token-mia@example.test"
+        assert request.headers["authorization"] == "Bearer token-mia@test.com"
         question = json.loads(request.content)["question"]
         label = "Ears" if "ear" in question else "Other"
         return httpx.Response(200, json={"answer": "...", "citations": [{"articleId": "a", "label": label}]})
@@ -105,7 +105,7 @@ def case(case_id: str, question: str, pet: str = "Max", expected: str = "Ears") 
     return RetrievalCase(
         id=case_id,
         clinic_slug="north-paws",
-        email="mia@example.test",
+        email="mia@test.com",
         pet=pet,
         question=question,
         expected_title=expected,
@@ -118,7 +118,7 @@ async def test_run_retrieval_against_a_fake_portal() -> None:
         "http://portal.test", cases, "Passw0rd!", 5, transport=httpx.MockTransport(fake_portal)
     )
     assert [item.rank for item in outcomes] == [1, None, None]
-    assert outcomes[2].error == "mia@example.test has no pet named Rex"
+    assert outcomes[2].error == "mia@test.com has no pet named Rex"
 
 
 async def test_login_failure_is_reported_per_case() -> None:
@@ -145,7 +145,7 @@ def test_main_writes_table_and_json(
 ) -> None:
     cases_file = tmp_path / "cases.yaml"
     cases_file.write_text(
-        "cases:\n  - id: ears\n    clinicSlug: north-paws\n    email: mia@example.test\n    pet: Max\n"
+        "cases:\n  - id: ears\n    clinicSlug: north-paws\n    email: mia@test.com\n    pet: Max\n"
         "    question: my dog's ear\n    expectedTitle: Ears\n"
     )
     original = cli.run_retrieval

@@ -19,7 +19,7 @@ sh deploy/podman/up.sh
 
 `up.sh` plays the pod (`--replace`), waits for Postgres, runs the migrations and the seed inside
 the api container (`NODE_ENV=development` for the seed only) and waits for the api. Open
-http://localhost:8088 and sign in as `ana.novak@northpaws.test` / `Passw0rd!`. Billing invoices
+http://localhost:8088 and sign in as `ana.novak@test.com` / `Passw0rd!`. Billing invoices
 appear within a minute, after the seed's events pass through Kafka.
 
 - `SEED=0 sh deploy/podman/up.sh` skips the seed.

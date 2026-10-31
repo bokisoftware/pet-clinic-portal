@@ -2,6 +2,7 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
 import { errorResponses, IdParams, NoBody } from '../schemas/common.schema.js'
 import {
+  CreatePatientBody,
   PatientListResponse,
   PatientQuery,
   PatientResponse,
@@ -26,6 +27,7 @@ function toPatient(row: PatientView) {
       displayName: row.ownerDisplayName,
       email: row.ownerEmail,
       phone: row.owner.phone,
+      portalActive: row.ownerPortalActive,
     },
   }
 }
@@ -70,6 +72,24 @@ export function patientsController(
           request.query.includeArchived ?? false,
         )
         return rows.map(toPatient)
+      },
+    )
+
+    app.post(
+      '',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          tags: ['patients'],
+          summary: 'Add a patient for a client of my clinic',
+          security: staff.security,
+          body: CreatePatientBody,
+          response: { 201: PatientResponse, ...errorResponses(400, 401, 403, 409) },
+        },
+      },
+      async (request, reply) => {
+        const { ownerId, ...pet } = request.body
+        return reply.status(201).send(toPatient(await service.createPatient(request.user, ownerId, pet)))
       },
     )
 

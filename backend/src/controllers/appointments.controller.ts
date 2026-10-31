@@ -99,10 +99,10 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
     app.post(
       '',
       {
-        preHandler: requireRole('owner'),
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['appointments'],
-          summary: 'Book an appointment at my clinic',
+          summary: 'Book an appointment (owner: own pet, requested; vet: a patient of the clinic, confirmed)',
           ...secured,
           body: CreateAppointmentBody,
           response: { 201: AppointmentResponse, ...errorResponses(400, 401, 403, 404, 409) },

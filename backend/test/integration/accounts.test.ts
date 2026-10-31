@@ -24,7 +24,7 @@ describe('accounts API', () => {
     address: '5 River Road',
     timezone: 'Europe/Belgrade',
     displayName: 'Dr. Mila Ilic',
-    email: 'mila@riverbank.test',
+    email: 'mila@test.com',
     password: 'Passw0rd!',
   }
 
@@ -74,7 +74,7 @@ describe('accounts API', () => {
       const missing = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/signup',
-        payload: { email: 'a@b.test' },
+        payload: { email: 'a@test.com' },
       })
       expect(missing.statusCode).toBe(400)
     })
@@ -191,14 +191,14 @@ describe('accounts API', () => {
         method: 'POST',
         url: `/api/v1/clinics/${north.id}/staff`,
         headers: authHeader(app, 'benCarter'),
-        payload: { email: 'nurse@northpaws.test', password: 'Passw0rd!', displayName: 'Dr. New' },
+        payload: { email: 'nurse@test.com', password: 'Passw0rd!', displayName: 'Dr. New' },
       })
       expect(plain.statusCode).toBe(403)
       const created = await app.inject({
         method: 'POST',
         url: `/api/v1/clinics/${north.id}/staff`,
         headers: authHeader(app, 'anaNovak'),
-        payload: { email: 'nurse@northpaws.test', password: 'Passw0rd!', displayName: 'Dr. New' },
+        payload: { email: 'nurse@test.com', password: 'Passw0rd!', displayName: 'Dr. New' },
       })
       expect(created.statusCode).toBe(201)
       const promoted = await app.inject({

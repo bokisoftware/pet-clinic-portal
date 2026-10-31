@@ -20,6 +20,9 @@ export class FakeUsersRepository implements UsersRepo {
   async findOwnerByEmail(clinicId: string, email: string): Promise<User | undefined> {
     return this.rows.find((u) => u.clinicId === clinicId && u.email === email && u.role === 'owner')
   }
+  async findByInviteTokenHash(tokenHash: string): Promise<User | undefined> {
+    return this.rows.find((u) => u.inviteTokenHash === tokenHash)
+  }
   async listActiveVets(clinicId: string): Promise<User[]> {
     return this.rows
       .filter((u) => u.clinicId === clinicId && u.role === 'vet' && u.isActive)
@@ -93,7 +96,9 @@ export function materializeUser(row: NewUser): User {
     id: row.id ?? base.id,
     clinicId: row.clinicId ?? null,
     email: row.email,
-    passwordHash: row.passwordHash,
+    passwordHash: row.passwordHash ?? null,
+    inviteTokenHash: row.inviteTokenHash ?? null,
+    inviteExpiresAt: row.inviteExpiresAt ?? null,
     role: row.role,
     displayName: row.displayName,
     specialties: row.specialties ?? null,

@@ -14,6 +14,7 @@ import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import type { User } from '../domain/schema/users.js'
+import { hashInviteToken } from '../common/invite-token.js'
 
 export type RegisterInput = {
   clinicSlug: string
@@ -33,6 +34,7 @@ export type SignupInput = {
 }
 export type ProfilePatch = { displayName?: string; phone?: string }
 export type PasswordChange = { currentPassword: string; newPassword: string }
+export type ActivationInput = { token: string; password: string }
 
 export type MeView = {
   id: string
@@ -110,9 +112,12 @@ export class AuthService {
     const email = normalizeEmail(input.email)
     const existing = await this.users.findStaffOrOwnerByEmail(clinic.id, email)
     if (existing) {
-      throw new ConflictError('An account with this email already exists at this clinic', [
-        { path: 'email', message: 'Already registered at this clinic' },
-      ])
+      throw new ConflictError(
+        existing.passwordHash === null
+          ? 'The clinic already has you as a client; ask them for an invite link'
+          : 'An account with this email already exists at this clinic',
+        [{ path: 'email', message: 'Already registered at this clinic' }],
+      )
     }
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
     const { user } = await this.owners.createWithUser(
@@ -182,6 +187,23 @@ export class AuthService {
     return this.issue(manager, clinic.slug)
   }
 
+  async activate(input: ActivationInput): Promise<AuthResult> {
+    const user = await this.users.findByInviteTokenHash(hashInviteToken(input.token))
+    const expiresAt = user?.inviteExpiresAt?.getTime() ?? 0
+    if (!user || !user.isActive || expiresAt <= this.clock.now().getTime())
+      throw new ValidationError('This invite link is no longer valid; ask the clinic for a new one', [
+        { path: 'token', message: 'Invalid or expired' },
+      ])
+    const updated = await this.users.updateById(user.id, {
+      passwordHash: await bcrypt.hash(input.password, BCRYPT_ROUNDS),
+      inviteTokenHash: null,
+      inviteExpiresAt: null,
+      tokenVersion: user.tokenVersion + 1,
+    })
+    if (!updated) throw new NotFoundError('Account not found')
+    return this.issue(updated, await this.slugFor(updated))
+  }
+
   async updateProfile(userId: string, patch: ProfilePatch): Promise<MeView> {
     const user = await this.activeUser(userId)
     const changes: { displayName?: string } = {}
@@ -200,7 +222,7 @@ export class AuthService {
 
   async changePassword(userId: string, change: PasswordChange): Promise<AuthResult> {
     const user = await this.activeUser(userId)
-    if (!(await bcrypt.compare(change.currentPassword, user.passwordHash)))
+    if (!(await bcrypt.compare(change.currentPassword, user.passwordHash ?? UNKNOWN_USER_HASH)))
       throw new ValidationError('Invalid password', [{ path: 'currentPassword', message: 'Incorrect' }])
     if (change.currentPassword === change.newPassword)
       throw new ValidationError('Invalid password', [

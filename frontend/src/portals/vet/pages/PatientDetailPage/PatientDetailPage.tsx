@@ -11,10 +11,13 @@ import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Snackbar from '@mui/material/Snackbar'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import AddIcon from '@mui/icons-material/Add'
+import EventIcon from '@mui/icons-material/EventOutlined'
+import LinkIcon from '@mui/icons-material/LinkOutlined'
 import MoreIcon from '@mui/icons-material/MoreVert'
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { formatCalendarDate } from '../../../../api/format'
 import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { usePatient } from '../../../../api/hooks/usePatients'
@@ -27,15 +30,19 @@ import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHead
 import { RecordFormDialog } from '../../../../components/RecordFormDialog'
 import { StatusDot } from '../../../../components/StatusDot'
 import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
-import { toUuid } from '../../../../lib/ids'
+import { toShortId, toUuid } from '../../../../lib/ids'
 import { describeAge, sexLabel } from '../../../../lib/pets'
 import { PatientAppointments } from './PatientAppointments'
 import { PatientInvoices } from './PatientInvoices'
 import { PatientOverview } from './PatientOverview'
 import { PatientPhotoButton } from './PatientPhotoButton'
 import { PatientRecords } from './PatientRecords'
+import { ClientInviteDialog } from '../../components/ClientInviteDialog'
+import { VetBookingDialog } from '../../components/VetBookingDialog'
 import { VET_RECORD_KINDS } from '../../lib/patientRecords'
 import { RecordImportSheet } from './RecordImportSheet'
+
+const PHONE_QUERY = '(max-width: 719px)'
 
 type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices'
 
@@ -95,6 +102,10 @@ export function PatientDetailPage() {
   const tab = useTab(TABS)
   const [adding, setAdding] = useState(false)
   const [importing, setImporting] = useState(false)
+  const [booking, setBooking] = useState(false)
+  const [inviting, setInviting] = useState(false)
+  const navigate = useNavigate()
+  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -128,6 +139,16 @@ export function PatientDetailPage() {
             facts={factsOf(patient.data)}
             actions={
               <>
+                {!patient.data.pet.archivedAt && (
+                  <Button
+                    variant="outlined"
+                    startIcon={<EventIcon />}
+                    onClick={() => setBooking(true)}
+                    data-testid="book-appointment-button"
+                  >
+                    {phone ? 'Book' : 'Book appointment'}
+                  </Button>
+                )}
                 <Button
                   variant="contained"
                   startIcon={<AddIcon />}
@@ -166,6 +187,20 @@ export function PatientDetailPage() {
               </ListItemIcon>
               <ListItemText>Import records from PDF</ListItemText>
             </MenuItem>
+            {!patient.data.owner.portalActive && (
+              <MenuItem
+                onClick={() => {
+                  setMenuAnchor(null)
+                  setInviting(true)
+                }}
+                data-testid="invite-owner-button"
+              >
+                <ListItemIcon>
+                  <LinkIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>Portal invite for {patient.data.owner.displayName}</ListItemText>
+              </MenuItem>
+            )}
           </Menu>
           {photoError && (
             <Alert
@@ -214,6 +249,22 @@ export function PatientDetailPage() {
             petId={petId}
             onClose={() => setImporting(false)}
             onImported={(count) => setNotice(count === 1 ? '1 record added' : `${count} records added`)}
+          />
+          <VetBookingDialog
+            open={booking}
+            patient={patient.data}
+            onClose={() => setBooking(false)}
+            onBooked={(appointment) => void navigate(`/clinic/appointments/${toShortId(appointment.id)}`)}
+          />
+          <ClientInviteDialog
+            open={inviting}
+            ownerId={patient.data.owner.id}
+            ownerName={patient.data.owner.displayName}
+            onClose={() => setInviting(false)}
+            onCopied={() => {
+              setInviting(false)
+              setNotice('Invite link copied')
+            }}
           />
           <Snackbar
             open={notice !== null}

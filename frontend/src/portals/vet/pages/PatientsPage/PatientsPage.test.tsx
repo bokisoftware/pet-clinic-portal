@@ -48,6 +48,35 @@ describe('PatientsPage', () => {
     expect(mittens).toHaveTextContent('archived')
   })
 
+  it('adds a patient and opens their page', async () => {
+    server.use(
+      http.get('/api/v1/clients', () =>
+        HttpResponse.json([
+          {
+            id: '11111111-1111-4111-8111-111111111111',
+            displayName: 'Mia Owner',
+            email: 'mia@test.com',
+            phone: '+381 60 123 4567',
+            portalActive: true,
+            petCount: 1,
+          },
+        ]),
+      ),
+      http.post('/api/v1/patients', () =>
+        HttpResponse.json(patient('d0000000-0000-4000-8000-000000000009', { name: 'Bo' }), { status: 201 }),
+      ),
+    )
+    const { user } = renderRoute(<PatientsPage />, { path: '/clinic/patients' })
+    await user.click(await screen.findByTestId('add-patient-button'))
+    await user.click(screen.getByTestId('client-input'))
+    await user.click((await screen.findAllByTestId('client-option'))[0]!)
+    await user.type(screen.getByTestId('pet-name-input'), 'Bo')
+    await user.click(screen.getByTestId('save-patient-button'))
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/clinic\/patients\/[1-9A-Za-z]+$/),
+    )
+  })
+
   it('searches by owner phone and microchip, keeping the query in the URL', async () => {
     const { user, router } = renderRoute(<PatientsPage />, { path: '/clinic/patients' })
     const search = await screen.findByTestId('patient-search-input')

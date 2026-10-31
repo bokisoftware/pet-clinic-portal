@@ -1,0 +1,26 @@
+.patient-form-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .divider {
+    margin: 4px 0;
+  }
+
+  .client-option {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .new-client {
+    color: var(--mui-palette-primary-main);
+    font-weight: 500;
+  }
+}

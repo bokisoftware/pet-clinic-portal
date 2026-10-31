@@ -47,9 +47,9 @@ describe('LoginForm', () => {
     expect(options).toHaveLength(STAFF_DEMO_ACCOUNTS.length)
     await userEvent.click(screen.getByRole('menuitem', { name: /Dr. Ben Carter/ }))
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({ email: 'ben.carter@northpaws.test', password: DEMO_PASSWORD }),
+      expect(onSubmit).toHaveBeenCalledWith({ email: 'ben.carter@test.com', password: DEMO_PASSWORD }),
     )
-    expect(screen.getByTestId('email-input')).toHaveValue('ben.carter@northpaws.test')
+    expect(screen.getByTestId('email-input')).toHaveValue('ben.carter@test.com')
   })
 
   it('hides the demo picker without demo accounts and disables the form when asked', () => {

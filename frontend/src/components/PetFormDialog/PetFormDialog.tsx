@@ -1,23 +1,12 @@
 import './PetFormDialog.css'
 import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import TextField from '@mui/material/TextField'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Checkbox from '@mui/material/Checkbox'
+import { useForm } from 'react-hook-form'
 import Alert from '@mui/material/Alert'
 import { ApiError, fieldErrorsOf } from '../../api/client'
-import type { CreatePetInput, Pet, PetSex, PetSpecies } from '../../api/types'
+import type { CreatePetInput, Pet } from '../../api/types'
+import { petFormValues, toPetInput, type PetFormValues } from '../../lib/petForm'
 import { FormSheet } from '../FormSheet'
-
-export type PetFormValues = {
-  name: string
-  species: PetSpecies
-  sex: PetSex
-  breed: string
-  birthDate: string
-  microchip: string
-  neutered: boolean
-}
+import { PetFields } from '../PetFields'
 
 type Props = {
   open: boolean
@@ -26,43 +15,12 @@ type Props = {
   onClose: () => void
 }
 
-const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other']
-const SEXES: PetSex[] = ['male', 'female', 'unknown']
-
-function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1)
-}
-
-function toValues(pet: Pet | undefined): PetFormValues {
-  return {
-    name: pet?.name ?? '',
-    species: pet?.species ?? 'dog',
-    sex: pet?.sex ?? 'unknown',
-    breed: pet?.breed ?? '',
-    birthDate: pet?.birthDate ?? '',
-    microchip: pet?.microchip ?? '',
-    neutered: pet?.neutered ?? false,
-  }
-}
-
-export function toPetInput(values: PetFormValues): CreatePetInput {
-  return {
-    name: values.name.trim(),
-    species: values.species,
-    sex: values.sex,
-    breed: values.breed.trim() || null,
-    birthDate: values.birthDate || null,
-    microchip: values.microchip.trim() || null,
-    neutered: values.neutered,
-  }
-}
-
 export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
-  const form = useForm<PetFormValues>({ defaultValues: toValues(pet) })
+  const form = useForm<PetFormValues>({ defaultValues: petFormValues(pet) })
   const rootError = form.formState.errors.root?.message
 
   useEffect(() => {
-    if (open) form.reset(toValues(pet))
+    if (open) form.reset(petFormValues(pet))
   }, [open, pet, form])
 
   async function submit(values: PetFormValues) {
@@ -95,124 +53,7 @@ export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
       submitTestId="save-pet-button"
       testId="pet-form-dialog"
     >
-      <Controller
-        name="name"
-        control={form.control}
-        rules={{ required: 'Name is required' }}
-        render={({ field, fieldState }) => (
-          <TextField
-            {...field}
-            label="Name"
-            fullWidth
-            error={fieldState.invalid}
-            helperText={fieldState.error?.message}
-            slotProps={{ htmlInput: { 'data-testid': 'pet-name-input' } }}
-          />
-        )}
-      />
-      <div className="row">
-        <Controller
-          name="species"
-          control={form.control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              select
-              label="Species"
-              fullWidth
-              slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-species-select' } }}
-            >
-              {SPECIES.map((s) => (
-                <option key={s} value={s}>
-                  {capitalize(s)}
-                </option>
-              ))}
-            </TextField>
-          )}
-        />
-        <Controller
-          name="sex"
-          control={form.control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              select
-              label="Sex"
-              fullWidth
-              slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-sex-select' } }}
-            >
-              {SEXES.map((s) => (
-                <option key={s} value={s}>
-                  {capitalize(s)}
-                </option>
-              ))}
-            </TextField>
-          )}
-        />
-      </div>
-      <Controller
-        name="breed"
-        control={form.control}
-        render={({ field }) => (
-          <TextField
-            {...field}
-            label="Breed"
-            fullWidth
-            slotProps={{ htmlInput: { 'data-testid': 'pet-breed-input' } }}
-          />
-        )}
-      />
-      <div className="row">
-        <Controller
-          name="birthDate"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <TextField
-              {...field}
-              type="date"
-              label="Born"
-              fullWidth
-              error={fieldState.invalid}
-              helperText={fieldState.error?.message}
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: { 'data-testid': 'pet-birth-date-input' },
-              }}
-            />
-          )}
-        />
-        <Controller
-          name="microchip"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <TextField
-              {...field}
-              label="Microchip"
-              fullWidth
-              error={fieldState.invalid}
-              helperText={fieldState.error?.message}
-              slotProps={{ htmlInput: { 'data-testid': 'pet-microchip-input' } }}
-            />
-          )}
-        />
-      </div>
-      <Controller
-        name="neutered"
-        control={form.control}
-        render={({ field }) => (
-          <FormControlLabel
-            className="neutered"
-            label="Neutered"
-            control={
-              <Checkbox
-                checked={field.value}
-                onChange={(e) => field.onChange(e.target.checked)}
-                data-testid="pet-neutered-checkbox"
-              />
-            }
-          />
-        )}
-      />
+      <PetFields control={form.control} />
       {rootError && (
         <Alert severity="error" data-testid="pet-form-error">
           {rootError}

@@ -19,6 +19,7 @@ export type SignupInput = {
   email: string
   password: string
 }
+export type ActivateInput = { token: string; password: string }
 export type AuthResult = { accessToken: string; user: Me }
 
 export async function loginRequest(body: LoginInput): Promise<AuthResult> {
@@ -31,6 +32,10 @@ export async function registerRequest(body: RegisterInput): Promise<AuthResult> 
 
 export async function signupRequest(body: SignupInput): Promise<AuthResult> {
   return unwrap(await api.POST('/api/v1/auth/signup', { body }))
+}
+
+export async function activateRequest(body: ActivateInput): Promise<AuthResult> {
+  return unwrap(await api.POST('/api/v1/auth/activate', { body }))
 }
 
 export async function logoutRequest(): Promise<void> {

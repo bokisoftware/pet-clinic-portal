@@ -75,17 +75,19 @@ is `Passw0rd!`.
 
 | Role | Log in at | Email |
 |---|---|---|
-| admin | `/admin/login` | `admin@petportal.test` |
-| vet, clinic manager (North Paws) | `/` | `ana.novak@northpaws.test` |
-| vet (North Paws) | `/` | `ben.carter@northpaws.test` |
-| vet, clinic manager (South Tails) | `/` | `wei.chen@southtails.test` |
-| vet (South Tails) | `/` | `lucia.romero@southtails.test` |
-| owner (Max, Pepper) | `/portal/north-paws` | `mia.walker@petportal.test` |
-| owner (Luna) | `/portal/north-paws` | `sam.rivers@petportal.test` |
-| owner (Rocky, Kiwi) | `/portal/south-tails` | `noah.reed@petportal.test` |
+| admin | `/admin/login` | `admin@test.com` |
+| vet, clinic manager (North Paws) | `/` | `ana.novak@test.com` |
+| vet (North Paws) | `/` | `ben.carter@test.com` |
+| vet, clinic manager (South Tails) | `/` | `wei.chen@test.com` |
+| vet (South Tails) | `/` | `lucia.romero@test.com` |
+| owner (Max, Pepper) | `/portal/north-paws` | `mia.walker@test.com` |
+| owner (Luna) | `/portal/north-paws` | `sam.rivers@test.com` |
+| owner (Rocky, Kiwi) | `/portal/south-tails` | `noah.reed@test.com` |
 
 Anyone can create a clinic at `/signup` and becomes its manager; owners sign up at their clinic's
-portal. `make seedgen` regenerates `backend/src/domain/seed/generated.json` after a generator
+portal. A client the clinic added has no password until they open the invite link a vet creates on
+the patient page (`/portal/<clinic>/activate`, valid 7 days, one use); signing up with that email
+instead is refused, so knowing someone's email is not enough to see their pet's records. `make seedgen` regenerates `backend/src/domain/seed/generated.json` after a generator
 change.
 
 ## What each portal does
@@ -95,7 +97,10 @@ change.
   clinic's real free slots; invoices with payment; an assistant that answers from the pet's
   records, invoices and the clinic's articles, with sources; account settings.
 - **Vets:** Today (own visits, requests to confirm, likely no-shows, invoices to issue); a calendar
-  with a week grid and per-vet day columns; patients; patient and appointment pages with the AI
+  with a week grid and per-vet day columns; booking for a patient on the phone or at the desk
+  (confirmed straight away, any vet of the clinic, the clinic's real free slots); patients, including
+  adding a patient for an existing or a new client; a portal invite link for a client the clinic
+  added, which they open to set a password; patient and appointment pages with the AI
   history summary, visit notes structured by the model, invoices and records import from PDF;
   billing with revenue per month; settings as always-editable sections with a save bar (clinic,
   hours, team and managers, prices, profile, password).

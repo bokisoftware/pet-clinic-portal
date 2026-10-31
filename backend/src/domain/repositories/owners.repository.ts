@@ -1,15 +1,25 @@
-import { and, eq } from 'drizzle-orm'
+import { and, asc, count, eq, isNull, sql, type SQL } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { owners, type Owner } from '../schema/owners.js'
+import { pets } from '../schema/pets.js'
 import { users, type NewUser, type User } from '../schema/users.js'
 
 export type OwnerWithUser = { owner: Owner; user: User }
+export type ClientRow = {
+  owner: Owner
+  displayName: string
+  email: string
+  portalActive: boolean
+  petCount: number
+}
 
 export interface OwnersRepo {
   createWithUser(user: NewUser, profile: { phone: string }): Promise<OwnerWithUser>
   findByUserId(clinicId: string, userId: string): Promise<Owner | undefined>
   findById(clinicId: string, ownerId: string): Promise<Owner | undefined>
   updatePhone(clinicId: string, userId: string, phone: string): Promise<Owner | undefined>
+  listClients(clinicId: string): Promise<ClientRow[]>
+  findClient(clinicId: string, ownerId: string): Promise<ClientRow | undefined>
 }
 
 export class OwnersRepository implements OwnersRepo {
@@ -54,5 +64,31 @@ export class OwnersRepository implements OwnersRepo {
       .where(and(eq(owners.clinicId, clinicId), eq(owners.id, ownerId)))
       .limit(1)
     return row
+  }
+
+  async listClients(clinicId: string): Promise<ClientRow[]> {
+    return this.clientQuery(eq(owners.clinicId, clinicId)).orderBy(asc(users.displayName))
+  }
+
+  async findClient(clinicId: string, ownerId: string): Promise<ClientRow | undefined> {
+    const [row] = await this.clientQuery(and(eq(owners.clinicId, clinicId), eq(owners.id, ownerId)))
+    return row
+  }
+
+  private clientQuery(where: SQL | undefined) {
+    return this.db
+      .select({
+        owner: owners,
+        displayName: users.displayName,
+        email: users.email,
+        portalActive: sql<boolean>`${users.passwordHash} is not null`,
+        petCount: count(pets.id),
+      })
+      .from(owners)
+      .innerJoin(users, eq(users.id, owners.userId))
+      .leftJoin(pets, and(eq(pets.ownerId, owners.id), isNull(pets.archivedAt)))
+      .where(where)
+      .groupBy(owners.id, users.id)
+      .$dynamic()
   }
 }

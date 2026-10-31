@@ -33,6 +33,11 @@ export const ChangePasswordBody = Type.Object({
   newPassword: Type.String({ minLength: 8, maxLength: 128 }),
 })
 
+export const ActivateBody = Type.Object({
+  token: Type.String({ minLength: 20, maxLength: 100 }),
+  password: Type.String({ minLength: 8, maxLength: 128 }),
+})
+
 export const LoginBody = Type.Object({
   clinicSlug: Type.Optional(Type.String({ minLength: 1 })),
   email: Type.String({ format: 'email', maxLength: 254 }),

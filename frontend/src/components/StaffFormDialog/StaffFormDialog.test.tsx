@@ -50,7 +50,7 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
     expect(screen.getByText('Email is required')).toBeInTheDocument()
     expect(screen.getByText('Password is required')).toBeInTheDocument()
     await user.type(screen.getByTestId('staff-name-input'), 'Dr New')
-    await user.type(screen.getByTestId('staff-email-input'), 'new@northpaws.test')
+    await user.type(screen.getByTestId('staff-email-input'), 'new@test.com')
     await user.type(screen.getByTestId('staff-password-input'), 'short')
     await user.click(screen.getByTestId('save-staff-button'))
     expect(await screen.findByText('At least 8 characters')).toBeInTheDocument()
@@ -60,7 +60,7 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
     await user.click(screen.getByTestId('save-staff-button'))
     await waitFor(() =>
       expect(onCreate).toHaveBeenCalledWith({
-        email: 'new@northpaws.test',
+        email: 'new@test.com',
         password: 'shortenough!',
         displayName: 'Dr New',
         specialties: ['exotics', 'birds'],
@@ -103,7 +103,7 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
       <StaffFormDialog open onCreate={onCreate} onUpdate={vi.fn()} onClose={onClose} />,
     )
     await user.type(screen.getByTestId('staff-name-input'), 'Dr New')
-    await user.type(screen.getByTestId('staff-email-input'), 'new@northpaws.test')
+    await user.type(screen.getByTestId('staff-email-input'), 'new@test.com')
     await user.type(screen.getByTestId('staff-password-input'), 'Passw0rd!')
     await user.click(screen.getByTestId('save-staff-button'))
     expect(await screen.findByText('Email already in use')).toBeInTheDocument()

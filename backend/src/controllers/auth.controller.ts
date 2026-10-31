@@ -2,6 +2,7 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import type { FastifyReply } from 'fastify'
 import { REFRESH_COOKIE, requireAuth, type TokenService } from '../common/auth.js'
 import {
+  ActivateBody,
   AuthResponse,
   ChangePasswordBody,
   LoginBody,
@@ -56,6 +57,19 @@ export function authController(
         },
       },
       async (request, reply) => send(reply, 201, await service.signupClinic(request.body, request.ip)),
+    )
+
+    app.post(
+      '/auth/activate',
+      {
+        schema: {
+          tags: ['auth'],
+          summary: 'Set a password from a clinic invite link and log in',
+          body: ActivateBody,
+          response: { 200: AuthResponse, ...errorResponses(400) },
+        },
+      },
+      async (request, reply) => send(reply, 200, await service.activate(request.body)),
     )
 
     app.post(

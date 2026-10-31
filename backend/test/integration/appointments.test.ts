@@ -157,14 +157,14 @@ describe('appointments API', () => {
       expect(res.json()).toMatchObject({ urgency: 'urgent', triageNote: expect.stringContaining('bleeding') })
     })
 
-    it('403 for a vet; 401 without a token', async () => {
+    it('403 for an admin; 401 without a token', async () => {
       expect(
         (
           await app.inject({
             method: 'POST',
             url: url(),
             payload: body(),
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'admin'),
           })
         ).statusCode,
       ).toBe(403)

@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm'
-import { boolean, check, integer, pgEnum, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  check,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core'
 import { idColumn, timestamps } from './_shared.js'
 import { clinics } from './clinics.js'
 
@@ -12,7 +22,9 @@ export const users = pgTable(
     id: idColumn(),
     clinicId: uuid('clinic_id').references(() => clinics.id),
     email: text('email').notNull(),
-    passwordHash: text('password_hash').notNull(),
+    passwordHash: text('password_hash'),
+    inviteTokenHash: text('invite_token_hash'),
+    inviteExpiresAt: timestamp('invite_expires_at', { withTimezone: true }),
     role: userRole('role').notNull(),
     displayName: text('display_name').notNull(),
     specialties: text('specialties').array(),
@@ -30,6 +42,10 @@ export const users = pgTable(
     uniqueIndex('users_vet_email_unique')
       .on(t.email)
       .where(sql`${t.role} = 'vet'`),
+    uniqueIndex('users_invite_token_unique')
+      .on(t.inviteTokenHash)
+      .where(sql`${t.inviteTokenHash} is not null`),
+    check('users_password_unless_owner_check', sql`${t.passwordHash} is not null or ${t.role} = 'owner'`),
   ],
 )
 

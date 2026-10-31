@@ -26,9 +26,3 @@ export function formatLongDate(dateIso: string): string {
 }
 
 export { formatCalendarDate } from '../../../api/format'
-
-export function hourIn(iso: string, timeZone?: string): number {
-  return Number(
-    new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(new Date(iso)),
-  )
-}

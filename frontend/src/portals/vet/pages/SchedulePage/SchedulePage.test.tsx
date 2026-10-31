@@ -105,6 +105,24 @@ describe('SchedulePage', () => {
     vi.unstubAllGlobals()
   })
 
+  it('opens a new appointment sheet on the shown day', async () => {
+    const days: string[] = []
+    server.use(
+      http.get('/api/v1/patients', () => HttpResponse.json([])),
+      http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
+        days.push(new URL(request.url).searchParams.get('date') ?? '')
+        return HttpResponse.json({ date: '', timezone: 'UTC', vetUserId: '', durationMinutes: 30, slots: [] })
+      }),
+    )
+    const { user } = renderRoute(<SchedulePage />, {
+      path: '/clinic/schedule',
+      route: '/clinic/schedule?date=2026-06-19',
+    })
+    await user.click(await screen.findByTestId('new-appointment-button'))
+    expect(await screen.findByTestId('vet-booking-dialog')).toBeInTheDocument()
+    await waitFor(() => expect(days).toContain('2026-06-19'))
+  })
+
   it('renders my week with a block per appointment in that week, linked to the appointment', async () => {
     renderRoute(<SchedulePage />, { path: '/clinic/schedule' })
     await screen.findAllByTestId('appointment-item')

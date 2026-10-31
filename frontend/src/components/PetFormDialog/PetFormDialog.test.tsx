@@ -5,7 +5,7 @@ import { ApiError } from '../../api/client'
 import type { Pet } from '../../api/types'
 import { renderWithProviders } from '../../test-utils/render'
 import { PetFormDialog } from '.'
-import { toPetInput } from './PetFormDialog'
+import { toPetInput } from '../../lib/petForm'
 
 const pet: Pet = {
   id: 'p1',

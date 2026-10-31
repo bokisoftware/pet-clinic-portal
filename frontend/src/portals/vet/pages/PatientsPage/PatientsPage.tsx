@@ -1,10 +1,13 @@
 import './PatientsPage.css'
+import { useState } from 'react'
+import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { Link as RouterLink, useSearchParams } from 'react-router'
+import AddIcon from '@mui/icons-material/Add'
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
 import { usePatients } from '../../../../api/hooks/usePatients'
 import type { Patient, PetSpecies } from '../../../../api/types'
 import type { Column } from '../../../../components/DataTable/DataTable'
@@ -16,6 +19,7 @@ import { PetAvatar } from '../../../../components/PetAvatar'
 import { StatusDot } from '../../../../components/StatusDot'
 import { toShortId } from '../../../../lib/ids'
 import { describeAge } from '../../../../lib/pets'
+import { PatientFormDialog } from '../../components/PatientFormDialog'
 
 const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other']
 
@@ -92,6 +96,8 @@ export function PatientsPage() {
   const [params, setParams] = useSearchParams()
   const species = params.get('species') ?? ''
   const patients = usePatients()
+  const navigate = useNavigate()
+  const [adding, setAdding] = useState(false)
   const rows = (patients.data ?? []).filter((row) => !species || row.pet.species === species)
 
   function setSpecies(value: string) {
@@ -104,7 +110,24 @@ export function PatientsPage() {
 
   return (
     <Stack className="patients-page" data-testid="patients-page">
-      <PageHeader title="Patients" />
+      <PageHeader
+        title="Patients"
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setAdding(true)}
+            data-testid="add-patient-button"
+          >
+            Add patient
+          </Button>
+        }
+      />
+      <PatientFormDialog
+        open={adding}
+        onClose={() => setAdding(false)}
+        onCreated={(patient) => void navigate(patientHref(patient))}
+      />
       {patients.isPending && <LoadingState label="Loading patients" />}
       {patients.isError && (
         <ErrorState message="Patients could not be loaded." onRetry={() => void patients.refetch()} />

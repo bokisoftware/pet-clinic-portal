@@ -104,7 +104,7 @@ describe('TeamTab', () => {
     await screen.findAllByTestId('staff-item')
     await user.click(screen.getByTestId('create-staff-button'))
     await user.type(screen.getByTestId('staff-name-input'), 'Dr Nina New')
-    await user.type(screen.getByTestId('staff-email-input'), 'nina@northpaws.test')
+    await user.type(screen.getByTestId('staff-email-input'), 'nina@test.com')
     await user.type(screen.getByTestId('staff-password-input'), 'Passw0rd!long')
     await user.type(screen.getByTestId('staff-specialties-input'), 'exotics, birds')
     await user.click(screen.getByTestId('save-staff-button'))
@@ -113,7 +113,7 @@ describe('TeamTab', () => {
       method: 'create',
       body: {
         displayName: 'Dr Nina New',
-        email: 'nina@northpaws.test',
+        email: 'nina@test.com',
         password: 'Passw0rd!long',
         specialties: ['exotics', 'birds'],
         isManager: false,
@@ -198,7 +198,7 @@ describe('TeamTab', () => {
     setPhone(true)
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } })
     const cards = await screen.findAllByTestId('staff-item')
-    expect(cards[0]).toHaveTextContent('Vet · ana@northpaws.test')
+    expect(cards[0]).toHaveTextContent('Vet · ana@test.com')
     await user.click(within(cards[0]!).getByTestId('staff-actions-button'))
     expect(await screen.findByTestId('edit-staff-button')).toBeInTheDocument()
   })

@@ -81,7 +81,7 @@ await step('sign-in pages', async () => {
 })
 
 await step('owner portal', async () => {
-  await logIn('/portal/north-paws', 'mia.walker@petportal.test')
+  await logIn('/portal/north-paws', 'mia.walker@test.com')
   await page.goto(baseUrl + '/portal/north-paws/home')
   await shoot(page, 'owner-home')
   await page.goto(baseUrl + '/portal/north-paws/pets')
@@ -115,7 +115,7 @@ await step('owner portal', async () => {
 })
 
 await step('vet portal', async () => {
-  await logIn('/', 'ana.novak@northpaws.test')
+  await logIn('/', 'ana.novak@test.com')
   await page.goto(baseUrl + '/clinic/today')
   await shoot(page, 'vet-today')
   await page.goto(baseUrl + '/clinic/schedule?view=day&scope=clinic')
@@ -146,7 +146,7 @@ await step('vet portal', async () => {
 })
 
 await step('admin portal', async () => {
-  await logIn('/admin/login', 'admin@petportal.test')
+  await logIn('/admin/login', 'admin@test.com')
   await page.goto(baseUrl + '/admin/clinics')
   await shoot(page, 'admin-clinics')
   await page.getByTestId('clinic-link').first().click()

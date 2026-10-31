@@ -49,3 +49,15 @@ export function describeRecord(r: RecordItem): string {
   if ('text' in d) return d.text
   return ''
 }
+
+export function addDaysIso(dateIso: string, days: number): string {
+  const date = new Date(`${dateIso}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
+export function hourIn(iso: string, timeZone?: string): number {
+  return Number(
+    new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(new Date(iso)),
+  )
+}

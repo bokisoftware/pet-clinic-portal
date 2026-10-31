@@ -13,7 +13,7 @@ export const ownerUser: Me = {
 
 export const vetUser: Me = {
   id: '33333333-3333-4333-8333-333333333333',
-  email: 'vet@northpaws.test',
+  email: 'vet@test.com',
   role: 'vet',
   displayName: 'Dr Ana Vet',
   clinicId: '22222222-2222-4222-8222-222222222222',
@@ -25,14 +25,14 @@ export const vetUser: Me = {
 export const managerUser: Me = {
   ...vetUser,
   id: '44444444-4444-4444-8444-444444444444',
-  email: 'boss@northpaws.test',
+  email: 'boss@test.com',
   displayName: 'Dr Marko Manager',
   isManager: true,
 }
 
 export const adminUser: Me = {
   id: '55555555-5555-4555-8555-555555555555',
-  email: 'admin@petportal.test',
+  email: 'admin@test.com',
   role: 'admin',
   displayName: 'Platform Admin',
   clinicId: null,

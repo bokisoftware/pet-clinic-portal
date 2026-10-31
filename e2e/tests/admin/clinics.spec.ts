@@ -46,7 +46,7 @@ test.describe('admin clinics', () => {
     await expect(page.getByTestId('team-table-empty')).toBeVisible()
     await page.getByTestId('create-staff-button').click()
     await page.getByTestId('staff-name-input').fill('Dr East')
-    await page.getByTestId('staff-email-input').fill(`dr.east.${Date.now()}@eastwing.test`)
+    await page.getByTestId('staff-email-input').fill(`dr.east.${Date.now()}@test.com`)
     await page.getByTestId('staff-password-input').fill('Passw0rd!')
     await page.getByTestId('staff-specialties-input').fill('exotics, surgery')
     await page.getByTestId('staff-manager-switch').click()
@@ -58,7 +58,7 @@ test.describe('admin clinics', () => {
 
     await page.getByTestId('create-staff-button').click()
     await page.getByTestId('staff-name-input').fill('Dr West')
-    await page.getByTestId('staff-email-input').fill(`dr.west.${Date.now()}@eastwing.test`)
+    await page.getByTestId('staff-email-input').fill(`dr.west.${Date.now()}@test.com`)
     await page.getByTestId('staff-password-input').fill('Passw0rd!')
     await page.getByTestId('save-staff-button').click()
     const westRow = page.getByTestId('staff-item').filter({ hasText: 'Dr West' })
