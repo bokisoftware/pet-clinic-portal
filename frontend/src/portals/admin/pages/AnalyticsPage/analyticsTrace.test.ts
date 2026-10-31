@@ -1,5 +1,5 @@
 import { describe as suite, expect, it } from 'vitest'
-import { describe, toolLabel } from './AnalyticsPage'
+import { describe, toolLabel } from './analyticsTrace'
 
 suite('analytics trace formatting', () => {
   it('names tools in plain words', () => {

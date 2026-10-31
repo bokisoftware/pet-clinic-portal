@@ -1,21 +1,23 @@
 .knowledge-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .title-link {
+    font-weight: 500;
   }
 
-  .hint {
+  .muted {
     color: var(--mui-palette-text-secondary);
   }
 
-  .chips {
-    display: flex;
-    gap: 4px;
+  .article-status {
+    align-items: center;
     flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .article-card {
+    gap: 4px;
+  }
+
+  .card-title {
+    font-weight: 600;
   }
 }

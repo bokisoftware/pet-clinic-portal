@@ -27,6 +27,9 @@ export function TabBar<T extends string>({ tabs, param = 'tab', label }: Props<T
       aria-label={label}
       onChange={(_, value: T) => {
         const next = new URLSearchParams(params)
+        next.delete('q')
+        next.delete('sort')
+        next.delete('page')
         if (value === tabs[0]?.value) next.delete(param)
         else next.set(param, value)
         setParams(next, { replace: true })

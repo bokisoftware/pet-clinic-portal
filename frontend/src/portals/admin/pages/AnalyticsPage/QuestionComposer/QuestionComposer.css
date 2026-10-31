@@ -1,0 +1,43 @@
+.question-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+
+  .row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .input {
+    flex: 1 1 auto;
+  }
+
+  .ask {
+    flex: 0 0 auto;
+    min-height: 40px;
+  }
+
+  .examples {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  @media (width <= 719px) {
+    padding: 12px;
+
+    .examples {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -12px;
+      padding: 0 12px 2px;
+      scrollbar-width: none;
+    }
+
+    .examples .MuiChip-root {
+      flex: 0 0 auto;
+      max-width: none;
+    }
+  }
+}

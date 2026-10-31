@@ -21,7 +21,11 @@ export function countByStatus(items: readonly { status: AppointmentStatus }[]): 
 export function countByVet(items: readonly { vetUserId: string; vetDisplayName: string }[]): VetCount[] {
   const byVet = new Map<string, VetCount>()
   for (const item of items) {
-    const entry = byVet.get(item.vetUserId) ?? { vetUserId: item.vetUserId, name: item.vetDisplayName, count: 0 }
+    const entry = byVet.get(item.vetUserId) ?? {
+      vetUserId: item.vetUserId,
+      name: item.vetDisplayName,
+      count: 0,
+    }
     entry.count += 1
     byVet.set(item.vetUserId, entry)
   }

@@ -1,10 +1,15 @@
 .overview-tab {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
   align-items: start;
   gap: 16px;
 
-  @media (width <= 959px) {
+  .column {
+    gap: 16px;
+    min-width: 0;
+  }
+
+  @media (width <= 1099px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }

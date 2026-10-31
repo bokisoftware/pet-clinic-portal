@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { RoleGate } from '../../app/Router/RoleGate'
 import { AdminShell } from './AdminShell'
 import { AnalyticsPage } from './pages/AnalyticsPage'
+import { ArticleEditorPage } from './pages/ArticleEditorPage'
 import { ClinicDetailPage } from './pages/ClinicDetailPage'
 import { ClinicsPage } from './pages/ClinicsPage'
 import { KnowledgePage } from './pages/KnowledgePage'
@@ -18,6 +19,7 @@ export const adminRoutes: RouteObject[] = [
           { path: 'clinics', Component: ClinicsPage },
           { path: 'clinics/:clinicId', Component: ClinicDetailPage },
           { path: 'knowledge', Component: KnowledgePage },
+          { path: 'knowledge/:articleId', Component: ArticleEditorPage },
           { path: 'analytics', Component: AnalyticsPage },
         ],
       },

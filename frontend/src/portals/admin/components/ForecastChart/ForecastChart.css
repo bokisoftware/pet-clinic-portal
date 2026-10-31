@@ -1,0 +1,60 @@
+.forecast-chart {
+  gap: 8px;
+
+  .plot {
+    width: 100%;
+    min-height: 180px;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--mui-palette-divider);
+  }
+
+  .axis {
+    stroke: var(--mui-palette-text-disabled);
+  }
+
+  .today {
+    stroke: var(--mui-palette-text-disabled);
+    stroke-dasharray: 2 3;
+  }
+
+  .tick {
+    font-size: 11.5px;
+    fill: var(--mui-palette-text-secondary);
+  }
+
+  .band {
+    fill: rgb(var(--mui-palette-primary-mainChannel) / 16%);
+  }
+
+  .actual,
+  .expected {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .actual {
+    stroke: var(--mui-palette-text-primary);
+  }
+
+  .expected {
+    stroke: var(--mui-palette-primary-main);
+    stroke-dasharray: 5 4;
+  }
+
+  .hit {
+    fill: transparent;
+  }
+
+  .hit:hover {
+    fill: var(--mui-palette-action-hover);
+  }
+}

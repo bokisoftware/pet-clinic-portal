@@ -1,9 +1,5 @@
 .weekly-hours {
-  padding: 16px 20px 12px;
-
-  .heading {
-    margin-bottom: 8px;
-  }
+  margin-top: -4px;
 
   .day {
     justify-content: space-between;

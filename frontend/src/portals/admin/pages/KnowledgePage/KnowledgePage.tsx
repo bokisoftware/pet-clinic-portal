@@ -1,103 +1,169 @@
 import './KnowledgePage.css'
-import { useState } from 'react'
-import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import Table from '@mui/material/Table'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableBody from '@mui/material/TableBody'
-import TableRow from '@mui/material/TableRow'
-import TableCell from '@mui/material/TableCell'
-import Chip from '@mui/material/Chip'
+import Link from '@mui/material/Link'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import AddIcon from '@mui/icons-material/Add'
+import { Link as RouterLink, useSearchParams } from 'react-router'
+import { formatDate } from '../../../../api/format'
 import { useAdminClinics } from '../../../../api/hooks/useAdmin'
-import { useCreateArticle, useKnowledgeArticles, useUpdateArticle } from '../../../../api/hooks/useKnowledge'
+import { useKnowledgeArticles } from '../../../../api/hooks/useKnowledge'
 import type { KnowledgeArticle } from '../../../../api/types'
+import { DataTable } from '../../../../components/DataTable'
+import type { Column } from '../../../../components/DataTable/DataTable'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
-import { ArticleFormDialog } from './ArticleFormDialog'
+import { PageHeader } from '../../../../components/PageHeader'
 import { StatusDot } from '../../../../components/StatusDot'
+import { toShortId, toUuid } from '../../../../lib/ids'
+import { FilterMenu } from '../../components/FilterMenu'
+
+const STATUS_OPTIONS = [
+  { value: 'published', label: 'Published' },
+  { value: 'draft', label: 'Draft' },
+]
+
+function articleHref(article: KnowledgeArticle): string {
+  return `/admin/knowledge/${toShortId(article.id)}`
+}
+
+function speciesText(article: KnowledgeArticle): string {
+  return article.species?.length ? article.species.join(', ') : 'All species'
+}
+
+function ArticleStatus({ article }: { article: KnowledgeArticle }) {
+  return (
+    <Stack direction="row" className="article-status">
+      <StatusDot
+        label={article.published ? 'published' : 'draft'}
+        tone={article.published ? 'success' : 'neutral'}
+        testId="article-status"
+      />
+      {article.chunkCount === 0 && (
+        <StatusDot label="not searchable" tone="warning" testId="article-not-indexed" />
+      )}
+    </Stack>
+  )
+}
 
 export function KnowledgePage() {
   const articles = useKnowledgeArticles()
   const clinics = useAdminClinics()
-  const create = useCreateArticle()
-  const update = useUpdateArticle()
-  const [creating, setCreating] = useState(false)
-  const [editing, setEditing] = useState<KnowledgeArticle | null>(null)
+  const [params] = useSearchParams()
+  const scope = params.get('scope')
+  const status = params.get('status')
   const clinicName = (id: string | null) =>
     id === null ? 'Global' : (clinics.data?.find((c) => c.id === id)?.name ?? '…')
+  const scopeOptions = [
+    { value: 'global', label: 'Global' },
+    ...(clinics.data ?? []).map((clinic) => ({ value: toShortId(clinic.id), label: clinic.name })),
+  ]
+  const rows = (articles.data ?? []).filter(
+    (article) =>
+      (!scope || (scope === 'global' ? article.clinicId === null : article.clinicId === toUuid(scope))) &&
+      (!status || (status === 'published') === article.published),
+  )
+
+  const columns: Column<KnowledgeArticle>[] = [
+    {
+      key: 'title',
+      header: 'Title',
+      sortValue: (article) => article.title,
+      render: (article) => (
+        <Link
+          component={RouterLink}
+          to={articleHref(article)}
+          className="title-link"
+          onClick={(event) => event.stopPropagation()}
+          data-testid="article-title"
+        >
+          {article.title}
+        </Link>
+      ),
+    },
+    {
+      key: 'scope',
+      header: 'Scope',
+      sortValue: (article) => (article.clinicId === null ? '' : clinicName(article.clinicId)),
+      render: (article) => clinicName(article.clinicId),
+    },
+    {
+      key: 'species',
+      header: 'Species',
+      hideOnNarrow: true,
+      sortValue: speciesText,
+      render: (article) => (
+        <Typography component="span" variant="body2" className="muted">
+          {speciesText(article)}
+        </Typography>
+      ),
+    },
+    {
+      key: 'updated',
+      header: 'Updated',
+      hideOnNarrow: true,
+      sortValue: (article) => article.updatedAt,
+      render: (article) => formatDate(article.updatedAt),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      sortValue: (article) => (article.published ? 0 : 1),
+      render: (article) => <ArticleStatus article={article} />,
+    },
+  ]
 
   return (
     <section className="knowledge-page" data-testid="knowledge-page">
-      <div className="header">
-        <Typography variant="h4" component="h2">
-          Knowledge base
-        </Typography>
-        <Button variant="contained" onClick={() => setCreating(true)} data-testid="create-article-button">
-          New article
-        </Button>
-      </div>
+      <PageHeader
+        title="Knowledge"
+        actions={
+          <Button
+            component={RouterLink}
+            to="/admin/knowledge/new"
+            variant="contained"
+            startIcon={<AddIcon />}
+            data-testid="create-article-button"
+          >
+            New article
+          </Button>
+        }
+      />
       {articles.isPending && <LoadingState label="Loading articles" />}
       {articles.isError && (
         <ErrorState message="Articles could not be loaded." onRetry={() => void articles.refetch()} />
       )}
       {articles.isSuccess && (
-        <TableContainer className="table-scroll">
-          <Table size="small" data-testid="articles-table">
-            <TableHead>
-              <TableRow>
-                <TableCell>Title</TableCell>
-                <TableCell>Scope</TableCell>
-                <TableCell>Species</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {articles.data.map((a) => (
-                <TableRow key={a.id} hover data-testid="article-item">
-                  <TableCell data-testid="article-title">{a.title}</TableCell>
-                  <TableCell>{clinicName(a.clinicId)}</TableCell>
-                  <TableCell className="species">
-                    <div className="chips">
-                      {a.species ? a.species.map((s) => <Chip key={s} label={s} size="small" />) : 'all'}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="chips">
-                      <StatusDot
-                        label={a.published ? 'published' : 'draft'}
-                        tone={a.published ? 'success' : 'neutral'}
-                      />
-                      {a.chunkCount === 0 && (
-                        <StatusDot label="not searchable" tone="warning" testId="article-not-indexed" />
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell align="right">
-                    <Button size="small" onClick={() => setEditing(a)} data-testid="edit-article-button">
-                      Edit
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <DataTable
+          rows={rows}
+          columns={columns}
+          getRowId={(article) => article.id}
+          rowHref={articleHref}
+          searchText={(article) => article.title}
+          searchPlaceholder="Search titles"
+          toolbar={
+            <>
+              <FilterMenu param="scope" label="Scope" options={scopeOptions} testId="scope-filter" />
+              <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
+            </>
+          }
+          defaultSort={{ key: 'title', direction: 'asc' }}
+          emptyMessage={articles.data.length === 0 ? 'No articles yet.' : 'No articles match.'}
+          testId="articles-table"
+          rowTestId="article-item"
+          phoneCard={(article) => (
+            <Stack className="article-card">
+              <Typography className="card-title" data-testid="article-title">
+                {article.title}
+              </Typography>
+              <Typography variant="body2" className="muted">
+                {clinicName(article.clinicId)} · {speciesText(article)}
+              </Typography>
+              <ArticleStatus article={article} />
+            </Stack>
+          )}
+        />
       )}
-      <ArticleFormDialog
-        open={creating || editing !== null}
-        article={editing ?? undefined}
-        clinics={clinics.data ?? []}
-        onClose={() => {
-          setCreating(false)
-          setEditing(null)
-        }}
-        onSubmit={async (body) => {
-          if (editing) await update.mutateAsync({ id: editing.id, body })
-          else await create.mutateAsync(body)
-        }}
-      />
     </section>
   )
 }

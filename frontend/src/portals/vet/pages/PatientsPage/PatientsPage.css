@@ -1,23 +1,24 @@
 .patients-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  .header {
-    display: flex;
-    justify-content: space-between;
+  .patient,
+  .patient-card {
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 12px;
   }
 
-  .pet-cell {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  .names {
+    min-width: 0;
   }
 
+  .name {
+    font-weight: 600;
+  }
+
+  .breed,
   .contact {
     color: var(--mui-palette-text-secondary);
+  }
+
+  .species-filter {
+    min-width: 150px;
   }
 }

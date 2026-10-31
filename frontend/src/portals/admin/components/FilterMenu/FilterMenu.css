@@ -10,14 +10,13 @@
   }
 
   &.set {
-    border-color: rgba(var(--mui-palette-primary-mainChannel) / 0.4);
-    background: rgba(var(--mui-palette-primary-mainChannel) / 0.1);
+    border-color: rgb(var(--mui-palette-primary-mainChannel) / 40%);
+    background: rgb(var(--mui-palette-primary-mainChannel) / 10%);
     color: var(--mui-palette-primary-dark);
   }
 
   &.set:hover {
     border-color: var(--mui-palette-primary-main);
-    background: rgba(var(--mui-palette-primary-mainChannel) / 0.14);
+    background: rgb(var(--mui-palette-primary-mainChannel) / 14%);
   }
 }
-

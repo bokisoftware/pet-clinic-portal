@@ -1,16 +1,26 @@
 import './OverviewTab.css'
 import Stack from '@mui/material/Stack'
 import type { Clinic } from '../../../../../api/types'
+import { ForecastPanel } from './ForecastPanel'
+import { NoShowPanel } from './NoShowPanel'
 import { RecentActivity } from './RecentActivity'
+import { RevenuePanel } from './RevenuePanel'
 import { WeeklyHours } from './WeeklyHours'
 
 type Props = { clinic: Clinic }
 
 export function OverviewTab({ clinic }: Props) {
   return (
-    <Stack className="overview-tab" data-testid="overview-tab">
-      <RecentActivity clinicId={clinic.id} />
-      <WeeklyHours clinic={clinic} />
-    </Stack>
+    <div className="overview-tab" data-testid="overview-tab">
+      <Stack className="column">
+        <RecentActivity clinicId={clinic.id} />
+        <RevenuePanel clinicId={clinic.id} />
+        <ForecastPanel clinicId={clinic.id} />
+      </Stack>
+      <Stack className="column">
+        <WeeklyHours clinic={clinic} />
+        <NoShowPanel clinicId={clinic.id} />
+      </Stack>
+    </div>
   )
 }

@@ -3,7 +3,8 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useSearchParams } from 'react-router'
 import { usePatients } from '../../../../../api/hooks/usePatients'
-import { DataTable, type Column } from '../../../../../components/DataTable'
+import { DataTable } from '../../../../../components/DataTable'
+import type { Column } from '../../../../../components/DataTable/DataTable'
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
 import { StatusDot } from '../../../../../components/StatusDot'
@@ -30,7 +31,11 @@ function speciesLabel(species: string): string {
 }
 
 function PetStatus({ row }: { row: PatientRow }) {
-  return row.pet.archivedAt ? <StatusDot label="archived" tone="neutral" /> : <StatusDot label="active" tone="success" />
+  return row.pet.archivedAt ? (
+    <StatusDot label="archived" tone="neutral" />
+  ) : (
+    <StatusDot label="active" tone="success" />
+  )
 }
 
 const COLUMNS: Column<PatientRow>[] = [
@@ -60,7 +65,12 @@ const COLUMNS: Column<PatientRow>[] = [
       </Typography>
     ),
   },
-  { key: 'owner', header: 'Owner', sortValue: (row) => row.owner.displayName, render: (row) => row.owner.displayName },
+  {
+    key: 'owner',
+    header: 'Owner',
+    sortValue: (row) => row.owner.displayName,
+    render: (row) => row.owner.displayName,
+  },
   { key: 'email', header: 'Email', hideOnNarrow: true, render: (row) => row.owner.email },
   { key: 'phone', header: 'Phone', hideOnNarrow: true, render: (row) => row.owner.phone },
   {
@@ -102,7 +112,12 @@ export function PatientsTab({ clinicId }: Props) {
           toolbar={
             <>
               <FilterMenu param="species" label="Species" options={SPECIES_OPTIONS} testId="species-filter" />
-              <FilterMenu param="petStatus" label="Status" options={STATUS_OPTIONS} testId="pet-status-filter" />
+              <FilterMenu
+                param="petStatus"
+                label="Status"
+                options={STATUS_OPTIONS}
+                testId="pet-status-filter"
+              />
             </>
           }
           defaultSort={{ key: 'pet', direction: 'asc' }}

@@ -1,0 +1,51 @@
+.hours-section {
+  .day {
+    display: grid;
+    grid-template-columns: 120px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--mui-palette-divider);
+  }
+
+  .day:last-child {
+    border-bottom: 0;
+  }
+
+  .day-name {
+    font-weight: 500;
+  }
+
+  .times {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .times .MuiTextField-root {
+    width: 128px;
+  }
+
+  .dash,
+  .closed {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  @media (width <= 719px) {
+    .day {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+    }
+
+    .times,
+    .closed {
+      grid-column: 1 / -1;
+      padding-bottom: 8px;
+    }
+
+    .times .MuiTextField-root {
+      flex: 1 1 0;
+      width: auto;
+    }
+  }
+}

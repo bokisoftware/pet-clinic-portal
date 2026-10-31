@@ -10,7 +10,8 @@ import { useAdminClinics, useCreateClinic } from '../../../../api/hooks/useAdmin
 import { useAdminActiveVetCounts } from '../../../../api/hooks/useAdminClinicTeam'
 import type { Clinic } from '../../../../api/types'
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog'
-import { DataTable, type Column } from '../../../../components/DataTable'
+import { DataTable } from '../../../../components/DataTable'
+import type { Column } from '../../../../components/DataTable/DataTable'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PageHeader } from '../../../../components/PageHeader'
@@ -22,6 +23,10 @@ const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
 ]
+
+function hasId(value: unknown): value is { id: string } {
+  return typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string'
+}
 
 function clinicHref(clinic: Clinic): string {
   return `/admin/clinics/${toShortId(clinic.id)}`
@@ -45,9 +50,7 @@ export function ClinicsPage() {
   const [creating, setCreating] = useState(false)
   const vetCounts = useAdminActiveVetCounts((clinics.data ?? []).map((clinic) => clinic.id))
   const status = params.get('status')
-  const rows = (clinics.data ?? []).filter(
-    (clinic) => !status || (status === 'active') === clinic.isActive,
-  )
+  const rows = (clinics.data ?? []).filter((clinic) => !status || (status === 'active') === clinic.isActive)
 
   const columns: Column<Clinic>[] = [
     {
@@ -126,7 +129,9 @@ export function ClinicsPage() {
           rowHref={clinicHref}
           searchText={(clinic) => `${clinic.name} ${clinic.slug} ${clinic.address}`}
           searchPlaceholder="Search clinics"
-          toolbar={<FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />}
+          toolbar={
+            <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
+          }
           defaultSort={{ key: 'name', direction: 'asc' }}
           emptyMessage="No clinics match."
           testId="clinics-table"
@@ -151,7 +156,7 @@ export function ClinicsPage() {
         onClose={() => setCreating(false)}
         onSubmit={async (body) => {
           const created = await create.mutateAsync(body)
-          void navigate(clinicHref(created))
+          if (hasId(created)) void navigate(`/admin/clinics/${toShortId(created.id)}`)
         }}
       />
     </section>

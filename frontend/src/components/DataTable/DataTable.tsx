@@ -38,6 +38,7 @@ type Props<T> = {
   rowHref?: ((row: T) => string) | undefined
   searchText?: ((row: T) => string) | undefined
   searchPlaceholder?: string | undefined
+  searchTestId?: string | undefined
   toolbar?: ReactNode | undefined
   defaultSort?: { key: string; direction: SortDirection } | undefined
   pageSize?: number | undefined
@@ -61,6 +62,7 @@ export function DataTable<T>({
   rowHref,
   searchText,
   searchPlaceholder = 'Search',
+  searchTestId,
   toolbar,
   defaultSort,
   pageSize = 25,
@@ -113,7 +115,7 @@ export function DataTable<T>({
       slotProps={{
         htmlInput: {
           'aria-label': searchPlaceholder,
-          'data-testid': testId ? `${testId}-search` : undefined,
+          'data-testid': searchTestId ?? (testId ? `${testId}-search` : undefined),
         },
         input: {
           startAdornment: (

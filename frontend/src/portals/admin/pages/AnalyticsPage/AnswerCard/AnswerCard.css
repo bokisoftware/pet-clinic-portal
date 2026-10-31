@@ -1,0 +1,87 @@
+.answer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+
+  .head {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    flex-wrap: wrap;
+  }
+
+  .question {
+    min-width: 0;
+  }
+
+  .scope {
+    color: var(--mui-palette-text-secondary);
+    white-space: nowrap;
+  }
+
+  .answer {
+    max-width: 72ch;
+    white-space: pre-line;
+  }
+
+  .progress {
+    height: 3px;
+    margin: 8px 0;
+    border-radius: 2px;
+  }
+
+  .trace {
+    align-items: flex-start;
+    margin: 0 -10px -6px;
+  }
+
+  .trace .MuiCollapse-root {
+    align-self: stretch;
+  }
+
+  .trace-toggle {
+    color: var(--mui-palette-text-secondary);
+
+    .MuiButton-endIcon {
+      transition: transform 150ms ease;
+    }
+
+    &.open .MuiButton-endIcon {
+      transform: rotate(180deg);
+    }
+  }
+
+  .tool-list {
+    padding: 4px 10px 8px;
+  }
+
+  .tool {
+    display: grid;
+    grid-template-columns: minmax(140px, max-content) minmax(0, 1fr);
+    gap: 2px 16px;
+    padding: 6px 0;
+    border-top: 1px solid var(--mui-palette-divider);
+  }
+
+  .tool-name {
+    grid-row: span 2;
+    font-weight: 500;
+  }
+
+  .tool-args {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  @media (width <= 719px) {
+    padding: 14px 16px;
+
+    .tool {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tool-name {
+      grid-row: auto;
+    }
+  }
+}

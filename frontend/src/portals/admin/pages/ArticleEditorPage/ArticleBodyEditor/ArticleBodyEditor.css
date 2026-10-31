@@ -1,0 +1,36 @@
+.article-body-editor {
+  gap: 12px;
+
+  .toolbar {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .preview {
+    gap: 14px;
+    min-height: 420px;
+    padding: 16px 4px;
+  }
+
+  .paragraph {
+    max-width: 72ch;
+    line-height: 1.65;
+  }
+
+  .bullets {
+    max-width: 72ch;
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  .bullet {
+    display: list-item;
+    padding: 2px 0;
+  }
+
+  .empty {
+    color: var(--mui-palette-text-secondary);
+  }
+}

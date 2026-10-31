@@ -9,7 +9,8 @@ import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../
 import { useAdminClinicTeam, type TeamMember } from '../../../../../api/hooks/useAdminClinicTeam'
 import type { Clinic } from '../../../../../api/types'
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
-import { DataTable, type Column } from '../../../../../components/DataTable'
+import { DataTable } from '../../../../../components/DataTable'
+import type { Column } from '../../../../../components/DataTable/DataTable'
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
 import { StaffFormDialog } from '../../../../../components/StaffFormDialog'
@@ -116,7 +117,9 @@ export function TeamTab({ clinic }: Props) {
   return (
     <Stack className="team-tab" data-testid="staff-table">
       {team.isPending && <LoadingState label="Loading team" />}
-      {team.isError && <ErrorState message="The team could not be loaded." onRetry={() => void team.refetch()} />}
+      {team.isError && (
+        <ErrorState message="The team could not be loaded." onRetry={() => void team.refetch()} />
+      )}
       {team.isSuccess && (
         <DataTable
           rows={rows}

@@ -1,0 +1,44 @@
+.bar-chart {
+  gap: 8px;
+
+  .plot {
+    width: 100%;
+    min-height: 180px;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--mui-palette-divider);
+    stroke-width: 1;
+  }
+
+  .axis {
+    stroke: var(--mui-palette-text-disabled);
+    stroke-width: 1;
+  }
+
+  .tick {
+    font-size: 11.5px;
+    fill: var(--mui-palette-text-secondary);
+  }
+
+  .bar {
+    fill: var(--mui-palette-primary-main);
+  }
+
+  .bar.muted {
+    fill: var(--mui-palette-text-disabled);
+  }
+
+  .hit {
+    fill: transparent;
+  }
+
+  .hit:hover {
+    fill: var(--mui-palette-action-hover);
+  }
+}

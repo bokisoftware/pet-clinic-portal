@@ -48,7 +48,9 @@ export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
       data-testid="manager-dialog"
     >
       <DialogTitle>
-        {promoting ? `Make ${shown?.displayName ?? ''} a manager?` : `Remove ${shown?.displayName ?? ''} as manager?`}
+        {promoting
+          ? `Make ${shown?.displayName ?? ''} a manager?`
+          : `Remove ${shown?.displayName ?? ''} as manager?`}
       </DialogTitle>
       <DialogContent className="content">
         <DialogContentText>
@@ -66,7 +68,12 @@ export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
         <Button onClick={onClose} disabled={busy} data-testid="cancel-button">
           Cancel
         </Button>
-        <Button variant="contained" onClick={() => void confirm()} disabled={busy} data-testid="confirm-button">
+        <Button
+          variant="contained"
+          onClick={() => void confirm()}
+          disabled={busy}
+          data-testid="confirm-button"
+        >
           {promoting ? 'Make manager' : 'Remove as manager'}
         </Button>
       </DialogActions>

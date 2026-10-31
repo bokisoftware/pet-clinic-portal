@@ -1,0 +1,27 @@
+.article-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 20px;
+
+  .publish {
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .meta {
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--mui-palette-divider);
+  }
+
+  .meta-row {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .meta-label {
+    color: var(--mui-palette-text-secondary);
+  }
+}

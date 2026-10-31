@@ -47,11 +47,7 @@ export function FilterMenu({ param, label, options, allLabel = 'All', testId }: 
       >
         {current ? `${label}: ${current.label}` : label}
       </Button>
-      <Menu
-        anchorEl={anchor}
-        open={anchor !== null}
-        onClose={() => setAnchor(null)}
-      >
+      <Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
         <MenuItem selected={!current} onClick={() => choose(null)} data-testid={`${testId}-all`}>
           <ListItemIcon>{!current && <CheckIcon fontSize="small" />}</ListItemIcon>
           <ListItemText>{allLabel}</ListItemText>
