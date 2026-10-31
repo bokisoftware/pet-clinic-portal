@@ -6,6 +6,12 @@ export function notificationLink(notification: Notification, user: Me): string {
   const { kind, data } = notification
   if (user.role === 'admin') return homeFor(user)
   const base = portalBase(user)
+  if (kind === 'invoice.issued' && data.invoiceId && user.role === 'owner') {
+    return `${base}/invoices/${toShortId(data.invoiceId)}`
+  }
+  if (kind === 'insight.no_show_risk' && data.appointmentId && user.role === 'vet') {
+    return `${base}/appointments/${toShortId(data.appointmentId)}`
+  }
   if (kind.startsWith('appointment.') && data.appointmentId) {
     return user.role === 'vet'
       ? `${base}/appointments/${toShortId(data.appointmentId)}`

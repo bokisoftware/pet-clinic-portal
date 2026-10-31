@@ -52,4 +52,16 @@ describe('notificationLink', () => {
       '/admin/clinics',
     )
   })
+
+  it('opens the invoice for an owner and the appointment for a no-show warning', () => {
+    expect(
+      notificationLink(n('invoice.issued', { invoiceId: '00000000-0000-4000-8000-0000000000c1' }), owner),
+    ).toMatch(/^\/portal\/north-paws\/invoices\//)
+    expect(
+      notificationLink(n('insight.no_show_risk', { appointmentId: '00000000-0000-4000-8000-0000000000a1' }), {
+        ...owner,
+        role: 'vet',
+      }),
+    ).toMatch(/^\/clinic\/appointments\//)
+  })
 })

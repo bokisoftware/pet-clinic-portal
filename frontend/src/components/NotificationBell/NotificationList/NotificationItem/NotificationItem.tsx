@@ -14,6 +14,9 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   'appointment.reminder': 'Reminder',
   'vaccination.due': 'Vaccination due',
   'record.created': 'New record',
+  'invoice.issued': 'Invoice',
+  'insight.weight_anomaly': 'Weight change',
+  'insight.no_show_risk': 'Likely no-show',
 }
 
 export function kindLabel(kind: NotificationKind): string {
