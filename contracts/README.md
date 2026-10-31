@@ -1,0 +1,63 @@
+# Contracts between the services
+
+Three services share data only through Kafka events and HTTP APIs:
+
+| Service | Language | Owns |
+|---|---|---|
+| `api` (`backend/`) | Node 24, Fastify | clinics, users, pets, appointments, records, knowledge, notifications |
+| `billing` (`services/billing/`) | .NET 10, ASP.NET Core | price lists, invoices, payments |
+| `insights` (`services/insights/`) | Python 3.12, FastAPI | no-show risk, weight trends, demand forecasts, records import |
+
+No service reads another service's database.
+
+## Kafka
+
+Broker: `kafka:9092` inside compose (`localhost:9094` from the host). Every message value is a
+CloudEvents 1.0 structured JSON envelope (`events/envelope.schema.json`); the `data` member
+matches the schema for its `type`. The message key is the `subject`.
+
+| Topic | Producer | Types | Subject (key) |
+|---|---|---|---|
+| `petportal.appointments` | api | `petportal.appointment.{requested,confirmed,completed,cancelled,no_show}.v1` | appointmentId |
+| `petportal.records` | api | `petportal.record.created.v1` | petId |
+| `petportal.billing` | billing | `petportal.invoice.{issued,paid,void}.v1` | invoiceId |
+| `petportal.insights` | insights | `petportal.insight.weight_anomaly.v1`, `petportal.insight.no_show_risk.v1` | petId / appointmentId |
+
+Data schemas: `events/appointment.v1.schema.json` (every appointment type, `data.status`
+equals the type's status), `events/record.created.v1.schema.json`,
+`events/invoice.v1.schema.json`, `events/insight.weight_anomaly.v1.schema.json`,
+`events/insight.no_show_risk.v1.schema.json`. Examples that must validate live in
+`events/examples/`.
+
+Rules for every consumer:
+
+- At-least-once delivery. Consumers are idempotent on the envelope `id` (a processed-events
+  table written in the same transaction as the effect).
+- Events can arrive out of order across topics (a visit record can arrive before the
+  appointment's `completed` event). Consumers handle both orders.
+- `time` is when the fact happened, not when it was published. Seeding publishes two years of
+  history, so consumers must not assume `time` is recent.
+- Unknown `type` values on a known topic are skipped, not failed.
+- Consumer group ids: `billing`, `insights`, `api`.
+
+Producers publish through a transactional outbox: the event row is written in the same
+database transaction as the change, and a relay publishes it.
+
+## HTTP
+
+The browser reaches the services through the same origin:
+
+| Path prefix | Service | Internal address |
+|---|---|---|
+| `/api/v1/` | api | `http://api:3000` |
+| `/api/billing/` | billing | `http://billing:8080` |
+| `/api/insights/` | insights | `http://insights:8000` |
+
+Billing and insights authenticate the same bearer token the api issues: HS256 JWT signed with
+`JWT_SECRET`, claims `sub` (user id), `role` (`owner` | `vet` | `admin`), optional
+`clinicId` (uuid, present for owners and vets), `iat`, `exp`. Owners see only their own data
+(`ownerUserId == sub`), vets only their clinic's (`clinicId`), admins everything.
+Each service serves `GET /health` (no auth) and an OpenAPI document.
+
+The api calls insights server-to-server with a service token: a JWT with `role` `service`
+signed with the same secret.

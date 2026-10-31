@@ -1,0 +1,21 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000003",
+  "source": "/petportal/billing",
+  "type": "petportal.invoice.issued.v1",
+  "time": "2026-10-18T08:30:00Z",
+  "subject": "1a000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "invoiceId": "1a000000-0000-4000-8000-000000000001",
+    "invoiceNumber": "NP-2026-000123",
+    "appointmentId": "0a000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "petId": "0b000000-0000-4000-8000-000000000001",
+    "ownerUserId": "0e000000-0000-4000-8000-000000000001",
+    "status": "issued",
+    "totalCents": 6000,
+    "currency": "EUR",
+    "issuedAt": "2026-10-18T08:30:00Z"
+  }
+}

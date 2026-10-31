@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/record.created.v1.schema.json",
+  "title": "petportal.record.created.v1 data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordId",
+    "petId",
+    "clinicId",
+    "ownerUserId",
+    "kind",
+    "occurredAt",
+    "data"
+  ],
+  "properties": {
+    "recordId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "petId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "clinicId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "ownerUserId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "weight",
+        "vaccination",
+        "medication",
+        "visit",
+        "note"
+      ]
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

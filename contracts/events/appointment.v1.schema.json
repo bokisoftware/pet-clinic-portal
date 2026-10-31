@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/appointment.v1.schema.json",
+  "title": "petportal.appointment.<status>.v1 data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "appointmentId",
+    "clinicId",
+    "clinicTimezone",
+    "petId",
+    "petName",
+    "species",
+    "petBirthDate",
+    "ownerId",
+    "ownerUserId",
+    "vetUserId",
+    "startsAt",
+    "endsAt",
+    "bookedAt",
+    "status",
+    "reason",
+    "urgency"
+  ],
+  "properties": {
+    "appointmentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "clinicId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "clinicTimezone": {
+      "type": "string"
+    },
+    "petId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "petName": {
+      "type": "string"
+    },
+    "species": {
+      "type": "string",
+      "enum": [
+        "dog",
+        "cat",
+        "rabbit",
+        "bird",
+        "reptile",
+        "other"
+      ]
+    },
+    "petBirthDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "ownerId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "ownerUserId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "vetUserId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "startsAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "endsAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bookedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "confirmed",
+        "completed",
+        "cancelled",
+        "no_show"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "urgency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "routine",
+        "soon",
+        "urgent",
+        null
+      ]
+    }
+  }
+}

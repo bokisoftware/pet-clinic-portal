@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/invoice.v1.schema.json",
+  "title": "petportal.invoice.<issued|paid|void>.v1 data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "invoiceId",
+    "invoiceNumber",
+    "appointmentId",
+    "clinicId",
+    "petId",
+    "ownerUserId",
+    "status",
+    "totalCents",
+    "currency",
+    "issuedAt"
+  ],
+  "properties": {
+    "invoiceId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "invoiceNumber": {
+      "type": "string"
+    },
+    "appointmentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "clinicId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "petId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "ownerUserId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "issued",
+        "paid",
+        "void"
+      ]
+    },
+    "totalCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "issuedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  }
+}

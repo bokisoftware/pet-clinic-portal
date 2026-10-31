@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/insight.weight_anomaly.v1.schema.json",
+  "title": "petportal.insight.weight_anomaly.v1 data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "petId",
+    "clinicId",
+    "ownerUserId",
+    "latestKg",
+    "expectedKg",
+    "deltaPct",
+    "measuredAt"
+  ],
+  "properties": {
+    "petId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "clinicId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "ownerUserId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "latestKg": {
+      "type": "number"
+    },
+    "expectedKg": {
+      "type": "number"
+    },
+    "deltaPct": {
+      "type": "number"
+    },
+    "measuredAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

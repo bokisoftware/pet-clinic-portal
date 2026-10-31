@@ -1,0 +1,27 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000001",
+  "source": "/petportal/api",
+  "type": "petportal.appointment.completed.v1",
+  "time": "2026-10-17T08:31:00Z",
+  "subject": "0a000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "appointmentId": "0a000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "clinicTimezone": "Europe/Berlin",
+    "petId": "0b000000-0000-4000-8000-000000000001",
+    "petName": "Max",
+    "species": "dog",
+    "petBirthDate": "2019-05-14",
+    "ownerId": "0d000000-0000-4000-8000-000000000001",
+    "ownerUserId": "0e000000-0000-4000-8000-000000000001",
+    "vetUserId": "0e000000-0000-4000-8000-000000000002",
+    "startsAt": "2026-10-17T08:00:00Z",
+    "endsAt": "2026-10-17T08:30:00Z",
+    "bookedAt": "2026-10-10T09:12:00Z",
+    "status": "completed",
+    "reason": "Ear scratching",
+    "urgency": "routine"
+  }
+}
