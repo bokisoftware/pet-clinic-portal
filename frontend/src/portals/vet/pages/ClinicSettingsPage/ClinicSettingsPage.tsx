@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useUpdateClinic, useUpdateStaff } from '../../../../api/hooks/useAdmin'
 import { teamKey, useClinicTeam } from '../../../../api/hooks/useClinicTeam'
 import { useClinic } from '../../../../api/hooks/useClinics'
+import { getAccessToken, setSession } from '../../../../auth/store'
 import { useAuth } from '../../../../auth/useAuth'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
@@ -41,8 +42,11 @@ export function ClinicSettingsPage() {
   async function saveClinic(patch: Parameters<typeof updateClinic.mutateAsync>[0]['body']) {
     if (!clinic.data) return
     const updated = await updateClinic.mutateAsync({ id: clinic.data.id, body: patch })
-    queryClient.setQueryData(['clinics', clinic.data.slug], updated)
-    if (updated.slug !== clinic.data.slug) await queryClient.invalidateQueries({ queryKey: ['clinics'] })
+    queryClient.setQueryData(['clinics', updated.slug], updated)
+    if (updated.slug !== clinic.data.slug && user) {
+      const token = getAccessToken()
+      if (token) setSession(token, { ...user, clinicSlug: updated.slug })
+    }
   }
 
   return (
@@ -71,8 +75,15 @@ export function ClinicSettingsPage() {
                 <ProfileSection
                   me={me}
                   onSave={async (body) => {
-                    await updateStaff.mutateAsync({ clinicId: clinic.data.id, userId: me.id, body })
+                    const saved = await updateStaff.mutateAsync({
+                      clinicId: clinic.data.id,
+                      userId: me.id,
+                      body,
+                    })
+                    const token = getAccessToken()
+                    if (token && user) setSession(token, { ...user, displayName: saved.displayName })
                     await queryClient.invalidateQueries({ queryKey: teamKey(clinic.data.id) })
+                    await queryClient.invalidateQueries({ queryKey: ['clinics', clinic.data.slug, 'staff'] })
                   }}
                 />
               )}

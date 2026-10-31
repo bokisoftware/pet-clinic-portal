@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, within, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setPhone } from '../../test-utils/media'
 import { renderRoute } from '../../test-utils/router'
@@ -67,8 +67,8 @@ describe('DataTable', { timeout: 20000 }, () => {
   it('typing a search writes q to the URL and resets the page', async () => {
     const { user } = renderTable({ pageSize: 1 }, '/pets?page=2')
     await user.type(screen.getByRole('textbox', { name: 'Search' }), 'max')
-    expect(screen.getByTestId('location')).toHaveTextContent('/pets?q=max')
-    expect(names()).toEqual(['Max'])
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/pets?q=max'))
+    await waitFor(() => expect(names()).toEqual(['Max']))
   })
 
   it('clicking a sortable header sorts ascending then toggles to descending', async () => {

@@ -50,7 +50,12 @@ async function logIn(path: string, email: string): Promise<void> {
 
 async function logOut(): Promise<void> {
   await page.getByTestId('logout-button').click()
-  await page.waitForURL((url) => !url.pathname.includes('/clinic/') && !url.pathname.endsWith('/pets'))
+  await page.waitForURL(
+    (url) =>
+      !url.pathname.includes('/clinic/') &&
+      !url.pathname.endsWith('/home') &&
+      !url.pathname.startsWith('/admin/c'),
+  )
 }
 
 async function step(name: string, action: () => Promise<void>): Promise<void> {
@@ -71,15 +76,27 @@ await step('sign-in pages', async () => {
   await shoot(page, 'owner-login')
   await page.goto(baseUrl + '/admin/login')
   await shoot(page, 'admin-login')
+  await page.goto(baseUrl + '/signup')
+  await shoot(page, 'signup')
 })
 
 await step('owner portal', async () => {
   await logIn('/portal/north-paws', 'mia.walker@petportal.test')
+  await page.goto(baseUrl + '/portal/north-paws/home')
+  await shoot(page, 'owner-home')
   await page.goto(baseUrl + '/portal/north-paws/pets')
   await shoot(page, 'owner-pets')
   await page.getByTestId('pet-link').first().click()
-  await page.getByTestId('pet-facts').waitFor()
+  await page.getByTestId('pet-detail-name').waitFor()
   await shoot(page, 'owner-pet')
+  for (const tab of ['records', 'appointments', 'invoices']) {
+    await page.goto(`${page.url().split('?')[0]}?tab=${tab}`)
+    await shoot(page, `owner-pet-${tab}`)
+  }
+  await page.goto(baseUrl + '/portal/north-paws/invoices')
+  await shoot(page, 'owner-invoices')
+  await page.goto(baseUrl + '/portal/north-paws/account')
+  await shoot(page, 'owner-account')
   await page.goto(baseUrl + '/portal/north-paws/appointments')
   await shoot(page, 'owner-appointments')
   await page.goto(baseUrl + '/portal/north-paws/appointments/new')
@@ -99,7 +116,9 @@ await step('owner portal', async () => {
 
 await step('vet portal', async () => {
   await logIn('/', 'ana.novak@northpaws.test')
-  await page.goto(baseUrl + '/clinic/schedule')
+  await page.goto(baseUrl + '/clinic/today')
+  await shoot(page, 'vet-today')
+  await page.goto(baseUrl + '/clinic/schedule?view=day&scope=clinic')
   await shoot(page, 'vet-schedule-day')
   await page.getByTestId('view-week-button').click()
   await shoot(page, 'vet-schedule-week')
@@ -115,6 +134,12 @@ await step('vet portal', async () => {
   await page.getByTestId('patient-link').first().click()
   if (withAi) await page.getByTestId('brief-synopsis-line').first().waitFor({ timeout: 90_000 })
   await shoot(page, 'vet-patient')
+  for (const tab of ['records', 'appointments', 'invoices']) {
+    await page.goto(`${page.url().split('?')[0]}?tab=${tab}`)
+    await shoot(page, `vet-patient-${tab}`)
+  }
+  await page.goto(baseUrl + '/clinic/billing')
+  await shoot(page, 'vet-billing')
   await page.goto(baseUrl + '/clinic/settings')
   await shoot(page, 'vet-settings')
   await logOut()
@@ -126,6 +151,10 @@ await step('admin portal', async () => {
   await shoot(page, 'admin-clinics')
   await page.getByTestId('clinic-link').first().click()
   await shoot(page, 'admin-clinic')
+  for (const tab of ['team', 'patients', 'settings']) {
+    await page.goto(`${page.url().split('?')[0]}?tab=${tab}`)
+    await shoot(page, `admin-clinic-${tab}`)
+  }
   await page.goto(baseUrl + '/admin/knowledge')
   await shoot(page, 'admin-knowledge')
   await page.goto(baseUrl + '/admin/analytics')

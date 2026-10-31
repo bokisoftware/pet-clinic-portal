@@ -54,9 +54,12 @@ export function TodayPage() {
     .filter((entry) => entry.risk && entry.risk.level !== 'low')
     .sort((a, b) => (b.risk?.probability ?? 0) - (a.risk?.probability ?? 0))
     .slice(0, 6)
-  const title = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(
-    new Date(),
-  )
+  const title = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone,
+  }).format(new Date())
 
   return (
     <Stack className="today-page" data-testid="today-page">

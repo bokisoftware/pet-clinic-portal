@@ -99,6 +99,9 @@ export function refreshSession(): Promise<boolean> {
 }
 
 export const authMiddleware: Middleware = {
+  onError({ id }) {
+    pendingClones.delete(id)
+  },
   onRequest({ request, id }) {
     const token = getAccessToken()
     if (token) request.headers.set('Authorization', `Bearer ${token}`)

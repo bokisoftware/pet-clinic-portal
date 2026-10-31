@@ -20,6 +20,16 @@
     width: 170px;
   }
 
+  .refreshing {
+    margin-bottom: 8px;
+    border-radius: 2px;
+  }
+
+  .calendar-area.stale {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
   @media (width <= 719px) {
     .range {
       flex-basis: 100%;

@@ -18,7 +18,7 @@ import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
 import type { InvoiceDetail } from '../../../../api/billing'
 import { ApiError } from '../../../../api/client'
-import { formatDate } from '../../../../api/format'
+import { formatCalendarDate, formatDate } from '../../../../api/format'
 import {
   useAddInvoiceLine,
   useIssueInvoice,
@@ -61,7 +61,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
   }
 
   const dates: { label: string; value: string }[] = [
-    { label: 'Service date', value: formatDate(invoice.serviceDate) },
+    { label: 'Service date', value: formatCalendarDate(invoice.serviceDate) },
   ]
   if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) })
   if (invoice.paidAt) dates.push({ label: 'Paid', value: formatDate(invoice.paidAt) })

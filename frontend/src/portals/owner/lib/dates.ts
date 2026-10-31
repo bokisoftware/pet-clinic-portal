@@ -25,11 +25,7 @@ export function formatLongDate(dateIso: string): string {
   }).format(new Date(`${dateIso}T00:00:00Z`))
 }
 
-export function formatCalendarDate(dateIso: string): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-    new Date(`${dateIso}T00:00:00Z`),
-  )
-}
+export { formatCalendarDate } from '../../../api/format'
 
 export function hourIn(iso: string, timeZone?: string): number {
   return Number(

@@ -66,6 +66,7 @@ services:
       VITE_API_PROXY: "http://api:3000"
       VITE_BILLING_PROXY: "http://billing:8080"
       VITE_INSIGHTS_PROXY: "http://insights:8000"
+      VITE_DEMO_ADMIN: "true"
       VITE_HMR_CLIENT_PORT: "${WEB_DEV_PORT:-5173}"
     depends_on:
       api: { condition: service_started }

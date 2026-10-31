@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, within, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { clearSession, setSession } from '../../../../auth/store'
@@ -75,7 +75,7 @@ describe('KnowledgePage', () => {
     const { user } = renderPage()
     await screen.findAllByTestId('article-item')
     await user.type(screen.getByRole('textbox', { name: 'Search titles' }), 'vaccin')
-    expect(titles()).toEqual(['Vaccination schedule for puppies'])
+    await waitFor(() => expect(titles()).toEqual(['Vaccination schedule for puppies']))
   })
 
   it('says there are no articles yet', async () => {

@@ -64,9 +64,9 @@ describe('ClinicsPage', () => {
     const { user } = renderPage()
     await screen.findAllByTestId('clinic-item')
     await user.type(screen.getByTestId('clinics-table-search'), 'beograd')
-    expect(screen.getAllByTestId('clinic-item')).toHaveLength(1)
-    expect(screen.getByTestId('clinic-link')).toHaveTextContent('South Tails')
-    expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics?q=beograd')
+    await waitFor(() => expect(screen.getAllByTestId('clinic-item')).toHaveLength(1))
+    await waitFor(() => expect(screen.getByTestId('clinic-link')).toHaveTextContent('South Tails'))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics?q=beograd'))
   })
 
   it('filters by status from the filter menu', async () => {

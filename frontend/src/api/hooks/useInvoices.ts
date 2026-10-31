@@ -42,7 +42,7 @@ function useInvoiceCommand<TVars>(command: (vars: TVars) => Promise<InvoiceDetai
     mutationFn: command,
     onSuccess: (invoice) => {
       queryClient.setQueryData([...INVOICES_KEY, 'detail', invoice.id], invoice)
-      return queryClient.invalidateQueries({ queryKey: [...INVOICES_KEY, 'pet', invoice.petId] })
+      return queryClient.invalidateQueries({ queryKey: ['billing'] })
     },
   })
 }

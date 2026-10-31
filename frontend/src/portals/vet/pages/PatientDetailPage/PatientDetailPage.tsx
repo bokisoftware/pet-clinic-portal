@@ -15,7 +15,7 @@ import AddIcon from '@mui/icons-material/Add'
 import MoreIcon from '@mui/icons-material/MoreVert'
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
 import { useParams } from 'react-router'
-import { formatDate } from '../../../../api/format'
+import { formatCalendarDate } from '../../../../api/format'
 import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { usePatient } from '../../../../api/hooks/usePatients'
 import { useCreateRecord, usePetRecords } from '../../../../api/hooks/useRecords'
@@ -77,7 +77,7 @@ function factsOf({ pet, owner }: Patient): ObjectFact[] {
     { label: 'Sex', value: sexLabel(pet.sex) ?? 'Unknown' },
     {
       label: 'Age',
-      value: pet.birthDate ? `${age ?? '—'} · ${formatDate(pet.birthDate)}` : '—',
+      value: pet.birthDate ? `${age ?? '—'} · ${formatCalendarDate(pet.birthDate)}` : '—',
     },
     { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
     { label: 'Microchip', value: pet.microchip ?? '—' },

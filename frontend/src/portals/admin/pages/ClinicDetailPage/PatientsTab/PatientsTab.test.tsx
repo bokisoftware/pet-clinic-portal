@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, within, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { clearSession, setSession } from '../../../../../auth/store'
@@ -50,10 +50,10 @@ describe('PatientsTab', () => {
     const { user } = renderRoute(<PatientsTab clinicId={northPaws.id} />)
     await screen.findAllByTestId('patient-item')
     await user.type(screen.getByTestId('patients-search'), 'petrovic')
-    expect(petNames()).toEqual(['Luna'])
+    await waitFor(() => expect(petNames()).toEqual(['Luna']))
     await user.clear(screen.getByTestId('patients-search'))
     await user.type(screen.getByTestId('patients-search'), '94100000001')
-    expect(petNames()).toEqual(['Rex'])
+    await waitFor(() => expect(petNames()).toEqual(['Rex']))
   })
 
   it('filters by species and by archived status', async () => {

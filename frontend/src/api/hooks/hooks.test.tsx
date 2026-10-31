@@ -507,7 +507,7 @@ describe('API hooks', () => {
       const issue = hook(() => useIssueInvoice())
       await act(() => issue.result.current.mutateAsync('i1'))
       expect(issue.queryClient.getQueryData(['billing', 'invoices', 'detail', 'i1'])).toEqual(invoice)
-      expect(issue.invalidated()).toEqual([['billing', 'invoices', 'pet', 'p1']])
+      expect(issue.invalidated()).toEqual([['billing']])
       const voided = hook(() => useVoidInvoice())
       await act(() => voided.result.current.mutateAsync('i1'))
       const add = hook(() => useAddInvoiceLine())

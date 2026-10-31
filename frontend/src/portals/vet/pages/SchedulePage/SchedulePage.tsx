@@ -1,5 +1,8 @@
 import './SchedulePage.css'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import LinearProgress from '@mui/material/LinearProgress'
+import clsx from 'clsx'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
@@ -10,7 +13,7 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { useSearchParams } from 'react-router'
-import { dateIsoIn, todayIso } from '../../../../api/format'
+import { dateIsoIn } from '../../../../api/format'
 import { useAppointments } from '../../../../api/hooks/useAppointments'
 import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics'
 import { useNoShowRisk } from '../../../../api/hooks/useNoShowRisk'
@@ -88,11 +91,12 @@ export function SchedulePage() {
   const [params, setParams] = useSearchParams()
   const view: View = params.get('view') === 'day' || (phone && params.get('view') !== 'week') ? 'day' : 'week'
   const scope: Scope = params.get('scope') === 'clinic' ? 'clinic' : 'mine'
-  const date = params.get('date') ?? todayIso()
   const { user } = useAuth()
   const clinic = useClinic(user?.clinicSlug ?? undefined)
   const staff = useClinicStaff(user?.clinicSlug ?? undefined)
   const timeZone = clinic.data?.timezone
+  const today = dateIsoIn(new Date().toISOString(), timeZone)
+  const date = params.get('date') ?? today
   const range = windowFor(view, date)
   const appointments = useAppointments({ mine: scope === 'mine', from: range.from, to: range.to })
   const visible = (appointments.data ?? []).filter((a) =>
@@ -101,7 +105,6 @@ export function SchedulePage() {
   const risks = useNoShowRisk(
     visible.filter((a) => isOpen(a) && Date.parse(a.startsAt) > Date.now()).map((a) => a.id),
   )
-  const today = todayIso()
 
   function set(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params)
@@ -215,26 +218,39 @@ export function SchedulePage() {
       {appointments.isError && (
         <ErrorState message="The schedule could not be loaded." onRetry={() => void appointments.refetch()} />
       )}
-      {appointments.data &&
-        (phone ? (
-          <AgendaList
-            days={range.days.map((day) => ({
-              date: day,
-              label: rangeLabel('day', [day]),
-              isToday: day === today,
-              appointments: byDay(day),
-            }))}
-          />
-        ) : (
-          <CalendarGrid
-            columns={columns}
-            hours={clinic.data?.openingHours}
-            timeZone={timeZone}
-            risks={risks.data}
-            showVet={scope === 'clinic' && view === 'week'}
-            dayTestIdOnGrid={vetColumns.length > 0 ? date : undefined}
-          />
-        ))}
+      {appointments.isPlaceholderData && (
+        <LinearProgress
+          className="refreshing"
+          aria-label="Loading the schedule"
+          data-testid="schedule-refreshing"
+        />
+      )}
+      {appointments.data && (
+        <Box
+          className={clsx('calendar-area', appointments.isPlaceholderData && 'stale')}
+          aria-busy={appointments.isPlaceholderData}
+        >
+          {phone ? (
+            <AgendaList
+              days={range.days.map((day) => ({
+                date: day,
+                label: rangeLabel('day', [day]),
+                isToday: day === today,
+                appointments: byDay(day),
+              }))}
+            />
+          ) : (
+            <CalendarGrid
+              columns={columns}
+              hours={clinic.data?.openingHours}
+              timeZone={timeZone}
+              risks={risks.data}
+              showVet={scope === 'clinic' && view === 'week'}
+              dayTestIdOnGrid={vetColumns.length > 0 ? date : undefined}
+            />
+          )}
+        </Box>
+      )}
     </Stack>
   )
 }

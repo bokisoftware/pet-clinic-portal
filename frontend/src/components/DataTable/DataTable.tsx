@@ -1,5 +1,5 @@
 import './DataTable.css'
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -49,6 +49,7 @@ type Props<T> = {
 }
 
 const PHONE_QUERY = '(max-width: 719px)'
+export const SEARCH_DELAY_MS = 250
 
 export function compareValues(a: string | number, b: string | number): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b
@@ -75,6 +76,15 @@ export function DataTable<T>({
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
+  const [draft, setDraft] = useState(query)
+  useEffect(() => {
+    setDraft(query)
+  }, [query])
+  useEffect(() => {
+    if (draft === query) return
+    const timer = setTimeout(() => update({ q: draft, page: null }), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  })
   const [rawKey, rawDirection] = (params.get('sort') ?? '').split(':')
   const sortKey = rawKey || defaultSort?.key
   const sortDirection: SortDirection =
@@ -110,9 +120,9 @@ export function DataTable<T>({
       className="search"
       hiddenLabel
       size="small"
-      value={query}
+      value={draft}
       placeholder={searchPlaceholder}
-      onChange={(event) => update({ q: event.target.value, page: null })}
+      onChange={(event) => setDraft(event.target.value)}
       slotProps={{
         htmlInput: {
           'aria-label': searchPlaceholder,
@@ -213,7 +223,8 @@ export function DataTable<T>({
                     onKeyDown={
                       href
                         ? (event) => {
-                            if (event.key === 'Enter') void navigate(href)
+                            if (event.key === 'Enter' && event.target === event.currentTarget)
+                              void navigate(href)
                           }
                         : undefined
                     }

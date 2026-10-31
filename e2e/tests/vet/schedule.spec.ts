@@ -6,7 +6,7 @@ async function nextWeek(page: Page): Promise<void> {
   const loaded = page.waitForResponse((response) => response.url().includes('/api/v1/appointments?'))
   await page.getByTestId('next-button').click()
   await loaded
-  await expect(page.getByTestId('loading-state')).toHaveCount(0)
+  await expect(page.getByTestId('schedule-refreshing')).toHaveCount(0)
 }
 
 test.describe('vet schedule', () => {

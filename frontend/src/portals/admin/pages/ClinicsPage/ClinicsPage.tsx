@@ -156,7 +156,7 @@ export function ClinicsPage() {
         onClose={() => setCreating(false)}
         onSubmit={async (body) => {
           const created = await create.mutateAsync(body)
-          if (hasId(created)) void navigate(`/admin/clinics/${toShortId(created.id)}`)
+          if (hasId(created)) void navigate(`/admin/clinics/${toShortId(created.id)}`, { replace: true })
         }}
       />
     </section>

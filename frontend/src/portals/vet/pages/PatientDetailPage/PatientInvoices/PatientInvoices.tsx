@@ -1,8 +1,9 @@
 import './PatientInvoices.css'
+import { useEffect, useRef } from 'react'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import type { InvoiceSummary } from '../../../../../api/billing'
 import { formatDate } from '../../../../../api/format'
 import { usePetInvoices } from '../../../../../api/hooks/useInvoices'
@@ -29,6 +30,14 @@ export function PatientInvoices({ petId }: Props) {
   const invoices = usePetInvoices(petId)
   const [params, setParams] = useSearchParams()
   const openId = params.get(INVOICE_PARAM)
+  const navigate = useNavigate()
+  const previousOpenId = useRef(openId)
+  const openedInApp = useRef(false)
+  useEffect(() => {
+    if (previousOpenId.current === null && openId !== null) openedInApp.current = true
+    if (openId === null) openedInApp.current = false
+    previousOpenId.current = openId
+  }, [openId])
 
   function hrefOf(invoice: InvoiceSummary): string {
     const next = new URLSearchParams(params)
@@ -37,6 +46,10 @@ export function PatientInvoices({ petId }: Props) {
   }
 
   function close() {
+    if (openedInApp.current) {
+      void navigate(-1)
+      return
+    }
     const next = new URLSearchParams(params)
     next.delete(INVOICE_PARAM)
     setParams(next, { replace: true })

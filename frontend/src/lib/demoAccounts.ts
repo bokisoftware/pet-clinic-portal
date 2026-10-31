@@ -3,6 +3,7 @@ export type DemoAccount = { label: string; detail: string; email: string }
 export const DEMO_PASSWORD = 'Passw0rd!'
 
 export const demoAccountsEnabled = import.meta.env['VITE_DEMO_ACCOUNTS'] !== 'false'
+export const adminDemoEnabled = import.meta.env['VITE_DEMO_ADMIN'] === 'true'
 
 export const STAFF_DEMO_ACCOUNTS: DemoAccount[] = [
   { label: 'Dr. Ana Novak', detail: 'Clinic manager', email: 'ana.novak@northpaws.test' },
@@ -10,9 +11,9 @@ export const STAFF_DEMO_ACCOUNTS: DemoAccount[] = [
   { label: 'Dr. Wei Chen', detail: 'Clinic manager, second clinic', email: 'wei.chen@southtails.test' },
 ]
 
-export const ADMIN_DEMO_ACCOUNTS: DemoAccount[] = [
-  { label: 'Portal Admin', detail: 'Every clinic', email: 'admin@petportal.test' },
-]
+export const ADMIN_DEMO_ACCOUNTS: DemoAccount[] = adminDemoEnabled
+  ? [{ label: 'Portal Admin', detail: 'Every clinic', email: 'admin@petportal.test' }]
+  : []
 
 const OWNER_DEMO_ACCOUNTS: Record<string, DemoAccount[]> = {
   'north-paws': [

@@ -52,14 +52,16 @@ describe('PatientsPage', () => {
     const { user, router } = renderRoute(<PatientsPage />, { path: '/clinic/patients' })
     const search = await screen.findByTestId('patient-search-input')
     await user.type(search, '999')
-    expect(names()).toEqual(['Mittens'])
-    expect(router.state.location.search).toBe('?q=999')
+    await waitFor(() => expect(names()).toEqual(['Mittens']))
+    await waitFor(() => expect(router.state.location.search).toBe('?q=999'))
     await user.clear(search)
     await user.type(search, '9410000')
-    expect(names()).toEqual(['Bunny', 'Rex'])
+    await waitFor(() => expect(names()).toEqual(['Bunny', 'Rex']))
     await user.clear(search)
     await user.type(search, 'nobody')
-    expect(screen.getByTestId('patients-table-empty')).toHaveTextContent('No patients match')
+    await waitFor(() =>
+      expect(screen.getByTestId('patients-table-empty')).toHaveTextContent('No patients match'),
+    )
   })
 
   it('filters by species from the toolbar and resets back to all species', async () => {
