@@ -53,15 +53,15 @@ Every seeded password is `Passw0rd!`.
 
 | Role | Portal | Email |
 |---|---|---|
-| admin | `/admin/login` | `admin@petportal.local` |
-| vet (North Paws) | `/` | `ana.novak@northpaws.local` |
-| vet (North Paws) | `/` | `ben.carter@northpaws.local` |
-| vet (South Tails) | `/` | `wei.chen@southtails.local` |
-| vet (South Tails) | `/` | `lucia.romero@southtails.local` |
-| owner | `/portal/north-paws` | `mia.walker@petportal.local` (Max) |
-| owner | `/portal/north-paws` | `sam.rivers@petportal.local` (Luna) |
-| owner | `/portal/south-tails` | `noah.reed@petportal.local` (Rocky) |
-| owner | `/portal/south-tails` | `sam.rivers@petportal.local` (Biscuit; same email, separate account) |
+| admin | `/admin/login` | `admin@petportal.test` |
+| vet (North Paws) | `/` | `ana.novak@northpaws.test` |
+| vet (North Paws) | `/` | `ben.carter@northpaws.test` |
+| vet (South Tails) | `/` | `wei.chen@southtails.test` |
+| vet (South Tails) | `/` | `lucia.romero@southtails.test` |
+| owner | `/portal/north-paws` | `mia.walker@petportal.test` (Max) |
+| owner | `/portal/north-paws` | `sam.rivers@petportal.test` (Luna) |
+| owner | `/portal/south-tails` | `noah.reed@petportal.test` (Rocky) |
+| owner | `/portal/south-tails` | `sam.rivers@petportal.test` (Biscuit; same email, separate account) |
 
 The source of truth for ids and emails is `backend/src/domain/seed/manifest.json`.
 

@@ -1,0 +1,69 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, UploadFile
+
+from insights.api.auth import Principal, require_roles
+from insights.api.dependencies import RuntimeDep
+from insights.api.errors import ApiError, error_responses
+from insights.api.schemas import ExtractResponse
+from insights.llm.client import LlmError
+from insights.records_import.extraction import extract_records
+from insights.records_import.source_text import (
+    MAX_UPLOAD_BYTES,
+    PDF_CONTENT_TYPE,
+    TEXT_CONTENT_TYPE,
+    UnreadableDocumentError,
+    is_pdf,
+    normalise_whitespace,
+    pdf_text,
+    plain_text,
+)
+
+router = APIRouter(prefix="/records", tags=["records"])
+
+
+def media_type(upload: UploadFile) -> str:
+    return (upload.content_type or "").split(";")[0].strip().lower()
+
+
+def document_text(kind: str, content: bytes) -> str:
+    if kind == PDF_CONTENT_TYPE:
+        if not is_pdf(content):
+            raise ApiError(415, "The file is not a PDF")
+        return pdf_text(content)
+    return plain_text(content)
+
+
+@router.post(
+    "/extract",
+    response_model=ExtractResponse,
+    summary="Turn a PDF or text document into candidate records for the vet to confirm",
+    responses=error_responses(400, 401, 403, 413, 415, 422, 502),
+)
+async def extract(
+    file: Annotated[UploadFile, File(description="application/pdf or text/plain, at most 5 MB")],
+    _: Annotated[Principal, Depends(require_roles("vet"))],
+    runtime: RuntimeDep,
+) -> ExtractResponse:
+    kind = media_type(file)
+    if kind not in (PDF_CONTENT_TYPE, TEXT_CONTENT_TYPE):
+        raise ApiError(415, "Upload a PDF or a plain text file")
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise ApiError(413, "The file is larger than 5 MB")
+    try:
+        text = normalise_whitespace(document_text(kind, content))
+    except UnreadableDocumentError as error:
+        raise ApiError(422, str(error), code="UNREADABLE_DOCUMENT") from error
+    if not text:
+        raise ApiError(422, "The document contains no text", code="NO_TEXT")
+    try:
+        result = await extract_records(runtime.llm, text)
+    except LlmError as error:
+        raise ApiError(502, str(error)) from error
+    return ExtractResponse(
+        records=result.records,
+        dropped=result.dropped,
+        source_chars=result.source_chars,
+        truncated=result.truncated,
+    )

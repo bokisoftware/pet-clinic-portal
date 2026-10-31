@@ -1,6 +1,16 @@
 services:
   api:
+    image: pet-portal-api:serve
     environment:
       NODE_ENV: production
       LOG_LEVEL: info
       COOKIE_SECURE: "false"
+
+  web:
+    image: pet-portal-web:serve
+
+  migrate:
+    image: pet-portal-migrate:serve
+
+  seed:
+    image: pet-portal-seed:serve

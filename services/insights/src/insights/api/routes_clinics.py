@@ -1,0 +1,116 @@
+from collections import Counter
+from collections.abc import Sequence
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends
+
+from insights.analytics.demand_forecast import METHOD, WEEKDAY_LABELS, forecast_demand
+from insights.analytics.local_time import local_date
+from insights.analytics.no_show_stats import RateBucket, no_show_stats
+from insights.api.access import ensure_clinic_access
+from insights.api.auth import Principal, require_roles
+from insights.api.dependencies import ConnectionDep, RuntimeDep
+from insights.api.errors import error_responses, not_found
+from insights.api.schemas import (
+    DailyCountOut,
+    ForecastDayOut,
+    ForecastResponse,
+    NoShowStatsResponse,
+    RateBucketOut,
+    WeekdayAverageOut,
+)
+from insights.db.repository import clinic_appointments
+from insights.projection.records import AppointmentRecord
+
+router = APIRouter(prefix="/clinics", tags=["clinics"])
+
+CLINIC_ERRORS = error_responses(400, 401, 403, 404, 503)
+
+
+async def load_clinic(connection: ConnectionDep, clinic_id: UUID) -> tuple[list[AppointmentRecord], str]:
+    rows = await clinic_appointments(connection, clinic_id)
+    if not rows:
+        raise not_found("No appointments are known for this clinic")
+    latest = max(rows, key=lambda row: row.starts_at)
+    return rows, latest.clinic_timezone
+
+
+def bucket_out(bucket: RateBucket) -> RateBucketOut:
+    return RateBucketOut(
+        label=bucket.label, finished=bucket.finished, no_shows=bucket.no_shows, rate=bucket.rate
+    )
+
+
+def buckets_out(buckets: Sequence[RateBucket]) -> list[RateBucketOut]:
+    return [bucket_out(bucket) for bucket in buckets]
+
+
+@router.get(
+    "/{clinic_id}/forecast",
+    response_model=ForecastResponse,
+    summary="Appointments per day for the next 28 days with an 80% interval",
+    responses=CLINIC_ERRORS,
+)
+async def clinic_forecast(
+    clinic_id: UUID,
+    principal: Annotated[Principal, Depends(require_roles("vet", "admin"))],
+    runtime: RuntimeDep,
+    connection: ConnectionDep,
+) -> ForecastResponse:
+    ensure_clinic_access(principal, clinic_id)
+    rows, timezone = await load_clinic(connection, clinic_id)
+    today = local_date(runtime.clock(), timezone)
+    demand = [row for row in rows if row.status != "cancelled"]
+    days = Counter(local_date(row.starts_at, timezone) for row in demand)
+    history = {day: count for day, count in days.items() if day < today}
+    booked = {day: count for day, count in days.items() if day > today}
+    forecast = forecast_demand(history, booked, today)
+    return ForecastResponse(
+        clinic_id=clinic_id,
+        timezone=timezone,
+        today=today,
+        method=METHOD,
+        interval=0.8,
+        days=[
+            ForecastDayOut(
+                date=day.day,
+                weekday=WEEKDAY_LABELS[day.day.weekday()],
+                expected=day.expected,
+                lower=day.lower,
+                upper=day.upper,
+                booked=day.booked,
+            )
+            for day in forecast.days
+        ],
+        weekday_averages=[
+            WeekdayAverageOut(weekday=item.weekday, average=item.average)
+            for item in forecast.weekday_averages
+        ],
+        actuals=[DailyCountOut(date=item.day, count=item.count) for item in forecast.actuals],
+    )
+
+
+@router.get(
+    "/{clinic_id}/no-show-stats",
+    response_model=NoShowStatsResponse,
+    summary="No-show rate overall, by weekday, by lead time and for the last 12 months",
+    responses=CLINIC_ERRORS,
+)
+async def clinic_no_show_stats(
+    clinic_id: UUID,
+    principal: Annotated[Principal, Depends(require_roles("vet", "admin"))],
+    runtime: RuntimeDep,
+    connection: ConnectionDep,
+) -> NoShowStatsResponse:
+    ensure_clinic_access(principal, clinic_id)
+    rows, timezone = await load_clinic(connection, clinic_id)
+    stats = no_show_stats(rows, timezone, local_date(runtime.clock(), timezone))
+    return NoShowStatsResponse(
+        clinic_id=clinic_id,
+        timezone=timezone,
+        overall=bucket_out(stats.overall),
+        by_weekday=buckets_out(stats.by_weekday),
+        by_lead_time=buckets_out(stats.by_lead_time),
+        by_month=buckets_out(stats.by_month),
+    )

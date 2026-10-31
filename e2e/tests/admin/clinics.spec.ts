@@ -39,7 +39,7 @@ test.describe('admin clinics', () => {
 
     await page.getByTestId('create-staff-button').click()
     await page.getByTestId('staff-name-input').fill('Dr East')
-    await page.getByTestId('staff-email-input').fill(`dr.east.${Date.now()}@eastwing.local`)
+    await page.getByTestId('staff-email-input').fill(`dr.east.${Date.now()}@eastwing.test`)
     await page.getByTestId('staff-password-input').fill('Passw0rd!')
     await page.getByTestId('staff-specialties-input').fill('exotics, surgery')
     await page.getByTestId('save-staff-button').click()

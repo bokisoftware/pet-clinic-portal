@@ -1,0 +1,43 @@
+using Billing.Api.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Billing.Api.Infrastructure.Persistence.Configurations;
+
+internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
+{
+    public void Configure(EntityTypeBuilder<Invoice> builder)
+    {
+        builder.ToTable("invoices");
+        builder.HasKey(invoice => invoice.Id);
+        builder.Property(invoice => invoice.Id).ValueGeneratedNever();
+        builder.Property(invoice => invoice.Number).HasMaxLength(32);
+        builder.Property(invoice => invoice.PetName).HasMaxLength(200);
+        builder.Property(invoice => invoice.Currency).HasMaxLength(3).IsFixedLength();
+        builder.Property(invoice => invoice.Status)
+            .HasConversion(status => status.ToName(), name => InvoiceStatusNames.Parse(name))
+            .HasMaxLength(16);
+        builder.Property<uint>("Version").IsRowVersion();
+        builder.Ignore(invoice => invoice.PendingStatusChanges);
+
+        builder.HasIndex(invoice => invoice.AppointmentId).IsUnique();
+        builder.HasIndex(invoice => new { invoice.ClinicId, invoice.Number }).IsUnique();
+        builder.HasIndex(invoice => new { invoice.ClinicId, invoice.Status });
+        builder.HasIndex(invoice => invoice.OwnerUserId);
+        builder.HasIndex(invoice => new { invoice.PetId, invoice.ServiceDate });
+        builder.HasIndex(invoice => new { invoice.Status, invoice.AppointmentEndsAt });
+
+        builder.HasMany(invoice => invoice.Lines)
+            .WithOne()
+            .HasForeignKey("InvoiceId")
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(invoice => invoice.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasOne(invoice => invoice.Payment)
+            .WithOne()
+            .HasForeignKey<Payment>("InvoiceId")
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}

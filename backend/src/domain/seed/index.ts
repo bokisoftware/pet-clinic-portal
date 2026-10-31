@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { sql } from 'drizzle-orm'
+import type { PgTable } from 'drizzle-orm/pg-core'
 import { embedArticle } from '../../common/ai/embeddings.js'
 import { createProvider } from '../../common/ai/create-provider.js'
 import type { ModelProvider } from '../../common/ai/provider.js'
@@ -8,6 +9,7 @@ import { createLogger } from '../../common/logger.js'
 import { createDb, type Db } from '../db.js'
 import * as schema from '../schema/index.js'
 import { appointmentRows } from './data/appointments.js'
+import { generatedRows, loadGenerated } from './data/generated.js'
 import { clinicRows } from './data/clinics.js'
 import { knowledgeRows } from './data/knowledge.js'
 import { notificationRows } from './data/notifications.js'
@@ -38,18 +40,47 @@ export async function truncateAll(db: Db): Promise<void> {
   await db.execute(sql.raw(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`))
 }
 
-export async function runSeed(db: Db, provider: ModelProvider, now: Date = new Date()): Promise<SeedResult> {
+const INSERT_CHUNK = 1000
+
+async function insertInChunks<T extends PgTable>(db: Db, table: T, rows: T['$inferInsert'][]): Promise<void> {
+  for (let i = 0; i < rows.length; i += INSERT_CHUNK) await db.insert(table).values(rows.slice(i, i + INSERT_CHUNK))
+}
+
+export type SeedOptions = { bulk: boolean }
+
+export async function runSeed(
+  db: Db,
+  provider: ModelProvider,
+  now: Date = new Date(),
+  options: SeedOptions = { bulk: true },
+): Promise<SeedResult> {
   const manifest = loadManifest()
   const passwordHash = await bcrypt.hash(manifest.password, 10)
 
-  const clinics = clinicRows(manifest)
-  const users = userRows(manifest, passwordHash)
-  const owners = ownerRows(manifest)
+  const generated = loadGenerated()
+  const fixedClinics = clinicRows(manifest)
+  const fixedAppointments = appointmentRows(manifest, now)
+  const timezones = new Map(
+    [...fixedClinics, ...generated.clinics].map((c) => [c.id ?? '', c.timezone] as const),
+  )
+  const timezoneOf = (clinicId: string) => {
+    const zone = timezones.get(clinicId)
+    if (zone === undefined) throw new Error(`seed: no clinic ${clinicId} for generated rows`)
+    return zone
+  }
+  const bulk = options.bulk
+    ? generatedRows(generated, now, timezoneOf, passwordHash, fixedAppointments)
+    : { clinics: [], users: [], owners: [], pets: [], appointments: [], records: [], managerIds: generated.managers }
+  const clinics = [...fixedClinics, ...bulk.clinics]
+  const users = [...userRows(manifest, passwordHash, new Set(bulk.managerIds)), ...bulk.users]
+  const owners = [...ownerRows(manifest), ...bulk.owners]
   const photos = photoRows(manifest, now)
   const withPhoto = new Set(photos.map((p) => p.petId))
-  const pets = petRows(manifest).map((p) => (withPhoto.has(p.id ?? '') ? { ...p, photoUpdatedAt: now } : p))
-  const records = recordRows(manifest, now)
-  const appointments = appointmentRows(manifest, now)
+  const pets = [...petRows(manifest), ...bulk.pets].map((p) =>
+    withPhoto.has(p.id ?? '') ? { ...p, photoUpdatedAt: now } : p,
+  )
+  const records = [...recordRows(manifest, now), ...bulk.records]
+  const appointments = [...fixedAppointments, ...bulk.appointments]
   const notifications = notificationRows(manifest, now, appointments, records)
   const articles = knowledgeRows(manifest)
   const chunkRows: schema.NewKnowledgeChunk[] = []
@@ -66,13 +97,13 @@ export async function runSeed(db: Db, provider: ModelProvider, now: Date = new D
 
   await db.transaction(async (tx) => {
     await truncateAll(tx)
-    await tx.insert(schema.clinics).values(clinics)
-    await tx.insert(schema.users).values(users)
-    await tx.insert(schema.owners).values(owners)
-    await tx.insert(schema.pets).values(pets)
+    await insertInChunks(tx, schema.clinics, clinics)
+    await insertInChunks(tx, schema.users, users)
+    await insertInChunks(tx, schema.owners, owners)
+    await insertInChunks(tx, schema.pets, pets)
     await tx.insert(schema.petPhotos).values(photos)
-    await tx.insert(schema.records).values(records)
-    await tx.insert(schema.appointments).values(appointments)
+    await insertInChunks(tx, schema.records, records)
+    await insertInChunks(tx, schema.appointments, appointments)
     await tx.insert(schema.notifications).values(notifications)
     await tx.insert(schema.knowledgeArticles).values(articles)
     if (chunkRows.length > 0) await tx.insert(schema.knowledgeChunks).values(chunkRows)

@@ -1,0 +1,158 @@
+using Billing.Api.Application.Events;
+using Billing.Api.Application.Handlers;
+using Billing.Api.Infrastructure.Hosting;
+using Confluent.Kafka;
+using Microsoft.Extensions.Options;
+
+namespace Billing.Api.Infrastructure.Kafka;
+
+public sealed partial class KafkaConsumerWorker(
+    IServiceScopeFactory scopeFactory,
+    IOptions<KafkaOptions> options,
+    TimeProvider timeProvider,
+    ILogger<KafkaConsumerWorker> logger) : BackgroundService
+{
+    private static readonly string SubscribedTopics = string.Join(", ", EventTopics.Consumed);
+
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Task.Factory.StartNew(
+            () => RunAsync(stoppingToken),
+            stoppingToken,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default).Unwrap();
+
+    private async Task RunAsync(CancellationToken stoppingToken)
+    {
+        var backoff = RetryBackoff.Default();
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await ConsumeAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                var delay = backoff.NextDelay();
+                LogConsumerRestarting(exception, delay);
+                if (!await Pause.ForAsync(delay, timeProvider, stoppingToken))
+                {
+                    return;
+                }
+            }
+        }
+    }
+
+    private async Task ConsumeAsync(CancellationToken stoppingToken)
+    {
+        using var consumer = new ConsumerBuilder<Ignore, byte[]>(KafkaClientConfigs.Consumer(options.Value))
+            .SetErrorHandler((_, error) => LogBrokerError(error.Code, error.Reason))
+            .Build();
+        consumer.Subscribe(EventTopics.Consumed);
+        LogSubscribed(SubscribedTopics);
+        try
+        {
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                var result = await TryConsumeAsync(consumer, stoppingToken);
+                if (result?.Message is null)
+                {
+                    continue;
+                }
+
+                await ProcessUntilDoneAsync(result, stoppingToken);
+                consumer.StoreOffset(result);
+            }
+        }
+        finally
+        {
+            CloseQuietly(consumer);
+        }
+    }
+
+    private async Task<ConsumeResult<Ignore, byte[]>?> TryConsumeAsync(
+        IConsumer<Ignore, byte[]> consumer,
+        CancellationToken stoppingToken)
+    {
+        try
+        {
+            return consumer.Consume(stoppingToken);
+        }
+        catch (ConsumeException exception) when (!exception.Error.IsFatal)
+        {
+            LogConsumeError(exception.Error.Code, exception.Error.Reason);
+            await Pause.ForAsync(TimeSpan.FromSeconds(1), timeProvider, stoppingToken);
+            return null;
+        }
+    }
+
+    private async Task ProcessUntilDoneAsync(ConsumeResult<Ignore, byte[]> result, CancellationToken stoppingToken)
+    {
+        var backoff = RetryBackoff.Default();
+        while (true)
+        {
+            try
+            {
+                var envelope = CloudEventParser.ParseEnvelope(result.Message.Value);
+                await using var scope = scopeFactory.CreateAsyncScope();
+                var processor = scope.ServiceProvider.GetRequiredService<IntegrationEventProcessor>();
+                var outcome = await processor.ProcessAsync(envelope, stoppingToken);
+                LogProcessed(envelope.Type, envelope.Id, outcome, result.TopicPartitionOffset);
+                return;
+            }
+            catch (MalformedEventException exception)
+            {
+                LogMalformedSkipped(exception, result.TopicPartitionOffset);
+                return;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
+            {
+                var delay = backoff.NextDelay();
+                LogProcessingRetry(exception, result.TopicPartitionOffset, delay);
+                if (!await Pause.ForAsync(delay, timeProvider, stoppingToken))
+                {
+                    stoppingToken.ThrowIfCancellationRequested();
+                }
+            }
+        }
+    }
+
+    private void CloseQuietly(IConsumer<Ignore, byte[]> consumer)
+    {
+        try
+        {
+            consumer.Close();
+        }
+        catch (KafkaException exception)
+        {
+            LogCloseFailed(exception);
+        }
+    }
+
+    [LoggerMessage(EventId = 1001, Level = LogLevel.Information, Message = "Kafka consumer subscribed to {Topics}")]
+    private partial void LogSubscribed(string topics);
+
+    [LoggerMessage(EventId = 1002, Level = LogLevel.Debug, Message = "Event {EventType} {EventId} {Outcome} at {Position}")]
+    private partial void LogProcessed(string eventType, Guid eventId, EventProcessingOutcome outcome, TopicPartitionOffset position);
+
+    [LoggerMessage(EventId = 1003, Level = LogLevel.Warning, Message = "Skipping malformed message at {Position}")]
+    private partial void LogMalformedSkipped(Exception exception, TopicPartitionOffset position);
+
+    [LoggerMessage(EventId = 1004, Level = LogLevel.Error, Message = "Processing message at {Position} failed, retrying in {Delay}")]
+    private partial void LogProcessingRetry(Exception exception, TopicPartitionOffset position, TimeSpan delay);
+
+    [LoggerMessage(EventId = 1005, Level = LogLevel.Warning, Message = "Kafka consumer stopped, restarting in {Delay}")]
+    private partial void LogConsumerRestarting(Exception exception, TimeSpan delay);
+
+    [LoggerMessage(EventId = 1006, Level = LogLevel.Warning, Message = "Kafka consumer error {Code}: {Reason}")]
+    private partial void LogConsumeError(ErrorCode code, string reason);
+
+    [LoggerMessage(EventId = 1007, Level = LogLevel.Warning, Message = "Kafka broker error {Code}: {Reason}")]
+    private partial void LogBrokerError(ErrorCode code, string reason);
+
+    [LoggerMessage(EventId = 1008, Level = LogLevel.Warning, Message = "Closing the Kafka consumer failed")]
+    private partial void LogCloseFailed(Exception exception);
+}

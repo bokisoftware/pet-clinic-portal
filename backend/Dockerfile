@@ -37,6 +37,7 @@ COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/src/domain/migrations ./dist/domain/migrations
 COPY --from=build --chown=node:node /app/src/domain/seed/manifest.json ./dist/domain/seed/manifest.json
+COPY --from=build --chown=node:node /app/src/domain/seed/generated.json ./dist/domain/seed/generated.json
 COPY --from=build --chown=node:node /app/src/domain/seed/assets ./dist/domain/seed/assets
 COPY --from=build --chown=node:node /app/src/common/ai/prompts ./dist/common/ai/prompts
 USER node

@@ -1,0 +1,16 @@
+using Billing.Api.Application.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Billing.Api.Infrastructure.Persistence.Configurations;
+
+internal sealed class ProcessedEventConfiguration : IEntityTypeConfiguration<ProcessedEvent>
+{
+    public void Configure(EntityTypeBuilder<ProcessedEvent> builder)
+    {
+        builder.ToTable("processed_events");
+        builder.HasKey(processed => processed.EventId);
+        builder.Property(processed => processed.EventId).ValueGeneratedNever();
+        builder.Property(processed => processed.EventType).HasMaxLength(120);
+    }
+}

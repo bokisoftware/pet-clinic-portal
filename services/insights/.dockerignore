@@ -1,0 +1,10 @@
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+coverage.xml
+htmlcov
+tests
+evals
+**/__pycache__

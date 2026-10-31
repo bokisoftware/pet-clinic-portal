@@ -1,0 +1,23 @@
+using Billing.Api.Application.Outbox;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Billing.Api.Infrastructure.Persistence.Configurations;
+
+internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
+{
+    public void Configure(EntityTypeBuilder<OutboxMessage> builder)
+    {
+        builder.ToTable("outbox_messages");
+        builder.HasKey(message => message.Id);
+        builder.Property(message => message.Id).ValueGeneratedNever();
+        builder.Property(message => message.Sequence).UseIdentityByDefaultColumn();
+        builder.Property(message => message.Topic).HasMaxLength(120);
+        builder.Property(message => message.MessageKey).HasMaxLength(120);
+        builder.Property(message => message.EventType).HasMaxLength(120);
+        builder.Property(message => message.LastError).HasMaxLength(OutboxMessage.MaxErrorLength);
+        builder.HasIndex(message => message.Sequence)
+            .HasDatabaseName("ix_outbox_messages_unpublished")
+            .HasFilter("published_at IS NULL");
+    }
+}

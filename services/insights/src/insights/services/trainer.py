@@ -1,0 +1,73 @@
+import asyncio
+import logging
+
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from insights.analytics.no_show_model import (
+    InsufficientData,
+    TrainedModel,
+    clinic_base_rates,
+    train_no_show_model,
+)
+from insights.clock import Clock
+from insights.db.repository import all_appointments, save_model_run
+from insights.services.detector import InsightDetector
+from insights.services.model_registry import ModelRegistry
+
+logger = logging.getLogger(__name__)
+
+
+class ModelTrainer:
+    def __init__(
+        self,
+        engine: AsyncEngine,
+        registry: ModelRegistry,
+        detector: InsightDetector,
+        clock: Clock,
+        retrain_interval_seconds: float,
+        untrained_retry_seconds: float,
+    ) -> None:
+        self.engine = engine
+        self.registry = registry
+        self.detector = detector
+        self.clock = clock
+        self.retrain_interval_seconds = retrain_interval_seconds
+        self.untrained_retry_seconds = untrained_retry_seconds
+
+    async def train_once(self) -> TrainedModel | InsufficientData:
+        async with self.engine.connect() as connection:
+            rows = await all_appointments(connection)
+        outcome = await asyncio.to_thread(train_no_show_model, rows, self.clock())
+        self.registry.base_rates = clinic_base_rates(rows)
+        if isinstance(outcome, TrainedModel):
+            self.registry.model = outcome
+            self.registry.last_insufficient = None
+            async with self.engine.begin() as connection:
+                await save_model_run(connection, outcome.metadata)
+            logger.info(
+                "no-show model trained",
+                extra={"rows": outcome.metadata.rows, "auc": outcome.metadata.auc},
+            )
+        else:
+            self.registry.last_insufficient = outcome
+            logger.info("no-show model not trained", extra={"reason": outcome.reason, "rows": outcome.rows})
+        published = await self.detector.sweep_upcoming()
+        if published:
+            logger.info("no-show risks published", extra={"count": published})
+        return outcome
+
+    def next_delay(self) -> float:
+        if self.registry.model is None:
+            return self.untrained_retry_seconds
+        return self.retrain_interval_seconds
+
+    async def run(self, ready: asyncio.Event) -> None:
+        await ready.wait()
+        while True:
+            try:
+                await self.train_once()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("training failed")
+            await asyncio.sleep(self.next_delay())

@@ -17,5 +17,5 @@ export const seedPet = (key: string) => must(manifest().pets, key, 'pets')
 export const seedPassword = () => manifest().password
 
 export async function seedAll(db: Db, now = new Date()): Promise<void> {
-  await runSeed(db, new FakeProvider(), now)
+  await runSeed(db, new FakeProvider(), now, { bulk: false })
 }

@@ -8,7 +8,7 @@ const SPECIALTIES: Record<string, string[]> = {
   luciaRomero: ['exotics'],
 }
 
-export function userRows(m: Manifest, passwordHash: string): NewUser[] {
+export function userRows(m: Manifest, passwordHash: string, managerIds: ReadonlySet<string> = new Set()): NewUser[] {
   return Object.entries(m.users).map(([key, u]) => {
     const clinicId = u.clinic === null ? null : must(m.clinics, u.clinic, 'clinics').id
     return {
@@ -19,6 +19,7 @@ export function userRows(m: Manifest, passwordHash: string): NewUser[] {
       role: u.role,
       displayName: u.displayName,
       specialties: u.role === 'vet' ? (SPECIALTIES[key] ?? []) : null,
+      isManager: managerIds.has(u.id),
       isActive: true,
     }
   })

@@ -1,0 +1,22 @@
+using Billing.Api.Application.Persistence;
+using Billing.Api.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace Billing.Api.Infrastructure.Persistence;
+
+internal sealed class EfBillableRecordRepository(BillingDbContext db) : IBillableRecordRepository
+{
+    public async Task<bool> ExistsAsync(string sourceKey, CancellationToken cancellationToken) =>
+        db.BillableRecords.Local.Any(record => record.SourceKey == sourceKey)
+        || await db.BillableRecords.AnyAsync(record => record.SourceKey == sourceKey, cancellationToken);
+
+    public async Task<IReadOnlyList<BillableRecord>> ListUnattachedForPetOnDayAsync(
+        Guid petId,
+        DateOnly serviceDate,
+        CancellationToken cancellationToken) =>
+        await db.BillableRecords
+            .Where(record => record.PetId == petId && record.ServiceDate == serviceDate && record.InvoiceId == null)
+            .ToListAsync(cancellationToken);
+
+    public void Add(BillableRecord record) => db.BillableRecords.Add(record);
+}

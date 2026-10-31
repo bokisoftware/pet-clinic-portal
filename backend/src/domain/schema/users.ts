@@ -16,6 +16,7 @@ export const users = pgTable(
     role: userRole('role').notNull(),
     displayName: text('display_name').notNull(),
     specialties: text('specialties').array(),
+    isManager: boolean('is_manager').notNull().default(false),
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,
   },

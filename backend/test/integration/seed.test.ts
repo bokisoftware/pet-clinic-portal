@@ -1,4 +1,4 @@
-import { and, count, eq, isNull } from 'drizzle-orm'
+import { and, count, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as schema from '../../src/domain/schema/index.js'
@@ -19,8 +19,8 @@ describe('seed runner', () => {
 
   it('loads every manifest row and is idempotent', async () => {
     const m = loadManifest()
-    const first = await runSeed(app.deps.db, new FakeProvider())
-    const second = await runSeed(app.deps.db, new FakeProvider())
+    const first = await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })
+    const second = await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })
     expect(second).toEqual(first)
     expect(first.clinics).toBe(Object.keys(m.clinics).length)
     expect(first.users).toBe(Object.keys(m.users).length)
@@ -36,8 +36,30 @@ describe('seed runner', () => {
     expect(users?.n).toBe(first.users)
   })
 
+  it('loads the generated demo data on top of the fixtures without double-booking any vet', async () => {
+    const result = await runSeed(app.deps.db, new FakeProvider())
+    expect(result.appointments).toBeGreaterThan(3000)
+    expect(result.records).toBeGreaterThan(5000)
+    expect(result.clinics).toBe(4)
+    const overlaps = await app.deps.db.execute(sql`
+      select count(*)::int as n from appointments a
+      join appointments b on a.vet_user_id = b.vet_user_id and a.id < b.id
+        and a.starts_at < b.ends_at and b.starts_at < a.ends_at
+        and a.status not in ('cancelled') and b.status not in ('cancelled')`)
+    expect(overlaps.rows[0]).toEqual({ n: 0 })
+    const managers = await app.deps.db.execute(
+      sql`select count(distinct clinic_id)::int as n from users where is_manager and role = 'vet'`,
+    )
+    expect(managers.rows[0]).toEqual({ n: 4 })
+    const futureHistory = await app.deps.db.execute(
+      sql`select count(*)::int as n from appointments where status in ('completed', 'no_show') and starts_at > now()`,
+    )
+    expect(futureHistory.rows[0]).toEqual({ n: 0 })
+    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })
+  })
+
   it('creates two separate accounts for the same email at two clinics (rows 7 and 9 of 16.3)', async () => {
-    await runSeed(app.deps.db, new FakeProvider())
+    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })
     const m = loadManifest()
     const north = m.users['samRiversNorth']
     const south = m.users['samRiversSouth']
@@ -48,7 +70,7 @@ describe('seed runner', () => {
   })
 
   it('seeds the unread counts of section 16.3', async () => {
-    await runSeed(app.deps.db, new FakeProvider())
+    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })
     const m = loadManifest()
     for (const [key, u] of Object.entries(m.users)) {
       const [row] = await app.deps.db
@@ -60,7 +82,7 @@ describe('seed runner', () => {
   })
 
   it('gives every pet the clinic of its owner', async () => {
-    await runSeed(app.deps.db, new FakeProvider())
+    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })
     const rows = await app.deps.db
       .select({ petClinic: schema.pets.clinicId, ownerClinic: schema.owners.clinicId })
       .from(schema.pets)

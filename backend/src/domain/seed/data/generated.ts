@@ -1,0 +1,244 @@
+import { readFileSync } from 'node:fs'
+import { Type, type Static } from '@sinclair/typebox'
+import { addDaysIso, addMinutes, zonedDateIso, zonedTimeToUtc } from '../../../common/time.js'
+import { parseOrThrow } from '../../../common/validation.js'
+import type { NewAppointment } from '../../schema/appointments.js'
+import type { NewClinic } from '../../schema/clinics.js'
+import type { NewOwner } from '../../schema/owners.js'
+import type { NewPet } from '../../schema/pets.js'
+import type { NewRecord, RecordData } from '../../schema/records.js'
+import type { NewUser } from '../../schema/users.js'
+
+const Id = Type.String({ format: 'uuid' })
+const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
+const Clock = Type.String({ pattern: '^\\d{2}:\\d{2}$' })
+const Span = Type.Union([Type.Object({ open: Clock, close: Clock }), Type.Null()])
+
+const GeneratedSchema = Type.Object({
+  anchor: IsoDate,
+  managers: Type.Array(Id),
+  clinics: Type.Array(
+    Type.Object({
+      id: Id,
+      slug: Type.String(),
+      name: Type.String(),
+      address: Type.String(),
+      timezone: Type.String(),
+      openingHours: Type.Object({
+        mon: Span,
+        tue: Span,
+        wed: Span,
+        thu: Span,
+        fri: Span,
+        sat: Span,
+        sun: Span,
+      }),
+    }),
+  ),
+  vets: Type.Array(
+    Type.Object({
+      id: Id,
+      clinicId: Id,
+      email: Type.String(),
+      displayName: Type.String(),
+      specialties: Type.Array(Type.String()),
+      isManager: Type.Boolean(),
+    }),
+  ),
+  owners: Type.Array(
+    Type.Object({
+      userId: Id,
+      ownerId: Id,
+      clinicId: Id,
+      email: Type.String(),
+      displayName: Type.String(),
+      phone: Type.String(),
+    }),
+  ),
+  pets: Type.Array(
+    Type.Object({
+      id: Id,
+      ownerId: Id,
+      clinicId: Id,
+      name: Type.String(),
+      species: Type.Union([
+        Type.Literal('dog'),
+        Type.Literal('cat'),
+        Type.Literal('rabbit'),
+        Type.Literal('bird'),
+        Type.Literal('reptile'),
+        Type.Literal('other'),
+      ]),
+      breed: Type.String(),
+      sex: Type.Union([Type.Literal('male'), Type.Literal('female'), Type.Literal('unknown')]),
+      birthDate: IsoDate,
+      neutered: Type.Boolean(),
+      microchip: Type.Union([Type.String(), Type.Null()]),
+    }),
+  ),
+  appointments: Type.Array(
+    Type.Object({
+      id: Id,
+      petId: Id,
+      clinicId: Id,
+      vetUserId: Id,
+      date: IsoDate,
+      time: Clock,
+      minutes: Type.Integer({ minimum: 5 }),
+      status: Type.Union([
+        Type.Literal('requested'),
+        Type.Literal('confirmed'),
+        Type.Literal('completed'),
+        Type.Literal('cancelled'),
+        Type.Literal('no_show'),
+      ]),
+      reason: Type.String(),
+      urgency: Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')]),
+      bookedDate: IsoDate,
+      bookedTime: Clock,
+      cancelReason: Type.Union([Type.String(), Type.Null()]),
+    }),
+  ),
+  records: Type.Array(
+    Type.Object({
+      id: Id,
+      petId: Id,
+      clinicId: Id,
+      authorUserId: Id,
+      kind: Type.Union([
+        Type.Literal('weight'),
+        Type.Literal('vaccination'),
+        Type.Literal('medication'),
+        Type.Literal('visit'),
+        Type.Literal('note'),
+      ]),
+      date: IsoDate,
+      time: Clock,
+      data: Type.Record(Type.String(), Type.Unknown()),
+    }),
+  ),
+})
+
+export type GeneratedData = Static<typeof GeneratedSchema>
+
+export type GeneratedRows = {
+  clinics: NewClinic[]
+  users: NewUser[]
+  owners: NewOwner[]
+  pets: NewPet[]
+  appointments: NewAppointment[]
+  records: NewRecord[]
+  managerIds: string[]
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const SHIFTED_DATE_FIELDS = ['nextDueAt', 'followUpAt'] as const
+
+export function loadGenerated(): GeneratedData {
+  const raw: unknown = JSON.parse(readFileSync(new URL('../generated.json', import.meta.url), 'utf8'))
+  return parseOrThrow(GeneratedSchema, raw, 'generated.json is invalid')
+}
+
+export function weekShiftDays(anchor: string, now: Date): number {
+  const days = Math.floor((Date.parse(zonedDateIso(now, 'UTC')) - Date.parse(anchor)) / DAY_MS)
+  return Math.floor(days / 7) * 7
+}
+
+function shiftRecordData(data: Record<string, unknown>, shift: number): RecordData {
+  const shifted: Record<string, unknown> = { ...data }
+  for (const field of SHIFTED_DATE_FIELDS) {
+    const value = shifted[field]
+    if (typeof value === 'string') shifted[field] = addDaysIso(value, shift)
+  }
+  return shifted as RecordData
+}
+
+function overlaps(a: { startsAt: Date; endsAt: Date }, b: { startsAt: Date; endsAt: Date }): boolean {
+  return a.startsAt < b.endsAt && b.startsAt < a.endsAt
+}
+
+export function generatedRows(
+  data: GeneratedData,
+  now: Date,
+  timezoneOf: (clinicId: string) => string,
+  passwordHash: string,
+  fixedAppointments: NewAppointment[],
+): GeneratedRows {
+  const shift = weekShiftDays(data.anchor, now)
+  const at = (clinicId: string, date: string, time: string) =>
+    zonedTimeToUtc(addDaysIso(date, shift), time, timezoneOf(clinicId))
+
+  const fixedByVet = new Map<string, { startsAt: Date; endsAt: Date }[]>()
+  for (const a of fixedAppointments) {
+    if (!(a.startsAt instanceof Date) || !(a.endsAt instanceof Date)) continue
+    const list = fixedByVet.get(a.vetUserId) ?? []
+    list.push({ startsAt: a.startsAt, endsAt: a.endsAt })
+    fixedByVet.set(a.vetUserId, list)
+  }
+
+  const appointments: NewAppointment[] = []
+  const keptVisits = new Set<string>()
+  for (const a of data.appointments) {
+    const startsAt = at(a.clinicId, a.date, a.time)
+    const span = { startsAt, endsAt: addMinutes(startsAt, a.minutes) }
+    const isFuture = a.status === 'requested' || a.status === 'confirmed'
+    if (isFuture && span.startsAt <= now) continue
+    if ((fixedByVet.get(a.vetUserId) ?? []).some((fixed) => overlaps(fixed, span))) continue
+    const bookedAt = at(a.clinicId, a.bookedDate, a.bookedTime)
+    appointments.push({
+      id: a.id,
+      petId: a.petId,
+      clinicId: a.clinicId,
+      vetUserId: a.vetUserId,
+      ...span,
+      status: a.status,
+      reason: a.reason,
+      urgency: a.urgency,
+      cancelReason: a.cancelReason,
+      createdAt: bookedAt < startsAt ? bookedAt : addMinutes(startsAt, -60),
+    })
+    if (a.status === 'completed') keptVisits.add(`${a.petId}|${a.date}`)
+  }
+
+  return {
+    managerIds: data.managers,
+    clinics: data.clinics.map((c) => ({ ...c, isActive: true })),
+    users: [
+      ...data.vets.map((v) => ({
+        id: v.id,
+        clinicId: v.clinicId,
+        email: v.email,
+        passwordHash,
+        role: 'vet' as const,
+        displayName: v.displayName,
+        specialties: v.specialties,
+        isManager: v.isManager,
+        isActive: true,
+      })),
+      ...data.owners.map((o) => ({
+        id: o.userId,
+        clinicId: o.clinicId,
+        email: o.email,
+        passwordHash,
+        role: 'owner' as const,
+        displayName: o.displayName,
+        specialties: null,
+        isActive: true,
+      })),
+    ],
+    owners: data.owners.map((o) => ({ id: o.ownerId, userId: o.userId, clinicId: o.clinicId, phone: o.phone })),
+    pets: data.pets.map((p) => ({ ...p, birthDate: addDaysIso(p.birthDate, shift) })),
+    appointments,
+    records: data.records
+      .filter((r) => keptVisits.has(`${r.petId}|${r.date}`))
+      .map((r) => ({
+        id: r.id,
+        petId: r.petId,
+        clinicId: r.clinicId,
+        authorUserId: r.authorUserId,
+        kind: r.kind,
+        occurredAt: at(r.clinicId, r.date, r.time),
+        data: shiftRecordData(r.data, shift),
+      })),
+  }
+}
