@@ -93,6 +93,11 @@ export interface paths {
                                 clinicSlug: string | null;
                                 isManager: boolean;
                                 phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
                             };
                         };
                     };
@@ -191,6 +196,11 @@ export interface paths {
                                 clinicSlug: string | null;
                                 isManager: boolean;
                                 phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
                             };
                         };
                     };
@@ -302,6 +312,11 @@ export interface paths {
                                 clinicSlug: string | null;
                                 isManager: boolean;
                                 phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
                             };
                         };
                     };
@@ -376,6 +391,11 @@ export interface paths {
                                 clinicSlug: string | null;
                                 isManager: boolean;
                                 phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
                             };
                         };
                     };
@@ -490,6 +510,11 @@ export interface paths {
                                 clinicSlug: string | null;
                                 isManager: boolean;
                                 phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
                             };
                         };
                     };
@@ -576,6 +601,11 @@ export interface paths {
                                 clinicSlug: string | null;
                                 isManager: boolean;
                                 phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
                             };
                         };
                     };
@@ -686,6 +716,11 @@ export interface paths {
                             clinicSlug: string | null;
                             isManager: boolean;
                             phone: string | null;
+                            preferences: {
+                                timeZone: string | null;
+                                dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                hourCycle: ("h12" | "h23") | null;
+                            };
                         };
                     };
                 };
@@ -727,6 +762,11 @@ export interface paths {
                     "application/json": {
                         displayName?: string;
                         phone?: string;
+                        preferences?: {
+                            timeZone?: string | null;
+                            dateOrder?: ("dmy" | "mdy" | "ymd") | null;
+                            hourCycle?: ("h12" | "h23") | null;
+                        };
                     };
                 };
             };
@@ -748,6 +788,11 @@ export interface paths {
                             clinicSlug: string | null;
                             isManager: boolean;
                             phone: string | null;
+                            preferences: {
+                                timeZone: string | null;
+                                dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                hourCycle: ("h12" | "h23") | null;
+                            };
                         };
                     };
                 };
@@ -836,6 +881,11 @@ export interface paths {
                                 clinicSlug: string | null;
                                 isManager: boolean;
                                 phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
                             };
                         };
                     };
@@ -2058,7 +2108,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Free slots of a vet on a date */
+        /** Free slots of a vet on a date (the clinic's own vets also see slots within the next hour) */
         get: {
             parameters: {
                 query: {

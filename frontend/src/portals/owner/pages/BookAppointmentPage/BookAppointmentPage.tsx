@@ -12,7 +12,7 @@ import TextField from '@mui/material/TextField'
 import clsx from 'clsx'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../../../../api/client'
-import { formatTime, todayIso } from '../../../../api/format'
+import { clinicTimeNote, formatTime, todayIso } from '../../../../api/format'
 import { useCreateAppointment } from '../../../../api/hooks/useAppointments'
 import { useClinicStaff, useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { usePets } from '../../../../api/hooks/usePets'
@@ -178,7 +178,7 @@ export function BookAppointmentPage() {
                   {
                     label: 'When',
                     value: startsAt
-                      ? `${formatWeekdayDate(startsAt, timeZone)}, ${formatTime(startsAt, timeZone)} · ${durationMinutes} min`
+                      ? `${formatWeekdayDate(startsAt, timeZone)}, ${formatTime(startsAt, timeZone)}${clinicTimeNote(startsAt, timeZone)} · ${durationMinutes} min`
                       : '—',
                     step: TIME,
                   },

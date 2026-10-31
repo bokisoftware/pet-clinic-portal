@@ -108,6 +108,25 @@ describe('AuthService', () => {
     })
   })
 
+  describe('regional preferences', () => {
+    it('stores a canonical time zone, a date order and a clock, and clears them again', async () => {
+      const mia = await register()
+      const me = await service.updateProfile(mia.user.id, {
+        preferences: { timeZone: 'europe/belgrade', dateOrder: 'dmy', hourCycle: 'h23' },
+      })
+      expect(me.preferences).toEqual({ timeZone: 'Europe/Belgrade', dateOrder: 'dmy', hourCycle: 'h23' })
+      const partly = await service.updateProfile(mia.user.id, { preferences: { timeZone: null } })
+      expect(partly.preferences).toEqual({ timeZone: null, dateOrder: 'dmy', hourCycle: 'h23' })
+      const cleared = await service.updateProfile(mia.user.id, {
+        preferences: { dateOrder: null, hourCycle: null },
+      })
+      expect(cleared.preferences).toEqual({ timeZone: null, dateOrder: null, hourCycle: null })
+      await expect(
+        service.updateProfile(mia.user.id, { preferences: { timeZone: 'Mars/Olympus' } }),
+      ).rejects.toBeInstanceOf(ValidationError)
+    })
+  })
+
   describe('vet who is also an administrator', () => {
     const addVet = async (isAdmin: boolean) =>
       users.create({

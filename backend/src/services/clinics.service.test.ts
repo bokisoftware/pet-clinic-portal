@@ -393,6 +393,14 @@ describe('ClinicsService', () => {
       expect(later.at(-1)).toBe('2026-06-15T15:00:00.000Z')
     })
 
+    it("shows the clinic's own vets the slots within the next hour, but not other clinics' vets", async () => {
+      clock.set(new Date('2026-06-15T09:10:00.000Z'))
+      const own = await service.availability('a', vetA, '2026-06-15', 15, clinicA)
+      expect(own.slots[0]?.startsAt.toISOString()).toBe('2026-06-15T09:15:00.000Z')
+      const other = await service.availability('a', vetA, '2026-06-15', 15, 'another-clinic')
+      expect(other.slots[0]?.startsAt.toISOString()).toBe('2026-06-15T10:15:00.000Z')
+    })
+
     it('rejects an unknown or inactive vet (NotFoundError) and a bad duration (ValidationError)', async () => {
       const inactive = users.rows.find((u) => u.email === 'v2@a')!
       await expect(service.availability('a', inactive.id, '2026-06-15', 30)).rejects.toBeInstanceOf(

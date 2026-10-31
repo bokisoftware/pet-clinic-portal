@@ -277,6 +277,7 @@ export class ClinicsService {
     vetUserId: string,
     date: string,
     durationMinutes: number,
+    viewerClinicId?: string,
   ): Promise<Availability> {
     const clinic = await this.getBySlug(slug)
     const vet = await this.users.findVet(clinic.id, vetUserId)
@@ -286,7 +287,8 @@ export class ClinicsService {
         { path: 'durationMinutes', message: 'Invalid' },
       ])
     }
-    const slots = await this.freeSlots(clinic, vetUserId, date, durationMinutes)
+    const leadMs = viewerClinicId === clinic.id ? 0 : MIN_LEAD_MS
+    const slots = await this.freeSlots(clinic, vetUserId, date, durationMinutes, leadMs)
     return { date, timezone: clinic.timezone, vetUserId, durationMinutes, slots }
   }
 
@@ -295,6 +297,7 @@ export class ClinicsService {
     vetUserId: string,
     date: string,
     durationMinutes: DurationMinutes,
+    leadMs: number = MIN_LEAD_MS,
   ): Promise<Slot[]> {
     const window = openingWindow(clinic, date)
     if (!window) return []
@@ -304,7 +307,7 @@ export class ClinicsService {
       window.open,
       window.close,
     )
-    const earliest = new Date(this.clock.now().getTime() + MIN_LEAD_MS)
+    const earliest = new Date(this.clock.now().getTime() + leadMs)
     const durationMs = durationMinutes * MINUTE_MS
     const slots: Slot[] = []
     for (let t = window.open.getTime(); t + durationMs <= window.close.getTime(); t += SLOT_STEP_MS) {

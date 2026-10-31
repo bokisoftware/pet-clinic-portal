@@ -11,6 +11,7 @@ const owner = {
   clinicSlug: 'north-paws',
   isManager: false,
   phone: null,
+  preferences: { timeZone: null, dateOrder: null, hourCycle: null },
 }
 
 describe('auth store', () => {

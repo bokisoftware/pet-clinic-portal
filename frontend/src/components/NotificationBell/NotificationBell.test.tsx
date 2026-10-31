@@ -47,6 +47,7 @@ const vet = {
   clinicSlug: 'north-paws',
   isManager: false,
   phone: null,
+  preferences: { timeZone: null, dateOrder: null, hourCycle: null },
 }
 const n = (id: string, over: Partial<Notification> = {}): Notification => ({
   id,

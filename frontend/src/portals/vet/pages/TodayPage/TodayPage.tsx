@@ -19,6 +19,7 @@ import { PageHeader } from '../../../../components/PageHeader'
 import { SettingsSection } from '../../../../components/SettingsSection'
 import { StatusDot } from '../../../../components/StatusDot'
 import { TodayAppointmentRow } from './TodayAppointmentRow'
+import { dateTimeFormat, displayZone } from '../../../../lib/regional'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -54,11 +55,11 @@ export function TodayPage() {
     .filter((entry) => entry.risk && entry.risk.level !== 'low')
     .sort((a, b) => (b.risk?.probability ?? 0) - (a.risk?.probability ?? 0))
     .slice(0, 6)
-  const title = new Intl.DateTimeFormat(undefined, {
+  const title = dateTimeFormat({
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-    timeZone,
+    timeZone: displayZone(timeZone),
   }).format(new Date())
 
   return (

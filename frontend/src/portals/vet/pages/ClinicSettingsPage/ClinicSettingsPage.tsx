@@ -16,6 +16,7 @@ import { SaveBar } from '../../../../components/SaveBar'
 import { GeneralSection } from './GeneralSection'
 import { HoursSection } from './HoursSection'
 import { PasswordSection } from './PasswordSection'
+import { RegionalSection } from '../../../../components/RegionalSection'
 import { PricesSection } from './PricesSection'
 import { ProfileSection } from './ProfileSection'
 import { TeamSection } from './TeamSection'
@@ -26,6 +27,7 @@ const SECTIONS = [
   ['team', 'Team'],
   ['prices', 'Prices'],
   ['profile', 'Your profile'],
+  ['regional', 'Date and time'],
   ['password', 'Password'],
 ] as const
 
@@ -87,6 +89,7 @@ export function ClinicSettingsPage() {
                   }}
                 />
               )}
+              {user && <RegionalSection preferences={user.preferences} />}
               <PasswordSection />
             </Stack>
           </Stack>

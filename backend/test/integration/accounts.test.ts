@@ -122,6 +122,27 @@ describe('accounts API', () => {
       expect(anonymous.statusCode).toBe(401)
     })
 
+    it('PATCH /me stores date and time preferences and returns them from GET /me', async () => {
+      const saved = await app.inject({
+        method: 'PATCH',
+        url: '/api/v1/me',
+        headers: authHeader(app, 'miaWalker'),
+        payload: { preferences: { timeZone: 'America/New_York', dateOrder: 'ymd', hourCycle: 'h23' } },
+      })
+      expect(saved.statusCode).toBe(200)
+      const me = await app.inject({ method: 'GET', url: '/api/v1/me', headers: authHeader(app, 'miaWalker') })
+      expect(me.json()).toMatchObject({
+        preferences: { timeZone: 'America/New_York', dateOrder: 'ymd', hourCycle: 'h23' },
+      })
+      const bad = await app.inject({
+        method: 'PATCH',
+        url: '/api/v1/me',
+        headers: authHeader(app, 'miaWalker'),
+        payload: { preferences: { dateOrder: 'yy' } },
+      })
+      expect(bad.statusCode).toBe(400)
+    })
+
     it('POST /me/password needs the current password and then the new one logs in', async () => {
       const wrong = await app.inject({
         method: 'POST',

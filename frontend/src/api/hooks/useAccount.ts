@@ -1,8 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { getAccessToken, setSession } from '../../auth/store'
 import { api, unwrap } from '../client'
+import type { paths } from '../client.generated'
 
-export type ProfilePatch = { displayName?: string; phone?: string }
+export type ProfilePatch = NonNullable<
+  paths['/api/v1/me']['patch']['requestBody']
+>['content']['application/json']
 export type PasswordChange = { currentPassword: string; newPassword: string }
 
 export function useUpdateProfile() {

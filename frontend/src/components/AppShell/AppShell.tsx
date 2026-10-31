@@ -22,6 +22,7 @@ import { homeFor, loginFor } from '../../auth/store'
 import { NotificationBell } from '../NotificationBell'
 import type { Clinic } from '../../api/types'
 import { describeTodayHours } from '../../lib/clinic'
+import { regionalKey } from '../../lib/regional'
 
 export type NavItem = { to: string; label: string; testId: string; icon: ReactNode }
 
@@ -140,7 +141,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
           </Stack>
         )}
         <Box component="main" className="shell-content">
-          <Outlet />
+          <Outlet key={regionalKey()} />
         </Box>
         {clinic && (
           <Box component="footer" className="shell-footer" data-testid="shell-footer">

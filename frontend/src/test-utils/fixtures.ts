@@ -10,6 +10,7 @@ export const ownerUser: Me = {
   clinicSlug: 'north-paws',
   isManager: false,
   phone: '+381 60 123 4567',
+  preferences: { timeZone: null, dateOrder: null, hourCycle: null },
 }
 
 export const vetUser: Me = {
@@ -22,6 +23,7 @@ export const vetUser: Me = {
   clinicSlug: 'north-paws',
   isManager: false,
   phone: null,
+  preferences: { timeZone: null, dateOrder: null, hourCycle: null },
 }
 
 export const managerUser: Me = {
@@ -42,6 +44,7 @@ export const adminUser: Me = {
   clinicSlug: null,
   isManager: false,
   phone: null,
+  preferences: { timeZone: null, dateOrder: null, hourCycle: null },
 }
 
 export const clinic: Clinic = {

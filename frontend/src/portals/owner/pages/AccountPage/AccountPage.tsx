@@ -1,7 +1,10 @@
 import './AccountPage.css'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { useOwnerProfile } from '../../../../api/hooks/useOwnerAccount'
+import { useAuth } from '../../../../auth/useAuth'
+import { RegionalSection } from '../../../../components/RegionalSection'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PageHeader } from '../../../../components/PageHeader'
@@ -11,6 +14,8 @@ import { ProfileSection } from './ProfileSection'
 
 export function AccountPage() {
   const profile = useOwnerProfile()
+  const { user } = useAuth()
+  const clinicTimeZone = useClinicTimeZone()
   return (
     <Box component="section" className="account-page" data-testid="account-page">
       <PageHeader title="Account" />
@@ -22,6 +27,9 @@ export function AccountPage() {
         <SaveBar>
           <Stack className="sections">
             <ProfileSection profile={profile.data} />
+            {user && (
+              <RegionalSection preferences={user.preferences} defaultTimeZone={clinicTimeZone ?? 'UTC'} />
+            )}
             <AccountPasswordSection />
           </Stack>
         </SaveBar>

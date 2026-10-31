@@ -1,4 +1,5 @@
 import type { Me, Role } from '../api/types'
+import { setRegional } from '../lib/regional'
 
 export type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
 
@@ -32,11 +33,13 @@ export function getAccessToken(): string | null {
 }
 
 export function setSession(accessToken: string, user: Me): void {
+  setRegional(user.preferences)
   state = { status: 'authenticated', accessToken, user }
   emit()
 }
 
 export function clearSession(): void {
+  setRegional(null)
   state = { status: 'anonymous', accessToken: null, user: null }
   emit()
 }

@@ -25,6 +25,7 @@ import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PageHeader } from '../../../../components/PageHeader'
 import { toShortId } from '../../../../lib/ids'
+import { dateTimeFormat } from '../../../../lib/regional'
 import { VetBookingDialog } from '../../components/VetBookingDialog'
 import { AgendaList } from './AgendaList'
 import type { Scope, View } from './calendar'
@@ -66,24 +67,20 @@ export function rangeLabel(view: View, days: string[]): string {
   if (first === undefined || last === undefined) return ''
   const at = (iso: string) => new Date(`${iso}T12:00:00`)
   if (view === 'day')
-    return new Intl.DateTimeFormat(undefined, {
+    return dateTimeFormat({
       weekday: 'long',
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     }).format(at(first))
-  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(
-    at(first),
-    at(last),
-  )
+  return dateTimeFormat({ day: 'numeric', month: 'short', year: 'numeric' }).formatRange(at(first), at(last))
 }
 
 function dayTitle(dateIso: string, view: View): string {
   const at = new Date(`${dateIso}T12:00:00`)
-  return new Intl.DateTimeFormat(
-    undefined,
-    view === 'week' ? { weekday: 'short', day: 'numeric' } : { weekday: 'long' },
-  ).format(at)
+  return dateTimeFormat(view === 'week' ? { weekday: 'short', day: 'numeric' } : { weekday: 'long' }).format(
+    at,
+  )
 }
 
 function isOpen(a: Appointment): boolean {

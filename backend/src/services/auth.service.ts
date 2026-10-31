@@ -14,7 +14,7 @@ import type { Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
-import type { User } from '../domain/schema/users.js'
+import type { DateOrder, HourCycle, User, UserPreferences } from '../domain/schema/users.js'
 import { hashInviteToken } from '../common/invite-token.js'
 
 export type RegisterInput = {
@@ -33,7 +33,17 @@ export type SignupInput = {
   email: string
   password: string
 }
-export type ProfilePatch = { displayName?: string; phone?: string }
+export type PreferencesPatch = {
+  timeZone?: string | null
+  dateOrder?: DateOrder | null
+  hourCycle?: HourCycle | null
+}
+export type ProfilePatch = { displayName?: string; phone?: string; preferences?: PreferencesPatch }
+export type PreferencesView = {
+  timeZone: string | null
+  dateOrder: DateOrder | null
+  hourCycle: HourCycle | null
+}
 export type PasswordChange = { currentPassword: string; newPassword: string }
 export type ActivationInput = { token: string; password: string }
 
@@ -47,6 +57,7 @@ export type MeView = {
   clinicSlug: string | null
   isManager: boolean
   phone: string | null
+  preferences: PreferencesView
 }
 
 export type AuthResult = { accessToken: string; refreshToken: string; user: MeView }
@@ -212,8 +223,10 @@ export class AuthService {
 
   async updateProfile(userId: string, patch: ProfilePatch, activeRole?: Role): Promise<MeView> {
     const user = await this.activeUser(userId)
-    const changes: { displayName?: string } = {}
+    const changes: { displayName?: string; preferences?: UserPreferences } = {}
     if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim()
+    if (patch.preferences !== undefined)
+      changes.preferences = mergePreferences(user.preferences, patch.preferences)
     const updated = Object.keys(changes).length === 0 ? user : await this.users.updateById(user.id, changes)
     if (!updated) throw new NotFoundError('Account not found')
     if (patch.phone !== undefined) {
@@ -339,6 +352,30 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
+function mergePreferences(current: UserPreferences, patch: PreferencesPatch): UserPreferences {
+  const next: UserPreferences = { ...current }
+  if (patch.timeZone !== undefined) {
+    if (patch.timeZone === null) delete next.timeZone
+    else {
+      const zone = canonicalTimeZone(patch.timeZone)
+      if (zone === null)
+        throw new ValidationError('Invalid profile', [
+          { path: 'preferences.timeZone', message: 'Not an IANA time zone' },
+        ])
+      next.timeZone = zone
+    }
+  }
+  if (patch.dateOrder !== undefined) {
+    if (patch.dateOrder === null) delete next.dateOrder
+    else next.dateOrder = patch.dateOrder
+  }
+  if (patch.hourCycle !== undefined) {
+    if (patch.hourCycle === null) delete next.hourCycle
+    else next.hourCycle = patch.hourCycle
+  }
+  return next
+}
+
 function activeRoleOf(user: User, requested: Role | undefined): Role {
   return requested && rolesOf(user).includes(requested) ? requested : user.role
 }
@@ -354,5 +391,10 @@ function toMeView(user: User, role: Role, clinicSlug: string | null, phone: stri
     clinicSlug,
     isManager: user.isManager,
     phone,
+    preferences: {
+      timeZone: user.preferences.timeZone ?? null,
+      dateOrder: user.preferences.dateOrder ?? null,
+      hourCycle: user.preferences.hourCycle ?? null,
+    },
   }
 }

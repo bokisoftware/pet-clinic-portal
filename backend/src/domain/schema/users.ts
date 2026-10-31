@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  jsonb,
   integer,
   pgEnum,
   pgTable,
@@ -12,6 +13,10 @@ import {
 } from 'drizzle-orm/pg-core'
 import { idColumn, timestamps } from './_shared.js'
 import { clinics } from './clinics.js'
+
+export type DateOrder = 'dmy' | 'mdy' | 'ymd'
+export type HourCycle = 'h12' | 'h23'
+export type UserPreferences = { timeZone?: string; dateOrder?: DateOrder; hourCycle?: HourCycle }
 
 export const userRole = pgEnum('user_role', ['owner', 'vet', 'admin'])
 export type UserRole = (typeof userRole.enumValues)[number]
@@ -30,6 +35,7 @@ export const users = pgTable(
     specialties: text('specialties').array(),
     isManager: boolean('is_manager').notNull().default(false),
     isAdmin: boolean('is_admin').notNull().default(false),
+    preferences: jsonb('preferences').$type<UserPreferences>().notNull().default({}),
     tokenVersion: integer('token_version').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,

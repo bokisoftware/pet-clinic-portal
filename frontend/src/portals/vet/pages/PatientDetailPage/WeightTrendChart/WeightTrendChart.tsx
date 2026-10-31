@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import clsx from 'clsx'
 import type { WeightTrend } from '../../../../../api/insights'
+import { formatDate } from '../../../../../api/format'
 import { StatusDot } from '../../../../../components/StatusDot'
 import { cssVars } from '../../../../../lib/cssVars'
 
@@ -50,7 +51,7 @@ function formatSlope(kgPerMonth: number): string {
 }
 
 function formatDay(time: number): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(time))
+  return formatDate(new Date(time).toISOString())
 }
 
 function formatMonth(time: number): string {

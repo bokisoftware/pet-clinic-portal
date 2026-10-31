@@ -7,11 +7,12 @@ import { formatTime } from '../../../../../api/format'
 import type { Appointment } from '../../../../../api/types'
 import { StatusDot } from '../../../../../components/StatusDot'
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status'
+import { dateTimeFormat, displayZone } from '../../../../../lib/regional'
 
 type Props = { appointments: Appointment[]; timeZone: string | undefined }
 
 function part(iso: string, options: Intl.DateTimeFormatOptions, timeZone: string | undefined): string {
-  return new Intl.DateTimeFormat(undefined, { ...options, timeZone }).format(new Date(iso))
+  return dateTimeFormat({ ...options, timeZone: displayZone(timeZone) }).format(new Date(iso))
 }
 
 export function UpcomingVisitList({ appointments, timeZone }: Props) {

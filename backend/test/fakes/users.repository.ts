@@ -116,6 +116,7 @@ export function materializeUser(row: NewUser): User {
     specialties: row.specialties ?? null,
     isManager: row.isManager ?? false,
     isAdmin: row.isAdmin ?? false,
+    preferences: row.preferences ?? {},
     tokenVersion: row.tokenVersion ?? 0,
     isActive: row.isActive ?? true,
     createdAt: row.createdAt ?? base.createdAt,

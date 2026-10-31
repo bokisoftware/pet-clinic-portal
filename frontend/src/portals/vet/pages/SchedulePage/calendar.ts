@@ -1,3 +1,4 @@
+import { dateTimeFormat } from '../../../../lib/regional'
 import type { Appointment, OpeningHours } from '../../../../api/types'
 
 export type View = 'day' | 'week'
@@ -94,12 +95,10 @@ export function placeInLanes(appointments: Appointment[], timeZone: string | und
 
 export function formatClock(minute: number): string {
   const date = new Date(Date.UTC(2000, 0, 1, Math.floor(minute / 60), minute % 60))
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(
-    date,
-  )
+  return dateTimeFormat({ hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(date)
 }
 
 export function formatHour(minute: number): string {
   const date = new Date(Date.UTC(2000, 0, 1, Math.floor(minute / 60), minute % 60))
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', timeZone: 'UTC' }).format(date)
+  return dateTimeFormat({ hour: 'numeric', timeZone: 'UTC' }).format(date)
 }

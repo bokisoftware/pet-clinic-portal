@@ -137,7 +137,8 @@
                         "clinicId",
                         "clinicSlug",
                         "isManager",
-                        "phone"
+                        "phone",
+                        "preferences"
                       ],
                       "properties": {
                         "id": {
@@ -230,6 +231,78 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "required": [
+                            "timeZone",
+                            "dateOrder",
+                            "hourCycle"
+                          ],
+                          "properties": {
+                            "timeZone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dateOrder": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "dmy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "mdy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ymd"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hourCycle": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h12"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h23"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         }
                       },
                       "title": "Me"
@@ -420,7 +493,8 @@
                         "clinicId",
                         "clinicSlug",
                         "isManager",
-                        "phone"
+                        "phone",
+                        "preferences"
                       ],
                       "properties": {
                         "id": {
@@ -513,6 +587,78 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "required": [
+                            "timeZone",
+                            "dateOrder",
+                            "hourCycle"
+                          ],
+                          "properties": {
+                            "timeZone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dateOrder": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "dmy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "mdy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ymd"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hourCycle": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h12"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h23"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -726,7 +872,8 @@
                         "clinicId",
                         "clinicSlug",
                         "isManager",
-                        "phone"
+                        "phone",
+                        "preferences"
                       ],
                       "properties": {
                         "id": {
@@ -819,6 +966,78 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "required": [
+                            "timeZone",
+                            "dateOrder",
+                            "hourCycle"
+                          ],
+                          "properties": {
+                            "timeZone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dateOrder": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "dmy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "mdy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ymd"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hourCycle": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h12"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h23"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -946,7 +1165,8 @@
                         "clinicId",
                         "clinicSlug",
                         "isManager",
-                        "phone"
+                        "phone",
+                        "preferences"
                       ],
                       "properties": {
                         "id": {
@@ -1039,6 +1259,78 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "required": [
+                            "timeZone",
+                            "dateOrder",
+                            "hourCycle"
+                          ],
+                          "properties": {
+                            "timeZone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dateOrder": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "dmy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "mdy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ymd"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hourCycle": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h12"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h23"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -1272,7 +1564,8 @@
                         "clinicId",
                         "clinicSlug",
                         "isManager",
-                        "phone"
+                        "phone",
+                        "preferences"
                       ],
                       "properties": {
                         "id": {
@@ -1365,6 +1658,78 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "required": [
+                            "timeZone",
+                            "dateOrder",
+                            "hourCycle"
+                          ],
+                          "properties": {
+                            "timeZone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dateOrder": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "dmy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "mdy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ymd"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hourCycle": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h12"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h23"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -1504,7 +1869,8 @@
                         "clinicId",
                         "clinicSlug",
                         "isManager",
-                        "phone"
+                        "phone",
+                        "preferences"
                       ],
                       "properties": {
                         "id": {
@@ -1597,6 +1963,78 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "required": [
+                            "timeZone",
+                            "dateOrder",
+                            "hourCycle"
+                          ],
+                          "properties": {
+                            "timeZone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dateOrder": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "dmy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "mdy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ymd"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hourCycle": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h12"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h23"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -1717,7 +2155,8 @@
                     "clinicId",
                     "clinicSlug",
                     "isManager",
-                    "phone"
+                    "phone",
+                    "preferences"
                   ],
                   "properties": {
                     "id": {
@@ -1810,6 +2249,78 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "preferences": {
+                      "type": "object",
+                      "required": [
+                        "timeZone",
+                        "dateOrder",
+                        "hourCycle"
+                      ],
+                      "properties": {
+                        "timeZone": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "dateOrder": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "dmy"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "mdy"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "ymd"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "hourCycle": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "h12"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "h23"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
                     }
                   }
                 }
@@ -1888,6 +2399,76 @@
                     "minLength": 3,
                     "maxLength": 40,
                     "type": "string"
+                  },
+                  "preferences": {
+                    "minProperties": 1,
+                    "type": "object",
+                    "properties": {
+                      "timeZone": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "dateOrder": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "dmy"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "mdy"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ymd"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "hourCycle": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "h12"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "h23"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
                   }
                 }
               }
@@ -1915,7 +2496,8 @@
                     "clinicId",
                     "clinicSlug",
                     "isManager",
-                    "phone"
+                    "phone",
+                    "preferences"
                   ],
                   "properties": {
                     "id": {
@@ -2008,6 +2590,78 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "preferences": {
+                      "type": "object",
+                      "required": [
+                        "timeZone",
+                        "dateOrder",
+                        "hourCycle"
+                      ],
+                      "properties": {
+                        "timeZone": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "dateOrder": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "dmy"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "mdy"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "ymd"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "hourCycle": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "h12"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "h23"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
                     }
                   }
                 }
@@ -2176,7 +2830,8 @@
                         "clinicId",
                         "clinicSlug",
                         "isManager",
-                        "phone"
+                        "phone",
+                        "preferences"
                       ],
                       "properties": {
                         "id": {
@@ -2269,6 +2924,78 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "required": [
+                            "timeZone",
+                            "dateOrder",
+                            "hourCycle"
+                          ],
+                          "properties": {
+                            "timeZone": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dateOrder": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "dmy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "mdy"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ymd"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hourCycle": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h12"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "h23"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -5653,7 +6380,7 @@
     },
     "/api/v1/clinics/{slug}/availability": {
       "get": {
-        "summary": "Free slots of a vet on a date",
+        "summary": "Free slots of a vet on a date (the clinic's own vets also see slots within the next hour)",
         "tags": [
           "clinics"
         ],

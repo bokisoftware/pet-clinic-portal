@@ -20,10 +20,29 @@ export const SignupBody = Type.Object({
   password: Type.String({ minLength: 8, maxLength: 128 }),
 })
 
+const DateOrderSchema = Type.Union([Type.Literal('dmy'), Type.Literal('mdy'), Type.Literal('ymd')])
+const HourCycleSchema = Type.Union([Type.Literal('h12'), Type.Literal('h23')])
+
+export const PreferencesSchema = Type.Object({
+  timeZone: Nullable(Type.String()),
+  dateOrder: Nullable(DateOrderSchema),
+  hourCycle: Nullable(HourCycleSchema),
+})
+
 export const UpdateProfileBody = Type.Object(
   {
     displayName: Type.Optional(Type.String({ minLength: 1, maxLength: 120 })),
     phone: Type.Optional(Type.String({ minLength: 3, maxLength: 40 })),
+    preferences: Type.Optional(
+      Type.Object(
+        {
+          timeZone: Type.Optional(Nullable(Type.String({ minLength: 1, maxLength: 64 }))),
+          dateOrder: Type.Optional(Nullable(DateOrderSchema)),
+          hourCycle: Type.Optional(Nullable(HourCycleSchema)),
+        },
+        { minProperties: 1 },
+      ),
+    ),
   },
   { minProperties: 1 },
 )
@@ -60,6 +79,7 @@ export const MeResponse = Type.Object(
     clinicSlug: Nullable(Type.String()),
     isManager: Type.Boolean(),
     phone: Nullable(Type.String()),
+    preferences: PreferencesSchema,
   },
   { $id: 'Me' },
 )

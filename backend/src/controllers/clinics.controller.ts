@@ -171,7 +171,8 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         schema: {
           tags: ['clinics'],
-          summary: 'Free slots of a vet on a date',
+          summary:
+            "Free slots of a vet on a date (the clinic's own vets also see slots within the next hour)",
           params: SlugParams,
           querystring: AvailabilityQuery,
           response: { 200: AvailabilityResponse, ...errorResponses(400, 404) },
@@ -179,7 +180,11 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       },
       async (request) => {
         const { vetUserId, date, durationMinutes } = request.query
-        return service.availability(request.params.slug, vetUserId, date, durationMinutes ?? 30)
+        const viewer = await request.jwtVerify().then(
+          () => (request.user.role === 'vet' ? request.user.clinicId : undefined),
+          () => undefined,
+        )
+        return service.availability(request.params.slug, vetUserId, date, durationMinutes ?? 30, viewer)
       },
     )
   }
