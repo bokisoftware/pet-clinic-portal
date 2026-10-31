@@ -80,3 +80,4 @@ export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo {
     return inserted.length > 0
   }
 }
+export type { OutboxEvent } from '../schema/outbox.js'
