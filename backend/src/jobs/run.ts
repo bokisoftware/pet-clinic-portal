@@ -36,6 +36,7 @@ async function main(): Promise<void> {
       {
         records: deps.repos.records,
         appointments: deps.repos.appointments,
+        outbox: deps.repos.outbox,
         notifications: deps.services.notifications,
         clock: deps.clock,
       },

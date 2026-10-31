@@ -16,6 +16,34 @@ export type SynopsisInput = {
 
 export const MAX_SYNOPSIS_LINES = 4
 
+const READABLE_KEYS: Record<string, string> = {
+  kg: 'weight kg',
+  vaccine: 'vaccine',
+  nextDueAt: 'next dose due',
+  diagnosis: 'diagnosis',
+  medications: 'medicines',
+  followUpAt: 'follow-up',
+  durationDays: 'days',
+  dosage: 'dose',
+  name: 'medicine',
+  text: 'note',
+}
+
+const ABSENCE =
+  /^(\w[\w ]{0,30}:\s*)?(none|no\b.*|nothing\b.*|not (on file|recorded|available)\b.*|n\/a)\.?$/i
+
+export function readable(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(readable)
+  if (value === null || typeof value !== 'object') return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [READABLE_KEYS[key] ?? key, readable(inner)]),
+  )
+}
+
+export function keepSynopsisLine(line: string): boolean {
+  return !ABSENCE.test(line) && !/^[a-z]+[A-Z]\w*\s*:/.test(line)
+}
+
 function describePet(input: SynopsisInput): string {
   const age = input.ageYears === null ? '' : `${input.ageYears}-year-old `
   return `a ${age}${input.breed ? `${input.breed} ` : ''}${input.species}`
@@ -35,7 +63,12 @@ export class SynopsisAgent {
       messages: [
         {
           role: 'user',
-          content: JSON.stringify(input.records.map((record) => withDateFacts(record, input.today))),
+          content: JSON.stringify(
+            input.records.map((record) => {
+              const facts = withDateFacts(record, input.today)
+              return { ...facts, data: readable(facts.data) }
+            }),
+          ),
         },
       ],
     })
@@ -43,6 +76,7 @@ export class SynopsisAgent {
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
+      .filter(keepSynopsisLine)
       .map((line) => line.charAt(0).toUpperCase() + line.slice(1))
       .slice(0, MAX_SYNOPSIS_LINES)
     if (lines.length === 0) throw new UpstreamError('The model returned an empty synopsis')

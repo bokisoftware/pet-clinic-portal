@@ -1,15 +1,22 @@
+import { Type } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
-import { Type, type Static } from '@sinclair/typebox'
 import { formatWhen } from '../common/notify-text.js'
 import type { Clock } from '../common/time.js'
+import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { ConsumedEventsRepo } from '../domain/repositories/outbox.repository.js'
+import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
-import type { NotificationsService } from './notifications.service.js'
+import type { Pet } from '../domain/schema/pets.js'
+import type { NotificationsService, NotifyInput } from './notifications.service.js'
+
+const UUID = Type.String({
+  pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+})
 
 const Envelope = Type.Object({
   specversion: Type.Literal('1.0'),
-  id: Type.String({ minLength: 1 }),
+  id: UUID,
   type: Type.String(),
   time: Type.String(),
   subject: Type.String(),
@@ -17,27 +24,27 @@ const Envelope = Type.Object({
 })
 
 const InvoiceIssued = Type.Object({
-  invoiceId: Type.String(),
+  invoiceId: UUID,
   invoiceNumber: Type.String(),
-  clinicId: Type.String(),
-  petId: Type.String(),
-  ownerUserId: Type.String(),
+  clinicId: UUID,
+  petId: UUID,
+  ownerUserId: UUID,
   totalCents: Type.Integer(),
   currency: Type.String(),
 })
 
 const WeightAnomaly = Type.Object({
-  petId: Type.String(),
-  clinicId: Type.String(),
-  ownerUserId: Type.String(),
+  petId: UUID,
+  clinicId: UUID,
+  ownerUserId: UUID,
   latestKg: Type.Number(),
   deltaPct: Type.Number(),
 })
 
 const NoShowRisk = Type.Object({
-  appointmentId: Type.String(),
-  clinicId: Type.String(),
-  vetUserId: Type.String(),
+  appointmentId: UUID,
+  clinicId: UUID,
+  vetUserId: UUID,
   startsAt: Type.String(),
   probability: Type.Number(),
 })
@@ -55,6 +62,8 @@ export class PlatformEventsService {
     private readonly notifications: NotificationsService,
     private readonly consumed: ConsumedEventsRepo,
     private readonly pets: PetsRepo,
+    private readonly owners: OwnersRepo,
+    private readonly appointments: AppointmentsRepo,
     private readonly clinics: ClinicsRepo,
     private readonly clock: Clock,
   ) {}
@@ -75,60 +84,68 @@ export class PlatformEventsService {
     if (!known) return 'ignored'
     const at = Date.parse(event.time)
     if (Number.isNaN(at) || this.clock.now().getTime() - at > NOTIFY_WITHIN_MS) return 'stale'
-    if (!(await this.consumed.markConsumed(event.id, event.type))) return 'duplicate'
 
-    if (event.type === 'petportal.invoice.issued.v1') return this.invoiceIssued(event.id, event.data)
-    if (event.type === 'petportal.insight.weight_anomaly.v1') return this.weightAnomaly(event.id, event.data)
-    return this.noShowRisk(event.id, event.data)
+    const notification =
+      event.type === 'petportal.invoice.issued.v1'
+        ? await this.invoiceIssued(event.data)
+        : event.type === 'petportal.insight.weight_anomaly.v1'
+          ? await this.weightAnomaly(event.data)
+          : await this.noShowRisk(event.data)
+    if (typeof notification === 'string') return notification
+    const created = await this.notifications.deliver({ ...notification, dedupeKey: `event:${event.id}` })
+    await this.consumed.markConsumed(event.id, event.type)
+    return created ? 'handled' : 'duplicate'
   }
 
-  private async invoiceIssued(eventId: string, data: unknown): Promise<PlatformEventOutcome> {
+  private async ownedPet(clinicId: string, petId: string, ownerUserId: string): Promise<Pet | undefined> {
+    const pet = await this.pets.findById(clinicId, petId)
+    if (!pet) return undefined
+    const owner = await this.owners.findById(clinicId, pet.ownerId)
+    return owner?.userId === ownerUserId ? pet : undefined
+  }
+
+  private async invoiceIssued(data: unknown): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
     if (!Value.Check(InvoiceIssued, data)) return 'invalid'
-    const pet = await this.pets.findById(data.clinicId, data.petId)
-    await this.notifications.notify({
+    const pet = await this.ownedPet(data.clinicId, data.petId, data.ownerUserId)
+    if (!pet) return 'ignored'
+    return {
       clinicId: data.clinicId,
       recipientUserId: data.ownerUserId,
       kind: 'invoice.issued',
-      title: pet ? `Invoice for ${pet.name}` : 'New invoice',
+      title: `Invoice for ${pet.name}`,
       body: `${data.invoiceNumber}: ${formatMoney(data.totalCents, data.currency)}`,
       data: { invoiceId: data.invoiceId, petId: data.petId },
-      dedupeKey: `event:${eventId}`,
-    })
-    return 'handled'
+    }
   }
 
-  private async weightAnomaly(eventId: string, data: unknown): Promise<PlatformEventOutcome> {
+  private async weightAnomaly(data: unknown): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
     if (!Value.Check(WeightAnomaly, data)) return 'invalid'
-    const pet = await this.pets.findById(data.clinicId, data.petId)
+    const pet = await this.ownedPet(data.clinicId, data.petId, data.ownerUserId)
     if (!pet) return 'ignored'
     const direction = data.deltaPct > 0 ? 'above' : 'below'
-    await this.notifications.notify({
+    return {
       clinicId: data.clinicId,
       recipientUserId: data.ownerUserId,
       kind: 'insight.weight_anomaly',
       title: `${pet.name}'s weight changed`,
       body: `${data.latestKg} kg is ${Math.abs(data.deltaPct).toFixed(1)}% ${direction} the usual trend. A check-up can rule out a problem.`,
       data: { petId: data.petId },
-      dedupeKey: `event:${eventId}`,
-    })
-    return 'handled'
+    }
   }
 
-  private async noShowRisk(eventId: string, data: unknown): Promise<PlatformEventOutcome> {
+  private async noShowRisk(data: unknown): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
     if (!Value.Check(NoShowRisk, data)) return 'invalid'
+    const appointment = await this.appointments.findById(data.clinicId, data.appointmentId)
+    if (!appointment || appointment.vetUserId !== data.vetUserId) return 'ignored'
     const clinic = await this.clinics.findById(data.clinicId)
     if (!clinic) return 'ignored'
-    await this.notifications.notify({
+    return {
       clinicId: data.clinicId,
       recipientUserId: data.vetUserId,
       kind: 'insight.no_show_risk',
       title: 'Likely no-show',
-      body: `${formatWhen(new Date(data.startsAt), clinic.timezone)}: ${Math.round(data.probability * 100)}% chance the patient does not come. A reminder call helps.`,
+      body: `${formatWhen(appointment.startsAt, clinic.timezone)}: ${Math.round(data.probability * 100)}% chance the patient does not come. A reminder call helps.`,
       data: { appointmentId: data.appointmentId },
-      dedupeKey: `event:${eventId}`,
-    })
-    return 'handled'
+    }
   }
 }
-
-export type PlatformEventsInput = Static<typeof Envelope>

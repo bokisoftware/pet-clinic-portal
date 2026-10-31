@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { fakeNotifications } from '../../test/fakes/notifications.js'
@@ -20,6 +21,7 @@ class MemoryConsumed implements ConsumedEventsRepo {
 const NOW = new Date('2026-10-31T12:00:00.000Z')
 const OWNER_USER = '00000000-0000-4000-8000-0000000000a1'
 const VET_USER = '00000000-0000-4000-8000-0000000000b1'
+const APPOINTMENT = '00000000-0000-4000-8000-0000000000d1'
 
 describe('PlatformEventsService', () => {
   let clock: FakeClock
@@ -52,7 +54,16 @@ describe('PlatformEventsService', () => {
     const owners = new FakeOwnersRepository(users)
     const pets = new FakePetsRepository(owners, users)
     const clinics = new FakeClinicsRepository()
-    service = new PlatformEventsService(notifications.service, consumed, pets, clinics, clock)
+    const appointments = new FakeAppointmentsRepository()
+    service = new PlatformEventsService(
+      notifications.service,
+      consumed,
+      pets,
+      owners,
+      appointments,
+      clinics,
+      clock,
+    )
     clinicId = (
       await clinics.create({
         slug: 'n',
@@ -76,6 +87,16 @@ describe('PlatformEventsService', () => {
         neutered: true,
       })
     ).id
+    appointments.add({
+      id: APPOINTMENT,
+      clinicId,
+      petId,
+      vetUserId: VET_USER,
+      startsAt: new Date('2026-11-02T08:00:00.000Z'),
+      endsAt: new Date('2026-11-02T08:30:00.000Z'),
+      status: 'confirmed',
+      reason: 'Check',
+    })
   })
 
   const invoice = () => ({
@@ -134,6 +155,7 @@ describe('PlatformEventsService', () => {
         clinicId,
         ownerUserId: OWNER_USER,
         latestKg: 3,
+        expectedKg: 3.3,
         deltaPct: -9,
       }),
     )
@@ -143,7 +165,7 @@ describe('PlatformEventsService', () => {
   it('tells the vet about a likely no-show in the clinic time zone', async () => {
     const outcome = await service.handle(
       envelope('petportal.insight.no_show_risk.v1', {
-        appointmentId: '00000000-0000-4000-8000-0000000000d1',
+        appointmentId: APPOINTMENT,
         clinicId,
         vetUserId: VET_USER,
         startsAt: '2026-11-02T08:00:00.000Z',
@@ -157,6 +179,65 @@ describe('PlatformEventsService', () => {
     })
     expect(notifications.repo.rows[0]?.body).toContain('41% chance')
     expect(notifications.repo.rows[0]?.body).toContain('09:00')
+  })
+
+  it("never notifies someone who does not own the pet or is not the visit's vet", async () => {
+    const stranger = '00000000-0000-4000-8000-0000000000e9'
+    expect(
+      await service.handle(envelope('petportal.invoice.issued.v1', { ...invoice(), ownerUserId: stranger })),
+    ).toBe('ignored')
+    expect(
+      await service.handle(
+        envelope('petportal.insight.weight_anomaly.v1', {
+          petId,
+          clinicId,
+          ownerUserId: stranger,
+          latestKg: 30,
+          expectedKg: 28,
+          deltaPct: 7,
+        }),
+      ),
+    ).toBe('ignored')
+    expect(
+      await service.handle(
+        envelope('petportal.insight.no_show_risk.v1', {
+          appointmentId: APPOINTMENT,
+          clinicId,
+          vetUserId: stranger,
+          startsAt: '2026-11-02T08:00:00.000Z',
+          probability: 0.5,
+        }),
+      ),
+    ).toBe('ignored')
+    expect(notifications.repo.rows).toHaveLength(0)
+  })
+
+  it('a failed notification insert is not marked consumed, so the redelivery succeeds', async () => {
+    const raw = envelope('petportal.invoice.issued.v1', invoice())
+    const insert = notifications.repo.insertIgnoringDuplicate.bind(notifications.repo)
+    notifications.repo.insertIgnoringDuplicate = async () => {
+      throw new Error('database blip')
+    }
+    await expect(service.handle(raw)).rejects.toThrow('database blip')
+    expect(consumed.seen.size).toBe(0)
+    notifications.repo.insertIgnoringDuplicate = insert
+    expect(await service.handle(raw)).toBe('handled')
+    expect(notifications.repo.rows).toHaveLength(1)
+  })
+
+  it('rejects envelope ids that are not uuids', async () => {
+    expect(
+      await service.handle(
+        JSON.stringify({
+          specversion: '1.0',
+          id: 'x',
+          type: 'petportal.invoice.issued.v1',
+          time: NOW.toISOString(),
+          subject: 's',
+          data: invoice(),
+        }),
+      ),
+    ).toBe('invalid')
   })
 
   it('formats money in the invoice currency', () => {

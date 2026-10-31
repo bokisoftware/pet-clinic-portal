@@ -57,6 +57,13 @@
       "when": 1793459586231,
       "tag": "0007_event_clinic_name",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793465631690,
+      "tag": "0008_outbox_dead_letters",
+      "breakpoints": true
     }
   ]
 }

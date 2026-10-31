@@ -1,4 +1,4 @@
-import { and, asc, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, inArray, isNull, lt, sql } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { consumedEvents, outboxEvents, type OutboxEvent } from '../schema/outbox.js'
 
@@ -9,15 +9,20 @@ export interface OutboxRepo {
     limit: number,
     publish: (events: OutboxEvent[]) => Promise<void>,
   ): Promise<PendingBatchResult>
-  recordFailure(error: string): Promise<void>
   countPending(): Promise<number>
+  deleteHistory(before: Date): Promise<{ published: number; consumed: number }>
 }
 
 export interface ConsumedEventsRepo {
   markConsumed(id: string, type: string): Promise<boolean>
 }
 
+export const ISOLATE_AFTER_ATTEMPTS = 3
+export const DEAD_AFTER_ATTEMPTS = 6
+const RELAY_LOCK = sql`hashtext('petportal.outbox.relay')`
 const MAX_ERROR_LENGTH = 2000
+
+const pending = and(isNull(outboxEvents.publishedAt), isNull(outboxEvents.deadAt))
 
 export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo {
   constructor(private readonly db: Db) {}
@@ -26,49 +31,84 @@ export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo {
     limit: number,
     publish: (events: OutboxEvent[]) => Promise<void>,
   ): Promise<PendingBatchResult> {
-    return this.db.transaction(async (tx) => {
-      const pending = await tx
+    let failed: { ids: string[]; error: unknown } | undefined
+    const result = await this.db.transaction(async (tx) => {
+      const lock = await tx.execute(sql`select pg_try_advisory_xact_lock(${RELAY_LOCK}) as locked`)
+      if (lock.rows[0]?.['locked'] !== true) return { published: 0 }
+      const batch = await tx
         .select()
         .from(outboxEvents)
-        .where(isNull(outboxEvents.publishedAt))
+        .where(pending)
         .orderBy(asc(outboxEvents.sequence))
         .limit(limit)
-        .for('update', { skipLocked: true })
-      if (pending.length === 0) return { published: 0 }
-      await publish(pending)
-      await tx
-        .update(outboxEvents)
-        .set({ publishedAt: sql`now()` })
-        .where(
-          inArray(
-            outboxEvents.id,
-            pending.map((event) => event.id),
-          ),
-        )
-      return { published: pending.length }
+      if (batch.length === 0) return { published: 0 }
+      const isolate = (batch[0]?.attempts ?? 0) >= ISOLATE_AFTER_ATTEMPTS
+      const published: string[] = []
+      if (isolate) {
+        for (const event of batch) {
+          try {
+            await publish([event])
+            published.push(event.id)
+          } catch (error) {
+            failed = { ids: [event.id], error }
+            break
+          }
+        }
+      } else {
+        try {
+          await publish(batch)
+          published.push(...batch.map((event) => event.id))
+        } catch (error) {
+          failed = { ids: batch.map((event) => event.id), error }
+        }
+      }
+      if (published.length > 0)
+        await tx
+          .update(outboxEvents)
+          .set({ publishedAt: sql`now()` })
+          .where(inArray(outboxEvents.id, published))
+      return { published: published.length }
     })
+    if (failed) {
+      await this.recordFailure(failed.ids, failed.error)
+      if (result.published === 0) throw failed.error
+    }
+    return result
   }
 
-  async recordFailure(error: string): Promise<void> {
-    const [oldest] = await this.db
-      .select({ sequence: outboxEvents.sequence })
-      .from(outboxEvents)
-      .where(isNull(outboxEvents.publishedAt))
-      .orderBy(asc(outboxEvents.sequence))
-      .limit(1)
-    if (!oldest) return
+  private async recordFailure(ids: string[], error: unknown): Promise<void> {
+    const message = (error instanceof Error ? error.message : String(error)).slice(0, MAX_ERROR_LENGTH)
     await this.db
       .update(outboxEvents)
-      .set({ attempts: sql`${outboxEvents.attempts} + 1`, lastError: error.slice(0, MAX_ERROR_LENGTH) })
-      .where(and(isNull(outboxEvents.publishedAt), sql`${outboxEvents.sequence} = ${oldest.sequence}`))
+      .set({
+        attempts: sql`${outboxEvents.attempts} + 1`,
+        lastError: message,
+        deadAt:
+          ids.length === 1
+            ? sql`case when ${outboxEvents.attempts} + 1 >= ${DEAD_AFTER_ATTEMPTS} then now() else null end`
+            : null,
+      })
+      .where(inArray(outboxEvents.id, ids))
   }
 
   async countPending(): Promise<number> {
     const [row] = await this.db
       .select({ n: sql<number>`count(*)::int` })
       .from(outboxEvents)
-      .where(isNull(outboxEvents.publishedAt))
+      .where(pending)
     return row?.n ?? 0
+  }
+
+  async deleteHistory(before: Date): Promise<{ published: number; consumed: number }> {
+    const published = await this.db
+      .delete(outboxEvents)
+      .where(lt(outboxEvents.publishedAt, before))
+      .returning({ id: outboxEvents.id })
+    const consumed = await this.db
+      .delete(consumedEvents)
+      .where(lt(consumedEvents.consumedAt, before))
+      .returning({ id: consumedEvents.id })
+    return { published: published.length, consumed: consumed.length }
   }
 
   async markConsumed(id: string, type: string): Promise<boolean> {
@@ -80,4 +120,5 @@ export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo {
     return inserted.length > 0
   }
 }
+
 export type { OutboxEvent } from '../schema/outbox.js'

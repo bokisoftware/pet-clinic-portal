@@ -170,7 +170,15 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
           createLogger(config, 'billing-client'),
         ),
     ),
-    platformEvents: new PlatformEventsService(notifications, repos.outbox, repos.pets, repos.clinics, clock),
+    platformEvents: new PlatformEventsService(
+      notifications,
+      repos.outbox,
+      repos.pets,
+      repos.owners,
+      repos.appointments,
+      repos.clinics,
+      clock,
+    ),
   }
 
   return { db, closeDb: close, clock, publisher, provider, tokens, repos, services }
@@ -291,6 +299,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
       {
         records: deps.repos.records,
         appointments: deps.repos.appointments,
+        outbox: deps.repos.outbox,
         notifications: deps.services.notifications,
         clock: deps.clock,
       },

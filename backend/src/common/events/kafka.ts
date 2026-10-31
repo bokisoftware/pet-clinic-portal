@@ -1,7 +1,13 @@
-import { Kafka, logLevel, Partitioners, type Consumer, type Producer } from 'kafkajs'
+import { CompressionTypes, Kafka, logLevel, Partitioners, type Consumer, type Producer } from 'kafkajs'
 
 export type OutgoingMessage = { topic: string; key: string; value: string }
-export type IncomingMessage = { topic: string; key: string | null; value: string }
+export type IncomingMessage = {
+  topic: string
+  partition: number
+  offset: string
+  key: string | null
+  value: string
+}
 export type MessageHandler = (message: IncomingMessage) => Promise<void>
 
 export type EventBusLogger = {
@@ -62,21 +68,33 @@ export class KafkaEventBus implements EventPublisher {
     }
     await producer.sendBatch({
       acks: -1,
+      compression: CompressionTypes.GZIP,
       topicMessages: [...byTopic].map(([topic, list]) => ({ topic, messages: list })),
     })
   }
 
   async subscribe(groupId: string, topics: string[], handler: MessageHandler): Promise<void> {
     const consumer = this.kafka.consumer({ groupId })
-    this.consumers.push(consumer)
-    await consumer.connect()
-    await consumer.subscribe({ topics, fromBeginning: true })
-    await consumer.run({
-      eachMessage: async ({ topic, message }) => {
-        if (message.value === null) return
-        await handler({ topic, key: message.key?.toString() ?? null, value: message.value.toString() })
-      },
-    })
+    try {
+      await consumer.connect()
+      await consumer.subscribe({ topics, fromBeginning: true })
+      await consumer.run({
+        eachMessage: async ({ topic, partition, message }) => {
+          if (message.value === null) return
+          await handler({
+            topic,
+            partition,
+            offset: message.offset,
+            key: message.key?.toString() ?? null,
+            value: message.value.toString(),
+          })
+        },
+      })
+      this.consumers.push(consumer)
+    } catch (error) {
+      await consumer.disconnect().catch(() => undefined)
+      throw error
+    }
   }
 
   async disconnect(): Promise<void> {

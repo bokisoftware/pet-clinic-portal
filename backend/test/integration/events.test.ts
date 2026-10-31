@@ -5,7 +5,7 @@ import { eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { OutgoingMessage } from '../../src/common/events/kafka.js'
-import { OutboxRepository } from '../../src/domain/repositories/outbox.repository.js'
+import { DEAD_AFTER_ATTEMPTS, OutboxRepository } from '../../src/domain/repositories/outbox.repository.js'
 import * as schema from '../../src/domain/schema/index.js'
 import type { CloudEvent } from '../../src/domain/schema/outbox.js'
 import { OutboxRelay } from '../../src/jobs/outbox-relay.job.js'
@@ -132,7 +132,7 @@ describe('domain events through the transactional outbox', () => {
     expect(sent.map((m) => (JSON.parse(m.value) as { id: string }).id)).toEqual(sequences)
   })
 
-  it('a failed publish keeps the batch pending and records the error', async () => {
+  it('a failed publish keeps the batch pending and charges the error to that batch', async () => {
     const repo = new OutboxRepository(app.deps.db)
     const pending = await repo.countPending()
     await expect(
@@ -140,10 +140,56 @@ describe('domain events through the transactional outbox', () => {
         throw new Error('broker down')
       }),
     ).rejects.toThrow('broker down')
-    await repo.recordFailure('broker down')
     expect(await repo.countPending()).toBe(pending)
-    const [first] = await outbox()
-    expect(first).toMatchObject({ attempts: 1, lastError: 'broker down' })
+    const events = await outbox()
+    expect(events.slice(0, 5).every((e) => e.attempts === 1 && e.lastError === 'broker down')).toBe(true)
+    expect(events[5]?.attempts).toBe(0)
+  })
+
+  it('isolates a poison event after repeated failures and parks it so the rest moves on', async () => {
+    const repo = new OutboxRepository(app.deps.db)
+    const [poison] = await outbox()
+    const failing = async (events: { id: string }[]) => {
+      if (events.some((event) => event.id === poison?.id)) throw new Error('message too large')
+    }
+    for (let attempt = 0; attempt < DEAD_AFTER_ATTEMPTS; attempt++)
+      await repo.publishPending(50, failing).catch(() => undefined)
+    const parked = (await outbox()).find((event) => event.id === poison?.id)
+    expect(parked?.deadAt).not.toBeNull()
+    expect(parked?.publishedAt).toBeNull()
+    const remaining = await repo.countPending()
+    expect(remaining).toBeGreaterThan(0)
+    expect((await repo.publishPending(50, failing)).published).toBe(remaining)
+    expect(await repo.countPending()).toBe(0)
+  })
+
+  it('only one relay publishes at a time', async () => {
+    const repo = new OutboxRepository(app.deps.db)
+    let release: () => void = () => undefined
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const holder = app.deps.db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('petportal.outbox.relay'))`)
+      await held
+    })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(await repo.publishPending(10, async () => undefined)).toEqual({ published: 0 })
+    release()
+    await holder
+    expect((await repo.publishPending(10, async () => undefined)).published).toBe(10)
+  })
+
+  it('deletes published and consumed history older than the cut-off', async () => {
+    const repo = new OutboxRepository(app.deps.db)
+    await repo.publishPending(3, async () => undefined)
+    await repo.markConsumed('00000000-0000-4000-8000-00000000e002', 'petportal.invoice.issued.v1')
+    await app.deps.db.execute(
+      sql`update outbox_events set published_at = now() - interval '8 days' where published_at is not null`,
+    )
+    await app.deps.db.execute(sql`update consumed_events set consumed_at = now() - interval '8 days'`)
+    const removed = await repo.deleteHistory(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000))
+    expect(removed).toEqual({ published: 3, consumed: 1 })
   })
 
   it('remembers consumed events so a redelivery is skipped', async () => {

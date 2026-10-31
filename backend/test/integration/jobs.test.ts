@@ -22,6 +22,7 @@ describe('jobs (integration)', () => {
   const deps = () => ({
     records: app.deps.repos.records,
     appointments: app.deps.repos.appointments,
+    outbox: app.deps.repos.outbox,
     notifications: app.deps.services.notifications,
     clock: app.deps.clock,
   })

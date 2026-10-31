@@ -24,6 +24,7 @@ export const outboxEvents = pgTable(
     publishedAt: timestamp('published_at', { withTimezone: true }),
     attempts: integer('attempts').notNull().default(0),
     lastError: text('last_error'),
+    deadAt: timestamp('dead_at', { withTimezone: true }),
   },
   (t) => [
     index('outbox_events_pending_idx')

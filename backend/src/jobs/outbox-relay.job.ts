@@ -16,6 +16,7 @@ export class OutboxRelay {
   ) {}
 
   start(): void {
+    if (this.timer && !this.stopped) return
     this.stopped = false
     this.schedule(0)
   }
@@ -57,7 +58,6 @@ export class OutboxRelay {
       this.failures += 1
       const message = error instanceof Error ? error.message : String(error)
       this.log.warn({ err: message, failures: this.failures }, 'outbox relay failed; retrying')
-      await this.outbox.recordFailure(message).catch(() => undefined)
       this.schedule(Math.min(this.options.pollMs * 2 ** this.failures, 30_000))
     }
   }

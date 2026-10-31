@@ -25,6 +25,26 @@ export class NotificationsService {
     private readonly log: Logger,
   ) {}
 
+  async deliver(input: NotifyInput): Promise<Notification | undefined> {
+    const created = await this.repo.insertIgnoringDuplicate({
+      clinicId: input.clinicId,
+      recipientUserId: input.recipientUserId,
+      kind: input.kind,
+      title: input.title,
+      body: input.body,
+      data: input.data,
+      dedupeKey: input.dedupeKey ?? null,
+    })
+    if (!created) return undefined
+    try {
+      this.push(created.recipientUserId, 'notification:new', { notification: created })
+      await this.pushUnreadCount(created.recipientUserId)
+    } catch (err) {
+      this.log.error({ err, recipientUserId: created.recipientUserId }, 'notification push failed')
+    }
+    return created
+  }
+
   async notify(input: NotifyInput): Promise<Notification | undefined> {
     try {
       const created = await this.repo.insertIgnoringDuplicate({

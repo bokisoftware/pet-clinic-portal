@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { UpstreamError } from '../../errors.js'
 import { FakeProvider } from '../providers/fake.provider.js'
-import { MAX_SYNOPSIS_LINES, SynopsisAgent } from './synopsis.agent.js'
+import { keepSynopsisLine, MAX_SYNOPSIS_LINES, readable, SynopsisAgent } from './synopsis.agent.js'
 
 const input = {
   petName: 'Max',
@@ -45,5 +45,25 @@ describe('SynopsisAgent', () => {
 
   it('treats an empty answer as an upstream failure', async () => {
     await expect(new SynopsisAgent(scripted('  \n ')).run(input)).rejects.toBeInstanceOf(UpstreamError)
+  })
+})
+
+describe('synopsis wording', () => {
+  it('sends records to the model in plain words, not field names', () => {
+    expect(
+      readable({
+        diagnosis: 'Otitis',
+        followUpAt: '2026-11-02',
+        medications: [{ name: 'Drops', durationDays: 7 }],
+      }),
+    ).toEqual({ diagnosis: 'Otitis', 'follow-up': '2026-11-02', medicines: [{ medicine: 'Drops', days: 7 }] })
+  })
+
+  it('drops lines that only say something is absent or that start with a field name', () => {
+    expect(keepSynopsisLine('Medication: none')).toBe(false)
+    expect(keepSynopsisLine('No vaccinations recorded')).toBe(false)
+    expect(keepSynopsisLine('followUpAt: 20 Sep')).toBe(false)
+    expect(keepSynopsisLine('Weight 32.5 kg, up 0.7 kg since 1 Oct')).toBe(true)
+    expect(keepSynopsisLine('Rabies due in 4 days')).toBe(true)
   })
 })

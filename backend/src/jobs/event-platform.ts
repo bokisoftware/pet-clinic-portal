@@ -1,5 +1,11 @@
 import type { EventsConfig } from '../common/config.js'
-import { KafkaEventBus, reconnectDelay, type EventBusLogger, type TopicSpec } from '../common/events/kafka.js'
+import {
+  KafkaEventBus,
+  reconnectDelay,
+  type EventBusLogger,
+  type IncomingMessage,
+  type TopicSpec,
+} from '../common/events/kafka.js'
 import type { OutboxRepo } from '../domain/repositories/outbox.repository.js'
 import type { PlatformEventsService } from '../services/platform-events.service.js'
 import { OutboxRelay } from './outbox-relay.job.js'
@@ -12,6 +18,33 @@ export const CONSUMED_TOPICS = ['petportal.billing', 'petportal.insights']
 export const CONSUMER_GROUP = 'api'
 
 export type EventPlatformDeps = { outbox: OutboxRepo; platformEvents: PlatformEventsService }
+
+export const MAX_HANDLER_ATTEMPTS = 5
+
+export function poisonGuard(log: EventBusLogger, handle: (message: IncomingMessage) => Promise<void>) {
+  const failures = new Map<string, number>()
+  return async (message: IncomingMessage): Promise<void> => {
+    const key = `${message.topic}:${message.partition}:${message.offset}`
+    try {
+      await handle(message)
+      failures.delete(key)
+    } catch (error) {
+      const attempts = (failures.get(key) ?? 0) + 1
+      const err = error instanceof Error ? error.message : String(error)
+      if (attempts >= MAX_HANDLER_ATTEMPTS) {
+        failures.delete(key)
+        log.error({ err, topic: message.topic, offset: message.offset, attempts }, 'platform event skipped')
+        return
+      }
+      failures.set(key, attempts)
+      log.warn(
+        { err, topic: message.topic, offset: message.offset, attempts },
+        'platform event failed; retrying',
+      )
+      throw error
+    }
+  }
+}
 
 export function startEventPlatform(
   deps: EventPlatformDeps,
@@ -50,6 +83,7 @@ export function startEventPlatform(
     }
   }
 
+  relay.start()
   void connect(0)
   return () => {
     stopped = true

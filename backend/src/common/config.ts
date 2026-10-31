@@ -45,7 +45,7 @@ const EnvSchema = Type.Object({
   EVENTS_ENABLED: Type.Boolean({ default: false }),
   KAFKA_BROKERS: Type.String({ default: 'kafka:9092' }),
   OUTBOX_POLL_MS: Type.Integer({ minimum: 50, default: 500 }),
-  OUTBOX_BATCH_SIZE: Type.Integer({ minimum: 1, maximum: 5000, default: 500 }),
+  OUTBOX_BATCH_SIZE: Type.Integer({ minimum: 1, maximum: 1000, default: 200 }),
   BILLING_URL: Type.String({ default: 'http://billing:8080' }),
   INSIGHTS_URL: Type.String({ default: 'http://insights:8000' }),
   VACCINATION_REMINDER_DAYS: Type.Integer({ minimum: 1, default: 10 }),

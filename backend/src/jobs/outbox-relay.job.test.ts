@@ -24,6 +24,7 @@ function event(n: number): OutboxEvent {
     publishedAt: null,
     attempts: 0,
     lastError: null,
+    deadAt: null,
   }
 }
 
@@ -36,12 +37,17 @@ class MemoryOutbox implements OutboxRepo {
   async publishPending(limit: number, publish: (events: OutboxEvent[]) => Promise<void>) {
     const batch = this.pending.slice(0, limit)
     if (batch.length === 0) return { published: 0 }
-    await publish(batch)
+    try {
+      await publish(batch)
+    } catch (error) {
+      this.failures.push(error instanceof Error ? error.message : String(error))
+      throw error
+    }
     this.pending = this.pending.slice(batch.length)
     return { published: batch.length }
   }
-  async recordFailure(error: string) {
-    this.failures.push(error)
+  async deleteHistory() {
+    return { published: 0, consumed: 0 }
   }
   async countPending() {
     return this.pending.length
