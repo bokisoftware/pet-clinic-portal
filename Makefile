@@ -18,7 +18,7 @@ PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 .PHONY: help up serve down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build \
-        serve kube-images kube-check kube-up kube-down podman-images podman-up podman-down
+        serve coverage seedgen kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
@@ -113,6 +113,16 @@ ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px in
 	mkdir -p e2e/report/tour
 	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-5173} -e TOUR_AI=$${TOUR_AI:-0} \
 		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
+
+coverage: ## coverage with enforced minimums for every package (billing needs the .NET 10 SDK, insights needs uv)
+	$(COMPOSE_TEST) --profile test run --rm backend-test pnpm test:coverage
+	$(COMPOSE_DEV) run --rm --no-deps web pnpm test:coverage
+	cd services/billing && MIN_LINE_COVERAGE=90 ./coverage.sh
+	$(MAKE) -C services/insights check
+	docker run --rm -v $(CURDIR):/repo -w /repo/tools/seedgen python:3.12-slim sh -c "./check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"
+
+seedgen: ## regenerate backend/src/domain/seed/generated.json from tools/seedgen
+	cd tools/seedgen && PYTHONPATH=src python3 -m seedgen --manifest ../../backend/src/domain/seed/manifest.json --out ../../backend/src/domain/seed/generated.json
 
 test-all: test test-int test-web test-e2e ## everything
 

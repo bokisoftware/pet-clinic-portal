@@ -33,6 +33,7 @@ services:
       - ./backend/openapi.json:/app/openapi.json
       - ./backend/vitest.config.ts:/app/vitest.config.ts
       - ./backend/vitest.int.config.ts:/app/vitest.int.config.ts
+      - ./backend/vitest.coverage.config.ts:/app/vitest.coverage.config.ts
       - ./contracts:/contracts:ro
       - api_node_modules:/app/node_modules
     environment:

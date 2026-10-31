@@ -22,7 +22,7 @@
     "db:seed": "tsx src/domain/seed/index.ts",
     "openapi:export": "tsx src/openapi-export.ts",
     "job": "tsx src/jobs/run.ts",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --config vitest.coverage.config.ts --coverage"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
