@@ -37,7 +37,7 @@ export type SeedResult = Record<(typeof TABLES_IN_ORDER)[number], number>
 
 export async function truncateAll(db: Db): Promise<void> {
   const list = TABLES_IN_ORDER.map((t) => `"${t}"`).join(', ')
-  await db.execute(sql.raw(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`))
+  await db.execute(sql.raw(`TRUNCATE TABLE ${list}, outbox_events, consumed_events RESTART IDENTITY CASCADE`))
 }
 
 const INSERT_CHUNK = 1000

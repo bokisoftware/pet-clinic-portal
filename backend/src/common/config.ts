@@ -42,6 +42,12 @@ const EnvSchema = Type.Object({
   AI_RERANK_MIN_SCORE: Type.Number({ default: -6 }),
   ASSISTANT_DAILY_LIMIT: Type.Integer({ minimum: 1, default: 20 }),
   JOBS_ENABLED: Type.Boolean({ default: true }),
+  EVENTS_ENABLED: Type.Boolean({ default: false }),
+  KAFKA_BROKERS: Type.String({ default: 'kafka:9092' }),
+  OUTBOX_POLL_MS: Type.Integer({ minimum: 50, default: 500 }),
+  OUTBOX_BATCH_SIZE: Type.Integer({ minimum: 1, maximum: 5000, default: 500 }),
+  BILLING_URL: Type.String({ default: 'http://billing:8080' }),
+  INSIGHTS_URL: Type.String({ default: 'http://insights:8000' }),
   VACCINATION_REMINDER_DAYS: Type.Integer({ minimum: 1, default: 10 }),
   APPOINTMENT_REMINDER_HOURS: Type.Integer({ minimum: 1, default: 24 }),
 })
@@ -66,6 +72,13 @@ export type AiConfig = {
   rerankMinScore: number
 }
 
+export type EventsConfig = {
+  enabled: boolean
+  brokers: string[]
+  outboxPollMs: number
+  outboxBatchSize: number
+}
+
 export type Config = {
   env: Env['NODE_ENV']
   port: number
@@ -76,6 +89,9 @@ export type Config = {
   ai: AiConfig
   assistantDailyLimit: number
   jobsEnabled: boolean
+  events: EventsConfig
+  billingUrl: string
+  insightsUrl: string
   vaccinationReminderDays: number
   appointmentReminderHours: number
 }
@@ -125,6 +141,16 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     },
     assistantDailyLimit: env.ASSISTANT_DAILY_LIMIT,
     jobsEnabled: env.JOBS_ENABLED,
+    events: {
+      enabled: env.EVENTS_ENABLED,
+      brokers: env.KAFKA_BROKERS.split(',')
+        .map((broker) => broker.trim())
+        .filter((broker) => broker.length > 0),
+      outboxPollMs: env.OUTBOX_POLL_MS,
+      outboxBatchSize: env.OUTBOX_BATCH_SIZE,
+    },
+    billingUrl: env.BILLING_URL,
+    insightsUrl: env.INSIGHTS_URL,
     vaccinationReminderDays: env.VACCINATION_REMINDER_DAYS,
     appointmentReminderHours: env.APPOINTMENT_REMINDER_HOURS,
   }

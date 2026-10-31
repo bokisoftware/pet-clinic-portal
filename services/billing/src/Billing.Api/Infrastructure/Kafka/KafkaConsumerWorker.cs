@@ -14,6 +14,8 @@ public sealed partial class KafkaConsumerWorker(
 {
     private static readonly string SubscribedTopics = string.Join(", ", EventTopics.Consumed);
 
+    private readonly KafkaClientLog _consumeErrors = new(logger, timeProvider);
+
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
         Task.Factory.StartNew(
             () => RunAsync(stoppingToken),
@@ -48,8 +50,10 @@ public sealed partial class KafkaConsumerWorker(
 
     private async Task ConsumeAsync(CancellationToken stoppingToken)
     {
+        var clientLog = new KafkaClientLog(logger, timeProvider);
         using var consumer = new ConsumerBuilder<Ignore, byte[]>(KafkaClientConfigs.Consumer(options.Value))
-            .SetErrorHandler((_, error) => LogBrokerError(error.Code, error.Reason))
+            .SetErrorHandler((_, error) => clientLog.OnError(error))
+            .SetLogHandler((_, message) => clientLog.OnLog(message))
             .Build();
         consumer.Subscribe(EventTopics.Consumed);
         LogSubscribed(SubscribedTopics);
@@ -83,7 +87,11 @@ public sealed partial class KafkaConsumerWorker(
         }
         catch (ConsumeException exception) when (!exception.Error.IsFatal)
         {
-            LogConsumeError(exception.Error.Code, exception.Error.Reason);
+            if (_consumeErrors.ShouldLog(exception.Error.Code))
+            {
+                LogConsumeError(exception.Error.Code, exception.Error.Reason);
+            }
+
             await Pause.ForAsync(TimeSpan.FromSeconds(1), timeProvider, stoppingToken);
             return null;
         }
@@ -149,9 +157,6 @@ public sealed partial class KafkaConsumerWorker(
 
     [LoggerMessage(EventId = 1006, Level = LogLevel.Warning, Message = "Kafka consumer error {Code}: {Reason}")]
     private partial void LogConsumeError(ErrorCode code, string reason);
-
-    [LoggerMessage(EventId = 1007, Level = LogLevel.Warning, Message = "Kafka broker error {Code}: {Reason}")]
-    private partial void LogBrokerError(ErrorCode code, string reason);
 
     [LoggerMessage(EventId = 1008, Level = LogLevel.Warning, Message = "Closing the Kafka consumer failed")]
     private partial void LogCloseFailed(Exception exception);

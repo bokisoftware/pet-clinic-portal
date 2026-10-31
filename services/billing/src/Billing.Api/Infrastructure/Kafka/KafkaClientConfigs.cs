@@ -17,6 +17,7 @@ public static class KafkaClientConfigs
             EnableAutoOffsetStore = false,
             AllowAutoCreateTopics = false,
             TopicMetadataRefreshIntervalMs = 5000,
+            ReconnectBackoffMs = 1000,
             ReconnectBackoffMaxMs = 10000,
         };
     }
@@ -31,6 +32,7 @@ public static class KafkaClientConfigs
             Acks = Acks.All,
             EnableIdempotence = true,
             MessageTimeoutMs = 30000,
+            ReconnectBackoffMs = 1000,
             ReconnectBackoffMaxMs = 10000,
         };
     }
@@ -42,6 +44,7 @@ public static class KafkaClientConfigs
         {
             BootstrapServers = options.BootstrapServers,
             ClientId = "billing-admin",
+            ReconnectBackoffMs = 1000,
             ReconnectBackoffMaxMs = 10000,
         };
     }

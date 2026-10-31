@@ -1,0 +1,98 @@
+# insights
+
+Python 3.12 / FastAPI service for Pet Portal: no-show risk, weight trends, clinic demand forecasts
+and records import from documents. It never reads the api's database. It builds its own projection
+in its own Postgres database (`insights`) from Kafka and publishes insight events back to Kafka.
+
+## HTTP API
+
+Served under `/api/insights` (the proxy forwards the prefix). OpenAPI: `/api/insights/openapi.json`,
+docs: `/api/insights/docs`. Bearer JWT from the api (HS256, `JWT_SECRET`, claims `sub`, `role`,
+optional `clinicId`, 30 s leeway). Errors are `{"error": {"code", "message"}}`.
+
+| Method and path | Roles | Returns |
+|---|---|---|
+| `GET /health`, `GET /api/insights/health` | none | `status` ok / degraded (Kafka not connected) / down (database down, HTTP 503) |
+| `GET /api/insights/appointments/risk?ids=a,b` | vet (own clinic), admin, service | `[{appointmentId, probability, level, topFactors}]`; unknown or other-clinic ids are omitted |
+| `GET /api/insights/pets/{petId}/weight-trend` | owner of the pet, vet of its clinic, admin | history, Theil-Sen slope (kg and % per month), last and expected weight, anomaly flag, 90-day projection, verdict |
+| `GET /api/insights/clinics/{clinicId}/forecast` | vet of the clinic, admin | next 28 days with 80% interval and already-booked counts, weekday averages, last 8 weeks of actuals |
+| `GET /api/insights/clinics/{clinicId}/no-show-stats` | vet of the clinic, admin | rate overall, by weekday, by lead-time bucket, by month for 12 months |
+| `GET /api/insights/model` | vet, admin | latest training run: time, rows, holdout AUC, positive rate, features |
+| `POST /api/insights/records/extract` | vet | multipart `file` (PDF or text/plain, at most 5 MB) to `{records, dropped, sourceChars, truncated}` |
+
+A pet or appointment outside the caller's reach is 404 (or omitted); a clinic outside the caller's
+reach is 403; a role that cannot use the endpoint is 403.
+
+## Events
+
+Consumes `petportal.appointments` and `petportal.records` (group `insights`, from the earliest
+offset). Each envelope id is stored in `processed_events` in the same transaction as its effect.
+An appointment row only takes a newer event (envelope `time`, then status rank), so replays and
+out-of-order delivery are safe. Unknown types, non-weight records and invalid payloads are skipped.
+
+Publishes to `petportal.insights` (source `/petportal/insights`, key = subject), once per fact:
+
+- `petportal.insight.weight_anomaly.v1` when a weight measured in the last 30 days is at least 7%
+  and at least 0.3 kg away from the Theil-Sen line of the pet's earlier weights (three or more).
+- `petportal.insight.no_show_risk.v1` for requested or confirmed appointments in the future with a
+  probability of at least 0.35. Checked when the appointment changes and after every training run.
+
+## No-show model
+
+Logistic regression with standardisation, trained on completed versus no-show appointments
+(cancelled are ignored) once there are 200 such rows with both outcomes. Features: lead time,
+local hour and weekday, the owner's prior no-show rate and visit count from earlier appointments
+only, pet age, species, urgency, reason length. AUC is measured on the latest 20% by start time.
+Trains at start, then hourly (every 2 minutes while untrained). Until trained, the probability is
+the clinic's no-show rate shrunk towards 0.08.
+
+## Configuration
+
+| Variable | Default |
+|---|---|
+| `DATABASE_URL` | `postgresql+psycopg://pet_portal:pet_portal@db:5432/insights` (created if missing, migrated with Alembic at start) |
+| `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` |
+| `KAFKA_ENABLED` | `true` |
+| `JWT_SECRET` | required |
+| `AI_BASE_URL` | `http://llm:8080/v1` |
+| `AI_CHAT_MODEL` | `chat` |
+| `AI_REASONING_EFFORT` | `low` |
+| `AI_TIMEOUT_SECONDS` | `60` |
+| `RETRAIN_INTERVAL_SECONDS` | `3600` |
+| `LOG_LEVEL` | `INFO` |
+
+The service starts without its database or Kafka and keeps retrying both; `/health` reports the state.
+
+## Run
+
+```sh
+docker build -t pet-portal-insights:dev .
+docker run --rm -p 8000:8000 -e JWT_SECRET=... -e DATABASE_URL=... pet-portal-insights:dev
+```
+
+## Develop and test
+
+Tooling runs in a local venv managed by uv (`.venv`, from `uv.lock`). Integration tests start
+Postgres and Kafka with testcontainers, so Docker must be running.
+
+```sh
+make install
+make check
+```
+
+`make check` runs `ruff check`, `ruff format --check`, `mypy --strict` and pytest with coverage
+(at least 85%). `make test-unit` skips the tests marked `integration`. Contract tests read the JSON
+Schemas from `../../contracts/events`.
+
+## Retrieval evaluation
+
+Scores the api assistant's knowledge citations: logs in as each case's owner, asks the question
+for the named pet and finds the expected article title among the cited articles.
+
+```sh
+uv run python -m insights.eval retrieval --base-url http://localhost:3000 --cases evals/retrieval_cases.yaml
+```
+
+Prints hit@1, hit@3, hit@5 and MRR and writes the per-case results to `--out`
+(`retrieval-results.json` by default; `make eval-retrieval` writes `evals/results/retrieval.json`).
+Each question counts against that owner's daily assistant limit.

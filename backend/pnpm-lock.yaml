@@ -44,6 +44,9 @@ importers:
       fastify-plugin:
         specifier: ^5.0.1
         version: 5.1.0
+      kafkajs:
+        specifier: ^2.2.4
+        version: 2.2.4
       node-cron:
         specifier: ^4.2.1
         version: 4.6.0
@@ -69,6 +72,12 @@ importers:
       '@types/pg':
         specifier: ^8.15.5
         version: 8.23.1
+      ajv:
+        specifier: ^8.17.1
+        version: 8.20.0
+      ajv-formats:
+        specifier: ^3.0.1
+        version: 3.0.1(ajv@8.20.0)
       dependency-cruiser:
         specifier: ^16.10.4
         version: 16.10.4
@@ -1825,6 +1834,10 @@ packages:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
     hasBin: true
+
+  kafkajs@2.2.4:
+    resolution: {integrity: sha512-j/YeapB1vfPT2iOIUn/vxdyKEuhuY2PxMBvf5JWux6iSaukAccrMtXEY/Lb7OvavDhOWME589bpLrEdnVHjfjA==}
+    engines: {node: '>=14.0.0'}
 
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
@@ -4285,6 +4298,8 @@ snapshots:
       minimist: 1.2.8
 
   json5@2.2.3: {}
+
+  kafkajs@2.2.4: {}
 
   keyv@4.5.4:
     dependencies:

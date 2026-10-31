@@ -1,0 +1,100 @@
+import { Kafka, logLevel, Partitioners, type Consumer, type Producer } from 'kafkajs'
+
+export type OutgoingMessage = { topic: string; key: string; value: string }
+export type IncomingMessage = { topic: string; key: string | null; value: string }
+export type MessageHandler = (message: IncomingMessage) => Promise<void>
+
+export type EventBusLogger = {
+  info: (obj: object, msg?: string) => void
+  warn: (obj: object, msg?: string) => void
+  error: (obj: object, msg?: string) => void
+}
+
+export interface EventPublisher {
+  publish(messages: OutgoingMessage[]): Promise<void>
+}
+
+export type TopicSpec = { topic: string; partitions: number }
+
+const RECONNECT_DELAYS_MS = [1000, 2000, 5000, 10_000, 30_000]
+
+export function reconnectDelay(attempt: number): number {
+  return RECONNECT_DELAYS_MS[Math.min(attempt, RECONNECT_DELAYS_MS.length - 1)] ?? 30_000
+}
+
+export class KafkaEventBus implements EventPublisher {
+  private readonly kafka: Kafka
+  private producer: Producer | undefined
+  private readonly consumers: Consumer[] = []
+
+  constructor(
+    brokers: string[],
+    clientId: string,
+    private readonly log: EventBusLogger,
+  ) {
+    this.kafka = new Kafka({ clientId, brokers, logLevel: logLevel.NOTHING, retry: { retries: 5 } })
+  }
+
+  async ensureTopics(topics: TopicSpec[]): Promise<void> {
+    const admin = this.kafka.admin()
+    await admin.connect()
+    try {
+      const existing = new Set(await admin.listTopics())
+      const missing = topics.filter((t) => !existing.has(t.topic))
+      if (missing.length > 0)
+        await admin.createTopics({
+          waitForLeaders: true,
+          topics: missing.map((t) => ({ topic: t.topic, numPartitions: t.partitions, replicationFactor: 1 })),
+        })
+    } finally {
+      await admin.disconnect()
+    }
+  }
+
+  async publish(messages: OutgoingMessage[]): Promise<void> {
+    if (messages.length === 0) return
+    const producer = await this.connectedProducer()
+    const byTopic = new Map<string, { key: string; value: string }[]>()
+    for (const m of messages) {
+      const list = byTopic.get(m.topic) ?? []
+      list.push({ key: m.key, value: m.value })
+      byTopic.set(m.topic, list)
+    }
+    await producer.sendBatch({
+      acks: -1,
+      topicMessages: [...byTopic].map(([topic, list]) => ({ topic, messages: list })),
+    })
+  }
+
+  async subscribe(groupId: string, topics: string[], handler: MessageHandler): Promise<void> {
+    const consumer = this.kafka.consumer({ groupId })
+    this.consumers.push(consumer)
+    await consumer.connect()
+    await consumer.subscribe({ topics, fromBeginning: true })
+    await consumer.run({
+      eachMessage: async ({ topic, message }) => {
+        if (message.value === null) return
+        await handler({ topic, key: message.key?.toString() ?? null, value: message.value.toString() })
+      },
+    })
+  }
+
+  async disconnect(): Promise<void> {
+    await Promise.allSettled([
+      ...this.consumers.map((c) => c.disconnect()),
+      this.producer?.disconnect() ?? Promise.resolve(),
+    ])
+  }
+
+  private async connectedProducer(): Promise<Producer> {
+    if (this.producer) return this.producer
+    const producer = this.kafka.producer({
+      maxInFlightRequests: 1,
+      createPartitioner: Partitioners.DefaultPartitioner,
+    })
+    await producer.connect()
+    this.producer = producer
+    this.log.info({}, 'kafka producer connected')
+    return producer
+  }
+}

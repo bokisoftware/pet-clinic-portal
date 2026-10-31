@@ -9,6 +9,9 @@ export const NotificationKindSchema = Type.Union([
   Type.Literal('appointment.reminder'),
   Type.Literal('vaccination.due'),
   Type.Literal('record.created'),
+  Type.Literal('invoice.issued'),
+  Type.Literal('insight.weight_anomaly'),
+  Type.Literal('insight.no_show_risk'),
 ])
 
 export const NotificationResponse = Type.Object(
@@ -23,6 +26,7 @@ export const NotificationResponse = Type.Object(
       petId: Type.Optional(Id),
       appointmentId: Type.Optional(Id),
       recordId: Type.Optional(Id),
+      invoiceId: Type.Optional(Id),
     }),
     readAt: Nullable(DateTimeOut),
     createdAt: DateTimeOut,

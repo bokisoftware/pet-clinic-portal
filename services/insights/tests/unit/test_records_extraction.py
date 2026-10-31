@@ -140,7 +140,7 @@ def test_broken_pdf_and_text_decoding() -> None:
         pdf_text(b"%PDF-1.4 garbage")
     with pytest.raises(UnreadableDocumentError):
         plain_text(b"\xff\xfe\xfa")
-    assert plain_text("  Weight 3 kg  ".encode()) == "Weight 3 kg"
+    assert plain_text(b"  Weight 3 kg  ") == "Weight 3 kg"
     assert not is_pdf(b"hello")
 
 

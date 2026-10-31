@@ -25,18 +25,18 @@ help: ## list targets
 backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
-up: backend/.env ## db + local models + api (watch) + web (vite)
-	$(COMPOSE_DEV) --profile ai up --build -d db llm embed rerank api web
+up: backend/.env ## db + kafka + local models + api (watch) + web (vite)
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
-	$(COMPOSE_SERVE) --profile ai up --build -d db llm embed rerank
+	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
 	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
 
 down: ## stop everything
-	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai down --remove-orphans
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform down --remove-orphans
 
 reset: backend/.env ## drop volumes, start db, migrate, seed
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down -v --remove-orphans

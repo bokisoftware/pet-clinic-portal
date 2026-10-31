@@ -4,8 +4,9 @@ import sys
 from datetime import UTC, datetime
 from typing import Any, override
 
-STANDARD_RECORD_ATTRIBUTES = frozenset(
-    logging.LogRecord("", 0, "", 0, "", None, None).__dict__.keys() | {"message", "asctime", "taskName"}
+IGNORED_RECORD_ATTRIBUTES = frozenset({"message", "asctime", "taskName", "color_message"})
+STANDARD_RECORD_ATTRIBUTES = (
+    frozenset(logging.LogRecord("", 0, "", 0, "", None, None).__dict__.keys()) | IGNORED_RECORD_ATTRIBUTES
 )
 
 

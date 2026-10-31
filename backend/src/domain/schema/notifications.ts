@@ -11,10 +11,18 @@ export const notificationKind = pgEnum('notification_kind', [
   'appointment.reminder',
   'vaccination.due',
   'record.created',
+  'invoice.issued',
+  'insight.weight_anomaly',
+  'insight.no_show_risk',
 ])
 export type NotificationKind = (typeof notificationKind.enumValues)[number]
 
-export type NotificationData = { petId?: string; appointmentId?: string; recordId?: string }
+export type NotificationData = {
+  petId?: string
+  appointmentId?: string
+  recordId?: string
+  invoiceId?: string
+}
 
 export const notifications = pgTable(
   'notifications',

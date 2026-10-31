@@ -5,12 +5,21 @@ using Microsoft.Extensions.Options;
 
 namespace Billing.Api.Infrastructure.Health;
 
-public sealed class KafkaHealthCheck(IOptions<KafkaOptions> options) : IHealthCheck, IDisposable
+public sealed class KafkaHealthCheck(
+    IOptions<KafkaOptions> options,
+    ILogger<KafkaHealthCheck> logger,
+    TimeProvider timeProvider) : IHealthCheck, IDisposable
 {
     private static readonly TimeSpan MetadataTimeout = TimeSpan.FromSeconds(3);
 
-    private readonly Lazy<IAdminClient> _admin = new(
-        () => new AdminClientBuilder(KafkaClientConfigs.Admin(options.Value)).Build());
+    private readonly Lazy<IAdminClient> _admin = new(() =>
+    {
+        var clientLog = new KafkaClientLog(logger, timeProvider);
+        return new AdminClientBuilder(KafkaClientConfigs.Admin(options.Value))
+            .SetErrorHandler((_, error) => clientLog.OnError(error))
+            .SetLogHandler((_, message) => clientLog.OnLog(message))
+            .Build();
+    });
 
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {

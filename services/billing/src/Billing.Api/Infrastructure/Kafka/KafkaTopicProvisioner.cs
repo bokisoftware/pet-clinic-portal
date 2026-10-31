@@ -5,12 +5,19 @@ using Microsoft.Extensions.Options;
 
 namespace Billing.Api.Infrastructure.Kafka;
 
-public sealed class KafkaTopicProvisioner(IOptions<KafkaOptions> options)
+public sealed class KafkaTopicProvisioner(
+    IOptions<KafkaOptions> options,
+    ILogger<KafkaTopicProvisioner> logger,
+    TimeProvider timeProvider)
 {
     public async Task EnsureBillingTopicAsync()
     {
         var kafka = options.Value;
-        using var admin = new AdminClientBuilder(KafkaClientConfigs.Admin(kafka)).Build();
+        var clientLog = new KafkaClientLog(logger, timeProvider);
+        using var admin = new AdminClientBuilder(KafkaClientConfigs.Admin(kafka))
+            .SetErrorHandler((_, error) => clientLog.OnError(error))
+            .SetLogHandler((_, message) => clientLog.OnLog(message))
+            .Build();
         var topic = new TopicSpecification
         {
             Name = EventTopics.Billing,

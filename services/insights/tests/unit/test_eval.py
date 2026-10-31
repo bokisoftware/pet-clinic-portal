@@ -22,7 +22,7 @@ def outcome(case_id: str, rank: int | None, error: str | None = None) -> CaseOut
 
 
 def test_first_rank_matches_titles_loosely() -> None:
-    titles = ("Gut stasis in rabbits", "Caring for your dog’s ears")
+    titles = ("Gut stasis in rabbits", f"Caring for your dog{chr(0x2019)}s ears")
     assert first_rank("caring for your dog's  ears", titles) == 2
     assert first_rank("Gut stasis in rabbits", titles) == 1
     assert first_rank("Missing", titles) is None

@@ -1,97 +1,97 @@
 cases:
   - id: dog-ears-shaking
     clinicSlug: north-paws
-    email: mia.walker@petportal.local
+    email: mia.walker@petportal.test
     pet: Max
     question: Max keeps shaking his head and scratching one ear. What should I do?
     expectedTitle: "Caring for your dog's ears"
   - id: dog-ears-swimming
     clinicSlug: north-paws
-    email: mia.walker@petportal.local
+    email: mia.walker@petportal.test
     pet: Max
     question: Should I dry Max's ears after he goes swimming?
     expectedTitle: "Caring for your dog's ears"
   - id: rabbit-teeth-drooling
     clinicSlug: south-tails
-    email: sam.rivers@petportal.local
+    email: sam.rivers@petportal.test
     pet: Biscuit
     question: Biscuit is drooling and dropping half-chewed food. Could it be her teeth?
     expectedTitle: Rabbit dental health basics
   - id: rabbit-hay
     clinicSlug: south-tails
-    email: sam.rivers@petportal.local
+    email: sam.rivers@petportal.test
     pet: Biscuit
     question: How much hay should Biscuit eat to keep her teeth worn down?
     expectedTitle: Rabbit dental health basics
   - id: vaccine-boosters
     clinicSlug: north-paws
-    email: sam.rivers@petportal.local
+    email: sam.rivers@petportal.test
     pet: Luna
     question: How often does Luna need vaccine boosters?
     expectedTitle: Core vaccination schedules for dogs and cats
   - id: vaccine-reaction
     clinicSlug: south-tails
-    email: noah.reed@petportal.local
+    email: noah.reed@petportal.test
     pet: Rocky
     question: Rocky seems tired after his vaccination yesterday. Is that normal?
     expectedTitle: Core vaccination schedules for dogs and cats
   - id: grapes
     clinicSlug: south-tails
-    email: noah.reed@petportal.local
+    email: noah.reed@petportal.test
     pet: Rocky
     question: Rocky ate a few grapes from the table. Is that dangerous?
     expectedTitle: Foods and plants that are poisonous to pets
   - id: lilies
     clinicSlug: north-paws
-    email: sam.rivers@petportal.local
+    email: sam.rivers@petportal.test
     pet: Luna
     question: Are lilies in a vase safe to keep with a cat in the house?
     expectedTitle: Foods and plants that are poisonous to pets
   - id: vomiting
     clinicSlug: north-paws
-    email: mia.walker@petportal.local
+    email: mia.walker@petportal.test
     pet: Max
     question: Max vomited three times today and cannot keep water down. When should I call?
     expectedTitle: "Vomiting and diarrhoea: when to call the vet"
   - id: ticks
     clinicSlug: south-tails
-    email: noah.reed@petportal.local
+    email: noah.reed@petportal.test
     pet: Rocky
     question: How do I remove a tick from Rocky after a walk in the countryside?
     expectedTitle: "Fleas, ticks and worms: year-round prevention"
   - id: fleas-winter
     clinicSlug: north-paws
-    email: sam.rivers@petportal.local
+    email: sam.rivers@petportal.test
     pet: Luna
     question: Does Luna need flea treatment in winter too?
     expectedTitle: "Fleas, ticks and worms: year-round prevention"
   - id: dog-weight
     clinicSlug: north-paws
-    email: mia.walker@petportal.local
+    email: mia.walker@petportal.test
     pet: Max
     question: I think Max is getting fat. How can I tell and how do I help him lose weight?
     expectedTitle: Keeping your dog at a healthy weight
   - id: dog-exercise
     clinicSlug: south-tails
-    email: noah.reed@petportal.local
+    email: noah.reed@petportal.test
     pet: Rocky
     question: How many walks a day does Rocky need?
     expectedTitle: How much exercise does your dog need
   - id: cat-straining
     clinicSlug: north-paws
-    email: sam.rivers@petportal.local
+    email: sam.rivers@petportal.test
     pet: Luna
     question: Luna keeps going to the litter tray but only passes a little urine. Is that a problem?
     expectedTitle: Urinary problems in cats
   - id: after-surgery-wound
     clinicSlug: south-tails
-    email: noah.reed@petportal.local
+    email: noah.reed@petportal.test
     pet: Rocky
     question: Rocky had surgery yesterday. How should I look after the wound?
     expectedTitle: Caring for your pet after surgery
   - id: rabbit-not-eating
     clinicSlug: south-tails
-    email: sam.rivers@petportal.local
+    email: sam.rivers@petportal.test
     pet: Biscuit
     question: Biscuit has not eaten or pooped since this morning and is sitting hunched. What should I do?
     expectedTitle: Gut stasis in rabbits

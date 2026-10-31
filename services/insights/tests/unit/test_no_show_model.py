@@ -86,9 +86,7 @@ def test_auc_is_none_when_holdout_has_one_class() -> None:
     for row in ordered:
         if row.is_finished:
             finished_seen += 1
-            if finished_seen > cut:
-                row = replace(row, status="completed")
-        adjusted.append(row)
+        adjusted.append(replace(row, status="completed") if row.is_finished and finished_seen > cut else row)
     model = train_no_show_model(adjusted, NOW)
     assert isinstance(model, TrainedModel)
     assert model.metadata.auc is None

@@ -59,13 +59,13 @@ def test_blend_of_last_week_and_eight_week_mean() -> None:
 
 def test_noisy_history_gives_an_interval_that_contains_the_point() -> None:
     counts = weekly_pattern(12, (8, 8, 8, 8, 8, 2, 0))
-    for index, day in enumerate(sorted(counts)):
-        counts[day] = max(0, counts[day] + (index * 7) % 5 - 2)
+    for index, past_day in enumerate(sorted(counts)):
+        counts[past_day] = max(0, counts[past_day] + (index * 7) % 5 - 2)
     forecast = forecast_demand(counts, {}, TODAY)
-    for day in forecast.days:
-        assert day.lower <= day.expected <= day.upper
-        assert day.lower >= 0
-    assert any(day.upper > day.lower for day in forecast.days)
+    for future in forecast.days:
+        assert future.lower <= future.expected <= future.upper
+        assert future.lower >= 0
+    assert any(future.upper > future.lower for future in forecast.days)
 
 
 def test_biased_residuals_still_bracket_the_point() -> None:

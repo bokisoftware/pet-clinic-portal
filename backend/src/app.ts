@@ -25,7 +25,10 @@ import { patientsController } from './controllers/patients.controller.js'
 import { petsController } from './controllers/pets.controller.js'
 import { recordsController } from './controllers/records.controller.js'
 import { createDb, type Db } from './domain/db.js'
+import { startEventPlatform } from './jobs/event-platform.js'
 import { startScheduler } from './jobs/scheduler.js'
+import { OutboxRepository } from './domain/repositories/outbox.repository.js'
+import { PlatformEventsService } from './services/platform-events.service.js'
 import {
   AppointmentsRepository,
   type AppointmentsRepo,
@@ -62,6 +65,7 @@ export type Repos = {
   records: RecordsRepo
   notifications: NotificationsRepo
   knowledge: KnowledgeRepo
+  outbox: OutboxRepository
 }
 
 export type Services = {
@@ -74,6 +78,7 @@ export type Services = {
   notifications: NotificationsService
   admin: AdminService
   assistant: AssistantService
+  platformEvents: PlatformEventsService
 }
 
 export type Deps = {
@@ -111,6 +116,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     records: overrides.repos?.records ?? new RecordsRepository(db),
     notifications: overrides.repos?.notifications ?? new NotificationsRepository(db),
     knowledge: overrides.repos?.knowledge ?? new KnowledgeRepository(db),
+    outbox: overrides.repos?.outbox ?? new OutboxRepository(db),
   }
 
   const notifications = new NotificationsService(
@@ -156,6 +162,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
       config.assistantDailyLimit,
     ),
+    platformEvents: new PlatformEventsService(notifications, repos.outbox, repos.pets, repos.clinics, clock),
   }
 
   return { db, closeDb: close, clock, publisher, provider, tokens, repos, services }
@@ -261,6 +268,15 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   })
   await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' })
   await app.register(assistantController(deps.services.assistant), { prefix: '/api/v1' })
+
+  if (opts.config.events.enabled) {
+    const stop = startEventPlatform(
+      { outbox: deps.repos.outbox, platformEvents: deps.services.platformEvents },
+      opts.config.events,
+      app.log,
+    )
+    app.addHook('onClose', async () => stop())
+  }
 
   if (opts.config.jobsEnabled) {
     const stop = startScheduler(

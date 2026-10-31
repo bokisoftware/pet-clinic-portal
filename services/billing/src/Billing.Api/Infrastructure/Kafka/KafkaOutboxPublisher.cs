@@ -5,13 +5,22 @@ using Microsoft.Extensions.Options;
 
 namespace Billing.Api.Infrastructure.Kafka;
 
-public sealed class KafkaOutboxPublisher(IOptions<KafkaOptions> options) : IOutboxPublisher, IDisposable
+public sealed class KafkaOutboxPublisher(
+    IOptions<KafkaOptions> options,
+    ILogger<KafkaOutboxPublisher> logger,
+    TimeProvider timeProvider) : IOutboxPublisher, IDisposable
 {
     private static readonly byte[] StructuredContentType =
         Encoding.UTF8.GetBytes("application/cloudevents+json; charset=UTF-8");
 
-    private readonly Lazy<IProducer<string, string>> _producer = new(
-        () => new ProducerBuilder<string, string>(KafkaClientConfigs.Producer(options.Value)).Build());
+    private readonly Lazy<IProducer<string, string>> _producer = new(() =>
+    {
+        var clientLog = new KafkaClientLog(logger, timeProvider);
+        return new ProducerBuilder<string, string>(KafkaClientConfigs.Producer(options.Value))
+            .SetErrorHandler((_, error) => clientLog.OnError(error))
+            .SetLogHandler((_, message) => clientLog.OnLog(message))
+            .Build();
+    });
 
     public async Task PublishAsync(OutboxMessage message, CancellationToken cancellationToken)
     {

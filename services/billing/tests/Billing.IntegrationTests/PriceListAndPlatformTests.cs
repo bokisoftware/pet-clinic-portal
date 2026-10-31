@@ -2,7 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Billing.Api.Http.Contracts;
+using Billing.Api.Infrastructure.Persistence;
 using Billing.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Billing.IntegrationTests;
 
@@ -83,6 +86,16 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         var report = await response.Content.ReadFromJsonAsync<JsonElement>();
         report.GetProperty("checks").GetProperty("database").GetProperty("status").GetString().ShouldBe("Healthy");
         report.GetProperty("checks").GetProperty("kafka").GetProperty("status").GetString().ShouldBe("Healthy");
+    }
+
+    [Fact]
+    public async Task Checked_in_migrations_match_the_model_and_are_applied()
+    {
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
+
+        db.Database.HasPendingModelChanges().ShouldBeFalse();
+        (await db.Database.GetPendingMigrationsAsync()).ShouldBeEmpty();
     }
 
     [Fact]

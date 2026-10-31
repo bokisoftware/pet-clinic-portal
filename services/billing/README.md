@@ -1,0 +1,116 @@
+# Billing service
+
+.NET 10 service that owns price lists, invoices and payments for Pet Portal. It builds
+invoices from the api's Kafka events, publishes its own invoice events through an outbox, and
+serves an HTTP API under `/api/billing`. It has its own Postgres database (`billing`) and
+reads no other service's data.
+
+## What it does
+
+- Consumes `petportal.appointments` and `petportal.records` (consumer group `billing`,
+  CloudEvents structured JSON). Each envelope id is stored in `processed_events` in the same
+  transaction as its effect, so redelivery is harmless. Unknown types are skipped; messages that
+  are not valid CloudEvents are logged and skipped.
+- Keeps a projection of billable records per pet: a vaccination becomes a `VACCINE` line named
+  after the vaccine, a medication record a `MEDICATION` line, a visit one `MEDICATION` line per
+  medication. Weights and notes are ignored.
+- `appointment.completed`: one draft invoice per appointment with a `CONSULT` line plus the
+  pet's billable records from the same UTC day. Records that arrive later are appended while the
+  invoice is a draft. A record is billed on one invoice only.
+- `appointment.no_show`: an issued invoice with a `NO_SHOW` line.
+- Other appointment statuses create no invoice.
+- The first appointment event of a clinic creates its price list: `CONSULT` 4500,
+  `VACCINE` 3500, `MEDICATION` 1500, `NO_SHOW` 2500 cents, `USD` for `America/*` timezones and
+  `EUR` otherwise. Codes missing from an edited price list fall back to these prices.
+- Invoice numbers are `XX-YYYY-NNNNNN`: a two-letter clinic prefix derived from a hash of the
+  clinic id, the year of the appointment, and a per-clinic, per-year sequence.
+- A scheduler issues drafts once the appointment ended `AutoIssueAfterHours` ago, with
+  `issuedAt = endsAt + AutoIssueAfterHours`, so replayed history gets historical dates. Drafts
+  that have no lines left are voided instead. With `AutoPayIssuedOlderThanDays` set, issued
+  invoices older than that are marked paid with method `demo` and
+  `paidAt = issuedAt + days`.
+- Every issue, payment and void writes a `petportal.invoice.{issued,paid,void}.v1` event to
+  `outbox_messages` in the same transaction. A relay publishes them to `petportal.billing`
+  (key: invoice id, source `/petportal/billing`) and creates the topic if it is missing.
+
+## Run
+
+```sh
+docker build -t pet-portal-billing:dev -f src/Billing.Api/Dockerfile .
+docker run --rm -p 8080:8080 \
+  -e ConnectionStrings__Billing="Host=db;Database=billing;Username=pet_portal;Password=pet_portal" \
+  -e Kafka__BootstrapServers=kafka:9092 \
+  -e JWT_SECRET=... \
+  pet-portal-billing:dev
+```
+
+The image listens on 8080 as a non-root user and has no `HEALTHCHECK` (the runtime image has
+no curl); probe `GET /health`. On start the service creates the database if it is missing and
+applies the migrations, retrying until Postgres answers. The Kafka consumer and relay retry
+with backoff until the broker is reachable; the HTTP API works meanwhile.
+
+Locally: `dotnet run --project src/Billing.Api` with the same settings as environment
+variables.
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ConnectionStrings__Billing` | required | Npgsql connection string of the billing database |
+| `JWT_SECRET` | required | Secret the api signs its HS256 tokens with |
+| `Kafka__BootstrapServers` | `kafka:9092` | Broker list |
+| `Billing__AutoIssueAfterHours` | `24` | Hours after `endsAt` when drafts are issued |
+| `Billing__AutoPayIssuedOlderThanDays` | unset (off) | Demo: pay issued invoices older than this |
+| `Billing__SchedulerIntervalSeconds` | `60` | How often the scheduler runs |
+| `Kafka__OutboxPollMilliseconds` | `1000` | Relay poll interval when the outbox is empty |
+
+## Auth
+
+Bearer JWT from the api: HS256 with the UTF-8 bytes of `JWT_SECRET` (secrets shorter than 32
+bytes are zero-padded, which gives the same HMAC), no issuer or audience, 30 s clock skew.
+Claims `sub`, `role` (`owner`, `vet`, `admin`, `service`) and `clinicId`.
+
+- Owners see their own invoices (`ownerUserId == sub`) and never drafts; they pay.
+- Vets see and manage every invoice of their clinic and edit its price list.
+- Admins and service tokens see everything, optionally filtered by `clinicId`.
+
+An invoice the caller may not see is a 404.
+
+## Endpoints
+
+| Method and path | Who |
+|---|---|
+| `GET /health`, `GET /api/billing/health` | anyone; database and Kafka checks, Kafka down reports `Degraded` |
+| `GET /api/billing/openapi.json` | anyone |
+| `GET /api/billing/invoices?status=&petId=&clinicId=&page=&pageSize=` | any role |
+| `GET /api/billing/invoices/{id}` | any role |
+| `POST /api/billing/invoices/{id}/issue` | vet, draft only |
+| `POST /api/billing/invoices/{id}/void` | vet, draft or issued |
+| `POST /api/billing/invoices/{id}/pay` with `{ "method": "card" }` | owner, issued only |
+| `POST /api/billing/invoices/{id}/lines` with `{ code, quantity }` or `{ description, unitPriceCents, quantity }` | vet, draft only |
+| `DELETE /api/billing/invoices/{id}/lines/{lineId}` | vet, draft only |
+| `GET /api/billing/price-list?clinicId=` | vet (own clinic), admin and service (with `clinicId`) |
+| `PUT /api/billing/price-list` with `{ items: [{ code, name, unitPriceCents }] }` | vet |
+| `GET /api/billing/summary?from=&to=&clinicId=` | vet (own clinic), admin and service |
+
+Invoice commands return the updated invoice with its lines. Errors are RFC 7807 problem
+details: 400 validation, 401/403 auth, 404 not visible, 409 wrong status or a concurrent change.
+`summary` defaults to the last twelve months and returns totals per currency (issued, paid,
+outstanding), counts by status and issued and paid amounts per month.
+
+## Test
+
+```sh
+dotnet build -warnaserror
+dotnet format --verify-no-changes
+dotnet test
+./coverage.sh
+```
+
+Integration tests start Postgres and Kafka with Testcontainers, so Docker must be running.
+`coverage.sh` prints line, branch and method coverage of `Billing.Api` (migrations excluded)
+and fails below `MIN_LINE_COVERAGE` (default 80). A unit test parses every `.cs` file under
+`src/` and `tests/` and fails on any comment.
+
+New migrations: `./add-migration.sh <Name>` (runs `dotnet ef` and strips the generated
+comments).
