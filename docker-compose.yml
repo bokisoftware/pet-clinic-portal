@@ -118,6 +118,22 @@ services:
       db: { condition: service_healthy }
       kafka: { condition: service_started }
 
+  insights:
+    build: { context: ./services/insights }
+    profiles: [platform]
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@db:5432/insights
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      AI_BASE_URL: http://llm:8080/v1
+      AI_CHAT_MODEL: chat
+      AI_TIMEOUT_SECONDS: "60"
+      LOG_LEVEL: INFO
+    expose: ["8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+
   kafka-ui:
     image: kafbat/kafka-ui:v1.3.0
     profiles: [platform]

@@ -1,11 +1,24 @@
 .clinics-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  .name-link {
+    font-weight: 500;
+  }
 
-  .header {
-    display: flex;
-    justify-content: space-between;
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .clinic-card {
+    gap: 4px;
+  }
+
+  .card-head {
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-title {
+    min-width: 0;
+    font-weight: 600;
   }
 }

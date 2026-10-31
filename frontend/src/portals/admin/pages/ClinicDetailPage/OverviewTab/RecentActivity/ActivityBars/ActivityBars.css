@@ -1,0 +1,57 @@
+.activity-bars {
+  gap: 4px;
+
+  .title {
+    color: var(--mui-palette-text-secondary);
+    font-weight: 500;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 150px) minmax(48px, 1fr) 40px;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0;
+  }
+
+  .label {
+    min-width: 0;
+  }
+
+  .count {
+    text-align: right;
+    font-weight: 500;
+  }
+
+  .bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--mui-palette-action-selected);
+
+    .MuiLinearProgress-bar {
+      border-radius: 3px;
+      background: var(--mui-palette-text-secondary);
+    }
+
+    &.success .MuiLinearProgress-bar {
+      background: var(--mui-palette-success-main);
+    }
+
+    &.primary .MuiLinearProgress-bar,
+    &.plain .MuiLinearProgress-bar {
+      background: var(--mui-palette-primary-main);
+    }
+
+    &.warning .MuiLinearProgress-bar {
+      background: var(--mui-palette-warning-main);
+    }
+
+    &.error .MuiLinearProgress-bar {
+      background: var(--mui-palette-error-main);
+    }
+
+    &.neutral .MuiLinearProgress-bar {
+      background: var(--mui-palette-text-disabled);
+    }
+  }
+}

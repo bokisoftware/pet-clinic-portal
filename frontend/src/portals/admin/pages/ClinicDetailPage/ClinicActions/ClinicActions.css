@@ -1,0 +1,15 @@
+.clinic-actions {
+  align-items: center;
+  gap: 8px;
+
+  .more {
+    border: 1px solid var(--mui-palette-divider);
+    background: var(--mui-palette-background-paper);
+  }
+}
+
+.clinic-actions-menu {
+  .danger {
+    color: var(--mui-palette-error-main);
+  }
+}

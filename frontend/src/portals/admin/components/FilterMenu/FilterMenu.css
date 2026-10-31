@@ -1,0 +1,23 @@
+.filter-menu {
+  min-height: 38px;
+  padding-inline: 14px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--mui-palette-text-secondary);
+
+  .MuiButton-endIcon {
+    margin-left: 2px;
+  }
+
+  &.set {
+    border-color: rgba(var(--mui-palette-primary-mainChannel) / 0.4);
+    background: rgba(var(--mui-palette-primary-mainChannel) / 0.1);
+    color: var(--mui-palette-primary-dark);
+  }
+
+  &.set:hover {
+    border-color: var(--mui-palette-primary-main);
+    background: rgba(var(--mui-palette-primary-mainChannel) / 0.14);
+  }
+}
+

@@ -1,0 +1,1 @@
+export { VaccinationList } from './VaccinationList'

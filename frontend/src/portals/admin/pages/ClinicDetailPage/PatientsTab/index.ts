@@ -1,0 +1,1 @@
+export { PatientsTab } from './PatientsTab'

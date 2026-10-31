@@ -1,0 +1,49 @@
+.appointment-table {
+  .pet {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pet-avatar-xs.sm {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    font-size: 26px;
+  }
+
+  .when {
+    gap: 0;
+  }
+
+  .date {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .cancel {
+    white-space: nowrap;
+  }
+
+  .appointment-table-card {
+    gap: 2px;
+  }
+
+  .card-top,
+  .card-bottom {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-reason {
+    min-width: 0;
+  }
+
+  .card-bottom {
+    min-height: 30px;
+  }
+}

@@ -1,0 +1,64 @@
+.record-list {
+  .item {
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--mui-palette-divider);
+
+    &:first-child {
+      padding-top: 4px;
+    }
+
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 4px;
+    }
+  }
+
+  .icon {
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--mui-palette-action-hover);
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .head {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .text {
+    font-weight: 500;
+    min-width: 0;
+  }
+
+  .date {
+    flex: none;
+    color: var(--mui-palette-text-secondary);
+    white-space: nowrap;
+  }
+
+  .kind {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .detail {
+    margin-top: 2px;
+  }
+
+  .summary {
+    margin-top: 6px;
+    color: var(--mui-palette-text-secondary);
+  }
+}

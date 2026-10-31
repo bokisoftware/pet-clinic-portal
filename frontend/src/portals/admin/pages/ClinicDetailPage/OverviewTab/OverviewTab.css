@@ -1,0 +1,10 @@
+.overview-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  align-items: start;
+  gap: 16px;
+
+  @media (width <= 959px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

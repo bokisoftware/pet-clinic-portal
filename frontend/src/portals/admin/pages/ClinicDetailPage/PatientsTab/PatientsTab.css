@@ -1,0 +1,23 @@
+.patients-tab {
+  .pet-name {
+    font-weight: 500;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .patient-card {
+    gap: 4px;
+  }
+
+  .card-head {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-title {
+    font-weight: 600;
+  }
+}

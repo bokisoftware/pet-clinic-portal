@@ -1,0 +1,11 @@
+.team-member-menu {
+  margin: -4px 0;
+}
+
+.team-member-menu-paper {
+  min-width: 200px;
+
+  .danger {
+    color: var(--mui-palette-error-main);
+  }
+}

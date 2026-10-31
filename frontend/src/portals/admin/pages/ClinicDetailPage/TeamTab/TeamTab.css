@@ -1,0 +1,31 @@
+.team-tab {
+  .add {
+    margin-left: auto;
+  }
+
+  .name {
+    font-weight: 500;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .member-card {
+    gap: 6px;
+  }
+
+  .card-head {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-names {
+    min-width: 0;
+  }
+
+  .card-title {
+    font-weight: 600;
+  }
+}

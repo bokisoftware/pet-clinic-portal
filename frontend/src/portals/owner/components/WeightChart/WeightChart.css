@@ -1,0 +1,68 @@
+.weight-chart {
+  gap: 8px;
+
+  .summary {
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .plot {
+    width: 100%;
+    min-height: 168px;
+    touch-action: pan-y;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--mui-palette-divider);
+    stroke-width: 1;
+  }
+
+  .tick {
+    fill: var(--mui-palette-text-secondary);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .area {
+    fill: rgb(var(--mui-palette-primary-mainChannel) / 8%);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--mui-palette-primary-main);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .point {
+    fill: var(--mui-palette-background-paper);
+    stroke: var(--mui-palette-primary-main);
+    stroke-width: 1.5;
+  }
+
+  .cursor {
+    stroke: var(--mui-palette-text-disabled);
+    stroke-dasharray: 3 3;
+  }
+
+  .focus {
+    fill: var(--mui-palette-primary-main);
+    stroke: var(--mui-palette-background-paper);
+    stroke-width: 2;
+  }
+}

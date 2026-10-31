@@ -26,11 +26,11 @@ backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
 up: backend/.env ## db + kafka + local models + api (watch) + web (vite)
-	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing llm embed rerank api web
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing insights llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
-	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing llm embed rerank
+	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing insights llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
 	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
@@ -38,8 +38,8 @@ serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0
 down: ## stop everything
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform down --remove-orphans
 
-reset: backend/.env ## drop volumes, start db, migrate, seed
-	$(COMPOSE_TEST) --profile tools --profile test --profile e2e down -v --remove-orphans
+reset: backend/.env ## drop the databases and Kafka, start db, migrate, seed (billing and insights rebuild from the replayed events)
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans
 	$(COMPOSE_DEV) up -d db
 	$(MAKE) migrate
 	$(MAKE) seed
@@ -64,13 +64,13 @@ build: ## build the dev images and the e2e runner without starting anything
 	$(COMPOSE_TEST) build e2e
 
 migrate: backend/.env ## apply migrations
-	$(COMPOSE_DEV) --profile tools run --rm migrate
+	$(COMPOSE_DEV) --profile tools run --rm --build migrate
 
 generate: backend/.env ## drizzle-kit generate → backend/src/domain/migrations
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm db:generate
 
 seed: backend/.env ## load seed data (idempotent)
-	$(COMPOSE_DEV) --profile tools run --rm seed
+	$(COMPOSE_DEV) --profile tools run --rm --build seed
 
 openapi: backend/.env ## export backend/openapi.json
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export

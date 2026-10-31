@@ -1,113 +1,88 @@
 import './ClinicDetailPage.css'
-import { useState } from 'react'
-import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
+import Box from '@mui/material/Box'
 import Link from '@mui/material/Link'
-import { Link as RouterLink, useParams } from 'react-router'
-import { useAdminClinics, useDeactivateClinic, useUpdateClinic } from '../../../../api/hooks/useAdmin'
-import { ClinicFormDialog } from '../../../../components/ClinicFormDialog'
-import { ConfirmDialog } from '../../../../components/ConfirmDialog'
+import { useParams } from 'react-router'
+import { useAdminClinics } from '../../../../api/hooks/useAdmin'
+import type { Clinic } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
-import { PatientsTable } from './PatientsTable'
-import { StaffTable } from './StaffTable'
-import { toUuid } from '../../../../lib/ids'
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader'
+import { SaveBar } from '../../../../components/SaveBar'
 import { StatusDot } from '../../../../components/StatusDot'
+import { TabBar } from '../../../../components/TabBar'
+import { useTab } from '../../../../components/TabBar/TabBar'
+import { todayKey } from '../../../../lib/clinic'
+import { toUuid } from '../../../../lib/ids'
+import { ClinicActions } from './ClinicActions'
+import { OverviewTab } from './OverviewTab'
+import { PatientsTab } from './PatientsTab'
+import { SettingsTab } from './SettingsTab'
+import { TeamTab } from './TeamTab'
 
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+const TABS = [
+  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
+  { value: 'team', label: 'Team', testId: 'tab-team' },
+  { value: 'patients', label: 'Patients', testId: 'tab-patients' },
+  { value: 'settings', label: 'Settings', testId: 'tab-settings' },
+] as const
+
+function factsOf(clinic: Clinic): ObjectFact[] {
+  const today = clinic.openingHours[todayKey(clinic.timezone)]
+  return [
+    {
+      label: 'Portal',
+      value: (
+        <Link href={`/portal/${clinic.slug}`} target="_blank" rel="noopener" data-testid="clinic-portal-link">
+          /portal/{clinic.slug}
+        </Link>
+      ),
+    },
+    { label: 'Address', value: clinic.address, testId: 'clinic-address' },
+    { label: 'Time zone', value: clinic.timezone },
+    { label: 'Today', value: today ? `${today.open}–${today.close}` : 'Closed', testId: 'clinic-today' },
+  ]
+}
 
 export function ClinicDetailPage() {
   const { clinicId: clinicParam = '' } = useParams()
   const clinicId = toUuid(clinicParam)
   const clinics = useAdminClinics()
-  const update = useUpdateClinic()
-  const deactivate = useDeactivateClinic()
-  const [editing, setEditing] = useState(false)
-  const [deactivating, setDeactivating] = useState(false)
+  const tab = useTab(TABS)
   const clinic = clinics.data?.find((c) => c.id === clinicId)
 
   return (
     <section className="clinic-detail-page" data-testid="clinic-detail-page">
-      <Link className="back" component={RouterLink} to="/admin/clinics" data-testid="back-to-clinics-link">
-        ← Clinics
-      </Link>
       {clinics.isPending && <LoadingState label="Loading clinic" />}
       {clinics.isError && (
         <ErrorState message="The clinic could not be loaded." onRetry={() => void clinics.refetch()} />
       )}
       {clinics.isSuccess && !clinic && <ErrorState message="No clinic with this id." />}
       {clinic && (
-        <>
-          <div className="header">
-            <div className="title">
-              <Typography variant="h4" component="h2" data-testid="clinic-name">
+        <SaveBar>
+          <ObjectHeader
+            back={{ to: '/admin/clinics', label: 'Clinics', testId: 'back-to-clinics-link' }}
+            title={
+              <Box component="span" data-testid="clinic-name">
                 {clinic.name}
-              </Typography>
+              </Box>
+            }
+            badges={
               <StatusDot
                 label={clinic.isActive ? 'active' : 'inactive'}
                 tone={clinic.isActive ? 'success' : 'neutral'}
                 testId="clinic-status"
               />
-            </div>
-            <div className="actions">
-              <Button variant="outlined" onClick={() => setEditing(true)} data-testid="edit-clinic-button">
-                Edit
-              </Button>
-              {clinic.isActive && (
-                <Button
-                  variant="outlined"
-                  color="error"
-                  onClick={() => setDeactivating(true)}
-                  data-testid="deactivate-clinic-button"
-                >
-                  Deactivate
-                </Button>
-              )}
-            </div>
-          </div>
-          <dl className="facts">
-            <dt>Slug</dt>
-            <dd>{clinic.slug}</dd>
-            <dt>Address</dt>
-            <dd data-testid="clinic-address">{clinic.address}</dd>
-            <dt>Time zone</dt>
-            <dd>{clinic.timezone}</dd>
-            <dt>Hours</dt>
-            <dd className="hours" data-testid="clinic-hours">
-              {DAYS.map((d) => {
-                const h = clinic.openingHours[d]
-                return (
-                  <span key={d} className="hour">
-                    <span className="day">{d}</span> {h ? `${h.open}–${h.close}` : 'closed'}
-                  </span>
-                )
-              })}
-            </dd>
-          </dl>
-
-          <StaffTable clinic={clinic} />
-          <PatientsTable clinicId={clinic.id} />
-
-          <ClinicFormDialog
-            open={editing}
-            clinic={clinic}
-            onClose={() => setEditing(false)}
-            onSubmit={async (body) => {
-              await update.mutateAsync({ id: clinic.id, body })
-            }}
+            }
+            facts={factsOf(clinic)}
+            actions={<ClinicActions clinic={clinic} />}
+            tabs={<TabBar tabs={TABS} label="Clinic sections" />}
+            testId="clinic-header"
           />
-          <ConfirmDialog
-            open={deactivating}
-            title={`Deactivate ${clinic.name}?`}
-            confirmLabel="Deactivate clinic"
-            busy={deactivate.isPending}
-            onConfirm={async () => {
-              await deactivate.mutateAsync(clinic.id)
-              setDeactivating(false)
-            }}
-            onClose={() => setDeactivating(false)}
-          />
-        </>
+          {tab === 'overview' && <OverviewTab clinic={clinic} />}
+          {tab === 'team' && <TeamTab clinic={clinic} />}
+          {tab === 'patients' && <PatientsTab clinicId={clinic.id} />}
+          <SettingsTab clinic={clinic} hidden={tab !== 'settings'} />
+        </SaveBar>
       )}
     </section>
   )

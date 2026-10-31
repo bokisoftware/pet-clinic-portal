@@ -1,84 +1,157 @@
 import './ClinicsPage.css'
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import Table from '@mui/material/Table'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableBody from '@mui/material/TableBody'
-import TableRow from '@mui/material/TableRow'
-import TableCell from '@mui/material/TableCell'
 import Link from '@mui/material/Link'
-import { Link as RouterLink } from 'react-router'
-import { toShortId } from '../../../../lib/ids'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import AddIcon from '@mui/icons-material/Add'
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
 import { useAdminClinics, useCreateClinic } from '../../../../api/hooks/useAdmin'
+import { useAdminActiveVetCounts } from '../../../../api/hooks/useAdminClinicTeam'
+import type { Clinic } from '../../../../api/types'
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog'
+import { DataTable, type Column } from '../../../../components/DataTable'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { PageHeader } from '../../../../components/PageHeader'
 import { StatusDot } from '../../../../components/StatusDot'
+import { toShortId } from '../../../../lib/ids'
+import { FilterMenu } from '../../components/FilterMenu'
+
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+]
+
+function clinicHref(clinic: Clinic): string {
+  return `/admin/clinics/${toShortId(clinic.id)}`
+}
+
+function ClinicStatus({ clinic }: { clinic: Clinic }) {
+  return (
+    <StatusDot
+      label={clinic.isActive ? 'active' : 'inactive'}
+      tone={clinic.isActive ? 'success' : 'neutral'}
+      testId="clinic-status"
+    />
+  )
+}
 
 export function ClinicsPage() {
   const clinics = useAdminClinics()
   const create = useCreateClinic()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [creating, setCreating] = useState(false)
+  const vetCounts = useAdminActiveVetCounts((clinics.data ?? []).map((clinic) => clinic.id))
+  const status = params.get('status')
+  const rows = (clinics.data ?? []).filter(
+    (clinic) => !status || (status === 'active') === clinic.isActive,
+  )
+
+  const columns: Column<Clinic>[] = [
+    {
+      key: 'name',
+      header: 'Name',
+      sortValue: (clinic) => clinic.name,
+      render: (clinic) => (
+        <Link
+          component={RouterLink}
+          to={clinicHref(clinic)}
+          className="name-link"
+          onClick={(event) => event.stopPropagation()}
+          data-testid="clinic-link"
+          data-slug={clinic.slug}
+        >
+          {clinic.name}
+        </Link>
+      ),
+    },
+    {
+      key: 'portal',
+      header: 'Portal',
+      sortValue: (clinic) => clinic.slug,
+      render: (clinic) => (
+        <Typography component="span" variant="body2" className="muted">
+          /portal/{clinic.slug}
+        </Typography>
+      ),
+    },
+    {
+      key: 'timezone',
+      header: 'Time zone',
+      sortValue: (clinic) => clinic.timezone,
+      hideOnNarrow: true,
+      render: (clinic) => clinic.timezone,
+    },
+    {
+      key: 'vets',
+      header: 'Vets',
+      align: 'right',
+      sortValue: (clinic) => vetCounts.get(clinic.id) ?? -1,
+      render: (clinic) => vetCounts.get(clinic.id) ?? '–',
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      sortValue: (clinic) => (clinic.isActive ? 0 : 1),
+      render: (clinic) => <ClinicStatus clinic={clinic} />,
+    },
+  ]
 
   return (
     <section className="clinics-page" data-testid="clinics-page">
-      <div className="header">
-        <Typography variant="h4" component="h2">
-          Clinics
-        </Typography>
-        <Button variant="contained" onClick={() => setCreating(true)} data-testid="create-clinic-button">
-          New clinic
-        </Button>
-      </div>
+      <PageHeader
+        title="Clinics"
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setCreating(true)}
+            data-testid="create-clinic-button"
+          >
+            New clinic
+          </Button>
+        }
+      />
       {clinics.isPending && <LoadingState label="Loading clinics" />}
       {clinics.isError && (
         <ErrorState message="Clinics could not be loaded." onRetry={() => void clinics.refetch()} />
       )}
       {clinics.isSuccess && (
-        <TableContainer className="table-scroll">
-          <Table size="small" data-testid="clinics-table">
-            <TableHead>
-              <TableRow>
-                <TableCell>Name</TableCell>
-                <TableCell>Slug</TableCell>
-                <TableCell>Time zone</TableCell>
-                <TableCell>Status</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {clinics.data.map((c) => (
-                <TableRow key={c.id} hover data-testid="clinic-item" data-slug={c.slug}>
-                  <TableCell>
-                    <Link
-                      component={RouterLink}
-                      to={`/admin/clinics/${toShortId(c.id)}`}
-                      data-testid="clinic-link"
-                    >
-                      {c.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{c.slug}</TableCell>
-                  <TableCell>{c.timezone}</TableCell>
-                  <TableCell>
-                    <StatusDot
-                      label={c.isActive ? 'active' : 'inactive'}
-                      tone={c.isActive ? 'success' : 'neutral'}
-                      testId="clinic-status"
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <DataTable
+          rows={rows}
+          columns={columns}
+          getRowId={(clinic) => clinic.id}
+          rowHref={clinicHref}
+          searchText={(clinic) => `${clinic.name} ${clinic.slug} ${clinic.address}`}
+          searchPlaceholder="Search clinics"
+          toolbar={<FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />}
+          defaultSort={{ key: 'name', direction: 'asc' }}
+          emptyMessage="No clinics match."
+          testId="clinics-table"
+          rowTestId="clinic-item"
+          phoneCard={(clinic) => (
+            <Stack className="clinic-card">
+              <Stack direction="row" className="card-head">
+                <Typography className="card-title" data-testid="clinic-link" data-slug={clinic.slug}>
+                  {clinic.name}
+                </Typography>
+                <ClinicStatus clinic={clinic} />
+              </Stack>
+              <Typography variant="body2" className="muted">
+                /portal/{clinic.slug} · {clinic.timezone}
+              </Typography>
+            </Stack>
+          )}
+        />
       )}
       <ClinicFormDialog
         open={creating}
         onClose={() => setCreating(false)}
         onSubmit={async (body) => {
-          await create.mutateAsync(body)
+          const created = await create.mutateAsync(body)
+          void navigate(clinicHref(created))
         }}
       />
     </section>

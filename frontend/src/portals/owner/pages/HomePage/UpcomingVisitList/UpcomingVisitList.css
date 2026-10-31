@@ -1,0 +1,55 @@
+.upcoming-visit-list {
+  .item {
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--mui-palette-divider);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .date {
+    flex: 0 0 48px;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 50px;
+    border-radius: 10px;
+    background: var(--mui-palette-action-hover);
+  }
+
+  .day {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .month {
+    color: var(--mui-palette-text-secondary);
+    line-height: 1.2;
+  }
+
+  .text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .reason {
+    font-weight: 500;
+  }
+
+  .meta {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  @media (width <= 719px) {
+    .item {
+      flex-wrap: wrap;
+    }
+
+    .status {
+      margin-left: 62px;
+    }
+  }
+}

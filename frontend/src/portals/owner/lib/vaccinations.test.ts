@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import type { RecordItem } from '../../../api/types'
+import { vaccinationsOf } from './vaccinations'
+
+function vaccination(vaccine: string, occurredAt: string, nextDueAt?: string): RecordItem {
+  return {
+    id: `${vaccine}-${occurredAt}`,
+    petId: 'pet',
+    kind: 'vaccination',
+    occurredAt,
+    data: nextDueAt ? { vaccine, nextDueAt } : { vaccine },
+  } as RecordItem
+}
+
+describe('vaccinationsOf', () => {
+  it('keeps the latest dose per vaccine and grades it against today', () => {
+    const result = vaccinationsOf(
+      [
+        vaccination('Rabies', '2024-11-05T10:00:00Z', '2025-11-05'),
+        vaccination('rabies', '2025-11-05T10:00:00Z', '2026-11-05'),
+        vaccination('DHPP', '2025-01-04T10:00:00Z', '2026-01-04'),
+        vaccination('Lepto', '2026-04-01T10:00:00Z', '2027-04-01'),
+        vaccination('Kennel cough', '2026-04-01T10:00:00Z'),
+      ],
+      '2026-10-31',
+    )
+    expect(result.map((v) => [v.vaccine, v.state])).toEqual([
+      ['DHPP', 'overdue'],
+      ['rabies', 'due'],
+      ['Lepto', 'current'],
+    ])
+  })
+})
