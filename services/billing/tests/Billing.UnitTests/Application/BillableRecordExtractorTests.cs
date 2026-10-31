@@ -29,7 +29,7 @@ public sealed class BillableRecordExtractorTests
         record.Code.ShouldBe(PriceCodes.Vaccine);
         record.Description.ShouldBe("Rabies");
         record.SourceKey.ShouldBe("0f000000-0000-4000-8000-000000000001");
-        record.ServiceDate.ShouldBe(new DateOnly(2026, 10, 17));
+        record.OccurredAt.ShouldBe(OccurredAt);
     }
 
     [Fact]

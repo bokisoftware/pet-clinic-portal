@@ -4,9 +4,9 @@ public sealed record SummaryPeriod(DateOnly From, DateOnly To)
 {
     public const int DefaultMonths = 12;
 
-    public DateTimeOffset StartsAt => new(From.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+    public DateTimeOffset EarliestInstant => new(From.AddDays(-1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
 
-    public DateTimeOffset EndsBefore => new(To.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+    public DateTimeOffset LatestInstant => new(To.AddDays(2).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
 
     public static SummaryPeriod Resolve(DateOnly? from, DateOnly? to, DateTimeOffset now)
     {
@@ -20,5 +20,5 @@ public sealed record SummaryPeriod(DateOnly From, DateOnly To)
         return new SummaryPeriod(resolvedFrom, resolvedTo);
     }
 
-    public bool Contains(DateTimeOffset? moment) => moment is { } value && value >= StartsAt && value < EndsBefore;
+    public bool Contains(DateOnly? day) => day is { } value && value >= From && value <= To;
 }

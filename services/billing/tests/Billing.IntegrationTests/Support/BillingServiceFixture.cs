@@ -43,6 +43,7 @@ public sealed class BillingServiceFixture : IAsyncLifetime, IDisposable
             ["Kafka:OutboxPollMilliseconds"] = "200",
             ["JWT_SECRET"] = JwtSecret,
             ["Billing:AutoIssueAfterHours"] = "24",
+            ["Billing:AutoIssueGraceMinutes"] = "0",
             ["Billing:SchedulerIntervalSeconds"] = "1",
         });
         Events = new EventProducer(KafkaBootstrapServers);

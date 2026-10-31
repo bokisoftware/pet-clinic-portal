@@ -5,6 +5,7 @@ public sealed record InvoiceHeader(
     string Number,
     Guid ClinicId,
     string? ClinicName,
+    string? ClinicTimezone,
     Guid AppointmentId,
     Guid PetId,
     string PetName,

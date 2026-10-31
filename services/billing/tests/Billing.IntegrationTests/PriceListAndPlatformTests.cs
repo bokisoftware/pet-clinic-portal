@@ -22,6 +22,8 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
 
         var defaults = await _client.GetAsync<PriceListResponse>("/api/billing/price-list", vet);
         defaults.ClinicName.ShouldBeNull();
+        defaults.Currency.ShouldBe("EUR");
+        defaults.ClinicTimezone.ShouldBeNull();
         defaults.Items.Select(item => item.Code).ShouldBe(["CONSULT", "VACCINE", "MEDICATION", "NO_SHOW"]);
 
         using var saved = await _client.SendAsync(HttpMethod.Put, "/api/billing/price-list", vet, new

@@ -7,7 +7,7 @@ public sealed class PriceListService(IBillingStore store, TimeProvider timeProvi
 {
     public async Task<PriceList> GetAsync(Guid clinicId, CancellationToken cancellationToken) =>
         await store.PriceLists.FindByClinicAsync(clinicId, cancellationToken)
-        ?? PriceList.CreateDefault(clinicId, ClinicCurrency.Euro, timeProvider.GetUtcNow());
+        ?? PriceList.CreateForClinic(clinicId, null, timeProvider.GetUtcNow());
 
     public async Task<PriceList> ReplaceItemsAsync(
         Guid clinicId,
@@ -18,7 +18,7 @@ public sealed class PriceListService(IBillingStore store, TimeProvider timeProvi
         var priceList = await store.PriceLists.FindByClinicAsync(clinicId, cancellationToken);
         if (priceList is null)
         {
-            priceList = PriceList.CreateDefault(clinicId, ClinicCurrency.Euro, now);
+            priceList = PriceList.CreateForClinic(clinicId, null, now);
             priceList.ReplaceItems(items, now);
             store.PriceLists.Add(priceList);
         }

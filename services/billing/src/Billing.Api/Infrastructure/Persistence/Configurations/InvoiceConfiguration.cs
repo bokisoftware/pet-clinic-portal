@@ -21,12 +21,17 @@ internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property<uint>("Version").IsRowVersion();
         builder.Ignore(invoice => invoice.PendingStatusChanges);
 
-        builder.HasIndex(invoice => invoice.AppointmentId).IsUnique();
+        builder.Property(invoice => invoice.ClinicTimezone).HasMaxLength(64);
+        builder.Ignore(invoice => invoice.IsFollowUp);
+        builder.HasIndex(invoice => invoice.AppointmentId)
+            .IsUnique()
+            .HasFilter("follow_up_of_invoice_id IS NULL");
+        builder.HasIndex(invoice => invoice.FollowUpOfInvoiceId);
         builder.HasIndex(invoice => new { invoice.ClinicId, invoice.Number }).IsUnique();
         builder.HasIndex(invoice => new { invoice.ClinicId, invoice.Status });
         builder.HasIndex(invoice => invoice.OwnerUserId);
         builder.HasIndex(invoice => new { invoice.PetId, invoice.ServiceDate });
-        builder.HasIndex(invoice => new { invoice.Status, invoice.AppointmentEndsAt });
+        builder.HasIndex(invoice => new { invoice.Status, invoice.AppointmentEndsAt, invoice.ReceivedAt });
 
         builder.HasMany(invoice => invoice.Lines)
             .WithOne()

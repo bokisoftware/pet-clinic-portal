@@ -48,7 +48,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['eslint.config.js', 'drizzle.config.ts', 'vitest.config.ts', 'vitest.int.config.ts'],
+    files: [
+      'eslint.config.js',
+      'drizzle.config.ts',
+      'vitest.config.ts',
+      'vitest.int.config.ts',
+      'vitest.coverage.config.ts',
+    ],
     rules: { 'import/no-default-export': 'off' },
   },
   {

@@ -114,6 +114,12 @@ services:
       Billing__AutoIssueAfterHours: "24"
       Billing__AutoPayIssuedOlderThanDays: "${BILLING_AUTO_PAY_DAYS:-21}"
     expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "dotnet", "Billing.Api.dll", "--health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     depends_on:
       db: { condition: service_healthy }
       kafka: { condition: service_started }

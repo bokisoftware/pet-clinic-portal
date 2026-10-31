@@ -144,10 +144,6 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("record_id");
 
-                    b.Property<DateOnly>("ServiceDate")
-                        .HasColumnType("date")
-                        .HasColumnName("service_date");
-
                     b.Property<string>("SourceKey")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -161,8 +157,8 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_billable_records_source_key");
 
-                    b.HasIndex("PetId", "ServiceDate")
-                        .HasDatabaseName("ix_billable_records_pet_id_service_date");
+                    b.HasIndex("PetId", "OccurredAt")
+                        .HasDatabaseName("ix_billable_records_pet_id_occurred_at");
 
                     b.ToTable("billable_records", (string)null);
                 });
@@ -190,6 +186,11 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("clinic_name");
 
+                    b.Property<string>("ClinicTimezone")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("clinic_timezone");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -200,6 +201,10 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character(3)")
                         .HasColumnName("currency")
                         .IsFixedLength();
+
+                    b.Property<Guid?>("FollowUpOfInvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("follow_up_of_invoice_id");
 
                     b.Property<DateTimeOffset?>("IssuedAt")
                         .HasColumnType("timestamp with time zone")
@@ -228,6 +233,10 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("pet_name");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
 
                     b.Property<DateOnly>("ServiceDate")
                         .HasColumnType("date")
@@ -258,7 +267,11 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AppointmentId")
                         .IsUnique()
-                        .HasDatabaseName("ix_invoices_appointment_id");
+                        .HasDatabaseName("ix_invoices_appointment_id")
+                        .HasFilter("follow_up_of_invoice_id IS NULL");
+
+                    b.HasIndex("FollowUpOfInvoiceId")
+                        .HasDatabaseName("ix_invoices_follow_up_of_invoice_id");
 
                     b.HasIndex("OwnerUserId")
                         .HasDatabaseName("ix_invoices_owner_user_id");
@@ -273,8 +286,8 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("PetId", "ServiceDate")
                         .HasDatabaseName("ix_invoices_pet_id_service_date");
 
-                    b.HasIndex("Status", "AppointmentEndsAt")
-                        .HasDatabaseName("ix_invoices_status_appointment_ends_at");
+                    b.HasIndex("Status", "AppointmentEndsAt", "ReceivedAt")
+                        .HasDatabaseName("ix_invoices_status_appointment_ends_at_received_at");
 
                     b.ToTable("invoices", (string)null);
                 });
@@ -387,6 +400,11 @@ namespace Billing.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("clinic_name");
+
+                    b.Property<string>("ClinicTimezone")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("clinic_timezone");
 
                     b.Property<string>("Currency")
                         .IsRequired()

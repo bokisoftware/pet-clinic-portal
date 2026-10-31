@@ -121,6 +121,30 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
     }
 
     [Fact]
+    public async Task A_record_that_arrives_after_the_vet_issued_lands_on_a_follow_up_draft()
+    {
+        var clinic = TestClinic.Create("America/New_York", "Canal Street Vets");
+        var appointmentId = Guid.NewGuid();
+        var visit = new DateTimeOffset(DateTime.UtcNow.Date.AddHours(14), TimeSpan.Zero);
+        await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, visit);
+        var vet = TestTokens.Vet(clinic);
+        var draft = await WaitForDetailAsync(appointmentId, vet, _ => true);
+        await _client.PostInvoiceAsync($"/api/billing/invoices/{draft.Id}/issue", vet);
+
+        await fixture.Events.RecordAsync(clinic, "medication", new { name = "Antibiotic", dosage = "1 tablet" }, visit.AddHours(1));
+
+        var followUp = await Eventually.ValueAsync(() => _client.FindFollowUpAsync(draft.Id, vet));
+        followUp.Status.ShouldBe(InvoiceStatus.Draft);
+        followUp.AppointmentId.ShouldBe(appointmentId);
+        followUp.TotalCents.ShouldBe(1500);
+        followUp.Currency.ShouldBe("USD");
+        followUp.Number.ShouldBe($"CS-{draft.ServiceDate.Year}-000002");
+        var detail = await _client.GetAsync<InvoiceDetailResponse>($"/api/billing/invoices/{followUp.Id}", vet);
+        detail.ServiceDate.ShouldBe(draft.ServiceDate);
+        detail.Lines.ShouldHaveSingleItem().Description.ShouldBe("Antibiotic");
+    }
+
+    [Fact]
     public async Task No_show_is_issued_at_once_and_voiding_publishes_an_event()
     {
         var clinic = TestClinic.Create("America/New_York", clinicName: null);

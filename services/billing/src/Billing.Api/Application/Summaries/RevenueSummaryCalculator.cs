@@ -10,13 +10,13 @@ public static class RevenueSummaryCalculator
         ArgumentNullException.ThrowIfNull(invoices);
         ArgumentNullException.ThrowIfNull(period);
         var issuedInPeriod = invoices
-            .Where(invoice => invoice.Status is InvoiceStatus.Issued or InvoiceStatus.Paid && period.Contains(invoice.IssuedAt))
+            .Where(invoice => invoice.Status is InvoiceStatus.Issued or InvoiceStatus.Paid && period.Contains(invoice.LocalDate(invoice.IssuedAt)))
             .ToList();
         var paidInPeriod = invoices
-            .Where(invoice => invoice.Status == InvoiceStatus.Paid && period.Contains(invoice.PaidAt))
+            .Where(invoice => invoice.Status == InvoiceStatus.Paid && period.Contains(invoice.LocalDate(invoice.PaidAt)))
             .ToList();
         var datedInPeriod = invoices
-            .Where(invoice => period.Contains(invoice.IssuedAt ?? invoice.CreatedAt))
+            .Where(invoice => period.Contains(invoice.LocalDate(invoice.IssuedAt ?? invoice.CreatedAt)))
             .ToList();
 
         var currencies = issuedInPeriod.Concat(paidInPeriod).Concat(datedInPeriod)
@@ -45,9 +45,9 @@ public static class RevenueSummaryCalculator
             .SelectMany(month => currencies.Select(currency => new MonthlyRevenue(
                 MonthKey(month),
                 currency,
-                issuedInPeriod.Where(invoice => invoice.Currency == currency && IsInMonth(invoice.IssuedAt, month)).Sum(invoice => invoice.TotalCents),
-                paidInPeriod.Where(invoice => invoice.Currency == currency && IsInMonth(invoice.PaidAt, month)).Sum(invoice => invoice.TotalCents),
-                issuedInPeriod.Count(invoice => invoice.Currency == currency && IsInMonth(invoice.IssuedAt, month)))))
+                issuedInPeriod.Where(invoice => invoice.Currency == currency && IsInMonth(invoice.LocalDate(invoice.IssuedAt), month)).Sum(invoice => invoice.TotalCents),
+                paidInPeriod.Where(invoice => invoice.Currency == currency && IsInMonth(invoice.LocalDate(invoice.PaidAt), month)).Sum(invoice => invoice.TotalCents),
+                issuedInPeriod.Count(invoice => invoice.Currency == currency && IsInMonth(invoice.LocalDate(invoice.IssuedAt), month)))))
             .ToList();
 
         return new RevenueSummary(period.From, period.To, totals, counts, months);
@@ -61,8 +61,8 @@ public static class RevenueSummaryCalculator
         }
     }
 
-    private static bool IsInMonth(DateTimeOffset? moment, DateOnly month) =>
-        moment is { } value && value.UtcDateTime.Year == month.Year && value.UtcDateTime.Month == month.Month;
+    private static bool IsInMonth(DateOnly? day, DateOnly month) =>
+        day is { } value && value.Year == month.Year && value.Month == month.Month;
 
     private static string MonthKey(DateOnly month) => month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 }

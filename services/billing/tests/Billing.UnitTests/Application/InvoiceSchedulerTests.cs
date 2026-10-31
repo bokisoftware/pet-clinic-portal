@@ -44,8 +44,61 @@ public sealed class InvoiceSchedulerTests
         await harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), historicalStart));
 
         await harness.Scheduler.RunUntilIdleAsync(CancellationToken.None);
+        harness.Store.InvoiceRows[0].Status.ShouldBe(InvoiceStatus.Draft);
 
-        harness.Store.InvoiceRows[0].IssuedAt.ShouldBe(historicalStart.AddMinutes(30).AddHours(48));
+        harness.Clock.Advance(TimeSpan.FromMinutes(10));
+        await harness.Scheduler.RunUntilIdleAsync(CancellationToken.None);
+
+        var invoice = harness.Store.InvoiceRows[0];
+        invoice.IssuedAt.ShouldBe(historicalStart.AddMinutes(30).AddHours(48));
+        var message = harness.Store.OutboxRows.ShouldHaveSingleItem();
+        message.OccurredAt.ShouldBe(invoice.IssuedAt!.Value);
+    }
+
+    [Fact]
+    public async Task Drafts_received_in_the_last_grace_minutes_wait_even_when_long_overdue()
+    {
+        var harness = new BillingHarness(new BillingOptions { AutoIssueGraceMinutes = 10 }, now: VisitStart.AddDays(30));
+        await harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));
+        harness.Clock.Advance(TimeSpan.FromMinutes(9));
+        await harness.ProcessAsync(TestEvents.Vaccination("Rabies", VisitStart.AddMinutes(10)));
+
+        (await harness.Scheduler.IssueDueDraftsAsync(CancellationToken.None)).ShouldBe(0);
+        harness.Clock.Advance(TimeSpan.FromMinutes(1));
+        (await harness.Scheduler.IssueDueDraftsAsync(CancellationToken.None)).ShouldBe(1);
+
+        harness.Store.InvoiceRows.ShouldHaveSingleItem().Lines.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Recent_auto_issues_are_announced_now_with_the_backdated_issue_time()
+    {
+        var harness = new BillingHarness(now: VisitEnd.AddDays(3));
+        await harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));
+        harness.Clock.Advance(TimeSpan.FromMinutes(10));
+
+        await harness.Scheduler.IssueDueDraftsAsync(CancellationToken.None);
+
+        var invoice = harness.Store.InvoiceRows[0];
+        invoice.IssuedAt.ShouldBe(VisitEnd.AddHours(24));
+        harness.Store.OutboxRows.ShouldHaveSingleItem().OccurredAt.ShouldBe(harness.Clock.GetUtcNow());
+    }
+
+    [Fact]
+    public async Task Follow_up_drafts_are_issued_no_earlier_than_their_record()
+    {
+        var harness = new BillingHarness(now: VisitEnd.AddDays(5));
+        await harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));
+        harness.Store.InvoiceRows[0].Issue(VisitEnd.AddHours(2));
+        var lateRecord = TestEvents.Vaccination("Rabies", VisitStart.AddMinutes(20));
+        await harness.ProcessAsync(lateRecord);
+        harness.Clock.Advance(TimeSpan.FromMinutes(10));
+
+        await harness.Scheduler.IssueDueDraftsAsync(CancellationToken.None);
+
+        var followUp = harness.Store.InvoiceRows.Single(invoice => invoice.IsFollowUp);
+        followUp.Status.ShouldBe(InvoiceStatus.Issued);
+        followUp.IssuedAt.ShouldBe(VisitEnd.AddHours(24));
     }
 
     [Fact]
@@ -55,6 +108,7 @@ public sealed class InvoiceSchedulerTests
         await harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));
         var invoice = harness.Store.InvoiceRows[0];
         invoice.RemoveLine(invoice.Lines[0].Id);
+        harness.Clock.Advance(TimeSpan.FromMinutes(10));
 
         await harness.Scheduler.IssueDueDraftsAsync(CancellationToken.None);
 
@@ -99,6 +153,8 @@ public sealed class InvoiceSchedulerTests
         {
             await harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart.AddDays(day)));
         }
+
+        harness.Clock.Advance(TimeSpan.FromMinutes(10));
 
         await harness.Scheduler.RunUntilIdleAsync(CancellationToken.None);
 

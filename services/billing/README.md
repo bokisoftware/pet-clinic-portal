@@ -14,14 +14,22 @@ reads no other service's data.
 - Keeps a projection of billable records per pet: a vaccination becomes a `VACCINE` line named
   after the vaccine, a medication record a `MEDICATION` line, a visit one `MEDICATION` line per
   medication. Weights and notes are ignored.
+- Calendar days are days in the clinic's time zone (`clinicTimezone` from appointment events,
+  stored with the clinic's price list; UTC until it is known). They decide which records belong
+  to a visit, the invoice's service date and number year, and the months of the summary.
 - `appointment.completed`: one draft invoice per appointment with a `CONSULT` line plus the
-  pet's billable records from the same UTC day. Records that arrive later are appended while the
-  invoice is a draft. A record is billed on one invoice only.
+  pet's billable records from the same day. Records that arrive later are appended while the
+  invoice is a draft. A record that arrives after that day's invoice was issued or paid goes on a
+  follow-up draft for the same appointment (`followUpOfInvoiceId`, next number in the clinic's
+  series). Records for a day whose invoice was voided, or that has no invoice yet, wait in the
+  projection. A record is billed on one invoice only.
 - `appointment.no_show`: an issued invoice with a `NO_SHOW` line.
 - Other appointment statuses create no invoice.
 - The first appointment event of a clinic creates its price list: `CONSULT` 4500,
   `VACCINE` 3500, `MEDICATION` 1500, `NO_SHOW` 2500 cents, `USD` for `America/*` timezones and
-  `EUR` otherwise. Codes missing from an edited price list fall back to these prices.
+  `EUR` otherwise. A price list a vet saved before any event starts in `EUR`; the next
+  appointment event corrects the currency from the time zone as long as the clinic has no
+  invoices. Codes missing from an edited price list fall back to these prices.
 - Invoice numbers are `PREFIX-YYYY-NNNNNN`: a clinic prefix, the year of the appointment and a
   per-clinic, per-year sequence. The prefix is the initials of up to three words of the
   clinic name, skipping `the`, `and`, `of`, `animal`, `veterinary`, `clinic`, `hospital`,
@@ -31,11 +39,15 @@ reads no other service's data.
   hash of the clinic id.
 - The clinic name from appointment events is stored on the price list and on each invoice;
   invoice and price list responses include `clinicName` (null when never received).
-- A scheduler issues drafts once the appointment ended `AutoIssueAfterHours` ago, with
-  `issuedAt = endsAt + AutoIssueAfterHours`, so replayed history gets historical dates. Drafts
-  that have no lines left are voided instead. With `AutoPayIssuedOlderThanDays` set, issued
-  invoices older than that are marked paid with method `demo` and
-  `paidAt = issuedAt + days`.
+- A scheduler issues a draft once the appointment ended `AutoIssueAfterHours` ago and the draft
+  has existed in billing for `AutoIssueGraceMinutes`, so records published on the other topic
+  during a history replay still land on it. `issuedAt` is `endsAt + AutoIssueAfterHours` (for a
+  follow-up, not before its record), so replayed history gets historical dates. Drafts that have
+  no lines left are voided instead. With `AutoPayIssuedOlderThanDays` set, issued invoices older
+  than that are marked paid with method `demo` and `paidAt = issuedAt + days`.
+- The CloudEvents `time` of an invoice event is when billing processed it if the fact
+  (`issuedAt`, `paidAt`, void time) is less than 7 days old, so owners are notified after a
+  billing outage; older facts keep their own time, so a history replay does not notify anyone.
 - Every issue, payment and void writes a `petportal.invoice.{issued,paid,void}.v1` event to
   `outbox_messages` in the same transaction. A relay publishes them to `petportal.billing`
   (key: invoice id, source `/petportal/billing`) and creates the topic if it is missing.
@@ -51,8 +63,9 @@ docker run --rm -p 8080:8080 \
   pet-portal-billing:dev
 ```
 
-The image listens on 8080 as a non-root user and has no `HEALTHCHECK` (the runtime image has
-no curl); probe `GET /health`. On start the service creates the database if it is missing and
+The image listens on 8080 as a non-root user. Its `HEALTHCHECK` runs
+`dotnet Billing.Api.dll --health`, which calls `GET /health` on the local port and exits 0 on
+success (Kafka down is still healthy, the database is not). On start the service creates the database if it is missing and
 applies the migrations, retrying until Postgres answers. The Kafka consumer and relay retry
 with backoff until the broker is reachable; the HTTP API works meanwhile.
 
@@ -67,6 +80,7 @@ variables.
 | `JWT_SECRET` | required | Secret the api signs its HS256 tokens with |
 | `Kafka__BootstrapServers` | `kafka:9092` | Broker list |
 | `Billing__AutoIssueAfterHours` | `24` | Hours after `endsAt` when drafts are issued |
+| `Billing__AutoIssueGraceMinutes` | `10` | Minimum time a draft exists before auto-issue |
 | `Billing__AutoPayIssuedOlderThanDays` | unset (off) | Demo: pay issued invoices older than this |
 | `Billing__SchedulerIntervalSeconds` | `60` | How often the scheduler runs |
 | `Kafka__OutboxPollMilliseconds` | `1000` | Relay poll interval when the outbox is empty |

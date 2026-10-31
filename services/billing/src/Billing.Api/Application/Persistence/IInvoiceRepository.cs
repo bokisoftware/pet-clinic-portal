@@ -10,7 +10,15 @@ public interface IInvoiceRepository
 
     Task<Invoice?> FindDraftForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Invoice>> ListDraftsEndedBeforeAsync(DateTimeOffset endedBefore, int limit, CancellationToken cancellationToken);
+    Task<Invoice?> FindBilledForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken);
+
+    Task<bool> AnyForClinicAsync(Guid clinicId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Invoice>> ListDraftsDueAsync(
+        DateTimeOffset endedBefore,
+        DateTimeOffset receivedBefore,
+        int limit,
+        CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Invoice>> ListIssuedBeforeAsync(DateTimeOffset issuedBefore, int limit, CancellationToken cancellationToken);
 

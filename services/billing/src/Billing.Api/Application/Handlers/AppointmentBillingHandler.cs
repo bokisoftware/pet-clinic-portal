@@ -1,10 +1,11 @@
 using Billing.Api.Application.Events;
+using Billing.Api.Application.Outbox;
 using Billing.Api.Application.Persistence;
 using Billing.Api.Domain;
 
 namespace Billing.Api.Application.Handlers;
 
-public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProvisioner priceLists)
+public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProvisioner priceLists, TimeProvider timeProvider)
 {
     public async Task HandleAsync(CloudEventEnvelope envelope, CancellationToken cancellationToken)
     {
@@ -43,9 +44,11 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
 
         var invoice = await CreateInvoiceAsync(envelope, appointment, priceList, cancellationToken);
         invoice.AddLine(InvoiceLineSpec.FromPriceList(priceList, PriceCodes.Consult));
-        var sameDayRecords = await store.BillableRecords.ListUnattachedForPetOnDayAsync(
+        var timezone = invoice.ClinicTimezone;
+        var sameDayRecords = await store.BillableRecords.ListUnattachedForPetBetweenAsync(
             appointment.PetId,
-            invoice.ServiceDate,
+            ClinicTimeZone.StartOfDay(invoice.ServiceDate, timezone),
+            ClinicTimeZone.StartOfDay(invoice.ServiceDate.AddDays(1), timezone),
             cancellationToken);
         foreach (var record in sameDayRecords.OrderBy(record => record.OccurredAt).ThenBy(record => record.SourceKey, StringComparer.Ordinal))
         {
@@ -68,7 +71,7 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
 
         var invoice = await CreateInvoiceAsync(envelope, appointment, priceList, cancellationToken);
         invoice.AddLine(InvoiceLineSpec.FromPriceList(priceList, PriceCodes.NoShow));
-        invoice.Issue(envelope.Time);
+        invoice.Issue(envelope.Time, AnnouncementTime.For(envelope.Time, timeProvider.GetUtcNow()));
         store.Invoices.Add(invoice);
     }
 
@@ -78,7 +81,8 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
         PriceList priceList,
         CancellationToken cancellationToken)
     {
-        var serviceDate = ServiceDay.Of(appointment.StartsAt);
+        var timezone = ClinicTimeZone.Normalize(appointment.ClinicTimezone) ?? priceList.ClinicTimezone;
+        var serviceDate = ClinicTimeZone.LocalDate(appointment.StartsAt, timezone);
         var sequence = await store.InvoiceNumbers.NextAsync(appointment.ClinicId, serviceDate.Year, cancellationToken);
         var clinicName = ClinicName.Normalize(appointment.ClinicName) ?? priceList.ClinicName;
         var header = new InvoiceHeader(
@@ -86,6 +90,7 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
             InvoiceNumber.For(appointment.ClinicId, clinicName, serviceDate.Year, sequence),
             appointment.ClinicId,
             clinicName,
+            timezone,
             appointment.AppointmentId,
             appointment.PetId,
             appointment.PetName,
@@ -93,6 +98,6 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
             priceList.Currency,
             serviceDate,
             appointment.EndsAt.ToUniversalTime());
-        return Invoice.CreateDraft(header, envelope.Time.ToUniversalTime());
+        return Invoice.CreateDraft(header, envelope.Time.ToUniversalTime(), timeProvider.GetUtcNow());
     }
 }

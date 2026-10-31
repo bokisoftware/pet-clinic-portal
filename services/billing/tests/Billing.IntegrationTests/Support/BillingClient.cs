@@ -47,13 +47,19 @@ public sealed class BillingClient(HttpClient http)
         return response.StatusCode;
     }
 
+    public async Task<InvoiceSummaryResponse?> FindFollowUpAsync(Guid invoiceId, string token)
+    {
+        var page = await GetAsync<InvoicePageResponse>("/api/billing/invoices?pageSize=100", token);
+        return page.Items.FirstOrDefault(invoice => invoice.FollowUpOfInvoiceId == invoiceId);
+    }
+
     public Task<InvoiceSummaryResponse?> FindInvoiceForAppointmentAsync(Guid appointmentId, string token) =>
         FindAsync(appointmentId, token);
 
     private async Task<InvoiceSummaryResponse?> FindAsync(Guid appointmentId, string token)
     {
         var page = await GetAsync<InvoicePageResponse>("/api/billing/invoices?pageSize=100", token);
-        return page.Items.FirstOrDefault(invoice => invoice.AppointmentId == appointmentId);
+        return page.Items.FirstOrDefault(invoice => invoice.AppointmentId == appointmentId && invoice.FollowUpOfInvoiceId is null);
     }
 
     private static JsonSerializerOptions CreateJsonOptions()

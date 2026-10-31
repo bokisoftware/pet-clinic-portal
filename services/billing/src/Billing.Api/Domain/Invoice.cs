@@ -12,12 +12,13 @@ public sealed class Invoice
         Currency = string.Empty;
     }
 
-    private Invoice(InvoiceHeader header, DateTimeOffset createdAt)
+    private Invoice(InvoiceHeader header, DateTimeOffset createdAt, DateTimeOffset receivedAt, Guid? followUpOfInvoiceId)
     {
         Id = header.InvoiceId;
         Number = header.Number;
         ClinicId = header.ClinicId;
         ClinicName = Domain.ClinicName.Normalize(header.ClinicName);
+        ClinicTimezone = ClinicTimeZone.Normalize(header.ClinicTimezone);
         AppointmentId = header.AppointmentId;
         PetId = header.PetId;
         PetName = header.PetName;
@@ -27,6 +28,8 @@ public sealed class Invoice
         AppointmentEndsAt = header.AppointmentEndsAt;
         Status = InvoiceStatus.Draft;
         CreatedAt = createdAt;
+        ReceivedAt = receivedAt;
+        FollowUpOfInvoiceId = followUpOfInvoiceId;
     }
 
     public Guid Id { get; private set; }
@@ -36,6 +39,8 @@ public sealed class Invoice
     public Guid ClinicId { get; private set; }
 
     public string? ClinicName { get; private set; }
+
+    public string? ClinicTimezone { get; private set; }
 
     public Guid AppointmentId { get; private set; }
 
@@ -57,6 +62,12 @@ public sealed class Invoice
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    public DateTimeOffset ReceivedAt { get; private set; }
+
+    public Guid? FollowUpOfInvoiceId { get; private set; }
+
+    public bool IsFollowUp => FollowUpOfInvoiceId is not null;
+
     public DateTimeOffset? IssuedAt { get; private set; }
 
     public DateTimeOffset? PaidAt { get; private set; }
@@ -69,10 +80,33 @@ public sealed class Invoice
 
     public IReadOnlyList<InvoiceStatusChange> PendingStatusChanges => _pendingStatusChanges;
 
-    public static Invoice CreateDraft(InvoiceHeader header, DateTimeOffset createdAt)
+    public static Invoice CreateDraft(InvoiceHeader header, DateTimeOffset createdAt, DateTimeOffset receivedAt)
     {
         ArgumentNullException.ThrowIfNull(header);
-        return new Invoice(header, createdAt);
+        return new Invoice(header, createdAt, receivedAt, null);
+    }
+
+    public Invoice CreateFollowUpDraft(Guid invoiceId, string number, DateTimeOffset createdAt, DateTimeOffset receivedAt)
+    {
+        if (Status is not (InvoiceStatus.Issued or InvoiceStatus.Paid))
+        {
+            throw new DomainRuleException("Only an issued or paid invoice gets a follow-up invoice.");
+        }
+
+        var header = new InvoiceHeader(
+            invoiceId,
+            number,
+            ClinicId,
+            ClinicName,
+            ClinicTimezone,
+            AppointmentId,
+            PetId,
+            PetName,
+            OwnerUserId,
+            Currency,
+            ServiceDate,
+            AppointmentEndsAt);
+        return new Invoice(header, createdAt, receivedAt, Id);
     }
 
     public InvoiceLine AddLine(InvoiceLineSpec spec)
@@ -98,7 +132,7 @@ public sealed class Invoice
 
     public bool HasLineFromSource(string sourceKey) => _lines.Exists(line => line.SourceKey == sourceKey);
 
-    public void Issue(DateTimeOffset issuedAt)
+    public void Issue(DateTimeOffset issuedAt, DateTimeOffset? announcedAt = null)
     {
         EnsureStatus(InvoiceStatus.Draft, "Only a draft invoice can be issued.");
         if (_lines.Count == 0)
@@ -108,10 +142,10 @@ public sealed class Invoice
 
         Status = InvoiceStatus.Issued;
         IssuedAt = issuedAt;
-        RecordStatusChange(issuedAt);
+        RecordStatusChange(issuedAt, announcedAt);
     }
 
-    public void Void(DateTimeOffset voidedAt)
+    public void Void(DateTimeOffset voidedAt, DateTimeOffset? announcedAt = null)
     {
         if (Status is not (InvoiceStatus.Draft or InvoiceStatus.Issued))
         {
@@ -120,10 +154,10 @@ public sealed class Invoice
 
         Status = InvoiceStatus.Void;
         VoidedAt = voidedAt;
-        RecordStatusChange(voidedAt);
+        RecordStatusChange(voidedAt, announcedAt);
     }
 
-    public Payment Pay(string method, string reference, DateTimeOffset paidAt)
+    public Payment Pay(string method, string reference, DateTimeOffset paidAt, DateTimeOffset? announcedAt = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
         ArgumentException.ThrowIfNullOrWhiteSpace(reference);
@@ -131,7 +165,7 @@ public sealed class Invoice
         Payment = new Payment(Guid.NewGuid(), method, reference, TotalCents, Currency, paidAt);
         Status = InvoiceStatus.Paid;
         PaidAt = paidAt;
-        RecordStatusChange(paidAt);
+        RecordStatusChange(paidAt, announcedAt);
         return Payment;
     }
 
@@ -142,8 +176,8 @@ public sealed class Invoice
         return drained;
     }
 
-    private void RecordStatusChange(DateTimeOffset occurredAt) =>
-        _pendingStatusChanges.Add(new InvoiceStatusChange(Status, occurredAt));
+    private void RecordStatusChange(DateTimeOffset occurredAt, DateTimeOffset? announcedAt) =>
+        _pendingStatusChanges.Add(new InvoiceStatusChange(Status, occurredAt, announcedAt ?? occurredAt));
 
     private void EnsureStatus(InvoiceStatus expected, string message)
     {

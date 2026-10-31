@@ -32,7 +32,7 @@ public static class InvoiceEventFactory
         return new OutgoingCloudEvent<InvoiceEventData>(
             Guid.NewGuid(),
             EventTypeFor(change.Status),
-            change.OccurredAt,
+            change.AnnouncedAt,
             invoice.Id.ToString(),
             data);
     }

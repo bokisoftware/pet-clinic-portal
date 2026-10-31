@@ -47,8 +47,8 @@ public sealed class InvoiceQueries(BillingDbContext db)
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(period);
-        var startsAt = period.StartsAt;
-        var endsBefore = period.EndsBefore;
+        var startsAt = period.EarliestInstant;
+        var endsBefore = period.LatestInstant;
         var query = db.Invoices.AsNoTracking();
         if (clinicId is { } clinic)
         {
@@ -66,7 +66,8 @@ public sealed class InvoiceQueries(BillingDbContext db)
                 invoice.TotalCents,
                 invoice.CreatedAt,
                 invoice.IssuedAt,
-                invoice.PaidAt))
+                invoice.PaidAt,
+                invoice.ClinicTimezone))
             .ToListAsync(cancellationToken);
     }
 }

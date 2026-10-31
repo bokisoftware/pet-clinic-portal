@@ -16,7 +16,21 @@ internal sealed class EfInvoiceRepository(BillingDbContext db) : IInvoiceReposit
         InvoicesWithDetails.FirstOrDefaultAsync(invoice => invoice.Id == invoiceId, cancellationToken);
 
     public Task<bool> ExistsForAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken) =>
-        db.Invoices.AnyAsync(invoice => invoice.AppointmentId == appointmentId, cancellationToken);
+        db.Invoices.AnyAsync(
+            invoice => invoice.AppointmentId == appointmentId && invoice.FollowUpOfInvoiceId == null,
+            cancellationToken);
+
+    public Task<Invoice?> FindBilledForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+        db.Invoices
+            .Where(invoice => invoice.PetId == petId
+                && invoice.ServiceDate == serviceDate
+                && (invoice.Status == InvoiceStatus.Issued || invoice.Status == InvoiceStatus.Paid))
+            .OrderBy(invoice => invoice.FollowUpOfInvoiceId == null ? 0 : 1)
+            .ThenBy(invoice => invoice.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<bool> AnyForClinicAsync(Guid clinicId, CancellationToken cancellationToken) =>
+        db.Invoices.AnyAsync(invoice => invoice.ClinicId == clinicId, cancellationToken);
 
     public Task<Invoice?> FindDraftForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
         InvoicesWithDetails
@@ -26,12 +40,15 @@ internal sealed class EfInvoiceRepository(BillingDbContext db) : IInvoiceReposit
             .OrderBy(invoice => invoice.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Invoice>> ListDraftsEndedBeforeAsync(
+    public async Task<IReadOnlyList<Invoice>> ListDraftsDueAsync(
         DateTimeOffset endedBefore,
+        DateTimeOffset receivedBefore,
         int limit,
         CancellationToken cancellationToken) =>
         await InvoicesWithDetails
-            .Where(invoice => invoice.Status == InvoiceStatus.Draft && invoice.AppointmentEndsAt <= endedBefore)
+            .Where(invoice => invoice.Status == InvoiceStatus.Draft
+                && invoice.AppointmentEndsAt <= endedBefore
+                && invoice.ReceivedAt <= receivedBefore)
             .OrderBy(invoice => invoice.AppointmentEndsAt)
             .Take(limit)
             .ToListAsync(cancellationToken);

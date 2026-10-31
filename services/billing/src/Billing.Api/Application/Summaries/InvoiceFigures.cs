@@ -8,4 +8,9 @@ public sealed record InvoiceFigures(
     long TotalCents,
     DateTimeOffset CreatedAt,
     DateTimeOffset? IssuedAt,
-    DateTimeOffset? PaidAt);
+    DateTimeOffset? PaidAt,
+    string? ClinicTimezone = null)
+{
+    public DateOnly? LocalDate(DateTimeOffset? moment) =>
+        moment is { } value ? ClinicTimeZone.LocalDate(value, ClinicTimezone) : null;
+}

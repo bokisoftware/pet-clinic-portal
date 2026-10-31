@@ -17,6 +17,7 @@ public static class ResponseMapping
             invoice.PetId,
             invoice.PetName,
             invoice.AppointmentId,
+            invoice.FollowUpOfInvoiceId,
             invoice.TotalCents,
             invoice.Currency,
             invoice.IssuedAt,
@@ -37,6 +38,7 @@ public static class ResponseMapping
             invoice.PetName,
             invoice.OwnerUserId,
             invoice.AppointmentId,
+            invoice.FollowUpOfInvoiceId,
             invoice.ServiceDate,
             invoice.TotalCents,
             invoice.Currency,
@@ -75,6 +77,7 @@ public static class ResponseMapping
         return new PriceListResponse(
             priceList.ClinicId,
             priceList.ClinicName,
+            priceList.ClinicTimezone,
             priceList.Currency,
             priceList.UpdatedAt,
             priceList.Items.Select(item => new PriceListItemDto(item.Code, item.Name, item.UnitPriceCents)).ToList());

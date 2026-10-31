@@ -25,26 +25,45 @@ public sealed class PriceList
 
     public string? ClinicName { get; private set; }
 
+    public string? ClinicTimezone { get; private set; }
+
     public DateTimeOffset UpdatedAt { get; private set; }
 
     public IReadOnlyList<PriceListItem> Items => _items;
 
-    public static PriceList CreateDefault(Guid clinicId, string currency, DateTimeOffset createdAt, string? clinicName = null)
+    public static PriceList CreateDefault(
+        Guid clinicId,
+        string currency,
+        DateTimeOffset createdAt,
+        string? clinicName = null,
+        string? clinicTimezone = null)
     {
         var priceList = new PriceList(Guid.CreateVersion7(createdAt), clinicId, currency, createdAt)
         {
             ClinicName = Domain.ClinicName.Normalize(clinicName),
+            ClinicTimezone = ClinicTimeZone.Normalize(clinicTimezone),
         };
         priceList._items.AddRange(DefaultPriceList.CreateItems());
         return priceList;
     }
 
-    public void RenameClinic(string? clinicName)
+    public static PriceList CreateForClinic(Guid clinicId, string? clinicTimezone, DateTimeOffset createdAt) =>
+        CreateDefault(clinicId, ClinicCurrency.FromTimezone(clinicTimezone), createdAt, clinicTimezone: clinicTimezone);
+
+    public void UpdateClinic(string? clinicName, string? clinicTimezone)
     {
-        var normalized = Domain.ClinicName.Normalize(clinicName);
-        if (normalized is not null)
+        ClinicName = Domain.ClinicName.Normalize(clinicName) ?? ClinicName;
+        ClinicTimezone = ClinicTimeZone.Normalize(clinicTimezone) ?? ClinicTimezone;
+    }
+
+    public bool CurrencyMatchesTimezone() =>
+        ClinicTimezone is null || Currency == ClinicCurrency.FromTimezone(ClinicTimezone);
+
+    public void AlignCurrencyWithTimezone()
+    {
+        if (ClinicTimezone is not null)
         {
-            ClinicName = normalized;
+            Currency = ClinicCurrency.FromTimezone(ClinicTimezone);
         }
     }
 

@@ -1,6 +1,12 @@
 using Billing.Api.Application;
 using Billing.Api.Http;
 using Billing.Api.Infrastructure;
+using Billing.Api.Infrastructure.Hosting;
+
+if (HealthProbe.IsRequested(args))
+{
+    return await HealthProbe.RunAsync(HealthProbe.TargetFor(Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS")));
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,5 +26,6 @@ builder.Services
 var app = builder.Build();
 app.UseBillingHttp();
 await app.RunAsync();
+return 0;
 
 public partial class Program;

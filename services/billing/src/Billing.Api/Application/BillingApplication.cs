@@ -12,6 +12,7 @@ public static class BillingApplication
         services.AddOptions<BillingOptions>()
             .Bind(configuration.GetSection(BillingOptions.SectionName))
             .Validate(options => options.AutoIssueAfterHours >= 0, "Billing:AutoIssueAfterHours must be zero or more.")
+            .Validate(options => options.AutoIssueGraceMinutes >= 0, "Billing:AutoIssueGraceMinutes must be zero or more.")
             .Validate(options => options.AutoPayIssuedOlderThanDays is null or >= 0, "Billing:AutoPayIssuedOlderThanDays must be zero or more.")
             .Validate(options => options.SchedulerBatchSize > 0, "Billing:SchedulerBatchSize must be positive.")
             .ValidateOnStart();

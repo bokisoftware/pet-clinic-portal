@@ -16,4 +16,6 @@ ENV ASPNETCORE_HTTP_PORTS=8080
 COPY --from=build /app/publish .
 USER $APP_UID
 EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["dotnet", "Billing.Api.dll", "--health"]
 ENTRYPOINT ["dotnet", "Billing.Api.dll"]

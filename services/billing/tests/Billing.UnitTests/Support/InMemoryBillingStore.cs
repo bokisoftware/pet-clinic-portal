@@ -60,7 +60,19 @@ internal sealed class InMemoryBillingStore : IBillingStore
             Task.FromResult(store.InvoiceRows.FirstOrDefault(invoice => invoice.Id == invoiceId));
 
         public Task<bool> ExistsForAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken) =>
-            Task.FromResult(store.InvoiceRows.Exists(invoice => invoice.AppointmentId == appointmentId));
+            Task.FromResult(store.InvoiceRows.Exists(invoice => invoice.AppointmentId == appointmentId && !invoice.IsFollowUp));
+
+        public Task<Invoice?> FindBilledForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+            Task.FromResult(store.InvoiceRows
+                .Where(invoice => invoice.PetId == petId
+                    && invoice.ServiceDate == serviceDate
+                    && invoice.Status is InvoiceStatus.Issued or InvoiceStatus.Paid)
+                .OrderBy(invoice => invoice.IsFollowUp)
+                .ThenBy(invoice => invoice.CreatedAt)
+                .FirstOrDefault());
+
+        public Task<bool> AnyForClinicAsync(Guid clinicId, CancellationToken cancellationToken) =>
+            Task.FromResult(store.InvoiceRows.Exists(invoice => invoice.ClinicId == clinicId));
 
         public Task<Invoice?> FindDraftForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
             Task.FromResult(store.InvoiceRows
@@ -68,9 +80,15 @@ internal sealed class InMemoryBillingStore : IBillingStore
                 .OrderBy(invoice => invoice.CreatedAt)
                 .FirstOrDefault());
 
-        public Task<IReadOnlyList<Invoice>> ListDraftsEndedBeforeAsync(DateTimeOffset endedBefore, int limit, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<Invoice>> ListDraftsDueAsync(
+            DateTimeOffset endedBefore,
+            DateTimeOffset receivedBefore,
+            int limit,
+            CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Invoice>>(store.InvoiceRows
-                .Where(invoice => invoice.Status == InvoiceStatus.Draft && invoice.AppointmentEndsAt <= endedBefore)
+                .Where(invoice => invoice.Status == InvoiceStatus.Draft
+                    && invoice.AppointmentEndsAt <= endedBefore
+                    && invoice.ReceivedAt <= receivedBefore)
                 .OrderBy(invoice => invoice.AppointmentEndsAt)
                 .Take(limit)
                 .ToList());
@@ -98,9 +116,13 @@ internal sealed class InMemoryBillingStore : IBillingStore
         public Task<bool> ExistsAsync(string sourceKey, CancellationToken cancellationToken) =>
             Task.FromResult(store.RecordRows.Exists(record => record.SourceKey == sourceKey));
 
-        public Task<IReadOnlyList<BillableRecord>> ListUnattachedForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<BillableRecord>> ListUnattachedForPetBetweenAsync(
+            Guid petId,
+            DateTimeOffset from,
+            DateTimeOffset before,
+            CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<BillableRecord>>(store.RecordRows
-                .Where(record => record.PetId == petId && record.ServiceDate == serviceDate && !record.IsAttached)
+                .Where(record => record.PetId == petId && record.OccurredAt >= from && record.OccurredAt < before && !record.IsAttached)
                 .ToList());
 
         public void Add(BillableRecord record) => store.RecordRows.Add(record);

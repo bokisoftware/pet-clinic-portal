@@ -13,6 +13,7 @@ public sealed class InvoiceTests
             "AB-2026-000001",
             Guid.NewGuid(),
             "North Paws Veterinary Clinic",
+            "Europe/Berlin",
             Guid.NewGuid(),
             Guid.NewGuid(),
             "Max",
@@ -20,7 +21,7 @@ public sealed class InvoiceTests
             currency,
             new DateOnly(2026, 10, 17),
             CreatedAt.AddMinutes(-1));
-        return Invoice.CreateDraft(header, CreatedAt);
+        return Invoice.CreateDraft(header, CreatedAt, CreatedAt);
     }
 
     [Fact]
@@ -94,7 +95,7 @@ public sealed class InvoiceTests
 
         invoice.Status.ShouldBe(InvoiceStatus.Issued);
         invoice.IssuedAt.ShouldBe(issuedAt);
-        invoice.PendingStatusChanges.ShouldHaveSingleItem().ShouldBe(new InvoiceStatusChange(InvoiceStatus.Issued, issuedAt));
+        invoice.PendingStatusChanges.ShouldHaveSingleItem().ShouldBe(new InvoiceStatusChange(InvoiceStatus.Issued, issuedAt, issuedAt));
     }
 
     [Fact]
@@ -177,6 +178,38 @@ public sealed class InvoiceTests
 
         invoice.DrainStatusChanges().Select(change => change.Status).ShouldBe([InvoiceStatus.Issued, InvoiceStatus.Paid]);
         invoice.PendingStatusChanges.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Announcement_time_can_differ_from_the_domain_time()
+    {
+        var invoice = NewDraft();
+        invoice.AddLine(new InvoiceLineSpec(PriceCodes.Consult, "Consultation", 1, 4500));
+        var announcedAt = CreatedAt.AddDays(3);
+
+        invoice.Issue(CreatedAt, announcedAt);
+
+        invoice.IssuedAt.ShouldBe(CreatedAt);
+        invoice.PendingStatusChanges.Single().AnnouncedAt.ShouldBe(announcedAt);
+    }
+
+    [Fact]
+    public void Follow_up_drafts_copy_the_header_of_a_billed_invoice()
+    {
+        var invoice = NewDraft();
+        invoice.AddLine(new InvoiceLineSpec(PriceCodes.Consult, "Consultation", 1, 4500));
+        Should.Throw<DomainRuleException>(() => invoice.CreateFollowUpDraft(Guid.NewGuid(), "NP-2026-000002", CreatedAt, CreatedAt));
+        invoice.Issue(CreatedAt);
+
+        var followUp = invoice.CreateFollowUpDraft(Guid.NewGuid(), "NP-2026-000002", CreatedAt.AddDays(2), CreatedAt.AddDays(3));
+
+        followUp.IsFollowUp.ShouldBeTrue();
+        followUp.FollowUpOfInvoiceId.ShouldBe(invoice.Id);
+        followUp.Status.ShouldBe(InvoiceStatus.Draft);
+        followUp.Lines.ShouldBeEmpty();
+        (followUp.AppointmentId, followUp.PetId, followUp.ServiceDate, followUp.Currency, followUp.ClinicTimezone)
+            .ShouldBe((invoice.AppointmentId, invoice.PetId, invoice.ServiceDate, invoice.Currency, invoice.ClinicTimezone));
+        followUp.ReceivedAt.ShouldBe(CreatedAt.AddDays(3));
     }
 
     [Fact]

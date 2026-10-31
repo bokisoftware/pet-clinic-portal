@@ -82,15 +82,84 @@ public sealed class EventProcessingTests
     }
 
     [Fact]
-    public async Task Records_that_arrive_after_the_invoice_was_issued_stay_in_the_projection()
+    public async Task Records_that_arrive_after_the_invoice_was_issued_go_on_a_follow_up_draft()
     {
         await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));
+        var original = Store.InvoiceRows[0];
+        original.Issue(VisitStart.AddDays(1));
+
+        await _harness.ProcessAsync(
+            TestEvents.Vaccination("Rabies", VisitStart),
+            TestEvents.Visit(VisitStart.AddMinutes(40), "Drops"));
+
+        original.Lines.Count.ShouldBe(1);
+        Store.InvoiceRows.Count.ShouldBe(2);
+        var followUp = Store.InvoiceRows[1];
+        followUp.FollowUpOfInvoiceId.ShouldBe(original.Id);
+        followUp.Status.ShouldBe(InvoiceStatus.Draft);
+        followUp.Number.ShouldBe("NP-2026-000002");
+        followUp.AppointmentId.ShouldBe(original.AppointmentId);
+        followUp.Lines.Select(line => line.Description).ShouldBe(["Rabies", "Drops"]);
+        followUp.TotalCents.ShouldBe(3500 + 1500);
+        Store.RecordRows.ShouldAllBe(record => record.InvoiceId == followUp.Id);
+    }
+
+    [Fact]
+    public async Task Records_for_a_voided_day_or_a_day_without_invoice_wait_unattached()
+    {
+        await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));
+        Store.InvoiceRows[0].Void(VisitStart.AddDays(1));
+
+        await _harness.ProcessAsync(
+            TestEvents.Vaccination("Rabies", VisitStart),
+            TestEvents.Vaccination("Lepto", VisitStart.AddDays(3)));
+
+        Store.InvoiceRows.ShouldHaveSingleItem();
+        Store.RecordRows.ShouldAllBe(record => !record.IsAttached);
+    }
+
+    [Fact]
+    public async Task A_follow_up_of_a_paid_invoice_keeps_the_original_appointment_free_for_completion_retries()
+    {
+        var appointmentId = Guid.NewGuid();
+        await _harness.ProcessAsync(TestEvents.Appointment("completed", appointmentId, VisitStart));
         Store.InvoiceRows[0].Issue(VisitStart.AddDays(1));
+        Store.InvoiceRows[0].Pay(PaymentMethods.Card, "MOCK-1", VisitStart.AddDays(2));
+        await _harness.ProcessAsync(
+            TestEvents.Vaccination("Rabies", VisitStart),
+            TestEvents.Appointment("completed", appointmentId, VisitStart));
 
-        await _harness.ProcessAsync(TestEvents.Vaccination("Rabies", VisitStart));
+        Store.InvoiceRows.Count.ShouldBe(2);
+        Store.InvoiceRows.Count(invoice => invoice.IsFollowUp).ShouldBe(1);
+    }
 
-        Store.InvoiceRows[0].Lines.Count.ShouldBe(1);
-        Store.RecordRows.ShouldHaveSingleItem().IsAttached.ShouldBeFalse();
+    [Fact]
+    public async Task Service_day_is_taken_in_the_clinic_time_zone()
+    {
+        var lateEveningInNewYork = new DateTimeOffset(2026, 10, 17, 22, 0, 0, TimeSpan.FromHours(-4));
+        await _harness.ProcessAsync(
+            TestEvents.Vaccination("Lepto", lateEveningInNewYork.AddHours(-20)),
+            TestEvents.Appointment("completed", Guid.NewGuid(), lateEveningInNewYork, "America/New_York"),
+            TestEvents.Vaccination("Rabies", lateEveningInNewYork.AddMinutes(30)),
+            TestEvents.Vaccination("Bordetella", lateEveningInNewYork.AddHours(3)));
+
+        var invoice = Store.InvoiceRows.ShouldHaveSingleItem();
+        invoice.ServiceDate.ShouldBe(new DateOnly(2026, 10, 17));
+        invoice.ClinicTimezone.ShouldBe("America/New_York");
+        invoice.Lines.Select(line => line.Description).ShouldBe(["Consultation", "Lepto", "Rabies"]);
+        Store.RecordRows.Single(record => record.Description == "Bordetella").IsAttached.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task No_show_announced_now_when_recent_and_at_its_own_time_when_replayed()
+    {
+        var recent = TestEvents.Appointment("no_show", Guid.NewGuid(), _harness.Clock.GetUtcNow().AddDays(-1));
+        var replayed = TestEvents.Appointment("no_show", Guid.NewGuid(), _harness.Clock.GetUtcNow().AddYears(-1));
+
+        await _harness.ProcessAsync(recent, replayed);
+
+        Store.OutboxRows.Select(message => message.OccurredAt).ShouldBe([_harness.Clock.GetUtcNow(), replayed.Time]);
+        Store.InvoiceRows.Select(invoice => invoice.IssuedAt).ShouldBe([recent.Time, replayed.Time]);
     }
 
     [Fact]
@@ -178,15 +247,29 @@ public sealed class EventProcessingTests
     }
 
     [Fact]
-    public async Task The_price_list_is_created_lazily_with_the_clinic_currency()
+    public async Task The_price_list_is_created_lazily_with_the_clinic_currency_and_time_zone()
     {
-        await _harness.ProcessAsync(
-            TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, "America/Chicago"),
-            TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart, "Europe/Paris"));
+        await _harness.ProcessAsync(TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, "America/Chicago"));
 
         var priceList = Store.PriceListRows.ShouldHaveSingleItem();
         priceList.Currency.ShouldBe("USD");
-        Store.InvoiceRows.ShouldHaveSingleItem().Currency.ShouldBe("USD");
+        priceList.ClinicTimezone.ShouldBe("America/Chicago");
+    }
+
+    [Fact]
+    public async Task Currency_follows_the_time_zone_until_the_clinic_has_invoices()
+    {
+        await _harness.PriceLists.ReplaceItemsAsync(TestEvents.ClinicId, [new PriceListItem(PriceCodes.Consult, "Exam", 6000)], CancellationToken.None);
+        Store.PriceListRows.Single().Currency.ShouldBe("EUR");
+
+        await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart, "America/Chicago"));
+        Store.PriceListRows.Single().Currency.ShouldBe("USD");
+        Store.InvoiceRows.Single().Currency.ShouldBe("USD");
+        Store.InvoiceRows.Single().TotalCents.ShouldBe(6000);
+
+        await _harness.ProcessAsync(TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, "Europe/Paris"));
+        Store.PriceListRows.Single().Currency.ShouldBe("USD");
+        Store.PriceListRows.Single().ClinicTimezone.ShouldBe("Europe/Paris");
     }
 
     [Fact]

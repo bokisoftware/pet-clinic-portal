@@ -1,3 +1,4 @@
+using Billing.Api.Application.Outbox;
 using Billing.Api.Application.Persistence;
 using Billing.Api.Domain;
 using Microsoft.Extensions.Options;
@@ -10,16 +11,22 @@ public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOption
 
     private TimeSpan AutoIssueDelay => TimeSpan.FromHours(_options.AutoIssueAfterHours);
 
+    private TimeSpan AutoIssueGrace => TimeSpan.FromMinutes(_options.AutoIssueGraceMinutes);
+
     public async Task<int> IssueDueDraftsAsync(CancellationToken cancellationToken)
     {
-        var endedBefore = timeProvider.GetUtcNow() - AutoIssueDelay;
+        var now = timeProvider.GetUtcNow();
         return await store.InTransactionAsync(
             async token =>
             {
-                var drafts = await store.Invoices.ListDraftsEndedBeforeAsync(endedBefore, _options.SchedulerBatchSize, token);
+                var drafts = await store.Invoices.ListDraftsDueAsync(
+                    now - AutoIssueDelay,
+                    now - AutoIssueGrace,
+                    _options.SchedulerBatchSize,
+                    token);
                 foreach (var draft in drafts)
                 {
-                    Finalise(draft, draft.AppointmentEndsAt + AutoIssueDelay);
+                    Finalise(draft, IssueTimeOf(draft), now);
                 }
 
                 await store.SaveChangesAsync(token);
@@ -36,33 +43,21 @@ public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOption
         }
 
         var payDelay = TimeSpan.FromDays(days);
-        var issuedBefore = timeProvider.GetUtcNow() - payDelay;
+        var now = timeProvider.GetUtcNow();
         return await store.InTransactionAsync(
             async token =>
             {
-                var invoices = await store.Invoices.ListIssuedBeforeAsync(issuedBefore, _options.SchedulerBatchSize, token);
+                var invoices = await store.Invoices.ListIssuedBeforeAsync(now - payDelay, _options.SchedulerBatchSize, token);
                 foreach (var invoice in invoices)
                 {
                     var paidAt = invoice.IssuedAt!.Value + payDelay;
-                    invoice.Pay(PaymentMethods.Demo, $"DEMO-{invoice.Number}", paidAt);
+                    invoice.Pay(PaymentMethods.Demo, $"DEMO-{invoice.Number}", paidAt, AnnouncementTime.For(paidAt, now));
                 }
 
                 await store.SaveChangesAsync(token);
                 return invoices.Count;
             },
             cancellationToken);
-    }
-
-    private static void Finalise(Invoice draft, DateTimeOffset at)
-    {
-        if (draft.Lines.Count == 0)
-        {
-            draft.Void(at);
-        }
-        else
-        {
-            draft.Issue(at);
-        }
     }
 
     public async Task RunUntilIdleAsync(CancellationToken cancellationToken)
@@ -73,6 +68,25 @@ public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOption
 
         while (await PayOldIssuedInvoicesAsync(cancellationToken) == _options.SchedulerBatchSize)
         {
+        }
+    }
+
+    private DateTimeOffset IssueTimeOf(Invoice draft)
+    {
+        var dueAt = draft.AppointmentEndsAt + AutoIssueDelay;
+        return draft.CreatedAt > dueAt ? draft.CreatedAt : dueAt;
+    }
+
+    private static void Finalise(Invoice draft, DateTimeOffset at, DateTimeOffset now)
+    {
+        var announcedAt = AnnouncementTime.For(at, now);
+        if (draft.Lines.Count == 0)
+        {
+            draft.Void(at, announcedAt);
+        }
+        else
+        {
+            draft.Issue(at, announcedAt);
         }
     }
 }

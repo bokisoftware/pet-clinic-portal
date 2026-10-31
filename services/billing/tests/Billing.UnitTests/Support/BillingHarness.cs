@@ -15,8 +15,8 @@ internal sealed class BillingHarness
         var provisioner = new PriceListProvisioner(Store);
         Processor = new IntegrationEventProcessor(
             Store,
-            new AppointmentBillingHandler(Store, provisioner),
-            new RecordBillingHandler(Store),
+            new AppointmentBillingHandler(Store, provisioner, Clock),
+            new RecordBillingHandler(Store, Clock),
             Clock);
         Scheduler = new InvoiceScheduler(Store, Options.Create(options ?? new BillingOptions()), Clock);
         Commands = new InvoiceCommandService(Store, Clock);

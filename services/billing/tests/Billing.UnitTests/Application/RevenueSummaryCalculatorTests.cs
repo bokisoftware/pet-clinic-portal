@@ -46,9 +46,27 @@ public sealed class RevenueSummaryCalculatorTests
         var period = SummaryPeriod.Resolve(null, null, new DateTimeOffset(2026, 10, 31, 23, 0, 0, TimeSpan.Zero));
 
         period.ShouldBe(new SummaryPeriod(new DateOnly(2025, 11, 1), new DateOnly(2026, 10, 31)));
-        period.Contains(new DateTimeOffset(2026, 10, 31, 23, 59, 0, TimeSpan.Zero)).ShouldBeTrue();
-        period.Contains(new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero)).ShouldBeFalse();
+        period.Contains(new DateOnly(2026, 10, 31)).ShouldBeTrue();
+        period.Contains(new DateOnly(2026, 11, 1)).ShouldBeFalse();
+        period.EarliestInstant.ShouldBe(new DateTimeOffset(2025, 10, 31, 0, 0, 0, TimeSpan.Zero));
+        period.LatestInstant.ShouldBe(new DateTimeOffset(2026, 11, 2, 0, 0, 0, TimeSpan.Zero));
         period.Contains(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Months_and_period_edges_follow_the_clinic_time_zone()
+    {
+        var lateOnSeptemberThirtiethInChicago = new DateTimeOffset(2026, 10, 1, 3, 0, 0, TimeSpan.Zero);
+        InvoiceFigures[] invoices =
+        [
+            new(InvoiceStatus.Issued, "USD", 1000, lateOnSeptemberThirtiethInChicago, lateOnSeptemberThirtiethInChicago, null, "America/Chicago"),
+            new(InvoiceStatus.Issued, "EUR", 2000, lateOnSeptemberThirtiethInChicago, lateOnSeptemberThirtiethInChicago, null, "Europe/Berlin"),
+        ];
+
+        var october = RevenueSummaryCalculator.Calculate(invoices, new SummaryPeriod(new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31)));
+
+        october.Totals.ShouldBe([new CurrencyTotals("EUR", 2000, 0, 2000)]);
+        october.Months.ShouldBe([new MonthlyRevenue("2026-10", "EUR", 2000, 0, 1)]);
     }
 
     [Fact]

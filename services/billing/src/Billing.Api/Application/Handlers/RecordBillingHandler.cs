@@ -4,39 +4,62 @@ using Billing.Api.Domain;
 
 namespace Billing.Api.Application.Handlers;
 
-public sealed class RecordBillingHandler(IBillingStore store)
+public sealed class RecordBillingHandler(IBillingStore store, TimeProvider timeProvider)
 {
     public async Task HandleAsync(CloudEventEnvelope envelope, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         var record = CloudEventParser.ReadData<RecordCreatedData>(envelope);
-        var billableRecords = BillableRecordExtractor.Extract(record);
-        if (billableRecords.Count == 0)
+        var newRecords = new List<BillableRecord>();
+        foreach (var billableRecord in BillableRecordExtractor.Extract(record))
+        {
+            if (!await store.BillableRecords.ExistsAsync(billableRecord.SourceKey, cancellationToken))
+            {
+                newRecords.Add(billableRecord);
+                store.BillableRecords.Add(billableRecord);
+            }
+        }
+
+        if (newRecords.Count == 0)
         {
             return;
         }
 
-        var draft = await store.Invoices.FindDraftForPetOnDayAsync(
-            record.PetId,
-            ServiceDay.Of(record.OccurredAt),
-            cancellationToken);
-        var priceList = draft is null
-            ? null
-            : await store.PriceLists.FindByClinicAsync(draft.ClinicId, cancellationToken);
-
-        foreach (var billableRecord in billableRecords)
+        var priceList = await store.PriceLists.FindByClinicAsync(record.ClinicId, cancellationToken);
+        var serviceDate = ClinicTimeZone.LocalDate(record.OccurredAt, priceList?.ClinicTimezone);
+        var target = await store.Invoices.FindDraftForPetOnDayAsync(record.PetId, serviceDate, cancellationToken)
+            ?? await CreateFollowUpAsync(record.PetId, serviceDate, envelope.Time, cancellationToken);
+        if (target is null)
         {
-            if (await store.BillableRecords.ExistsAsync(billableRecord.SourceKey, cancellationToken))
-            {
-                continue;
-            }
-
-            if (draft is not null)
-            {
-                billableRecord.AttachTo(draft, priceList ?? PriceList.CreateDefault(draft.ClinicId, draft.Currency, envelope.Time));
-            }
-
-            store.BillableRecords.Add(billableRecord);
+            return;
         }
+
+        var pricing = priceList ?? PriceList.CreateDefault(target.ClinicId, target.Currency, envelope.Time);
+        foreach (var billableRecord in newRecords)
+        {
+            billableRecord.AttachTo(target, pricing);
+        }
+    }
+
+    private async Task<Invoice?> CreateFollowUpAsync(
+        Guid petId,
+        DateOnly serviceDate,
+        DateTimeOffset createdAt,
+        CancellationToken cancellationToken)
+    {
+        var billed = await store.Invoices.FindBilledForPetOnDayAsync(petId, serviceDate, cancellationToken);
+        if (billed is null)
+        {
+            return null;
+        }
+
+        var sequence = await store.InvoiceNumbers.NextAsync(billed.ClinicId, billed.ServiceDate.Year, cancellationToken);
+        var followUp = billed.CreateFollowUpDraft(
+            Guid.CreateVersion7(createdAt),
+            InvoiceNumber.For(billed.ClinicId, billed.ClinicName, billed.ServiceDate.Year, sequence),
+            createdAt.ToUniversalTime(),
+            timeProvider.GetUtcNow());
+        store.Invoices.Add(followUp);
+        return followUp;
     }
 }

@@ -6,6 +6,8 @@ public sealed class BillingOptions
 
     public int AutoIssueAfterHours { get; set; } = 24;
 
+    public int AutoIssueGraceMinutes { get; set; } = 10;
+
     public int? AutoPayIssuedOlderThanDays { get; set; }
 
     public int SchedulerIntervalSeconds { get; set; } = 60;

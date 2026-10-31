@@ -16,6 +16,6 @@ internal sealed class BillableRecordConfiguration : IEntityTypeConfiguration<Bil
         builder.Property(record => record.Description).HasMaxLength(InvoiceLineSpec.MaxDescriptionLength);
         builder.Ignore(record => record.IsAttached);
         builder.HasIndex(record => record.SourceKey).IsUnique();
-        builder.HasIndex(record => new { record.PetId, record.ServiceDate });
+        builder.HasIndex(record => new { record.PetId, record.OccurredAt });
     }
 }

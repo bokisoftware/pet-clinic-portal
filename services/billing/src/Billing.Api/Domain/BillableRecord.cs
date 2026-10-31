@@ -26,7 +26,6 @@ public sealed class BillableRecord
         Code = code;
         Description = description;
         OccurredAt = occurredAt;
-        ServiceDate = ServiceDay.Of(occurredAt);
     }
 
     public Guid Id { get; private set; }
@@ -44,8 +43,6 @@ public sealed class BillableRecord
     public string Description { get; private set; }
 
     public DateTimeOffset OccurredAt { get; private set; }
-
-    public DateOnly ServiceDate { get; private set; }
 
     public Guid? InvoiceId { get; private set; }
 
