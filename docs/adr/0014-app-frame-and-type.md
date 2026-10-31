@@ -41,3 +41,10 @@ Statuses were filled red, green and orange chips, and cards carried coloured lef
   are not caught by the shell's rules.
 - The e2e suite runs at desktop width, where the sidebar shows the user name and the log-out
   button directly; on a phone they are in the drawer.
+- Values that only exist at run time (calendar block positions, chart bar heights) are set as
+  CSS custom properties from a ref with `lib/cssVars.ts` and read by the component's stylesheet.
+  The `style` and `sx` props stay banned.
+- Settings pages are always-editable sections. A save bar appears once anything changed, saves
+  every changed section, stays up when a save fails, and leaving the page with unsaved changes
+  asks first (`SaveBar`, `lib/saveBar.ts`). Records use object pages: a header with identity,
+  facts and actions, and tabs whose state is in the URL.
