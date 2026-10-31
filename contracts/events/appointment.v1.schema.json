@@ -7,6 +7,7 @@
   "required": [
     "appointmentId",
     "clinicId",
+    "clinicName",
     "clinicTimezone",
     "petId",
     "petName",
@@ -30,6 +31,10 @@
     "clinicId": {
       "type": "string",
       "format": "uuid"
+    },
+    "clinicName": {
+      "type": "string",
+      "minLength": 1
     },
     "clinicTimezone": {
       "type": "string"
