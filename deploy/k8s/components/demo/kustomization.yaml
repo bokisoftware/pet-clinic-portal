@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+configMapGenerator:
+  - name: api-config
+    behavior: merge
+    envs: [demo.env]
+
+patches:
+  - path: api-demo-secrets.yaml

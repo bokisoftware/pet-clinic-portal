@@ -137,26 +137,27 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
           ) : (
             <List disablePadding className="rows">
               {upcoming.slice(0, UPCOMING_SHOWN).map((appointment) => (
-                <ListItemButton
-                  key={appointment.id}
-                  component={RouterLink}
-                  to={`/clinic/appointments/${appointment.id}`}
-                  className="row link"
-                  data-testid="patient-upcoming-item"
-                >
-                  <Stack className="row-main">
-                    <Typography variant="body1" className="row-title">
-                      {formatDateTime(appointment.startsAt, timeZone)}
-                    </Typography>
-                    <Typography variant="body2" className="muted" noWrap>
-                      {appointment.reason} · {appointment.vetDisplayName}
-                    </Typography>
-                  </Stack>
-                  <StatusDot
-                    tone={appointmentStatusTone(appointment.status)}
-                    label={appointmentStatusLabel(appointment.status)}
-                  />
-                </ListItemButton>
+                <ListItem key={appointment.id} disablePadding>
+                  <ListItemButton
+                    component={RouterLink}
+                    to={`/clinic/appointments/${appointment.id}`}
+                    className="row link"
+                    data-testid="patient-upcoming-item"
+                  >
+                    <Stack className="row-main">
+                      <Typography variant="body1" className="row-title">
+                        {formatDateTime(appointment.startsAt, timeZone)}
+                      </Typography>
+                      <Typography variant="body2" className="muted" noWrap>
+                        {appointment.reason} · {appointment.vetDisplayName}
+                      </Typography>
+                    </Stack>
+                    <StatusDot
+                      tone={appointmentStatusTone(appointment.status)}
+                      label={appointmentStatusLabel(appointment.status)}
+                    />
+                  </ListItemButton>
+                </ListItem>
               ))}
             </List>
           )}

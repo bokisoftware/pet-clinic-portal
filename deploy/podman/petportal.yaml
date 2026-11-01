@@ -12,6 +12,16 @@ stringData:
   DOCUMENTS_DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:5432/documents
 ---
 apiVersion: v1
+kind: Secret
+metadata:
+  name: petportal-demo-secrets
+type: Opaque
+stringData:
+  TURNSTILE_SITE_KEY: ""
+  TURNSTILE_SECRET: ""
+  DEMO_IP_SALT: dev-only-demo-ip-salt-not-for-production
+---
+apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: petportal-pgdata
@@ -99,7 +109,31 @@ spec:
     - name: api
       image: petportal/api:local
       imagePullPolicy: IfNotPresent
+      envFrom:
+        - configMapRef:
+            name: petportal-demo
+            optional: true
+        - configMapRef:
+            name: petportal-telemetry
+            optional: true
       env:
+        - name: OTEL_SERVICE_NAME
+          value: api
+        - name: TURNSTILE_SITE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: petportal-demo-secrets
+              key: TURNSTILE_SITE_KEY
+        - name: TURNSTILE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: petportal-demo-secrets
+              key: TURNSTILE_SECRET
+        - name: DEMO_IP_SALT
+          valueFrom:
+            secretKeyRef:
+              name: petportal-demo-secrets
+              key: DEMO_IP_SALT
         - name: NODE_ENV
           value: production
         - name: PORT
@@ -133,7 +167,13 @@ spec:
     - name: billing
       image: petportal/billing:local
       imagePullPolicy: IfNotPresent
+      envFrom:
+        - configMapRef:
+            name: petportal-telemetry
+            optional: true
       env:
+        - name: OTEL_SERVICE_NAME
+          value: billing
         - name: Kafka__BootstrapServers
           value: 127.0.0.1:9092
         - name: Billing__AutoIssueAfterHours
@@ -153,7 +193,13 @@ spec:
     - name: insights
       image: petportal/insights:local
       imagePullPolicy: IfNotPresent
+      envFrom:
+        - configMapRef:
+            name: petportal-telemetry
+            optional: true
       env:
+        - name: OTEL_SERVICE_NAME
+          value: insights
         - name: KAFKA_BOOTSTRAP_SERVERS
           value: 127.0.0.1:9092
         - name: AI_BASE_URL
@@ -173,7 +219,13 @@ spec:
     - name: documents
       image: petportal/documents:local
       imagePullPolicy: IfNotPresent
+      envFrom:
+        - configMapRef:
+            name: petportal-telemetry
+            optional: true
       env:
+        - name: OTEL_SERVICE_NAME
+          value: documents
         - name: PORT
           value: "8001"
         - name: KAFKA_BOOTSTRAP_SERVERS

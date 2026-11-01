@@ -39,7 +39,7 @@ services:
       timeout: 3s
       retries: 20
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${BIND_ADDR:-127.0.0.1}:${DB_PORT:-5432}:5432"
 
   migrate:
     build: { context: ./backend, target: runtime }
@@ -116,7 +116,7 @@ services:
     volumes:
       - kafkadata:/var/lib/kafka/data
     ports:
-      - "127.0.0.1:${KAFKA_PORT:-9094}:9094"
+      - "${BIND_ADDR:-127.0.0.1}:${KAFKA_PORT:-9094}:9094"
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
       interval: 5s
@@ -147,7 +147,7 @@ services:
       kafka: { condition: service_started }
 
   insights:
-    build: { context: ./services/insights }
+    build: { context: ./services, dockerfile: insights/Dockerfile }
     profiles: [platform]
     <<: *backend-env
     environment:
@@ -163,7 +163,7 @@ services:
       kafka: { condition: service_healthy }
 
   documents:
-    build: { context: ./services/documents }
+    build: { context: ./services, dockerfile: documents/Dockerfile }
     profiles: [platform]
     <<: *backend-env
     environment:
@@ -186,7 +186,7 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
       DYNAMIC_CONFIG_ENABLED: "false"
     ports:
-      - "127.0.0.1:${KAFKA_UI_PORT:-8085}:8080"
+      - "${BIND_ADDR:-127.0.0.1}:${KAFKA_UI_PORT:-8085}:8080"
     depends_on:
       kafka: { condition: service_healthy }
 
@@ -196,7 +196,7 @@ services:
       -m /models/${AI_CHAT_GGUF:-gpt-oss-20b-MXFP4.gguf} --alias chat
       --host 0.0.0.0 --port 8080 -ngl 99 -c ${AI_CHAT_CONTEXT:-32768} --parallel 4 --jinja
     ports:
-      - "127.0.0.1:${LLM_PORT:-8180}:8080"
+      - "${BIND_ADDR:-127.0.0.1}:${LLM_PORT:-8180}:8080"
     healthcheck:
       <<: *llama-health
       start_period: 30s
@@ -207,7 +207,7 @@ services:
       -m /models/${AI_EMBED_GGUF:-nomic-embed-text-v1.5.f16.gguf} --alias embed --embedding
       --host 0.0.0.0 --port 8080 -ngl 0 -c 2048 -b 2048 -ub 2048 --parallel 2
     ports:
-      - "127.0.0.1:${EMBED_PORT:-8181}:8080"
+      - "${BIND_ADDR:-127.0.0.1}:${EMBED_PORT:-8181}:8080"
 
   rerank:
     <<: [*llama-server, *gpu]
@@ -215,7 +215,7 @@ services:
       -m /models/${AI_RERANK_GGUF:-bge-reranker-v2-m3-FP16.gguf} --alias rerank --reranking
       --host 0.0.0.0 --port 8080 -ngl 99 -c 4096 -b 4096 -ub 4096 --parallel 1
     ports:
-      - "127.0.0.1:${RERANK_PORT:-8182}:8080"
+      - "${BIND_ADDR:-127.0.0.1}:${RERANK_PORT:-8182}:8080"
 
 volumes:
   pgdata:

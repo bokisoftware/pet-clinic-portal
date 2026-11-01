@@ -13,7 +13,7 @@ TELEMETRY=1            # collector, Tempo, Loki, Prometheus, Grafana (ADR 0025)
 sandboxes are seeded either way; demo mode only offers them.
 
 ```sh
-make reset             # rebuild every database and Kafka, seed the 25 sandboxes
+make reset             # rebuild every database and Kafka, seed the 40 sandboxes
 WEB_PORT=5175 make serve
 ```
 
@@ -31,8 +31,8 @@ runs.
 
 ## Sandbox pool
 
-- `tools/seedgen` writes 25 identical sandboxes into `generated.json` under `sandboxes`: Riverside
-  Vets, Willow Lane Vets and 23 more (slugs `demo-01` to `demo-25`), each with two vets (Dr. Maya
+- `tools/seedgen` writes 40 identical sandboxes into `generated.json` under `sandboxes`: Riverside
+  Vets, Willow Lane Vets and 38 more (slugs `demo-01` to `demo-40`), each with two vets (Dr. Maya
   Lindqvist manages), five owners, six pets and a year of history. Sam Rivera owns Biscuit (weight
   jumped about 10% three days ago) and Miso (FVRCP booster a month overdue, a booster requested for
   the day after tomorrow, an unread thread). Jordan Blake's Pepper has missed five of seven visits

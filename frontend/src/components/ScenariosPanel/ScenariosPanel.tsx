@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from 'react'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
@@ -72,29 +73,30 @@ export function ScenariosPanel({ open, onClose }: Props) {
             </Typography>
             <List dense disablePadding>
               {scenario.steps.map((step, index) => (
-                <ListItemButton
-                  key={step.key}
-                  className="step"
-                  disabled={going !== null}
-                  onClick={() => void go(step)}
-                  data-testid={`scenario-step-${step.key}`}
-                  data-done={done(step.key)}
-                >
-                  <ListItemIcon className="icon">
-                    {done(step.key) ? (
-                      <DoneIcon color="success" fontSize="small" titleAccess="Done" />
-                    ) : (
-                      <span className="number" aria-hidden="true">
-                        {index + 1}
-                      </span>
-                    )}
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={step.label}
-                    secondary={step.role === 'vet' ? 'As the vet' : 'As the pet owner'}
-                  />
-                  <ChevronIcon className="chevron" fontSize="small" />
-                </ListItemButton>
+                <ListItem key={step.key} disablePadding>
+                  <ListItemButton
+                    className="step"
+                    disabled={going !== null}
+                    onClick={() => void go(step)}
+                    data-testid={`scenario-step-${step.key}`}
+                    data-done={done(step.key)}
+                  >
+                    <ListItemIcon className="icon">
+                      {done(step.key) ? (
+                        <DoneIcon color="success" fontSize="small" titleAccess="Done" />
+                      ) : (
+                        <span className="number" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                      )}
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={step.label}
+                      secondary={step.role === 'vet' ? 'As the vet' : 'As the pet owner'}
+                    />
+                    <ChevronIcon className="chevron" fontSize="small" />
+                  </ListItemButton>
+                </ListItem>
               ))}
             </List>
           </section>

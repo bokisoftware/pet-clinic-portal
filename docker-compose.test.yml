@@ -42,10 +42,10 @@ services:
       db-test: { condition: service_healthy }
     profiles: [test]
 
-  api-e2e:
+  api-e2e: &api-e2e
     build: { context: ./backend, target: runtime }
     command: sh -c "node dist/domain/migrate.js && node dist/domain/seed/index.js && node dist/server.js"
-    environment:
+    environment: &api-e2e-env
       <<: *test-env
       DEMO_MODE: "true"
       DEMO_SESSIONS_PER_IP_HOUR: "1000"
@@ -60,7 +60,7 @@ services:
       retries: 40
     profiles: [e2e]
 
-  web-e2e:
+  web-e2e: &web-e2e
     build: { context: ./frontend, target: runtime }
     environment:
       API_UPSTREAM: api-e2e
@@ -73,12 +73,14 @@ services:
       retries: 40
     profiles: [e2e]
 
-  e2e:
+  e2e: &e2e
+    image: pet-portal-e2e:latest
     build: { context: ./e2e }
     volumes:
       - ./e2e/package.json:/app/package.json
       - ./e2e/tests:/app/tests
       - ./e2e/fixtures:/app/fixtures
+      - ./e2e/stubs:/app/stubs
       - ./e2e/tour:/app/tour
       - ./e2e/playwright.config.ts:/app/playwright.config.ts
       - ./e2e/eslint.config.js:/app/eslint.config.js
@@ -92,6 +94,202 @@ services:
     depends_on:
       web-e2e: { condition: service_healthy }
     profiles: [e2e]
+
+  kafka-e2e:
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms256m
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-e2e:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-e2e:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_LOG_DIRS: /tmp/kafka-logs
+    tmpfs:
+      - /tmp/kafka-logs
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 3s
+      timeout: 10s
+      retries: 40
+      start_period: 10s
+    profiles: [e2e-platform]
+
+  llm-e2e:
+    image: node:24-alpine
+    command: node /stubs/llm.ts
+    volumes:
+      - ./e2e/stubs:/stubs:ro
+    environment:
+      PORT: "8080"
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    profiles: [e2e-platform]
+
+  api-platform-e2e:
+    <<: *api-e2e
+    environment:
+      <<: *api-e2e-env
+      EVENTS_ENABLED: "true"
+      KAFKA_BROKERS: kafka-e2e:9092
+      OUTBOX_BATCH_SIZE: "1000"
+      OUTBOX_POLL_MS: "200"
+      BILLING_URL: http://billing-e2e:8080
+      INSIGHTS_URL: http://insights-e2e:8000
+    depends_on:
+      db-test: { condition: service_healthy }
+      kafka-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
+  billing-e2e:
+    build:
+      context: ./services/billing
+      dockerfile: src/Billing.Api/Dockerfile
+    environment:
+      JWT_SECRET: test-secret-test-secret-test-secret
+      ConnectionStrings__Billing: Host=db-test;Database=billing;Username=pet_portal;Password=pet_portal
+      Kafka__BootstrapServers: kafka-e2e:9092
+      Billing__AutoIssueAfterHours: "24"
+      Billing__AutoPayIssuedOlderThanDays: "21"
+      Billing__AutoIssueGraceMinutes: "0"
+      Billing__SchedulerIntervalSeconds: "5"
+      Kafka__OutboxPollMilliseconds: "200"
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "dotnet", "Billing.Api.dll", "--health"]
+      interval: 3s
+      timeout: 5s
+      start_period: 30s
+      retries: 40
+    depends_on:
+      db-test: { condition: service_healthy }
+      kafka-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
+  insights-e2e:
+    build: { context: ./services, dockerfile: insights/Dockerfile }
+    environment:
+      JWT_SECRET: test-secret-test-secret-test-secret
+      DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@db-test:5432/insights
+      KAFKA_BOOTSTRAP_SERVERS: kafka-e2e:9092
+      AI_BASE_URL: http://llm-e2e:8080/v1
+      AI_REASONING_EFFORT: none
+      AI_TIMEOUT_SECONDS: "20"
+      LOG_LEVEL: WARNING
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    depends_on:
+      db-test: { condition: service_healthy }
+      kafka-e2e: { condition: service_healthy }
+      llm-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
+  documents-e2e:
+    build: { context: ./services, dockerfile: documents/Dockerfile }
+    environment:
+      JWT_SECRET: test-secret-test-secret-test-secret
+      DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@db-test:5432/documents
+      KAFKA_BOOTSTRAP_SERVERS: kafka-e2e:9092
+      API_BASE_URL: http://api-platform-e2e:3000
+      BILLING_BASE_URL: http://billing-e2e:8080
+      LOG_LEVEL: WARNING
+      PORT: "8000"
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    depends_on:
+      db-test: { condition: service_healthy }
+      kafka-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
+  web-platform-e2e:
+    <<: *web-e2e
+    environment:
+      API_UPSTREAM: api-platform-e2e
+      BILLING_UPSTREAM: billing-e2e
+      INSIGHTS_UPSTREAM: insights-e2e
+      DOCUMENTS_UPSTREAM: documents-e2e
+    depends_on:
+      api-platform-e2e: { condition: service_healthy }
+      billing-e2e: { condition: service_healthy }
+      insights-e2e: { condition: service_healthy }
+      documents-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
+  outbox-drained-e2e:
+    image: pgvector/pgvector:pg16
+    environment:
+      PGPASSWORD: pet_portal
+    command:
+      - sh
+      - -c
+      - |
+        q() { psql -h db-test -U pet_portal -d pet_portal_test -tAc "$$1" 2>/dev/null; }
+        until [ "$$(q "select count(*) from outbox_events")" -gt 0 ] 2>/dev/null \
+          && [ "$$(q "select count(*) from outbox_events where published_at is null and dead_at is null")" = 0 ]; do
+          sleep 2
+        done
+        echo "api outbox drained"
+    depends_on:
+      api-platform-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
+  consumers-caught-up-e2e:
+    image: apache/kafka:4.1.0
+    command:
+      - sh
+      - -c
+      - |
+        groups="--group api --group billing --group insights --group documents"
+        state() {
+          /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka-e2e:9092 --describe $$groups 2>/dev/null \
+            | awk '$$3 ~ /^[0-9]+$$/ { rows++; if ($$4 == "-") { if ($$5 > 0) open++ } else lag += $$6 } END { print rows+0, open+0, lag+0 }'
+        }
+        quiet=0
+        while [ "$$quiet" -lt 3 ]; do
+          set -- $$(state)
+          if [ "$$1" -gt 0 ] && [ "$$2" = 0 ] && [ "$$3" = 0 ]; then quiet=$$((quiet + 1)); else quiet=0; echo "partitions $$1, uncommitted $$2, lag $$3"; fi
+          sleep 3
+        done
+        echo "billing, insights, documents and api consumers caught up"
+    depends_on:
+      outbox-drained-e2e: { condition: service_completed_successfully }
+      billing-e2e: { condition: service_healthy }
+      insights-e2e: { condition: service_healthy }
+      documents-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
+  e2e-platform:
+    <<: *e2e
+    environment:
+      BASE_URL: "http://web-platform-e2e"
+      API_URL: "http://api-platform-e2e:3000"
+      SEED_MANIFEST: /app/seed-manifest.json
+      NODE_OPTIONS: --dns-result-order=ipv4first
+      E2E_STACK: platform
+    depends_on:
+      web-platform-e2e: { condition: service_healthy }
+      consumers-caught-up-e2e: { condition: service_completed_successfully }
+    profiles: [e2e-platform]
 
 volumes:
   api_node_modules:

@@ -21,18 +21,18 @@ jobs:
       matrix:
         language: [javascript-typescript, python, csharp]
     steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: github/codeql-action/init@4bfa242aa49c5f7c6770b98670d354a7dfac05f8
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@4bfa242aa49c5f7c6770b98670d354a7dfac05f8
 
   secrets:
     name: gitleaks over the history
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
       - run: docker run --rm -v "$PWD":/repo zricethezav/gitleaks:v8.28.0 git /repo --redact --verbose
@@ -41,7 +41,7 @@ jobs:
     name: Trivy on the production images
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - run: cp backend/.env.example backend/.env
       - run: docker compose -f docker-compose.yml -f docker-compose.serve.yml build api web billing insights documents
       - run: |
@@ -54,14 +54,14 @@ jobs:
     name: OWASP ZAP baseline against the running stack
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - run: cp backend/.env.example backend/.env
       - run: docker compose -f docker-compose.yml -f docker-compose.test.yml --profile e2e up -d --build --wait web-e2e
       - run: |
           docker run --rm --network pet-portal_default -v "$PWD":/zap/wrk:rw ghcr.io/zaproxy/zaproxy:2.16.1 \
             zap-baseline.py -t http://web-e2e -r zap-report.html -I
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: zap-report
           path: zap-report.html

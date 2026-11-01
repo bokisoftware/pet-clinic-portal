@@ -1,0 +1,72 @@
+x-glitchtip-env: &glitchtip-env
+  DATABASE_URL: postgres://glitchtip:glitchtip@glitchtip-db:5432/glitchtip
+  VALKEY_URL: redis://glitchtip-valkey:6379
+  SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-dev-only-glitchtip-secret-key-change-me}
+  GLITCHTIP_DOMAIN: http://localhost:${GLITCHTIP_PORT:-8010}
+  DEFAULT_FROM_EMAIL: glitchtip@localhost
+  EMAIL_URL: consolemail://
+  ENABLE_USER_REGISTRATION: "true"
+  ENABLE_ORGANIZATION_CREATION: "true"
+  VTASKS_CONCURRENCY: "2"
+  LOG_LEVEL: WARNING
+
+services:
+  api:
+    environment:
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-local}
+
+  web:
+    build:
+      args:
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+    environment:
+      VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+
+  glitchtip-db:
+    image: postgres:18-alpine
+    profiles: [errors]
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: glitchtip
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtip_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  glitchtip-valkey:
+    image: valkey/valkey:9-alpine
+    profiles: [errors]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  glitchtip:
+    image: glitchtip/glitchtip:6.2.6
+    profiles: [errors]
+    command: ./bin/run-all-in-one.sh
+    environment: *glitchtip-env
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${GLITCHTIP_PORT:-8010}:8000"
+    volumes:
+      - glitchtip_uploads:/code/uploads
+    depends_on:
+      glitchtip-db: { condition: service_healthy }
+      glitchtip-valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "python3 /code/healthcheck.py || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  glitchtip_pgdata:
+  glitchtip_uploads:

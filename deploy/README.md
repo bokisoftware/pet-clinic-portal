@@ -5,8 +5,9 @@ uses:
 
 - `k8s/`: Kubernetes manifests built with kustomize.
 - `podman/`: one pod for `podman kube play`.
-- `telemetry/`: OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana config for
-  `docker-compose.telemetry.yml` (ADR 0025).
+- `telemetry/`: OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana config, shared by
+  `docker-compose.telemetry.yml` (ADR 0025), the k8s `telemetry` component and the Podman
+  telemetry pods. Its `kustomization.yaml` turns the files into ConfigMaps.
 
 Both run the same seven workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
 insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
@@ -33,7 +34,11 @@ With Podman: `make podman-images`.
 | `k8s/components/seed` | The demo `seed` Job (runs the migrations in an init container first) |
 | `k8s/components/local-models` | llm, embed and rerank (llama.cpp, CUDA) and the api settings that point at them |
 | `k8s/components/api-scaling` | HorizontalPodAutoscaler (2 to 4) and PodDisruptionBudget for the api |
+| `k8s/components/demo` | Public demo mode for the api: `DEMO_MODE`, `TRUST_PROXY`, `JWT_ACCESS_TTL=15m` (shorter than the 120 minute lease), the `DEMO_*` limits, and Turnstile keys and the IP salt from the Secret `petportal-demo` |
+| `k8s/components/telemetry` | OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana (configs from `telemetry/`), and the `OTEL_*` settings for api, billing, insights and documents |
 | `k8s/overlays/local` | kind: images `:local`, seed, ingress-nginx, one web replica, `COOKIE_SECURE=false`, dev secrets |
+| `k8s/overlays/local-demo` | `local` plus the demo component and a dev `petportal-demo` Secret (no Turnstile) |
+| `k8s/overlays/local-telemetry` | `local` plus the telemetry component |
 | `k8s/overlays/cluster` | Template for a real cluster: registry images, real secrets, real host |
 
 Every workload runs as a non-root user with a read-only root filesystem, no capabilities and the
@@ -47,14 +52,36 @@ Postgres `pg_isready`; Kafka `kafka-broker-api-versions.sh` for readiness.
 
 ## Run on kind
 
-Needs `kind`, `kubectl` (kustomize is built in) and Docker. `make kube-up` builds the images
-and runs these steps; `make kube-down` deletes the cluster. By hand:
+Needs `kind`, `kubectl` (kustomize is built in) and Docker. Tested with kubectl v1.37.2 and kind
+v0.33.0 (node image Kubernetes v1.37.0), installed into `~/.local/bin` from the release binaries
+after checking their published SHA-256 files:
+
+```sh
+curl -fsSLO https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl
+curl -fsSLO https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl.sha256
+echo "$(cat kubectl.sha256)  kubectl" | sha256sum -c
+curl -fsSLO https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+curl -fsSLO https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64.sha256sum
+sha256sum -c kind-linux-amd64.sha256sum
+install -m 0755 kubectl ~/.local/bin/kubectl
+install -m 0755 kind-linux-amd64 ~/.local/bin/kind
+```
+
+`make kube-up` builds the images and runs these steps; `make kube-down` deletes the cluster.
+`KUBE_OVERLAY` picks another overlay, for example
+`make kube-up KUBE_OVERLAY=deploy/k8s/overlays/local-demo`. Before applying, `kube-up` deletes
+the `migrate` and `seed` Jobs, because a Job's pod template cannot change once created and every
+ConfigMap or image change renames what it refers to. So each `kube-up` runs the migrations and
+the seed again, which resets the demo data. It also retries `kubectl apply` for up to a minute:
+right after the ingress-nginx controller reports ready, its admission webhook can still refuse
+connections, which fails the Ingress. By hand:
 
 ```sh
 kind create cluster --name petportal --config deploy/k8s/overlays/local/kind-cluster.yaml
 kind load docker-image --name petportal petportal/api:local petportal/web:local petportal/billing:local petportal/insights:local petportal/documents:local
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
 kubectl -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
+kubectl -n petportal delete job migrate seed --ignore-not-found
 kubectl apply -k deploy/k8s/overlays/local
 kubectl -n petportal wait --for=condition=complete job/migrate job/seed --timeout=600s
 ```
@@ -68,6 +95,23 @@ minute of the seed finishing.
 
 Remove everything with `kind delete cluster --name petportal`.
 
+Switching overlays on a running cluster works with `kubectl apply -k` after deleting the two
+Jobs. Resources that only the other overlay has (for example the telemetry Deployments) stay
+until deleted.
+
+### What a kind run covers
+
+`make kube-up` on WSL2 with Docker, then through the ingress on
+http://petportal.localtest.me:18080: the SPA loads, `GET /api/v1/health` returns
+`{"status":"ok","db":"ok"}`, `POST /api/v1/auth/login` as `ben.carter@test.com` / `Passw0rd!`
+returns a token and `GET /api/v1/me` the vet, `/api/billing/health`, `/api/insights/health` and
+`/api/documents/health` report database and Kafka up, and billing invoices appear once billing
+has worked through the seed's events (a few minutes). With `local-demo`,
+`POST /api/v1/demo/start` hands out a sandbox; with `local`, it answers 403 because demo mode is
+off. With `local-telemetry`, Tempo and Loki receive the api's traces and logs, Prometheus
+scrapes the collector, and Grafana loads its datasources and dashboard
+(`kubectl -n petportal port-forward svc/grafana 3001:3000`).
+
 ## Run on another cluster
 
 1. Push the five images to a registry and set their names and tags in
@@ -80,6 +124,22 @@ Remove everything with `kind delete cluster --name petportal`.
 
 The cluster overlay does not include the seed; add `../../components/seed` under `components:` for
 demo data. The seed truncates every api table, so never add it to a cluster with real data.
+
+For a public demo, add `../../components/demo` (with the seed) under `components:`, then either
+`cp deploy/k8s/components/demo/demo-secrets.env.example
+deploy/k8s/overlays/cluster/demo-secrets.env`, fill it in (it is git-ignored) and add
+
+```yaml
+secretGenerator:
+  - name: petportal-demo
+    envs: [demo-secrets.env]
+```
+
+or create the Secret by hand:
+`kubectl -n petportal create secret generic petportal-demo --from-literal=TURNSTILE_SITE_KEY=... --from-literal=TURNSTILE_SECRET=... --from-literal=DEMO_IP_SALT=...`.
+Every key is optional; without Turnstile keys the demo start has no challenge. Behind a proxy
+that rewrites `X-Forwarded-For`, such as Cloudflare, set `DEMO_TRUST_CF_IP=true` by merging it
+into `api-config` the way the demo component does.
 
 Assumptions: a default StorageClass for the two 5 Gi PVCs, cluster DNS at
 `kube-dns.kube-system.svc.cluster.local` with the domain `cluster.local`, and the namespace
@@ -129,8 +189,8 @@ This component renders and validates but was not run on a cluster.
 
 ## Check the manifests
 
-`make kube-check` renders `overlays/local` and validates it with kubeconform (pinned in the
-Makefile). Without a local kubectl:
+`make kube-check` renders `overlays/local`, `overlays/local-demo` and `overlays/local-telemetry`
+and validates them with kubeconform (pinned in the Makefile). Without a local kubectl:
 `make kube-check KUBECTL="docker run --rm -v $PWD/deploy:/deploy:ro -w / registry.k8s.io/kubectl:v1.34.1"`.
 
 ## Telemetry
@@ -145,9 +205,16 @@ Makefile). Without a local kubectl:
 | `telemetry/prometheus.yml` | Scrapes the collector; compose keeps 3 days |
 | `telemetry/grafana/` | Datasources and the dashboard in `grafana/dashboards/petportal.json` |
 
-Grafana listens on http://127.0.0.1:3001 (`GRAFANA_PORT`), anonymous read-only. Only the api sends
-telemetry (`OTEL_EXPORTER_OTLP_ENDPOINT`); billing, insights and documents do not yet. The k8s and
-Podman manifests do not include the telemetry stack.
+Grafana listens on http://127.0.0.1:3001 (`GRAFANA_PORT`), anonymous read-only. The overlay
+sets `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`,
+`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`
+on api, billing, insights and documents, so it works the same with `make up` and `make serve`.
+
+Kubernetes: add `../../components/telemetry` to an overlay (`overlays/local-telemetry` does). The
+five workloads keep their data in `emptyDir`, so traces, logs and metrics are lost when a pod
+restarts. Grafana has no Ingress; reach it with
+`kubectl -n petportal port-forward svc/grafana 3001:3000`. Podman: `TELEMETRY=1 make podman-up`,
+see [podman/README.md](podman/README.md).
 
 ## Podman
 

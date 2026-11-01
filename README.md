@@ -121,7 +121,7 @@ Host ports move with the variables in the root `.env` (see `.env.example`).
 
 `make reset` loads two years of history for four showcase clinics: 14 vets, about 490 owners, 740
 pets, 8,900 appointments and 18,000 records, generated deterministically by `tools/seedgen`
-(Python), plus the 25 small sandbox clinics of the demo. Replaying those events gives billing about
+(Python), plus the 40 small sandbox clinics of the demo. Replaying those events gives billing about
 8,500 invoices and gives insights its training data.
 The login pages have a "Try a demo account" button (`VITE_DEMO_ACCOUNTS=false` hides it; the admin
 entry appears only with `VITE_DEMO_ADMIN=true`, which the dev stack sets). Every seeded password
@@ -161,8 +161,32 @@ and the budgets: [`docs/demo-mode.md`](docs/demo-mode.md).
 
 `TELEMETRY=1` in the root `.env` makes `make up` and `make serve` also start an OpenTelemetry
 Collector, Tempo, Loki, Prometheus and Grafana (ADR 0025). Grafana is on http://127.0.0.1:3001
-with a provisioned Pet Portal dashboard. Only the api is instrumented so far, and it exports from
-the production image (`make serve`); the dev api under `tsx watch` does not load the SDK.
+with a provisioned Pet Portal dashboard. The api, billing, insights and documents export traces,
+metrics and logs whenever `OTEL_EXPORTER_OTLP_ENDPOINT` is set, in development and production
+images. Trace context travels through each service's outbox and the Kafka `traceparent` header, so
+a booking is one trace from the api through billing and insights and back.
+
+## Error tracking
+
+`ERRORS=1` in the root `.env` adds GlitchTip (Sentry-compatible) on http://127.0.0.1:8010
+(`GLITCHTIP_PORT`), with its own Postgres and Valkey. Register (the first account is the admin),
+create an organisation and one project for the api and one for the web, and put the DSNs in
+`.env`:
+
+- `SENTRY_DSN` for the api. The api runs in Docker, so use the container name as the host:
+  `http://<key>@glitchtip:8000/<id>`.
+- `VITE_SENTRY_DSN` for the web app, as GlitchTip shows it (`http://<key>@localhost:8010/<id>`).
+  It is a build argument, so rebuild the web image after changing it.
+
+The api reports server errors (5xx, except "demo is busy") and the web app reports crashes; neither
+sends request bodies, headers, query strings or IP addresses. With empty DSNs nothing is sent.
+
+## Credentials and network exposure
+
+Every password, key and secret, where it lives and how to change it:
+[`docs/credentials-and-secrets.md`](docs/credentials-and-secrets.md). Every published port except
+the web app binds to `BIND_ADDR` (127.0.0.1 by default), so the databases, Kafka, the model
+servers, Grafana, GlitchTip and the debugger are not reachable from other machines.
 
 ## What each portal does
 
@@ -239,9 +263,13 @@ latest file. Contains public sector information licensed under the Open Governme
   API with `NODE_ENV=production` on `0.0.0.0:${WEB_PORT}`; any device on the tailnet opens
   `http://<tailscale-ip>:${WEB_PORT}`. The connection is plain HTTP inside WireGuard, so
   `docker-compose.serve.yml` sets `COOKIE_SECURE=false`. `make up` switches back.
-- **Kubernetes:** `deploy/k8s` (kustomize). `make kube-up` creates a kind cluster with ingress-nginx
-  and the local overlay at http://petportal.localtest.me:18080; `make kube-check` validates the
-  manifests with kubeconform; `make kube-down` deletes the cluster. Any other cluster:
+- **Kubernetes:** `deploy/k8s` (kustomize). Needs `kubectl` (1.37) and `kind` (0.33) on the host.
+  `make kube-up` builds the images, creates a kind cluster with ingress-nginx and deploys the
+  overlay named by `KUBE_OVERLAY` (`local` by default; `local-demo` for demo mode, `local-telemetry`
+  for the telemetry stack) at http://petportal.localtest.me:18080; every run re-seeds.
+  `make kube-check` validates all overlays with kubeconform; `make kube-down` deletes the cluster.
+  All three local overlays have been deployed and smoke-tested on kind (web, api, login, billing,
+  insights and documents health, invoices from events, the demo, Grafana). Any other cluster:
   `deploy/k8s/overlays/cluster`. Details in `deploy/README.md`.
 - **Podman:** `make podman-images podman-up` runs the stack as one pod with `podman kube play` at
   http://localhost:8088.
@@ -252,7 +280,9 @@ latest file. Contains public sector information licensed under the Open Governme
 |---|---|
 | `make check` | typecheck, lint (ESLint, Stylelint, Prettier), layer rules (dependency-cruiser), component structure, the audit script, api and web unit tests |
 | `make test-int` | api integration tests against a disposable Postgres, including the outbox triggers validated against the event schemas |
-| `make test-e2e` | Playwright against the production images of the api and web with demo mode on and the fake AI provider, a desktop and a phone project; Kafka, billing, insights and documents are not in that stack, so specs that need billing mock it |
+| `make test-e2e` | Playwright against the production images of the api and web with demo mode on and the fake AI provider: desktop and phone specs, axe accessibility checks on every main page at both sizes (serious and critical findings fail), and screenshot comparisons at 1440 and 390 px; Kafka, billing, insights and documents are not in that stack, so specs that need billing mock it |
+| `make test-e2e-platform` | Playwright against the whole platform (Kafka, billing, insights, documents, a stub model): a visit becomes an invoice the owner pays, uploads and PDFs, records import from the sample letter |
+| `make test-e2e-snapshots` | regenerate the screenshot baselines inside the Playwright container |
 | `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, billing 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
 | `make seedgen-check` / `make meddata-check` | ruff, mypy and pytest for the two Python tools |
 | `make ui-tour` | screenshots of every page of the running dev stack at 1440 and 390 px; fails on console errors |
@@ -263,8 +293,9 @@ Documents: `make -C services/documents check` (same tools; PDF tests need Pango 
 the image ships).
 
 CI (`.github/workflows/`): `ci` runs `make check`, `make test-int`, api and web coverage, billing,
-insights, documents, seedgen and meddata; `e2e` runs `make test-e2e` and publishes the report to
-GitHub Pages from `main`; `security` runs CodeQL (TypeScript, Python, C#), gitleaks over the
+insights, documents, the shared Python package, seedgen and meddata; `e2e` runs e2e typecheck and
+lint, `make test-e2e` (report published to GitHub Pages from `main`) and, on `main` and nightly,
+`make test-e2e-platform`; `security` runs CodeQL (TypeScript, Python, C#), gitleaks over the
 history, Trivy on the production images and an OWASP ZAP baseline against the end-to-end stack.
 
 ## Commands

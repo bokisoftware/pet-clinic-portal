@@ -40,8 +40,8 @@ describe('seed runner', () => {
     const result = await runSeed(app.deps.db, new FakeProvider())
     expect(result.appointments).toBeGreaterThan(3000)
     expect(result.records).toBeGreaterThan(5000)
-    expect(result.clinics).toBe(29)
-    expect(result.demo_sandboxes).toBe(25)
+    expect(result.clinics).toBe(44)
+    expect(result.demo_sandboxes).toBe(40)
     const overlaps = await app.deps.db.execute(sql`
       select count(*)::int as n from appointments a
       join appointments b on a.vet_user_id = b.vet_user_id and a.id < b.id
@@ -51,7 +51,7 @@ describe('seed runner', () => {
     const managers = await app.deps.db.execute(
       sql`select count(distinct clinic_id)::int as n from users where is_manager and role = 'vet'`,
     )
-    expect(managers.rows[0]).toEqual({ n: 29 })
+    expect(managers.rows[0]).toEqual({ n: 44 })
     const sandboxStates = await app.deps.db.execute(sql`
       select
         count(*) filter (where exists (
@@ -65,7 +65,7 @@ describe('seed runner', () => {
         count(*) filter (where exists (
           select 1 from conversations c where c.clinic_id = s.clinic_id and c.status = 'open'))::int as threads
       from demo_sandboxes s`)
-    expect(sandboxStates.rows[0]).toEqual({ requested: 25, soon: 25, overdue: 25, threads: 25 })
+    expect(sandboxStates.rows[0]).toEqual({ requested: 40, soon: 40, overdue: 40, threads: 40 })
     const [sandboxVet] = await app.deps.db
       .execute<{ email: string }>(
         sql`select u.email from demo_sandboxes s join users u on u.id = s.vet_user_id limit 1`,

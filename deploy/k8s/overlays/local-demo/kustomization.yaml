@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: petportal
+
+resources:
+  - ../local
+
+components:
+  - ../../components/demo
+
+secretGenerator:
+  - name: petportal-demo
+    envs: [demo-secrets.dev.env]

@@ -1,6 +1,7 @@
 services:
   api:
     image: pet-portal-api:serve
+    restart: unless-stopped
     environment:
       NODE_ENV: production
       LOG_LEVEL: info
@@ -8,6 +9,22 @@ services:
 
   web:
     image: pet-portal-web:serve
+    restart: unless-stopped
+
+  db:
+    restart: unless-stopped
+
+  kafka:
+    restart: unless-stopped
+
+  billing:
+    restart: unless-stopped
+
+  insights:
+    restart: unless-stopped
+
+  documents:
+    restart: unless-stopped
 
   migrate:
     image: pet-portal-migrate:serve

@@ -14,7 +14,7 @@ small machine.
 
 ## Decision
 
-- **A pool of sandbox clinics.** `tools/seedgen` generates 25 identical small clinics (a manager
+- **A pool of sandbox clinics.** `tools/seedgen` generates 40 identical small clinics (a manager
   vet, a second vet, five owners, six pets, a year of history) next to the four large showcase
   clinics. Each one is seeded so every feature has something to show on the first click: an overdue
   vaccination, a weight anomaly, a recent visit with an unpaid invoice, a likely no-show tomorrow, a
@@ -44,8 +44,8 @@ small machine.
   spent the request is answered by the fake provider and flagged with `x-ai-fallback`, and the
   banner says so.
 - **Reset.** `make demo-reset` at 03:00 UTC rebuilds everything, the same way `make reset` does.
-  During the day a returned sandbox is handed on as it is; with 25 sandboxes and least recently used
-  first, that happens only after 25 sessions.
+  During the day a returned sandbox is handed on as it is; with 40 sandboxes and least recently used
+  first, that happens only after 40 sessions.
 
 ## Consequences
 

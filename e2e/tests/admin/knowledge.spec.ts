@@ -43,6 +43,7 @@ test.describe('admin knowledge base', () => {
     await row.getByTestId('article-title').click()
     await page.getByTestId('article-published-switch').click()
     await page.getByTestId('save-article-button').click()
+    await expect(page.getByText('Saved', { exact: true })).toBeVisible()
     await expect(page.getByTestId('save-article-button')).toBeDisabled()
     await page.getByTestId('back-to-knowledge-link').click()
     await expect(row.getByTestId('article-status')).toHaveText('draft')

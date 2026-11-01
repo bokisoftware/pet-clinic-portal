@@ -1,0 +1,155 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: otel-collector
+  labels:
+    app.kubernetes.io/name: otel-collector
+    app.kubernetes.io/part-of: petportal
+spec:
+  restartPolicy: Always
+  containers:
+  - name: otel-collector
+    image: docker.io/otel/opentelemetry-collector-contrib:0.138.0
+    imagePullPolicy: IfNotPresent
+    args:
+    - --config=/etc/otelcol/config.yaml
+    volumeMounts:
+    - name: v0
+      mountPath: /etc/otelcol/config.yaml
+      readOnly: true
+  volumes:
+  - name: v0
+    hostPath:
+      path: __TELEMETRY_DIR__/otel-collector.yaml
+      type: File
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tempo
+  labels:
+    app.kubernetes.io/name: tempo
+    app.kubernetes.io/part-of: petportal
+spec:
+  restartPolicy: Always
+  containers:
+  - name: tempo
+    image: docker.io/grafana/tempo:2.9.0
+    imagePullPolicy: IfNotPresent
+    args:
+    - -config.file=/etc/tempo.yaml
+    volumeMounts:
+    - name: v0
+      mountPath: /etc/tempo.yaml
+      readOnly: true
+    - name: v1
+      mountPath: /var/tempo
+  volumes:
+  - name: v0
+    hostPath:
+      path: __TELEMETRY_DIR__/tempo.yaml
+      type: File
+  - name: v1
+    emptyDir: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: loki
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/part-of: petportal
+spec:
+  restartPolicy: Always
+  containers:
+  - name: loki
+    image: docker.io/grafana/loki:3.5.7
+    imagePullPolicy: IfNotPresent
+    args:
+    - -config.file=/etc/loki/config.yaml
+    volumeMounts:
+    - name: v0
+      mountPath: /etc/loki/config.yaml
+      readOnly: true
+    - name: v1
+      mountPath: /loki
+  volumes:
+  - name: v0
+    hostPath:
+      path: __TELEMETRY_DIR__/loki.yaml
+      type: File
+  - name: v1
+    emptyDir: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: prometheus
+  labels:
+    app.kubernetes.io/name: prometheus
+    app.kubernetes.io/part-of: petportal
+spec:
+  restartPolicy: Always
+  containers:
+  - name: prometheus
+    image: docker.io/prom/prometheus:v3.7.3
+    imagePullPolicy: IfNotPresent
+    args:
+    - --config.file=/etc/prometheus/prometheus.yml
+    - --storage.tsdb.retention.time=3d
+    volumeMounts:
+    - name: v0
+      mountPath: /etc/prometheus/prometheus.yml
+      readOnly: true
+    - name: v1
+      mountPath: /prometheus
+  volumes:
+  - name: v0
+    hostPath:
+      path: __TELEMETRY_DIR__/prometheus.yml
+      type: File
+  - name: v1
+    emptyDir: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grafana
+  labels:
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/part-of: petportal
+spec:
+  restartPolicy: Always
+  containers:
+  - name: grafana
+    image: docker.io/grafana/grafana:12.2.1
+    imagePullPolicy: IfNotPresent
+    env:
+    - name: GF_AUTH_ANONYMOUS_ENABLED
+      value: 'true'
+    - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+      value: Viewer
+    - name: GF_ANALYTICS_REPORTING_ENABLED
+      value: 'false'
+    - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+      value: 'false'
+    ports:
+    - containerPort: 3000
+      hostPort: 3001
+      hostIP: 127.0.0.1
+    volumeMounts:
+    - name: v0
+      mountPath: /etc/grafana/provisioning
+      readOnly: true
+    - name: v1
+      mountPath: /var/lib/grafana/dashboards
+      readOnly: true
+  volumes:
+  - name: v0
+    hostPath:
+      path: __TELEMETRY_DIR__/grafana/provisioning
+      type: Directory
+  - name: v1
+    hostPath:
+      path: __TELEMETRY_DIR__/grafana/dashboards
+      type: Directory

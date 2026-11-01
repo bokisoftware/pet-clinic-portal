@@ -7,7 +7,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: uv
-    directories: [/services/insights, /services/documents]
+    directories: [/services/shared, /services/insights, /services/documents]
     schedule: { interval: weekly }
   - package-ecosystem: nuget
     directory: /services/billing

@@ -17,7 +17,7 @@ from seedgen.generate import (
     to_minutes,
 )
 
-SANDBOX_COUNT = 25
+SANDBOX_COUNT = 40
 SANDBOX_HISTORY_DAYS = 365
 SANDBOX_RANDOM_OWNERS = 3
 SANDBOX_TIMEZONE = "Europe/London"
@@ -65,6 +65,21 @@ SANDBOX_NAMES = (
     "Wren Valley Vets",
     "Juniper Vets",
     "Bluebell Vets",
+    "Orchard Road Vets",
+    "Hazelmere Animal Clinic",
+    "Kestrel Vets",
+    "Linden Pet Clinic",
+    "Moorfield Vets",
+    "Nettlebed Vets",
+    "Oak Hill Animal Hospital",
+    "Primrose Vets",
+    "Quayside Vets",
+    "Redbrook Pet Care",
+    "Saltmarsh Vets",
+    "Tanglewood Vets",
+    "Upton Animal Clinic",
+    "Valley Road Vets",
+    "Westbury Vets",
 )
 
 

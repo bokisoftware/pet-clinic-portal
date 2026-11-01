@@ -4,8 +4,8 @@ Date: 2026-11-01
 
 ## Status
 
-Accepted, partly implemented: only the api is instrumented; billing, insights, documents and
-error tracking are not yet.
+Accepted. The api, billing, insights and documents are instrumented; error tracking with GlitchTip
+is set up as described in the README.
 
 ## Context
 

@@ -11,9 +11,10 @@ export
 AI_COMPOSE   := $(if $(filter openrouter,$(AI)),-f docker-compose.openrouter.yml,)
 DEMO_COMPOSE := $(if $(filter 1 true,$(DEMO)),-f docker-compose.demo.yml,)
 TELEMETRY_COMPOSE := $(if $(filter 1 true,$(TELEMETRY)),-f docker-compose.telemetry.yml,)
+ERRORS_COMPOSE := $(if $(filter 1 true,$(ERRORS)),-f docker-compose.errors.yml,)
 COMPOSE_BASE := docker compose -f docker-compose.yml
-COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE)
-COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE)
+COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE)
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE)
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
@@ -21,6 +22,7 @@ PYTHON_IMAGE := python:3.12-slim
 PYTHON_TOOL  := docker run --rm -v $(CURDIR):/repo $(PYTHON_IMAGE) sh -c
 SEED_DIR     := backend/src/domain/seed
 TELEMETRY_SERVICES := otel-collector tempo loki prometheus grafana
+ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
 
 .PHONY: help up serve down reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
@@ -34,13 +36,15 @@ help: ## list targets
 backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
-up: backend/.env ## db + kafka + local models + api (watch) + web (vite); TELEMETRY=1 adds the telemetry stack
+up: backend/.env ## db + kafka + local models + api (watch) + web (vite); TELEMETRY=1 adds the telemetry stack, ERRORS=1 GlitchTip
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d $(TELEMETRY_SERVICES))
+	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d $(ERRORS_SERVICES))
 	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing insights documents llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
+	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing insights documents llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
@@ -113,10 +117,26 @@ test-int: ## backend integration tests (real postgres)
 test-web: ## frontend unit tests
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm test
 
-test-e2e: ## playwright against the production images
+E2E_COMPOSE          := $(COMPOSE_TEST) -p pet-portal-e2e --profile e2e
+E2E_PLATFORM_COMPOSE := $(COMPOSE_TEST) -p pet-portal-e2e-platform --profile e2e-platform
+
+.PHONY: test-e2e-platform test-e2e-snapshots
+
+test-e2e: ## playwright against the production images (api + web, fake AI, demo mode), with axe and screenshots
 	mkdir -p e2e/report
-	$(COMPOSE_TEST) --profile e2e up --build --abort-on-container-exit --exit-code-from e2e e2e; \
-	status=$$?; $(COMPOSE_TEST) --profile e2e rm -sf e2e web-e2e api-e2e; exit $$status
+	$(E2E_COMPOSE) up --build --abort-on-container-exit --exit-code-from e2e e2e; \
+	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
+
+test-e2e-platform: ## playwright against api + web + Kafka, billing, insights and documents (tests/platform)
+	mkdir -p e2e/report/platform
+	$(E2E_PLATFORM_COMPOSE) up --build --abort-on-container-exit --exit-code-from e2e-platform e2e-platform; \
+	status=$$?; $(E2E_PLATFORM_COMPOSE) down -v --remove-orphans; exit $$status
+
+test-e2e-snapshots: ## regenerate the screenshot baselines in tests/visual inside the Playwright image
+	mkdir -p e2e/report
+	$(E2E_COMPOSE) build e2e
+	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=visual --project=visual-phone --update-snapshots; \
+	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
 
 ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px into e2e/report/tour (TOUR_AI=1 also asks the models)
 	$(COMPOSE_TEST) build e2e
@@ -193,21 +213,24 @@ INGRESS_NGINX := https://raw.githubusercontent.com/kubernetes/ingress-nginx/cont
 KUBECONFORM  := ghcr.io/yannh/kubeconform:v0.7.0
 KUBE_VERSION := 1.34.0
 KUBE_LOCAL   := deploy/k8s/overlays/local
+KUBE_OVERLAY ?= $(KUBE_LOCAL)
+KUBE_CHECK_OVERLAYS := deploy/k8s/overlays/local deploy/k8s/overlays/local-demo deploy/k8s/overlays/local-telemetry
 KUBE_URL     := http://petportal.localtest.me:18080
 
 kube-images: backend/.env ## build the runtime images as petportal/<name>:local
 	$(COMPOSE_BASE) -p petportal-kube --profile platform build $(KUBE_IMAGES)
 	for n in $(KUBE_IMAGES); do docker tag petportal-kube-$$n petportal/$$n:local; done
 
-kube-check: ## render the local overlay and validate it with kubeconform
-	set -o pipefail; $(KUBECTL) kustomize $(KUBE_LOCAL) | docker run --rm -i $(KUBECONFORM) -strict -summary -kubernetes-version $(KUBE_VERSION) -
+kube-check: ## render the local, local-demo and local-telemetry overlays and validate them with kubeconform
+	set -o pipefail; for o in $(KUBE_CHECK_OVERLAYS); do echo "$$o"; $(KUBECTL) kustomize $$o | docker run --rm -i $(KUBECONFORM) -strict -summary -kubernetes-version $(KUBE_VERSION) - || exit 1; done
 
-kube-up: kube-images ## kind cluster with ingress-nginx and the local overlay on http://petportal.localtest.me:18080
+kube-up: kube-images ## kind cluster with ingress-nginx and KUBE_OVERLAY (default overlays/local) on http://petportal.localtest.me:18080
 	$(KIND) get clusters | grep -qx $(KIND_CLUSTER) || $(KIND) create cluster --name $(KIND_CLUSTER) --config $(KUBE_LOCAL)/kind-cluster.yaml --wait 120s
 	$(KIND) load docker-image --name $(KIND_CLUSTER) $(foreach n,$(KUBE_IMAGES),petportal/$(n):local)
 	$(KUBECTL) apply -f $(INGRESS_NGINX)
 	$(KUBECTL) -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
-	$(KUBECTL) apply -k $(KUBE_LOCAL)
+	$(KUBECTL) -n petportal delete job migrate seed --ignore-not-found
+	ok=0; for i in 1 2 3 4 5 6 7 8 9 10; do $(KUBECTL) apply -k $(KUBE_OVERLAY) && ok=1 && break; sleep 6; done; [ $$ok = 1 ]
 	$(KUBECTL) -n petportal wait --for=condition=complete job/migrate job/seed --timeout=600s
 	for d in $(KUBE_IMAGES); do $(KUBECTL) -n petportal rollout status deployment/$$d --timeout=300s; done
 	@echo "web: $(KUBE_URL)"
@@ -219,8 +242,8 @@ podman-images: ## build the runtime images with podman as petportal/<name>:local
 	podman build --target runtime -t petportal/api:local backend
 	podman build --target runtime -t petportal/web:local frontend
 	podman build -t petportal/billing:local -f services/billing/src/Billing.Api/Dockerfile services/billing
-	podman build -t petportal/insights:local services/insights
-	podman build -t petportal/documents:local services/documents
+	podman build -t petportal/insights:local -f services/insights/Dockerfile services
+	podman build -t petportal/documents:local -f services/documents/Dockerfile services
 
 podman-up: ## run the stack as one pod with podman kube play on http://localhost:8088
 	sh deploy/podman/up.sh

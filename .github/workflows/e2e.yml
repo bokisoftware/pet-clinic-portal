@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '30 2 * * *'
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -13,21 +15,49 @@ permissions:
   contents: read
 
 jobs:
-  playwright:
-    name: Playwright on the compose stack (fake AI)
+  static:
+    name: e2e typecheck and lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm --no-deps --entrypoint sh e2e -c "pnpm typecheck && pnpm lint"
+
+  platform:
+    name: Playwright on the full platform (Kafka, billing, insights, documents)
+    if: github.event_name != 'pull_request'
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: e2e-platform-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: cp backend/.env.example backend/.env
+      - run: make test-e2e-platform
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: playwright-platform-report
+          path: e2e/report/platform
+          retention-days: 14
+
+  playwright:
+    name: Playwright on the compose stack (fake AI)
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - run: cp backend/.env.example backend/.env
       - run: make test-e2e
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: playwright-report
           path: e2e/report
           retention-days: 14
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: e2e/report
 
@@ -44,4 +74,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

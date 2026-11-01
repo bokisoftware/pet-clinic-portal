@@ -52,7 +52,7 @@ export function ArticleEditorPage() {
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      isDirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
+      isDirty && !isSubmitting && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
   )
 
   useEffect(() => {

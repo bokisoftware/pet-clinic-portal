@@ -1,9 +1,28 @@
+x-otel: &otel
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_RESOURCE_ATTRIBUTES: deployment.environment=local
+
 services:
   api:
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      <<: *otel
       OTEL_SERVICE_NAME: api
-      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=local
+
+  billing:
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: billing
+
+  insights:
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: insights
+
+  documents:
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: documents
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.138.0
@@ -44,7 +63,7 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
     ports:
-      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+      - "${BIND_ADDR:-127.0.0.1}:${GRAFANA_PORT:-3001}:3000"
     volumes:
       - ./deploy/telemetry/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./deploy/telemetry/grafana/dashboards:/var/lib/grafana/dashboards:ro

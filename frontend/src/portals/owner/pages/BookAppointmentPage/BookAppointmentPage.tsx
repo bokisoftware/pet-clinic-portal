@@ -126,6 +126,7 @@ export function BookAppointmentPage() {
                 completed={index < step && ready[index]}
               >
                 <StepButton
+                  aria-label={`Step ${index + 1}: ${label}`}
                   disabled={!reachable(index)}
                   onClick={() => setStep(index)}
                   data-testid={`booking-step-${label.toLowerCase()}`}

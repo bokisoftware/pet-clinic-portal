@@ -107,24 +107,22 @@ import, the video, and the legal-notice question.
 
 ## Status
 
-Done: phases 1 to 7, 9 and 10, and the api part of phase 8 (OpenTelemetry in the api, trace
-context through the outbox and Kafka headers, collector, Tempo, Loki, Prometheus, a provisioned
-Grafana dashboard).
+Done: every phase, including telemetry in all four services (traces, metrics and logs, trace
+context through each outbox and the Kafka headers, collector, Tempo, Loki, Prometheus, a provisioned
+Grafana dashboard), GlitchTip error tracking, the "under the hood" events panel, a full-platform
+end-to-end suite, axe accessibility checks and screenshot comparisons.
 
 Changed on the way (ADR 0023): demo mode is optional. Sign-up, invite activation and password login
 stay on, the login, sign-up and register pages offer "Try the demo" next to them, and the showcase
-clinics are not read only. The banner shows the AI requests left, the vet/owner switch and a Help
-menu (tour, guided scenarios, how the demo works); the nightly reset is explained on
-`/demo/how-it-works`. The end-to-end stack runs the api and web with demo mode on and has no Kafka,
-billing, insights or documents; the ZAP baseline runs against it.
+clinics are not read only. Sandbox users get a random password at every seed, so a sandbox is only
+reachable through a lease. The pool grew to 40 sandboxes. The banner shows the AI requests left,
+the vet/owner switch and a Help menu (tour, guided scenarios, under the hood, how the demo works);
+the nightly reset is explained on `/demo/how-it-works`.
 
 Still open:
 
-- Telemetry in billing (.NET), insights and documents (Python), their outboxes carrying
-  `traceparent` back, GlitchTip error tracking, alerts on the global AI budget. The dev api does not
-  load the telemetry SDK; only the production image exports.
-- The "under the hood" events panel.
-- Billing, insights and documents in the end-to-end stack, and isolation tests through billing and
-  documents.
-- Axe and visual regression suites in Playwright.
+- Alerts on the global AI budget and on a service being down.
+- Isolation tests through billing and documents for two leased sandboxes.
 - Owner-approved estimates (left over from round 5 features).
+- Publishing steps that need the owner: organisation, branch protection, CODEOWNERS, Turnstile and
+  Cloudflare Access, the video.
