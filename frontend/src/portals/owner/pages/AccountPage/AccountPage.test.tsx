@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Me } from '../../../../api/types'
 import { clearSession, getAuthState, setSession } from '../../../../auth/store'
-import { ownerUser } from '../../../../test-utils/fixtures'
+import { clinic, ownerUser } from '../../../../test-utils/fixtures'
 import { server } from '../../../../test-utils/msw'
 import { renderRoute } from '../../../../test-utils/router'
 import { AccountPage } from './AccountPage'
@@ -30,6 +30,7 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
     patches = []
     passwords = []
     server.use(
+      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
       http.get('/api/v1/me', () => HttpResponse.json(me)),
       http.patch('/api/v1/me', async ({ request }) => {
         const body = (await request.json()) as Partial<Me>
@@ -47,6 +48,13 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
     cleanup()
     server.resetHandlers()
     clearSession()
+  })
+
+  it('offers a time zone that defaults to the clinic time', async () => {
+    renderRoute(<AccountPage />, { path: '/portal/:clinicSlug/account', route: '/portal/north-paws/account' })
+    await waitFor(() =>
+      expect(screen.getByTestId('regional-timezone-input')).toHaveValue(`Clinic time (${clinic.timezone})`),
+    )
   })
 
   it('shows the profile with a read-only email and no save bar until something changes', async () => {
