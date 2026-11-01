@@ -3,7 +3,7 @@ import fastifyJwt from '@fastify/jwt'
 import { Type } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import { createSigner, createVerifier } from 'fast-jwt'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import fp from 'fastify-plugin'
 import type { ActiveUsers } from './active-users.js'
 import type { JwtConfig } from './config.js'
@@ -40,6 +40,22 @@ export const REFRESH_COOKIE = 'pp_refresh'
 
 export function refreshCookieOptions(secure: boolean) {
   return { httpOnly: true, sameSite: 'lax' as const, secure, path: '/api/v1/auth' }
+}
+
+export type SessionTokens = { accessToken: string; refreshToken: string; user: unknown }
+export type RefreshCookie = { secure: boolean; maxAgeSeconds: number }
+
+export function sendSession(
+  reply: FastifyReply,
+  status: number,
+  session: SessionTokens,
+  cookie: RefreshCookie,
+): FastifyReply {
+  reply.setCookie(REFRESH_COOKIE, session.refreshToken, {
+    ...refreshCookieOptions(cookie.secure),
+    maxAge: cookie.maxAgeSeconds,
+  })
+  return reply.status(status).send({ accessToken: session.accessToken, user: session.user })
 }
 
 export const jwtPlugin = fp<JwtConfig>(

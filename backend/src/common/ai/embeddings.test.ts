@@ -1,6 +1,6 @@
-import { EMBEDDING_DIMENSIONS } from './provider.js'
 import { describe, expect, it } from 'vitest'
 import { approxTokens, chunkText, embedArticle } from './embeddings.js'
+import { EMBEDDING_DIMENSIONS } from './provider.js'
 import { FakeProvider } from './providers/fake.provider.js'
 
 const paragraph = (n: number, words = 120) => Array.from({ length: words }, (_, i) => `p${n}w${i}`).join(' ')

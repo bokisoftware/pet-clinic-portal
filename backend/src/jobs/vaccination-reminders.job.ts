@@ -1,6 +1,6 @@
 import type { Config } from '../common/config.js'
 import { formatDay } from '../common/notify-text.js'
-import { addDays, type Clock } from '../common/time.js'
+import { addDays, utcDateIso, type Clock } from '../common/time.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { NotificationsService } from '../services/notifications.service.js'
 
@@ -15,8 +15,8 @@ export type VaccinationRemindersDeps = {
 
 export async function runVaccinationReminders(deps: VaccinationRemindersDeps): Promise<JobResult> {
   const now = deps.clock.now()
-  const from = now.toISOString().slice(0, 10)
-  const to = addDays(now, deps.config.vaccinationReminderDays).toISOString().slice(0, 10)
+  const from = utcDateIso(now)
+  const to = utcDateIso(addDays(now, deps.config.vaccinationReminderDays))
   const due = await deps.records.findVaccinationsDueAllClinics(from, to)
   let created = 0
   for (const d of due) {

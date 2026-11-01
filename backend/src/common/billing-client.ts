@@ -1,5 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
+import { errorMessage } from './errors.js'
 import { getChecked } from './insights-client.js'
 
 const InvoicePage = Type.Object({
@@ -123,10 +124,7 @@ export class BillingHttpClient implements InvoiceSource {
       }
       return toInvoiceFacts(body)
     } catch (error) {
-      this.log.warn(
-        { err: error instanceof Error ? error.message : String(error), petId },
-        'billing unreachable',
-      )
+      this.log.warn({ err: errorMessage(error), petId }, 'billing unreachable')
       return []
     }
   }

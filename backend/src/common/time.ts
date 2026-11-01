@@ -10,6 +10,10 @@ export const MINUTE_MS = 60_000
 export const HOUR_MS = 60 * MINUTE_MS
 export const DAY_MS = 24 * HOUR_MS
 
+export function utcDateIso(date: Date): string {
+  return date.toISOString().slice(0, 10)
+}
+
 export function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * MINUTE_MS)
 }
@@ -127,7 +131,7 @@ export function addDaysIso(dateIso: string, days: number): string {
   const [y, m, d] = dateIso.split('-').map(Number)
   if (y === undefined || m === undefined || d === undefined) throw new Error(`Invalid date: ${dateIso}`)
   const next = new Date(Date.UTC(y, m - 1, d + days))
-  return next.toISOString().slice(0, 10)
+  return utcDateIso(next)
 }
 
 export function ageInYears(birthDate: string | null, now: Date): number | null {

@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { TokenService } from './auth.js'
 import { clientIp } from './client-ip.js'
-import { ForbiddenError, UnauthorizedError } from './errors.js'
+import { DemoSessionEndedError, ForbiddenError } from './errors.js'
 import { ipGroup } from './ip-group.js'
 import { currentContext, runInContext } from './request-context.js'
 
@@ -55,8 +55,7 @@ export function registerDemoGuard(app: FastifyInstance, options: DemoGuardOption
   app.addHook('preHandler', async (request) => {
     const sessionId = currentContext()?.demoSessionId
     if (!sessionId) return
-    if (!(await options.isLive(sessionId)))
-      throw new UnauthorizedError('Your demo session has ended. Start a new one.')
+    if (!(await options.isLive(sessionId))) throw new DemoSessionEndedError()
     if (BLOCKED_FOR_DEMO.has(`${request.method} ${request.routeOptions.url}`) || changesManagers(request))
       throw new ForbiddenError('This is switched off in the demo so the sandbox keeps working for you.')
   })

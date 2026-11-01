@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { addDaysIso, parseDuration, toZonedParts, zonedDateIso, zonedTimeHm, zonedTimeToUtc } from './time.js'
+import {
+  addDaysIso,
+  parseDuration,
+  toZonedParts,
+  utcDateIso,
+  zonedDateIso,
+  zonedTimeHm,
+  zonedTimeToUtc,
+} from './time.js'
 
 describe('time helpers', () => {
   it('parses durations', () => {
@@ -36,5 +44,10 @@ describe('time helpers', () => {
   it('adds calendar days to an ISO date', () => {
     expect(addDaysIso('2026-12-30', 3)).toBe('2027-01-02')
     expect(addDaysIso('2026-03-01', -1)).toBe('2026-02-28')
+  })
+
+  it('takes the UTC calendar day of an instant', () => {
+    expect(utcDateIso(new Date('2026-06-15T23:59:59.999Z'))).toBe('2026-06-15')
+    expect(utcDateIso(new Date('2026-06-16T00:30:00+02:00'))).toBe('2026-06-15')
   })
 })

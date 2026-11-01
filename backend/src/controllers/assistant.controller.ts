@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
 import { AskBody, AskResponse } from '../schemas/assistant.schema.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import type { AssistantService } from '../services/assistant.service.js'
 
 export function assistantController(service: AssistantService): FastifyPluginAsyncTypebox {
@@ -14,7 +14,7 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
           tags: ['assistant'],
           summary:
             "Ask the assistant about one of my pets (grounded in its records and the clinic's knowledge)",
-          security: [{ bearerAuth: [] }],
+          ...secured,
           params: IdParams,
           body: AskBody,
           response: { 200: AskResponse, ...errorResponses(400, 401, 403, 404, 429, 502) },

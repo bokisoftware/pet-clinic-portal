@@ -1,5 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
+import { errorMessage } from './errors.js'
 
 const Retention = Type.Object({
   activeClients: Type.Integer(),
@@ -63,7 +64,7 @@ export async function getChecked<T extends Parameters<typeof Value.Check>[0]>(
     }
     return body
   } catch (error) {
-    log.warn({ err: error instanceof Error ? error.message : String(error), url }, 'service unreachable')
+    log.warn({ err: errorMessage(error), url }, 'service unreachable')
     return null
   }
 }

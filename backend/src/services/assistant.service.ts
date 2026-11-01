@@ -2,17 +2,16 @@ import { requireOwner, type Actor } from '../common/actor.js'
 import { AssistantAgent, type ConversationTurn } from '../common/ai/agents/assistant.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { retrieve, type RetrievalSources } from '../common/ai/retrieval.js'
+import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js'
 import { ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js'
-import { zonedDateIso, type Clock } from '../common/time.js'
+import { utcDateIso, zonedDateIso, type Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
-import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { Pet } from '../domain/schema/pets.js'
-
-export type { Actor }
+import type { RecordKind } from '../domain/schema/records.js'
 
 export type Citation = { recordId?: string; articleId?: string; label: string }
 export type AssistantReply = {
@@ -21,13 +20,20 @@ export type AssistantReply = {
   suggestedAppointment?: { urgency: 'routine' | 'soon' | 'urgent'; durationMinutes: number }
 }
 
+const RETRIEVED_PASSAGES = 5
+const SUGGESTED_VISIT_MINUTES = 30
+
 const RECORD_LABEL: Record<string, string> = {
   weight: 'Weight',
   vaccination: 'Vaccination',
   medication: 'Medication',
   visit: 'Visit',
   note: 'Note',
-}
+  lab: 'Lab result',
+  imaging: 'Imaging',
+  procedure: 'Procedure',
+  allergy: 'Allergy',
+} satisfies Record<RecordKind, string>
 
 const CITATION_DATE = (timeZone: string) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone })
@@ -42,16 +48,13 @@ export class AssistantService {
     private readonly records: RecordsRepo,
     private readonly knowledge: KnowledgeRepo,
     private readonly clinics: ClinicsRepo,
-    provider: ModelProvider,
+    private readonly provider: ModelProvider,
     private readonly clock: Clock,
     private readonly dailyLimit: number,
     private readonly invoices: InvoiceSource = NO_INVOICES,
   ) {
     this.agent = new AssistantAgent(provider)
-    this.provider = provider
   }
-
-  private readonly provider: ModelProvider
 
   async ask(
     actor: Actor,
@@ -98,7 +101,7 @@ export class AssistantService {
       ownerId: pet.ownerId,
       petId: pet.id,
       question,
-      limit: 5,
+      limit: RETRIEVED_PASSAGES,
     })
     const invoices = await this.invoices.recentForPet(pet.id)
     const result = await this.agent.run({
@@ -130,12 +133,15 @@ export class AssistantService {
     }
     const reply: AssistantReply = { answer: result.answer, citations }
     if (result.suggestBooking)
-      reply.suggestedAppointment = { urgency: result.urgency ?? 'routine', durationMinutes: 30 }
+      reply.suggestedAppointment = {
+        urgency: result.urgency ?? 'routine',
+        durationMinutes: SUGGESTED_VISIT_MINUTES,
+      }
     return reply
   }
 
   private reserveQuota(ownerId: string): string {
-    const today = this.clock.now().toISOString().slice(0, 10)
+    const today = utcDateIso(this.clock.now())
     for (const key of this.usage.keys()) if (!key.endsWith(today)) this.usage.delete(key)
     const key = `${ownerId}:${today}`
     const used = this.usage.get(key) ?? 0

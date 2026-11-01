@@ -374,7 +374,3 @@ export class AppointmentsRepository implements AppointmentsRepo {
     return { count: row?.n ?? 0, minutes: row?.minutes ?? 0 }
   }
 }
-
-export function isOpen(status: AppointmentStatus): boolean {
-  return status === 'requested' || status === 'confirmed'
-}

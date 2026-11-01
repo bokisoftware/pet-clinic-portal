@@ -1,5 +1,4 @@
-import { type Actor } from '../common/actor.js'
-import bcrypt from 'bcryptjs'
+import type { Actor } from '../common/actor.js'
 import {
   isAllowedDuration,
   MIN_LEAD_MS,
@@ -8,10 +7,18 @@ import {
   SLOT_STEP_MS,
   type DurationMinutes,
 } from '../common/booking.js'
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+  type FieldError,
+} from '../common/errors.js'
 import { formatWhen } from '../common/notify-text.js'
-import { canonicalTimeZone } from '../common/timezone.js'
+import { hashPassword } from '../common/password.js'
 import { MINUTE_MS, type Clock } from '../common/time.js'
+import { canonicalTimeZone } from '../common/timezone.js'
+import { normalizeEmail } from '../common/validation.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
@@ -21,8 +28,6 @@ import type { Appointment } from '../domain/schema/appointments.js'
 import type { Clinic, OpeningHours } from '../domain/schema/clinics.js'
 import type { User } from '../domain/schema/users.js'
 import type { NotificationsService } from './notifications.service.js'
-
-export type { Actor }
 
 export type StaffMember = { id: string; displayName: string; specialties: string[] }
 export type StaffDetail = StaffMember & {
@@ -64,7 +69,6 @@ export type DeactivationResult = {
 }
 export type StaffDeactivationResult = { staff: StaffDetail; cancelledAppointments: Appointment[] }
 
-const BCRYPT_ROUNDS = 10
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export class ClinicsService {
@@ -139,7 +143,7 @@ export class ClinicsService {
     if (patch.slug !== undefined) {
       const taken = await this.clinics.findBySlug(patch.slug)
       if (taken && taken.id !== id) {
-        throw new ConflictError('A clinic with this name already exists', [
+        throw new ConflictError('A clinic with this slug already exists', [
           { path: 'slug', message: 'Already taken' },
         ])
       }
@@ -174,8 +178,8 @@ export class ClinicsService {
     await this.requireManager(actor, clinicId)
     const clinic = await this.getById(clinicId)
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated')
-    const email = input.email.trim().toLowerCase()
-    const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
+    const email = normalizeEmail(input.email)
+    const passwordHash = await hashPassword(input.password)
     const returningVet = await this.users.findVetByEmail(email)
     if (returningVet && !returningVet.isActive && returningVet.clinicId === clinic.id) {
       const reactivated = await this.users.update(clinic.id, returningVet.id, {
@@ -237,7 +241,7 @@ export class ClinicsService {
 
   async deactivateStaff(clinicId: string, userId: string, actor: Actor): Promise<StaffDeactivationResult> {
     await this.requireManager(actor, clinicId)
-    await this.getById(clinicId)
+    const clinic = await this.getById(clinicId)
     const existing = await this.users.findVet(clinicId, userId)
     if (!existing) throw new NotFoundError('Staff member not found')
     const updated = await this.users.updateKeepingAManager(clinicId, userId, { isActive: false })
@@ -251,7 +255,6 @@ export class ClinicsService {
       actor.sub,
       'Vet no longer available',
     )
-    const clinic = await this.getById(clinicId)
     await this.notifyCancelled(clinic, cancelledAppointments)
     return { staff: toStaffDetail(updated), cancelledAppointments }
   }
@@ -322,7 +325,7 @@ export class ClinicsService {
 }
 
 function validateClinicFields(input: Partial<CreateClinicInput>): void {
-  const details: { path: string; message: string }[] = []
+  const details: FieldError[] = []
   if (input.slug !== undefined && !SLUG.test(input.slug))
     details.push({ path: 'slug', message: 'Use lowercase letters, digits and dashes' })
   if (input.timezone !== undefined && canonicalTimeZone(input.timezone) === null)

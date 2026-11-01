@@ -1,14 +1,13 @@
 import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js'
 import type { DemoConfig } from '../common/config.js'
-import { BusyError, ForbiddenError, RateLimitError, UnauthorizedError } from '../common/errors.js'
+import { BusyError, DemoSessionEndedError, ForbiddenError, RateLimitError } from '../common/errors.js'
+import { DAY_MS, HOUR_MS, MINUTE_MS, type Clock } from '../common/time.js'
 import type { HumanCheck } from '../common/turnstile.js'
-import type { Clock } from '../common/time.js'
 import type { DemoRepo, DemoSessionView } from '../domain/repositories/demo.repository.js'
 import type { TutorialProgress } from '../domain/schema/demo.js'
 
 export const RESET_HOUR_UTC = 3
-const HOUR_MS = 60 * 60 * 1000
-const LIVE_CHECK_MS = 60 * 1000
+const LIVE_CHECK_MS = MINUTE_MS
 const MAX_CACHED_SESSIONS = 5000
 
 export type DemoRole = 'vet' | 'owner'
@@ -31,7 +30,7 @@ export type ScenarioProgress = Record<string, boolean>
 
 export function nextReset(now: Date): Date {
   const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RESET_HOUR_UTC))
-  return reset > now ? reset : new Date(reset.getTime() + 24 * HOUR_MS)
+  return reset > now ? reset : new Date(reset.getTime() + DAY_MS)
 }
 
 export class DemoService {
@@ -68,7 +67,7 @@ export class DemoService {
       enabled: this.config.enabled,
       turnstileSiteKey: this.config.turnstileSiteKey || null,
       resetHourUtc: RESET_HOUR_UTC,
-      leaseMinutes: Math.round(this.config.leaseMs / 60_000),
+      leaseMinutes: Math.round(this.config.leaseMs / MINUTE_MS),
     }
   }
 
@@ -131,7 +130,7 @@ export class DemoService {
   private async live(sessionId: string): Promise<DemoSessionView> {
     const view = await this.repo.find(sessionId)
     if (!view || view.sandbox.sessionId !== sessionId || view.session.expiresAt <= this.clock.now())
-      throw new UnauthorizedError('Your demo session has ended. Start a new one.')
+      throw new DemoSessionEndedError()
     return view
   }
 }

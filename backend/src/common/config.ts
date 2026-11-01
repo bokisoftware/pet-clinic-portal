@@ -1,7 +1,7 @@
-import { EMBEDDING_DIMENSIONS } from './ai/provider.js'
-import { parseDuration } from './time.js'
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
+import { EMBEDDING_DIMENSIONS } from './ai/provider.js'
+import { parseDuration } from './time.js'
 
 const EnvSchema = Type.Object({
   NODE_ENV: Type.Union([Type.Literal('development'), Type.Literal('test'), Type.Literal('production')], {

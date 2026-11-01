@@ -1,6 +1,9 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
-import { errorResponses, IdParams, NoBody } from '../schemas/common.schema.js'
+import { photoReply } from '../common/photo-reply.js'
+import { readUpload } from '../common/upload.js'
+import { SynopsisResponse } from '../schemas/appointments.schema.js'
+import { errorResponses, IdParams, NoBody, secured } from '../schemas/common.schema.js'
 import {
   CreatePatientBody,
   PatientListResponse,
@@ -11,14 +14,9 @@ import {
   PhotoResponse,
   PhotoUploadBody,
 } from '../schemas/pets.schema.js'
-import { SynopsisResponse } from '../schemas/appointments.schema.js'
 import type { AppointmentsService } from '../services/appointments.service.js'
 import type { PetPhotosService } from '../services/pet-photos.service.js'
 import type { PatientView, PetsService } from '../services/pets.service.js'
-import { readUpload } from '../common/upload.js'
-import { photoReply } from './pets.controller.js'
-
-const staff = { preHandler: requireRole('vet', 'admin'), security: [{ bearerAuth: [] }] }
 
 function toPatient(row: PatientView) {
   return {
@@ -46,7 +44,7 @@ export function patientsController(
         schema: {
           tags: ['patients'],
           summary: "Short summary of the patient's history, written by the local model (vet of the clinic)",
-          security: staff.security,
+          ...secured,
           params: IdParams,
           response: { 200: SynopsisResponse, ...errorResponses(401, 403, 404, 502) },
         },
@@ -57,11 +55,11 @@ export function patientsController(
     app.get(
       '',
       {
-        preHandler: staff.preHandler,
+        preHandler: requireRole('vet', 'admin'),
         schema: {
           tags: ['patients'],
           summary: 'Patients of a clinic (vet: own clinic; admin: ?clinicId required)',
-          security: staff.security,
+          ...secured,
           querystring: PatientsQuery,
           response: { 200: PatientListResponse, ...errorResponses(400, 401, 403) },
         },
@@ -83,7 +81,7 @@ export function patientsController(
         schema: {
           tags: ['patients'],
           summary: 'Add a patient for a client of my clinic',
-          security: staff.security,
+          ...secured,
           body: CreatePatientBody,
           response: { 201: PatientResponse, ...errorResponses(400, 401, 403, 409) },
         },
@@ -97,11 +95,11 @@ export function patientsController(
     app.get(
       '/:id',
       {
-        preHandler: staff.preHandler,
+        preHandler: requireRole('vet', 'admin'),
         schema: {
           tags: ['patients'],
           summary: 'One patient (vet: same clinic; admin: ?clinicId required)',
-          security: staff.security,
+          ...secured,
           params: IdParams,
           querystring: PatientQuery,
           response: { 200: PatientResponse, ...errorResponses(400, 401, 403, 404) },
@@ -114,11 +112,11 @@ export function patientsController(
     app.get(
       '/:id/photo',
       {
-        preHandler: staff.preHandler,
+        preHandler: requireRole('vet', 'admin'),
         schema: {
           tags: ['patients'],
           summary: 'The photo of a patient (image bytes; ETag + If-None-Match)',
-          security: staff.security,
+          ...secured,
           params: IdParams,
           querystring: PatientQuery,
           response: { 200: PhotoResponse, 304: NoBody, ...errorResponses(400, 401, 403, 404) },
@@ -134,11 +132,11 @@ export function patientsController(
     app.put(
       '/:id/photo',
       {
-        preHandler: staff.preHandler,
+        preHandler: requireRole('vet', 'admin'),
         schema: {
           tags: ['patients'],
           summary: 'Replace the photo of a patient (multipart field `file`, max 5 MB)',
-          security: staff.security,
+          ...secured,
           consumes: ['multipart/form-data'],
           params: IdParams,
           querystring: PatientQuery,

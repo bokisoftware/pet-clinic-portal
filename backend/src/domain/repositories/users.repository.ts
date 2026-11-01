@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { users, type NewUser, type User } from '../schema/users.js'
+import { inClinic } from './_scoped.js'
 
 export interface UsersRepo {
   findById(id: string): Promise<User | undefined>
@@ -38,7 +39,7 @@ export class UsersRepository implements UsersRepo {
     const [row] = await this.db
       .select()
       .from(users)
-      .where(and(eq(users.clinicId, clinicId), eq(users.email, email), inArray(users.role, ['owner', 'vet'])))
+      .where(inClinic(users, clinicId, eq(users.email, email), inArray(users.role, ['owner', 'vet'])))
       .limit(1)
     return row
   }
@@ -65,7 +66,7 @@ export class UsersRepository implements UsersRepo {
     const [row] = await this.db
       .select()
       .from(users)
-      .where(and(eq(users.clinicId, clinicId), eq(users.email, email), eq(users.role, 'owner')))
+      .where(inClinic(users, clinicId, eq(users.email, email), eq(users.role, 'owner')))
       .limit(1)
     return row
   }
@@ -79,7 +80,7 @@ export class UsersRepository implements UsersRepo {
     return this.db
       .select()
       .from(users)
-      .where(and(eq(users.clinicId, clinicId), eq(users.role, 'vet'), eq(users.isActive, true)))
+      .where(inClinic(users, clinicId, eq(users.role, 'vet'), eq(users.isActive, true)))
       .orderBy(users.displayName)
   }
 
@@ -87,7 +88,7 @@ export class UsersRepository implements UsersRepo {
     const [row] = await this.db
       .select()
       .from(users)
-      .where(and(eq(users.clinicId, clinicId), eq(users.id, userId), eq(users.role, 'vet')))
+      .where(inClinic(users, clinicId, eq(users.id, userId), eq(users.role, 'vet')))
       .limit(1)
     return row
   }
@@ -102,7 +103,7 @@ export class UsersRepository implements UsersRepo {
     const [updated] = await this.db
       .update(users)
       .set(patch)
-      .where(and(eq(users.clinicId, clinicId), eq(users.id, userId)))
+      .where(inClinic(users, clinicId, eq(users.id, userId)))
       .returning()
     return updated
   }
@@ -116,7 +117,7 @@ export class UsersRepository implements UsersRepo {
     return this.db
       .select()
       .from(users)
-      .where(and(eq(users.clinicId, clinicId), eq(users.role, 'vet')))
+      .where(inClinic(users, clinicId, eq(users.role, 'vet')))
       .orderBy(users.displayName)
   }
 
@@ -158,7 +159,7 @@ export class UsersRepository implements UsersRepo {
       const [updated] = await tx
         .update(users)
         .set(patch)
-        .where(and(eq(users.clinicId, clinicId), eq(users.id, userId)))
+        .where(inClinic(users, clinicId, eq(users.id, userId)))
         .returning()
       return updated
     })
@@ -168,7 +169,7 @@ export class UsersRepository implements UsersRepo {
     const rows = await this.db
       .update(users)
       .set({ isActive: false })
-      .where(and(eq(users.clinicId, clinicId), eq(users.isActive, true)))
+      .where(inClinic(users, clinicId, eq(users.isActive, true)))
       .returning({ id: users.id })
     return rows.map((row) => row.id)
   }

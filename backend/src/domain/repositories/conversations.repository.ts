@@ -17,6 +17,7 @@ import {
 import { owners } from '../schema/owners.js'
 import { pets } from '../schema/pets.js'
 import { users } from '../schema/users.js'
+import { inClinic } from './_scoped.js'
 
 export type ConversationRow = {
   conversation: Conversation
@@ -130,7 +131,7 @@ export class ConversationsRepository implements ConversationsRepo {
 
   async find(clinicId: string, id: string, viewerUserId: string): Promise<ConversationRow | undefined> {
     const [row] = await this.select(viewerUserId)
-      .where(and(eq(conversations.clinicId, clinicId), eq(conversations.id, id)))
+      .where(inClinic(conversations, clinicId, eq(conversations.id, id)))
       .limit(1)
     return row
   }
@@ -150,7 +151,7 @@ export class ConversationsRepository implements ConversationsRepo {
       .from(messages)
       .innerJoin(users, eq(users.id, messages.authorUserId))
       .leftJoin(messageAttachments, eq(messageAttachments.messageId, messages.id))
-      .where(and(eq(messages.clinicId, clinicId), eq(messages.conversationId, conversationId)))
+      .where(inClinic(messages, clinicId, eq(messages.conversationId, conversationId)))
       .orderBy(asc(messages.createdAt))
   }
 
@@ -193,7 +194,7 @@ export class ConversationsRepository implements ConversationsRepo {
     const [updated] = await this.db
       .update(conversations)
       .set(patch)
-      .where(and(eq(conversations.clinicId, clinicId), eq(conversations.id, id)))
+      .where(inClinic(conversations, clinicId, eq(conversations.id, id)))
       .returning()
     return updated
   }

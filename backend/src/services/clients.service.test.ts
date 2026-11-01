@@ -1,4 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
+import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
+import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
+import type { Actor } from '../common/actor.js'
 import { TokenService } from '../common/auth.js'
 import {
   ConflictError,
@@ -7,12 +13,6 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '../common/errors.js'
-import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
-import { FakeClock } from '../../test/fakes/clock.js'
-import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
-import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
-import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import type { Actor } from '../common/actor.js'
 import { AuthService } from './auth.service.js'
 import { ClientsService, INVITE_TTL_MS } from './clients.service.js'
 

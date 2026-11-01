@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireService } from '../common/auth.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import { ReportDataResponse } from '../schemas/internal.schema.js'
 import type { ReportsService } from '../services/reports.service.js'
 
@@ -14,7 +14,7 @@ export function internalController(service: ReportsService): FastifyPluginAsyncT
           tags: ['internal'],
           summary:
             'Everything a visit report needs: the appointment, clinic, pet, owner, vet and that day’s records (service token only)',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           params: IdParams,
           response: { 200: ReportDataResponse, ...errorResponses(401, 403, 404) },
         },

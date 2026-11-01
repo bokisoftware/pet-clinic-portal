@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeDemoRepository } from '../../test/fakes/demo.repository.js'
 import type { DemoConfig } from '../common/config.js'
 import { BusyError, ForbiddenError, RateLimitError, UnauthorizedError } from '../common/errors.js'
 import type { HumanCheck } from '../common/turnstile.js'
-import { FakeClock } from '../../test/fakes/clock.js'
-import { FakeDemoRepository } from '../../test/fakes/demo.repository.js'
 import { DemoService, nextReset } from './demo.service.js'
 
 const LEASE_MS = 2 * 60 * 60 * 1000

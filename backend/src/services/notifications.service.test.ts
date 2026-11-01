@@ -1,9 +1,9 @@
 import { pino } from 'pino'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ForbiddenError } from '../common/errors.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeNotificationsRepository } from '../../test/fakes/notifications.repository.js'
 import { FakePublisher } from '../../test/fakes/publisher.js'
+import { ForbiddenError } from '../common/errors.js'
 import { NotificationsService } from './notifications.service.js'
 
 const silent = pino({ level: 'silent' })

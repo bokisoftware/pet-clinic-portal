@@ -4,7 +4,7 @@ import type { AnalyticsSource, RangeFilter } from '../common/ai/agents/tools/ana
 import { embedArticle, type EmbeddedChunk } from '../common/ai/embeddings.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { NotFoundError, ValidationError } from '../common/errors.js'
-import type { Clock } from '../common/time.js'
+import { utcDateIso, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js'
@@ -44,7 +44,7 @@ export class AdminService {
   async ask(question: string, clinicId?: string): Promise<AnalyticsAnswer> {
     const trimmed = question.trim()
     if (!trimmed) throw new ValidationError('Question is empty', [{ path: 'question', message: 'Required' }])
-    const today = this.clock.now().toISOString().slice(0, 10)
+    const today = utcDateIso(this.clock.now())
     const clinic = clinicId ? await this.requireClinic(clinicId) : null
     return this.analytics.run(
       clinic

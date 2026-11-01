@@ -1,3 +1,4 @@
+import { HOUR_MS } from '../../../common/time.js'
 import type { conversationReads, NewConversation, NewMessage } from '../../schema/messaging.js'
 import { must, type Manifest } from '../manifest.js'
 
@@ -8,8 +9,6 @@ export type ConversationSeed = {
   messages: NewMessage[]
   reads: ReadRow[]
 }
-
-const HOUR_MS = 60 * 60 * 1000
 
 type Line = { by: string; hoursAgo: number; body: string }
 type Thread = {

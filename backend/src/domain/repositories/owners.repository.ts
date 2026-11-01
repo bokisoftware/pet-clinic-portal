@@ -3,6 +3,9 @@ import type { Db } from '../db.js'
 import { owners, type Owner } from '../schema/owners.js'
 import { pets } from '../schema/pets.js'
 import { users, type NewUser, type User } from '../schema/users.js'
+import { inClinic } from './_scoped.js'
+
+export const portalActive = sql<boolean>`${users.passwordHash} is not null`
 
 export type OwnerWithUser = { owner: Owner; user: User }
 export type ClientRow = {
@@ -43,7 +46,7 @@ export class OwnersRepository implements OwnersRepo {
     const [row] = await this.db
       .select()
       .from(owners)
-      .where(and(eq(owners.clinicId, clinicId), eq(owners.userId, userId)))
+      .where(inClinic(owners, clinicId, eq(owners.userId, userId)))
       .limit(1)
     return row
   }
@@ -52,7 +55,7 @@ export class OwnersRepository implements OwnersRepo {
     const [row] = await this.db
       .update(owners)
       .set({ phone })
-      .where(and(eq(owners.clinicId, clinicId), eq(owners.userId, userId)))
+      .where(inClinic(owners, clinicId, eq(owners.userId, userId)))
       .returning()
     return row
   }
@@ -61,27 +64,27 @@ export class OwnersRepository implements OwnersRepo {
     const [row] = await this.db
       .select()
       .from(owners)
-      .where(and(eq(owners.clinicId, clinicId), eq(owners.id, ownerId)))
+      .where(inClinic(owners, clinicId, eq(owners.id, ownerId)))
       .limit(1)
     return row
   }
 
   async listClients(clinicId: string): Promise<ClientRow[]> {
-    return this.clientQuery(eq(owners.clinicId, clinicId)).orderBy(asc(users.displayName))
+    return this.clientQuery(inClinic(owners, clinicId)).orderBy(asc(users.displayName))
   }
 
   async findClient(clinicId: string, ownerId: string): Promise<ClientRow | undefined> {
-    const [row] = await this.clientQuery(and(eq(owners.clinicId, clinicId), eq(owners.id, ownerId)))
+    const [row] = await this.clientQuery(inClinic(owners, clinicId, eq(owners.id, ownerId)))
     return row
   }
 
-  private clientQuery(where: SQL | undefined) {
+  private clientQuery(where: SQL) {
     return this.db
       .select({
         owner: owners,
         displayName: users.displayName,
         email: users.email,
-        portalActive: sql<boolean>`${users.passwordHash} is not null`,
+        portalActive,
         petCount: count(pets.id),
       })
       .from(owners)

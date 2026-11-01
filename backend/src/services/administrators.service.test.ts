@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import type { Actor } from '../common/actor.js'
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { AdministratorsService } from './administrators.service.js'
 
 describe('AdministratorsService', () => {

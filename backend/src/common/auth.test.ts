@@ -1,9 +1,9 @@
 import Fastify from 'fastify'
 import { describe, expect, it } from 'vitest'
-import { errorHandler } from './errors.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { ActiveUsers } from './active-users.js'
 import { jwtPlugin, requireRole, TokenService, verifyToken } from './auth.js'
+import { errorHandler } from './errors.js'
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
 

@@ -36,7 +36,7 @@ export const NotificationResponse = Type.Object(
   { $id: 'Notification' },
 )
 
-export const NotificationListQuery = Type.Object({
+export const NotificationsQuery = Type.Object({
   unreadOnly: Type.Optional(Type.Boolean()),
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
   cursor: Type.Optional(Type.String({ maxLength: 120 })),

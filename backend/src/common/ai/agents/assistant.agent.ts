@@ -1,13 +1,13 @@
 import { Type } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
+import type { InvoiceFact } from '../../billing-client.js'
 import { UpstreamError } from '../../errors.js'
+import { toPlainText } from '../plain-text.js'
 import { interpolate, loadPrompt } from '../prompt.js'
 import type { Message, ModelProvider } from '../provider.js'
-import type { KnowledgeHit, RecordContext } from '../retrieval.js'
-import { toPlainText } from '../plain-text.js'
 import { describeAgo, withDateFacts } from '../record-facts.js'
+import type { KnowledgeHit, RecordContext } from '../retrieval.js'
 import { parseJson } from './json.js'
-import type { InvoiceFact } from '../../billing-client.js'
 
 export const AssistantOutput = Type.Object({
   answer: Type.String({ minLength: 1 }),

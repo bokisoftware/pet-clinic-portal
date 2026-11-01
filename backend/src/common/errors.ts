@@ -37,6 +37,11 @@ export class ConflictError extends AppError {
     super('CONFLICT', message, 409, details)
   }
 }
+export class DemoSessionEndedError extends UnauthorizedError {
+  constructor() {
+    super('Your demo session has ended. Start a new one.')
+  }
+}
 export class RateLimitError extends AppError {
   constructor(message = 'Rate limit exceeded', details?: unknown) {
     super('RATE_LIMITED', message, 429, details)
@@ -55,6 +60,10 @@ export class UpstreamError extends AppError {
 
 export type FieldError = { path: string; message: string }
 export type ErrorBody = { error: { code: string; message: string; details?: FieldError[] } }
+
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
 
 function isFieldError(value: unknown): value is FieldError {
   return (

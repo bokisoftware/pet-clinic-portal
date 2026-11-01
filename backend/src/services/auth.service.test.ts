@@ -1,5 +1,9 @@
 import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
+import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { TokenService } from '../common/auth.js'
 import {
   ConflictError,
@@ -8,10 +12,6 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '../common/errors.js'
-import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
-import { FakeClock } from '../../test/fakes/clock.js'
-import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
-import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { AuthService, MAX_FAILED_LOGINS, MAX_SIGNUPS_PER_WINDOW, slugFromName } from './auth.service.js'
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
@@ -363,9 +363,10 @@ describe('AuthService', () => {
         email: 'v@test.com',
         password: 'Passw0rd!',
       })
-      await expect(service.updateProfile(vet.user.id, { phone: '+1 2' })).rejects.toBeInstanceOf(
-        ValidationError,
-      )
+      await expect(
+        service.updateProfile(vet.user.id, { displayName: 'Renamed', phone: '+1 2' }),
+      ).rejects.toBeInstanceOf(ValidationError)
+      expect((await service.me(vet.user.id)).displayName).toBe('V')
       await expect(service.updateProfile('missing', { displayName: 'x' })).rejects.toBeInstanceOf(
         UnauthorizedError,
       )

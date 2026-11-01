@@ -1,21 +1,15 @@
-import { clinicFor, requireOwner, type Actor } from '../common/actor.js'
 import { createHash } from 'node:crypto'
-import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { clinicFor, requireOwner, type Actor } from '../common/actor.js'
+import { ForbiddenError, NotFoundError } from '../common/errors.js'
+import { requireImage } from '../common/image.js'
 import type { Clock } from '../common/time.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetPhotosRepo } from '../domain/repositories/pet-photos.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
-import { sniffImageType } from '../common/image.js'
 import type { PetPhoto } from '../domain/schema/pet-photos.js'
 import type { Pet } from '../domain/schema/pets.js'
 
-export type { Actor }
-
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024
-
-export type PhotoUpload = { data: Buffer; declaredType?: string | undefined }
-
-export { sniffImageType }
+export type PhotoUpload = { data: Buffer }
 
 export class PetPhotosService {
   constructor(
@@ -40,15 +34,7 @@ export class PetPhotosService {
 
   async upload(actor: Actor, petId: string, upload: PhotoUpload, clinicId?: string): Promise<Pet> {
     const pet = await this.petFor(actor, petId, clinicId)
-    if (upload.data.length === 0)
-      throw new ValidationError('The file is empty', [{ path: 'file', message: 'Empty file' }])
-    if (upload.data.length > MAX_PHOTO_BYTES)
-      throw new ValidationError('The file is too large', [{ path: 'file', message: 'Larger than 5 MB' }])
-    const contentType = sniffImageType(upload.data)
-    if (!contentType)
-      throw new ValidationError('Unsupported image type', [
-        { path: 'file', message: 'Use a JPEG, PNG, WebP or AVIF image' },
-      ])
+    const contentType = requireImage(upload.data)
     const now = this.clock.now()
     await this.photos.upsert(
       {

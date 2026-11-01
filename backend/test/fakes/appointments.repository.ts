@@ -9,8 +9,8 @@ import type {
   VetCount,
 } from '../../src/domain/repositories/appointments.repository.js'
 import type { Appointment, NewAppointment } from '../../src/domain/schema/appointments.js'
-import { baseRow, stripUndefined } from './ids.js'
 import type { FakeClinicsRepository } from './clinics.repository.js'
+import { baseRow, stripUndefined } from './ids.js'
 import type { FakeOwnersRepository } from './owners.repository.js'
 import type { FakePetsRepository } from './pets.repository.js'
 import type { FakeUsersRepository } from './users.repository.js'

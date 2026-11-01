@@ -1,3 +1,4 @@
+import { errorMessage } from '../common/errors.js'
 import type { EventBusLogger, EventPublisher } from '../common/events/kafka.js'
 import type { OutboxRepo } from '../domain/repositories/outbox.repository.js'
 
@@ -57,7 +58,7 @@ export class OutboxRelay {
       this.schedule(this.options.pollMs)
     } catch (error) {
       this.failures += 1
-      const message = error instanceof Error ? error.message : String(error)
+      const message = errorMessage(error)
       this.log.warn({ err: message, failures: this.failures }, 'outbox relay failed; retrying')
       this.schedule(Math.min(this.options.pollMs * 2 ** this.failures, 30_000))
     }

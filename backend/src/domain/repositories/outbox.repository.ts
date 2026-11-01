@@ -1,4 +1,5 @@
 import { and, asc, inArray, isNull, lt, sql } from 'drizzle-orm'
+import { errorMessage } from '../../common/errors.js'
 import type { Db } from '../db.js'
 import { consumedEvents, outboxEvents, type OutboxEvent } from '../schema/outbox.js'
 
@@ -77,7 +78,7 @@ export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo {
   }
 
   private async recordFailure(ids: string[], error: unknown): Promise<void> {
-    const message = (error instanceof Error ? error.message : String(error)).slice(0, MAX_ERROR_LENGTH)
+    const message = errorMessage(error).slice(0, MAX_ERROR_LENGTH)
     await this.db
       .update(outboxEvents)
       .set({

@@ -54,7 +54,7 @@ export const CancelAppointmentBody = Type.Object({
   reason: Type.Optional(Type.String({ maxLength: 500 })),
 })
 
-export const AppointmentsListQuery = Type.Object({
+export const AppointmentsQuery = Type.Object({
   clinicId: AdminClinicId,
   mine: Type.Optional(Type.Boolean()),
   petId: Type.Optional(Id),

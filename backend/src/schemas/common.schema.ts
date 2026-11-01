@@ -15,6 +15,7 @@ export const AdminArticleClinicId = Type.Optional(
   }),
 )
 export const IdParams = Type.Object({ id: Id })
+export const ClinicSlug = Type.String({ minLength: 1, maxLength: 60 })
 export const DateTime = Type.String({ format: 'date-time' })
 export const DateTimeOut = Type.Unsafe<Date | string>({ type: 'string', format: 'date-time' })
 export const DateOnly = Type.String({ format: 'date' })
@@ -36,17 +37,14 @@ export const ErrorResponse = Type.Object(
   { $id: 'ErrorResponse' },
 )
 
-export const Pagination = Type.Object({
-  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100, default: 20 })),
-  cursor: Type.Optional(Type.String()),
-})
-
 export const NoBody = Type.Unsafe<undefined>({ type: 'null' })
 
 export const HealthResponse = Type.Object({
   status: Type.Literal('ok'),
   db: Type.Union([Type.Literal('ok'), Type.Literal('fail')]),
 })
+
+export const secured = { security: [{ bearerAuth: [] }] }
 
 export function errorResponses(...statuses: number[]): Record<number, typeof ErrorResponse> {
   const out: Record<number, typeof ErrorResponse> = {}

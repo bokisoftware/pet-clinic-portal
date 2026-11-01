@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FakeProvider } from '../providers/fake.provider.js'
 import type { Message } from '../provider.js'
+import { FakeProvider } from '../providers/fake.provider.js'
 import { AnalyticsAgent, MAX_TOOL_CALLS } from './analytics.agent.js'
 import type { AnalyticsSource } from './tools/analytics.tools.js'
 

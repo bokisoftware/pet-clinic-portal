@@ -1,7 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fakeEmbedding, FakeProvider } from '../common/ai/providers/fake.provider.js'
-import { ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js'
-import { DAY_MS } from '../common/time.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { FakeKnowledgeRepository } from '../../test/fakes/knowledge.repository.js'
@@ -9,7 +6,11 @@ import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
 import { FakeRecordsRepository } from '../../test/fakes/records.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import { AssistantService, type Actor } from './assistant.service.js'
+import type { Actor } from '../common/actor.js'
+import { fakeEmbedding, FakeProvider } from '../common/ai/providers/fake.provider.js'
+import { ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js'
+import { DAY_MS } from '../common/time.js'
+import { AssistantService } from './assistant.service.js'
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
 

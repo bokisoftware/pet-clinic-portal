@@ -1,6 +1,6 @@
 import cron, { type ScheduledTask } from 'node-cron'
 import type { Config } from '../common/config.js'
-import type { Clock } from '../common/time.js'
+import { DAY_MS, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { OutboxRepo } from '../domain/repositories/outbox.repository.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
@@ -25,7 +25,7 @@ export type JobName = 'vaccination-reminders' | 'appointment-reminders' | 'event
 
 export const JOB_NAMES: JobName[] = ['vaccination-reminders', 'appointment-reminders', 'event-retention']
 
-export const EVENT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+export const EVENT_RETENTION_MS = 7 * DAY_MS
 
 export const JOB_SCHEDULES: Record<JobName, string> = {
   'vaccination-reminders': '0 * * * *',

@@ -1,6 +1,12 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import type { FastifyReply } from 'fastify'
-import { REFRESH_COOKIE, refreshCookieOptions, requireAuth, type TokenService } from '../common/auth.js'
+import {
+  REFRESH_COOKIE,
+  refreshCookieOptions,
+  requireAuth,
+  sendSession,
+  type TokenService,
+} from '../common/auth.js'
 import {
   ActivateBody,
   AuthResponse,
@@ -13,7 +19,7 @@ import {
   SignupBody,
   UpdateProfileBody,
 } from '../schemas/auth.schema.js'
-import { errorResponses, NoBody } from '../schemas/common.schema.js'
+import { errorResponses, NoBody, secured } from '../schemas/common.schema.js'
 import type { AuthResult, AuthService } from '../services/auth.service.js'
 
 export function authController(
@@ -21,12 +27,9 @@ export function authController(
   tokens: TokenService,
   cookieSecure: boolean,
 ): FastifyPluginAsyncTypebox {
-  const cookieBase = refreshCookieOptions(cookieSecure)
-
-  function send(reply: FastifyReply, status: number, result: AuthResult) {
-    reply.setCookie(REFRESH_COOKIE, result.refreshToken, { ...cookieBase, maxAge: tokens.refreshTtlSeconds })
-    return reply.status(status).send({ accessToken: result.accessToken, user: result.user })
-  }
+  const cookie = { secure: cookieSecure, maxAgeSeconds: tokens.refreshTtlSeconds }
+  const send = (reply: FastifyReply, status: number, result: AuthResult) =>
+    sendSession(reply, status, result, cookie)
 
   return async (app) => {
     app.post(
@@ -75,7 +78,7 @@ export function authController(
         schema: {
           tags: ['auth'],
           summary: 'Switch the session to another role this account holds (vet ⇄ admin)',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           body: SwitchRoleBody,
           response: { 200: AuthResponse, ...errorResponses(400, 401, 403) },
         },
@@ -119,7 +122,7 @@ export function authController(
         schema: { tags: ['auth'], summary: 'Clear the refresh cookie', response: { 200: LogoutResponse } },
       },
       async (_request, reply) => {
-        reply.clearCookie(REFRESH_COOKIE, cookieBase)
+        reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(cookieSecure))
         return { ok: true as const }
       },
     )
@@ -131,7 +134,7 @@ export function authController(
         schema: {
           tags: ['auth'],
           summary: 'Profile of the authenticated user',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           response: { 200: MeResponse, ...errorResponses(401) },
         },
       },
@@ -145,7 +148,7 @@ export function authController(
         schema: {
           tags: ['auth'],
           summary: 'Update the name, and for pet owners the phone, of the authenticated user',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           body: UpdateProfileBody,
           response: { 200: MeResponse, ...errorResponses(400, 401) },
         },
@@ -161,7 +164,7 @@ export function authController(
         schema: {
           tags: ['auth'],
           summary: 'Change the password; every other session ends and this one gets new tokens',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           body: ChangePasswordBody,
           response: { 200: AuthResponse, ...errorResponses(400, 401) },
         },

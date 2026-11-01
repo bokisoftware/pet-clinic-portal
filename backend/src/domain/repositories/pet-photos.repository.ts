@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { petPhotos, type NewPetPhoto, type PetPhoto } from '../schema/pet-photos.js'
 import { pets } from '../schema/pets.js'
@@ -64,7 +64,7 @@ export class PetPhotosRepository implements PetPhotosRepo {
     return this.db.transaction(async (tx) => {
       const deleted = await tx
         .delete(petPhotos)
-        .where(and(inClinic(petPhotos, clinicId, eq(petPhotos.petId, petId))))
+        .where(inClinic(petPhotos, clinicId, eq(petPhotos.petId, petId)))
         .returning({ id: petPhotos.id })
       if (deleted.length === 0) return false
       await tx

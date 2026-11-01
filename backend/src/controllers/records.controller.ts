@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireAuth, requireRole } from '../common/auth.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import {
   CreateRecordBody,
   RecordListResponse,
@@ -12,8 +12,6 @@ import {
   VisitData,
 } from '../schemas/records.schema.js'
 import type { RecordsService } from '../services/records.service.js'
-
-const secured = { security: [{ bearerAuth: [] }] }
 
 export function recordsController(service: RecordsService): FastifyPluginAsyncTypebox {
   return async (app) => {

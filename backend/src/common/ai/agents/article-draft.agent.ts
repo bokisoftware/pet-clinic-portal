@@ -1,6 +1,6 @@
 import { UpstreamError } from '../../errors.js'
-import { interpolate, loadPrompt } from '../prompt.js'
 import { toPlainText } from '../plain-text.js'
+import { interpolate, loadPrompt } from '../prompt.js'
 import type { ModelProvider } from '../provider.js'
 
 export type ArticleDraftInput = { title: string; species: string[] }

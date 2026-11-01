@@ -1494,6 +1494,7 @@
                 "properties": {
                   "clinicSlug": {
                     "minLength": 1,
+                    "maxLength": 60,
                     "type": "string"
                   },
                   "email": {
@@ -2930,6 +2931,7 @@
                 "properties": {
                   "clinicSlug": {
                     "minLength": 1,
+                    "maxLength": 60,
                     "type": "string"
                   },
                   "as": {
@@ -5209,6 +5211,7 @@
           {
             "schema": {
               "minLength": 1,
+              "maxLength": 60,
               "type": "string"
             },
             "in": "path",
@@ -6611,6 +6614,7 @@
           {
             "schema": {
               "minLength": 1,
+              "maxLength": 60,
               "type": "string"
             },
             "in": "path",
@@ -7860,6 +7864,7 @@
           {
             "schema": {
               "minLength": 1,
+              "maxLength": 60,
               "type": "string"
             },
             "in": "path",

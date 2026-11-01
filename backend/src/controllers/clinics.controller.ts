@@ -1,9 +1,9 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
+import { DEFAULT_DURATION_MINUTES } from '../common/booking.js'
 import {
   AvailabilityQuery,
   AvailabilityResponse,
-  ClinicIdParams,
   ClinicResponse,
   CreateClinicBody,
   CreateStaffBody,
@@ -17,10 +17,8 @@ import {
   UpdateClinicBody,
   UpdateStaffBody,
 } from '../schemas/clinics.schema.js'
-import { errorResponses } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import type { ClinicsService } from '../services/clinics.service.js'
-
-const admin = { security: [{ bearerAuth: [] }] }
 
 export function clinicsController(service: ClinicsService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -31,7 +29,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         schema: {
           tags: ['clinics'],
           summary: 'Create a clinic (admin)',
-          ...admin,
+          ...secured,
           body: CreateClinicBody,
           response: { 201: ClinicResponse, ...errorResponses(400, 401, 403, 409) },
         },
@@ -59,8 +57,8 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         schema: {
           tags: ['clinics'],
           summary: 'Update a clinic (admin, or a vet of the clinic)',
-          ...admin,
-          params: ClinicIdParams,
+          ...secured,
+          params: IdParams,
           body: UpdateClinicBody,
           response: { 200: ClinicResponse, ...errorResponses(400, 401, 403, 404, 409) },
         },
@@ -75,8 +73,8 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         schema: {
           tags: ['clinics'],
           summary: 'Deactivate a clinic, its staff and owners; cancel open appointments (admin)',
-          ...admin,
-          params: ClinicIdParams,
+          ...secured,
+          params: IdParams,
           response: { 200: DeactivateClinicResponse, ...errorResponses(401, 403, 404) },
         },
       },
@@ -106,8 +104,8 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         schema: {
           tags: ['clinics'],
           summary: 'Create a vet in this clinic (admin or clinic manager)',
-          ...admin,
-          params: ClinicIdParams,
+          ...secured,
+          params: IdParams,
           body: CreateStaffBody,
           response: { 201: StaffDetailResponse, ...errorResponses(400, 401, 403, 404, 409) },
         },
@@ -123,8 +121,8 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         schema: {
           tags: ['clinics'],
           summary: 'Every vet of the clinic with email, status and manager flag (admin or clinic staff)',
-          ...admin,
-          params: ClinicIdParams,
+          ...secured,
+          params: IdParams,
           response: { 200: TeamResponse, ...errorResponses(401, 403, 404) },
         },
       },
@@ -138,7 +136,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         schema: {
           tags: ['clinics'],
           summary: 'Update a staff member (admin, or the vet themself)',
-          ...admin,
+          ...secured,
           params: StaffParams,
           body: UpdateStaffBody,
           response: { 200: StaffDetailResponse, ...errorResponses(400, 401, 403, 404) },
@@ -155,7 +153,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         schema: {
           tags: ['clinics'],
           summary: 'Deactivate a vet and cancel their open appointments (admin or clinic manager)',
-          ...admin,
+          ...secured,
           params: StaffParams,
           response: { 200: DeactivateStaffResponse, ...errorResponses(401, 403, 404) },
         },
@@ -184,7 +182,13 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
           () => (request.user.role === 'vet' ? request.user.clinicId : undefined),
           () => undefined,
         )
-        return service.availability(request.params.slug, vetUserId, date, durationMinutes ?? 30, viewer)
+        return service.availability(
+          request.params.slug,
+          vetUserId,
+          date,
+          durationMinutes ?? DEFAULT_DURATION_MINUTES,
+          viewer,
+        )
       },
     )
   }

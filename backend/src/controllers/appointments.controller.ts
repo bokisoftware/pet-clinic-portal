@@ -4,16 +4,14 @@ import {
   AppointmentListResponse,
   AppointmentQuery,
   AppointmentResponse,
-  AppointmentsListQuery,
+  AppointmentsQuery,
+  BriefResponse,
   CancelAppointmentBody,
   CreateAppointmentBody,
-  BriefResponse,
   SynopsisResponse,
 } from '../schemas/appointments.schema.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import type { AppointmentDetail, AppointmentsService, Brief } from '../services/appointments.service.js'
-
-const secured = { security: [{ bearerAuth: [] }] }
 
 function toResponse(view: AppointmentDetail) {
   const a = view.appointment
@@ -85,7 +83,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
           tags: ['appointments'],
           summary: 'Appointments (owner: own pets; vet: own clinic, ?mine; admin: ?clinicId + filters)',
           ...secured,
-          querystring: AppointmentsListQuery,
+          querystring: AppointmentsQuery,
           response: { 200: AppointmentListResponse, ...errorResponses(400, 401, 403) },
         },
       },

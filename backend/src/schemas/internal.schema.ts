@@ -1,6 +1,6 @@
 import { Type } from '@sinclair/typebox'
-import { DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
 import { AppointmentStatusSchema } from './appointments.schema.js'
+import { DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
 import { RecordDataSchema, RecordKindSchema } from './records.schema.js'
 
 export const ReportDataResponse = Type.Object(

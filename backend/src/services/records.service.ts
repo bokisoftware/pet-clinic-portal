@@ -1,9 +1,9 @@
+import { Value } from '@sinclair/typebox/value'
 import { type Actor, clinicFor } from '../common/actor.js'
 import { RecordsAgent, type NoteFormat } from '../common/ai/agents/records.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
-import { ageInYears, type Clock } from '../common/time.js'
-import { Value } from '@sinclair/typebox/value'
+import { ageInYears, utcDateIso, type Clock } from '../common/time.js'
 import { parseOrThrow } from '../common/validation.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
@@ -17,8 +17,6 @@ import {
   type VisitDataT,
 } from '../schemas/records.schema.js'
 import type { NotificationsService } from './notifications.service.js'
-
-export type { Actor }
 
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown }
 
@@ -43,7 +41,7 @@ export class RecordsService {
     const pet = await this.readablePet(actor, petId, undefined)
     const trimmed = rawNotes.trim()
     if (!trimmed) throw new ValidationError('Notes are empty', [{ path: 'rawNotes', message: 'Required' }])
-    const today = this.clock.now().toISOString().slice(0, 10)
+    const today = utcDateIso(this.clock.now())
     return this.agent.structure(trimmed, { name: pet.name, species: pet.species }, today)
   }
 

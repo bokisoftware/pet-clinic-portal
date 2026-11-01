@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { Type, type Static } from '@sinclair/typebox'
-import { addDaysIso, addMinutes, zonedDateIso, zonedTimeToUtc } from '../../../common/time.js'
+import { addDaysIso, addMinutes, DAY_MS, zonedDateIso, zonedTimeToUtc } from '../../../common/time.js'
 import { parseOrThrow } from '../../../common/validation.js'
 import type { NewAppointment } from '../../schema/appointments.js'
 import type { NewClinic } from '../../schema/clinics.js'
@@ -188,8 +188,6 @@ export type GeneratedRows = {
   records: NewRecord[]
   managerIds: string[]
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 export function loadGenerated(): GeneratedData {
   const raw: unknown = JSON.parse(readFileSync(new URL('../generated.json', import.meta.url), 'utf8'))

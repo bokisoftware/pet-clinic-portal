@@ -1,12 +1,7 @@
 import { context, propagation, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api'
+import { errorMessage } from './errors.js'
 
 const tracer = trace.getTracer('petportal-api')
-
-export function currentTraceparent(): string | undefined {
-  const carrier: Record<string, string> = {}
-  propagation.inject(context.active(), carrier)
-  return carrier['traceparent']
-}
 
 export async function consumeWithTrace<T>(
   name: string,
@@ -21,7 +16,7 @@ export async function consumeWithTrace<T>(
     } catch (error) {
       span.setStatus({
         code: SpanStatusCode.ERROR,
-        message: error instanceof Error ? error.message : String(error),
+        message: errorMessage(error),
       })
       throw error
     } finally {

@@ -6,10 +6,10 @@ import {
   type BriefingTone,
 } from '../common/ai/agents/briefing.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
-import { formatAmount, type InvoiceSource } from '../common/billing-client.js'
+import { formatAmount, type InvoiceSource, type RevenueFacts } from '../common/billing-client.js'
 import { ForbiddenError, NotFoundError } from '../common/errors.js'
-import type { ClinicInsightsSource, WeeklyFinding } from '../common/insights-client.js'
-import { addDaysIso, DAY_MS, type Clock } from '../common/time.js'
+import type { ClinicInsightsSource, RetentionFacts, WeeklyFinding } from '../common/insights-client.js'
+import { addDaysIso, DAY_MS, utcDateIso, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 
@@ -25,6 +25,17 @@ export type Briefing = {
 
 const PERIOD_DAYS = 30
 const NO_SHOW_DAYS = 90
+const REVENUE_DROP_WATCH = -0.05
+const REVENUE_DROP_BAD = -0.15
+const OUTSTANDING_WATCH_SHARE = 0.3
+const DRAFTS_BAD = 5
+const NO_SHOW_WATCH = 0.08
+const NO_SHOW_BAD = 0.12
+const LAPSED_WATCH = 0.12
+const LAPSED_BAD = 0.25
+const RULE_BRIEFING_ITEMS = 5
+
+type NoShowTotals = { completed: number; noShow: number }
 const METRIC_LABEL: Record<WeeklyFinding['metric'], string> = {
   bookings: 'Bookings made last week',
   visits: 'Visits last week',
@@ -59,7 +70,7 @@ export class BriefingService {
     if (actor.role !== 'admin') throw new ForbiddenError('Administrators only')
     const clinic = await this.clinics.findById(clinicId)
     if (!clinic) throw new NotFoundError('Clinic not found')
-    const key = `${clinic.id}:${this.clock.now().toISOString().slice(0, 10)}`
+    const key = `${clinic.id}:${utcDateIso(this.clock.now())}`
     const cached = this.cache.get(key)
     if (cached && !refresh) return cached
     const pending = this.build(clinic.id, clinic.name).then(
@@ -82,7 +93,7 @@ export class BriefingService {
 
   private async gather(clinicId: string): Promise<{ facts: BriefingFact[]; complete: boolean }> {
     const now = this.clock.now()
-    const today = now.toISOString().slice(0, 10)
+    const today = utcDateIso(now)
     const periodStart = addDaysIso(today, -PERIOD_DAYS + 1)
     const previousEnd = addDaysIso(periodStart, -1)
     const previousStart = addDaysIso(previousEnd, -PERIOD_DAYS + 1)
@@ -96,68 +107,12 @@ export class BriefingService {
       this.appointments.noShowTotalsForAdmin({ clinicId, from: noShowFrom, to: now }),
       this.appointments.noShowTotalsForAdmin({ clinicId, from: noShowPreviousFrom, to: noShowFrom }),
     ])
-    const facts: BriefingFact[] = []
-    if (current?.currency) {
-      const delta = previous ? change(current.issuedCents, previous.issuedCents) : null
-      facts.push({
-        id: 'revenue_30d',
-        label: `Invoiced in the last ${PERIOD_DAYS} days`,
-        value:
-          formatAmount(current.issuedCents, current.currency) +
-          (delta === null
-            ? ''
-            : ` (${delta >= 0 ? '+' : ''}${percent(delta)} on the ${PERIOD_DAYS} days before)`),
-        tone: delta === null ? 'watch' : delta >= -0.05 ? 'good' : delta < -0.15 ? 'bad' : 'watch',
-      })
-      facts.push({
-        id: 'outstanding',
-        label: 'Issued but not yet paid (last 30 days)',
-        value: formatAmount(current.outstandingCents, current.currency),
-        tone: current.outstandingCents > current.issuedCents * 0.3 ? 'watch' : 'good',
-      })
-      facts.push({
-        id: 'drafts',
-        label: 'Completed visits with an invoice still in draft (last 30 days)',
-        value: String(current.drafts),
-        tone: current.drafts > 5 ? 'bad' : current.drafts > 0 ? 'watch' : 'good',
-      })
-    }
-    const finished = noShows.completed + noShows.noShow
-    if (finished > 0) {
-      const rate = noShows.noShow / finished
-      const before = noShowsBefore.completed + noShowsBefore.noShow
-      const previousRate = before > 0 ? noShowsBefore.noShow / before : null
-      facts.push({
-        id: 'no_show_rate',
-        label: `No-show rate, last ${NO_SHOW_DAYS} days`,
-        value:
-          percent(rate) +
-          (previousRate === null ? '' : ` (${percent(previousRate)} in the ${NO_SHOW_DAYS} days before)`),
-        tone: rate > 0.12 ? 'bad' : rate > 0.08 ? 'watch' : 'good',
-      })
-    }
-    if (retention) {
-      facts.push({
-        id: 'lapsed_clients',
-        label: 'Clients last seen one to two years ago with nothing booked',
-        value: `${retention.lapsedClients} of ${retention.activeClients + retention.lapsedClients}${
-          retention.lapsedRate === null ? '' : ` (${percent(retention.lapsedRate)})`
-        }`,
-        tone:
-          (retention.lapsedRate ?? 0) > 0.25 ? 'bad' : (retention.lapsedRate ?? 0) > 0.12 ? 'watch' : 'good',
-      })
-    }
-    for (const finding of findings ?? [])
-      facts.push({
-        id: `week_${finding.metric}`,
-        label: METRIC_LABEL[finding.metric],
-        value: `${finding.value}, usually about ${Math.round(finding.expected)}`,
-        tone:
-          (finding.metric === 'no_shows' || finding.metric === 'cancellations') ===
-          (finding.direction === 'up')
-            ? 'bad'
-            : 'good',
-      })
+    const facts = [
+      ...revenueFacts(current, previous),
+      ...noShowFacts(noShows, noShowsBefore),
+      ...retentionFacts(retention),
+      ...(findings ?? []).map(findingFact),
+    ]
     return { facts, complete: current !== null && retention !== null && findings !== null }
   }
 
@@ -183,12 +138,91 @@ export class BriefingService {
   }
 }
 
+function revenueFacts(current: RevenueFacts | null, previous: RevenueFacts | null): BriefingFact[] {
+  if (!current?.currency) return []
+  const delta = previous ? change(current.issuedCents, previous.issuedCents) : null
+  return [
+    {
+      id: 'revenue_30d',
+      label: `Invoiced in the last ${PERIOD_DAYS} days`,
+      value:
+        formatAmount(current.issuedCents, current.currency) +
+        (delta === null
+          ? ''
+          : ` (${delta >= 0 ? '+' : ''}${percent(delta)} on the ${PERIOD_DAYS} days before)`),
+      tone:
+        delta === null
+          ? 'watch'
+          : delta >= REVENUE_DROP_WATCH
+            ? 'good'
+            : delta < REVENUE_DROP_BAD
+              ? 'bad'
+              : 'watch',
+    },
+    {
+      id: 'outstanding',
+      label: `Issued but not yet paid (last ${PERIOD_DAYS} days)`,
+      value: formatAmount(current.outstandingCents, current.currency),
+      tone: current.outstandingCents > current.issuedCents * OUTSTANDING_WATCH_SHARE ? 'watch' : 'good',
+    },
+    {
+      id: 'drafts',
+      label: `Completed visits with an invoice still in draft (last ${PERIOD_DAYS} days)`,
+      value: String(current.drafts),
+      tone: current.drafts > DRAFTS_BAD ? 'bad' : current.drafts > 0 ? 'watch' : 'good',
+    },
+  ]
+}
+
+function noShowFacts(current: NoShowTotals, before: NoShowTotals): BriefingFact[] {
+  const finished = current.completed + current.noShow
+  if (finished === 0) return []
+  const rate = current.noShow / finished
+  const finishedBefore = before.completed + before.noShow
+  const previousRate = finishedBefore > 0 ? before.noShow / finishedBefore : null
+  return [
+    {
+      id: 'no_show_rate',
+      label: `No-show rate, last ${NO_SHOW_DAYS} days`,
+      value:
+        percent(rate) +
+        (previousRate === null ? '' : ` (${percent(previousRate)} in the ${NO_SHOW_DAYS} days before)`),
+      tone: rate > NO_SHOW_BAD ? 'bad' : rate > NO_SHOW_WATCH ? 'watch' : 'good',
+    },
+  ]
+}
+
+function retentionFacts(retention: RetentionFacts | null): BriefingFact[] {
+  if (!retention) return []
+  const lapsedRate = retention.lapsedRate ?? 0
+  return [
+    {
+      id: 'lapsed_clients',
+      label: 'Clients last seen one to two years ago with nothing booked',
+      value: `${retention.lapsedClients} of ${retention.activeClients + retention.lapsedClients}${
+        retention.lapsedRate === null ? '' : ` (${percent(retention.lapsedRate)})`
+      }`,
+      tone: lapsedRate > LAPSED_BAD ? 'bad' : lapsedRate > LAPSED_WATCH ? 'watch' : 'good',
+    },
+  ]
+}
+
+function findingFact(finding: WeeklyFinding): BriefingFact {
+  const worseWhenUp = finding.metric === 'no_shows' || finding.metric === 'cancellations'
+  return {
+    id: `week_${finding.metric}`,
+    label: METRIC_LABEL[finding.metric],
+    value: `${finding.value}, usually about ${Math.round(finding.expected)}`,
+    tone: worseWhenUp === (finding.direction === 'up') ? 'bad' : 'good',
+  }
+}
+
 const TONE_ORDER: Record<BriefingTone, number> = { bad: 0, watch: 1, good: 2 }
 
 export function ruleBriefing(facts: BriefingFact[]): { headline: string; items: BriefingItem[] } {
   const ordered = [...facts].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone])
   const items = ordered
-    .slice(0, 5)
+    .slice(0, RULE_BRIEFING_ITEMS)
     .map((fact) => ({ text: `${fact.label}: ${fact.value}.`, facts: [fact.id], tone: fact.tone }))
   const top = ordered[0]
   return { headline: top ? `${top.label}: ${top.value}.` : 'Nothing stands out.', items }

@@ -1,7 +1,8 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
+import { photoReply } from '../common/photo-reply.js'
 import { readUpload } from '../common/upload.js'
-import { errorResponses, IdParams, NoBody } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, NoBody, secured } from '../schemas/common.schema.js'
 import {
   ArchivePetResponse,
   CreatePetBody,
@@ -14,18 +15,16 @@ import {
 import type { PetPhotosService } from '../services/pet-photos.service.js'
 import type { PetsService } from '../services/pets.service.js'
 
-const owner = { preHandler: requireRole('owner'), security: [{ bearerAuth: [] }] }
-
 export function petsController(service: PetsService, photos: PetPhotosService): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
       '',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'My pets',
-          security: owner.security,
+          ...secured,
           response: { 200: PetListResponse, ...errorResponses(401, 403) },
         },
       },
@@ -35,11 +34,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
     app.post(
       '',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'Add a pet (clinic copied from the owner)',
-          security: owner.security,
+          ...secured,
           body: CreatePetBody,
           response: { 201: PetResponse, ...errorResponses(400, 401, 403, 409) },
         },
@@ -50,11 +49,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
     app.get(
       '/:id',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'One of my pets',
-          security: owner.security,
+          ...secured,
           params: IdParams,
           response: { 200: PetResponse, ...errorResponses(401, 403, 404) },
         },
@@ -65,11 +64,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
     app.patch(
       '/:id',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'Update one of my pets',
-          security: owner.security,
+          ...secured,
           params: IdParams,
           body: UpdatePetBody,
           response: { 200: PetResponse, ...errorResponses(400, 401, 403, 404, 409) },
@@ -81,11 +80,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
     app.delete(
       '/:id',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'Archive one of my pets; cancels its future appointments',
-          security: owner.security,
+          ...secured,
           params: IdParams,
           response: { 200: ArchivePetResponse, ...errorResponses(401, 403, 404) },
         },
@@ -99,11 +98,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
     app.get(
       '/:id/photo',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'The photo of one of my pets (image bytes; ETag + If-None-Match)',
-          security: owner.security,
+          ...secured,
           params: IdParams,
           response: { 200: PhotoResponse, 304: NoBody, ...errorResponses(401, 403, 404) },
         },
@@ -118,11 +117,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
     app.put(
       '/:id/photo',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'Replace the photo of one of my pets (multipart field `file`, max 5 MB)',
-          security: owner.security,
+          ...secured,
           consumes: ['multipart/form-data'],
           params: IdParams,
           body: PhotoUploadBody,
@@ -135,36 +134,16 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
     app.delete(
       '/:id/photo',
       {
-        preHandler: owner.preHandler,
+        preHandler: requireRole('owner'),
         schema: {
           tags: ['pets'],
           summary: 'Remove the photo of one of my pets',
-          security: owner.security,
+          ...secured,
           params: IdParams,
           response: { 200: PetResponse, ...errorResponses(401, 403, 404) },
         },
       },
       async (request) => photos.remove(request.user, request.params.id),
     )
-  }
-}
-
-export type PhotoReply = { status: 200 | 304; headers: Record<string, string>; body: Buffer | undefined }
-
-export function photoReply(
-  ifNoneMatch: string | undefined,
-  photo: { sha256: string; contentType: string; byteSize: number; data: Buffer },
-): PhotoReply {
-  const etag = `"${photo.sha256}"`
-  if (ifNoneMatch === etag) return { status: 304, headers: { ETag: etag }, body: undefined }
-  return {
-    status: 200,
-    headers: {
-      'Content-Type': photo.contentType,
-      'Content-Length': String(photo.byteSize),
-      ETag: etag,
-      'Cache-Control': 'private, no-cache',
-    },
-    body: photo.data,
   }
 }

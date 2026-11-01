@@ -1,12 +1,18 @@
 import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
 import { ReplyAgent } from '../common/ai/agents/reply.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
-import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
-import type { NotificationPublisher } from '../common/realtime/publisher.js'
-import { reencodeImage, sniffImageType } from '../common/image.js'
+import {
+  errorMessage,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+  type FieldError,
+} from '../common/errors.js'
+import { reencodeImage, requireImage } from '../common/image.js'
 import type { Logger } from '../common/logger.js'
+import type { NotificationPublisher } from '../common/realtime/publisher.js'
 import { currentContext } from '../common/request-context.js'
-import { ageInYears, type Clock } from '../common/time.js'
+import { ageInYears, utcDateIso, type Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type {
   ConversationFilters,
@@ -35,7 +41,6 @@ export type DemoReplies = { delayMs: number; schedule: (run: () => void, delayMs
 
 const SCRIPTED_REPLY =
   "Thanks for your message. I've read it and added a note to the record; we'll go through it together at the visit."
-export const MAX_MESSAGE_IMAGE_BYTES = 5 * 1024 * 1024
 export type StartConversationInput = { subject: string; body: string; petId?: string; ownerId?: string }
 export type ConversationPatch = { status?: ConversationStatus; assignedVetUserId?: string | null }
 export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean }
@@ -94,7 +99,7 @@ export class MessagingService {
     const scope = await this.scope(actor)
     const subject = input.subject.trim()
     const body = input.body.trim()
-    const details: { path: string; message: string }[] = []
+    const details: FieldError[] = []
     if (!subject) details.push({ path: 'subject', message: 'Required' })
     if (!body) details.push({ path: 'body', message: 'Required' })
     if (details.length > 0) throw new ValidationError('Invalid message', details)
@@ -148,14 +153,7 @@ export class MessagingService {
   async sendImage(actor: Actor, id: string, upload: ImageUpload): Promise<MessageView[]> {
     const scope = await this.scope(actor)
     const conversation = await this.require(scope, actor.sub, id)
-    if (upload.data.length === 0)
-      throw new ValidationError('The file is empty', [{ path: 'file', message: 'Empty file' }])
-    if (upload.data.length > MAX_MESSAGE_IMAGE_BYTES)
-      throw new ValidationError('The file is too large', [{ path: 'file', message: 'Larger than 5 MB' }])
-    if (sniffImageType(upload.data) === null)
-      throw new ValidationError('Unsupported image', [
-        { path: 'file', message: 'Use a JPEG, PNG, WebP or AVIF image' },
-      ])
+    requireImage(upload.data)
     let image
     try {
       image = await reencodeImage(upload.data)
@@ -193,7 +191,7 @@ export class MessagingService {
     const replies = this.demoReplies
     replies.schedule(() => {
       void this.demoReply(conversation).catch((error: unknown) =>
-        this.log?.warn({ err: error instanceof Error ? error.message : String(error) }, 'demo reply failed'),
+        this.log?.warn({ err: errorMessage(error) }, 'demo reply failed'),
       )
     }, replies.delayMs)
   }
@@ -257,7 +255,7 @@ export class MessagingService {
         : null,
       records: records.map((record) => ({
         kind: record.kind,
-        occurredAt: record.occurredAt.toISOString().slice(0, 10),
+        occurredAt: utcDateIso(record.occurredAt),
         data: record.data,
       })),
       messages: messages.map((m) => ({

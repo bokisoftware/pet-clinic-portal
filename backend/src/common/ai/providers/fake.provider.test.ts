@@ -1,5 +1,5 @@
-import { EMBEDDING_DIMENSIONS } from '../provider.js'
 import { describe, expect, it } from 'vitest'
+import { EMBEDDING_DIMENSIONS } from '../provider.js'
 import { fakeEmbedding, FakeProvider } from './fake.provider.js'
 
 function cosine(a: number[], b: number[]): number {

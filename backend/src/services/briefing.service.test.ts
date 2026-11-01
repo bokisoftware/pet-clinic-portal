@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
+import { groundedItems } from '../common/ai/agents/briefing.agent.js'
 import { FakeProvider } from '../common/ai/providers/fake.provider.js'
 import type { InvoiceSource, RevenueFacts } from '../common/billing-client.js'
 import { ForbiddenError, NotFoundError } from '../common/errors.js'
 import type { ClinicInsightsSource } from '../common/insights-client.js'
 import { BriefingService, ruleBriefing } from './briefing.service.js'
-import { groundedItems } from '../common/ai/agents/briefing.agent.js'
 
 const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
 const admin = { sub: 'admin', role: 'admin' as const }

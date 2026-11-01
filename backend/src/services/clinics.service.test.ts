@@ -1,7 +1,5 @@
 import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
-import { HOUR_MS } from '../common/time.js'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
@@ -9,7 +7,10 @@ import { fakeNotifications } from '../../test/fakes/notifications.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import { ClinicsService, type Actor } from './clinics.service.js'
+import type { Actor } from '../common/actor.js'
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { HOUR_MS } from '../common/time.js'
+import { ClinicsService } from './clinics.service.js'
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
 const berlinHours = {

@@ -1,89 +1,90 @@
-import { ActiveUsers } from './common/active-users.js'
 import multipart, { ajvFilePlugin } from '@fastify/multipart'
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify'
 import swagger from '@fastify/swagger'
 import swaggerUi from '@fastify/swagger-ui'
 import { type TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import { sql } from 'drizzle-orm'
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify'
+import { ActiveUsers } from './common/active-users.js'
+import { BudgetedProvider } from './common/ai/budgeted.provider.js'
 import { createProvider } from './common/ai/create-provider.js'
 import type { ModelProvider } from './common/ai/provider.js'
+import { FakeProvider } from './common/ai/providers/fake.provider.js'
 import { jwtPlugin, TokenService } from './common/auth.js'
+import { BillingHttpClient, type InvoiceSource } from './common/billing-client.js'
 import type { Config } from './common/config.js'
-import { errorHandler, notFoundHandler } from './common/errors.js'
+import { registerDemoGuard } from './common/demo-guard.js'
+import { errorHandler, errorMessage, notFoundHandler } from './common/errors.js'
+import { InsightsHttpClient, type ClinicInsightsSource } from './common/insights-client.js'
 import { buildLoggerOptions, createLogger } from './common/logger.js'
+import { registerMetrics } from './common/metrics.js'
 import { NoopPublisher, type NotificationPublisher } from './common/realtime/publisher.js'
 import { SocketIoPublisher } from './common/realtime/socket-io.publisher.js'
 import { socketPlugin } from './common/realtime/socket.plugin.js'
-import { systemClock, type Clock } from './common/time.js'
+import { currentContext } from './common/request-context.js'
+import { systemClock, utcDateIso, type Clock } from './common/time.js'
+import { NoHumanCheck, TurnstileCheck } from './common/turnstile.js'
+import { MAX_UPLOAD_BYTES } from './common/upload.js'
 import { adminController } from './controllers/admin.controller.js'
 import { administratorsController } from './controllers/administrators.controller.js'
-import { briefingController } from './controllers/briefing.controller.js'
 import { appointmentsController } from './controllers/appointments.controller.js'
 import { assistantController } from './controllers/assistant.controller.js'
 import { authController } from './controllers/auth.controller.js'
+import { briefingController } from './controllers/briefing.controller.js'
 import { clientsController } from './controllers/clients.controller.js'
-import { medicationsController } from './controllers/medications.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { conversationsController } from './controllers/conversations.controller.js'
+import { demoController } from './controllers/demo.controller.js'
 import { internalController } from './controllers/internal.controller.js'
+import { medicationsController } from './controllers/medications.controller.js'
 import { notificationsController } from './controllers/notifications.controller.js'
 import { patientsController } from './controllers/patients.controller.js'
 import { petsController } from './controllers/pets.controller.js'
 import { recordsController } from './controllers/records.controller.js'
 import { createDb, type Db } from './domain/db.js'
-import { BillingHttpClient, type InvoiceSource } from './common/billing-client.js'
-import { InsightsHttpClient, type ClinicInsightsSource } from './common/insights-client.js'
-import { startEventPlatform } from './jobs/event-platform.js'
-import { startScheduler } from './jobs/scheduler.js'
-import { OutboxRepository } from './domain/repositories/outbox.repository.js'
-import { PlatformEventsService } from './services/platform-events.service.js'
+import { AiUsageRepository } from './domain/repositories/ai-usage.repository.js'
 import {
   AppointmentsRepository,
   type AppointmentsRepo,
 } from './domain/repositories/appointments.repository.js'
-import { AiUsageRepository } from './domain/repositories/ai-usage.repository.js'
-import { DemoRepository, type DemoRepo } from './domain/repositories/demo.repository.js'
-import { BudgetedProvider } from './common/ai/budgeted.provider.js'
-import { FakeProvider } from './common/ai/providers/fake.provider.js'
-import { registerDemoGuard } from './common/demo-guard.js'
-import { registerMetrics } from './common/metrics.js'
-import { currentContext } from './common/request-context.js'
-import { NoHumanCheck, TurnstileCheck } from './common/turnstile.js'
-import { demoController } from './controllers/demo.controller.js'
-import { AiBudgetService } from './services/ai-budget.service.js'
-import { DemoService } from './services/demo.service.js'
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
-import { MedicationsRepository, type MedicationsRepo } from './domain/repositories/medications.repository.js'
 import {
   ConversationsRepository,
   type ConversationsRepo,
 } from './domain/repositories/conversations.repository.js'
+import { DemoRepository, type DemoRepo } from './domain/repositories/demo.repository.js'
+import { KnowledgeRepository, type KnowledgeRepo } from './domain/repositories/knowledge.repository.js'
+import { MedicationsRepository, type MedicationsRepo } from './domain/repositories/medications.repository.js'
 import {
   NotificationsRepository,
   type NotificationsRepo,
 } from './domain/repositories/notifications.repository.js'
-import { KnowledgeRepository, type KnowledgeRepo } from './domain/repositories/knowledge.repository.js'
+import { OutboxRepository } from './domain/repositories/outbox.repository.js'
 import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
 import { PetPhotosRepository, type PetPhotosRepo } from './domain/repositories/pet-photos.repository.js'
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js'
 import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
+import { startEventPlatform } from './jobs/event-platform.js'
+import { startScheduler, type SchedulerDeps } from './jobs/scheduler.js'
 import { HealthResponse } from './schemas/common.schema.js'
 import { AdminService } from './services/admin.service.js'
 import { AdministratorsService } from './services/administrators.service.js'
-import { BriefingService } from './services/briefing.service.js'
+import { AiBudgetService } from './services/ai-budget.service.js'
+import { AppointmentsService } from './services/appointments.service.js'
 import { AssistantService } from './services/assistant.service.js'
 import { AuthService } from './services/auth.service.js'
+import { BriefingService } from './services/briefing.service.js'
 import { ClientsService } from './services/clients.service.js'
-import { MedicationsService } from './services/medications.service.js'
 import { ClinicsService } from './services/clinics.service.js'
+import { DemoService } from './services/demo.service.js'
+import { MedicationsService } from './services/medications.service.js'
 import { MessagingService } from './services/messaging.service.js'
-import { ReportsService } from './services/reports.service.js'
 import { NotificationsService } from './services/notifications.service.js'
-import { MAX_PHOTO_BYTES, PetPhotosService } from './services/pet-photos.service.js'
+import { PetPhotosService } from './services/pet-photos.service.js'
 import { PetsService } from './services/pets.service.js'
+import { PlatformEventsService } from './services/platform-events.service.js'
 import { RecordsService } from './services/records.service.js'
-import { AppointmentsService } from './services/appointments.service.js'
+import { ReportsService } from './services/reports.service.js'
 
 export type Repos = {
   users: UsersRepo
@@ -155,13 +156,8 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     overrides.provider ??
     createProvider(config.ai, (event) => {
       usage
-        .record(clock.now().toISOString().slice(0, 10), config.ai.provider, event)
-        .catch((error: unknown) =>
-          usageLog.warn(
-            { err: error instanceof Error ? error.message : String(error) },
-            'ai usage not recorded',
-          ),
-        )
+        .record(utcDateIso(clock.now()), config.ai.provider, event)
+        .catch((error: unknown) => usageLog.warn({ err: errorMessage(error) }, 'ai usage not recorded'))
     })
   const provider = config.demo.enabled
     ? new BudgetedProvider(baseProvider, new FakeProvider(), aiBudget, currentContext)
@@ -252,7 +248,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
         ? {
             delayMs: config.demo.replyDelayMs,
             schedule: (run, delayMs) => {
-              setTimeout(run, delayMs)
+              setTimeout(run, delayMs).unref()
             },
           }
         : null,
@@ -308,6 +304,16 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   return { db, closeDb: close, clock, publisher, provider, tokens, repos, services }
 }
 
+export function schedulerDeps(deps: Deps): SchedulerDeps {
+  return {
+    records: deps.repos.records,
+    appointments: deps.repos.appointments,
+    outbox: deps.repos.outbox,
+    notifications: deps.services.notifications,
+    clock: deps.clock,
+  }
+}
+
 export type BuildOptions = {
   config: Config
   overrides?: DepOverrides
@@ -341,7 +347,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(jwtPlugin, opts.config.jwt)
   await app.register(multipart, {
     attachFieldsToBody: true,
-    limits: { files: 1, fileSize: MAX_PHOTO_BYTES, fields: 2, fieldSize: 1024 },
+    limits: { files: 1, fileSize: MAX_UPLOAD_BYTES, fields: 2, fieldSize: 1024 },
   })
   await app.register(socketPlugin, { jwt: opts.config.jwt })
   await app.register(swagger, {
@@ -365,7 +371,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   app.decorate('deps', deps)
   registerMetrics({
     outboxPending: () => deps.repos.outbox.countPending(),
-    aiToday: () => deps.repos.demo.dailySpend(deps.clock.now().toISOString().slice(0, 10)),
+    aiToday: () => deps.repos.demo.dailySpend(utcDateIso(deps.clock.now())),
   })
   app.decorate(
     'activeUsers',
@@ -452,17 +458,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   }
 
   if (opts.config.jobsEnabled) {
-    const stop = startScheduler(
-      {
-        records: deps.repos.records,
-        appointments: deps.repos.appointments,
-        outbox: deps.repos.outbox,
-        notifications: deps.services.notifications,
-        clock: deps.clock,
-      },
-      opts.config,
-      app.log,
-    )
+    const stop = startScheduler(schedulerDeps(deps), opts.config, app.log)
     app.addHook('onClose', async () => stop())
   }
 

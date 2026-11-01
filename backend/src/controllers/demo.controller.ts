@@ -1,11 +1,11 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import { REFRESH_COOKIE, refreshCookieOptions, requireAuth, type TokenService } from '../common/auth.js'
+import { requireAuth, sendSession, type TokenService } from '../common/auth.js'
 import { clientIp } from '../common/client-ip.js'
 import { ForbiddenError } from '../common/errors.js'
 import { ipGroup } from '../common/ip-group.js'
 import { AuthResponse } from '../schemas/auth.schema.js'
-import { errorResponses } from '../schemas/common.schema.js'
+import { errorResponses, secured } from '../schemas/common.schema.js'
 import {
   DemoConfigResponse,
   DemoSessionResponse,
@@ -37,13 +37,9 @@ function demoSession(request: FastifyRequest): string {
 }
 
 export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncTypebox {
-  function send(reply: FastifyReply, status: number, result: AuthResult) {
-    reply.setCookie(REFRESH_COOKIE, result.refreshToken, {
-      ...refreshCookieOptions(deps.cookieSecure),
-      maxAge: deps.tokens.refreshTtlSeconds,
-    })
-    return reply.status(status).send({ accessToken: result.accessToken, user: result.user })
-  }
+  const cookie = { secure: deps.cookieSecure, maxAgeSeconds: deps.tokens.refreshTtlSeconds }
+  const send = (reply: FastifyReply, status: number, result: AuthResult) =>
+    sendSession(reply, status, result, cookie)
 
   return async (app) => {
     app.get(
@@ -82,7 +78,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         schema: {
           tags: ['demo'],
           summary: "Switch between the sandbox's vet and its pet owner",
-          security: [{ bearerAuth: [] }],
+          ...secured,
           body: SwitchDemoRoleBody,
           response: { 200: AuthResponse, ...errorResponses(400, 401, 403) },
         },
@@ -101,7 +97,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         schema: {
           tags: ['demo'],
           summary: 'The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           response: { 200: DemoSessionResponse, ...errorResponses(401, 403) },
         },
       },
@@ -121,7 +117,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         schema: {
           tags: ['demo'],
           summary: 'Which guided-scenario steps the sandbox data shows as done since the session started',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           response: { 200: ScenarioProgressResponse, ...errorResponses(401, 403) },
         },
       },
@@ -135,7 +131,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         schema: {
           tags: ['demo'],
           summary: 'Remember that the visitor finished or skipped a portal tour; null restarts it',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           params: TutorialParams,
           body: SaveTutorialBody,
           response: { 200: TutorialProgress, ...errorResponses(400, 401, 403) },

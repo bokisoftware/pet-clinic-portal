@@ -1,7 +1,8 @@
 import { Type } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
+import { formatAmount } from '../common/billing-client.js'
 import { formatWhen } from '../common/notify-text.js'
-import type { Clock } from '../common/time.js'
+import { DAY_MS, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { ConsumedEventsRepo } from '../domain/repositories/outbox.repository.js'
@@ -51,11 +52,7 @@ const NoShowRisk = Type.Object({
 
 export type PlatformEventOutcome = 'handled' | 'duplicate' | 'stale' | 'ignored' | 'invalid'
 
-export const NOTIFY_WITHIN_MS = 7 * 24 * 60 * 60 * 1000
-
-export function formatMoney(cents: number, currency: string): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100)
-}
+export const NOTIFY_WITHIN_MS = 7 * DAY_MS
 
 export class PlatformEventsService {
   constructor(
@@ -113,7 +110,7 @@ export class PlatformEventsService {
       recipientUserId: data.ownerUserId,
       kind: 'invoice.issued',
       title: `Invoice for ${pet.name}`,
-      body: `${data.invoiceNumber}: ${formatMoney(data.totalCents, data.currency)}`,
+      body: `${data.invoiceNumber}: ${formatAmount(data.totalCents, data.currency)}`,
       data: { invoiceId: data.invoiceId, petId: data.petId },
     }
   }

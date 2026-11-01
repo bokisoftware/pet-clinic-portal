@@ -1,7 +1,8 @@
 import { Type, type Static, type TSchema } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import type { AiConfig } from '../../config.js'
-import { UpstreamError } from '../../errors.js'
+import { errorMessage, UpstreamError } from '../../errors.js'
+import { parseJson } from '../agents/json.js'
 import {
   EMBEDDING_DIMENSIONS,
   type CompleteRequest,
@@ -12,7 +13,6 @@ import {
   type ToolCall,
   type UsageListener,
 } from '../provider.js'
-import { parseJson } from '../agents/json.js'
 
 const WireUsage = Type.Object({
   prompt_tokens: Type.Optional(Type.Number()),
@@ -263,7 +263,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       throw new UpstreamError(
         timedOut ? 'The model took too long to answer' : 'The model server is unreachable',
         {
-          cause: error instanceof Error ? error.message : String(error),
+          cause: errorMessage(error),
         },
       )
     }
@@ -274,7 +274,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       data = await response.json()
     } catch (error) {
       throw new UpstreamError('The model server sent an unreadable answer', {
-        cause: error instanceof Error ? error.message : String(error),
+        cause: errorMessage(error),
       })
     }
     if (!Value.Check(schema, data))

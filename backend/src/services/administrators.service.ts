@@ -1,5 +1,6 @@
 import type { Actor } from '../common/actor.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { normalizeEmail } from '../common/validation.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import type { User } from '../domain/schema/users.js'
 
@@ -15,7 +16,7 @@ export class AdministratorsService {
 
   async grant(actor: Actor, email: string): Promise<AdministratorView> {
     requireAdmin(actor)
-    const vet = await this.users.findVetByEmail(email.trim().toLowerCase())
+    const vet = await this.users.findVetByEmail(normalizeEmail(email))
     if (!vet || !vet.isActive)
       throw new ValidationError('No active vet with this email', [
         { path: 'email', message: 'Not an active vet' },

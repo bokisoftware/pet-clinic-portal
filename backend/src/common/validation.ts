@@ -1,6 +1,6 @@
 import { FormatRegistry, type Static, type TSchema } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
-import { ValidationError } from './errors.js'
+import { ValidationError, type FieldError } from './errors.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -14,8 +14,6 @@ if (!FormatRegistry.Has('date'))
 if (!FormatRegistry.Has('date-time')) {
   FormatRegistry.Set('date-time', (v) => DATE_TIME.test(v) && !Number.isNaN(Date.parse(v)))
 }
-
-export type FieldError = { path: string; message: string }
 
 export function fieldErrors<T extends TSchema>(schema: T, value: unknown): FieldError[] {
   return [...Value.Errors(schema, value)].map((e) => ({
@@ -31,4 +29,8 @@ export function parseOrThrow<T extends TSchema>(
 ): Static<T> {
   if (Value.Check(schema, value)) return value
   throw new ValidationError(message, fieldErrors(schema, value))
+}
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase()
 }

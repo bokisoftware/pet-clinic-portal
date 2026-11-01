@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
-import { errorResponses } from '../schemas/common.schema.js'
+import { errorResponses, secured } from '../schemas/common.schema.js'
 import { MedicationListResponse, MedicationsQuery } from '../schemas/medications.schema.js'
 import type { MedicationsService, MedicationView } from '../services/medications.service.js'
 
@@ -19,7 +19,7 @@ export function medicationsController(service: MedicationsService): FastifyPlugi
           tags: ['medications'],
           summary:
             'Search UK-authorised veterinary medicines by name or active substance (VMD Product Information Database, Open Government Licence v3.0); products for the given species come first',
-          security: [{ bearerAuth: [] }],
+          ...secured,
           querystring: MedicationsQuery,
           response: { 200: MedicationListResponse, ...errorResponses(400, 401, 403) },
         },

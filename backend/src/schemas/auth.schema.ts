@@ -1,10 +1,10 @@
 import { Type } from '@sinclair/typebox'
-import { Id, Nullable } from './common.schema.js'
+import { ClinicSlug, Id, Nullable } from './common.schema.js'
 
 export const RoleSchema = Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')])
 
 export const RegisterBody = Type.Object({
-  clinicSlug: Type.String({ minLength: 1 }),
+  clinicSlug: ClinicSlug,
   email: Type.String({ format: 'email', maxLength: 254 }),
   password: Type.String({ minLength: 8, maxLength: 128 }),
   displayName: Type.String({ minLength: 1, maxLength: 120 }),
@@ -58,7 +58,7 @@ export const ActivateBody = Type.Object({
 })
 
 export const LoginBody = Type.Object({
-  clinicSlug: Type.Optional(Type.String({ minLength: 1 })),
+  clinicSlug: Type.Optional(ClinicSlug),
   as: Type.Optional(Type.Union([Type.Literal('vet'), Type.Literal('admin')])),
   email: Type.String({ format: 'email', maxLength: 254 }),
   password: Type.String({ minLength: 1, maxLength: 128 }),

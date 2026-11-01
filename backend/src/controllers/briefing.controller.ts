@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
 import { BriefingQuery, BriefingResponse } from '../schemas/briefing.schema.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import type { BriefingService } from '../services/briefing.service.js'
 
 export function briefingController(service: BriefingService): FastifyPluginAsyncTypebox {
@@ -14,7 +14,7 @@ export function briefingController(service: BriefingService): FastifyPluginAsync
           tags: ['admin'],
           summary:
             "A weekly briefing for one clinic written by the local model from billing, insights and the api's own numbers; every point cites its facts",
-          security: [{ bearerAuth: [] }],
+          ...secured,
           params: IdParams,
           querystring: BriefingQuery,
           response: { 200: BriefingResponse, ...errorResponses(401, 403, 404) },

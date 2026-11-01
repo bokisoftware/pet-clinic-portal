@@ -1,3 +1,4 @@
+import { errorMessage } from './errors.js'
 import type { Logger } from './logger.js'
 
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
@@ -37,7 +38,7 @@ export class TurnstileCheck implements HumanCheck {
       const body: unknown = await response.json()
       return typeof body === 'object' && body !== null && 'success' in body && body.success === true
     } catch (error) {
-      this.log.warn({ err: error instanceof Error ? error.message : String(error) }, 'turnstile check failed')
+      this.log.warn({ err: errorMessage(error) }, 'turnstile check failed')
       return false
     }
   }

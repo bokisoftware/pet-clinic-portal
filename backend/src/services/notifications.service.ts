@@ -1,5 +1,5 @@
-import type { Logger } from '../common/logger.js'
 import { ForbiddenError, NotFoundError } from '../common/errors.js'
+import type { Logger } from '../common/logger.js'
 import type { NotificationPublisher } from '../common/realtime/publisher.js'
 import type { Clock } from '../common/time.js'
 import type { NotificationsRepo, Page } from '../domain/repositories/notifications.repository.js'
@@ -15,6 +15,9 @@ export type NotifyInput = {
   dedupeKey?: string
 }
 
+const DEFAULT_PAGE_SIZE = 20
+const MAX_PAGE_SIZE = 100
+
 export type ListInput = { unreadOnly?: boolean; limit?: number; cursor?: string }
 
 export class NotificationsService {
@@ -26,15 +29,7 @@ export class NotificationsService {
   ) {}
 
   async deliver(input: NotifyInput): Promise<Notification | undefined> {
-    const created = await this.repo.insertIgnoringDuplicate({
-      clinicId: input.clinicId,
-      recipientUserId: input.recipientUserId,
-      kind: input.kind,
-      title: input.title,
-      body: input.body,
-      data: input.data,
-      dedupeKey: input.dedupeKey ?? null,
-    })
+    const created = await this.insert(input)
     if (!created) return undefined
     try {
       this.push(created.recipientUserId, 'notification:new', { notification: created })
@@ -47,15 +42,7 @@ export class NotificationsService {
 
   async notify(input: NotifyInput): Promise<Notification | undefined> {
     try {
-      const created = await this.repo.insertIgnoringDuplicate({
-        clinicId: input.clinicId,
-        recipientUserId: input.recipientUserId,
-        kind: input.kind,
-        title: input.title,
-        body: input.body,
-        data: input.data,
-        dedupeKey: input.dedupeKey ?? null,
-      })
+      const created = await this.insert(input)
       if (!created) return undefined
       this.push(created.recipientUserId, 'notification:new', { notification: created })
       await this.pushUnreadCount(created.recipientUserId)
@@ -71,7 +58,7 @@ export class NotificationsService {
 
   async list(userId: string, input: ListInput): Promise<Page> {
     const opts: { unreadOnly?: boolean; limit: number; cursor?: string } = {
-      limit: Math.min(Math.max(input.limit ?? 20, 1), 100),
+      limit: Math.min(Math.max(input.limit ?? DEFAULT_PAGE_SIZE, 1), MAX_PAGE_SIZE),
     }
     if (input.unreadOnly !== undefined) opts.unreadOnly = input.unreadOnly
     if (input.cursor !== undefined) opts.cursor = input.cursor
@@ -97,6 +84,18 @@ export class NotificationsService {
     const marked = await this.repo.markAllRead(userId, this.clock.now())
     await this.pushUnreadCount(userId)
     return { marked }
+  }
+
+  private insert(input: NotifyInput): Promise<Notification | undefined> {
+    return this.repo.insertIgnoringDuplicate({
+      clinicId: input.clinicId,
+      recipientUserId: input.recipientUserId,
+      kind: input.kind,
+      title: input.title,
+      body: input.body,
+      data: input.data,
+      dedupeKey: input.dedupeKey ?? null,
+    })
   }
 
   endSessions(userIds: string[]): void {

@@ -1,7 +1,7 @@
 import type { AiBudget } from '../common/ai/budgeted.provider.js'
 import type { AiBudgets } from '../common/config.js'
 import type { RequestContext } from '../common/request-context.js'
-import type { Clock } from '../common/time.js'
+import { utcDateIso, type Clock } from '../common/time.js'
 import type { DemoRepo } from '../domain/repositories/demo.repository.js'
 
 export type BudgetLeft = { calls: number; exhausted: boolean }
@@ -14,7 +14,7 @@ export class AiBudgetService implements AiBudget {
   ) {}
 
   private today(): string {
-    return this.clock.now().toISOString().slice(0, 10)
+    return utcDateIso(this.clock.now())
   }
 
   async allow(context: RequestContext | undefined): Promise<boolean> {

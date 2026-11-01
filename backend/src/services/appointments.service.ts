@@ -1,4 +1,7 @@
 import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
+import { SynopsisAgent } from '../common/ai/agents/synopsis.agent.js'
+import { TriageAgent } from '../common/ai/agents/triage.agent.js'
+import type { ModelProvider } from '../common/ai/provider.js'
 import {
   insideOpeningHours,
   isAllowedDuration,
@@ -6,12 +9,9 @@ import {
   overlaps,
   OWNER_CANCEL_WINDOW_MS,
 } from '../common/booking.js'
-import { SynopsisAgent } from '../common/ai/agents/synopsis.agent.js'
-import { TriageAgent } from '../common/ai/agents/triage.agent.js'
-import type { ModelProvider } from '../common/ai/provider.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { formatWhen } from '../common/notify-text.js'
-import { addDaysIso, ageInYears, MINUTE_MS, zonedDateIso, type Clock } from '../common/time.js'
+import { addDaysIso, ageInYears, MINUTE_MS, utcDateIso, zonedDateIso, type Clock } from '../common/time.js'
 import type {
   AppointmentFilters,
   AppointmentsRepo,
@@ -23,10 +23,11 @@ import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import { appointmentStatus, type Appointment, type AppointmentStatus } from '../domain/schema/appointments.js'
+import type { Clinic } from '../domain/schema/clinics.js'
+import type { Pet } from '../domain/schema/pets.js'
 import type { RecordRow } from '../domain/schema/records.js'
+import type { User } from '../domain/schema/users.js'
 import type { NotificationsService } from './notifications.service.js'
-
-export type { Actor }
 
 export type CreateAppointmentInput = {
   petId: string
@@ -60,8 +61,12 @@ export type Brief = {
 }
 
 const BRIEF_RECORDS = 5
+const HISTORY_RECORDS = 200
 const SYNOPSIS_RECENT_RECORDS = 30
 const SYNOPSIS_SUMMARY_CHARS = 300
+const DUE_WINDOW_DAYS = 30
+
+type Booking = { clinic: Clinic; pet: Pet; vet: User; startsAt: Date; endsAt: Date; reason: string }
 
 export function recordsForSynopsis(records: RecordRow[]): RecordRow[] {
   const newestFirst = [...records].sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
@@ -77,7 +82,6 @@ export function recordsForSynopsis(records: RecordRow[]): RecordRow[] {
   }
   return newestFirst.filter((record) => chosen.has(record))
 }
-const DUE_WINDOW_DAYS = 30
 
 const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
   requested: ['confirmed', 'cancelled'],
@@ -114,11 +118,32 @@ export class AppointmentsService {
     const pet = await this.pets.findById(clinicId, input.petId)
     if (!pet) throw new NotFoundError('Pet not found')
     if (owner && pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
+    const booking = await this.validateBooking(clinicId, pet, input, byStaff)
+    const created = await this.appointments.create({
+      petId: pet.id,
+      clinicId,
+      vetUserId: booking.vet.id,
+      startsAt: booking.startsAt,
+      endsAt: booking.endsAt,
+      status: byStaff ? 'confirmed' : 'requested',
+      reason: booking.reason,
+    })
+    await this.triageBooking(clinicId, created.id, booking)
+    const view = await this.view(clinicId, created.id)
+    await this.notifyBooked(view, booking, byStaff ? actor.sub : null)
+    return view
+  }
+
+  private async validateBooking(
+    clinicId: string,
+    pet: Pet,
+    input: CreateAppointmentInput,
+    byStaff: boolean,
+  ): Promise<Booking> {
     if (pet.archivedAt)
       throw new ValidationError('Archived pets cannot be booked', [
         { path: 'petId', message: 'Pet is archived' },
       ])
-
     const vet = await this.users.findVet(clinicId, input.vetUserId)
     if (!vet || !vet.isActive) {
       throw new ValidationError('The vet must be active staff of your clinic', [
@@ -134,13 +159,13 @@ export class AppointmentsService {
     if (Number.isNaN(startsAt.getTime()))
       throw new ValidationError('Invalid start', [{ path: 'startsAt', message: 'Not a valid date-time' }])
     const endsAt = new Date(startsAt.getTime() + input.durationMinutes * MINUTE_MS)
-    const now = this.clock.now()
-    if (byStaff && startsAt.getTime() < now.getTime()) {
+    const now = this.clock.now().getTime()
+    if (byStaff && startsAt.getTime() < now) {
       throw new ValidationError('Appointments cannot start in the past', [
         { path: 'startsAt', message: 'In the past' },
       ])
     }
-    if (!byStaff && startsAt.getTime() < now.getTime() + MIN_LEAD_MS) {
+    if (!byStaff && startsAt.getTime() < now + MIN_LEAD_MS) {
       throw new ValidationError('Appointments must start at least 1 hour from now', [
         { path: 'startsAt', message: 'Too soon' },
       ])
@@ -160,57 +185,57 @@ export class AppointmentsService {
     }
     const reason = input.reason.trim()
     if (!reason) throw new ValidationError('A reason is required', [{ path: 'reason', message: 'Required' }])
+    return { clinic, pet, vet, startsAt, endsAt, reason }
+  }
 
-    const created = await this.appointments.create({
-      petId: pet.id,
-      clinicId,
-      vetUserId: vet.id,
-      startsAt,
-      endsAt,
-      status: byStaff ? 'confirmed' : 'requested',
-      reason,
-    })
+  private async triageBooking(clinicId: string, appointmentId: string, booking: Booking): Promise<void> {
     const triage = await this.triage.run({
-      reason,
-      species: pet.species,
-      ageYears: ageInYears(pet.birthDate, now),
+      reason: booking.reason,
+      species: booking.pet.species,
+      ageYears: ageInYears(booking.pet.birthDate, this.clock.now()),
     })
     if (triage)
       await this.appointments
-        .update(clinicId, created.id, { urgency: triage.urgency, triageNote: triage.note })
+        .update(clinicId, appointmentId, { urgency: triage.urgency, triageNote: triage.note })
         .catch(() => undefined)
-    const view = await this.view(clinicId, created.id)
-    const when = formatWhen(view.appointment.startsAt, clinic.timezone)
-    const data = { petId: view.appointment.petId, appointmentId: view.appointment.id }
-    if (!byStaff) {
+  }
+
+  private async notifyBooked(
+    view: AppointmentView,
+    booking: Booking,
+    bookedByVetId: string | null,
+  ): Promise<void> {
+    const clinicId = booking.clinic.id
+    const when = formatWhen(view.appointment.startsAt, booking.clinic.timezone)
+    const data = notificationData(view)
+    if (bookedByVetId === null) {
       await this.notifications.notify({
         clinicId,
         recipientUserId: view.appointment.vetUserId,
         kind: 'appointment.requested',
         title: `New booking: ${view.petName}, ${when}`,
-        body: `${view.ownerDisplayName} requested an appointment for ${view.petName}: ${reason}`,
+        body: `${view.ownerDisplayName} requested an appointment for ${view.petName}: ${booking.reason}`,
         data,
       })
-      return view
+      return
     }
     await this.notifications.notify({
       clinicId,
       recipientUserId: view.ownerUserId,
       kind: 'appointment.confirmed',
       title: `Booked: ${view.petName}, ${when} with ${view.vetDisplayName}`,
-      body: `The clinic booked an appointment for ${view.petName}: ${reason}`,
+      body: `The clinic booked an appointment for ${view.petName}: ${booking.reason}`,
       data,
     })
-    if (vet.id !== actor.sub)
+    if (booking.vet.id !== bookedByVetId)
       await this.notifications.notify({
         clinicId,
-        recipientUserId: vet.id,
+        recipientUserId: booking.vet.id,
         kind: 'appointment.confirmed',
         title: `Booked for you: ${view.petName}, ${when}`,
-        body: `${view.ownerDisplayName}'s ${view.petName}: ${reason}`,
+        body: `${view.ownerDisplayName}'s ${view.petName}: ${booking.reason}`,
         data,
       })
-    return view
   }
 
   async list(
@@ -255,7 +280,7 @@ export class AppointmentsService {
       kind: 'appointment.confirmed',
       title: `Confirmed: ${view.petName}, ${await this.when(clinicId, view.appointment.startsAt)} with ${view.vetDisplayName}`,
       body: `Your appointment for ${view.petName} has been confirmed by ${view.vetDisplayName}.`,
-      data: { petId: view.appointment.petId, appointmentId: view.appointment.id },
+      data: notificationData(view),
     })
     return view
   }
@@ -295,7 +320,7 @@ export class AppointmentsService {
       kind: 'appointment.cancelled',
       title: `Cancelled: ${view.petName}, ${await this.when(clinicId, view.appointment.startsAt)}`,
       body: trimmed ? `Reason: ${trimmed}` : `The appointment for ${view.petName} was cancelled.`,
-      data: { petId: view.appointment.petId, appointmentId: view.appointment.id },
+      data: notificationData(view),
     })
     return view
   }
@@ -314,7 +339,7 @@ export class AppointmentsService {
       kind: 'appointment.completed',
       title: `Visit summary for ${view.petName} is ready`,
       body: `${view.vetDisplayName} completed the visit for ${view.petName}.`,
-      data: { petId: view.appointment.petId, appointmentId: view.appointment.id },
+      data: notificationData(view),
     })
     return view
   }
@@ -332,7 +357,7 @@ export class AppointmentsService {
     const clinicId = clinicFor(actor, undefined)
     const view = await this.appointments.findView(clinicId, id)
     if (!view) throw new NotFoundError('Appointment not found')
-    const records = await this.records.listByPet(clinicId, view.appointment.petId, 200)
+    const records = await this.records.listByPet(clinicId, view.appointment.petId, HISTORY_RECORDS)
     return {
       appointment: view,
       reason: view.appointment.reason,
@@ -364,7 +389,7 @@ export class AppointmentsService {
   private async synopsisForPet(clinicId: string, petId: string): Promise<string[]> {
     const pet = await this.pets.findById(clinicId, petId)
     if (!pet) throw new NotFoundError('Patient not found')
-    const records = await this.records.listByPet(clinicId, pet.id, 200)
+    const records = await this.records.listByPet(clinicId, pet.id, HISTORY_RECORDS)
     if (records.length === 0) return []
     const clinic = await this.clinics.findById(clinicId)
     const now = this.clock.now()
@@ -382,7 +407,7 @@ export class AppointmentsService {
         today,
         records: recordsForSynopsis(records).map((record) => ({
           kind: record.kind,
-          occurredAt: record.occurredAt.toISOString().slice(0, 10),
+          occurredAt: utcDateIso(record.occurredAt),
           data: record.data,
           summary: record.summary ? record.summary.slice(0, SYNOPSIS_SUMMARY_CHARS) : null,
         })),
@@ -432,6 +457,10 @@ export class AppointmentsService {
     if (!view) throw new NotFoundError('Appointment not found')
     return view
   }
+}
+
+function notificationData(view: AppointmentView): { petId: string; appointmentId: string } {
+  return { petId: view.appointment.petId, appointmentId: view.appointment.id }
 }
 
 export function dueVaccinations(records: RecordRow[], now: Date, timeZone = 'UTC'): Brief['dueVaccinations'] {

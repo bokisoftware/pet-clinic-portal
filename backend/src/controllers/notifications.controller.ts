@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireAuth } from '../common/auth.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import {
-  NotificationListQuery,
+  NotificationsQuery,
   NotificationListResponse,
   NotificationResponse,
   ReadAllResponse,
@@ -10,19 +10,17 @@ import {
 } from '../schemas/notifications.schema.js'
 import type { NotificationsService } from '../services/notifications.service.js'
 
-const secured = { preHandler: requireAuth, security: [{ bearerAuth: [] }] }
-
 export function notificationsController(service: NotificationsService): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
       '',
       {
-        preHandler: secured.preHandler,
+        preHandler: requireAuth,
         schema: {
           tags: ['notifications'],
           summary: 'My inbox, newest first',
-          security: secured.security,
-          querystring: NotificationListQuery,
+          ...secured,
+          querystring: NotificationsQuery,
           response: { 200: NotificationListResponse, ...errorResponses(400, 401) },
         },
       },
@@ -32,11 +30,11 @@ export function notificationsController(service: NotificationsService): FastifyP
     app.get(
       '/unread-count',
       {
-        preHandler: secured.preHandler,
+        preHandler: requireAuth,
         schema: {
           tags: ['notifications'],
           summary: 'My unread count',
-          security: secured.security,
+          ...secured,
           response: { 200: UnreadCountResponse, ...errorResponses(401) },
         },
       },
@@ -46,11 +44,11 @@ export function notificationsController(service: NotificationsService): FastifyP
     app.post(
       '/read-all',
       {
-        preHandler: secured.preHandler,
+        preHandler: requireAuth,
         schema: {
           tags: ['notifications'],
           summary: 'Mark all of mine read',
-          security: secured.security,
+          ...secured,
           response: { 200: ReadAllResponse, ...errorResponses(401) },
         },
       },
@@ -60,11 +58,11 @@ export function notificationsController(service: NotificationsService): FastifyP
     app.post(
       '/:id/read',
       {
-        preHandler: secured.preHandler,
+        preHandler: requireAuth,
         schema: {
           tags: ['notifications'],
           summary: 'Mark one of mine read',
-          security: secured.security,
+          ...secured,
           params: IdParams,
           response: { 200: NotificationResponse, ...errorResponses(401, 403, 404) },
         },

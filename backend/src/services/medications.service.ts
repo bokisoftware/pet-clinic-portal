@@ -5,6 +5,10 @@ import type { Medication } from '../domain/schema/medications.js'
 
 export type MedicationView = Medication
 
+const DEFAULT_RESULTS = 15
+const MAX_RESULTS = 30
+const MIN_QUERY_LENGTH = 2
+
 const SPECIES_WORD: Record<string, string> = {
   dog: 'Dog',
   cat: 'Cat',
@@ -20,11 +24,15 @@ export class MedicationsService {
     actor: Actor,
     query: string,
     species: string | undefined,
-    limit = 15,
+    limit = DEFAULT_RESULTS,
   ): Promise<MedicationView[]> {
     if (actor.role === 'admin') throw new ForbiddenError('Medication search is for clinics and owners')
     const term = query.trim()
-    if (term.length < 2) return []
-    return this.medications.search(term, species ? SPECIES_WORD[species] : undefined, Math.min(limit, 30))
+    if (term.length < MIN_QUERY_LENGTH) return []
+    return this.medications.search(
+      term,
+      species ? SPECIES_WORD[species] : undefined,
+      Math.min(limit, MAX_RESULTS),
+    )
   }
 }

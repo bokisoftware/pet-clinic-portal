@@ -5,10 +5,8 @@ import {
   AdministratorResponse,
   GrantAdministratorBody,
 } from '../schemas/administrators.schema.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import type { AdministratorsService, AdministratorView } from '../services/administrators.service.js'
-
-const admin = { preHandler: requireRole('admin'), security: [{ bearerAuth: [] }] }
 
 function toAdministrator(user: AdministratorView) {
   return { id: user.id, displayName: user.displayName, email: user.email, clinicId: user.clinicId }
@@ -19,11 +17,11 @@ export function administratorsController(service: AdministratorsService): Fastif
     app.get(
       '',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Everyone with admin access: admin accounts and vets who are also administrators',
-          security: admin.security,
+          ...secured,
           response: { 200: AdministratorListResponse, ...errorResponses(401, 403) },
         },
       },
@@ -33,11 +31,11 @@ export function administratorsController(service: AdministratorsService): Fastif
     app.post(
       '',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Give a vet admin access, by email',
-          security: admin.security,
+          ...secured,
           body: GrantAdministratorBody,
           response: { 201: AdministratorResponse, ...errorResponses(400, 401, 403, 409) },
         },
@@ -49,11 +47,11 @@ export function administratorsController(service: AdministratorsService): Fastif
     app.delete(
       '/:id',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Take admin access away from a vet (never the last administrator)',
-          security: admin.security,
+          ...secured,
           params: IdParams,
           response: { 200: AdministratorListResponse, ...errorResponses(401, 403, 404, 409) },
         },

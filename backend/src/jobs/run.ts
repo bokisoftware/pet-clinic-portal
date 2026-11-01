@@ -1,4 +1,4 @@
-import { buildDeps } from '../app.js'
+import { buildDeps, schedulerDeps } from '../app.js'
 import { loadConfig } from '../common/config.js'
 import { createLogger } from '../common/logger.js'
 import { JOB_NAMES, runJob, type JobName } from './scheduler.js'
@@ -31,18 +31,7 @@ async function main(): Promise<void> {
   const log = createLogger(config, `job:${name}`)
   const deps = buildDeps(config)
   try {
-    const result = await runJob(
-      name,
-      {
-        records: deps.repos.records,
-        appointments: deps.repos.appointments,
-        outbox: deps.repos.outbox,
-        notifications: deps.services.notifications,
-        clock: deps.clock,
-      },
-      config,
-    )
-    log.info(result, 'job finished')
+    log.info(await runJob(name, schedulerDeps(deps), config), 'job finished')
   } finally {
     await deps.closeDb()
   }

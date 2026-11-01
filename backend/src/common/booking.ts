@@ -3,6 +3,7 @@ import { HOUR_MS, MINUTE_MS, toZonedParts, zonedDateIso, zonedTimeToUtc } from '
 export const SLOT_STEP_MINUTES = 15
 export const ALLOWED_DURATIONS = [15, 30, 60] as const
 export type DurationMinutes = (typeof ALLOWED_DURATIONS)[number]
+export const DEFAULT_DURATION_MINUTES = 30
 
 export const MIN_LEAD_MS = 1 * HOUR_MS
 export const OWNER_CANCEL_WINDOW_MS = 2 * HOUR_MS

@@ -1,10 +1,11 @@
-import { and, count, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm'
+import { and, count, desc, eq, gte, isNull, lt } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { clinics } from '../schema/clinics.js'
 import { owners, type Owner } from '../schema/owners.js'
 import { pets, type NewPet, type Pet } from '../schema/pets.js'
 import { users } from '../schema/users.js'
 import { inClinic } from './_scoped.js'
+import { portalActive } from './owners.repository.js'
 
 export type PatientRow = {
   pet: Pet
@@ -19,7 +20,7 @@ const patientColumns = {
   owner: owners,
   ownerDisplayName: users.displayName,
   ownerEmail: users.email,
-  ownerPortalActive: sql<boolean>`${users.passwordHash} is not null`,
+  ownerPortalActive: portalActive,
 }
 
 export type ClinicPatientCount = { clinicId: string; clinicName: string; count: number }
@@ -107,7 +108,7 @@ export class PetsRepository implements PetsRepo {
     const [updated] = await this.db
       .update(pets)
       .set(patch)
-      .where(and(inClinic(pets, clinicId, eq(pets.id, petId))))
+      .where(inClinic(pets, clinicId, eq(pets.id, petId)))
       .returning()
     return updated
   }

@@ -1,8 +1,7 @@
+import { HOUR_MS } from '../../../common/time.js'
 import type { DemoSandbox } from '../../schema/demo.js'
-import type { SandboxData } from './generated.js'
 import type { ConversationSeed } from './conversations.js'
-
-const HOUR_MS = 60 * 60 * 1000
+import type { SandboxData } from './generated.js'
 
 export function sandboxPoolRows(data: SandboxData): DemoSandbox[] {
   return data.pool.map((entry) => ({

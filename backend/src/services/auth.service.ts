@@ -1,21 +1,24 @@
-import bcrypt from 'bcryptjs'
 import type { JwtUser, Role, TokenService } from '../common/auth.js'
 import {
   ConflictError,
+  DemoSessionEndedError,
   ForbiddenError,
   NotFoundError,
   RateLimitError,
   UnauthorizedError,
   ValidationError,
 } from '../common/errors.js'
-import type { OpeningHours } from '../domain/schema/clinics.js'
+import { hashInviteToken } from '../common/invite-token.js'
+import { hashPassword, verifyPassword } from '../common/password.js'
+import { SlidingWindowCounter } from '../common/sliding-window.js'
+import { HOUR_MS, MINUTE_MS, type Clock } from '../common/time.js'
 import { canonicalTimeZone } from '../common/timezone.js'
-import type { Clock } from '../common/time.js'
+import { normalizeEmail } from '../common/validation.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
+import type { OpeningHours } from '../domain/schema/clinics.js'
 import type { DateOrder, HourCycle, User, UserPreferences } from '../domain/schema/users.js'
-import { hashInviteToken } from '../common/invite-token.js'
 
 export type RegisterInput = {
   clinicSlug: string
@@ -69,13 +72,11 @@ export type MeView = {
 
 export type AuthResult = { accessToken: string; refreshToken: string; user: MeView }
 
-const BCRYPT_ROUNDS = 10
-const UNKNOWN_USER_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS)
 export const MAX_FAILED_LOGINS = 10
-export const FAILED_LOGIN_WINDOW_MS = 15 * 60 * 1000
-const MAX_TRACKED_LOGINS = 10_000
+export const FAILED_LOGIN_WINDOW_MS = 15 * MINUTE_MS
 export const MAX_SIGNUPS_PER_WINDOW = 10
-export const SIGNUP_WINDOW_MS = 60 * 60 * 1000
+export const SIGNUP_WINDOW_MS = HOUR_MS
+const SLUG_MAX_LENGTH = 48
 const MAX_SLUG_ATTEMPTS = 50
 const WEEKDAY = { open: '09:00', close: '17:00' }
 export const DEFAULT_OPENING_HOURS: OpeningHours = {
@@ -95,7 +96,7 @@ export function slugFromName(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 48)
+    .slice(0, SLUG_MAX_LENGTH)
     .replace(/-+$/g, '')
   return slug || 'clinic'
 }
@@ -105,6 +106,9 @@ export function rolesOf(user: Pick<User, 'role' | 'isAdmin'>): Role[] {
 }
 
 export class AuthService {
+  private readonly failedLogins: SlidingWindowCounter
+  private readonly signupsByIp: SlidingWindowCounter
+
   constructor(
     private readonly users: UsersRepo,
     private readonly owners: OwnersRepo,
@@ -112,19 +116,9 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly clock: Clock,
     private readonly options: AuthOptions = {},
-  ) {}
-
-  private readonly failedLogins = new Map<string, number[]>()
-
-  private recentFailures(key: string): number[] {
-    const since = this.clock.now().getTime() - FAILED_LOGIN_WINDOW_MS
-    if (this.failedLogins.size > MAX_TRACKED_LOGINS)
-      for (const [tracked, times] of this.failedLogins)
-        if (times.every((at) => at <= since)) this.failedLogins.delete(tracked)
-    const recent = (this.failedLogins.get(key) ?? []).filter((at) => at > since)
-    if (recent.length === 0) this.failedLogins.delete(key)
-    else this.failedLogins.set(key, recent)
-    return recent
+  ) {
+    this.failedLogins = new SlidingWindowCounter(FAILED_LOGIN_WINDOW_MS, clock)
+    this.signupsByIp = new SlidingWindowCounter(SIGNUP_WINDOW_MS, clock)
   }
 
   async register(input: RegisterInput): Promise<AuthResult> {
@@ -144,7 +138,7 @@ export class AuthService {
         [{ path: 'email', message: 'Already registered at this clinic' }],
       )
     }
-    const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
+    const passwordHash = await hashPassword(input.password)
     const { user } = await this.owners.createWithUser(
       {
         clinicId: clinic.id,
@@ -160,17 +154,10 @@ export class AuthService {
     return this.issue(user, clinic.slug)
   }
 
-  private readonly signupsByIp = new Map<string, number[]>()
-
   private throttleSignup(ip: string): void {
-    const since = this.clock.now().getTime() - SIGNUP_WINDOW_MS
-    if (this.signupsByIp.size > MAX_TRACKED_LOGINS)
-      for (const [tracked, times] of this.signupsByIp)
-        if (times.every((at) => at <= since)) this.signupsByIp.delete(tracked)
-    const recent = (this.signupsByIp.get(ip) ?? []).filter((at) => at > since)
-    if (recent.length >= MAX_SIGNUPS_PER_WINDOW)
+    if (this.signupsByIp.count(ip) >= MAX_SIGNUPS_PER_WINDOW)
       throw new RateLimitError('Too many sign-ups from this address. Try again later.')
-    this.signupsByIp.set(ip, [...recent, this.clock.now().getTime()])
+    this.signupsByIp.add(ip)
   }
 
   async signupClinic(input: SignupInput, ip = 'unknown'): Promise<AuthResult> {
@@ -189,7 +176,7 @@ export class AuthService {
         { path: 'clinicName', message: 'Already taken' },
       ])
     const slug = await this.freeSlug(slugFromName(name))
-    const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
+    const passwordHash = await hashPassword(input.password)
     const { clinic, manager } = await this.clinics.createWithManager(
       {
         slug,
@@ -220,7 +207,7 @@ export class AuthService {
         { path: 'token', message: 'Invalid or expired' },
       ])
     const updated = await this.users.updateById(user.id, {
-      passwordHash: await bcrypt.hash(input.password, BCRYPT_ROUNDS),
+      passwordHash: await hashPassword(input.password),
       inviteTokenHash: null,
       inviteExpiresAt: null,
       tokenVersion: user.tokenVersion + 1,
@@ -236,32 +223,32 @@ export class AuthService {
     demo?: string,
   ): Promise<MeView> {
     const user = await this.activeUser(userId)
+    const ownerClinicId = user.role === 'owner' ? user.clinicId : null
+    if (patch.phone !== undefined && ownerClinicId === null)
+      throw new ValidationError('Invalid profile', [
+        { path: 'phone', message: 'Only pet owners have a phone' },
+      ])
     const changes: { displayName?: string; preferences?: UserPreferences } = {}
     if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim()
     if (patch.preferences !== undefined)
       changes.preferences = mergePreferences(user.preferences, patch.preferences)
     const updated = Object.keys(changes).length === 0 ? user : await this.users.updateById(user.id, changes)
     if (!updated) throw new NotFoundError('Account not found')
-    if (patch.phone !== undefined) {
-      if (user.role !== 'owner' || user.clinicId === null)
-        throw new ValidationError('Invalid profile', [
-          { path: 'phone', message: 'Only pet owners have a phone' },
-        ])
-      await this.owners.updatePhone(user.clinicId, user.id, patch.phone.trim())
-    }
+    if (patch.phone !== undefined && ownerClinicId !== null)
+      await this.owners.updatePhone(ownerClinicId, user.id, patch.phone.trim())
     return this.me(updated.id, activeRole, demo)
   }
 
   async changePassword(userId: string, change: PasswordChange, activeRole?: Role): Promise<AuthResult> {
     const user = await this.activeUser(userId)
-    if (!(await bcrypt.compare(change.currentPassword, user.passwordHash ?? UNKNOWN_USER_HASH)))
+    if (!(await verifyPassword(change.currentPassword, user.passwordHash)))
       throw new ValidationError('Invalid password', [{ path: 'currentPassword', message: 'Incorrect' }])
     if (change.currentPassword === change.newPassword)
       throw new ValidationError('Invalid password', [
         { path: 'newPassword', message: 'Must differ from the current password' },
       ])
     const updated = await this.users.updateById(user.id, {
-      passwordHash: await bcrypt.hash(change.newPassword, BCRYPT_ROUNDS),
+      passwordHash: await hashPassword(change.newPassword),
       tokenVersion: user.tokenVersion + 1,
     })
     if (!updated) throw new NotFoundError('Account not found')
@@ -297,14 +284,14 @@ export class AuthService {
       if (user) clinicSlug = await this.slugFor(user)
     }
     const throttleKey = `${input.clinicSlug ?? ''}:${email}`
-    const attempts = this.recentFailures(throttleKey)
-    if (attempts.length >= MAX_FAILED_LOGINS)
-      throw new RateLimitError('Too many failed attempts. Try again in 15 minutes.')
-    const attemptAt = this.clock.now().getTime()
-    this.failedLogins.set(throttleKey, [...attempts, attemptAt])
-    const ok = await bcrypt.compare(input.password, user?.passwordHash ?? UNKNOWN_USER_HASH)
+    if (this.failedLogins.count(throttleKey) >= MAX_FAILED_LOGINS)
+      throw new RateLimitError(
+        `Too many failed attempts. Try again in ${FAILED_LOGIN_WINDOW_MS / MINUTE_MS} minutes.`,
+      )
+    this.failedLogins.add(throttleKey)
+    const ok = await verifyPassword(input.password, user?.passwordHash)
     if (!user || !user.isActive || !ok) throw new UnauthorizedError('Invalid credentials')
-    this.failedLogins.delete(throttleKey)
+    this.failedLogins.reset(throttleKey)
     if (input.as && !rolesOf(user).includes(input.as))
       throw new ForbiddenError(
         input.as === 'admin' ? 'This account has no admin access' : 'This account is not clinic staff',
@@ -318,7 +305,7 @@ export class AuthService {
     if (!user || !user.isActive) throw new UnauthorizedError('Account is not active')
     if (user.tokenVersion !== claims.version) throw new UnauthorizedError('This session has ended')
     if (claims.demo !== undefined && !(await this.options.demoSessions?.isLive(claims.demo)))
-      throw new UnauthorizedError('Your demo session has ended. Start a new one.')
+      throw new DemoSessionEndedError()
     return this.issue(user, await this.slugFor(user), claims.role, claims.demo)
   }
 
@@ -379,10 +366,6 @@ export class AuthService {
       user: toMeView(user, role, clinicSlug, await this.phoneFor(user), demo !== undefined),
     }
   }
-}
-
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase()
 }
 
 function mergePreferences(current: UserPreferences, patch: PreferencesPatch): UserPreferences {

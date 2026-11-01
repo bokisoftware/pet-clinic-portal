@@ -1,14 +1,18 @@
 import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
-import type { Clock } from '../common/time.js'
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+  type FieldError,
+} from '../common/errors.js'
+import { utcDateIso, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
-import type { Owner } from '../domain/schema/owners.js'
 import type { PatientRow, PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { Appointment } from '../domain/schema/appointments.js'
+import type { Owner } from '../domain/schema/owners.js'
 import type { Pet, PetSex, PetSpecies } from '../domain/schema/pets.js'
-
-export type { Actor }
 
 export type CreatePetInput = {
   name: string
@@ -58,11 +62,7 @@ export class PetsService {
   private async createFor(owner: Owner, input: CreatePetInput): Promise<Pet> {
     validatePetFields(input, this.clock.now())
     const microchip = normalizeChip(input.microchip)
-    if (microchip && (await this.pets.findByMicrochip(owner.clinicId, microchip))) {
-      throw new ConflictError('A pet with this microchip already exists at this clinic', [
-        { path: 'microchip', message: 'Already registered at this clinic' },
-      ])
-    }
+    if (microchip && (await this.pets.findByMicrochip(owner.clinicId, microchip))) throw microchipTaken()
     return this.pets.create({
       ownerId: owner.id,
       clinicId: owner.clinicId,
@@ -77,7 +77,10 @@ export class PetsService {
   }
 
   async getMine(actor: Actor, petId: string): Promise<Pet> {
-    const owner = await requireOwner(this.owners, actor)
+    return this.ownedPet(await requireOwner(this.owners, actor), petId)
+  }
+
+  private async ownedPet(owner: Owner, petId: string): Promise<Pet> {
     const pet = await this.pets.findById(owner.clinicId, petId)
     if (!pet) throw new NotFoundError('Pet not found')
     if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner')
@@ -86,7 +89,7 @@ export class PetsService {
 
   async update(actor: Actor, petId: string, patch: UpdatePetInput): Promise<Pet> {
     const owner = await requireOwner(this.owners, actor)
-    const pet = await this.getMine(actor, petId)
+    const pet = await this.ownedPet(owner, petId)
     validatePetFields(patch, this.clock.now())
     const changes: Partial<Pet> = {}
     if (patch.name !== undefined) changes.name = patch.name.trim()
@@ -99,11 +102,7 @@ export class PetsService {
       const microchip = normalizeChip(patch.microchip)
       if (microchip && microchip !== pet.microchip) {
         const other = await this.pets.findByMicrochip(owner.clinicId, microchip)
-        if (other && other.id !== pet.id) {
-          throw new ConflictError('A pet with this microchip already exists at this clinic', [
-            { path: 'microchip', message: 'Already registered at this clinic' },
-          ])
-        }
+        if (other && other.id !== pet.id) throw microchipTaken()
       }
       changes.microchip = microchip
     }
@@ -114,7 +113,7 @@ export class PetsService {
 
   async archive(actor: Actor, petId: string): Promise<ArchiveResult> {
     const owner = await requireOwner(this.owners, actor)
-    const pet = await this.getMine(actor, petId)
+    const pet = await this.ownedPet(owner, petId)
     const now = this.clock.now()
     const archived = pet.archivedAt
       ? pet
@@ -147,18 +146,22 @@ export class PetsService {
   }
 }
 
+function microchipTaken(): ConflictError {
+  return new ConflictError('A pet with this microchip already exists at this clinic', [
+    { path: 'microchip', message: 'Already registered at this clinic' },
+  ])
+}
+
 function normalizeChip(value: string | null | undefined): string | null {
   const trimmed = value?.trim()
   return trimmed ? trimmed : null
 }
 
 function validatePetFields(input: UpdatePetInput, now: Date): void {
-  const details: { path: string; message: string }[] = []
+  const details: FieldError[] = []
   if (input.name !== undefined && input.name.trim().length === 0)
     details.push({ path: 'name', message: 'Required' })
-  if (input.birthDate) {
-    const today = now.toISOString().slice(0, 10)
-    if (input.birthDate > today) details.push({ path: 'birthDate', message: 'Cannot be in the future' })
-  }
+  if (input.birthDate && input.birthDate > utcDateIso(now))
+    details.push({ path: 'birthDate', message: 'Cannot be in the future' })
   if (details.length > 0) throw new ValidationError('Invalid pet', details)
 }

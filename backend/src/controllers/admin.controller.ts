@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { Value } from '@sinclair/typebox/value'
+import type { AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js'
 import { requireRole } from '../common/auth.js'
 import {
   AdminClinicListResponse,
@@ -13,11 +14,8 @@ import {
   ToolResult,
   UpdateArticleBody,
 } from '../schemas/admin.schema.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import type { AdminService, ArticleWithChunks } from '../services/admin.service.js'
-import type { AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js'
-
-const admin = { preHandler: requireRole('admin'), security: [{ bearerAuth: [] }] }
 
 function toArticle(r: ArticleWithChunks) {
   return { ...r.article, chunkCount: r.chunkCount }
@@ -44,11 +42,11 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
     app.get(
       '/clinics',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Every clinic, active or not (admin)',
-          security: admin.security,
+          ...secured,
           response: { 200: AdminClinicListResponse, ...errorResponses(401, 403) },
         },
       },
@@ -58,11 +56,11 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
     app.get(
       '/knowledge',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Knowledge articles (admin)',
-          security: admin.security,
+          ...secured,
           response: { 200: ArticleListResponse, ...errorResponses(401, 403) },
         },
       },
@@ -72,11 +70,11 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
     app.post(
       '/knowledge',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Create an article; chunks and embeds it (admin)',
-          security: admin.security,
+          ...secured,
           body: CreateArticleBody,
           response: { 201: ArticleResponse, ...errorResponses(400, 401, 403, 502) },
         },
@@ -87,11 +85,11 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
     app.post(
       '/knowledge/draft',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Draft an article body from its title with the local model (admin); nothing is saved',
-          security: admin.security,
+          ...secured,
           body: DraftArticleBody,
           response: { 200: DraftArticleResponse, ...errorResponses(400, 401, 403, 502) },
         },
@@ -104,11 +102,11 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
     app.post(
       '/ask',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Ask a natural-language question over clinic data (admin); read-only tools, max 5 calls',
-          security: admin.security,
+          ...secured,
           body: AskAdminBody,
           response: { 200: AskAdminResponse, ...errorResponses(400, 401, 403, 502) },
         },
@@ -119,11 +117,11 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
     app.patch(
       '/knowledge/:id',
       {
-        preHandler: admin.preHandler,
+        preHandler: requireRole('admin'),
         schema: {
           tags: ['admin'],
           summary: 'Update an article; re-embeds when the body changed (admin)',
-          security: admin.security,
+          ...secured,
           params: IdParams,
           body: UpdateArticleBody,
           response: { 200: ArticleResponse, ...errorResponses(400, 401, 403, 404, 502) },

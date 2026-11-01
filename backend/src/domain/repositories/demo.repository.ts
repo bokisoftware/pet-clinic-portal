@@ -1,4 +1,5 @@
 import { and, count, eq, gt, sql } from 'drizzle-orm'
+import { DAY_MS } from '../../common/time.js'
 import type { Db } from '../db.js'
 import { aiUsage } from '../schema/ai-usage.js'
 import { clinics } from '../schema/clinics.js'
@@ -10,6 +11,8 @@ import {
   type DemoSession,
   type TutorialProgress,
 } from '../schema/demo.js'
+
+const IMPORT_LOOKBACK_DAYS = 30
 
 export type LeasedSandbox = { session: DemoSession; sandbox: DemoSandbox }
 export type DemoSessionView = {
@@ -149,7 +152,7 @@ export class DemoRepository implements DemoRepo {
   }
 
   async activity(clinicId: string, ownerUserId: string, since: Date): Promise<SandboxActivity> {
-    const imported = new Date(since.getTime() - 30 * 24 * 60 * 60 * 1000)
+    const importedBefore = new Date(since.getTime() - IMPORT_LOOKBACK_DAYS * DAY_MS)
     const result = await this.db.execute<{
       booked_pet_id: string | null
       confirmed: boolean
@@ -170,7 +173,7 @@ export class DemoRepository implements DemoRepo {
         exists (select 1 from booked where status = 'completed') as completed,
         exists (
           select 1 from records r
-          where r.clinic_id = ${clinicId} and r.created_at >= ${since} and r.occurred_at < ${imported}
+          where r.clinic_id = ${clinicId} and r.created_at >= ${since} and r.occurred_at < ${importedBefore}
         ) as imported,
         exists (
           select 1 from messages m

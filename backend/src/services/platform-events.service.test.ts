@@ -7,7 +7,7 @@ import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import type { ConsumedEventsRepo } from '../domain/repositories/outbox.repository.js'
-import { formatMoney, NOTIFY_WITHIN_MS, PlatformEventsService } from './platform-events.service.js'
+import { NOTIFY_WITHIN_MS, PlatformEventsService } from './platform-events.service.js'
 
 class MemoryConsumed implements ConsumedEventsRepo {
   seen = new Set<string>()
@@ -238,10 +238,5 @@ describe('PlatformEventsService', () => {
         }),
       ),
     ).toBe('invalid')
-  })
-
-  it('formats money in the invoice currency', () => {
-    expect(formatMoney(4500, 'USD')).toBe('$45.00')
-    expect(formatMoney(0, 'EUR')).toBe('€0.00')
   })
 })

@@ -1,7 +1,7 @@
 import { UpstreamError } from '../../errors.js'
+import { toPlainText } from '../plain-text.js'
 import { interpolate, loadPrompt } from '../prompt.js'
 import type { ModelProvider } from '../provider.js'
-import { toPlainText } from '../plain-text.js'
 import { withDateFacts } from '../record-facts.js'
 
 export type SynopsisRecord = { kind: string; occurredAt: string; data: unknown; summary: string | null }

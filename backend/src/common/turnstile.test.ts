@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import { pino } from 'pino'
+import { describe, expect, it, vi } from 'vitest'
 import { NoHumanCheck, TurnstileCheck } from './turnstile.js'
 
 const log = pino({ level: 'silent' })

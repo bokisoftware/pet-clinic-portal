@@ -1,5 +1,6 @@
 import { Type } from '@sinclair/typebox'
-import { DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
+import { DEFAULT_DURATION_MINUTES } from '../common/booking.js'
+import { ClinicSlug, DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
 
 const Hours = Nullable(
   Type.Object({
@@ -26,10 +27,7 @@ export const ClinicResponse = Type.Object(
   { $id: 'Clinic' },
 )
 
-export const ClinicListResponse = Type.Array(ClinicResponse)
-
-export const SlugParams = Type.Object({ slug: Type.String({ minLength: 1 }) })
-export const ClinicIdParams = Type.Object({ id: Id })
+export const SlugParams = Type.Object({ slug: ClinicSlug })
 export const StaffParams = Type.Object({ id: Id, userId: Id })
 
 export const CreateClinicBody = Type.Object({
@@ -96,7 +94,7 @@ export const DeactivateStaffResponse = Type.Object({
 export const AvailabilityQuery = Type.Object({
   vetUserId: Id,
   date: DateOnly,
-  durationMinutes: Type.Optional(Type.Integer({ default: 30 })),
+  durationMinutes: Type.Optional(Type.Integer({ default: DEFAULT_DURATION_MINUTES })),
 })
 
 export const SlotSchema = Type.Object({ startsAt: DateTimeOut, endsAt: DateTimeOut }, { $id: 'Slot' })

@@ -7,10 +7,8 @@ import {
   ClientsQuery,
   CreateClientBody,
 } from '../schemas/clients.schema.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import type { ClientsService, ClientView } from '../services/clients.service.js'
-
-const secured = { security: [{ bearerAuth: [] }] }
 
 function toClient(row: ClientView) {
   return {

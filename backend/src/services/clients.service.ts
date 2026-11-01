@@ -1,7 +1,8 @@
 import { type Actor, clinicFor } from '../common/actor.js'
 import { ConflictError, ForbiddenError, NotFoundError } from '../common/errors.js'
 import { hashInviteToken, newInviteToken } from '../common/invite-token.js'
-import type { Clock } from '../common/time.js'
+import { DAY_MS, type Clock } from '../common/time.js'
+import { normalizeEmail } from '../common/validation.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { ClientRow, OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
@@ -10,7 +11,7 @@ export type CreateClientInput = { displayName: string; email: string; phone: str
 export type ClientInvite = { path: string; expiresAt: Date }
 export type ClientView = ClientRow
 
-export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+export const INVITE_TTL_MS = 7 * DAY_MS
 
 export class ClientsService {
   constructor(
@@ -26,7 +27,7 @@ export class ClientsService {
 
   async create(actor: Actor, input: CreateClientInput): Promise<ClientView> {
     const clinicId = vetClinic(actor)
-    const email = input.email.trim().toLowerCase()
+    const email = normalizeEmail(input.email)
     if (await this.users.findStaffOrOwnerByEmail(clinicId, email))
       throw new ConflictError('Someone at this clinic already uses this email', [
         { path: 'email', message: 'Already registered at this clinic' },

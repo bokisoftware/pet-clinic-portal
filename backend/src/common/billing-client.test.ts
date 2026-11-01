@@ -58,6 +58,8 @@ describe('billing client', () => {
       },
     ])
     expect(formatAmount(1234, 'EUR')).toBe('€12.34')
+    expect(formatAmount(4500, 'USD')).toBe('$45.00')
+    expect(formatAmount(0, 'EUR')).toBe('€0.00')
   })
 
   it('asks billing with a service token for the pet and never throws', async () => {

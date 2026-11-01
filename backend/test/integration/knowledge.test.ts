@@ -1,7 +1,7 @@
-import { EMBEDDING_DIMENSIONS } from '../../src/common/ai/provider.js'
 import { eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { EMBEDDING_DIMENSIONS } from '../../src/common/ai/provider.js'
 import { fakeEmbedding } from '../../src/common/ai/providers/fake.provider.js'
 import * as schema from '../../src/domain/schema/index.js'
 import { buildTestApp } from '../helpers/app.js'

@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
-import { errorResponses, IdParams } from '../schemas/common.schema.js'
 import { readUpload } from '../common/upload.js'
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import {
   AttachmentParams,
   AttachmentResponse,
@@ -19,8 +19,7 @@ import {
 } from '../schemas/messaging.schema.js'
 import type { ConversationView, MessageView, MessagingService } from '../services/messaging.service.js'
 
-const participants = { preHandler: requireRole('owner', 'vet'), security: [{ bearerAuth: [] }] }
-const staff = { preHandler: requireRole('vet'), security: [{ bearerAuth: [] }] }
+const LIST_PREVIEW_CHARS = 200
 
 function toConversation(row: ConversationView) {
   const c = row.conversation
@@ -35,7 +34,7 @@ function toConversation(row: ConversationView) {
         ? { id: c.assignedVetUserId, displayName: row.assignedVetName }
         : null,
     lastMessageAt: c.lastMessageAt,
-    lastMessagePreview: row.lastMessageBody.slice(0, 200),
+    lastMessagePreview: row.lastMessageBody.slice(0, LIST_PREVIEW_CHARS),
     lastMessageFromClinic:
       row.lastMessageAuthorUserId !== null && row.lastMessageAuthorUserId !== row.ownerUserId,
     unread: row.unread,
@@ -61,11 +60,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.get(
       '',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           summary: "Conversations (owner: own; vet: the clinic's inbox, ?mine for assigned to me)",
-          security: participants.security,
+          ...secured,
           querystring: ConversationsQuery,
           response: { 200: ConversationListResponse, ...errorResponses(401, 403) },
         },
@@ -76,11 +75,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.get(
       '/unread-count',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           summary: 'How many conversations have messages I have not read',
-          security: participants.security,
+          ...secured,
           response: { 200: UnreadCountResponse, ...errorResponses(401, 403) },
         },
       },
@@ -90,11 +89,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.post(
       '',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           summary: 'Start a conversation (owner: with the clinic; vet: with a client, ownerId required)',
-          security: participants.security,
+          ...secured,
           body: StartConversationBody,
           response: { 201: ConversationDetailResponse, ...errorResponses(400, 401, 403) },
         },
@@ -112,11 +111,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.get(
       '/:id',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           summary: 'One conversation with its messages',
-          security: participants.security,
+          ...secured,
           params: IdParams,
           response: { 200: ConversationDetailResponse, ...errorResponses(401, 403, 404) },
         },
@@ -134,11 +133,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.post(
       '/:id/messages',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           summary: 'Reply in a conversation; a closed conversation opens again',
-          security: participants.security,
+          ...secured,
           params: IdParams,
           body: ReplyBody,
           response: { 201: MessageListResponse, ...errorResponses(400, 401, 403, 404) },
@@ -153,13 +152,13 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.post(
       '/:id/images',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           consumes: ['multipart/form-data'],
           summary:
             'Send a photo (multipart field `file`, JPEG, PNG, WebP or AVIF up to 5 MB, re-encoded without metadata)',
-          security: participants.security,
+          ...secured,
           params: IdParams,
           body: ImageUploadBody,
           response: { 201: MessageListResponse, ...errorResponses(400, 401, 403, 404) },
@@ -175,11 +174,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.get(
       '/:id/attachments/:attachmentId',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           summary: 'The image of a message',
-          security: participants.security,
+          ...secured,
           params: AttachmentParams,
           response: { 200: AttachmentResponse, ...errorResponses(401, 403, 404) },
         },
@@ -197,11 +196,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.post(
       '/:id/read',
       {
-        preHandler: participants.preHandler,
+        preHandler: requireRole('owner', 'vet'),
         schema: {
           tags: ['messages'],
           summary: 'Mark a conversation read up to now',
-          security: participants.security,
+          ...secured,
           params: IdParams,
           response: { 200: UnreadCountResponse, ...errorResponses(401, 403, 404) },
         },
@@ -215,11 +214,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.patch(
       '/:id',
       {
-        preHandler: staff.preHandler,
+        preHandler: requireRole('vet'),
         schema: {
           tags: ['messages'],
           summary: 'Close, reopen or assign a conversation (clinic staff)',
-          security: staff.security,
+          ...secured,
           params: IdParams,
           body: UpdateConversationBody,
           response: { 200: ConversationResponse, ...errorResponses(400, 401, 403, 404) },
@@ -231,12 +230,12 @@ export function conversationsController(service: MessagingService): FastifyPlugi
     app.post(
       '/:id/draft-reply',
       {
-        preHandler: staff.preHandler,
+        preHandler: requireRole('vet'),
         schema: {
           tags: ['messages'],
           summary:
             "Draft a reply with the local model from the thread and the pet's records; nothing is sent",
-          security: staff.security,
+          ...secured,
           params: IdParams,
           response: { 200: DraftReplyResponse, ...errorResponses(401, 403, 404, 502) },
         },
