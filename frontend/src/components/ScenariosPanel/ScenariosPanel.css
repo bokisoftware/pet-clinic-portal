@@ -32,7 +32,30 @@
     color: var(--mui-palette-success-main);
   }
 
+  .step {
+    gap: 4px;
+    margin: 0 -8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+
   .icon {
     min-width: 32px;
+  }
+
+  .number {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--mui-palette-action-selected);
+    color: var(--mui-palette-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .chevron {
+    color: var(--mui-palette-text-disabled);
   }
 }

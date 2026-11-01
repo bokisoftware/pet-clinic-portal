@@ -4,12 +4,16 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { markRoute, markScenarioStep } from '../../lib/scenarios'
 import { server } from '../../test-utils/msw'
 import { renderWithProviders } from '../../test-utils/render'
+import { renderRoute } from '../../test-utils/router'
+import { clearSession, setSession } from '../../auth/store'
+import { vetUser } from '../../test-utils/fixtures'
 import { ScenariosPanel } from './ScenariosPanel'
 
 describe('ScenariosPanel', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
   afterAll(() => server.close())
   afterEach(() => {
+    clearSession()
     cleanup()
     server.resetHandlers()
   })
@@ -30,5 +34,36 @@ describe('ScenariosPanel', () => {
     expect(screen.getByTestId('scenario-step-insights.noshow')).toHaveAttribute('data-done', 'true')
     expect(screen.getByTestId('scenario-step-assistant.asked')).toHaveAttribute('data-done', 'true')
     expect(screen.getByTestId('scenario-step-assistant.opened')).toHaveAttribute('data-done', 'false')
+  })
+
+  it('takes the visitor to the page of a step', async () => {
+    setSession('tok', { ...vetUser, demo: true })
+    server.use(
+      http.get('*/api/v1/demo/session', () =>
+        HttpResponse.json({
+          clinicName: 'Riverside Vets',
+          clinicSlug: 'demo-01',
+          expiresAt: '2026-06-15T12:00:00.000Z',
+          resetsAt: '2026-06-16T03:00:00.000Z',
+          aiCallsLeft: 40,
+          aiExhausted: false,
+          tutorial: {},
+        }),
+      ),
+    )
+    server.use(http.get('*/api/v1/demo/scenarios', () => HttpResponse.json({})))
+    let closed = false
+    const { user } = renderRoute(
+      <ScenariosPanel
+        open
+        onClose={() => {
+          closed = true
+        }}
+      />,
+      { route: '/clinic/today', path: '/clinic/today' },
+    )
+    await user.click(await screen.findByTestId('scenario-step-visit.invoiced'))
+    expect(closed).toBe(true)
+    expect(await screen.findByTestId('location')).toHaveTextContent('/clinic/billing')
   })
 })

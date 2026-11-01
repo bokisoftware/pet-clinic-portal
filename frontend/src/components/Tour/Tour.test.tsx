@@ -32,7 +32,8 @@ describe('Tour', () => {
     const card = screen.getByRole('dialog', { name: 'Welcome' })
     expect(card).toHaveAccessibleDescription('Start here.')
     expect(card).toHaveFocus()
-    expect(screen.getByRole('img', { name: 'Step 1 of 3' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Step 1 of 3' })).toBeInTheDocument()
+    expect(screen.getAllByTestId('tour-dot')[0]).toHaveAttribute('aria-current', 'step')
     expect(screen.queryByTestId('tour-back')).not.toBeInTheDocument()
     await userEvent.click(screen.getByTestId('tour-next'))
     expect(onIndex).toHaveBeenCalledWith(1)
@@ -55,5 +56,23 @@ describe('Tour', () => {
     expect(onFinish).toHaveBeenCalledOnce()
     await userEvent.click(screen.getByTestId('tour-close'))
     expect(onSkip).toHaveBeenCalledOnce()
+  })
+
+  it('jumps to a step from its dot', async () => {
+    const { onIndex } = renderTour(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Go to step 3: Done soon' }))
+    expect(onIndex).toHaveBeenCalledWith(2)
+  })
+
+  it('docks to the bottom on a phone and keeps the same card between steps', () => {
+    const onIndex = vi.fn()
+    const { rerender } = renderWithProviders(
+      <Tour steps={steps} index={0} onIndex={onIndex} onFinish={vi.fn()} onSkip={vi.fn()} docked />,
+    )
+    const card = screen.getByTestId('tour-card')
+    expect(card).toHaveClass('docked')
+    rerender(<Tour steps={steps} index={2} onIndex={onIndex} onFinish={vi.fn()} onSkip={vi.fn()} docked />)
+    expect(screen.getByTestId('tour-card')).toBe(card)
+    expect(card).toHaveTextContent('Last one.')
   })
 })

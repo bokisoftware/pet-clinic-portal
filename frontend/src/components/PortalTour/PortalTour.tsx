@@ -57,7 +57,7 @@ export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
         onIndex={setIndex}
         onFinish={() => void close('finished')}
         onSkip={() => void close('skipped')}
-        placement={phone ? 'bottom' : 'right'}
+        docked={phone}
       />
     </div>
   )

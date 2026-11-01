@@ -1,5 +1,5 @@
 export type ScenarioRole = 'vet' | 'owner'
-export type ScenarioStep = { key: string; label: string; role: ScenarioRole }
+export type ScenarioStep = { key: string; label: string; role: ScenarioRole; path: string }
 export type Scenario = { id: string; title: string; summary: string; steps: ScenarioStep[] }
 
 export const SCENARIOS: Scenario[] = [
@@ -8,11 +8,16 @@ export const SCENARIOS: Scenario[] = [
     title: 'From booking to paid invoice',
     summary: 'Crosses the api, Kafka and the billing service and comes back as a notification.',
     steps: [
-      { key: 'visit.booked', label: 'Book a visit for Biscuit or Miso', role: 'owner' },
-      { key: 'visit.confirmed', label: 'Confirm the request on Today', role: 'vet' },
-      { key: 'visit.completed', label: 'Open the visit and complete it', role: 'vet' },
-      { key: 'visit.invoiced', label: 'Issue the drafted invoice in Billing', role: 'vet' },
-      { key: 'visit.paid', label: 'Pay the invoice (simulated)', role: 'owner' },
+      {
+        key: 'visit.booked',
+        label: 'Book a visit for Biscuit or Miso',
+        role: 'owner',
+        path: 'appointments/new',
+      },
+      { key: 'visit.confirmed', label: 'Confirm the request on Today', role: 'vet', path: 'today' },
+      { key: 'visit.completed', label: 'Open the visit and complete it', role: 'vet', path: 'schedule' },
+      { key: 'visit.invoiced', label: 'Issue the drafted invoice in Billing', role: 'vet', path: 'billing' },
+      { key: 'visit.paid', label: 'Pay the invoice (simulated)', role: 'owner', path: 'invoices' },
     ],
   },
   {
@@ -20,8 +25,13 @@ export const SCENARIOS: Scenario[] = [
     title: 'Import records from a letter',
     summary: 'The model reads a referral letter and proposes structured records you review.',
     steps: [
-      { key: 'import.opened', label: "Open Biscuit's record", role: 'vet' },
-      { key: 'import.added', label: 'Import the sample referral letter and add the records', role: 'vet' },
+      { key: 'import.opened', label: "Open Biscuit's record", role: 'vet', path: 'patients' },
+      {
+        key: 'import.added',
+        label: 'Import the sample referral letter and add the records',
+        role: 'vet',
+        path: 'patients',
+      },
     ],
   },
   {
@@ -29,8 +39,13 @@ export const SCENARIOS: Scenario[] = [
     title: 'Insights',
     summary: 'Weight anomalies and no-show risk come from the Python insights service.',
     steps: [
-      { key: 'insights.weight', label: "Look at Biscuit's weight chart", role: 'vet' },
-      { key: 'insights.noshow', label: 'Find Pepper under likely no-shows on Today', role: 'vet' },
+      { key: 'insights.weight', label: "Look at Biscuit's weight chart", role: 'vet', path: 'patients' },
+      {
+        key: 'insights.noshow',
+        label: 'Find Pepper under likely no-shows on Today',
+        role: 'vet',
+        path: 'today',
+      },
     ],
   },
   {
@@ -38,8 +53,13 @@ export const SCENARIOS: Scenario[] = [
     title: 'Messages in real time',
     summary: 'Messages arrive over a socket and are written to the outbox as events.',
     steps: [
-      { key: 'messages.owner', label: 'Write to the clinic about Miso', role: 'owner' },
-      { key: 'messages.vet', label: 'Answer from the Inbox, or wait for the vet to reply', role: 'vet' },
+      { key: 'messages.owner', label: 'Write to the clinic about Miso', role: 'owner', path: 'messages' },
+      {
+        key: 'messages.vet',
+        label: 'Answer from the Inbox, or wait for the vet to reply',
+        role: 'vet',
+        path: 'inbox',
+      },
     ],
   },
   {
@@ -47,11 +67,20 @@ export const SCENARIOS: Scenario[] = [
     title: 'Ask the assistant',
     summary: 'Answers come from the pet’s records and clinic articles, with sources.',
     steps: [
-      { key: 'assistant.opened', label: 'Open the Assistant', role: 'owner' },
-      { key: 'assistant.asked', label: 'Ask about the last visit and open the sources', role: 'owner' },
+      { key: 'assistant.opened', label: 'Open the Assistant', role: 'owner', path: 'assistant' },
+      {
+        key: 'assistant.asked',
+        label: 'Ask about the last visit and open the sources',
+        role: 'owner',
+        path: 'assistant',
+      },
     ],
   },
 ]
+
+export function scenarioHref(step: ScenarioStep, clinicSlug: string): string {
+  return step.role === 'vet' ? `/clinic/${step.path}` : `/portal/${clinicSlug}/${step.path}`
+}
 
 const ROUTE_TICKS: { pattern: RegExp; keys: string[] }[] = [
   { pattern: /^\/clinic\/patients\/[^/]+/, keys: ['import.opened', 'insights.weight'] },

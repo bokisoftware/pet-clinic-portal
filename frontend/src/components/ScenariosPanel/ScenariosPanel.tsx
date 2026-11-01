@@ -1,18 +1,26 @@
 import './ScenariosPanel.css'
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
+import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import CloseIcon from '@mui/icons-material/Close'
 import DoneIcon from '@mui/icons-material/CheckCircle'
-import TodoIcon from '@mui/icons-material/RadioButtonUnchecked'
-import { useScenarioProgress } from '../../api/hooks/useDemo'
-import { clientTicks, SCENARIOS, subscribeScenarios } from '../../lib/scenarios'
+import ChevronIcon from '@mui/icons-material/ChevronRight'
+import { useNavigate } from 'react-router'
+import { useDemoSession, useScenarioProgress } from '../../api/hooks/useDemo'
+import { useAuth } from '../../auth/useAuth'
+import {
+  clientTicks,
+  scenarioHref,
+  SCENARIOS,
+  subscribeScenarios,
+  type ScenarioStep,
+} from '../../lib/scenarios'
 
 type Props = { open: boolean; onClose: () => void }
 
@@ -20,6 +28,23 @@ export function ScenariosPanel({ open, onClose }: Props) {
   const server = useScenarioProgress(open)
   const local = useSyncExternalStore(subscribeScenarios, clientTicks, clientTicks)
   const done = (key: string) => server.data?.[key] === true || local[key] === true
+  const { user, switchDemo } = useAuth()
+  const session = useDemoSession(open && user?.demo === true)
+  const navigate = useNavigate()
+  const [going, setGoing] = useState<string | null>(null)
+
+  async function go(step: ScenarioStep) {
+    const slug = session.data?.clinicSlug ?? user?.clinicSlug
+    if (!slug) return
+    setGoing(step.key)
+    try {
+      if (user?.role !== step.role) await switchDemo(step.role)
+      onClose()
+      void navigate(scenarioHref(step, slug))
+    } finally {
+      setGoing(null)
+    }
+  }
 
   return (
     <Drawer anchor="right" open={open} onClose={onClose} classes={{ paper: 'scenarios-panel' }}>
@@ -32,7 +57,7 @@ export function ScenariosPanel({ open, onClose }: Props) {
         </IconButton>
       </Stack>
       <Typography variant="body2" className="intro">
-        Each one ticks itself off as you go. Switch between the vet and the pet owner from the banner.
+        Tap a step to go there. Each one ticks itself off when you have done it.
       </Typography>
       {SCENARIOS.map((scenario) => {
         const finished = scenario.steps.every((step) => done(step.key))
@@ -46,10 +71,12 @@ export function ScenariosPanel({ open, onClose }: Props) {
               {scenario.summary}
             </Typography>
             <List dense disablePadding>
-              {scenario.steps.map((step) => (
-                <ListItem
+              {scenario.steps.map((step, index) => (
+                <ListItemButton
                   key={step.key}
-                  disableGutters
+                  className="step"
+                  disabled={going !== null}
+                  onClick={() => void go(step)}
                   data-testid={`scenario-step-${step.key}`}
                   data-done={done(step.key)}
                 >
@@ -57,14 +84,17 @@ export function ScenariosPanel({ open, onClose }: Props) {
                     {done(step.key) ? (
                       <DoneIcon color="success" fontSize="small" titleAccess="Done" />
                     ) : (
-                      <TodoIcon fontSize="small" titleAccess="Not done yet" />
+                      <span className="number" aria-hidden="true">
+                        {index + 1}
+                      </span>
                     )}
                   </ListItemIcon>
                   <ListItemText
                     primary={step.label}
                     secondary={step.role === 'vet' ? 'As the vet' : 'As the pet owner'}
                   />
-                </ListItem>
+                  <ChevronIcon className="chevron" fontSize="small" />
+                </ListItemButton>
               ))}
             </List>
           </section>

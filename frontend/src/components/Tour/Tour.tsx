@@ -17,7 +17,7 @@ type Props = {
   onIndex: (index: number) => void
   onFinish: () => void
   onSkip: () => void
-  placement?: 'right' | 'bottom'
+  docked?: boolean
 }
 
 type Box = { top: number; left: number; width: number; height: number }
@@ -32,7 +32,7 @@ function boxOf(element: Element | null): Box | null {
   return { top: rect.top, left: rect.left, width: rect.width, height: rect.height }
 }
 
-export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'right' }: Props) {
+export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }: Props) {
   const step = steps[index]
   const titleId = useId()
   const bodyId = useId()
@@ -42,9 +42,11 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'rig
   const last = index === steps.length - 1
 
   useEffect(() => {
-    setAnchor(null)
-    setBox(null)
-    if (!step?.target) return
+    if (!step?.target) {
+      setAnchor(null)
+      setBox(null)
+      return
+    }
     const selector = step.target
     let attempts = 0
     const timer = window.setInterval(() => {
@@ -52,19 +54,17 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'rig
       const found = [...document.querySelectorAll(selector)].find((el) => el.getClientRects().length > 0)
       if (found || attempts >= FIND_ATTEMPTS) {
         window.clearInterval(timer)
-        if (found) {
-          found.scrollIntoView?.({ block: 'nearest' })
-          setAnchor(found)
-          setBox(boxOf(found))
-        }
+        if (found) found.scrollIntoView?.({ block: 'nearest' })
+        setAnchor(found ?? null)
+        setBox(boxOf(found ?? null))
       }
     }, FIND_INTERVAL_MS)
     return () => window.clearInterval(timer)
   }, [step?.target])
 
   useEffect(() => {
-    card.current?.focus()
-  }, [index, anchor])
+    card.current?.focus({ preventScroll: true })
+  }, [index])
 
   useEffect(() => {
     function onEscape(event: globalThis.KeyboardEvent) {
@@ -87,7 +87,7 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'rig
     <Paper
       ref={card}
       elevation={8}
-      className="tour-card"
+      className={clsx('tour-card', docked && 'docked')}
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
@@ -111,11 +111,19 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'rig
         <Stack
           direction="row"
           className="tour-dots"
+          role="group"
           aria-label={`Step ${index + 1} of ${steps.length}`}
-          role="img"
         >
           {steps.map((s, i) => (
-            <span key={s.title} className={clsx('tour-dot', i === index && 'current')} />
+            <button
+              key={s.title}
+              type="button"
+              className={clsx('tour-dot', i === index && 'current')}
+              aria-label={`Go to step ${i + 1}: ${s.title}`}
+              aria-current={i === index ? 'step' : undefined}
+              onClick={() => onIndex(i)}
+              data-testid="tour-dot"
+            />
           ))}
         </Stack>
         <Button size="small" onClick={onSkip} data-testid="tour-skip">
@@ -152,11 +160,13 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'rig
           })}
         />
       )}
-      {anchor ? (
+      {docked ? (
+        <div className="tour-dock">{content}</div>
+      ) : anchor ? (
         <Popper
           open
           anchorEl={anchor}
-          placement={placement}
+          placement="right"
           className="tour-popper"
           modifiers={[{ name: 'flip', enabled: true }]}
         >
