@@ -9,6 +9,7 @@ stringData:
   DATABASE_URL: postgres://pet_portal:pet_portal@127.0.0.1:5432/pet_portal
   BILLING_CONNECTION: Host=127.0.0.1;Database=billing;Username=pet_portal;Password=pet_portal
   INSIGHTS_DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:5432/insights
+  DOCUMENTS_DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:5432/documents
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -169,6 +170,30 @@ spec:
             secretKeyRef:
               name: petportal-secrets
               key: JWT_SECRET
+    - name: documents
+      image: petportal/documents:local
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: PORT
+          value: "8001"
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: 127.0.0.1:9092
+        - name: API_BASE_URL
+          value: http://127.0.0.1:3000
+        - name: BILLING_BASE_URL
+          value: http://127.0.0.1:8080
+        - name: LOG_LEVEL
+          value: INFO
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: DOCUMENTS_DATABASE_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: JWT_SECRET
     - name: web
       image: petportal/web:local
       imagePullPolicy: IfNotPresent
@@ -179,6 +204,10 @@ spec:
           value: 127.0.0.1
         - name: INSIGHTS_UPSTREAM
           value: 127.0.0.1
+        - name: DOCUMENTS_UPSTREAM
+          value: 127.0.0.1
+        - name: DOCUMENTS_PORT
+          value: "8001"
         - name: DNS_RESOLVER
           value: 127.0.0.1
       ports:

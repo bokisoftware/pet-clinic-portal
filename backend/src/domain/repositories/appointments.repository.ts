@@ -56,6 +56,7 @@ export interface AppointmentsRepo {
   create(row: NewAppointment): Promise<Appointment>
   findById(clinicId: string, id: string): Promise<Appointment | undefined>
   findView(clinicId: string, id: string): Promise<AppointmentView | undefined>
+  findViewInAnyClinic(id: string): Promise<AppointmentView | undefined>
   listForOwner(clinicId: string, ownerId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
   listForClinic(clinicId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
   update(clinicId: string, id: string, patch: Partial<NewAppointment>): Promise<Appointment | undefined>
@@ -155,6 +156,11 @@ export class AppointmentsRepository implements AppointmentsRepo {
     const [row] = await this.viewQuery()
       .where(inClinic(appointments, clinicId, eq(appointments.id, id)))
       .limit(1)
+    return row
+  }
+
+  async findViewInAnyClinic(id: string): Promise<AppointmentView | undefined> {
+    const [row] = await this.viewQuery().where(eq(appointments.id, id)).limit(1)
     return row
   }
 

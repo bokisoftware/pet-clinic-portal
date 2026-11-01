@@ -1,0 +1,131 @@
+import asyncio
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any
+
+from aiokafka import AIOKafkaConsumer
+from pydantic import ValidationError
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from documents.clock import Clock
+from documents.events.envelope import parse_envelope
+from documents.events.types import CONSUMED_TOPICS
+from documents.projection.apply import Duplicate, ProjectionOutcome, Skipped, apply_event
+
+logger = logging.getLogger(__name__)
+
+
+class ConsumerState(StrEnum):
+    DISABLED = "disabled"
+    WAITING_FOR_DATABASE = "waiting_for_database"
+    CONNECTING = "connecting"
+    CONNECTED = "connected"
+    RECONNECTING = "reconnecting"
+    STOPPED = "stopped"
+
+
+@dataclass
+class ConsumerStatus:
+    state: ConsumerState = ConsumerState.CONNECTING
+    last_error: str | None = None
+    processed: int = 0
+    skipped: int = 0
+    duplicates: int = 0
+
+
+def default_consumer_factory(bootstrap_servers: str, group_id: str) -> Callable[[], Any]:
+    def build() -> AIOKafkaConsumer:
+        return AIOKafkaConsumer(
+            *CONSUMED_TOPICS,
+            bootstrap_servers=bootstrap_servers,
+            group_id=group_id,
+            enable_auto_commit=False,
+            auto_offset_reset="earliest",
+            metadata_max_age_ms=30000,
+        )
+
+    return build
+
+
+class EventProcessor:
+    def __init__(self, engine: AsyncEngine, clock: Clock, status: ConsumerStatus) -> None:
+        self.engine = engine
+        self.clock = clock
+        self.status = status
+
+    async def process(self, raw: bytes | None) -> ProjectionOutcome:
+        if raw is None:
+            self.status.skipped += 1
+            return Skipped(reason="empty message")
+        try:
+            event = parse_envelope(raw)
+        except ValidationError as error:
+            logger.warning("message is not a CloudEvent", extra={"errors": error.errors(include_url=False)})
+            self.status.skipped += 1
+            return Skipped(reason="not a CloudEvent")
+        async with self.engine.begin() as connection:
+            outcome = await apply_event(connection, event, self.clock())
+        if isinstance(outcome, Skipped):
+            self.status.skipped += 1
+        elif isinstance(outcome, Duplicate):
+            self.status.duplicates += 1
+        else:
+            self.status.processed += 1
+        return outcome
+
+
+class KafkaProjectionConsumer:
+    def __init__(
+        self,
+        processor: EventProcessor,
+        consumer_factory: Callable[[], Any],
+        status: ConsumerStatus,
+        max_backoff_seconds: float = 30.0,
+    ) -> None:
+        self.processor = processor
+        self.consumer_factory = consumer_factory
+        self.status = status
+        self.max_backoff_seconds = max_backoff_seconds
+
+    async def consume(self, consumer: Any) -> None:
+        while True:
+            batches = await consumer.getmany(timeout_ms=1000, max_records=200)
+            for messages in batches.values():
+                for message in messages:
+                    await self.processor.process(message.value)
+            if batches:
+                await consumer.commit()
+
+    async def run(self, database_ready: asyncio.Event) -> None:
+        self.status.state = ConsumerState.WAITING_FOR_DATABASE
+        await database_ready.wait()
+        backoff = 1.0
+        while True:
+            self.status.state = ConsumerState.CONNECTING
+            consumer = self.consumer_factory()
+            try:
+                await consumer.start()
+                self.status.state = ConsumerState.CONNECTED
+                self.status.last_error = None
+                backoff = 1.0
+                await self.consume(consumer)
+            except asyncio.CancelledError:
+                self.status.state = ConsumerState.STOPPED
+                raise
+            except Exception as error:
+                self.status.state = ConsumerState.RECONNECTING
+                self.status.last_error = str(error) or type(error).__name__
+                logger.warning("kafka consumer error", extra={"error": self.status.last_error})
+            finally:
+                await stop_quietly(consumer)
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, self.max_backoff_seconds)
+
+
+async def stop_quietly(consumer: Any) -> None:
+    try:
+        await consumer.stop()
+    except Exception:
+        logger.debug("consumer stop failed", exc_info=True)

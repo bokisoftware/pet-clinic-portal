@@ -18,6 +18,8 @@ images:
     newTag: local
   - name: petportal/insights
     newTag: local
+  - name: petportal/documents
+    newTag: local
 
 secretGenerator:
   - name: petportal-secrets

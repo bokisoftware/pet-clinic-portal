@@ -78,3 +78,4 @@ export type ChatMessage = ConversationDetail['messages'][number]
 export type StartConversationInput = NonNullable<
   paths['/api/v1/conversations']['post']['requestBody']
 >['content']['application/json']
+export type Briefing = Json<paths['/api/v1/admin/clinics/{id}/briefing']['get']['responses']['200']>

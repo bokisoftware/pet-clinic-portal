@@ -1,7 +1,7 @@
 # Pet Portal
 
 A veterinary practice platform: an owner portal, a clinic portal for vets and an admin console in
-one React app, backed by three services that talk over Kafka. Everything runs in containers; the
+one React app, backed by four services that talk over Kafka. Everything runs in containers; the
 host needs `docker`, `docker compose`, `make` and `git` (plus the .NET 10 SDK and `uv` only to run
 the billing and insights test suites outside their images).
 
@@ -16,15 +16,20 @@ flowchart LR
   web -->|/api/v1| api[api: Node 24, Fastify]
   web -->|/api/billing| billing[billing: .NET 10]
   web -->|/api/insights| insights[insights: Python 3.12, FastAPI]
+  web -->|/api/documents| documents[documents: Python 3.12, FastAPI]
   api --> pg[(Postgres + pgvector)]
   api -->|outbox relay| kafka{{Kafka}}
   kafka --> billing
   kafka --> insights
+  kafka --> documents
+  documents -->|service token| billing
+  documents -->|service token| api
   billing --> kafka
   insights --> kafka
   kafka -->|invoices, insights| api
   billing --> billingdb[(billing db)]
   insights --> insightsdb[(insights db)]
+  documents --> documentsdb[(documents db)]
   api --> llm[local models: llama.cpp]
   insights --> llm
 ```
@@ -35,11 +40,13 @@ flowchart LR
 | `web` (`frontend/`) | React 19, MUI 7, TanStack Query | the three portals |
 | `billing` (`services/billing/`) | C#, ASP.NET Core minimal API, EF Core | price lists, invoices, payments |
 | `insights` (`services/insights/`) | Python, FastAPI, scikit-learn | no-show risk, weight trends, demand forecasts, records import from PDF |
+| `documents` (`services/documents/`) | Python, FastAPI, WeasyPrint, pydicom | uploaded photos, PDFs and DICOM scans with previews, clinic letterheads and PDF templates, PDF invoices and visit reports |
 
 No service reads another service's database. The api writes domain events in the same
 transaction as the change (Postgres triggers into an outbox table) and a relay publishes them to
 Kafka as CloudEvents. Billing turns completed visits into invoices; insights builds its own
-projection and trains its models from the same events. Their events (`invoice.issued`,
+projection and trains its models from the same events; documents projects pets and appointments
+to decide who may see which file or PDF. Their events (`invoice.issued`,
 `insight.weight_anomaly`, `insight.no_show_risk`) come back to the api as notifications. The
 contract, with JSON Schemas that all three languages test against, is in `contracts/`.
 
@@ -58,8 +65,9 @@ make up                 # db, Kafka, billing, insights, local models, api (watch
 | API docs | http://localhost:3000/api/docs |
 | Billing API docs | http://localhost:5173/api/billing/openapi.json |
 | Insights API docs | http://localhost:5173/api/insights/docs |
+| Documents API docs | http://localhost:5173/api/documents/docs |
 | Kafka UI | http://localhost:8085 |
-| Postgres | localhost:5432, user/password `pet_portal`; databases `pet_portal`, `billing`, `insights` |
+| Postgres | localhost:5432, user/password `pet_portal`; databases `pet_portal`, `billing`, `insights`, `documents` |
 | Local models | chat 127.0.0.1:8180, embeddings :8181, reranker :8182 |
 
 Host ports move with the variables in the root `.env`.
@@ -158,11 +166,13 @@ them. `AI_PROVIDER=fake` in `backend/.env` switches to the offline provider the 
 | `make check` | typecheck, lint (ESLint, Stylelint, Prettier), layer rules (dependency-cruiser), component structure, the audit script, unit tests |
 | `make test-int` | api integration tests against a disposable Postgres, including the outbox triggers validated against the event schemas |
 | `make test-e2e` | Playwright against the production images, a desktop and a phone project |
-| `make coverage` | coverage with enforced minimums: api 93% lines (unit + integration), billing 92%, insights 96%, seed generator 98%, web |
+| `make coverage` | coverage with enforced minimums: api 93% lines (unit + integration), billing 92%, insights 96%, documents 90%, seed generator 98%, web |
 | `make ui-tour` | screenshots of every page at 1440 and 390 px; fails on console errors |
 
 Billing: `cd services/billing && ./coverage.sh` (xUnit, Testcontainers Postgres and Kafka).
 Insights: `make -C services/insights check` (ruff, mypy --strict, pytest with Testcontainers).
+Documents: `make -C services/documents check` (same tools; PDF tests need Pango on the host, which
+the image ships).
 
 ## Commands
 
@@ -173,7 +183,7 @@ Run `make help` for the full list.
 | `make up` / `make down` / `make logs` | start, stop, follow the dev stack |
 | `make reset` | drop the databases and Kafka, migrate, seed |
 | `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration |
-| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing and insights |
+| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, insights and documents (`make -C services/documents openapi` first after changing that service) |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
 | `make lock` / `make clean-deps` | regenerate lockfiles; drop the `node_modules` volumes after a lockfile change |

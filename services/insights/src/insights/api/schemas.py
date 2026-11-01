@@ -127,3 +127,42 @@ class ExtractResponse(ApiModel):
     dropped: int
     source_chars: int
     truncated: bool
+
+
+class LapsedClientOut(ApiModel):
+    owner_user_id: UUID
+    pet_ids: list[UUID]
+    last_visit_at: datetime
+    visits: int
+
+
+class RetentionResponse(ApiModel):
+    clinic_id: UUID
+    active_clients: int
+    lapsed_clients: int
+    lapsed_rate: float | None
+    lapsed: list[LapsedClientOut]
+
+
+class WeekCountsOut(ApiModel):
+    week_start: date
+    bookings: int
+    visits: int
+    no_shows: int
+    cancellations: int
+
+
+class WeeklyFindingOut(ApiModel):
+    metric: Literal["bookings", "visits", "no_shows", "cancellations"]
+    week_start: date
+    value: int
+    expected: float
+    score: float
+    direction: Literal["up", "down"]
+
+
+class WeeklyAnomaliesResponse(ApiModel):
+    clinic_id: UUID
+    timezone: str
+    weeks: list[WeekCountsOut]
+    findings: list[WeeklyFindingOut]

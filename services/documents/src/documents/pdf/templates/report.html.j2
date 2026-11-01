@@ -1,0 +1,54 @@
+{% extends "base.html.j2" %}
+{% block content %}
+  <h1>Visit report</h1>
+  <p class="subtitle">{{ visit.when }}</p>
+  <div class="facts">
+    <div class="fact"><span class="label">Patient</span><span class="value">{{ pet.name }}</span></div>
+    <div class="fact"><span class="label">Species</span><span class="value">{{ pet.description }}</span></div>
+    <div class="fact"><span class="label">Owner</span><span class="value">{{ owner.name }}</span></div>
+    <div class="fact"><span class="label">Vet</span><span class="value">{{ vet.name }}</span></div>
+    {% if pet.microchip %}<div class="fact"><span class="label">Microchip</span><span class="value">{{ pet.microchip }}</span></div>{% endif %}
+  </div>
+  {% if intro %}<div class="prose">{{ intro }}</div>{% endif %}
+  {% for section in sections %}
+    {% if section == "reason" %}
+      <h2>Reason for the visit</h2>
+      <p>{{ visit.reason }}</p>
+      {% if visit.triage_note %}<p class="muted">{{ visit.triage_note }}</p>{% endif %}
+    {% elif section == "visit" and records.visits %}
+      <h2>Findings</h2>
+      {% for item in records.visits %}<p><strong>{{ item.diagnosis }}</strong>{% if item.follow_up %}<br>Recheck on {{ item.follow_up }}{% endif %}</p>{% endfor %}
+    {% elif section == "summary" and records.summaries %}
+      <h2>In plain words</h2>
+      {% for text in records.summaries %}<p>{{ text }}</p>{% endfor %}
+    {% elif section == "medications" and records.medications %}
+      <h2>Medications</h2>
+      <table><thead><tr><th>Medication</th><th>How to give it</th><th class="num">Days</th></tr></thead><tbody>
+        {% for item in records.medications %}<tr><td>{{ item.name }}</td><td>{{ item.dosage }}</td><td class="num">{{ item.days or "" }}</td></tr>{% endfor %}
+      </tbody></table>
+    {% elif section == "vaccinations" and records.vaccinations %}
+      <h2>Vaccinations</h2>
+      <table><thead><tr><th>Vaccine</th><th>Next due</th></tr></thead><tbody>
+        {% for item in records.vaccinations %}<tr><td>{{ item.vaccine }}</td><td>{{ item.next_due or "" }}</td></tr>{% endfor %}
+      </tbody></table>
+    {% elif section == "labs" and records.labs %}
+      <h2>Lab results</h2>
+      <table><thead><tr><th>Test</th><th class="num">Result</th><th>Reference</th><th></th></tr></thead><tbody>
+        {% for item in records.labs %}<tr><td>{{ item.test }}</td><td class="num">{{ item.result }}</td><td>{{ item.range }}</td><td class="flag">{{ item.flag }}</td></tr>{% endfor %}
+      </tbody></table>
+    {% elif section == "imaging" and records.imaging %}
+      <h2>Imaging</h2>
+      {% for item in records.imaging %}<p><strong>{{ item.title }}</strong><br>{{ item.findings }}</p>{% endfor %}
+    {% elif section == "procedures" and records.procedures %}
+      <h2>Procedures</h2>
+      <ul>{% for item in records.procedures %}<li>{{ item.procedure }}{% if item.notes %}: {{ item.notes }}{% endif %}</li>{% endfor %}</ul>
+    {% elif section == "weights" and records.weights %}
+      <h2>Weight</h2>
+      <p>{% for item in records.weights %}{{ item }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% elif section == "notes" and records.notes %}
+      <h2>Notes</h2>
+      {% for text in records.notes %}<p>{{ text }}</p>{% endfor %}
+    {% endif %}
+  {% endfor %}
+  {% if closing %}<div class="prose">{{ closing }}</div>{% endif %}
+{% endblock %}

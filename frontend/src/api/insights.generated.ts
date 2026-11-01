@@ -106,6 +106,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/insights/clinics/{clinic_id}/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active and lapsed clients: seen in the last year, or seen 1-2 years ago with nothing booked */
+        get: operations["clinic_retention_api_insights_clinics__clinic_id__retention_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/insights/clinics/{clinic_id}/weekly-anomalies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bookings, visits, no-shows and cancellations per week, and last week's unusual numbers */
+        get: operations["clinic_weekly_anomalies_api_insights_clinics__clinic_id__weekly_anomalies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/insights/model": {
         parameters: {
             query?: never;
@@ -272,6 +306,8 @@ export interface components {
             kafka: components["schemas"]["KafkaHealth"];
             /** Modeltrained */
             modelTrained: boolean;
+            /** Outboxpending */
+            outboxPending: number | null;
         };
         /** KafkaHealth */
         KafkaHealth: {
@@ -285,6 +321,23 @@ export interface components {
             skipped: number;
             /** Duplicates */
             duplicates: number;
+        };
+        /** LapsedClientOut */
+        LapsedClientOut: {
+            /**
+             * Owneruserid
+             * Format: uuid
+             */
+            ownerUserId: string;
+            /** Petids */
+            petIds: string[];
+            /**
+             * Lastvisitat
+             * Format: date-time
+             */
+            lastVisitAt: string;
+            /** Visits */
+            visits: number;
         };
         /** ModelResponse */
         ModelResponse: {
@@ -339,6 +392,22 @@ export interface components {
             /** Rate */
             rate: number | null;
         };
+        /** RetentionResponse */
+        RetentionResponse: {
+            /**
+             * Clinicid
+             * Format: uuid
+             */
+            clinicId: string;
+            /** Activeclients */
+            activeClients: number;
+            /** Lapsedclients */
+            lapsedClients: number;
+            /** Lapsedrate */
+            lapsedRate: number | null;
+            /** Lapsed */
+            lapsed: components["schemas"]["LapsedClientOut"][];
+        };
         /** @enum {string} */
         RiskLevel: "low" | "medium" | "high";
         /** ValidationError */
@@ -350,12 +419,66 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WeekCountsOut */
+        WeekCountsOut: {
+            /**
+             * Weekstart
+             * Format: date
+             */
+            weekStart: string;
+            /** Bookings */
+            bookings: number;
+            /** Visits */
+            visits: number;
+            /** Noshows */
+            noShows: number;
+            /** Cancellations */
+            cancellations: number;
+        };
         /** WeekdayAverageOut */
         WeekdayAverageOut: {
             /** Weekday */
             weekday: string;
             /** Average */
             average: number;
+        };
+        /** WeeklyAnomaliesResponse */
+        WeeklyAnomaliesResponse: {
+            /**
+             * Clinicid
+             * Format: uuid
+             */
+            clinicId: string;
+            /** Timezone */
+            timezone: string;
+            /** Weeks */
+            weeks: components["schemas"]["WeekCountsOut"][];
+            /** Findings */
+            findings: components["schemas"]["WeeklyFindingOut"][];
+        };
+        /** WeeklyFindingOut */
+        WeeklyFindingOut: {
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "bookings" | "visits" | "no_shows" | "cancellations";
+            /**
+             * Weekstart
+             * Format: date
+             */
+            weekStart: string;
+            /** Value */
+            value: number;
+            /** Expected */
+            expected: number;
+            /** Score */
+            score: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
         };
         /** WeightPointOut */
         WeightPointOut: {
@@ -743,6 +866,158 @@ export interface operations {
             };
         };
     };
+    clinic_retention_api_insights_clinics__clinic_id__retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clinic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionResponse"];
+                };
+            };
+            /** @description VALIDATION_ERROR */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    clinic_weekly_anomalies_api_insights_clinics__clinic_id__weekly_anomalies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clinic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyAnomaliesResponse"];
+                };
+            };
+            /** @description VALIDATION_ERROR */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     model_metadata_api_insights_model_get: {
         parameters: {
             query?: never;
@@ -832,6 +1107,15 @@ export interface operations {
             };
             /** @description FORBIDDEN */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description LENGTH_REQUIRED */
+            411: {
                 headers: {
                     [name: string]: unknown;
                 };

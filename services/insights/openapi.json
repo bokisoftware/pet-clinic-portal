@@ -434,6 +434,202 @@
                 }
             }
         },
+        "/api/insights/clinics/{clinic_id}/retention": {
+            "get": {
+                "tags": [
+                    "clinics"
+                ],
+                "summary": "Active and lapsed clients: seen in the last year, or seen 1-2 years ago with nothing booked",
+                "operationId": "clinic_retention_api_insights_clinics__clinic_id__retention_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "clinic_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Clinic Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RetentionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "VALIDATION_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "SERVICE_UNAVAILABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/insights/clinics/{clinic_id}/weekly-anomalies": {
+            "get": {
+                "tags": [
+                    "clinics"
+                ],
+                "summary": "Bookings, visits, no-shows and cancellations per week, and last week's unusual numbers",
+                "operationId": "clinic_weekly_anomalies_api_insights_clinics__clinic_id__weekly_anomalies_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "clinic_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Clinic Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyAnomaliesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "VALIDATION_ERROR",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "UNAUTHORIZED",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "NOT_FOUND",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "SERVICE_UNAVAILABLE",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/insights/model": {
             "get": {
                 "tags": [
@@ -540,6 +736,16 @@
                     },
                     "403": {
                         "description": "FORBIDDEN",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "411": {
+                        "description": "LENGTH_REQUIRED",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -892,6 +1098,17 @@
                     "modelTrained": {
                         "type": "boolean",
                         "title": "Modeltrained"
+                    },
+                    "outboxPending": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Outboxpending"
                     }
                 },
                 "type": "object",
@@ -899,7 +1116,8 @@
                     "status",
                     "database",
                     "kafka",
-                    "modelTrained"
+                    "modelTrained",
+                    "outboxPending"
                 ],
                 "title": "HealthResponse"
             },
@@ -942,6 +1160,40 @@
                     "duplicates"
                 ],
                 "title": "KafkaHealth"
+            },
+            "LapsedClientOut": {
+                "properties": {
+                    "ownerUserId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Owneruserid"
+                    },
+                    "petIds": {
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "type": "array",
+                        "title": "Petids"
+                    },
+                    "lastVisitAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Lastvisitat"
+                    },
+                    "visits": {
+                        "type": "integer",
+                        "title": "Visits"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "ownerUserId",
+                    "petIds",
+                    "lastVisitAt",
+                    "visits"
+                ],
+                "title": "LapsedClientOut"
             },
             "ModelResponse": {
                 "properties": {
@@ -1149,6 +1401,50 @@
                 ],
                 "title": "RateBucketOut"
             },
+            "RetentionResponse": {
+                "properties": {
+                    "clinicId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Clinicid"
+                    },
+                    "activeClients": {
+                        "type": "integer",
+                        "title": "Activeclients"
+                    },
+                    "lapsedClients": {
+                        "type": "integer",
+                        "title": "Lapsedclients"
+                    },
+                    "lapsedRate": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lapsedrate"
+                    },
+                    "lapsed": {
+                        "items": {
+                            "$ref": "#/components/schemas/LapsedClientOut"
+                        },
+                        "type": "array",
+                        "title": "Lapsed"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "clinicId",
+                    "activeClients",
+                    "lapsedClients",
+                    "lapsedRate",
+                    "lapsed"
+                ],
+                "title": "RetentionResponse"
+            },
             "RiskLevel": {
                 "type": "string",
                 "enum": [
@@ -1190,6 +1486,40 @@
                 ],
                 "title": "ValidationError"
             },
+            "WeekCountsOut": {
+                "properties": {
+                    "weekStart": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Weekstart"
+                    },
+                    "bookings": {
+                        "type": "integer",
+                        "title": "Bookings"
+                    },
+                    "visits": {
+                        "type": "integer",
+                        "title": "Visits"
+                    },
+                    "noShows": {
+                        "type": "integer",
+                        "title": "Noshows"
+                    },
+                    "cancellations": {
+                        "type": "integer",
+                        "title": "Cancellations"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "weekStart",
+                    "bookings",
+                    "visits",
+                    "noShows",
+                    "cancellations"
+                ],
+                "title": "WeekCountsOut"
+            },
             "WeekdayAverageOut": {
                 "properties": {
                     "weekday": {
@@ -1207,6 +1537,90 @@
                     "average"
                 ],
                 "title": "WeekdayAverageOut"
+            },
+            "WeeklyAnomaliesResponse": {
+                "properties": {
+                    "clinicId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Clinicid"
+                    },
+                    "timezone": {
+                        "type": "string",
+                        "title": "Timezone"
+                    },
+                    "weeks": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeekCountsOut"
+                        },
+                        "type": "array",
+                        "title": "Weeks"
+                    },
+                    "findings": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyFindingOut"
+                        },
+                        "type": "array",
+                        "title": "Findings"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "clinicId",
+                    "timezone",
+                    "weeks",
+                    "findings"
+                ],
+                "title": "WeeklyAnomaliesResponse"
+            },
+            "WeeklyFindingOut": {
+                "properties": {
+                    "metric": {
+                        "type": "string",
+                        "enum": [
+                            "bookings",
+                            "visits",
+                            "no_shows",
+                            "cancellations"
+                        ],
+                        "title": "Metric"
+                    },
+                    "weekStart": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Weekstart"
+                    },
+                    "value": {
+                        "type": "integer",
+                        "title": "Value"
+                    },
+                    "expected": {
+                        "type": "number",
+                        "title": "Expected"
+                    },
+                    "score": {
+                        "type": "number",
+                        "title": "Score"
+                    },
+                    "direction": {
+                        "type": "string",
+                        "enum": [
+                            "up",
+                            "down"
+                        ],
+                        "title": "Direction"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "metric",
+                    "weekStart",
+                    "value",
+                    "expected",
+                    "score",
+                    "direction"
+                ],
+                "title": "WeeklyFindingOut"
             },
             "WeightPointOut": {
                 "properties": {

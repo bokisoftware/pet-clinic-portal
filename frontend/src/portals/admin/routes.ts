@@ -8,6 +8,7 @@ import { ArticleEditorPage } from './pages/ArticleEditorPage'
 import { ClinicDetailPage } from './pages/ClinicDetailPage'
 import { ClinicsPage } from './pages/ClinicsPage'
 import { KnowledgePage } from './pages/KnowledgePage'
+import { OverviewPage } from './pages/OverviewPage'
 
 export const adminRoutes: RouteObject[] = [
   {
@@ -17,6 +18,7 @@ export const adminRoutes: RouteObject[] = [
         Component: AdminShell,
         children: [
           { index: true, element: createElement(Navigate, { to: 'clinics', replace: true }) },
+          { path: 'overview', Component: OverviewPage },
           { path: 'clinics', Component: ClinicsPage },
           { path: 'clinics/:clinicId', Component: ClinicDetailPage },
           { path: 'knowledge', Component: KnowledgePage },

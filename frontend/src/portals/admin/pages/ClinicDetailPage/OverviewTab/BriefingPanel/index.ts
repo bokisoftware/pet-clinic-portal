@@ -1,0 +1,1 @@
+export { BriefingPanel } from './BriefingPanel'

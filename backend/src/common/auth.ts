@@ -58,6 +58,17 @@ export function requireRole(...roles: Role[]) {
 
 export const requireAuth = requireRole('owner', 'vet', 'admin')
 
+export async function requireService(request: FastifyRequest): Promise<void> {
+  let payload: unknown
+  try {
+    payload = await request.jwtVerify<object>()
+  } catch {
+    throw new UnauthorizedError('Invalid or expired token')
+  }
+  if (typeof payload !== 'object' || payload === null || !('role' in payload) || payload.role !== 'service')
+    throw new ForbiddenError('This endpoint is for other Pet Portal services')
+}
+
 export function isRole(value: unknown): value is Role {
   return value === 'owner' || value === 'vet' || value === 'admin'
 }

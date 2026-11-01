@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends
 from insights.analytics.demand_forecast import METHOD, WEEKDAY_LABELS, forecast_demand
 from insights.analytics.local_time import local_date
 from insights.analytics.no_show_stats import RateBucket, no_show_stats
+from insights.analytics.retention import retention
+from insights.analytics.weekly_anomalies import weekly_report
 from insights.api.access import ensure_clinic_access
 from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import ConnectionDep, RuntimeDep
@@ -16,9 +18,14 @@ from insights.api.schemas import (
     DailyCountOut,
     ForecastDayOut,
     ForecastResponse,
+    LapsedClientOut,
     NoShowStatsResponse,
     RateBucketOut,
+    RetentionResponse,
+    WeekCountsOut,
     WeekdayAverageOut,
+    WeeklyAnomaliesResponse,
+    WeeklyFindingOut,
 )
 from insights.db.repository import clinic_appointments
 from insights.projection.records import AppointmentRecord
@@ -119,4 +126,79 @@ async def clinic_no_show_stats(
         by_weekday=buckets_out(stats.by_weekday),
         by_lead_time=buckets_out(stats.by_lead_time),
         by_month=buckets_out(stats.by_month),
+    )
+
+
+@router.get(
+    "/{clinic_id}/retention",
+    response_model=RetentionResponse,
+    summary="Active and lapsed clients: seen in the last year, or seen 1-2 years ago with nothing booked",
+    responses=CLINIC_ERRORS,
+)
+async def clinic_retention(
+    clinic_id: UUID,
+    principal: Annotated[Principal, Depends(require_roles("vet", "admin", "service"))],
+    runtime: RuntimeDep,
+    connection: ConnectionDep,
+) -> RetentionResponse:
+    ensure_clinic_access(principal, clinic_id)
+    rows, _ = await load_clinic(connection, clinic_id)
+    result = retention(rows, runtime.clock())
+    return RetentionResponse(
+        clinic_id=clinic_id,
+        active_clients=result.active_clients,
+        lapsed_clients=result.lapsed_clients,
+        lapsed_rate=result.lapsed_rate,
+        lapsed=[
+            LapsedClientOut(
+                owner_user_id=client.owner_user_id,
+                pet_ids=list(client.pet_ids),
+                last_visit_at=client.last_visit_at,
+                visits=client.visits,
+            )
+            for client in result.lapsed
+        ],
+    )
+
+
+@router.get(
+    "/{clinic_id}/weekly-anomalies",
+    response_model=WeeklyAnomaliesResponse,
+    summary="Bookings, visits, no-shows and cancellations per week, and last week's unusual numbers",
+    responses=CLINIC_ERRORS,
+)
+async def clinic_weekly_anomalies(
+    clinic_id: UUID,
+    principal: Annotated[Principal, Depends(require_roles("vet", "admin", "service"))],
+    runtime: RuntimeDep,
+    connection: ConnectionDep,
+) -> WeeklyAnomaliesResponse:
+    ensure_clinic_access(principal, clinic_id)
+    rows, latest = await load_clinic(connection, clinic_id)
+    timezone = latest.clinic_timezone
+    report = weekly_report(rows, timezone, local_date(runtime.clock(), timezone))
+    return WeeklyAnomaliesResponse(
+        clinic_id=clinic_id,
+        timezone=timezone,
+        weeks=[
+            WeekCountsOut(
+                week_start=week.week_start,
+                bookings=week.bookings,
+                visits=week.visits,
+                no_shows=week.no_shows,
+                cancellations=week.cancellations,
+            )
+            for week in report.weeks
+        ],
+        findings=[
+            WeeklyFindingOut(
+                metric=finding.metric,
+                week_start=finding.week_start,
+                value=finding.value,
+                expected=finding.expected,
+                score=finding.score,
+                direction=finding.direction,
+            )
+            for finding in report.findings
+        ],
     )

@@ -43,6 +43,7 @@ describe('OwnerShell', () => {
     server.use(
       http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
       http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
+      http.get('/api/v1/conversations/unread-count', () => HttpResponse.json({ count: 2 })),
       http.post('/api/v1/auth/logout', () => {
         logouts++
         return HttpResponse.json({ ok: true })

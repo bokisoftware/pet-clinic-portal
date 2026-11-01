@@ -1,0 +1,97 @@
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+type TemplateKind = Literal["visit_report", "invoice"]
+
+
+class CamelModel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class KafkaHealth(CamelModel):
+    state: str
+    last_error: str | None
+    processed: int
+    skipped: int
+    duplicates: int
+
+
+class HealthResponse(CamelModel):
+    status: Literal["ok", "degraded", "down"]
+    database: Literal["up", "down"]
+    kafka: KafkaHealth
+
+
+class DicomSummary(CamelModel):
+    modality: str | None
+    body_part: str | None
+    study_date: date | None
+
+
+class FileResponse(CamelModel):
+    id: UUID
+    pet_id: UUID
+    appointment_id: UUID | None
+    clinic_id: UUID
+    title: str
+    filename: str
+    content_type: str
+    kind: Literal["image", "pdf", "dicom"]
+    size_bytes: int
+    has_preview: bool
+    uploaded_by_user_id: UUID
+    uploaded_by_role: Literal["owner", "vet"]
+    created_at: datetime
+    dicom: DicomSummary | None
+
+
+class LetterheadBody(CamelModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, str_strip_whitespace=True)
+
+    clinic_name: str = Field(min_length=1, max_length=120)
+    address_lines: list[str] = Field(default_factory=list, max_length=4)
+    phone: str = Field(default="", max_length=60)
+    email: str = Field(default="", max_length=120)
+    website: str = Field(default="", max_length=120)
+    accent_color: str = Field(default="#1f6b62", pattern=r"^#[0-9a-fA-F]{6}$")
+    footer: str = Field(default="", max_length=200)
+
+
+class LetterheadResponse(LetterheadBody):
+    has_logo: bool
+
+
+class TemplateBody(CamelModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, str_strip_whitespace=True)
+
+    kind: TemplateKind
+    name: str = Field(min_length=1, max_length=80)
+    is_default: bool = False
+    intro: str = Field(default="", max_length=2000)
+    closing: str = Field(default="", max_length=2000)
+    sections: list[str] = Field(min_length=1, max_length=12)
+
+
+class TemplatePatch(CamelModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    is_default: bool | None = None
+    intro: str | None = Field(default=None, max_length=2000)
+    closing: str | None = Field(default=None, max_length=2000)
+    sections: list[str] | None = Field(default=None, min_length=1, max_length=12)
+
+
+class TemplateResponse(CamelModel):
+    id: UUID
+    clinic_id: UUID
+    kind: TemplateKind
+    name: str
+    is_default: bool
+    intro: str
+    closing: str
+    sections: list[str]

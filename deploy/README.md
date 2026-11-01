@@ -6,18 +6,18 @@ Two ways to run the production images outside Docker Compose:
 - `podman/`: one pod for `podman kube play`.
 
 Both run the same six workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
-insights and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
+insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
 runs with `AI_PROVIDER=fake`, so nothing needs a GPU. Insights AI features (records import) and
 the api assistant need the local models, which are optional.
 
 ## Images
 
 The manifests use `petportal/api`, `petportal/web`, `petportal/billing` and
-`petportal/insights`. Build them with the tag `local`:
+`petportal/insights`, `petportal/documents`. Build them with the tag `local`:
 
 ```sh
-docker compose -p petportal-kube -f docker-compose.yml --profile platform build api web billing insights
-for n in api web billing insights; do docker tag petportal-kube-$n petportal/$n:local; done
+docker compose -p petportal-kube -f docker-compose.yml --profile platform build api web billing insights documents
+for n in api web billing insights documents; do docker tag petportal-kube-$n petportal/$n:local; done
 ```
 
 The host has no buildx, and the api and web Dockerfiles use `RUN --mount=type=cache`, which the
@@ -27,13 +27,13 @@ legacy `docker build` rejects. Compose builds with BuildKit. The separate projec
 With Podman: `podman build --target runtime -t petportal/api:local backend`, and the same for
 `frontend` (`petportal/web:local`), `podman build -t petportal/billing:local -f
 services/billing/src/Billing.Api/Dockerfile services/billing` and `podman build -t
-petportal/insights:local services/insights`.
+petportal/insights:local services/insights` and `podman build -t petportal/documents:local services/documents`.
 
 ## Kubernetes layout
 
 | Path | What |
 |---|---|
-| `k8s/base` | Namespace `petportal`, Postgres and Kafka StatefulSets with PVCs, api, billing, insights and web Deployments and Services, the `migrate` Job, an Ingress for `petportal.localtest.me`, a PodDisruptionBudget for web, ConfigMaps and the Secret |
+| `k8s/base` | Namespace `petportal`, Postgres and Kafka StatefulSets with PVCs, api, billing, insights, documents and web Deployments and Services, the `migrate` Job, an Ingress for `petportal.localtest.me`, a PodDisruptionBudget for web, ConfigMaps and the Secret |
 | `k8s/components/seed` | The demo `seed` Job (runs the migrations in an init container first) |
 | `k8s/components/local-models` | llm, embed and rerank (llama.cpp, CUDA) and the api settings that point at them |
 | `k8s/components/api-scaling` | HorizontalPodAutoscaler (2 to 4) and PodDisruptionBudget for the api |
@@ -45,7 +45,7 @@ Every workload runs as a non-root user with a read-only root filesystem, no capa
 image filesystem. nginx runs as uid 101 on port 80 through the pod sysctl
 `net.ipv4.ip_unprivileged_port_start=0`.
 
-Probes: api `GET /health`; billing and insights `GET /health` for readiness and a TCP check for
+Probes: api `GET /health`; billing, insights and documents `GET /health` for readiness and a TCP check for
 liveness, because their `/health` fails while Postgres is down and a restart would not help;
 Postgres `pg_isready`; Kafka `kafka-broker-api-versions.sh` for readiness.
 
@@ -55,7 +55,7 @@ Needs `kind`, `kubectl` (kustomize is built in) and the images above.
 
 ```sh
 kind create cluster --name petportal --config deploy/k8s/overlays/local/kind-cluster.yaml
-kind load docker-image --name petportal petportal/api:local petportal/web:local petportal/billing:local petportal/insights:local
+kind load docker-image --name petportal petportal/api:local petportal/web:local petportal/billing:local petportal/insights:local petportal/documents:local
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
 kubectl -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
 kubectl apply -k deploy/k8s/overlays/local

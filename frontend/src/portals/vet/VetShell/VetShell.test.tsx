@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from '@testing-library/react'
+import { within, cleanup, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearSession, getAuthState, setSession } from '../../../auth/store'
@@ -37,6 +37,7 @@ describe('VetShell', () => {
       http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
       http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
       http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
+      http.get('/api/v1/conversations/unread-count', () => HttpResponse.json({ count: 2 })),
       http.post('/api/v1/auth/logout', () => {
         loggedOut++
         return HttpResponse.json({ ok: true })
@@ -74,6 +75,7 @@ describe('VetShell', () => {
     for (const id of ['nav-today', 'nav-schedule', 'nav-patients', 'nav-billing', 'nav-settings'])
       expect(screen.getByTestId(id)).toBeInTheDocument()
     expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ana Vet')
+    expect(await within(screen.getByTestId('nav-inbox-badge')).findByText('2')).toBeInTheDocument()
   })
 
   it('navigates between sections and logs out to the clinic login', async () => {

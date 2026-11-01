@@ -26,12 +26,15 @@ addFormats.default(ajv)
 const validateEnvelope = ajv.compile(loadSchema('envelope.schema.json'))
 const validateAppointment = ajv.compile(loadSchema('appointment.v1.schema.json'))
 const validateRecord = ajv.compile(loadSchema('record.created.v1.schema.json'))
+const validatePet = ajv.compile(loadSchema('pet.v1.schema.json'))
 
 function assertMatchesContract(envelope: CloudEvent): void {
   expect(validateEnvelope(envelope), JSON.stringify(validateEnvelope.errors)).toBe(true)
   const validateData = envelope.type.startsWith('petportal.appointment.')
     ? validateAppointment
-    : validateRecord
+    : envelope.type.startsWith('petportal.pet.')
+      ? validatePet
+      : validateRecord
   expect(validateData(envelope.data), JSON.stringify(validateData.errors)).toBe(true)
 }
 
@@ -59,6 +62,7 @@ describe('domain events through the transactional outbox', () => {
       Object.keys(m.appointments).length,
     )
     expect(events.filter((e) => e.topic === 'petportal.records')).toHaveLength(Object.keys(m.records).length)
+    expect(events.filter((e) => e.topic === 'petportal.pets')).toHaveLength(Object.keys(m.pets).length)
     for (const event of events) {
       assertMatchesContract(event.envelope)
       expect(event.messageKey).toBe(event.envelope.subject)
@@ -94,6 +98,27 @@ describe('domain events through the transactional outbox', () => {
       .set({ reason: 'Changed reason' })
       .where(eq(schema.appointments.id, id))
     expect(await outbox()).toHaveLength(before + 1)
+  })
+
+  it('a pet change that matters adds a pet.updated event; a microchip change adds none', async () => {
+    const petId = manifest().pets['max']?.id ?? ''
+    const before = (await outbox()).length
+    await app.deps.db.update(schema.pets).set({ name: 'Maximus' }).where(eq(schema.pets.id, petId))
+    const after = await outbox()
+    expect(after).toHaveLength(before + 1)
+    const last = after.at(-1)
+    expect(last).toMatchObject({ topic: 'petportal.pets', messageKey: petId })
+    expect(last?.envelope).toMatchObject({
+      type: 'petportal.pet.updated.v1',
+      data: { name: 'Maximus', archivedAt: null },
+    })
+    if (last) assertMatchesContract(last.envelope)
+    await app.deps.db.update(schema.pets).set({ archivedAt: new Date() }).where(eq(schema.pets.id, petId))
+    const archived = (await outbox()).at(-1)
+    expect(archived?.envelope.data['archivedAt']).toEqual(expect.any(String))
+    if (archived) assertMatchesContract(archived.envelope)
+    await app.deps.db.update(schema.pets).set({ microchip: '999' }).where(eq(schema.pets.id, petId))
+    expect(await outbox()).toHaveLength(before + 2)
   })
 
   it('a failed write leaves no event behind', async () => {

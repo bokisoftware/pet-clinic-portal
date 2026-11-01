@@ -1,0 +1,67 @@
+import time
+from typing import Any
+from uuid import uuid4
+
+import httpx
+import jwt
+import pytest
+
+from documents.api.auth import SERVICE_SUBJECT, Principal, decode_token, service_token
+from documents.api.errors import ApiError
+from documents.clients.upstream import Upstream
+from tests.factories import CLINIC_ID, JWT_SECRET, OWNER_USER_ID, token
+
+
+def test_tokens_decode_into_principals_and_bad_ones_are_rejected() -> None:
+    principal = decode_token(token("vet"), JWT_SECRET)
+    assert principal.is_vet_of(CLINIC_ID) and principal.can_read_clinic(CLINIC_ID)
+    assert not principal.owns(OWNER_USER_ID)
+    owner = decode_token(token("owner", sub=OWNER_USER_ID, clinic_id=None), JWT_SECRET)
+    assert owner.can_see(CLINIC_ID, OWNER_USER_ID) and not owner.can_read_clinic(CLINIC_ID)
+    assert Principal(sub="x", role="admin", clinic_id=None).can_read_clinic(uuid4())
+    with pytest.raises(ApiError, match="expired"):
+        decode_token(token("vet", expires_in=-120), JWT_SECRET)
+    with pytest.raises(ApiError, match="Invalid"):
+        decode_token(token("vet", secret="another-secret-that-is-long-enough!!"), JWT_SECRET)
+
+
+def test_service_tokens_carry_the_documents_subject() -> None:
+    now = int(time.time())
+    claims = jwt.decode(service_token(JWT_SECRET, now), JWT_SECRET, algorithms=["HS256"])
+    assert claims == {"sub": SERVICE_SUBJECT, "role": "service", "iat": now, "exp": now + 300}
+
+
+def upstream(handler: Any) -> Upstream:
+    return Upstream("http://api/", "http://billing", lambda: "tok", 5, httpx.MockTransport(handler))
+
+
+async def test_upstream_maps_answers_to_api_errors() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        path = request.url.path
+        if path.endswith("/ok") or "invoices" in path:
+            return httpx.Response(200, json={"number": "1"})
+        if "missing" in path:
+            return httpx.Response(404)
+        if "list" in path:
+            return httpx.Response(200, json=[1])
+        if "broken" in path:
+            raise httpx.ConnectError("down")
+        return httpx.Response(500)
+
+    client = upstream(handler)
+    assert await client.invoice(uuid4()) == {"number": "1"}
+    assert seen[0].headers["authorization"] == "Bearer tok"
+    assert seen[0].url.path.startswith("/api/billing/invoices/")
+    with pytest.raises(ApiError) as missing:
+        await client.get_json("http://x/missing", "invoice")
+    assert missing.value.status == 404 and missing.value.message == "Invoice not found"
+    for path in ("http://x/list", "http://x/broken", "http://x/fails"):
+        with pytest.raises(ApiError) as failed:
+            await client.get_json(path, "appointment")
+        assert failed.value.status == 502
+    with pytest.raises(ApiError):
+        await client.report_data(uuid4())
+    await client.close()

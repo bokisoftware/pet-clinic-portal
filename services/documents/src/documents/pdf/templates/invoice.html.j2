@@ -1,0 +1,36 @@
+{% extends "base.html.j2" %}
+{% block content %}
+  <h1>Invoice {{ invoice.number }}</h1>
+  <p class="subtitle"><span class="status">{{ invoice.status }}</span></p>
+  <div class="facts">
+    <div class="fact"><span class="label">Billed to</span><span class="value">{{ owner.name }}</span></div>
+    <div class="fact"><span class="label">Patient</span><span class="value">{{ pet.name }}</span></div>
+    <div class="fact"><span class="label">Service date</span><span class="value">{{ invoice.service_date }}</span></div>
+    <div class="fact"><span class="label">Issued</span><span class="value">{{ invoice.issued_at or "Not issued yet" }}</span></div>
+  </div>
+  {% if intro %}<div class="prose">{{ intro }}</div>{% endif %}
+  {% for section in sections %}
+    {% if section == "lines" %}
+      <h2>Charges</h2>
+      <table>
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+          {% for line in invoice.lines %}
+            <tr><td>{{ line.description }}</td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.unit_price }}</td><td class="num">{{ line.total }}</td></tr>
+          {% endfor %}
+          <tr class="total"><td colspan="3">Total</td><td class="num">{{ invoice.total }}</td></tr>
+        </tbody>
+      </table>
+    {% elif section == "payment" %}
+      <h2>Payment</h2>
+      {% if invoice.payment %}
+        <p>Paid {{ invoice.payment.amount }} by {{ invoice.payment.method }} on {{ invoice.payment.paid_at }}{% if invoice.payment.reference %}, reference {{ invoice.payment.reference }}{% endif %}.</p>
+      {% elif invoice.status == "Void" %}
+        <p>This invoice was voided and is not payable.</p>
+      {% else %}
+        <p>Please pay {{ invoice.total }} in the owner portal under Invoices, or at the clinic desk.</p>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% if closing %}<div class="prose">{{ closing }}</div>{% endif %}
+{% endblock %}

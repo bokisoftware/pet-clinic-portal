@@ -3408,6 +3408,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/internal/appointments/{id}/report-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything a visit report needs: the appointment, clinic, pet, owner, vet and that day’s records (service token only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            appointment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                startsAt: string;
+                                /** Format: date-time */
+                                endsAt: string;
+                                status: "requested" | "confirmed" | "completed" | "cancelled" | "no_show";
+                                reason: string;
+                                triageNote: string | null;
+                            };
+                            clinic: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                address: string;
+                                timezone: string;
+                            };
+                            pet: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                species: string;
+                                breed: string | null;
+                                sex: string;
+                                birthDate: string | null;
+                                microchip: string | null;
+                            };
+                            owner: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                userId: string;
+                                displayName: string;
+                                email: string;
+                                phone: string;
+                            };
+                            vet: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            records: {
+                                kind: "weight" | "vaccination" | "medication" | "visit" | "note" | "lab" | "imaging" | "procedure" | "allergy";
+                                /** Format: date-time */
+                                occurredAt: string;
+                                data: {
+                                    kg: number;
+                                } | {
+                                    vaccine: string;
+                                    /** Format: date */
+                                    nextDueAt?: string;
+                                } | {
+                                    name: string;
+                                    dosage: string;
+                                    durationDays?: number;
+                                } | {
+                                    diagnosis: string;
+                                    medications: {
+                                        name: string;
+                                        dosage: string;
+                                        durationDays?: number;
+                                    }[];
+                                    /** Format: date */
+                                    followUpAt?: string;
+                                } | {
+                                    text: string;
+                                } | {
+                                    test: string;
+                                    result: string;
+                                    unit?: string;
+                                    referenceRange?: string;
+                                    flag?: "low" | "normal" | "high";
+                                } | {
+                                    modality: "xray" | "ultrasound" | "ct" | "mri" | "other";
+                                    region: string;
+                                    findings: string;
+                                } | {
+                                    procedure: string;
+                                    notes?: string;
+                                } | {
+                                    substance: string;
+                                    reaction?: string;
+                                    severity: "mild" | "moderate" | "severe";
+                                };
+                                summary: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets": {
         parameters: {
             query?: never;
@@ -7842,6 +8022,119 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/clinics/{id}/briefing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A weekly briefing for one clinic written by the local model from billing, insights and the api's own numbers; every point cites its facts */
+        get: {
+            parameters: {
+                query?: {
+                    refresh?: boolean;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            clinicId: string;
+                            clinicName: string;
+                            /** Format: date-time */
+                            generatedAt: string;
+                            headline: string;
+                            writtenBy: "model" | "rules";
+                            items: {
+                                text: string;
+                                facts: string[];
+                                tone: "good" | "watch" | "bad";
+                            }[];
+                            facts: {
+                                id: string;
+                                label: string;
+                                value: string;
+                                tone: "good" | "watch" | "bad";
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;

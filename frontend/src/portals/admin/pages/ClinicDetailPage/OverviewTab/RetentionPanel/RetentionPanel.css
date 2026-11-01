@@ -1,0 +1,29 @@
+.retention-panel {
+  .client {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--mui-palette-divider);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .who {
+    min-width: 0;
+  }
+
+  .name {
+    font-weight: 500;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .when {
+    flex: none;
+  }
+}

@@ -61,6 +61,10 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
   async findById(clinicId: string, id: string): Promise<Appointment | undefined> {
     return this.rows.find((a) => a.clinicId === clinicId && a.id === id)
   }
+  async findViewInAnyClinic(id: string): Promise<AppointmentView | undefined> {
+    const row = this.rows.find((a) => a.id === id)
+    return row ? this.findView(row.clinicId, id) : undefined
+  }
   async findView(clinicId: string, id: string): Promise<AppointmentView | undefined> {
     const a = await this.findById(clinicId, id)
     return a ? this.toView(a) : undefined

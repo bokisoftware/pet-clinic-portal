@@ -27,11 +27,11 @@ backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
 up: backend/.env ## db + kafka + local models + api (watch) + web (vite)
-	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing insights llm embed rerank api web
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing insights documents llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
-	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing insights llm embed rerank
+	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing insights documents llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
 	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
@@ -76,14 +76,14 @@ seed: backend/.env ## load seed data (idempotent)
 openapi: backend/.env ## export backend/openapi.json
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export
 
-client: ## generate the typed API clients from backend, billing and insights OpenAPI documents
+client: ## generate the typed API clients from the backend, billing, insights and documents OpenAPI documents
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
 
 openapi-check: openapi ## fail if openapi.json is stale
 	git diff --exit-code backend/openapi.json
 
 client-check: client ## fail if the generated client is stale
-	git diff --exit-code frontend/src/api/client.generated.ts frontend/src/api/billing.generated.ts frontend/src/api/insights.generated.ts
+	git diff --exit-code frontend/src/api/client.generated.ts frontend/src/api/billing.generated.ts frontend/src/api/insights.generated.ts frontend/src/api/documents.generated.ts
 
 job-vaccination-reminders: ## run the vaccination reminder job once
 	$(COMPOSE_DEV) exec api pnpm job vaccination-reminders
@@ -114,11 +114,12 @@ ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px in
 	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-5173} -e TOUR_AI=$${TOUR_AI:-0} \
 		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
 
-coverage: ## coverage with enforced minimums for every package (billing needs the .NET 10 SDK, insights needs uv)
+coverage: ## coverage with enforced minimums for every package (billing needs the .NET 10 SDK, insights and documents need uv)
 	$(COMPOSE_TEST) --profile test run --rm backend-test pnpm test:coverage
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm test:coverage
 	cd services/billing && MIN_LINE_COVERAGE=90 ./coverage.sh
 	$(MAKE) -C services/insights check
+	$(MAKE) -C services/documents check
 	docker run --rm -v $(CURDIR):/repo -w /repo/tools/seedgen python:3.12-slim sh -c "./check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"
 
 seedgen: ## regenerate backend/src/domain/seed/generated.json from tools/seedgen
@@ -160,7 +161,7 @@ prod-build: ## build the runtime images (through compose, which uses BuildKit) a
 KIND         ?= kind
 KUBECTL      ?= kubectl
 KIND_CLUSTER ?= petportal
-KUBE_IMAGES  := api web billing insights
+KUBE_IMAGES  := api web billing insights documents
 INGRESS_NGINX := https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
 
 kube-images: backend/.env ## build the runtime images as petportal/<name>:local
@@ -178,7 +179,7 @@ kube-up: kube-images ## kind cluster with ingress-nginx and the local overlay on
 	$(KUBECTL) -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
 	$(KUBECTL) apply -k deploy/k8s/overlays/local
 	$(KUBECTL) -n petportal wait --for=condition=complete job/migrate job/seed --timeout=600s
-	for d in api web billing insights; do $(KUBECTL) -n petportal rollout status deployment/$$d --timeout=300s; done
+	for d in api web billing insights documents; do $(KUBECTL) -n petportal rollout status deployment/$$d --timeout=300s; done
 	@echo "web: http://petportal.localtest.me:18080"
 
 kube-down: ## delete the kind cluster
@@ -189,6 +190,7 @@ podman-images: ## build the runtime images with podman as petportal/<name>:local
 	podman build --target runtime -t petportal/web:local frontend
 	podman build -t petportal/billing:local -f services/billing/src/Billing.Api/Dockerfile services/billing
 	podman build -t petportal/insights:local services/insights
+	podman build -t petportal/documents:local services/documents
 
 podman-up: ## run the stack as one pod with podman kube play on http://localhost:8088
 	sh deploy/podman/up.sh

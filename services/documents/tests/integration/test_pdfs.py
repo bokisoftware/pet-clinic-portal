@@ -1,0 +1,120 @@
+import io
+from uuid import uuid4
+
+import httpx
+from pypdf import PdfReader
+
+from tests.factories import (
+    APPOINTMENT_ID,
+    CLINIC_ID,
+    OTHER_CLINIC_ID,
+    OTHER_OWNER_USER_ID,
+    billing_invoice,
+    owner,
+    report_data,
+    vet,
+)
+from tests.integration.conftest import ApiHarness
+
+BASE = "/api/documents"
+INVOICE_ID = "1c000000-0000-4000-8000-000000000001"
+
+
+def text_of(pdf: bytes) -> str:
+    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages).lower()
+
+
+async def test_invoice_pdf_for_its_owner_and_the_clinic(api: ApiHarness) -> None:
+    api.upstreams.json("/api/billing/invoices/", billing_invoice())
+    api.upstreams.json("/api/v1/internal/appointments/", report_data())
+    response = await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=owner())
+    assert response.status_code == 200, response.text
+    assert response.headers["content-disposition"] == 'inline; filename="INV-2026-0042.pdf"'
+    text = text_of(response.content)
+    for expected in (
+        "invoice inv-2026-0042",
+        "mia walker",
+        "eur 60.00",
+        "paid eur 60.00 by card",
+        "12 birch street",
+    ):
+        assert expected in text
+    billing_call = api.upstreams.requests[0]
+    assert billing_call.url.host == "billing.test"
+    assert billing_call.headers["authorization"].startswith("Bearer ")
+    assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet())).status_code == 200
+    assert (
+        await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=owner(OTHER_OWNER_USER_ID))
+    ).status_code == 404
+    assert (
+        await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet(OTHER_CLINIC_ID))
+    ).status_code == 404
+
+
+async def test_invoice_pdf_without_visit_data_and_with_a_chosen_template(api: ApiHarness) -> None:
+    api.upstreams.json("/api/billing/invoices/", billing_invoice(payment=None, status="issued"))
+    template = await api.client.post(
+        f"{BASE}/clinics/{CLINIC_ID}/templates",
+        headers=vet(),
+        json={
+            "kind": "invoice",
+            "name": "Plain",
+            "closing": "Danke, {{ owner.name }}",
+            "sections": ["lines", "payment"],
+        },
+    )
+    response = await api.client.get(
+        f"{BASE}/invoices/{INVOICE_ID}.pdf", params={"templateId": template.json()["id"]}, headers=owner()
+    )
+    text = text_of(response.content)
+    assert "please pay eur 60.00" in text and "danke," in text
+    wrong = await api.client.get(
+        f"{BASE}/invoices/{INVOICE_ID}.pdf", params={"templateId": str(uuid4())}, headers=owner()
+    )
+    assert wrong.status_code == 404
+
+
+async def test_visit_report_pdf_uses_the_clinic_default_template(api: ApiHarness) -> None:
+    api.upstreams.json("/api/v1/internal/appointments/", report_data())
+    await api.client.put(
+        f"{BASE}/clinics/{CLINIC_ID}/letterhead",
+        headers=vet(),
+        json={"clinicName": "North Paws Veterinary Clinic", "footer": "Emergency line +49 30 999"},
+    )
+    await api.client.post(
+        f"{BASE}/clinics/{CLINIC_ID}/templates",
+        headers=vet(),
+        json={
+            "kind": "visit_report",
+            "name": "Labs only",
+            "isDefault": True,
+            "intro": "Results for {{ pet.name }}",
+            "sections": ["labs"],
+        },
+    )
+    response = await api.client.get(f"{BASE}/appointments/{APPOINTMENT_ID}/report.pdf", headers=owner())
+    assert response.status_code == 200
+    assert response.headers["content-disposition"] == 'inline; filename="Visit report Max 2026-11-02.pdf"'
+    text = text_of(response.content)
+    assert "north paws veterinary clinic" in text and "results for max" in text and "emergency line" in text
+    assert "lab results" in text and "medications" not in text
+    assert (
+        await api.client.get(
+            f"{BASE}/appointments/{APPOINTMENT_ID}/report.pdf", headers=owner(OTHER_OWNER_USER_ID)
+        )
+    ).status_code == 404
+
+
+async def test_upstream_failures_surface_as_404_or_502(api: ApiHarness) -> None:
+    assert (
+        await api.client.get(f"{BASE}/appointments/{APPOINTMENT_ID}/report.pdf", headers=vet())
+    ).status_code == 404
+    api.upstreams.routes["/api/v1/internal/"] = lambda _: httpx.Response(500)
+    assert (
+        await api.client.get(f"{BASE}/appointments/{APPOINTMENT_ID}/report.pdf", headers=vet())
+    ).status_code == 502
+    api.upstreams.json("/api/billing/invoices/", billing_invoice(clinicId="not-a-uuid"))
+    assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet())).status_code == 502
+    api.upstreams.json("/api/billing/invoices/", billing_invoice(appointmentId=None))
+    assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet())).status_code == 200
+    assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf")).status_code == 401

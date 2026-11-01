@@ -170,6 +170,19 @@ export class FakeProvider implements ModelProvider {
       return { text, usage }
     }
 
+    if (agent === 'admin-briefing') {
+      const facts = parseJsonArray(lastUser(req)).filter(isRecord)
+      const json = {
+        headline: `${facts.length} numbers this week.`,
+        items: facts.slice(0, 3).map((fact) => ({
+          text: `${str(fact['label'])} is ${str(fact['value'])}.`,
+          facts: [str(fact['id'])],
+          tone: 'watch',
+        })),
+      }
+      return { text: JSON.stringify(json), json, usage }
+    }
+
     if (agent === 'analytics') {
       const hasToolResult = req.messages.some((m) => m.role === 'tool')
       const tool = req.tools?.[0]

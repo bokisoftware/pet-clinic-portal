@@ -19,6 +19,9 @@ images:
   - name: petportal/insights
     newName: registry.example.com/petportal/insights
     newTag: "1.0.0"
+  - name: petportal/documents
+    newName: registry.example.com/petportal/documents
+    newTag: "1.0.0"
 
 secretGenerator:
   - name: petportal-secrets

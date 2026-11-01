@@ -5,7 +5,7 @@ from insights.api.errors import forbidden
 
 
 def ensure_clinic_access(principal: Principal, clinic_id: UUID) -> None:
-    if principal.role == "admin" or principal.is_vet_of(clinic_id):
+    if principal.role in ("admin", "service") or principal.is_vet_of(clinic_id):
         return
     raise forbidden("This clinic belongs to someone else")
 

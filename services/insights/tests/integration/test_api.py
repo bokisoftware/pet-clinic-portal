@@ -177,6 +177,32 @@ async def test_forecast_and_no_show_stats(api: ApiHarness) -> None:
         ).status_code == 404
 
 
+async def test_retention_and_weekly_anomalies(api: ApiHarness) -> None:
+    for record in synthetic_history(300):
+        await api.project(appointment_event(record))
+    retention = await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/retention", headers=SERVICE)
+    assert retention.status_code == 200
+    body = retention.json()
+    assert body["activeClients"] + body["lapsedClients"] > 0
+    assert set(body) == {"clinicId", "activeClients", "lapsedClients", "lapsedRate", "lapsed"}
+    weekly = await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/weekly-anomalies", headers=VET)
+    assert weekly.status_code == 200
+    report = weekly.json()
+    assert len(report["weeks"]) == 26
+    assert report["timezone"] == "Europe/Berlin"
+    assert all(finding["direction"] in ("up", "down") for finding in report["findings"])
+    for path in ("retention", "weekly-anomalies"):
+        assert (
+            await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OTHER_VET)
+        ).status_code == 403
+        assert (
+            await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OWNER)
+        ).status_code == 403
+        assert (
+            await api.client.get(f"/api/insights/clinics/{uuid4()}/{path}", headers=ADMIN)
+        ).status_code == 404
+
+
 async def test_model_metadata_before_and_after_training(api: ApiHarness) -> None:
     before = (await api.client.get("/api/insights/model", headers=VET)).json()
     assert before["trained"] is False

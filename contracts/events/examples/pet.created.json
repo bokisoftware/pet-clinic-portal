@@ -1,0 +1,21 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000010",
+  "source": "/petportal/api",
+  "type": "petportal.pet.created.v1",
+  "time": "2026-10-17T08:00:00Z",
+  "subject": "0b000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "petId": "0b000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "ownerId": "0d000000-0000-4000-8000-000000000001",
+    "ownerUserId": "0e000000-0000-4000-8000-000000000001",
+    "name": "Max",
+    "species": "dog",
+    "breed": "Labrador Retriever",
+    "sex": "male",
+    "birthDate": "2019-04-02",
+    "archivedAt": null
+  }
+}

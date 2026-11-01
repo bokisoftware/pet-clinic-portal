@@ -1,0 +1,40 @@
+.briefing-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 18px;
+  border-color: rgb(var(--mui-palette-primary-mainChannel) / 35%);
+  background: rgb(var(--mui-palette-primary-mainChannel) / 4%);
+
+  .head {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-mark {
+    color: var(--mui-palette-secondary-main);
+  }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .item {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .dot {
+    flex: none;
+    margin-top: 2px;
+  }
+}

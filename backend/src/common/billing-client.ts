@@ -1,5 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
+import { getChecked } from './insights-client.js'
 
 const InvoicePage = Type.Object({
   items: Type.Array(
@@ -23,11 +24,46 @@ export type InvoiceFact = {
   paidAt: string | null
 }
 
-export interface InvoiceSource {
-  recentForPet(petId: string): Promise<InvoiceFact[]>
+const RevenueSummary = Type.Object({
+  totals: Type.Array(
+    Type.Object({
+      currency: Type.String(),
+      issuedCents: Type.Union([Type.Number(), Type.String()]),
+      paidCents: Type.Union([Type.Number(), Type.String()]),
+      outstandingCents: Type.Union([Type.Number(), Type.String()]),
+    }),
+  ),
+  countsByStatus: Type.Object({
+    draft: Type.Integer(),
+    issued: Type.Integer(),
+    paid: Type.Integer(),
+    void: Type.Integer(),
+  }),
+})
+
+export type RevenueFacts = {
+  currency: string | null
+  issuedCents: number
+  outstandingCents: number
+  drafts: number
 }
 
-export const NO_INVOICES: InvoiceSource = { recentForPet: async () => [] }
+export interface InvoiceSource {
+  recentForPet(petId: string): Promise<InvoiceFact[]>
+  summary(clinicId: string, from: string, to: string): Promise<RevenueFacts | null>
+}
+
+export const NO_INVOICES: InvoiceSource = { recentForPet: async () => [], summary: async () => null }
+
+export function toRevenueFacts(body: Static<typeof RevenueSummary>): RevenueFacts {
+  const total = body.totals[0]
+  return {
+    currency: total?.currency ?? null,
+    issuedCents: Number(total?.issuedCents ?? 0),
+    outstandingCents: Number(total?.outstandingCents ?? 0),
+    drafts: body.countsByStatus.draft,
+  }
+}
 
 export type BillingLogger = { warn: (obj: object, msg?: string) => void }
 
@@ -55,6 +91,19 @@ export class BillingHttpClient implements InvoiceSource {
     private readonly timeoutMs = 3000,
     private readonly fetchFn: typeof fetch = fetch,
   ) {}
+
+  async summary(clinicId: string, from: string, to: string): Promise<RevenueFacts | null> {
+    const query = new URLSearchParams({ clinicId, from, to })
+    const body = await getChecked(
+      `${this.baseUrl.replace(/\/$/, '')}/api/billing/summary?${query.toString()}`,
+      RevenueSummary,
+      this.serviceToken(),
+      this.log,
+      this.timeoutMs,
+      this.fetchFn,
+    )
+    return body ? toRevenueFacts(body) : null
+  }
 
   async recentForPet(petId: string): Promise<InvoiceFact[]> {
     const url = `${this.baseUrl.replace(/\/$/, '')}/api/billing/invoices?petId=${encodeURIComponent(petId)}&pageSize=10`

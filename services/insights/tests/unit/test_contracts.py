@@ -39,6 +39,8 @@ def schema(name: str) -> dict[str, Any]:
 def data_schema_for(event_type: str) -> dict[str, Any]:
     if event_type.startswith("petportal.appointment."):
         return schema("appointment.v1.schema.json")
+    if event_type.startswith("petportal.pet."):
+        return schema("pet.v1.schema.json")
     return schema(SCHEMA_FOR_TYPE[event_type])
 
 

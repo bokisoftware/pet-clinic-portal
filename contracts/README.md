@@ -7,6 +7,7 @@ Three services share data only through Kafka events and HTTP APIs:
 | `api` (`backend/`) | Node 24, Fastify | clinics, users, pets, appointments, records, knowledge, notifications |
 | `billing` (`services/billing/`) | .NET 10, ASP.NET Core | price lists, invoices, payments |
 | `insights` (`services/insights/`) | Python 3.12, FastAPI | no-show risk, weight trends, demand forecasts, records import |
+| `documents` (`services/documents/`) | Python 3.12, FastAPI | uploaded files and scans, letterheads, PDF templates, PDF invoices and visit reports |
 
 No service reads another service's database.
 
@@ -20,12 +21,14 @@ matches the schema for its `type`. The message key is the `subject`.
 |---|---|---|---|
 | `petportal.appointments` | api | `petportal.appointment.{requested,confirmed,completed,cancelled,no_show}.v1` | appointmentId |
 | `petportal.records` | api | `petportal.record.created.v1` | petId |
+| `petportal.pets` | api | `petportal.pet.{created,updated}.v1` | petId |
 | `petportal.billing` | billing | `petportal.invoice.{issued,paid,void}.v1` | invoiceId |
 | `petportal.insights` | insights | `petportal.insight.weight_anomaly.v1`, `petportal.insight.no_show_risk.v1` | petId / appointmentId |
 
 Data schemas: `events/appointment.v1.schema.json` (every appointment type, `data.status`
 equals the type's status), `events/record.created.v1.schema.json`,
-`events/invoice.v1.schema.json`, `events/insight.weight_anomaly.v1.schema.json`,
+`events/invoice.v1.schema.json`, `events/pet.v1.schema.json` (both pet types),
+`events/insight.weight_anomaly.v1.schema.json`,
 `events/insight.no_show_risk.v1.schema.json`. Examples that must validate live in
 `events/examples/`.
 
@@ -38,7 +41,7 @@ Rules for every consumer:
 - `time` is when the fact happened, not when it was published. Seeding publishes two years of
   history, so consumers must not assume `time` is recent.
 - Unknown `type` values on a known topic are skipped, not failed.
-- Consumer group ids: `billing`, `insights`, `api`.
+- Consumer group ids: `billing`, `insights`, `api`, `documents`.
 
 Producers publish through a transactional outbox: the event row is written in the same
 database transaction as the change, and a relay publishes it.
@@ -52,6 +55,7 @@ The browser reaches the services through the same origin:
 | `/api/v1/` | api | `http://api:3000` |
 | `/api/billing/` | billing | `http://billing:8080` |
 | `/api/insights/` | insights | `http://insights:8000` |
+| `/api/documents/` | documents | `http://documents:8000` |
 
 Billing and insights authenticate the same bearer token the api issues: HS256 JWT signed with
 `JWT_SECRET`, claims `sub` (user id), `role` (`owner` | `vet` | `admin`), optional
@@ -62,3 +66,6 @@ Each service serves `GET /health` (no auth) and an OpenAPI document.
 The api calls billing and insights server-to-server with a service token: a JWT with `role`
 `service`, `sub` `00000000-0000-4000-8000-00000000a001` (every `sub` is a uuid), no `clinicId`,
 signed with the same secret. A service token may read every clinic and change nothing.
+The documents service uses the same kind of token with `sub`
+`00000000-0000-4000-8000-00000000a002` to read invoices from billing and visit data from the
+api's `GET /api/v1/internal/appointments/{id}/report-data`, which accepts nothing but a service token.

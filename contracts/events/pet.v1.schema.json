@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/pet.v1.schema.json",
+  "title": "petportal.pet.created.v1 and petportal.pet.updated.v1 data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "petId",
+    "clinicId",
+    "ownerId",
+    "ownerUserId",
+    "name",
+    "species",
+    "breed",
+    "sex",
+    "birthDate",
+    "archivedAt"
+  ],
+  "properties": {
+    "petId": { "type": "string", "format": "uuid" },
+    "clinicId": { "type": "string", "format": "uuid" },
+    "ownerId": { "type": "string", "format": "uuid" },
+    "ownerUserId": { "type": "string", "format": "uuid" },
+    "name": { "type": "string", "minLength": 1 },
+    "species": { "type": "string", "enum": ["dog", "cat", "rabbit", "bird", "reptile", "other"] },
+    "breed": { "type": ["string", "null"] },
+    "sex": { "type": "string", "enum": ["male", "female", "unknown"] },
+    "birthDate": { "type": ["string", "null"], "format": "date" },
+    "archivedAt": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

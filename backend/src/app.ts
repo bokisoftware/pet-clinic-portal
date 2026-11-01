@@ -17,18 +17,21 @@ import { socketPlugin } from './common/realtime/socket.plugin.js'
 import { systemClock, type Clock } from './common/time.js'
 import { adminController } from './controllers/admin.controller.js'
 import { administratorsController } from './controllers/administrators.controller.js'
+import { briefingController } from './controllers/briefing.controller.js'
 import { appointmentsController } from './controllers/appointments.controller.js'
 import { assistantController } from './controllers/assistant.controller.js'
 import { authController } from './controllers/auth.controller.js'
 import { clientsController } from './controllers/clients.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { conversationsController } from './controllers/conversations.controller.js'
+import { internalController } from './controllers/internal.controller.js'
 import { notificationsController } from './controllers/notifications.controller.js'
 import { patientsController } from './controllers/patients.controller.js'
 import { petsController } from './controllers/pets.controller.js'
 import { recordsController } from './controllers/records.controller.js'
 import { createDb, type Db } from './domain/db.js'
 import { BillingHttpClient, type InvoiceSource } from './common/billing-client.js'
+import { InsightsHttpClient, type ClinicInsightsSource } from './common/insights-client.js'
 import { startEventPlatform } from './jobs/event-platform.js'
 import { startScheduler } from './jobs/scheduler.js'
 import { OutboxRepository } from './domain/repositories/outbox.repository.js'
@@ -55,11 +58,13 @@ import { UsersRepository, type UsersRepo } from './domain/repositories/users.rep
 import { HealthResponse } from './schemas/common.schema.js'
 import { AdminService } from './services/admin.service.js'
 import { AdministratorsService } from './services/administrators.service.js'
+import { BriefingService } from './services/briefing.service.js'
 import { AssistantService } from './services/assistant.service.js'
 import { AuthService } from './services/auth.service.js'
 import { ClientsService } from './services/clients.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { MessagingService } from './services/messaging.service.js'
+import { ReportsService } from './services/reports.service.js'
 import { NotificationsService } from './services/notifications.service.js'
 import { MAX_PHOTO_BYTES, PetPhotosService } from './services/pet-photos.service.js'
 import { PetsService } from './services/pets.service.js'
@@ -85,6 +90,7 @@ export type Services = {
   clinics: ClinicsService
   clients: ClientsService
   messaging: MessagingService
+  reports: ReportsService
   pets: PetsService
   petPhotos: PetPhotosService
   records: RecordsService
@@ -92,6 +98,7 @@ export type Services = {
   notifications: NotificationsService
   admin: AdminService
   administrators: AdministratorsService
+  briefing: BriefingService
   assistant: AssistantService
   platformEvents: PlatformEventsService
 }
@@ -113,6 +120,7 @@ export type DepOverrides = {
   provider?: ModelProvider
   repos?: Partial<Repos>
   invoices?: InvoiceSource
+  clinicInsights?: ClinicInsightsSource
 }
 
 export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
@@ -142,6 +150,20 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     clock,
     createLogger(config, 'notifications'),
   )
+  const invoices =
+    overrides.invoices ??
+    new BillingHttpClient(
+      config.billingUrl,
+      () => tokens.signService(),
+      createLogger(config, 'billing-client'),
+    )
+  const clinicInsights =
+    overrides.clinicInsights ??
+    new InsightsHttpClient(
+      config.insightsUrl,
+      () => tokens.signService(),
+      createLogger(config, 'insights-client'),
+    )
   const services: Services = {
     auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock),
     clinics: new ClinicsService(
@@ -154,6 +176,14 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
+    reports: new ReportsService(
+      repos.appointments,
+      repos.clinics,
+      repos.pets,
+      repos.owners,
+      repos.users,
+      repos.records,
+    ),
     messaging: new MessagingService(
       repos.conversations,
       repos.owners,
@@ -192,12 +222,15 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       provider,
       clock,
       config.assistantDailyLimit,
-      overrides.invoices ??
-        new BillingHttpClient(
-          config.billingUrl,
-          () => tokens.signService(),
-          createLogger(config, 'billing-client'),
-        ),
+      invoices,
+    ),
+    briefing: new BriefingService(
+      repos.clinics,
+      repos.appointments,
+      invoices,
+      clinicInsights,
+      provider,
+      clock,
     ),
     platformEvents: new PlatformEventsService(
       notifications,
@@ -301,6 +334,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
   await app.register(clientsController(deps.services.clients), { prefix: '/api/v1/clients' })
   await app.register(conversationsController(deps.services.messaging), { prefix: '/api/v1/conversations' })
+  await app.register(internalController(deps.services.reports), { prefix: '/api/v1/internal' })
   await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' })
   await app.register(
     patientsController(deps.services.pets, deps.services.petPhotos, deps.services.appointments),
@@ -316,6 +350,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(administratorsController(deps.services.administrators), {
     prefix: '/api/v1/admin/administrators',
   })
+  await app.register(briefingController(deps.services.briefing), { prefix: '/api/v1/admin' })
   await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' })
   await app.register(assistantController(deps.services.assistant), { prefix: '/api/v1' })
 

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { UpdateClinicInput } from '../../../../api/types'
+import type { Briefing, UpdateClinicInput } from '../../../../api/types'
 import { clearSession, setSession } from '../../../../auth/store'
 import { toShortId } from '../../../../lib/ids'
 import {
@@ -33,6 +33,37 @@ function renderPage(query = '', clinicId = toShortId(northPaws.id)) {
   })
 }
 
+const retention = {
+  clinicId: northPaws.id,
+  activeClients: 3,
+  lapsedClients: 1,
+  lapsedRate: 0.25,
+  lapsed: [
+    {
+      ownerUserId: '0e000000-0000-4000-8000-000000000001',
+      petIds: [patients[0]!.pet.id],
+      lastVisitAt: '2025-06-01T10:00:00.000Z',
+      visits: 3,
+    },
+  ],
+}
+
+const briefing: Briefing = {
+  clinicId: northPaws.id,
+  clinicName: northPaws.name,
+  generatedAt: '2026-10-28T09:00:00.000Z',
+  headline: 'Drafts are piling up.',
+  writtenBy: 'model',
+  items: [
+    { text: 'Seven visits still have draft invoices.', facts: ['drafts'], tone: 'bad' },
+    { text: 'Revenue is up on last month.', facts: ['revenue_30d', 'unknown'], tone: 'good' },
+  ],
+  facts: [
+    { id: 'drafts', label: 'Draft invoices', value: '7', tone: 'bad' },
+    { id: 'revenue_30d', label: 'Invoiced', value: '€800.00', tone: 'good' },
+  ],
+}
+
 describe('ClinicDetailPage', () => {
   let patches: UpdateClinicInput[] = []
   let deactivated: string[] = []
@@ -55,6 +86,14 @@ describe('ClinicDetailPage', () => {
       http.get('/api/insights/clinics/:id/no-show-stats', () => HttpResponse.json(noShowStats)),
       http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
       http.get('/api/v1/patients', () => HttpResponse.json(patients)),
+      http.get('/api/insights/clinics/:id/retention', () => HttpResponse.json(retention)),
+      http.get('/api/v1/admin/clinics/:id/briefing', ({ request }) =>
+        HttpResponse.json(
+          new URL(request.url).searchParams.get('refresh') === 'true'
+            ? { ...briefing, headline: 'Rewritten.' }
+            : briefing,
+        ),
+      ),
       http.patch('/api/v1/clinics/:id', async ({ request }) => {
         const body = (await request.json()) as UpdateClinicInput
         patches.push(body)
@@ -130,6 +169,24 @@ describe('ClinicDetailPage', () => {
     const hours = screen.getByTestId('clinic-hours')
     expect(within(hours).getByTestId('hours-wed')).toHaveClass('today')
     expect(within(hours).getByTestId('hours-sun')).toHaveTextContent('SundayClosed')
+  })
+
+  it('overview opens with the weekly briefing and lists lapsed clients with their pets', async () => {
+    const { user } = renderPage()
+    const panel = await screen.findByTestId('briefing-panel')
+    expect(await within(panel).findByTestId('briefing-headline')).toHaveTextContent('Drafts are piling up.')
+    expect(
+      within(panel)
+        .getAllByTestId('briefing-item')
+        .map((item) => item.dataset['tone']),
+    ).toEqual(['bad', 'good'])
+    await user.click(within(panel).getByTestId('briefing-refresh'))
+    expect(await within(panel).findByText('Rewritten.')).toBeInTheDocument()
+    const lapsed = await screen.findByTestId('retention-panel')
+    expect(within(lapsed).getByText('1 of 4')).toBeInTheDocument()
+    const rows = await within(lapsed).findAllByTestId('lapsed-client')
+    expect(rows[0]).toHaveTextContent(patients[0]!.owner.displayName)
+    expect(rows[0]).toHaveTextContent(patients[0]!.pet.name)
   })
 
   it('overview explains when there is no history yet', async () => {

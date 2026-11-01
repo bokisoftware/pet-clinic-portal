@@ -1,0 +1,58 @@
+import io
+from datetime import date
+
+from pypdf import PdfReader
+
+from documents.pdf.builders import BUILT_IN, SAMPLE_INVOICE, SAMPLE_REPORT, invoice_context, report_context
+from documents.pdf.render import Letterhead, logo_uri, render_html, render_pdf
+from tests.factories import image_bytes
+
+TODAY = date(2026, 11, 2)
+
+
+def pdf_text(pdf: bytes) -> str:
+    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
+
+
+def test_visit_report_pdf_has_the_letterhead_sections_and_page_numbers() -> None:
+    letterhead = Letterhead(
+        clinic_name="North Paws",
+        address_lines=["12 Birch Street"],
+        phone="+49 30 1",
+        footer="Open 9-17",
+        accent_color="#aa3355",
+    )
+    pdf = render_pdf(
+        "report.html.j2", letterhead, report_context(SAMPLE_REPORT, BUILT_IN["visit_report"], TODAY)
+    )
+    assert pdf.startswith(b"%PDF-")
+    text = pdf_text(pdf).lower()
+    for expected in (
+        "North Paws",
+        "Visit report",
+        "Max",
+        "Medications",
+        "Meloxicam",
+        "Lab results",
+        "Page 1 of",
+        "Open 9-17",
+    ):
+        assert expected.lower() in text
+
+
+def test_invoice_pdf_lists_the_lines_and_the_total() -> None:
+    context = invoice_context(SAMPLE_INVOICE, None, BUILT_IN["invoice"], TODAY)
+    text = pdf_text(render_pdf("invoice.html.j2", Letterhead(clinic_name="North Paws"), context)).lower()
+    for expected in ("Invoice INV-2026-0001", "Consultation", "EUR 105.00", "Please pay"):
+        assert expected.lower() in text
+
+
+def test_logo_is_embedded_as_a_data_uri() -> None:
+    logo = image_bytes("PNG", (40, 20))
+    letterhead = Letterhead(clinic_name="X", logo=logo, logo_content_type="image/png")
+    assert (logo_uri(letterhead) or "").startswith("data:image/png;base64,")
+    assert logo_uri(Letterhead()) is None
+    html = render_html(
+        "invoice.html.j2", letterhead, invoice_context(SAMPLE_INVOICE, None, BUILT_IN["invoice"], TODAY)
+    )
+    assert '<img class="logo" src="data:image/png;base64,' in html

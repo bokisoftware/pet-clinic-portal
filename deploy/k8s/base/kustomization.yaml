@@ -18,6 +18,7 @@ resources:
   - migrate-job.yaml
   - billing.yaml
   - insights.yaml
+  - documents.yaml
   - web.yaml
   - ingress.yaml
 
@@ -30,6 +31,8 @@ configMapGenerator:
     envs: [billing.env]
   - name: insights-config
     envs: [insights.env]
+  - name: documents-config
+    envs: [documents.env]
   - name: web-config
     envs: [web.env]
 
@@ -42,3 +45,4 @@ images:
   - name: petportal/web
   - name: petportal/billing
   - name: petportal/insights
+  - name: petportal/documents
