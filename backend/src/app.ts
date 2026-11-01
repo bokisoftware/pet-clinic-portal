@@ -216,7 +216,6 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     demo,
     aiBudget,
     auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock, {
-      demoMode: config.demo.enabled,
       demoSessions: demo,
     }),
     clinics: new ClinicsService(

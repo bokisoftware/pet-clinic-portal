@@ -4,7 +4,7 @@ Date: 2026-11-01
 
 ## Status
 
-Accepted.
+Accepted. Amended the same day: the demo is optional, sign-up stays on.
 
 ## Context
 
@@ -34,9 +34,8 @@ small machine.
   busy".
 - **One click between roles.** `POST /demo/switch` issues tokens for the sandbox's vet or its pet
   owner within the same demo session.
-- **Demo mode** (`DEMO_MODE=true`) switches off owner registration, clinic sign-up, invite
-  activation and password login for everyone except the admin, whose console is put behind
-  Cloudflare Access when deployed. A guard blocks password and role changes, clinic deactivation
+- **Demo mode** (`DEMO_MODE=true`) adds "Try the demo" to the login and sign-up pages as the
+  quickest way in; sign-up and password login stay available. A guard blocks password and role changes, clinic deactivation
   and manager changes for demo sessions.
 - **Abuse and cost.** Cloudflare Turnstile on the start button when keys are set. IPs are never
   stored: the address (`CF-Connecting-IP` behind Cloudflare, IPv6 grouped by /64) is hashed with a

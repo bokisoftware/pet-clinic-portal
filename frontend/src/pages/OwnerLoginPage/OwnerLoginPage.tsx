@@ -14,6 +14,7 @@ import { ErrorState } from '../../components/ErrorState'
 import { LoadingState } from '../../components/LoadingState'
 import { LoginForm } from '../../components/LoginForm'
 import { ownerDemoAccounts } from '../../lib/demoAccounts'
+import { DemoCallout } from '../../components/DemoCallout'
 
 export function OwnerLoginPage() {
   const { clinicSlug = '' } = useParams()
@@ -47,6 +48,7 @@ export function OwnerLoginPage() {
               <Typography className="title" variant="h4" component="h1" data-testid="login-clinic-name">
                 {clinic.data.name}
               </Typography>
+              <DemoCallout />
               {!clinic.data.isActive && (
                 <Alert severity="warning" data-testid="clinic-inactive">
                   This clinic is no longer active.

@@ -32,6 +32,14 @@
   }
 
   &.phone {
+    .toolbar {
+      gap: 6px;
+    }
+
+    .toolbar .MuiToggleButton-root {
+      padding-inline: 9px;
+    }
+
     .panes {
       height: auto;
       min-height: 0;
@@ -44,7 +52,7 @@
   }
 
   &.phone > .conversation-thread {
-    margin: -16px -16px 0;
-    height: calc(100dvh - var(--topbar-height));
+    margin: -16px -16px -32px;
+    height: calc(100dvh - var(--topbar-height) - var(--demo-banner-height, 0px));
   }
 }

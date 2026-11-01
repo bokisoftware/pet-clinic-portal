@@ -15,7 +15,7 @@ function monthLabel(month: string): string {
 }
 
 export function RevenueChart({ months, currency }: Props) {
-  const max = Math.max(1, ...months.map((m) => m.issuedCents))
+  const max = Math.max(1, ...months.flatMap((m) => [m.issuedCents, m.paidCents]))
   return (
     <Stack
       direction="row"

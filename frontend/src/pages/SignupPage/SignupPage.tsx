@@ -16,6 +16,7 @@ import type { SignupInput } from '../../api/hooks/useAuthApi'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { applyServerErrors } from '../../lib/saveBarForm'
+import { DemoCallout } from '../../components/DemoCallout'
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone')
 
@@ -90,6 +91,7 @@ export function SignupPage() {
           <Typography variant="h4" component="h1">
             Create your clinic
           </Typography>
+          <DemoCallout />
           <Stack component="form" className="form" onSubmit={form.handleSubmit(submit)} noValidate>
             <Typography variant="subtitle2" component="h2" className="group">
               Clinic

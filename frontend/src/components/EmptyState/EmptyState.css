@@ -7,4 +7,9 @@
   .message {
     color: var(--mui-palette-text-secondary);
   }
+
+  @media (width <= 719px) {
+    gap: 8px;
+    padding: 20px 12px;
+  }
 }

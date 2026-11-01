@@ -12,6 +12,7 @@ import TablePagination from '@mui/material/TablePagination'
 import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { Link as RouterLink, useSearchParams } from 'react-router'
 import { formatCents, type InvoiceStatus, type InvoiceSummary } from '../../../../api/billing'
 import { formatDate } from '../../../../api/format'
@@ -53,6 +54,7 @@ function invoiceHref(invoice: InvoiceSummary): string {
 }
 
 export function BillingPage() {
+  const phone = useMediaQuery('(max-width: 719px)', { noSsr: true })
   const [params, setParams] = useSearchParams()
   const statusParam = params.get('status')
   const status = STATUSES.find((s) => s.value === statusParam)?.value
@@ -136,6 +138,40 @@ export function BillingPage() {
         (invoices.data.items.length === 0 ? (
           <Paper variant="outlined">
             <EmptyState message="No invoices" />
+          </Paper>
+        ) : phone ? (
+          <Paper variant="outlined" className="invoice-cards" data-testid="invoices-table">
+            {invoices.data.items.map((invoice) => (
+              <Link
+                key={invoice.id}
+                component={RouterLink}
+                to={invoiceHref(invoice)}
+                underline="none"
+                className="invoice-card"
+                data-testid="invoice-row"
+              >
+                <Stack direction="row" className="line">
+                  <Typography className="number">{invoice.number}</Typography>
+                  <Typography className="amount">
+                    {formatCents(Number(invoice.totalCents), invoice.currency)}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" className="line">
+                  <Typography variant="body2" className="muted">
+                    {invoice.petName} · {formatDate(invoice.issuedAt ?? invoice.createdAt)}
+                  </Typography>
+                  <StatusDot label={invoice.status} tone={invoiceTone(invoice.status)} />
+                </Stack>
+              </Link>
+            ))}
+            <TablePagination
+              component="div"
+              count={Number(invoices.data.total)}
+              page={page - 1}
+              rowsPerPage={BILLING_PAGE_SIZE}
+              rowsPerPageOptions={[BILLING_PAGE_SIZE]}
+              onPageChange={(_, next: number) => set('page', next === 0 ? null : String(next + 1))}
+            />
           </Paper>
         ) : (
           <TableContainer component={Paper} variant="outlined" className="table-scroll">

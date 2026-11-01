@@ -24,8 +24,9 @@
 
   @media (width <= 719px) {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
-    min-height: calc(100dvh - var(--topbar-height) - 72px);
+    width: 100%;
 
     .wizard {
       flex: 1 1 auto;
@@ -52,7 +53,7 @@
       position: sticky;
       bottom: 0;
       z-index: 5;
-      margin: auto calc(-1 * var(--page-pad)) 0;
+      margin: auto calc(-1 * var(--page-pad)) -32px;
       padding: 12px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
       background: var(--mui-palette-background-paper);
       border-top: 1px solid var(--mui-palette-divider);

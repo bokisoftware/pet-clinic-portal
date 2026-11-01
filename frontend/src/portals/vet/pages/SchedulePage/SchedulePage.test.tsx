@@ -216,12 +216,18 @@ describe('SchedulePage', () => {
     expect(screen.getAllByTestId('day-view')).toHaveLength(1)
   })
 
-  it('lists every day of the week on a phone, marking empty days', async () => {
+  it('lists only the days with visits, and today, in a week on a phone', async () => {
     setPhone(true)
     renderRoute(<SchedulePage />, { path: '/clinic/schedule', route: '/clinic/schedule?view=week' })
     await screen.findAllByTestId('appointment-item')
-    expect(screen.getAllByTestId('day-view')).toHaveLength(7)
-    expect(screen.getAllByText('No appointments')).toHaveLength(5)
+    const days = screen.getAllByTestId('day-view')
+    expect(days.length).toBeLessThan(7)
+    for (const day of days)
+      expect(
+        within(day).queryAllByTestId('appointment-item').length > 0 ||
+          within(day).queryByText('No appointments'),
+      ).toBeTruthy()
+    expect(screen.queryAllByText('No appointments').length).toBeLessThanOrEqual(1)
   })
 
   it('shows an empty agenda when the phone day has nothing', async () => {

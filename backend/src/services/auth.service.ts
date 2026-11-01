@@ -51,12 +51,7 @@ export interface DemoSessions {
   isLive(sessionId: string): Promise<boolean>
 }
 
-export type AuthOptions = { demoMode: boolean; demoSessions?: DemoSessions }
-
-export const DEMO_SIGNUP_OFF =
-  'Sign-up is off in the public demo. Use "Try the demo" to get your own sandbox clinic.'
-const DEMO_LOGIN_OFF =
-  'Password login is off in the public demo. Use "Try the demo" to get your own sandbox clinic.'
+export type AuthOptions = { demoSessions?: DemoSessions }
 
 export type MeView = {
   id: string
@@ -116,12 +111,8 @@ export class AuthService {
     private readonly clinics: ClinicsRepo,
     private readonly tokens: TokenService,
     private readonly clock: Clock,
-    private readonly options: AuthOptions = { demoMode: false },
+    private readonly options: AuthOptions = {},
   ) {}
-
-  private refuseInDemo(): void {
-    if (this.options.demoMode) throw new ForbiddenError(DEMO_SIGNUP_OFF)
-  }
 
   private readonly failedLogins = new Map<string, number[]>()
 
@@ -137,7 +128,6 @@ export class AuthService {
   }
 
   async register(input: RegisterInput): Promise<AuthResult> {
-    this.refuseInDemo()
     const clinic = await this.clinics.findBySlug(input.clinicSlug)
     if (!clinic || !clinic.isActive) {
       throw new ValidationError('Unknown clinic', [
@@ -184,7 +174,6 @@ export class AuthService {
   }
 
   async signupClinic(input: SignupInput, ip = 'unknown'): Promise<AuthResult> {
-    this.refuseInDemo()
     this.throttleSignup(ip)
     const timezone = canonicalTimeZone(input.timezone)
     if (timezone === null)
@@ -224,7 +213,6 @@ export class AuthService {
   }
 
   async activate(input: ActivationInput): Promise<AuthResult> {
-    this.refuseInDemo()
     const user = await this.users.findByInviteTokenHash(hashInviteToken(input.token))
     const expiresAt = user?.inviteExpiresAt?.getTime() ?? 0
     if (!user || !user.isActive || expiresAt <= this.clock.now().getTime())
@@ -321,8 +309,6 @@ export class AuthService {
       throw new ForbiddenError(
         input.as === 'admin' ? 'This account has no admin access' : 'This account is not clinic staff',
       )
-    if (this.options.demoMode && activeRoleOf(user, input.as) !== 'admin')
-      throw new ForbiddenError(DEMO_LOGIN_OFF)
     return this.issue(user, clinicSlug, input.as)
   }
 

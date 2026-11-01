@@ -1,9 +1,10 @@
 import './DemoBanner.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined'
 import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
@@ -26,6 +27,23 @@ export function DemoBanner() {
   const [switching, setSwitching] = useState(false)
   const [scenarios, setScenarios] = useState(false)
   const { pathname } = useLocation()
+  const phone = useMediaQuery('(max-width: 719px)', { noSsr: true })
+  const root = useRef<HTMLElement | null>(null)
+  const demo = user?.demo === true
+
+  useEffect(() => {
+    const element = root.current
+    const style = document.documentElement.style
+    if (!element) return
+    const publish = () => style.setProperty('--demo-banner-height', `${element.offsetHeight}px`)
+    publish()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish)
+    observer?.observe(element)
+    return () => {
+      observer?.disconnect()
+      style.removeProperty('--demo-banner-height')
+    }
+  }, [demo])
 
   useEffect(() => {
     if (user?.demo) markRoute(pathname)
@@ -36,8 +54,12 @@ export function DemoBanner() {
   const target = user.role === 'owner' ? 'vet' : 'owner'
   const ai = session.data
     ? session.data.aiExhausted
-      ? 'AI requests used up: AI features now give canned demo answers'
-      : `AI requests left: ${session.data.aiCallsLeft}`
+      ? phone
+        ? 'AI used up'
+        : 'AI requests used up: AI features now give canned demo answers'
+      : phone
+        ? `AI left: ${session.data.aiCallsLeft}`
+        : `AI requests left: ${session.data.aiCallsLeft}`
     : null
 
   async function onSwitch() {
@@ -53,28 +75,41 @@ export function DemoBanner() {
   return (
     <Stack
       component="aside"
+      ref={root}
       direction="row"
       className="demo-banner"
       data-testid="demo-banner"
       aria-label="Demo"
     >
-      <Stack className="text">
-        <Typography variant="body2" className="headline">
-          Private demo clinic{session.data ? `: ${session.data.clinicName}` : ''}
-        </Typography>
-        <Typography variant="body2" className="detail">
-          Fictional data, resets nightly at {resetLabel(session.data?.resetsAt)}, payments are simulated.
+      {phone ? (
+        <Typography variant="body2" className="compact">
+          <span className="headline">Demo clinic</span>
           {ai && (
             <span className="ai" data-testid="demo-ai-left">
-              {' '}
-              {ai}.
+              {' · '}
+              {ai}
             </span>
-          )}{' '}
-          <Link component={RouterLink} to="/privacy" className="privacy">
-            Privacy
-          </Link>
+          )}
         </Typography>
-      </Stack>
+      ) : (
+        <Stack className="text">
+          <Typography variant="body2" className="headline">
+            Private demo clinic{session.data ? `: ${session.data.clinicName}` : ''}
+          </Typography>
+          <Typography variant="body2" className="detail">
+            Fictional data, resets nightly at {resetLabel(session.data?.resetsAt)}, payments are simulated.
+            {ai && (
+              <span className="ai" data-testid="demo-ai-left">
+                {' '}
+                {ai}.
+              </span>
+            )}{' '}
+            <Link component={RouterLink} to="/privacy" className="privacy">
+              Privacy
+            </Link>
+          </Typography>
+        </Stack>
+      )}
       <Stack direction="row" className="actions">
         <Button
           size="small"
@@ -82,7 +117,7 @@ export function DemoBanner() {
           onClick={() => setScenarios(true)}
           data-testid="scenarios-button"
         >
-          Scenarios
+          {phone ? 'Guide' : 'Scenarios'}
         </Button>
         <Button
           variant="outlined"
@@ -92,7 +127,7 @@ export function DemoBanner() {
           disabled={switching}
           data-testid="demo-switch-button"
         >
-          {target === 'owner' ? 'View as pet owner' : 'View as vet'}
+          {target === 'owner' ? (phone ? 'Owner' : 'View as pet owner') : phone ? 'Vet' : 'View as vet'}
         </Button>
       </Stack>
       <ScenariosPanel open={scenarios} onClose={() => setScenarios(false)} />

@@ -158,7 +158,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     }
   })
 
-  it('switches off sign-up and password login for everyone but the admin', async () => {
+  it('keeps sign-up and password login next to the demo', async () => {
     const signup = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/signup',
@@ -171,19 +171,14 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
         password: 'password123',
       },
     })
-    expect(signup.statusCode).toBe(403)
+    expect(signup.statusCode).toBe(201)
     const vet = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
       payload: { email: seedUser('benCarter').email, password: seedPassword() },
     })
-    expect(vet.statusCode).toBe(403)
-    const admin = await app.inject({
-      method: 'POST',
-      url: '/api/v1/auth/login',
-      payload: { email: seedUser('admin').email, password: seedPassword(), as: 'admin' },
-    })
-    expect(admin.statusCode).toBe(200)
+    expect(vet.statusCode).toBe(200)
+    expect(vet.json<Auth>().user.demo).toBe(false)
   })
 
   it('falls back to the canned model once the session budget is spent and says so', async () => {

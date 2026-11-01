@@ -6,7 +6,13 @@ function clinicRow(page: Page, slug: string) {
   return page.getByTestId('clinic-item').filter({ has: page.locator(`[data-slug="${slug}"]`) })
 }
 
+async function findClinic(page: Page, slug: string) {
+  await page.getByTestId('clinics-table-search').fill(slug)
+  return clinicRow(page, slug)
+}
+
 async function openClinic(page: Page, slug: string) {
+  await findClinic(page, slug)
   await clinicRow(page, slug).getByTestId('clinic-link').click()
   await expect(page.getByTestId('clinic-detail-page')).toBeVisible()
 }
@@ -15,8 +21,9 @@ test.describe('admin clinics', () => {
   test('lists clinics, creates one, manages its settings and team, and deactivates it', async ({ page }) => {
     await loginViaUi(page, 'admin')
     await expect(page.getByTestId('clinics-page')).toBeVisible()
-    await expect(clinicRow(page, clinic('northPaws').slug)).toBeVisible()
-    await expect(clinicRow(page, clinic('southTails').slug)).toBeVisible()
+    await expect(await findClinic(page, clinic('northPaws').slug)).toBeVisible()
+    await expect(await findClinic(page, clinic('southTails').slug)).toBeVisible()
+    await page.getByTestId('clinics-table-search').fill('')
 
     const slug = `east-wing-${Date.now()}`
     await page.getByTestId('create-clinic-button').click()
@@ -102,7 +109,7 @@ test.describe('admin clinics', () => {
 
     await page.getByTestId('back-to-clinics-link').click()
     await expect(page.getByTestId('clinics-page')).toBeVisible()
-    await expect(clinicRow(page, slug).getByTestId('clinic-status')).toHaveText('inactive')
+    await expect((await findClinic(page, slug)).getByTestId('clinic-status')).toHaveText('inactive')
     await page.getByTestId('status-filter').click()
     await page.getByRole('menuitem', { name: 'Active', exact: true }).click()
     await expect(page).toHaveURL(/status=active/)

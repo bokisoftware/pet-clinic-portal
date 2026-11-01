@@ -17,6 +17,8 @@ export interface ClinicsRepo {
   ): Promise<{ clinic: Clinic; manager: User }>
 }
 
+const sandboxesLast = sql`${clinics.id} in (select clinic_id from demo_sandboxes)`
+
 export class ClinicsRepository implements ClinicsRepo {
   constructor(private readonly db: Db) {}
 
@@ -25,7 +27,7 @@ export class ClinicsRepository implements ClinicsRepo {
   }
 
   async listAll(): Promise<Clinic[]> {
-    return this.db.select().from(clinics).orderBy(clinics.name)
+    return this.db.select().from(clinics).orderBy(sandboxesLast, clinics.name)
   }
 
   async findBySlug(slug: string): Promise<Clinic | undefined> {

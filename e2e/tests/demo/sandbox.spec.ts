@@ -1,0 +1,86 @@
+import { expect, test } from '@playwright/test'
+import { loginViaUi } from '../../fixtures/auth.js'
+import { sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+
+test.describe('the optional demo', () => {
+  test('login, sign-up and the demo live side by side', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByTestId('demo-callout')).toBeVisible()
+    await page.goto('/signup')
+    await expect(page.getByTestId('demo-callout')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Create your clinic' })).toBeVisible()
+    await loginViaUi(page, 'benCarter')
+    await expect(page.getByTestId('demo-banner')).toHaveCount(0)
+  })
+
+  test('a visitor gets a seeded sandbox and plays both sides', async ({ page }) => {
+    await startDemo(page)
+    await expect(page).toHaveURL(/\/clinic\/today/)
+    await expect(page.getByTestId('today-page')).toContainText('Miso')
+    await expect(page.getByTestId('today-page')).toContainText('Booster vaccination')
+    await switchTo(page, 'owner')
+    await expect(page.getByTestId('owner-shell')).toContainText('Biscuit')
+    await expect(page.getByTestId('owner-shell')).toContainText('Overdue')
+    await switchTo(page, 'vet')
+    await expect(page.getByTestId('vet-shell')).toBeVisible()
+  })
+
+  test('two visitors never share a sandbox', async ({ browser }) => {
+    const first = await browser.newPage()
+    const second = await browser.newPage()
+    await startDemo(first)
+    await startDemo(second)
+    await switchTo(first, 'owner')
+    await switchTo(second, 'owner')
+    expect(sandboxSlug(first)).not.toBe(sandboxSlug(second))
+    await first.close()
+    await second.close()
+  })
+
+  test('the vet answers an owner message by itself and the thread shows it live', async ({ page }) => {
+    await startDemo(page)
+    await switchTo(page, 'owner')
+    await page.goto(`/portal/${sandboxSlug(page)}/messages`)
+    await page.locator('a[href*="/messages/"]').first().click()
+    const before = await page.getByTestId('chat-message').count()
+    await page.getByTestId('reply-input').fill('Can Miso eat before the booster?')
+    await page.getByTestId('send-reply-button').click()
+    await expect(page.getByTestId('chat-message')).toHaveCount(before + 2, { timeout: 15_000 })
+    await expect(page.getByTestId('chat-message').last()).toHaveAttribute('data-own', 'false')
+  })
+
+  test('the guide ticks the message steps off from the sandbox data', async ({ page }) => {
+    await startDemo(page)
+    await switchTo(page, 'owner')
+    await page.goto(`/portal/${sandboxSlug(page)}/messages`)
+    await page.locator('a[href*="/messages/"]').first().click()
+    await page.getByTestId('reply-input').fill('Hello from the guide test')
+    await page.getByTestId('send-reply-button').click()
+    await page.getByTestId('scenarios-button').click()
+    await expect(page.getByTestId('scenario-step-messages.owner')).toHaveAttribute('data-done', 'true', {
+      timeout: 20_000,
+    })
+  })
+
+  test('account changes that would lock the visitor out are hidden in the demo', async ({ page }) => {
+    await startDemo(page)
+    await page.goto('/clinic/settings')
+    await expect(page.getByTestId('restart-tutorial-button')).toBeVisible()
+    await expect(page.getByText('Change password')).toHaveCount(0)
+    await page.getByTestId('restart-tutorial-button').click()
+    await expect(page.getByTestId('tour-card')).toBeVisible()
+  })
+
+  test('a photo sent in a thread is shown to the clinic', async ({ page }) => {
+    await startDemo(page)
+    await switchTo(page, 'owner')
+    await page.goto(`/portal/${sandboxSlug(page)}/messages`)
+    await page.locator('a[href*="/messages/"]').first().click()
+    await page.getByTestId('photo-input').setInputFiles('fixtures/assets/rocky.png')
+    await expect(page.getByTestId('message-image').last()).toBeVisible()
+    await switchTo(page, 'vet')
+    await page.goto('/clinic/inbox')
+    await page.locator('a[href*="/clinic/inbox/"]').first().click()
+    await expect(page.getByTestId('message-image').last()).toBeVisible()
+  })
+})

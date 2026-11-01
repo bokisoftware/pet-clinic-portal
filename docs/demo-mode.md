@@ -13,7 +13,8 @@ make reset             # rebuild every database and Kafka, seed the 25 sandboxes
 WEB_PORT=5175 make serve
 ```
 
-Open http://localhost:5175 and press **Start the demo**. Grafana is on http://127.0.0.1:3001
+Open http://localhost:5175 and press **Try the demo** (or go to `/demo`). Logging in and signing up
+work as usual next to it. Grafana is on http://127.0.0.1:3001
 (localhost only); the dashboard is under Dashboards → Pet Portal.
 
 ## Sandbox pool
@@ -52,6 +53,6 @@ insights service and should use its own OpenRouter key with a credit limit set o
 
 ## What is switched off
 
-Owner registration, clinic sign-up, invite activation and password login for anyone but the admin;
-for demo sessions also password and role changes, clinic deactivation and manager changes. No code
+For demo sessions: password and role changes, clinic deactivation and manager changes. Sign-up and
+password login stay on for everyone else. No code
 path sends email. Payments are simulated everywhere.

@@ -10,6 +10,7 @@ import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { LoginForm } from '../../components/LoginForm'
 import { STAFF_DEMO_ACCOUNTS } from '../../lib/demoAccounts'
+import { DemoCallout } from '../../components/DemoCallout'
 
 export function ClinicLoginPage() {
   const { status, user, login } = useAuth()
@@ -34,6 +35,7 @@ export function ClinicLoginPage() {
           <Typography className="title" variant="h4" component="h1">
             Log in
           </Typography>
+          <DemoCallout />
           <LoginForm onSubmit={onSubmit} demoAccounts={STAFF_DEMO_ACCOUNTS} />
           <Typography variant="body2" className="hint">
             <Link component={RouterLink} to="/signup" data-testid="signup-link">

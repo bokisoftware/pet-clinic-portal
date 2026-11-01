@@ -16,6 +16,7 @@ import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { ErrorState } from '../../components/ErrorState'
 import { LoadingState } from '../../components/LoadingState'
+import { DemoCallout } from '../../components/DemoCallout'
 
 type Values = { email: string; password: string; displayName: string; phone: string }
 
@@ -80,6 +81,7 @@ export function RegisterPage() {
               <Typography className="title" variant="h4" component="h1">
                 Register
               </Typography>
+              <DemoCallout />
               <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
                 {FIELDS.map((f) => (
                   <Controller

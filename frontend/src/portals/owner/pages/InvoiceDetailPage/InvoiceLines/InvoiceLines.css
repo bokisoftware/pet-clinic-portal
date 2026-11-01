@@ -14,4 +14,25 @@
     font-size: 15px;
     font-weight: 600;
   }
+
+  .unit {
+    display: none;
+  }
+
+  @media (width <= 719px) {
+    .qty,
+    .price {
+      display: none;
+    }
+
+    .description {
+      min-width: 0;
+    }
+
+    .unit {
+      display: block;
+      color: var(--mui-palette-text-secondary);
+      font-size: 13px;
+    }
+  }
 }

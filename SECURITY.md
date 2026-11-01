@@ -17,7 +17,7 @@ with fictional data; there is no bounty.
 - **Service to service:** short-lived tokens with `role: service`, accepted only on internal routes.
 - **Uploads:** size limits, magic-byte checks, images re-encoded without metadata, PDFs and DICOM
   rendered server side.
-- **Public demo:** sign-up and password login off, a guard on account-changing routes, Turnstile,
+- **Public demo:** a guard on account-changing routes, Turnstile,
   per-network limits on hashed /64 groups, AI budgets with a fallback, nightly reset (ADR 0023).
 - **Secrets:** only in untracked `.env` files; gitleaks runs over the whole history in CI.
 - **Supply chain and code:** CodeQL for TypeScript, Python and C#, Trivy on the images, Dependabot,

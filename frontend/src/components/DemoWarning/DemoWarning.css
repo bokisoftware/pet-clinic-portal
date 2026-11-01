@@ -1,3 +1,18 @@
 .demo-warning {
   margin-bottom: 4px;
+
+  @media (width <= 719px) {
+    padding: 2px 10px;
+    font-size: 13px;
+
+    .MuiAlert-icon {
+      margin-right: 8px;
+      padding: 5px 0;
+      font-size: 18px;
+    }
+
+    .MuiAlert-message {
+      padding: 4px 0;
+    }
+  }
 }

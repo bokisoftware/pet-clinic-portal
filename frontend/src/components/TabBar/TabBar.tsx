@@ -23,7 +23,8 @@ export function TabBar<T extends string>({ tabs, param = 'tab', label }: Props<T
       className="tab-bar"
       value={current}
       variant="scrollable"
-      scrollButtons={false}
+      scrollButtons="auto"
+      allowScrollButtonsMobile
       aria-label={label}
       onChange={(_, value: T) => {
         const next = new URLSearchParams(params)

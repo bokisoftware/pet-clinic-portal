@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { server } from '../../test-utils/msw'
@@ -8,7 +8,7 @@ describe('App in demo mode', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
   afterAll(() => server.close())
 
-  it('shows the demo start page instead of the login in demo mode and reports a busy demo', async () => {
+  it('offers the demo next to the login and reports a busy demo', async () => {
     server.use(
       http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 204 })),
       http.get('*/api/v1/demo/config', () =>
@@ -22,8 +22,10 @@ describe('App in demo mode', () => {
       ),
     )
     render(<App />)
+    expect(await screen.findByTestId('clinic-login-page')).toBeInTheDocument()
+    const callout = await screen.findByTestId('demo-callout')
+    within(callout).getByTestId('try-demo-button').click()
     expect(await screen.findByTestId('demo-start-page')).toBeInTheDocument()
-    expect(screen.queryByTestId('clinic-login-page')).not.toBeInTheDocument()
     expect(screen.getByTestId('demo-notice')).toHaveTextContent('fictional data')
     screen.getByTestId('start-demo-button').click()
     expect(await screen.findByTestId('demo-start-error')).toHaveTextContent('The demo is busy')

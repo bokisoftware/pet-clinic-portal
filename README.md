@@ -4,7 +4,7 @@ A veterinary practice management platform: an owner portal, a clinic portal and 
 over five services in three languages, joined by Kafka.
 
 > **A non-commercial portfolio project and demo.** Every clinic, person and pet is fictional. The
-> public demo has no sign-up, sends no email and only simulates payments. Please don't enter real
+> demo needs no sign-up, sends no email and only simulates payments. Please don't enter real
 > personal or medical information.
 
 [![ci](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml)
@@ -143,11 +143,11 @@ change.
 
 ## Demo mode
 
-`DEMO=1` in the root `.env` turns on the public demo (ADR 0023): the login and sign-up pages become
-"Try the demo", each visitor leases one of 25 private sandbox clinics for two hours and plays both
+`DEMO=1` in the root `.env` turns on the public demo (ADR 0023): the login and sign-up pages keep
+working and offer "Try the demo" as the quickest way in. Each visitor leases one of 25 private sandbox clinics for two hours and plays both
 the vet and the pet owner, a banner shows the nightly reset and the AI requests left, tours and
 guided scenarios explain each screen, and AI calls are budgeted per session, per network and per
-day. Password login then works only for the admin. How to run it, the budgets and the telemetry
+day. How to run it, the budgets and the telemetry
 stack: [`docs/demo-mode.md`](docs/demo-mode.md).
 
 ## What each portal does

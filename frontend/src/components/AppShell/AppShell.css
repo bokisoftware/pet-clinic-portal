@@ -189,14 +189,19 @@
   }
 
   @media (width <= 719px) {
+    .shell-main {
+      min-height: 100dvh;
+    }
+
     .shell-content {
+      display: flex;
+      flex-direction: column;
       padding-top: 16px;
       padding-bottom: 32px;
     }
 
     .shell-footer {
-      flex-direction: column;
-      gap: 2px;
+      display: none;
     }
   }
 }

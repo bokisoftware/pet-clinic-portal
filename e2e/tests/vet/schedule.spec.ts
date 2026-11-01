@@ -48,7 +48,6 @@ test.describe('vet schedule', () => {
     await expect(page.getByTestId('day-view')).toHaveCount(1)
     const first = await page.getByTestId('day-view').getAttribute('data-date')
     await page.getByTestId('next-button').click()
-    const second = await page.getByTestId('day-view').getAttribute('data-date')
-    expect(second).not.toBe(first)
+    await expect(page.getByTestId('day-view')).not.toHaveAttribute('data-date', first ?? '')
   })
 })

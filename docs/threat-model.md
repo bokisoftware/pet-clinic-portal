@@ -14,7 +14,7 @@ details typed in despite the warnings).
 
 | Threat | Example | Mitigation | Left over |
 |---|---|---|---|
-| Spoofing | Log in as a seeded vet with the public demo password | Password login is off in demo mode except for the admin, whose console sits behind Cloudflare Access | Admin password strength is the operator's job |
+| Spoofing | Log in as a seeded showcase vet with the documented demo password | The deployment must change seeded passwords or not seed showcase accounts; the admin console sits behind Cloudflare Access | Open until the deployment round |
 | Spoofing | Reuse a leaked access token after the sandbox moved on | Access tokens live 15 minutes, leases end two idle hours after the last request, the api checks the lease on every request and refresh | Other services check only the token; covered by the TTL being shorter than the lease |
 | Tampering | Lock others out by changing the sandbox vet's password or removing the manager | Guard blocks password, role, clinic and manager changes for demo sessions | |
 | Tampering | Poison a shared knowledge article | Knowledge is admin-only | |

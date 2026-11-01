@@ -19,9 +19,10 @@ export function AgendaList({ days }: Props) {
         <EmptyState message="No appointments" testId="schedule-empty" />
       </Paper>
     )
+  const shown = days.length > 1 ? days.filter((day) => day.appointments.length > 0 || day.isToday) : days
   return (
     <Stack className="agenda-list">
-      {days.map((day) => (
+      {shown.map((day) => (
         <Stack key={day.date} className="day" data-testid="day-view" data-date={day.date}>
           {days.length > 1 && (
             <Typography variant="subtitle2" className={clsx('day-label', day.isToday && 'today')}>

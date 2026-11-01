@@ -21,9 +21,7 @@ import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { TurnstileWidget } from '../../components/TurnstileWidget'
 
-type Props = { reason?: string | undefined }
-
-export function DemoStartPage({ reason }: Props) {
+export function DemoStartPage() {
   const config = useDemoConfig()
   const { status, user, startDemo } = useAuth()
   const navigate = useNavigate()
@@ -59,11 +57,6 @@ export function DemoStartPage({ reason }: Props) {
           <Typography className="title" variant="h4" component="h1">
             Try the demo
           </Typography>
-          {reason && (
-            <Alert severity="info" data-testid="demo-start-reason">
-              {reason}
-            </Alert>
-          )}
           <List className="points" disablePadding>
             <ListItem disableGutters>
               <ListItemIcon>
@@ -113,6 +106,10 @@ export function DemoStartPage({ reason }: Props) {
             {busy ? 'Preparing your clinic' : 'Start the demo'}
           </Button>
           <Typography variant="body2" className="hint">
+            <Link component={RouterLink} to="/" data-testid="demo-back-to-login">
+              Log in instead
+            </Link>
+            {' · '}
             <Link component={RouterLink} to="/privacy" data-testid="privacy-link">
               Privacy
             </Link>

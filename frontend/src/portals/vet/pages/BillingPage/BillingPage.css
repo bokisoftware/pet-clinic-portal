@@ -45,4 +45,33 @@
       flex-direction: column;
     }
   }
+
+  .invoice-cards {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .invoice-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    color: inherit;
+    border-bottom: 1px solid var(--mui-palette-divider);
+
+    .line {
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .number,
+    .amount {
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--mui-palette-text-secondary);
+    }
+  }
 }
