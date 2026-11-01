@@ -130,7 +130,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       className="visit-notes-editor"
       data-testid="visit-notes-editor"
     >
-      <DemoWarning what="notes can be sent to an AI model" />
+      <DemoWarning what="notes may go to AI" />
       <TextField
         label="Raw notes"
         value={notes}

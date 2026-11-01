@@ -57,6 +57,7 @@ test.describe('the optional demo', () => {
     await page.getByTestId('reply-input').fill('Hello from the guide test')
     await page.getByTestId('send-reply-button').click()
     await page.getByTestId('scenarios-button').click()
+    await page.getByTestId('help-scenarios').click()
     await expect(page.getByTestId('scenario-step-messages.owner')).toHaveAttribute('data-done', 'true', {
       timeout: 20_000,
     })

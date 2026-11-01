@@ -369475,7 +369475,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000003",
-        "name": "Riverside Vets sandbox 01",
+        "name": "Riverside Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369491,7 +369491,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000004",
-        "name": "Riverside Vets sandbox 02",
+        "name": "Willow Lane Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369507,7 +369507,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000005",
-        "name": "Riverside Vets sandbox 03",
+        "name": "Harbour Animal Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369523,7 +369523,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000006",
-        "name": "Riverside Vets sandbox 04",
+        "name": "Maple Grove Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369539,7 +369539,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000007",
-        "name": "Riverside Vets sandbox 05",
+        "name": "Oakfield Pet Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369555,7 +369555,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000008",
-        "name": "Riverside Vets sandbox 06",
+        "name": "Brookside Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369571,7 +369571,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000009",
-        "name": "Riverside Vets sandbox 07",
+        "name": "Hillcrest Animal Hospital",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369587,7 +369587,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000010",
-        "name": "Riverside Vets sandbox 08",
+        "name": "Meadowview Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369603,7 +369603,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000011",
-        "name": "Riverside Vets sandbox 09",
+        "name": "Cedar Park Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369619,7 +369619,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000012",
-        "name": "Riverside Vets sandbox 10",
+        "name": "Lakeside Pet Care",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369635,7 +369635,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000013",
-        "name": "Riverside Vets sandbox 11",
+        "name": "Northgate Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369651,7 +369651,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000014",
-        "name": "Riverside Vets sandbox 12",
+        "name": "Elm Street Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369667,7 +369667,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000015",
-        "name": "Riverside Vets sandbox 13",
+        "name": "Fox Hollow Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369683,7 +369683,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000016",
-        "name": "Riverside Vets sandbox 14",
+        "name": "Kingsbridge Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369699,7 +369699,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000017",
-        "name": "Riverside Vets sandbox 15",
+        "name": "Ashford Animal Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369715,7 +369715,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000018",
-        "name": "Riverside Vets sandbox 16",
+        "name": "Bramble Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369731,7 +369731,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000019",
-        "name": "Riverside Vets sandbox 17",
+        "name": "Clover Hill Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369747,7 +369747,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000020",
-        "name": "Riverside Vets sandbox 18",
+        "name": "Seaview Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369763,7 +369763,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000021",
-        "name": "Riverside Vets sandbox 19",
+        "name": "Pinewood Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369779,7 +369779,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000022",
-        "name": "Riverside Vets sandbox 20",
+        "name": "Rosemary Lane Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369795,7 +369795,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000023",
-        "name": "Riverside Vets sandbox 21",
+        "name": "Stonebridge Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369811,7 +369811,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000024",
-        "name": "Riverside Vets sandbox 22",
+        "name": "Thistle Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369827,7 +369827,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000025",
-        "name": "Riverside Vets sandbox 23",
+        "name": "Wren Valley Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369843,7 +369843,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000026",
-        "name": "Riverside Vets sandbox 24",
+        "name": "Juniper Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -369859,7 +369859,7 @@
       {
         "address": "12 River Lane",
         "id": "00000000-0000-4000-8000-000110000027",
-        "name": "Riverside Vets sandbox 25",
+        "name": "Bluebell Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },

@@ -49,7 +49,7 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     expect(banner?.height).toBeLessThanOrEqual(56)
     await expectInViewport(page, 'demo-switch-button')
     await expectInViewport(page, 'scenarios-button')
-    await expect(page.getByTestId('demo-ai-left')).toContainText('AI left')
+    await expect(page.getByTestId('demo-ai-left')).toContainText('AI requests left')
     await expect(page.getByTestId('shell-footer')).toBeHidden()
   })
 
@@ -138,6 +138,7 @@ test.describe('phone: the demo sandbox fits the screen', () => {
   test('the guide opens full width and closes', async ({ page }) => {
     await startDemo(page)
     await page.getByTestId('scenarios-button').click()
+    await page.getByTestId('help-scenarios').click()
     await expect(page.getByTestId('scenario-visit')).toBeVisible()
     await expect
       .poll(async () => {
@@ -156,6 +157,49 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await expectNoHorizontalOverflow(page)
     await page.getByTestId('try-demo-button').click()
     await expect(page).toHaveURL(/\/demo$/)
+    await expectNoHorizontalOverflow(page)
+  })
+
+  test('the help menu restarts the tour and opens the scenarios on a phone', async ({ page }) => {
+    await startDemo(page)
+    await page.getByTestId('scenarios-button').click()
+    await expectInViewport(page, 'help-tour')
+    await page.getByTestId('help-tour').click()
+    await expect(page.getByTestId('tour-card')).toBeVisible()
+    await page.getByTestId('tour-next').click()
+    await expect(page.locator('.app-shell-drawer')).toBeVisible()
+    await page.getByTestId('tour-skip').click()
+    await expect(page.getByTestId('tour-card')).toHaveCount(0)
+    await page.getByTestId('scenarios-button').click()
+    await page.getByTestId('help-scenarios').click()
+    await expect(page.getByTestId('scenario-visit')).toBeVisible()
+  })
+
+  test('how the demo works is one page reached from the login and the help menu', async ({ page }) => {
+    await page.goto('/')
+    await page.getByTestId('how-demo-works-link').click()
+    await expect(page.getByTestId('how-demo-works-page')).toBeVisible()
+    await expectNoHorizontalOverflow(page)
+    await page.getByTestId('how-start-demo').click()
+    await expect(page.getByTestId('demo-start-page')).toBeVisible()
+    await startDemo(page)
+    await page.getByTestId('scenarios-button').click()
+    await page.getByTestId('help-how').click()
+    await expect(page.getByTestId('how-demo-works-page')).toBeVisible()
+  })
+
+  test('segmented controls and switches fit and change state on a phone', async ({ page }) => {
+    await startDemo(page)
+    await page.goto('/clinic/schedule')
+    await expectInViewport(page, 'view-week-button')
+    await page.getByTestId('view-week-button').click()
+    await expect(page.getByTestId('view-week-button')).toHaveAttribute('aria-pressed', 'true')
+    await page.goto('/clinic/settings')
+    const sunday = page.getByRole('switch').or(page.locator('input[type="checkbox"].MuiSwitch-input')).first()
+    await expect(sunday).toBeVisible()
+    const before = await sunday.isChecked()
+    await sunday.click()
+    expect(await sunday.isChecked()).toBe(!before)
     await expectNoHorizontalOverflow(page)
   })
 })

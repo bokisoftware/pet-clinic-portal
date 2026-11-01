@@ -1,40 +1,26 @@
 .demo-banner {
   align-items: center;
-  gap: 16px;
-  padding: 8px 24px;
+  gap: 12px;
+  padding: 6px 16px 6px 24px;
   border-bottom: 1px solid var(--mui-palette-divider);
   background: color-mix(in srgb, var(--mui-palette-warning-main) 14%, var(--mui-palette-background-paper));
   color: var(--mui-palette-text-primary);
 
-  .text {
+  .line {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .headline {
     font-weight: 600;
   }
 
-  .detail {
-    color: inherit;
-  }
-
-  .privacy {
-    color: inherit;
-    text-decoration-color: currentcolor;
-  }
-
   .actions {
     flex-shrink: 0;
-    gap: 8px;
-  }
-
-  .compact {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    gap: 6px;
   }
 
   @media (width <= 719px) {

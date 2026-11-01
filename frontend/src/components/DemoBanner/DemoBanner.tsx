@@ -1,24 +1,25 @@
 import './DemoBanner.css'
 import { useEffect, useRef, useState } from 'react'
 import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
+import ListItemIcon from '@mui/material/ListItemIcon'
+import ListItemText from '@mui/material/ListItemText'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined'
+import HelpIcon from '@mui/icons-material/HelpOutlineOutlined'
+import TourIcon from '@mui/icons-material/TourOutlined'
 import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
+import InfoIcon from '@mui/icons-material/InfoOutlined'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import { useDemoSession } from '../../api/hooks/useDemo'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { markRoute } from '../../lib/scenarios'
+import { requestTour, type TourPortal } from '../../lib/tours'
 import { ScenariosPanel } from '../ScenariosPanel'
-
-function resetLabel(resetsAt: string | undefined): string {
-  if (!resetsAt) return '03:00 UTC'
-  const date = new Date(resetsAt)
-  return `${String(date.getUTCHours()).padStart(2, '0')}:00 UTC`
-}
 
 export function DemoBanner() {
   const { user, switchDemo } = useAuth()
@@ -26,6 +27,7 @@ export function DemoBanner() {
   const session = useDemoSession(user?.demo === true)
   const [switching, setSwitching] = useState(false)
   const [scenarios, setScenarios] = useState(false)
+  const [help, setHelp] = useState<HTMLElement | null>(null)
   const { pathname } = useLocation()
   const phone = useMediaQuery('(max-width: 719px)', { noSsr: true })
   const root = useRef<HTMLElement | null>(null)
@@ -51,15 +53,12 @@ export function DemoBanner() {
 
   if (!user?.demo) return null
 
+  const portal: TourPortal = user.role
   const target = user.role === 'owner' ? 'vet' : 'owner'
   const ai = session.data
     ? session.data.aiExhausted
-      ? phone
-        ? 'AI used up'
-        : 'AI requests used up: AI features now give canned demo answers'
-      : phone
-        ? `AI left: ${session.data.aiCallsLeft}`
-        : `AI requests left: ${session.data.aiCallsLeft}`
+      ? 'AI used up'
+      : `${session.data.aiCallsLeft} AI requests left`
     : null
 
   async function onSwitch() {
@@ -72,6 +71,11 @@ export function DemoBanner() {
     }
   }
 
+  function choose(action: () => void) {
+    setHelp(null)
+    action()
+  }
+
   return (
     <Stack
       component="aside"
@@ -81,43 +85,24 @@ export function DemoBanner() {
       data-testid="demo-banner"
       aria-label="Demo"
     >
-      {phone ? (
-        <Typography variant="body2" className="compact">
-          <span className="headline">Demo clinic</span>
-          {ai && (
-            <span className="ai" data-testid="demo-ai-left">
-              {' · '}
-              {ai}
-            </span>
-          )}
-        </Typography>
-      ) : (
-        <Stack className="text">
-          <Typography variant="body2" className="headline">
-            Private demo clinic{session.data ? `: ${session.data.clinicName}` : ''}
-          </Typography>
-          <Typography variant="body2" className="detail">
-            Fictional data, resets nightly at {resetLabel(session.data?.resetsAt)}, payments are simulated.
-            {ai && (
-              <span className="ai" data-testid="demo-ai-left">
-                {' '}
-                {ai}.
-              </span>
-            )}{' '}
-            <Link component={RouterLink} to="/privacy" className="privacy">
-              Privacy
-            </Link>
-          </Typography>
-        </Stack>
-      )}
+      <Typography variant="body2" className="line">
+        <span className="headline">Demo</span>
+        {ai && (
+          <span className="ai" data-testid="demo-ai-left">
+            {' · '}
+            {ai}
+          </span>
+        )}
+      </Typography>
       <Stack direction="row" className="actions">
         <Button
           size="small"
-          startIcon={<ChecklistIcon />}
-          onClick={() => setScenarios(true)}
+          startIcon={<HelpIcon />}
+          onClick={(event) => setHelp(event.currentTarget)}
+          aria-haspopup="menu"
           data-testid="scenarios-button"
         >
-          {phone ? 'Guide' : 'Scenarios'}
+          Help
         </Button>
         <Button
           variant="outlined"
@@ -130,6 +115,38 @@ export function DemoBanner() {
           {target === 'owner' ? (phone ? 'Owner' : 'View as pet owner') : phone ? 'Vet' : 'View as vet'}
         </Button>
       </Stack>
+      <Menu
+        anchorEl={help}
+        open={help !== null}
+        onClose={() => setHelp(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        data-testid="help-menu"
+      >
+        <MenuItem onClick={() => choose(() => requestTour(portal))} data-testid="help-tour">
+          <ListItemIcon>
+            <TourIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Tour this portal</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => choose(() => setScenarios(true))} data-testid="help-scenarios">
+          <ListItemIcon>
+            <ChecklistIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Guided scenarios</ListItemText>
+        </MenuItem>
+        <MenuItem
+          component={RouterLink}
+          to="/demo/how-it-works"
+          onClick={() => setHelp(null)}
+          data-testid="help-how"
+        >
+          <ListItemIcon>
+            <InfoIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>How the demo works</ListItemText>
+        </MenuItem>
+      </Menu>
       <ScenariosPanel open={scenarios} onClose={() => setScenarios(false)} />
     </Stack>
   )

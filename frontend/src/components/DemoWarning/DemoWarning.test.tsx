@@ -13,13 +13,13 @@ describe('DemoWarning', () => {
 
   it('warns only in demo sessions', () => {
     setSession('tok', vetUser)
-    renderWithProviders(<DemoWarning what="notes can be sent to an AI model" />)
+    renderWithProviders(<DemoWarning what="notes may go to AI" />)
     expect(screen.queryByTestId('demo-warning')).not.toBeInTheDocument()
     cleanup()
     setSession('tok', { ...vetUser, demo: true })
-    renderWithProviders(<DemoWarning what="notes can be sent to an AI model" />)
+    renderWithProviders(<DemoWarning what="notes may go to AI" />)
     expect(screen.getByTestId('demo-warning')).toHaveTextContent(
-      "Demo only: notes can be sent to an AI model. Don't enter real personal or medical information.",
+      'Demo: notes may go to AI. No real personal data, please.',
     )
   })
 })

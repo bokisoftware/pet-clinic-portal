@@ -152,7 +152,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       testId="record-import-sheet"
     >
       <Stack className="body">
-        <DemoWarning what="documents are read by an AI model" />
+        <DemoWarning what="documents are read by AI" />
         <input
           ref={input}
           className="file"

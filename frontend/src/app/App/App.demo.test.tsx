@@ -26,7 +26,7 @@ describe('App in demo mode', () => {
     const callout = await screen.findByTestId('demo-callout')
     within(callout).getByTestId('try-demo-button').click()
     expect(await screen.findByTestId('demo-start-page')).toBeInTheDocument()
-    expect(screen.getByTestId('demo-notice')).toHaveTextContent('fictional data')
+    expect(screen.getByTestId('how-demo-works-link')).toHaveAttribute('href', '/demo/how-it-works')
     screen.getByTestId('start-demo-button').click()
     expect(await screen.findByTestId('demo-start-error')).toHaveTextContent('The demo is busy')
   })

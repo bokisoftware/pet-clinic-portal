@@ -19,6 +19,9 @@ def test_pool_has_every_sandbox_with_distinct_clinics(data: dict[str, Any]) -> N
     assert len(pool) == SANDBOX_COUNT
     assert len({entry["clinicId"] for entry in pool}) == SANDBOX_COUNT
     assert [entry["slug"] for entry in pool][:2] == ["demo-01", "demo-02"]
+    names = [clinic["name"] for clinic in data["sandboxes"]["clinics"]]
+    assert len(set(names)) == SANDBOX_COUNT
+    assert not any("sandbox" in name.lower() for name in names)
 
 
 def test_sandboxes_hold_identical_content(data: dict[str, Any]) -> None:

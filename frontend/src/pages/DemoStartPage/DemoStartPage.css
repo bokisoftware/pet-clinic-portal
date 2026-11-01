@@ -22,9 +22,8 @@
     font-weight: 600;
   }
 
-  .points .MuiListItemIcon-root {
-    min-width: 40px;
-    color: var(--mui-palette-primary-main);
+  .lead {
+    color: var(--mui-palette-text-secondary);
   }
 
   .hint {

@@ -20,7 +20,7 @@ work as usual next to it. Grafana is on http://127.0.0.1:3001
 ## Sandbox pool
 
 - `tools/seedgen` writes 25 identical sandboxes into `generated.json` under `sandboxes`: Riverside
-  Vets sandbox 01 to 25, two vets (Dr. Maya Lindqvist manages), five owners, six pets, a year of
+  Vets, Willow Lane Vets and 23 more, two vets (Dr. Maya Lindqvist manages), five owners, six pets, a year of
   history. Sam Rivera owns Biscuit (weight jumped 11% three days ago) and Miso (FVRCP booster a month
   overdue, a booster requested for the day after tomorrow, an unread thread). Jordan Blake's Pepper
   has missed four of seven visits and is booked for 08:00 tomorrow.

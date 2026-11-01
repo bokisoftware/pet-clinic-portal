@@ -9,7 +9,7 @@ export function DemoWarning({ what }: Props) {
   if (!user?.demo) return null
   return (
     <Alert severity="warning" className="demo-warning" data-testid="demo-warning">
-      Demo only: {what}. Don't enter real personal or medical information.
+      Demo: {what}. No real personal data, please.
     </Alert>
   )
 }

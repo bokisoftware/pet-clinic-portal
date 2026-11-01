@@ -39,11 +39,40 @@ DEMO_OWNER = Person("Sam", "Rivera")
 UNRELIABLE_OWNER = Person("Jordan", "Blake")
 
 
+SANDBOX_NAMES = (
+    "Riverside Vets",
+    "Willow Lane Vets",
+    "Harbour Animal Clinic",
+    "Maple Grove Vets",
+    "Oakfield Pet Clinic",
+    "Brookside Vets",
+    "Hillcrest Animal Hospital",
+    "Meadowview Vets",
+    "Cedar Park Vets",
+    "Lakeside Pet Care",
+    "Northgate Vets",
+    "Elm Street Vets",
+    "Fox Hollow Vets",
+    "Kingsbridge Vets",
+    "Ashford Animal Clinic",
+    "Bramble Vets",
+    "Clover Hill Vets",
+    "Seaview Vets",
+    "Pinewood Vets",
+    "Rosemary Lane Vets",
+    "Stonebridge Vets",
+    "Thistle Vets",
+    "Wren Valley Vets",
+    "Juniper Vets",
+    "Bluebell Vets",
+)
+
+
 def sandbox_plan(number: int) -> ClinicPlan:
     return ClinicPlan(
         f"sandbox{number:02d}",
         f"demo-{number:02d}",
-        f"Riverside Vets sandbox {number:02d}",
+        SANDBOX_NAMES[number - 1],
         "12 River Lane",
         SANDBOX_TIMEZONE,
         DAILY_HOURS,

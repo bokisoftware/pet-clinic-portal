@@ -181,7 +181,7 @@ export function ConversationThread({
         <Box ref={end} className="end" />
       </Stack>
       <Stack className="composer">
-        <DemoWarning what="messages stay in your sandbox clinic" />
+        <DemoWarning what="messages stay in this clinic" />
         {error && (
           <Alert severity="error" onClose={() => setError(null)} data-testid="composer-error">
             {error}

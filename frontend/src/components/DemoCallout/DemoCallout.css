@@ -1,8 +1,8 @@
 .demo-callout {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 14px 16px;
   border-color: rgb(var(--mui-palette-primary-mainChannel) / 35%);
   background: rgb(var(--mui-palette-primary-mainChannel) / 6%);
 
@@ -10,11 +10,13 @@
     font-weight: 600;
   }
 
-  .body {
-    color: var(--mui-palette-text-secondary);
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
   }
 
-  .action {
-    align-self: flex-start;
+  .how {
+    font-size: 14px;
   }
 }

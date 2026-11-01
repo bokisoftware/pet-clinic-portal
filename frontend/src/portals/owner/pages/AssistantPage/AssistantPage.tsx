@@ -90,7 +90,7 @@ export function AssistantPage() {
           </ToggleButtonGroup>
         )}
       </PageHeader>
-      <DemoWarning what="questions are answered by an AI model" />
+      <DemoWarning what="answers come from AI" />
       {pets.isPending && <LoadingState label="Loading pets" />}
       {pets.isError && (
         <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />

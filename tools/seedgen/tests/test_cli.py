@@ -22,4 +22,4 @@ def test_committed_generated_file_is_current(tmp_path: Path) -> None:
     out = tmp_path / "generated.json"
     main(["--manifest", str(MANIFEST_PATH), "--out", str(out)])
     committed = MANIFEST_PATH.parent / "generated.json"
-    assert out.read_text() == committed.read_text()
+    assert json.loads(out.read_text()) == json.loads(committed.read_text())

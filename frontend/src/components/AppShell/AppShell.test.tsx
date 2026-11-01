@@ -147,7 +147,7 @@ describe('AppShell', () => {
     server.use(
       http.get('/api/v1/demo/session', () =>
         HttpResponse.json({
-          clinicName: 'Riverside Vets sandbox 01',
+          clinicName: 'Riverside Vets',
           clinicSlug: 'demo-01',
           expiresAt: '2026-06-15T12:00:00.000Z',
           resetsAt: '2026-06-16T03:00:00.000Z',
@@ -166,9 +166,13 @@ describe('AppShell', () => {
     )
     const { user } = renderShell()
     const banner = await screen.findByTestId('demo-banner')
-    expect(banner).toHaveTextContent('Private demo clinic')
-    expect(banner).toHaveTextContent('resets nightly at 03:00 UTC')
-    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('AI requests left: 37')
+    expect(banner).toHaveTextContent('Demo')
+    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('37 AI requests left')
+    await user.click(within(banner).getByTestId('scenarios-button'))
+    expect(await screen.findByTestId('help-tour')).toBeInTheDocument()
+    expect(screen.getByTestId('help-scenarios')).toBeInTheDocument()
+    expect(screen.getByTestId('help-how')).toHaveAttribute('href', '/demo/how-it-works')
+    await user.keyboard('{Escape}')
     await user.click(within(banner).getByTestId('demo-switch-button'))
     await waitFor(() => expect(switched).toEqual({ role: 'owner' }))
     await waitFor(() => expect(getAuthState().user?.role).toBe('owner'))
@@ -185,7 +189,7 @@ describe('AppShell', () => {
     server.use(
       http.get('/api/v1/demo/session', () =>
         HttpResponse.json({
-          clinicName: 'Riverside Vets sandbox 01',
+          clinicName: 'Riverside Vets',
           clinicSlug: 'demo-01',
           expiresAt: '2026-06-15T12:00:00.000Z',
           resetsAt: '2026-06-16T03:00:00.000Z',

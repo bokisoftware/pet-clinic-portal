@@ -5,6 +5,7 @@ import { AdminLoginPage } from '../../pages/AdminLoginPage'
 import { ClinicLoginPage } from '../../pages/ClinicLoginPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { DemoStartPage } from '../../pages/DemoStartPage'
+import { HowDemoWorksPage } from '../../pages/HowDemoWorksPage'
 import { PrivacyPage } from '../../pages/PrivacyPage'
 import { SignupPage } from '../../pages/SignupPage'
 import { adminRoutes } from '../../portals/admin/routes'
@@ -14,6 +15,7 @@ import { vetRoutes } from '../../portals/vet/routes'
 const router = createBrowserRouter([
   { path: '/', Component: ClinicLoginPage },
   { path: '/demo', Component: DemoStartPage },
+  { path: '/demo/how-it-works', Component: HowDemoWorksPage },
   { path: '/admin/login', Component: AdminLoginPage },
   { path: '/signup', Component: SignupPage },
   { path: '/privacy', Component: PrivacyPage },
