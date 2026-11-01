@@ -158,7 +158,7 @@ demo-reset: ## nightly demo reset: rebuild every sandbox from the seed and serve
 	$(MAKE) serve
 
 demo-assets: ## render the sample referral letter the demo offers for records import
-	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/demo:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
+	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
 
 seedgen: ## regenerate backend/src/domain/seed/generated.json from tools/seedgen
 	$(PYTHON_TOOL) "cd /repo/tools/seedgen && PYTHONPATH=src python -m seedgen --manifest /repo/$(SEED_DIR)/manifest.json --out /repo/$(SEED_DIR)/generated.json && chown $(UID):$(GID) /repo/$(SEED_DIR)/generated.json"

@@ -37,7 +37,7 @@ runs.
   jumped about 10% three days ago) and Miso (FVRCP booster a month overdue, a booster requested for
   the day after tomorrow, an unread thread). Jordan Blake's Pepper has missed five of seven visits
   and is booked for 08:00 tomorrow. The sample referral letter for records import is
-  `frontend/public/demo/referral-letter.pdf` (`make demo-assets` renders it).
+  `frontend/public/samples/referral-letter.pdf` (`make demo-assets` renders it).
 - The seed shifts sandbox dates by whole days so "tomorrow" stays tomorrow; billing and insights
   build their invoices, weight anomalies and no-show scores from the replayed events, which takes a
   few minutes after a reset.

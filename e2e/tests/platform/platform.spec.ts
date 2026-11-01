@@ -266,6 +266,6 @@ test.describe('platform: records import', () => {
   })
 
   test('the web image serves the sample letter behind "Use the sample referral letter"', async ({ page }) => {
-    await expectPdf(await page.request.get('/demo/referral-letter.pdf'))
+    await expectPdf(await page.request.get('/samples/referral-letter.pdf'))
   })
 })
