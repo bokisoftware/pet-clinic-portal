@@ -5,29 +5,22 @@ Two ways to run the production images outside Docker Compose:
 - `k8s/`: Kubernetes manifests built with kustomize.
 - `podman/`: one pod for `podman kube play`.
 
-Both run the same six workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
+Both run the same seven workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
 insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
 runs with `AI_PROVIDER=fake`, so nothing needs a GPU. Insights AI features (records import) and
 the api assistant need the local models, which are optional.
 
 ## Images
 
-The manifests use `petportal/api`, `petportal/web`, `petportal/billing` and
-`petportal/insights`, `petportal/documents`. Build them with the tag `local`:
-
-```sh
-docker compose -p petportal-kube -f docker-compose.yml --profile platform build api web billing insights documents
-for n in api web billing insights documents; do docker tag petportal-kube-$n petportal/$n:local; done
-```
+The manifests use `petportal/api`, `petportal/web`, `petportal/billing`, `petportal/insights`
+and `petportal/documents`. `make kube-images` builds them through compose and tags
+`petportal-kube-<name>` as `petportal/<name>:local`.
 
 The host has no buildx, and the api and web Dockerfiles use `RUN --mount=type=cache`, which the
 legacy `docker build` rejects. Compose builds with BuildKit. The separate project name keeps the
 `pet-portal-*` image tags of the running compose stack untouched.
 
-With Podman: `podman build --target runtime -t petportal/api:local backend`, and the same for
-`frontend` (`petportal/web:local`), `podman build -t petportal/billing:local -f
-services/billing/src/Billing.Api/Dockerfile services/billing` and `podman build -t
-petportal/insights:local services/insights` and `podman build -t petportal/documents:local services/documents`.
+With Podman: `make podman-images`.
 
 ## Kubernetes layout
 
@@ -51,7 +44,8 @@ Postgres `pg_isready`; Kafka `kafka-broker-api-versions.sh` for readiness.
 
 ## Run on kind
 
-Needs `kind`, `kubectl` (kustomize is built in) and the images above.
+Needs `kind`, `kubectl` (kustomize is built in) and Docker. `make kube-up` builds the images
+and runs these steps; `make kube-down` deletes the cluster. By hand:
 
 ```sh
 kind create cluster --name petportal --config deploy/k8s/overlays/local/kind-cluster.yaml
@@ -73,7 +67,7 @@ Remove everything with `kind delete cluster --name petportal`.
 
 ## Run on another cluster
 
-1. Push the four images to a registry and set their names and tags in
+1. Push the five images to a registry and set their names and tags in
    `k8s/overlays/cluster/kustomization.yaml`.
 2. `cp deploy/k8s/overlays/cluster/secrets.env.example deploy/k8s/overlays/cluster/secrets.env`
    and fill in real values. `secrets.env` is git-ignored.
@@ -86,7 +80,7 @@ demo data. The seed truncates every api table, so never add it to a cluster with
 
 Assumptions: a default StorageClass for the two 5 Gi PVCs, cluster DNS at
 `kube-dns.kube-system.svc.cluster.local` with the domain `cluster.local`, and the namespace
-`petportal`. nginx resolves billing and insights at request time with its own resolver, which
+`petportal`. nginx resolves billing, insights and documents at request time with its own resolver, which
 does not use search domains, so `k8s/base/web.env` holds their full names. Changing the namespace
 or cluster domain means changing that file.
 
@@ -132,10 +126,9 @@ This component renders and validates but was not run on a cluster.
 
 ## Check the manifests
 
-```sh
-kubectl kustomize deploy/k8s/overlays/local > /tmp/petportal.yaml
-docker run --rm -v /tmp/petportal.yaml:/m.yaml:ro ghcr.io/yannh/kubeconform:latest -strict -summary -kubernetes-version 1.34.0 /m.yaml
-```
+`make kube-check` renders `overlays/local` and validates it with kubeconform (pinned in the
+Makefile). Without a local kubectl:
+`make kube-check KUBECTL="docker run --rm -v $PWD/deploy:/deploy:ro -w / registry.k8s.io/kubectl:v1.34.1"`.
 
 ## Podman
 

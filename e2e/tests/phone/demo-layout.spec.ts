@@ -199,7 +199,7 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await expect(sunday).toBeVisible()
     const before = await sunday.isChecked()
     await sunday.click()
-    expect(await sunday.isChecked()).toBe(!before)
+    await expect(sunday).toBeChecked({ checked: !before })
     await expectNoHorizontalOverflow(page)
   })
 })

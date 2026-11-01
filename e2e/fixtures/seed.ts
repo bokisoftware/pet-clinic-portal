@@ -101,10 +101,3 @@ export function homeUrl(key: string): string {
   if (c.role === 'vet') return '/clinic/today'
   return `/portal/${c.clinicSlug}/home`
 }
-
-export function portalUrl(key: string): string {
-  const c = credentials(key)
-  if (c.role === 'admin') return '/admin'
-  if (c.role === 'vet') return '/clinic'
-  return `/portal/${c.clinicSlug}`
-}

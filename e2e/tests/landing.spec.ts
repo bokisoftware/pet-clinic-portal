@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { submitLogin } from '../fixtures/auth.js'
 import { clinic, credentials, homeUrl } from '../fixtures/seed.js'
 
 test.describe('entry points', () => {
@@ -11,9 +12,7 @@ test.describe('entry points', () => {
     await expect(root).not.toContainText(clinic('northPaws').name)
     await expect(root).not.toContainText(/admin|API|Database/i)
     const c = credentials('weiChen')
-    await page.getByTestId('email-input').fill(c.email)
-    await page.getByTestId('password-input').fill(c.password)
-    await page.getByTestId('login-button').click()
+    await submitLogin(page, c.email, c.password)
     await expect(page).toHaveURL(homeUrl('weiChen'))
     await expect(page.getByTestId('vet-shell')).toContainText(clinic('southTails').name)
   })
@@ -21,9 +20,7 @@ test.describe('entry points', () => {
   test('an owner cannot log in at the clinic login', async ({ page }) => {
     const c = credentials('miaWalker')
     await page.goto('/')
-    await page.getByTestId('email-input').fill(c.email)
-    await page.getByTestId('password-input').fill(c.password)
-    await page.getByTestId('login-button').click()
+    await submitLogin(page, c.email, c.password)
     await expect(page.getByTestId('login-error')).toBeVisible()
   })
 
@@ -33,9 +30,7 @@ test.describe('entry points', () => {
     await page.goto(`/portal/${clinic('northPaws').slug}`)
     await expect(page.getByTestId('login-clinic-name')).toHaveText(clinic('northPaws').name)
     const vet = credentials('anaNovak')
-    await page.getByTestId('email-input').fill(vet.email)
-    await page.getByTestId('password-input').fill(vet.password)
-    await page.getByTestId('login-button').click()
+    await submitLogin(page, vet.email, vet.password)
     await expect(page.getByTestId('login-error')).toBeVisible()
     await page.goto('/portal/nope-clinic')
     await expect(page.getByTestId('error-state')).toBeVisible()

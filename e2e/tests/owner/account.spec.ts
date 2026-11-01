@@ -1,17 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { NEW_ACCOUNT_PASSWORD, registerOwner, submitLogin } from '../../fixtures/auth.js'
 import { clinic } from '../../fixtures/seed.js'
 
 test.describe('owner account', () => {
   test('edits the profile through the save bar and changes the password', async ({ page }) => {
     const south = clinic('southTails')
     const email = `e2e.account.${Date.now()}@example.com`
-    await page.goto(`/portal/${south.slug}/register`)
-    await page.getByTestId('display-name-input').fill('Account Owner')
-    await page.getByTestId('email-input').fill(email)
-    await page.getByTestId('phone-input').fill('+1 555 0100')
-    await page.getByTestId('password-input').fill('Passw0rd!')
-    await page.getByTestId('register-button').click()
-    await expect(page.getByTestId('owner-shell')).toBeVisible()
+    await registerOwner(page, south.slug, { displayName: 'Account Owner', email })
 
     await page.getByTestId('nav-account').click()
     await expect(page.getByTestId('account-page')).toBeVisible()
@@ -37,15 +32,13 @@ test.describe('owner account', () => {
     await page.getByTestId('change-password-button').click()
     await expect(page.getByTestId('section-password')).toContainText('Incorrect')
 
-    await page.getByTestId('current-password-input').fill('Passw0rd!')
+    await page.getByTestId('current-password-input').fill(NEW_ACCOUNT_PASSWORD)
     await page.getByTestId('change-password-button').click()
     await expect(page.getByTestId('password-result')).toHaveText('Password changed')
 
     await page.getByTestId('logout-button').click()
     await expect(page.getByTestId('login-page')).toBeVisible()
-    await page.getByTestId('email-input').fill(email)
-    await page.getByTestId('password-input').fill('N3wPassw0rd!')
-    await page.getByTestId('login-button').click()
+    await submitLogin(page, email, 'N3wPassw0rd!')
     await expect(page.getByTestId('owner-shell')).toBeVisible()
   })
 })

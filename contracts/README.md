@@ -1,6 +1,6 @@
 # Contracts between the services
 
-Three services share data only through Kafka events and HTTP APIs:
+Four services share data only through Kafka events and HTTP APIs:
 
 | Service | Language | Owns |
 |---|---|---|
@@ -29,6 +29,7 @@ matches the schema for its `type`. The message key is the `subject`.
 Data schemas: `events/appointment.v1.schema.json` (every appointment type, `data.status`
 equals the type's status), `events/record.created.v1.schema.json`,
 `events/invoice.v1.schema.json`, `events/pet.v1.schema.json` (both pet types),
+`events/message.sent.v1.schema.json`,
 `events/insight.weight_anomaly.v1.schema.json`,
 `events/insight.no_show_risk.v1.schema.json`. Examples that must validate live in
 `events/examples/`.
@@ -58,7 +59,7 @@ The browser reaches the services through the same origin:
 | `/api/insights/` | insights | `http://insights:8000` |
 | `/api/documents/` | documents | `http://documents:8000` |
 
-Billing and insights authenticate the same bearer token the api issues: HS256 JWT signed with
+Billing, insights and documents authenticate the same bearer token the api issues: HS256 JWT signed with
 `JWT_SECRET`, claims `sub` (user id), `role` (`owner` | `vet` | `admin`), optional
 `clinicId` (uuid, present for owners and vets), `iat`, `exp`. Owners see only their own data
 (`ownerUserId == sub`), vets only their clinic's (`clinicId`), admins everything.

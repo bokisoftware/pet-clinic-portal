@@ -17,11 +17,16 @@ COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.ym
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
+PYTHON_IMAGE := python:3.12-slim
+PYTHON_TOOL  := docker run --rm -v $(CURDIR):/repo $(PYTHON_IMAGE) sh -c
+SEED_DIR     := backend/src/domain/seed
+TELEMETRY_SERVICES := otel-collector tempo loki prometheus grafana
 
-.PHONY: help up serve down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
-        job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
-        typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build \
-        serve coverage demo-reset demo-assets seedgen meddata meddata-check kube-images kube-check kube-up kube-down podman-images podman-up podman-down
+.PHONY: help up serve down reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
+        job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
+        typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
+        coverage demo-reset demo-assets seedgen seedgen-check meddata meddata-check \
+        kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
@@ -29,12 +34,13 @@ help: ## list targets
 backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
-up: backend/.env ## db + kafka + local models + api (watch) + web (vite)
+up: backend/.env ## db + kafka + local models + api (watch) + web (vite); TELEMETRY=1 adds the telemetry stack
+	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing insights documents llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
-	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d otel-collector tempo loki prometheus grafana)
+	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing insights documents llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
@@ -124,7 +130,8 @@ coverage: ## coverage with enforced minimums for every package (billing needs th
 	cd services/billing && MIN_LINE_COVERAGE=90 ./coverage.sh
 	$(MAKE) -C services/insights check
 	$(MAKE) -C services/documents check
-	docker run --rm -v $(CURDIR):/repo -w /repo/tools/seedgen python:3.12-slim sh -c "./check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"
+	$(MAKE) seedgen-check
+	$(MAKE) meddata-check
 
 demo-reset: ## nightly demo reset: rebuild every sandbox from the seed and serve again (cron: 0 3 * * * UTC)
 	$(MAKE) reset
@@ -134,13 +141,16 @@ demo-assets: ## render the sample referral letter the demo offers for records im
 	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/demo:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
 
 seedgen: ## regenerate backend/src/domain/seed/generated.json from tools/seedgen
-	cd tools/seedgen && PYTHONPATH=src python3 -m seedgen --manifest ../../backend/src/domain/seed/manifest.json --out ../../backend/src/domain/seed/generated.json
+	$(PYTHON_TOOL) "cd /repo/tools/seedgen && PYTHONPATH=src python -m seedgen --manifest /repo/$(SEED_DIR)/manifest.json --out /repo/$(SEED_DIR)/generated.json && chown $(UID):$(GID) /repo/$(SEED_DIR)/generated.json"
+
+seedgen-check: ## lint, typecheck and test tools/seedgen
+	$(PYTHON_TOOL) "/repo/tools/seedgen/check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"
 
 meddata: ## rebuild backend/src/domain/seed/medications.json from the latest UK VMD product database
-	docker run --rm -v $(CURDIR):/repo -w /repo/tools/meddata python:3.12-slim sh -c "pip install --quiet -e . && python -m meddata --out ../../backend/src/domain/seed/medications.json && chown -R $(UID):$(GID) /repo/tools/meddata /repo/backend/src/domain/seed/medications.json"
+	$(PYTHON_TOOL) "cd /repo/tools/meddata && pip install --quiet -e . && python -m meddata --out /repo/$(SEED_DIR)/medications.json && chown -R $(UID):$(GID) /repo/tools/meddata /repo/$(SEED_DIR)/medications.json"
 
 meddata-check: ## lint, typecheck and test tools/meddata
-	docker run --rm -v $(CURDIR):/repo -w /repo/tools/meddata python:3.12-slim sh -c "./check.sh && chown -R $(UID):$(GID) /repo/tools/meddata"
+	$(PYTHON_TOOL) "/repo/tools/meddata/check.sh && chown -R $(UID):$(GID) /repo/tools/meddata"
 
 test-all: test test-int test-web test-e2e ## everything
 
@@ -180,24 +190,27 @@ KUBECTL      ?= kubectl
 KIND_CLUSTER ?= petportal
 KUBE_IMAGES  := api web billing insights documents
 INGRESS_NGINX := https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
+KUBECONFORM  := ghcr.io/yannh/kubeconform:v0.7.0
+KUBE_VERSION := 1.34.0
+KUBE_LOCAL   := deploy/k8s/overlays/local
+KUBE_URL     := http://petportal.localtest.me:18080
 
 kube-images: backend/.env ## build the runtime images as petportal/<name>:local
 	$(COMPOSE_BASE) -p petportal-kube --profile platform build $(KUBE_IMAGES)
 	for n in $(KUBE_IMAGES); do docker tag petportal-kube-$$n petportal/$$n:local; done
 
 kube-check: ## render the local overlay and validate it with kubeconform
-	$(KUBECTL) kustomize deploy/k8s/overlays/local > /tmp/petportal-local.yaml
-	docker run --rm -v /tmp/petportal-local.yaml:/m.yaml:ro ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary -kubernetes-version 1.34.0 /m.yaml
+	set -o pipefail; $(KUBECTL) kustomize $(KUBE_LOCAL) | docker run --rm -i $(KUBECONFORM) -strict -summary -kubernetes-version $(KUBE_VERSION) -
 
 kube-up: kube-images ## kind cluster with ingress-nginx and the local overlay on http://petportal.localtest.me:18080
-	$(KIND) get clusters | grep -qx $(KIND_CLUSTER) || $(KIND) create cluster --name $(KIND_CLUSTER) --config deploy/k8s/overlays/local/kind-cluster.yaml --wait 120s
+	$(KIND) get clusters | grep -qx $(KIND_CLUSTER) || $(KIND) create cluster --name $(KIND_CLUSTER) --config $(KUBE_LOCAL)/kind-cluster.yaml --wait 120s
 	$(KIND) load docker-image --name $(KIND_CLUSTER) $(foreach n,$(KUBE_IMAGES),petportal/$(n):local)
 	$(KUBECTL) apply -f $(INGRESS_NGINX)
 	$(KUBECTL) -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
-	$(KUBECTL) apply -k deploy/k8s/overlays/local
+	$(KUBECTL) apply -k $(KUBE_LOCAL)
 	$(KUBECTL) -n petportal wait --for=condition=complete job/migrate job/seed --timeout=600s
-	for d in api web billing insights documents; do $(KUBECTL) -n petportal rollout status deployment/$$d --timeout=300s; done
-	@echo "web: http://petportal.localtest.me:18080"
+	for d in $(KUBE_IMAGES); do $(KUBECTL) -n petportal rollout status deployment/$$d --timeout=300s; done
+	@echo "web: $(KUBE_URL)"
 
 kube-down: ## delete the kind cluster
 	$(KIND) delete cluster --name $(KIND_CLUSTER)

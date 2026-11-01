@@ -2,14 +2,14 @@ import argparse
 import json
 from pathlib import Path
 
-from seedgen.build import generate
+from seedgen.build import DEFAULT_SEED, generate
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="seedgen")
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--seed", type=int, default=20261102)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args(argv)
     manifest = json.loads(args.manifest.read_text())
     data = generate(manifest, args.seed)

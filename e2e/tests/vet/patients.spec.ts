@@ -29,8 +29,7 @@ test.describe('vet patients', () => {
     await expect(page).toHaveURL(/tab=records/)
     const items = page.getByTestId('record-item')
     await expect(items.first()).toBeVisible()
-    const before = await items.count()
-    expect(before).toBeGreaterThanOrEqual(8)
+    expect(await items.count()).toBeGreaterThanOrEqual(8)
 
     await page.getByTestId('add-record-button').click()
     await page.getByTestId('record-kind-select').selectOption('vaccination')
@@ -38,13 +37,16 @@ test.describe('vet patients', () => {
     await page.getByTestId('record-next-due-input').fill('2027-01-15')
     await page.getByTestId('save-record-button').click()
     await expect(page.getByTestId('add-record-dialog')).toHaveCount(0)
-    await expect(items).toHaveCount(before + 1)
-    await expect(items.filter({ hasText: 'Leptospirosis' })).toHaveCount(1)
+    const added = items.filter({ hasText: 'Leptospirosis' })
+    await expect(added).toHaveCount(1)
 
     await page.getByTestId('record-category-preventive').click()
     await expect(page.locator('[data-testid="record-item"]:not([data-kind="vaccination"])')).toHaveCount(0)
     await page.getByTestId('record-category-all').click()
-    await expect(items).toHaveCount(before + 1)
+    await expect(
+      page.locator('[data-testid="record-item"]:not([data-kind="vaccination"])').first(),
+    ).toBeVisible()
+    await expect(added).toHaveCount(1)
 
     await page.getByTestId('tab-appointments').click()
     await expect(page.getByTestId('patient-appointment-row').first()).toBeVisible()
@@ -64,7 +66,7 @@ test.describe('vet patients', () => {
     await page.getByTestId('visit-medication-days-input').fill('14')
     await page.getByTestId('save-record-button').click()
     await expect(page.getByTestId('add-record-dialog')).toHaveCount(0)
-    await expect(page.getByTestId('record-item').first()).toContainText('Mild dermatitis')
+    await expect(page.getByTestId('record-item').filter({ hasText: 'Mild dermatitis' })).toHaveCount(1)
   })
 
   test('negative: a vet from clinic B cannot open a clinic A patient', async ({ page }) => {

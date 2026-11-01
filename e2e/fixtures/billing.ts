@@ -84,5 +84,3 @@ export async function mockBilling(page: Page): Promise<void> {
     }),
   )
 }
-
-export const MOCK_INVOICE_ID = INVOICE_ID

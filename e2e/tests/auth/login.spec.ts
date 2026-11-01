@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { loginViaUi } from '../../fixtures/auth.js'
+import { loginViaUi, submitLogin } from '../../fixtures/auth.js'
 import { credentials, loginUrl, user, userKeys } from '../../fixtures/seed.js'
 
 test.describe('seeded credentials', () => {
@@ -25,9 +25,7 @@ test.describe('seeded credentials', () => {
   test('a wrong password shows an error and stays on the login page', async ({ page }) => {
     const c = credentials('miaWalker')
     await page.goto(loginUrl('miaWalker'))
-    await page.getByTestId('email-input').fill(c.email)
-    await page.getByTestId('password-input').fill('definitely-wrong')
-    await page.getByTestId('login-button').click()
+    await submitLogin(page, c.email, 'definitely-wrong')
     await expect(page.getByTestId('login-error')).toContainText('Invalid credentials')
     await expect(page).toHaveURL(loginUrl('miaWalker'))
   })

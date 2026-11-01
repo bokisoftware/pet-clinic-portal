@@ -24,7 +24,7 @@ test.describe('owner pets', () => {
   })
 
   test('adds, edits and archives a pet', async ({ page }) => {
-    await loginViaUi(page, 'samRiversSouth')
+    await loginViaUi(page, 'noahReed')
     const name = `Pixel ${Date.now()}`
 
     await page.getByTestId('nav-pets').click()
@@ -54,7 +54,7 @@ test.describe('owner pets', () => {
     await page.getByTestId('confirm-button').click()
     await expect(page).toHaveURL(/\/portal\/[^/]+\/pets$/)
     await expect(page.getByTestId('pet-item').filter({ hasText: name })).toHaveCount(0)
-    await expect(page.getByTestId('pet-item').filter({ hasText: pet('biscuit').name })).toHaveCount(1)
+    await expect(page.getByTestId('pet-item').filter({ hasText: pet('rocky').name })).toHaveCount(1)
   })
 
   test('shows the API validation error on the field (future birth date)', async ({ page }) => {

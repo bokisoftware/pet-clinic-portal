@@ -56,10 +56,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp backend/.env.example backend/.env
-      - run: make reset && WEB_PORT=8080 DEMO=1 make serve
+      - run: docker compose -f docker-compose.yml -f docker-compose.test.yml --profile e2e up -d --build --wait web-e2e
       - run: |
-          docker run --rm --network host -v "$PWD":/zap/wrk:rw ghcr.io/zaproxy/zaproxy:stable \
-            zap-baseline.py -t http://localhost:8080 -r zap-report.html -I
+          docker run --rm --network pet-portal_default -v "$PWD":/zap/wrk:rw ghcr.io/zaproxy/zaproxy:2.16.1 \
+            zap-baseline.py -t http://web-e2e -r zap-report.html -I
       - if: always()
         uses: actions/upload-artifact@v4
         with:

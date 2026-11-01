@@ -19,6 +19,7 @@ test.describe('phone layout', () => {
       .filter({ hasText: pet('max').name })
       .getByTestId('pet-link')
       .click()
+    await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name)
     const petUrl = page.url()
     await page.getByTestId('edit-pet-button').click()
     const sheet = page.getByTestId('pet-form-dialog')

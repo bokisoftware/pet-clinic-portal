@@ -15,6 +15,12 @@ updates:
   - package-ecosystem: docker
     directories: [/backend, /frontend, /services/billing/src/Billing.Api, /services/insights, /services/documents]
     schedule: { interval: monthly }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: pip
+    directories: [/tools/seedgen, /tools/meddata]
+    schedule: { interval: monthly }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

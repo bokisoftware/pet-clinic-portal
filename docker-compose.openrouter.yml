@@ -1,12 +1,11 @@
+x-openrouter-node: &openrouter-node
+  environment:
+    AI_PROVIDER: openrouter
+    OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY in the root .env}
+
 services:
-  api:
-    environment:
-      AI_PROVIDER: openrouter
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY in the root .env}
-  seed:
-    environment:
-      AI_PROVIDER: openrouter
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY in the root .env}
+  api: *openrouter-node
+  seed: *openrouter-node
   insights:
     environment:
       AI_BASE_URL: https://openrouter.ai/api/v1

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { loginViaUi } from '../../fixtures/auth.js'
+import { loginViaUi, registerOwner } from '../../fixtures/auth.js'
 import { clinic, homeUrl, loginUrl } from '../../fixtures/seed.js'
 
 test.describe('clinic isolation', () => {
@@ -35,14 +35,10 @@ test.describe('clinic isolation', () => {
 
   test('registering at a clinic lands on that clinic’s owner portal', async ({ page }) => {
     const south = clinic('southTails')
-    const email = `e2e.${Date.now()}@example.com`
-    await page.goto(`/portal/${south.slug}/register`)
-    await page.getByTestId('display-name-input').fill('E2E Owner')
-    await page.getByTestId('email-input').fill(email)
-    await page.getByTestId('phone-input').fill('+1 555 0100')
-    await page.getByTestId('password-input').fill('Passw0rd!')
-    await page.getByTestId('register-button').click()
-    await expect(page).toHaveURL(`/portal/${south.slug}/home`)
+    await registerOwner(page, south.slug, {
+      displayName: 'E2E Owner',
+      email: `e2e.${Date.now()}@example.com`,
+    })
     await expect(page.getByTestId('owner-shell')).toContainText(south.name)
   })
 })

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { apiAs } from '../../fixtures/api.js'
+import { NEW_ACCOUNT_PASSWORD, submitLogin } from '../../fixtures/auth.js'
 import { clinic } from '../../fixtures/seed.js'
 
 test.describe('clinic settings', () => {
@@ -29,16 +30,19 @@ test.describe('clinic settings', () => {
     expect(
       (
         await admin.post(`/api/v1/clinics/${id}/staff`, {
-          data: { email: vetEmail, password: 'Passw0rd!', displayName: 'Dr Config', isManager: true },
+          data: {
+            email: vetEmail,
+            password: NEW_ACCOUNT_PASSWORD,
+            displayName: 'Dr Config',
+            isManager: true,
+          },
         })
       ).status(),
     ).toBe(201)
     await admin.dispose()
 
     await page.goto('/')
-    await page.getByTestId('email-input').fill(vetEmail)
-    await page.getByTestId('password-input').fill('Passw0rd!')
-    await page.getByTestId('login-button').click()
+    await submitLogin(page, vetEmail, NEW_ACCOUNT_PASSWORD)
     await expect(page.getByTestId('vet-shell')).toBeVisible()
     await page.getByTestId('nav-settings').click()
     await expect(page.getByTestId('clinic-settings-page')).toBeVisible()

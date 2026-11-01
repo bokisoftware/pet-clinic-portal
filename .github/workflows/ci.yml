@@ -67,5 +67,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD":/repo -w /repo/tools/seedgen python:3.12-slim ./check.sh
-      - run: make meddata-check
+      - run: make seedgen-check meddata-check

@@ -25,7 +25,7 @@ services:
       LOG_LEVEL: debug
     ports:
       - "${API_DEV_PORT:-3000}:3000"
-      - "${INSPECT_PORT:-9229}:9229"
+      - "127.0.0.1:${INSPECT_PORT:-9229}:9229"
 
   migrate:
     build: { target: dev }

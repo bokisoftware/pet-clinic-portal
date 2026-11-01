@@ -5,7 +5,7 @@ import pytest
 from openpyxl import Workbook
 
 from meddata.cli import main
-from meddata.convert import SHEET, items, medications, read_workbook, text
+from meddata.convert import SHEET, SOURCE_URL, items, medications, read_workbook, text
 
 HEADER = (
     "VMDProductNo",
@@ -97,6 +97,24 @@ def test_rejects_a_workbook_with_the_wrong_shape(tmp_path: Path) -> None:
         read_workbook(workbook(tmp_path / "other.xlsx", sheet="Other"))
     with pytest.raises(ValueError, match="missing columns: TargetSpecies"):
         medications([("VMDProductNo", "Name", "MAHolder", "ActiveSubstances")])
+
+
+def test_cli_downloads_the_workbook_when_no_source_is_given(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fetched: list[str] = []
+
+    def fake_download(url: str, target: Path) -> None:
+        fetched.append(url)
+        workbook(target)
+
+    monkeypatch.setattr("meddata.cli.urllib.request.urlretrieve", fake_download)
+    out = tmp_path / "vmd.json"
+    main(["--out", str(out)])
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert fetched == [SOURCE_URL]
+    assert payload["source"] == SOURCE_URL
+    assert json.loads(capsys.readouterr().out) == {"products": 2}
 
 
 def test_cli_writes_the_index_with_its_licence(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

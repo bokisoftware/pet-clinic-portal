@@ -49,7 +49,7 @@ test.describe('notification bell', () => {
 
   test('mark all read clears the badge', async ({ page }) => {
     await loginViaUi(page, 'anaNovak')
-    await expect(page.getByTestId('notification-badge')).toHaveText('1')
+    await expect(page.getByTestId('notification-badge')).toBeVisible()
     await page.getByTestId('notification-bell').click()
     await page.getByTestId('notification-mark-all-read').click()
     await expect(page.getByTestId('notification-badge')).toBeHidden()

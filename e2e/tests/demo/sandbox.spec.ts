@@ -42,6 +42,7 @@ test.describe('the optional demo', () => {
     await switchTo(page, 'owner')
     await page.goto(`/portal/${sandboxSlug(page)}/messages`)
     await page.locator('a[href*="/messages/"]').first().click()
+    await expect(page.getByTestId('chat-message').first()).toBeVisible()
     const before = await page.getByTestId('chat-message').count()
     await page.getByTestId('reply-input').fill('Can Miso eat before the booster?')
     await page.getByTestId('send-reply-button').click()

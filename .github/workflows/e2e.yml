@@ -16,8 +16,6 @@ jobs:
   playwright:
     name: Playwright on the compose stack (fake AI)
     runs-on: ubuntu-latest
-    env:
-      KAFKA_HEAP_OPTS: -Xmx384m -Xms256m
     steps:
       - uses: actions/checkout@v4
       - run: cp backend/.env.example backend/.env
