@@ -8,9 +8,9 @@ public interface IInvoiceRepository
 
     Task<bool> ExistsForAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken);
 
-    Task<Invoice?> FindDraftForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken);
+    Task<Invoice?> FindDraftForPetOnDayAsync(Guid clinicId, Guid petId, DateOnly serviceDate, CancellationToken cancellationToken);
 
-    Task<Invoice?> FindBilledForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken);
+    Task<Invoice?> FindBilledForPetOnDayAsync(Guid clinicId, Guid petId, DateOnly serviceDate, CancellationToken cancellationToken);
 
     Task<bool> AnyForClinicAsync(Guid clinicId, CancellationToken cancellationToken);
 

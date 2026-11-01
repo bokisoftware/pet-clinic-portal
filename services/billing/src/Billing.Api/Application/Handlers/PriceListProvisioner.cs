@@ -15,12 +15,7 @@ public sealed class PriceListProvisioner(IBillingStore store)
         var existing = await store.PriceLists.FindByClinicAsync(clinicId, cancellationToken);
         if (existing is null)
         {
-            var created = PriceList.CreateDefault(
-                clinicId,
-                ClinicCurrency.FromTimezone(clinicTimezone),
-                at,
-                clinicName,
-                clinicTimezone);
+            var created = PriceList.CreateForClinic(clinicId, clinicName, clinicTimezone, at);
             store.PriceLists.Add(created);
             return created;
         }

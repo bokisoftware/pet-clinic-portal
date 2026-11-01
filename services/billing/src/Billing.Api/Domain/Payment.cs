@@ -2,6 +2,9 @@ namespace Billing.Api.Domain;
 
 public sealed class Payment
 {
+    public const int MaxMethodLength = 16;
+    public const int MaxReferenceLength = 64;
+
     private Payment()
     {
         Method = string.Empty;

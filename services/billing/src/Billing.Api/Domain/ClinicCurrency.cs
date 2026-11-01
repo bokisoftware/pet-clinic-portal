@@ -4,6 +4,7 @@ public static class ClinicCurrency
 {
     public const string UnitedStatesDollar = "USD";
     public const string Euro = "EUR";
+    public const int CodeLength = 3;
 
     public static string FromTimezone(string? clinicTimezone) =>
         clinicTimezone is not null && clinicTimezone.StartsWith("America/", StringComparison.Ordinal)

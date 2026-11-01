@@ -6,15 +6,17 @@ namespace Billing.Api.Infrastructure.Persistence.Configurations;
 
 internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
 {
+    private const int MaxNameLength = 120;
+
     public void Configure(EntityTypeBuilder<OutboxMessage> builder)
     {
         builder.ToTable("outbox_messages");
         builder.HasKey(message => message.Id);
         builder.Property(message => message.Id).ValueGeneratedNever();
         builder.Property(message => message.Sequence).UseIdentityByDefaultColumn();
-        builder.Property(message => message.Topic).HasMaxLength(120);
-        builder.Property(message => message.MessageKey).HasMaxLength(120);
-        builder.Property(message => message.EventType).HasMaxLength(120);
+        builder.Property(message => message.Topic).HasMaxLength(MaxNameLength);
+        builder.Property(message => message.MessageKey).HasMaxLength(MaxNameLength);
+        builder.Property(message => message.EventType).HasMaxLength(MaxNameLength);
         builder.Property(message => message.LastError).HasMaxLength(OutboxMessage.MaxErrorLength);
         builder.HasIndex(message => message.Sequence)
             .HasDatabaseName("ix_outbox_messages_unpublished")

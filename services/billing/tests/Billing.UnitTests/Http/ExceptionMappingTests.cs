@@ -5,6 +5,7 @@ using Billing.Api.Http.Errors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Billing.UnitTests.Http;
 
@@ -18,6 +19,7 @@ public sealed class ExceptionMappingTests
         { new DbUpdateConcurrencyException("raced"), StatusCodes.Status409Conflict },
         { new InvalidCallerException("who"), StatusCodes.Status403Forbidden },
         { new BadHttpRequestException("bad json"), StatusCodes.Status400BadRequest },
+        { new DbUpdateException("raced", new PostgresException("duplicate", "ERROR", "ERROR", PostgresErrorCodes.UniqueViolation)), StatusCodes.Status409Conflict },
     };
 
     [Theory]
@@ -39,5 +41,6 @@ public sealed class ExceptionMappingTests
     public void Unknown_exceptions_are_left_to_the_default_handler()
     {
         BillingExceptionHandler.ToProblem(new InvalidOperationException()).ShouldBeNull();
+        BillingExceptionHandler.ToProblem(new DbUpdateException("other", new InvalidOperationException())).ShouldBeNull();
     }
 }

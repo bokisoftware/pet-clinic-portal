@@ -7,14 +7,16 @@ public static class InvoiceVisibility
     public static IQueryable<Invoice> VisibleTo(this IQueryable<Invoice> invoices, Caller caller, Guid? requestedClinicId = null)
     {
         ArgumentNullException.ThrowIfNull(caller);
+        if (caller.SeesEveryClinic)
+        {
+            return requestedClinicId is { } requested ? invoices.Where(invoice => invoice.ClinicId == requested) : invoices;
+        }
+
         return caller.Role switch
         {
             CallerRole.Owner => invoices.Where(invoice =>
                 invoice.OwnerUserId == caller.UserId && invoice.Status != InvoiceStatus.Draft),
             CallerRole.Vet when caller.ClinicId is { } clinicId => invoices.Where(invoice => invoice.ClinicId == clinicId),
-            CallerRole.Admin or CallerRole.Service when requestedClinicId is { } clinicId =>
-                invoices.Where(invoice => invoice.ClinicId == clinicId),
-            CallerRole.Admin or CallerRole.Service => invoices,
             _ => invoices.Where(invoice => false),
         };
     }
@@ -42,11 +44,11 @@ public static class InvoiceVisibility
     public static Guid? ClinicScope(Caller caller, Guid? requestedClinicId)
     {
         ArgumentNullException.ThrowIfNull(caller);
-        return caller.Role switch
+        if (caller.SeesEveryClinic)
         {
-            CallerRole.Vet => caller.ClinicId,
-            CallerRole.Admin or CallerRole.Service => requestedClinicId,
-            _ => null,
-        };
+            return requestedClinicId;
+        }
+
+        return caller.Role == CallerRole.Vet ? caller.ClinicId : null;
     }
 }

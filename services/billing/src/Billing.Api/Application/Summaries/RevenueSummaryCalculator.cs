@@ -9,49 +9,61 @@ public static class RevenueSummaryCalculator
     {
         ArgumentNullException.ThrowIfNull(invoices);
         ArgumentNullException.ThrowIfNull(period);
-        var issuedInPeriod = invoices
-            .Where(invoice => invoice.Status is InvoiceStatus.Issued or InvoiceStatus.Paid && period.Contains(invoice.LocalDate(invoice.IssuedAt)))
+        var issued = invoices
+            .Where(invoice => invoice.Status is InvoiceStatus.Issued or InvoiceStatus.Paid && period.Contains(IssuedDay(invoice)))
             .ToList();
-        var paidInPeriod = invoices
-            .Where(invoice => invoice.Status == InvoiceStatus.Paid && period.Contains(invoice.LocalDate(invoice.PaidAt)))
+        var paid = invoices
+            .Where(invoice => invoice.Status == InvoiceStatus.Paid && period.Contains(PaidDay(invoice)))
             .ToList();
-        var datedInPeriod = invoices
+        var dated = invoices
             .Where(invoice => period.Contains(invoice.LocalDate(invoice.IssuedAt ?? invoice.CreatedAt)))
             .ToList();
-
-        var currencies = issuedInPeriod.Concat(paidInPeriod).Concat(datedInPeriod)
+        var currencies = issued.Concat(paid).Concat(dated)
             .Select(invoice => invoice.Currency)
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
             .ToList();
 
-        var totals = currencies
-            .Select(currency => new CurrencyTotals(
-                currency,
-                issuedInPeriod.Where(invoice => invoice.Currency == currency).Sum(invoice => invoice.TotalCents),
-                paidInPeriod.Where(invoice => invoice.Currency == currency).Sum(invoice => invoice.TotalCents),
-                issuedInPeriod
-                    .Where(invoice => invoice.Currency == currency && invoice.Status == InvoiceStatus.Issued)
-                    .Sum(invoice => invoice.TotalCents)))
-            .ToList();
-
-        var counts = new StatusCounts(
-            datedInPeriod.Count(invoice => invoice.Status == InvoiceStatus.Draft),
-            datedInPeriod.Count(invoice => invoice.Status == InvoiceStatus.Issued),
-            datedInPeriod.Count(invoice => invoice.Status == InvoiceStatus.Paid),
-            datedInPeriod.Count(invoice => invoice.Status == InvoiceStatus.Void));
-
-        var months = MonthsOf(period)
-            .SelectMany(month => currencies.Select(currency => new MonthlyRevenue(
-                MonthKey(month),
-                currency,
-                issuedInPeriod.Where(invoice => invoice.Currency == currency && IsInMonth(invoice.LocalDate(invoice.IssuedAt), month)).Sum(invoice => invoice.TotalCents),
-                paidInPeriod.Where(invoice => invoice.Currency == currency && IsInMonth(invoice.LocalDate(invoice.PaidAt), month)).Sum(invoice => invoice.TotalCents),
-                issuedInPeriod.Count(invoice => invoice.Currency == currency && IsInMonth(invoice.LocalDate(invoice.IssuedAt), month)))))
-            .ToList();
-
-        return new RevenueSummary(period.From, period.To, totals, counts, months);
+        return new RevenueSummary(
+            period.From,
+            period.To,
+            [.. currencies.Select(currency => TotalsFor(currency, issued, paid))],
+            CountsOf(dated),
+            [.. MonthsOf(period).SelectMany(month => currencies.Select(currency => MonthFor(month, currency, issued, paid)))]);
     }
+
+    private static CurrencyTotals TotalsFor(string currency, List<InvoiceFigures> issued, List<InvoiceFigures> paid)
+    {
+        var issuedInCurrency = InCurrency(issued, currency).ToList();
+        return new CurrencyTotals(
+            currency,
+            SumOf(issuedInCurrency),
+            SumOf(InCurrency(paid, currency)),
+            SumOf(issuedInCurrency.Where(invoice => invoice.Status == InvoiceStatus.Issued)));
+    }
+
+    private static StatusCounts CountsOf(List<InvoiceFigures> dated) =>
+        new(
+            dated.Count(invoice => invoice.Status == InvoiceStatus.Draft),
+            dated.Count(invoice => invoice.Status == InvoiceStatus.Issued),
+            dated.Count(invoice => invoice.Status == InvoiceStatus.Paid),
+            dated.Count(invoice => invoice.Status == InvoiceStatus.Void));
+
+    private static MonthlyRevenue MonthFor(DateOnly month, string currency, List<InvoiceFigures> issued, List<InvoiceFigures> paid)
+    {
+        var issuedInMonth = InCurrency(issued, currency).Where(invoice => IsInMonth(IssuedDay(invoice), month)).ToList();
+        var paidInMonth = InCurrency(paid, currency).Where(invoice => IsInMonth(PaidDay(invoice), month));
+        return new MonthlyRevenue(MonthKey(month), currency, SumOf(issuedInMonth), SumOf(paidInMonth), issuedInMonth.Count);
+    }
+
+    private static IEnumerable<InvoiceFigures> InCurrency(IEnumerable<InvoiceFigures> invoices, string currency) =>
+        invoices.Where(invoice => invoice.Currency == currency);
+
+    private static long SumOf(IEnumerable<InvoiceFigures> invoices) => invoices.Sum(invoice => invoice.TotalCents);
+
+    private static DateOnly? IssuedDay(InvoiceFigures invoice) => invoice.LocalDate(invoice.IssuedAt);
+
+    private static DateOnly? PaidDay(InvoiceFigures invoice) => invoice.LocalDate(invoice.PaidAt);
 
     private static IEnumerable<DateOnly> MonthsOf(SummaryPeriod period)
     {

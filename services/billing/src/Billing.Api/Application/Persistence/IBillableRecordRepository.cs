@@ -7,6 +7,7 @@ public interface IBillableRecordRepository
     Task<bool> ExistsAsync(string sourceKey, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<BillableRecord>> ListUnattachedForPetBetweenAsync(
+        Guid clinicId,
         Guid petId,
         DateTimeOffset from,
         DateTimeOffset before,

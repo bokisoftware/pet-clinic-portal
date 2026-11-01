@@ -47,19 +47,16 @@ public sealed class BillingClient(HttpClient http)
         return response.StatusCode;
     }
 
-    public async Task<InvoiceSummaryResponse?> FindFollowUpAsync(Guid invoiceId, string token)
-    {
-        var page = await GetAsync<InvoicePageResponse>("/api/billing/invoices?pageSize=100", token);
-        return page.Items.FirstOrDefault(invoice => invoice.FollowUpOfInvoiceId == invoiceId);
-    }
+    public Task<InvoiceSummaryResponse?> FindFollowUpAsync(Guid invoiceId, string token) =>
+        FindVisibleAsync(token, invoice => invoice.FollowUpOfInvoiceId == invoiceId);
 
     public Task<InvoiceSummaryResponse?> FindInvoiceForAppointmentAsync(Guid appointmentId, string token) =>
-        FindAsync(appointmentId, token);
+        FindVisibleAsync(token, invoice => invoice.AppointmentId == appointmentId && invoice.FollowUpOfInvoiceId is null);
 
-    private async Task<InvoiceSummaryResponse?> FindAsync(Guid appointmentId, string token)
+    private async Task<InvoiceSummaryResponse?> FindVisibleAsync(string token, Func<InvoiceSummaryResponse, bool> matches)
     {
         var page = await GetAsync<InvoicePageResponse>("/api/billing/invoices?pageSize=100", token);
-        return page.Items.FirstOrDefault(invoice => invoice.AppointmentId == appointmentId && invoice.FollowUpOfInvoiceId is null);
+        return page.Items.FirstOrDefault(matches);
     }
 
     private static JsonSerializerOptions CreateJsonOptions()

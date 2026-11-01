@@ -51,14 +51,15 @@ internal static class TestEvents
         DateTimeOffset occurredAt,
         Guid? recordId = null,
         Guid? petId = null,
-        Guid? eventId = null)
+        Guid? eventId = null,
+        Guid? clinicId = null)
     {
         var resolvedPetId = petId ?? PetId;
         var data = new
         {
             recordId = recordId ?? Guid.NewGuid(),
             petId = resolvedPetId,
-            clinicId = ClinicId,
+            clinicId = clinicId ?? ClinicId,
             ownerUserId = OwnerUserId,
             kind,
             occurredAt,

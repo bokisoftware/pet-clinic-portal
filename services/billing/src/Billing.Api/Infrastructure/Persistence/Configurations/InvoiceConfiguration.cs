@@ -6,22 +6,24 @@ namespace Billing.Api.Infrastructure.Persistence.Configurations;
 
 internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 {
+    private const int MaxStatusLength = 16;
+
     public void Configure(EntityTypeBuilder<Invoice> builder)
     {
         builder.ToTable("invoices");
         builder.HasKey(invoice => invoice.Id);
         builder.Property(invoice => invoice.Id).ValueGeneratedNever();
-        builder.Property(invoice => invoice.Number).HasMaxLength(32);
-        builder.Property(invoice => invoice.PetName).HasMaxLength(200);
+        builder.Property(invoice => invoice.Number).HasMaxLength(InvoiceNumber.MaxLength);
+        builder.Property(invoice => invoice.PetName).HasMaxLength(Invoice.MaxPetNameLength);
         builder.Property(invoice => invoice.ClinicName).HasMaxLength(ClinicName.MaxLength);
-        builder.Property(invoice => invoice.Currency).HasMaxLength(3).IsFixedLength();
+        builder.Property(invoice => invoice.Currency).HasMaxLength(ClinicCurrency.CodeLength).IsFixedLength();
         builder.Property(invoice => invoice.Status)
             .HasConversion(status => status.ToName(), name => InvoiceStatusNames.Parse(name))
-            .HasMaxLength(16);
+            .HasMaxLength(MaxStatusLength);
         builder.Property<uint>("Version").IsRowVersion();
         builder.Ignore(invoice => invoice.PendingStatusChanges);
 
-        builder.Property(invoice => invoice.ClinicTimezone).HasMaxLength(64);
+        builder.Property(invoice => invoice.ClinicTimezone).HasMaxLength(ClinicTimeZone.MaxIdLength);
         builder.Ignore(invoice => invoice.IsFollowUp);
         builder.HasIndex(invoice => invoice.AppointmentId)
             .IsUnique()

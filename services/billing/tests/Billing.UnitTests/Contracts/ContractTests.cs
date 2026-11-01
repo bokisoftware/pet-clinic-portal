@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Billing.Api.Application.Events;
+using Billing.Api.Application.Handlers;
 using Billing.Api.Application.Outbox;
 using Billing.Api.Domain;
 using Billing.UnitTests.Support;
@@ -34,7 +35,7 @@ public sealed class ContractTests
         var data = CloudEventParser.ReadData<RecordCreatedData>(envelope);
 
         data.Kind.ShouldBe("visit");
-        Billing.Api.Application.Handlers.BillableRecordExtractor.Extract(data)
+        BillableRecordExtractor.Extract(data)
             .ShouldHaveSingleItem().Description.ShouldBe("Otic drops");
     }
 
@@ -133,7 +134,7 @@ public sealed class ContractTests
     [Fact]
     public void Voiding_a_draft_publishes_a_null_issued_at_that_still_matches_the_schema()
     {
-        var invoice = Billing.UnitTests.Domain.InvoiceTests.NewDraft();
+        var invoice = TestInvoices.Draft();
         invoice.Void(IssuedAt);
 
         var message = InvoiceEventFactory.CreateMessage(invoice, invoice.PendingStatusChanges.Single());
@@ -174,7 +175,7 @@ public sealed class ContractTests
 
     private static Invoice IssuedInvoice()
     {
-        var invoice = Billing.UnitTests.Domain.InvoiceTests.NewDraft();
+        var invoice = TestInvoices.Draft();
         invoice.AddLine(new InvoiceLineSpec(PriceCodes.Consult, "Consultation", 1, 4500));
         invoice.AddLine(new InvoiceLineSpec(PriceCodes.Medication, "Otic drops", 1, 1500));
         invoice.Issue(IssuedAt);

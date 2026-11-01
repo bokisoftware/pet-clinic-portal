@@ -82,6 +82,23 @@ public sealed class EventProcessingTests
     }
 
     [Fact]
+    public async Task Records_of_the_same_pet_at_another_clinic_stay_off_this_clinic_invoices()
+    {
+        var otherClinicId = Guid.NewGuid();
+        await _harness.ProcessAsync(
+            TestEvents.Record("vaccination", new { vaccine = "Rabies" }, VisitStart, clinicId: otherClinicId),
+            TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart),
+            TestEvents.Record("medication", new { name = "Antibiotic" }, VisitStart.AddHours(1), clinicId: otherClinicId));
+        Store.InvoiceRows[0].Issue(VisitStart.AddDays(1));
+        await _harness.ProcessAsync(
+            TestEvents.Record("medication", new { name = "Drops" }, VisitStart.AddHours(2), clinicId: otherClinicId));
+
+        Store.InvoiceRows.ShouldHaveSingleItem().Lines.ShouldHaveSingleItem().Code.ShouldBe(PriceCodes.Consult);
+        Store.RecordRows.Count.ShouldBe(3);
+        Store.RecordRows.ShouldAllBe(record => !record.IsAttached);
+    }
+
+    [Fact]
     public async Task Records_that_arrive_after_the_invoice_was_issued_go_on_a_follow_up_draft()
     {
         await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));

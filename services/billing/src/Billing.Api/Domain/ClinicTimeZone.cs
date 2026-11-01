@@ -4,6 +4,8 @@ namespace Billing.Api.Domain;
 
 public static class ClinicTimeZone
 {
+    public const int MaxIdLength = 64;
+
     private static readonly ConcurrentDictionary<string, TimeZoneInfo?> Zones = new(StringComparer.Ordinal);
 
     public static string? Normalize(string? timezoneId)

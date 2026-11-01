@@ -1,3 +1,5 @@
+using Billing.Api.Domain;
+
 namespace Billing.Api.Application.Summaries;
 
 public sealed record SummaryPeriod(DateOnly From, DateOnly To)
@@ -14,7 +16,7 @@ public sealed record SummaryPeriod(DateOnly From, DateOnly To)
         var resolvedFrom = from ?? new DateOnly(resolvedTo.Year, resolvedTo.Month, 1).AddMonths(1 - DefaultMonths);
         if (resolvedFrom > resolvedTo)
         {
-            throw new Domain.DomainValidationException("from", "'from' must not be after 'to'.");
+            throw new DomainValidationException("from", "'from' must not be after 'to'.");
         }
 
         return new SummaryPeriod(resolvedFrom, resolvedTo);

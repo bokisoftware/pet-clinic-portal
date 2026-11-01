@@ -2,6 +2,9 @@ namespace Billing.Api.Infrastructure.Hosting;
 
 public sealed class RetryBackoff
 {
+    public static readonly TimeSpan DefaultInitialDelay = TimeSpan.FromSeconds(1);
+    public static readonly TimeSpan DefaultMaximumDelay = TimeSpan.FromSeconds(30);
+
     private readonly TimeSpan _initialDelay;
     private readonly TimeSpan _maximumDelay;
     private TimeSpan _nextDelay;
@@ -13,6 +16,8 @@ public sealed class RetryBackoff
         _nextDelay = initialDelay;
     }
 
+    public static RetryBackoff Default() => new(DefaultInitialDelay, DefaultMaximumDelay);
+
     public TimeSpan NextDelay()
     {
         var delay = _nextDelay;
@@ -21,6 +26,4 @@ public sealed class RetryBackoff
     }
 
     public void Reset() => _nextDelay = _initialDelay;
-
-    public static RetryBackoff Default() => new(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30));
 }

@@ -13,13 +13,12 @@ public sealed record InvoiceLineSpec(
     public static InvoiceLineSpec FromPriceList(
         PriceList priceList,
         string code,
-        int quantity = 1,
         string? description = null,
         string? sourceKey = null)
     {
         ArgumentNullException.ThrowIfNull(priceList);
         var item = priceList.ItemFor(code);
-        return new InvoiceLineSpec(item.Code, description ?? item.Name, quantity, item.UnitPriceCents, sourceKey);
+        return new InvoiceLineSpec(item.Code, description ?? item.Name, 1, item.UnitPriceCents, sourceKey);
     }
 
     public void Validate()
@@ -35,9 +34,9 @@ public sealed record InvoiceLineSpec(
             errors["quantity"] = [$"Quantity must be between 1 and {MaxQuantity}."];
         }
 
-        if (UnitPriceCents is < 0 or > PriceListRules.MaxUnitPriceCents)
+        if (!PriceListRules.IsValidUnitPrice(UnitPriceCents))
         {
-            errors["unitPriceCents"] = ["Unit price must be zero or more."];
+            errors["unitPriceCents"] = [PriceListRules.UnitPriceError];
         }
 
         if (errors.Count > 0)

@@ -2,6 +2,8 @@ namespace Billing.Api.Domain;
 
 public sealed class Invoice
 {
+    public const int MaxPetNameLength = 200;
+
     private readonly List<InvoiceLine> _lines = [];
     private readonly List<InvoiceStatusChange> _pendingStatusChanges = [];
 
@@ -21,7 +23,7 @@ public sealed class Invoice
         ClinicTimezone = ClinicTimeZone.Normalize(header.ClinicTimezone);
         AppointmentId = header.AppointmentId;
         PetId = header.PetId;
-        PetName = header.PetName;
+        PetName = header.PetName.Length > MaxPetNameLength ? header.PetName[..MaxPetNameLength] : header.PetName;
         OwnerUserId = header.OwnerUserId;
         Currency = header.Currency;
         ServiceDate = header.ServiceDate;
@@ -167,6 +169,24 @@ public sealed class Invoice
         PaidAt = paidAt;
         RecordStatusChange(paidAt, announcedAt);
         return Payment;
+    }
+
+    public DateTimeOffset AutoIssueTime(TimeSpan delayAfterAppointment)
+    {
+        var dueAt = AppointmentEndsAt + delayAfterAppointment;
+        return CreatedAt > dueAt ? CreatedAt : dueAt;
+    }
+
+    public void Finalise(DateTimeOffset finalisedAt, DateTimeOffset? announcedAt = null)
+    {
+        if (_lines.Count == 0)
+        {
+            Void(finalisedAt, announcedAt);
+        }
+        else
+        {
+            Issue(finalisedAt, announcedAt);
+        }
     }
 
     public IReadOnlyList<InvoiceStatusChange> DrainStatusChanges()

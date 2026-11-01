@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -10,7 +11,7 @@ public static class HealthEndpoints
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public static IEndpointRouteBuilder MapBillingHealth(this IEndpointRouteBuilder app, string apiPrefix)
+    public static IEndpointRouteBuilder MapHealthEndpoints(this IEndpointRouteBuilder app, string apiPrefix)
     {
         var options = new HealthCheckOptions { ResponseWriter = WriteReportAsync };
         app.MapHealthChecks(RootPath, options).AllowAnonymous();
@@ -20,7 +21,7 @@ public static class HealthEndpoints
 
     private static Task WriteReportAsync(HttpContext context, HealthReport report)
     {
-        context.Response.ContentType = "application/json";
+        context.Response.ContentType = MediaTypeNames.Application.Json;
         var body = new
         {
             status = report.Status.ToString(),
@@ -28,6 +29,6 @@ public static class HealthEndpoints
                 entry => entry.Key,
                 entry => new { status = entry.Value.Status.ToString(), description = entry.Value.Description }),
         };
-        return context.Response.WriteAsync(JsonSerializer.Serialize(body, JsonOptions));
+        return context.Response.WriteAsync(JsonSerializer.Serialize(body, JsonOptions), context.RequestAborted);
     }
 }

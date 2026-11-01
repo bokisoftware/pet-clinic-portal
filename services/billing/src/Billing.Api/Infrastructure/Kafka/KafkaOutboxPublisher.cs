@@ -10,6 +10,10 @@ public sealed class KafkaOutboxPublisher(
     ILogger<KafkaOutboxPublisher> logger,
     TimeProvider timeProvider) : IOutboxPublisher, IDisposable
 {
+    private const string ContentTypeHeader = "content-type";
+
+    private static readonly TimeSpan FlushTimeout = TimeSpan.FromSeconds(5);
+
     private static readonly byte[] StructuredContentType =
         Encoding.UTF8.GetBytes("application/cloudevents+json; charset=UTF-8");
 
@@ -29,7 +33,7 @@ public sealed class KafkaOutboxPublisher(
         {
             Key = message.MessageKey,
             Value = message.Payload,
-            Headers = [new Header("content-type", StructuredContentType)],
+            Headers = [new Header(ContentTypeHeader, StructuredContentType)],
         };
         await _producer.Value.ProduceAsync(message.Topic, kafkaMessage, cancellationToken);
     }
@@ -38,7 +42,7 @@ public sealed class KafkaOutboxPublisher(
     {
         if (_producer.IsValueCreated)
         {
-            _producer.Value.Flush(TimeSpan.FromSeconds(5));
+            _producer.Value.Flush(FlushTimeout);
             _producer.Value.Dispose();
         }
     }

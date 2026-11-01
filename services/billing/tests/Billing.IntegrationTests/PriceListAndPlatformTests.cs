@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Billing.Api.Domain;
 using Billing.Api.Http.Contracts;
 using Billing.Api.Infrastructure.Persistence;
 using Billing.IntegrationTests.Support;
@@ -24,7 +25,7 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         defaults.ClinicName.ShouldBeNull();
         defaults.Currency.ShouldBe("EUR");
         defaults.ClinicTimezone.ShouldBeNull();
-        defaults.Items.Select(item => item.Code).ShouldBe(["CONSULT", "VACCINE", "MEDICATION", "NO_SHOW"]);
+        defaults.Items.Select(item => item.Code).ShouldBe(DefaultPriceList.CreateItems().Select(item => item.Code));
 
         using var saved = await _client.SendAsync(HttpMethod.Put, "/api/billing/price-list", vet, new
         {

@@ -58,6 +58,18 @@ public sealed class PriceListTests
             Now));
 
         error.Errors.Keys.ShouldBe(["items[0]", "items[1]"], ignoreOrder: true);
+        error.Errors["items[0]"].ShouldBe([PriceListRules.UnitPriceError]);
+        error.Errors["items[1]"].Length.ShouldBe(2);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("lower")]
+    [InlineData("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456")]
+    public void Codes_must_be_short_upper_case_words(string code)
+    {
+        Should.Throw<DomainValidationException>(() => PriceListRules.Validate([new PriceListItem(code, "Item", 1)]))
+            .Errors.ShouldContainKey("items[0]");
     }
 
     [Fact]

@@ -11,12 +11,14 @@ internal sealed class EfBillableRecordRepository(BillingDbContext db) : IBillabl
         || await db.BillableRecords.AnyAsync(record => record.SourceKey == sourceKey, cancellationToken);
 
     public async Task<IReadOnlyList<BillableRecord>> ListUnattachedForPetBetweenAsync(
+        Guid clinicId,
         Guid petId,
         DateTimeOffset from,
         DateTimeOffset before,
         CancellationToken cancellationToken) =>
         await db.BillableRecords
-            .Where(record => record.PetId == petId
+            .Where(record => record.ClinicId == clinicId
+                && record.PetId == petId
                 && record.OccurredAt >= from
                 && record.OccurredAt < before
                 && record.InvoiceId == null)

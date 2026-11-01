@@ -1,3 +1,4 @@
+using Billing.Api.Application.Events;
 using Billing.Api.Application.Handlers;
 using Billing.Api.Application.Invoices;
 using Billing.Api.Application.PriceLists;
@@ -35,7 +36,7 @@ internal sealed class BillingHarness
 
     public PriceListService PriceLists { get; }
 
-    public async Task ProcessAsync(params Billing.Api.Application.Events.CloudEventEnvelope[] envelopes)
+    public async Task ProcessAsync(params CloudEventEnvelope[] envelopes)
     {
         foreach (var envelope in envelopes)
         {

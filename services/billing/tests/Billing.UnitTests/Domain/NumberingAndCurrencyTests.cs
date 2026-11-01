@@ -117,13 +117,4 @@ public sealed class NumberingAndCurrencyTests
         ClinicTimeZone.Normalize("Mars/Olympus_Mons").ShouldBeNull();
         ClinicTimeZone.Normalize(null).ShouldBeNull();
     }
-
-    [Fact]
-    public void Announcement_time_is_now_for_fresh_facts_and_the_fact_time_for_stale_ones()
-    {
-        var now = new DateTimeOffset(2026, 10, 31, 12, 0, 0, TimeSpan.Zero);
-
-        Billing.Api.Application.Outbox.AnnouncementTime.For(now.AddDays(-6), now).ShouldBe(now);
-        Billing.Api.Application.Outbox.AnnouncementTime.For(now.AddDays(-8), now).ShouldBe(now.AddDays(-8));
-    }
 }

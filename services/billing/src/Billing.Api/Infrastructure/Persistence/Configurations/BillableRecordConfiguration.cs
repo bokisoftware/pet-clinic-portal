@@ -11,8 +11,8 @@ internal sealed class BillableRecordConfiguration : IEntityTypeConfiguration<Bil
         builder.ToTable("billable_records");
         builder.HasKey(record => record.Id);
         builder.Property(record => record.Id).ValueGeneratedNever();
-        builder.Property(record => record.SourceKey).HasMaxLength(80);
-        builder.Property(record => record.Code).HasMaxLength(32);
+        builder.Property(record => record.SourceKey).HasMaxLength(BillableRecord.MaxSourceKeyLength);
+        builder.Property(record => record.Code).HasMaxLength(PriceListRules.MaxCodeLength);
         builder.Property(record => record.Description).HasMaxLength(InvoiceLineSpec.MaxDescriptionLength);
         builder.Ignore(record => record.IsAttached);
         builder.HasIndex(record => record.SourceKey).IsUnique();

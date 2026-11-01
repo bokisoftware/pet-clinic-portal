@@ -27,8 +27,8 @@ public sealed class RecordBillingHandler(IBillingStore store, TimeProvider timeP
 
         var priceList = await store.PriceLists.FindByClinicAsync(record.ClinicId, cancellationToken);
         var serviceDate = ClinicTimeZone.LocalDate(record.OccurredAt, priceList?.ClinicTimezone);
-        var target = await store.Invoices.FindDraftForPetOnDayAsync(record.PetId, serviceDate, cancellationToken)
-            ?? await CreateFollowUpAsync(record.PetId, serviceDate, envelope.Time, cancellationToken);
+        var target = await store.Invoices.FindDraftForPetOnDayAsync(record.ClinicId, record.PetId, serviceDate, cancellationToken)
+            ?? await CreateFollowUpAsync(record, serviceDate, envelope.Time, cancellationToken);
         if (target is null)
         {
             return;
@@ -42,12 +42,12 @@ public sealed class RecordBillingHandler(IBillingStore store, TimeProvider timeP
     }
 
     private async Task<Invoice?> CreateFollowUpAsync(
-        Guid petId,
+        RecordCreatedData record,
         DateOnly serviceDate,
         DateTimeOffset createdAt,
         CancellationToken cancellationToken)
     {
-        var billed = await store.Invoices.FindBilledForPetOnDayAsync(petId, serviceDate, cancellationToken);
+        var billed = await store.Invoices.FindBilledForPetOnDayAsync(record.ClinicId, record.PetId, serviceDate, cancellationToken);
         if (billed is null)
         {
             return null;

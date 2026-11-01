@@ -27,8 +27,6 @@ internal sealed class InMemoryBillingStore : IBillingStore
 
     public List<OutboxMessage> OutboxRows { get; } = [];
 
-    public int SaveCount { get; private set; }
-
     public int TransactionCount { get; private set; }
 
     public IInvoiceRepository Invoices { get; }
@@ -49,7 +47,6 @@ internal sealed class InMemoryBillingStore : IBillingStore
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        SaveCount++;
         OutboxRows.AddRange(InvoiceEventFactory.DrainMessages(InvoiceRows));
         return Task.CompletedTask;
     }
@@ -62,9 +59,10 @@ internal sealed class InMemoryBillingStore : IBillingStore
         public Task<bool> ExistsForAppointmentAsync(Guid appointmentId, CancellationToken cancellationToken) =>
             Task.FromResult(store.InvoiceRows.Exists(invoice => invoice.AppointmentId == appointmentId && !invoice.IsFollowUp));
 
-        public Task<Invoice?> FindBilledForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+        public Task<Invoice?> FindBilledForPetOnDayAsync(Guid clinicId, Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
             Task.FromResult(store.InvoiceRows
-                .Where(invoice => invoice.PetId == petId
+                .Where(invoice => invoice.ClinicId == clinicId
+                    && invoice.PetId == petId
                     && invoice.ServiceDate == serviceDate
                     && invoice.Status is InvoiceStatus.Issued or InvoiceStatus.Paid)
                 .OrderBy(invoice => invoice.IsFollowUp)
@@ -74,9 +72,9 @@ internal sealed class InMemoryBillingStore : IBillingStore
         public Task<bool> AnyForClinicAsync(Guid clinicId, CancellationToken cancellationToken) =>
             Task.FromResult(store.InvoiceRows.Exists(invoice => invoice.ClinicId == clinicId));
 
-        public Task<Invoice?> FindDraftForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+        public Task<Invoice?> FindDraftForPetOnDayAsync(Guid clinicId, Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
             Task.FromResult(store.InvoiceRows
-                .Where(invoice => invoice.PetId == petId && invoice.ServiceDate == serviceDate && invoice.Status == InvoiceStatus.Draft)
+                .Where(invoice => invoice.ClinicId == clinicId && invoice.PetId == petId && invoice.ServiceDate == serviceDate && invoice.Status == InvoiceStatus.Draft)
                 .OrderBy(invoice => invoice.CreatedAt)
                 .FirstOrDefault());
 
@@ -117,12 +115,13 @@ internal sealed class InMemoryBillingStore : IBillingStore
             Task.FromResult(store.RecordRows.Exists(record => record.SourceKey == sourceKey));
 
         public Task<IReadOnlyList<BillableRecord>> ListUnattachedForPetBetweenAsync(
+            Guid clinicId,
             Guid petId,
             DateTimeOffset from,
             DateTimeOffset before,
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<BillableRecord>>(store.RecordRows
-                .Where(record => record.PetId == petId && record.OccurredAt >= from && record.OccurredAt < before && !record.IsAttached)
+                .Where(record => record.ClinicId == clinicId && record.PetId == petId && record.OccurredAt >= from && record.OccurredAt < before && !record.IsAttached)
                 .ToList());
 
         public void Add(BillableRecord record) => store.RecordRows.Add(record);

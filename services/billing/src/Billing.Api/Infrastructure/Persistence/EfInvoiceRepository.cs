@@ -6,11 +6,7 @@ namespace Billing.Api.Infrastructure.Persistence;
 
 internal sealed class EfInvoiceRepository(BillingDbContext db) : IInvoiceRepository
 {
-    private IQueryable<Invoice> InvoicesWithDetails =>
-        db.Invoices
-            .Include(invoice => invoice.Lines.OrderBy(line => line.Position))
-            .Include(invoice => invoice.Payment)
-            .AsSplitQuery();
+    private IQueryable<Invoice> InvoicesWithDetails => db.Invoices.WithDetails();
 
     public Task<Invoice?> FindAsync(Guid invoiceId, CancellationToken cancellationToken) =>
         InvoicesWithDetails.FirstOrDefaultAsync(invoice => invoice.Id == invoiceId, cancellationToken);
@@ -20,9 +16,10 @@ internal sealed class EfInvoiceRepository(BillingDbContext db) : IInvoiceReposit
             invoice => invoice.AppointmentId == appointmentId && invoice.FollowUpOfInvoiceId == null,
             cancellationToken);
 
-    public Task<Invoice?> FindBilledForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+    public Task<Invoice?> FindBilledForPetOnDayAsync(Guid clinicId, Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
         db.Invoices
-            .Where(invoice => invoice.PetId == petId
+            .Where(invoice => invoice.ClinicId == clinicId
+                && invoice.PetId == petId
                 && invoice.ServiceDate == serviceDate
                 && (invoice.Status == InvoiceStatus.Issued || invoice.Status == InvoiceStatus.Paid))
             .OrderBy(invoice => invoice.FollowUpOfInvoiceId == null ? 0 : 1)
@@ -32,9 +29,10 @@ internal sealed class EfInvoiceRepository(BillingDbContext db) : IInvoiceReposit
     public Task<bool> AnyForClinicAsync(Guid clinicId, CancellationToken cancellationToken) =>
         db.Invoices.AnyAsync(invoice => invoice.ClinicId == clinicId, cancellationToken);
 
-    public Task<Invoice?> FindDraftForPetOnDayAsync(Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
+    public Task<Invoice?> FindDraftForPetOnDayAsync(Guid clinicId, Guid petId, DateOnly serviceDate, CancellationToken cancellationToken) =>
         InvoicesWithDetails
-            .Where(invoice => invoice.PetId == petId
+            .Where(invoice => invoice.ClinicId == clinicId
+                && invoice.PetId == petId
                 && invoice.ServiceDate == serviceDate
                 && invoice.Status == InvoiceStatus.Draft)
             .OrderBy(invoice => invoice.CreatedAt)

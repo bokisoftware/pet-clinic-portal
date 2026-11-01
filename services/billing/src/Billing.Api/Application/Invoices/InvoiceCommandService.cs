@@ -1,4 +1,3 @@
-using System.Globalization;
 using Billing.Api.Application.Access;
 using Billing.Api.Application.Persistence;
 using Billing.Api.Domain;
@@ -39,15 +38,10 @@ public sealed class InvoiceCommandService(IBillingStore store, TimeProvider time
 
         var invoice = await LoadAsync(invoiceId, caller, InvoiceVisibility.CanPay, cancellationToken);
         var paidAt = timeProvider.GetUtcNow();
-        invoice.Pay(method, MockPaymentReference(paidAt), paidAt);
+        invoice.Pay(method, PaymentReference.ForCard(paidAt), paidAt);
         await store.SaveChangesAsync(cancellationToken);
         return invoice;
     }
-
-    private static string MockPaymentReference(DateTimeOffset paidAt) =>
-        string.Create(
-            CultureInfo.InvariantCulture,
-            $"MOCK-{paidAt:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..10].ToUpperInvariant()}");
 
     private async Task<InvoiceLineSpec> BuildLineSpecAsync(
         Invoice invoice,
@@ -55,26 +49,29 @@ public sealed class InvoiceCommandService(IBillingStore store, TimeProvider time
         CancellationToken cancellationToken)
     {
         var quantity = command.Quantity ?? 1;
-        if (!string.IsNullOrWhiteSpace(command.Code))
+        if (string.IsNullOrWhiteSpace(command.Code))
         {
-            var priceList = await store.PriceLists.FindByClinicAsync(invoice.ClinicId, cancellationToken);
-            var item = priceList?.FindItem(command.Code)
-                ?? throw new DomainValidationException("code", $"The clinic price list has no code '{command.Code}'.");
-            return new InvoiceLineSpec(
-                item.Code,
-                string.IsNullOrWhiteSpace(command.Description) ? item.Name : command.Description,
-                quantity,
-                item.UnitPriceCents);
+            return CustomLineSpec(command, quantity);
         }
 
-        if (string.IsNullOrWhiteSpace(command.Description) || command.UnitPriceCents is null)
+        var priceList = await store.PriceLists.FindByClinicAsync(invoice.ClinicId, cancellationToken);
+        var item = priceList?.FindItem(command.Code)
+            ?? throw new DomainValidationException("code", $"The clinic price list has no code '{command.Code}'.");
+        return new InvoiceLineSpec(
+            item.Code,
+            string.IsNullOrWhiteSpace(command.Description) ? item.Name : command.Description,
+            quantity,
+            item.UnitPriceCents);
+    }
+
+    private static InvoiceLineSpec CustomLineSpec(AddInvoiceLineCommand command, int quantity)
+    {
+        if (string.IsNullOrWhiteSpace(command.Description) || command.UnitPriceCents is not { } unitPriceCents)
         {
-            throw new DomainValidationException(
-                "code",
-                "Give a price list code, or a description with a unit price.");
+            throw new DomainValidationException("code", "Give a price list code, or a description with a unit price.");
         }
 
-        return new InvoiceLineSpec(null, command.Description, quantity, command.UnitPriceCents.Value);
+        return new InvoiceLineSpec(null, command.Description, quantity, unitPriceCents);
     }
 
     private async Task<Invoice> ChangeAsManagerAsync(
@@ -98,7 +95,7 @@ public sealed class InvoiceCommandService(IBillingStore store, TimeProvider time
         var invoice = await store.Invoices.FindAsync(invoiceId, cancellationToken);
         if (invoice is null || !isAllowed(invoice, caller))
         {
-            throw new ResourceNotFoundException($"Invoice {invoiceId} was not found.");
+            throw ResourceNotFoundException.Invoice(invoiceId);
         }
 
         return invoice;

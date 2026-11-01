@@ -36,9 +36,7 @@ public sealed class InvoiceQueries(BillingDbContext db)
         db.Invoices
             .AsNoTracking()
             .VisibleTo(caller)
-            .Include(invoice => invoice.Lines.OrderBy(line => line.Position))
-            .Include(invoice => invoice.Payment)
-            .AsSplitQuery()
+            .WithDetails()
             .FirstOrDefaultAsync(invoice => invoice.Id == invoiceId, cancellationToken);
 
     public async Task<IReadOnlyList<InvoiceFigures>> FiguresAsync(

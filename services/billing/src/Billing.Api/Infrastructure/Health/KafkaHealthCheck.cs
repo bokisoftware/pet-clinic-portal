@@ -12,14 +12,7 @@ public sealed class KafkaHealthCheck(
 {
     private static readonly TimeSpan MetadataTimeout = TimeSpan.FromSeconds(3);
 
-    private readonly Lazy<IAdminClient> _admin = new(() =>
-    {
-        var clientLog = new KafkaClientLog(logger, timeProvider);
-        return new AdminClientBuilder(KafkaClientConfigs.Admin(options.Value))
-            .SetErrorHandler((_, error) => clientLog.OnError(error))
-            .SetLogHandler((_, message) => clientLog.OnLog(message))
-            .Build();
-    });
+    private readonly Lazy<IAdminClient> _admin = new(() => KafkaClientConfigs.CreateAdminClient(options.Value, logger, timeProvider));
 
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {

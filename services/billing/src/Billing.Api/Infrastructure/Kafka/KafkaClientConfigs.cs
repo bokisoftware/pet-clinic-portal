@@ -4,6 +4,15 @@ namespace Billing.Api.Infrastructure.Kafka;
 
 public static class KafkaClientConfigs
 {
+    public const string ConsumerClientId = "billing-consumer";
+    public const string ProducerClientId = "billing-outbox";
+    public const string AdminClientId = "billing-admin";
+
+    private const int ReconnectBackoffMs = 1000;
+    private const int ReconnectBackoffMaxMs = 10_000;
+    private const int TopicMetadataRefreshIntervalMs = 5000;
+    private const int MessageTimeoutMs = 30_000;
+
     public static ConsumerConfig Consumer(KafkaOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -11,14 +20,14 @@ public static class KafkaClientConfigs
         {
             BootstrapServers = options.BootstrapServers,
             GroupId = options.ConsumerGroupId,
-            ClientId = "billing-consumer",
+            ClientId = ConsumerClientId,
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = true,
             EnableAutoOffsetStore = false,
             AllowAutoCreateTopics = false,
-            TopicMetadataRefreshIntervalMs = 5000,
-            ReconnectBackoffMs = 1000,
-            ReconnectBackoffMaxMs = 10000,
+            TopicMetadataRefreshIntervalMs = TopicMetadataRefreshIntervalMs,
+            ReconnectBackoffMs = ReconnectBackoffMs,
+            ReconnectBackoffMaxMs = ReconnectBackoffMaxMs,
         };
     }
 
@@ -28,12 +37,12 @@ public static class KafkaClientConfigs
         return new ProducerConfig
         {
             BootstrapServers = options.BootstrapServers,
-            ClientId = "billing-outbox",
+            ClientId = ProducerClientId,
             Acks = Acks.All,
             EnableIdempotence = true,
-            MessageTimeoutMs = 30000,
-            ReconnectBackoffMs = 1000,
-            ReconnectBackoffMaxMs = 10000,
+            MessageTimeoutMs = MessageTimeoutMs,
+            ReconnectBackoffMs = ReconnectBackoffMs,
+            ReconnectBackoffMaxMs = ReconnectBackoffMaxMs,
         };
     }
 
@@ -43,9 +52,18 @@ public static class KafkaClientConfigs
         return new AdminClientConfig
         {
             BootstrapServers = options.BootstrapServers,
-            ClientId = "billing-admin",
-            ReconnectBackoffMs = 1000,
-            ReconnectBackoffMaxMs = 10000,
+            ClientId = AdminClientId,
+            ReconnectBackoffMs = ReconnectBackoffMs,
+            ReconnectBackoffMaxMs = ReconnectBackoffMaxMs,
         };
+    }
+
+    public static IAdminClient CreateAdminClient(KafkaOptions options, ILogger logger, TimeProvider timeProvider)
+    {
+        var clientLog = new KafkaClientLog(logger, timeProvider);
+        return new AdminClientBuilder(Admin(options))
+            .SetErrorHandler((_, error) => clientLog.OnError(error))
+            .SetLogHandler((_, message) => clientLog.OnLog(message))
+            .Build();
     }
 }

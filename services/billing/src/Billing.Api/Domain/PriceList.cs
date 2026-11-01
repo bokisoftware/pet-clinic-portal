@@ -47,8 +47,12 @@ public sealed class PriceList
         return priceList;
     }
 
-    public static PriceList CreateForClinic(Guid clinicId, string? clinicTimezone, DateTimeOffset createdAt) =>
-        CreateDefault(clinicId, ClinicCurrency.FromTimezone(clinicTimezone), createdAt, clinicTimezone: clinicTimezone);
+    public static PriceList CreateForClinic(
+        Guid clinicId,
+        string? clinicName,
+        string? clinicTimezone,
+        DateTimeOffset createdAt) =>
+        CreateDefault(clinicId, ClinicCurrency.FromTimezone(clinicTimezone), createdAt, clinicName, clinicTimezone);
 
     public void UpdateClinic(string? clinicName, string? clinicTimezone)
     {

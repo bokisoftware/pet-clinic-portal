@@ -4,6 +4,8 @@ namespace Billing.Api.Domain;
 
 public static class InvoiceNumber
 {
+    public const int MaxLength = 32;
+
     public static string Format(string clinicPrefix, int year, long sequence)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(clinicPrefix);

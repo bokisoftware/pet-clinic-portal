@@ -10,14 +10,12 @@ public sealed class KafkaTopicProvisioner(
     ILogger<KafkaTopicProvisioner> logger,
     TimeProvider timeProvider)
 {
+    private static readonly TimeSpan CreateTopicTimeout = TimeSpan.FromSeconds(10);
+
     public async Task EnsureBillingTopicAsync()
     {
         var kafka = options.Value;
-        var clientLog = new KafkaClientLog(logger, timeProvider);
-        using var admin = new AdminClientBuilder(KafkaClientConfigs.Admin(kafka))
-            .SetErrorHandler((_, error) => clientLog.OnError(error))
-            .SetLogHandler((_, message) => clientLog.OnLog(message))
-            .Build();
+        using var admin = KafkaClientConfigs.CreateAdminClient(kafka, logger, timeProvider);
         var topic = new TopicSpecification
         {
             Name = EventTopics.Billing,
@@ -26,7 +24,7 @@ public sealed class KafkaTopicProvisioner(
         };
         try
         {
-            await admin.CreateTopicsAsync([topic], new CreateTopicsOptions { RequestTimeout = TimeSpan.FromSeconds(10) });
+            await admin.CreateTopicsAsync([topic], new CreateTopicsOptions { RequestTimeout = CreateTopicTimeout });
         }
         catch (CreateTopicsException exception)
             when (exception.Results.TrueForAll(result => result.Error.Code is ErrorCode.TopicAlreadyExists or ErrorCode.NoError))

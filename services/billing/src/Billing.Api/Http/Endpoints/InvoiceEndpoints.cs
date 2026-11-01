@@ -61,7 +61,7 @@ public static class InvoiceEndpoints
         CancellationToken cancellationToken)
     {
         var invoice = await queries.FindVisibleAsync(id, user.ToCaller(), cancellationToken)
-            ?? throw new ResourceNotFoundException($"Invoice {id} was not found.");
+            ?? throw ResourceNotFoundException.Invoice(id);
         return TypedResults.Ok(invoice.ToDetail());
     }
 

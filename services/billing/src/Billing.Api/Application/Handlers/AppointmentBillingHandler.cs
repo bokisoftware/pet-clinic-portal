@@ -18,35 +18,35 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
             envelope.Time,
             cancellationToken);
 
-        switch (envelope.Type)
-        {
-            case EventTypes.AppointmentCompleted:
-                await CreateDraftForCompletedAsync(envelope, appointment, priceList, cancellationToken);
-                break;
-            case EventTypes.AppointmentNoShow:
-                await CreateNoShowInvoiceAsync(envelope, appointment, priceList, cancellationToken);
-                break;
-            default:
-                break;
-        }
-    }
-
-    private async Task CreateDraftForCompletedAsync(
-        CloudEventEnvelope envelope,
-        AppointmentEventData appointment,
-        PriceList priceList,
-        CancellationToken cancellationToken)
-    {
-        if (await store.Invoices.ExistsForAppointmentAsync(appointment.AppointmentId, cancellationToken))
+        if (!CreatesInvoice(envelope.Type)
+            || await store.Invoices.ExistsForAppointmentAsync(appointment.AppointmentId, cancellationToken))
         {
             return;
         }
 
         var invoice = await CreateInvoiceAsync(envelope, appointment, priceList, cancellationToken);
+        if (envelope.Type == EventTypes.AppointmentNoShow)
+        {
+            ChargeNoShow(invoice, envelope, priceList);
+        }
+        else
+        {
+            await ChargeVisitAsync(invoice, priceList, cancellationToken);
+        }
+
+        store.Invoices.Add(invoice);
+    }
+
+    private static bool CreatesInvoice(string eventType) =>
+        eventType is EventTypes.AppointmentCompleted or EventTypes.AppointmentNoShow;
+
+    private async Task ChargeVisitAsync(Invoice invoice, PriceList priceList, CancellationToken cancellationToken)
+    {
         invoice.AddLine(InvoiceLineSpec.FromPriceList(priceList, PriceCodes.Consult));
         var timezone = invoice.ClinicTimezone;
         var sameDayRecords = await store.BillableRecords.ListUnattachedForPetBetweenAsync(
-            appointment.PetId,
+            invoice.ClinicId,
+            invoice.PetId,
             ClinicTimeZone.StartOfDay(invoice.ServiceDate, timezone),
             ClinicTimeZone.StartOfDay(invoice.ServiceDate.AddDays(1), timezone),
             cancellationToken);
@@ -54,25 +54,12 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
         {
             record.AttachTo(invoice, priceList);
         }
-
-        store.Invoices.Add(invoice);
     }
 
-    private async Task CreateNoShowInvoiceAsync(
-        CloudEventEnvelope envelope,
-        AppointmentEventData appointment,
-        PriceList priceList,
-        CancellationToken cancellationToken)
+    private void ChargeNoShow(Invoice invoice, CloudEventEnvelope envelope, PriceList priceList)
     {
-        if (await store.Invoices.ExistsForAppointmentAsync(appointment.AppointmentId, cancellationToken))
-        {
-            return;
-        }
-
-        var invoice = await CreateInvoiceAsync(envelope, appointment, priceList, cancellationToken);
         invoice.AddLine(InvoiceLineSpec.FromPriceList(priceList, PriceCodes.NoShow));
         invoice.Issue(envelope.Time, AnnouncementTime.For(envelope.Time, timeProvider.GetUtcNow()));
-        store.Invoices.Add(invoice);
     }
 
     private async Task<Invoice> CreateInvoiceAsync(

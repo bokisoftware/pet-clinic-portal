@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Billing.Api.Domain;
@@ -5,11 +6,19 @@ namespace Billing.Api.Domain;
 public static partial class PriceListRules
 {
     public const int MaxItems = 200;
+    public const int MaxCodeLength = 32;
     public const int MaxNameLength = 120;
     public const long MaxUnitPriceCents = 100_000_000;
 
+    public static readonly string UnitPriceError = string.Create(
+        CultureInfo.InvariantCulture,
+        $"Unit price must be between 0 and {MaxUnitPriceCents} cents.");
+
+    public static bool IsValidUnitPrice(long unitPriceCents) => unitPriceCents is >= 0 and <= MaxUnitPriceCents;
+
     public static void Validate(IReadOnlyList<PriceListItem> items)
     {
+        ArgumentNullException.ThrowIfNull(items);
         var errors = new Dictionary<string, string[]>();
         if (items.Count > MaxItems)
         {
@@ -44,9 +53,9 @@ public static partial class PriceListRules
     private static List<string> ProblemsWith(PriceListItem item)
     {
         var problems = new List<string>();
-        if (!CodePattern().IsMatch(item.Code ?? string.Empty))
+        if (!IsValidCode(item.Code))
         {
-            problems.Add("Code must be 1 to 32 characters of A-Z, 0-9 or underscore.");
+            problems.Add($"Code must be 1 to {MaxCodeLength} characters of A-Z, 0-9 or underscore.");
         }
 
         if (string.IsNullOrWhiteSpace(item.Name) || item.Name.Length > MaxNameLength)
@@ -54,14 +63,17 @@ public static partial class PriceListRules
             problems.Add($"Name must be 1 to {MaxNameLength} characters.");
         }
 
-        if (item.UnitPriceCents is < 0 or > MaxUnitPriceCents)
+        if (!IsValidUnitPrice(item.UnitPriceCents))
         {
-            problems.Add("Unit price must be zero or more.");
+            problems.Add(UnitPriceError);
         }
 
         return problems;
     }
 
-    [GeneratedRegex("^[A-Z0-9_]{1,32}$")]
+    private static bool IsValidCode(string? code) =>
+        code is { Length: > 0 and <= MaxCodeLength } && CodePattern().IsMatch(code);
+
+    [GeneratedRegex("^[A-Z0-9_]+$")]
     private static partial Regex CodePattern();
 }

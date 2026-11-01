@@ -2,6 +2,8 @@ namespace Billing.Api.Domain;
 
 public sealed class BillableRecord
 {
+    public const int MaxSourceKeyLength = 80;
+
     private BillableRecord()
     {
         SourceKey = string.Empty;

@@ -22,7 +22,15 @@ public static class BillingInfrastructure
         services.AddScoped<IBillingStore, EfBillingStore>();
         services.AddScoped<InvoiceQueries>();
 
-        services.AddOptions<KafkaOptions>().Bind(configuration.GetSection(KafkaOptions.SectionName));
+        services.AddOptions<KafkaOptions>()
+            .Bind(configuration.GetSection(KafkaOptions.SectionName))
+            .Validate(options => !string.IsNullOrWhiteSpace(options.BootstrapServers), "Kafka:BootstrapServers must be set.")
+            .Validate(options => !string.IsNullOrWhiteSpace(options.ConsumerGroupId), "Kafka:ConsumerGroupId must be set.")
+            .Validate(options => options.BillingTopicPartitions > 0, "Kafka:BillingTopicPartitions must be positive.")
+            .Validate(options => options.BillingTopicReplicationFactor > 0, "Kafka:BillingTopicReplicationFactor must be positive.")
+            .Validate(options => options.OutboxBatchSize > 0, "Kafka:OutboxBatchSize must be positive.")
+            .Validate(options => options.OutboxPollMilliseconds > 0, "Kafka:OutboxPollMilliseconds must be positive.")
+            .ValidateOnStart();
         services.AddSingleton<KafkaTopicProvisioner>();
         services.AddSingleton<IOutboxPublisher, KafkaOutboxPublisher>();
 

@@ -29,16 +29,7 @@ public sealed partial class OutboxRelayWorker(
             TimeSpan delay;
             try
             {
-                var relay = await RelayBatchAsync(stoppingToken);
-                if (relay.Failed)
-                {
-                    delay = backoff.NextDelay();
-                }
-                else
-                {
-                    backoff.Reset();
-                    delay = relay.Published == _options.OutboxBatchSize ? TimeSpan.Zero : idleDelay;
-                }
+                delay = DelayAfter(await RelayBatchAsync(stoppingToken), backoff, idleDelay);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -92,6 +83,17 @@ public sealed partial class OutboxRelayWorker(
         }
 
         return new OutboxRelayResult(published, failed);
+    }
+
+    private TimeSpan DelayAfter(OutboxRelayResult relay, RetryBackoff backoff, TimeSpan idleDelay)
+    {
+        if (relay.Failed)
+        {
+            return backoff.NextDelay();
+        }
+
+        backoff.Reset();
+        return relay.Published == _options.OutboxBatchSize ? TimeSpan.Zero : idleDelay;
     }
 
     private async Task<bool> EnsureTopicAsync(CancellationToken stoppingToken)

@@ -2,12 +2,12 @@ namespace Billing.Api.Domain;
 
 public sealed class DomainRuleException : Exception
 {
-    public DomainRuleException(string message)
-        : base(message)
+    public DomainRuleException()
     {
     }
 
-    public DomainRuleException()
+    public DomainRuleException(string message)
+        : base(message)
     {
     }
 

@@ -34,7 +34,7 @@ public static class BillingHttp
         app.UseAuthorization();
 
         app.MapOpenApi(ApiPrefix + "/openapi.json").AllowAnonymous();
-        app.MapBillingHealth(ApiPrefix);
+        app.MapHealthEndpoints(ApiPrefix);
         app.MapGroup(ApiPrefix)
             .MapInvoiceEndpoints()
             .MapPriceListEndpoints()

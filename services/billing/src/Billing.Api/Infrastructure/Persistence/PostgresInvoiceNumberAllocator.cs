@@ -1,4 +1,6 @@
+using System.Data;
 using System.Data.Common;
+using System.Globalization;
 using Billing.Api.Application.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -18,7 +20,7 @@ internal sealed class PostgresInvoiceNumberAllocator(BillingDbContext db) : IInv
     public async Task<long> NextAsync(Guid clinicId, int year, CancellationToken cancellationToken)
     {
         var connection = db.Database.GetDbConnection();
-        if (connection.State != System.Data.ConnectionState.Open)
+        if (connection.State != ConnectionState.Open)
         {
             await db.Database.OpenConnectionAsync(cancellationToken);
         }
@@ -29,7 +31,7 @@ internal sealed class PostgresInvoiceNumberAllocator(BillingDbContext db) : IInv
         AddParameter(command, "clinic_id", clinicId);
         AddParameter(command, "year", year);
         var result = await command.ExecuteScalarAsync(cancellationToken);
-        return Convert.ToInt64(result, System.Globalization.CultureInfo.InvariantCulture);
+        return Convert.ToInt64(result, CultureInfo.InvariantCulture);
     }
 
     private static void AddParameter(DbCommand command, string name, object value)

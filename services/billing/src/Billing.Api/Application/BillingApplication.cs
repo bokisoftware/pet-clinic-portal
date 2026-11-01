@@ -2,6 +2,7 @@ using Billing.Api.Application.Handlers;
 using Billing.Api.Application.Invoices;
 using Billing.Api.Application.PriceLists;
 using Billing.Api.Application.Scheduling;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Billing.Api.Application;
 
@@ -16,7 +17,7 @@ public static class BillingApplication
             .Validate(options => options.AutoPayIssuedOlderThanDays is null or >= 0, "Billing:AutoPayIssuedOlderThanDays must be zero or more.")
             .Validate(options => options.SchedulerBatchSize > 0, "Billing:SchedulerBatchSize must be positive.")
             .ValidateOnStart();
-        services.AddSingleton(TimeProvider.System);
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<PriceListProvisioner>();
         services.AddScoped<AppointmentBillingHandler>();
         services.AddScoped<RecordBillingHandler>();

@@ -12,6 +12,8 @@ public sealed partial class KafkaConsumerWorker(
     TimeProvider timeProvider,
     ILogger<KafkaConsumerWorker> logger) : BackgroundService
 {
+    private static readonly TimeSpan ConsumeErrorPause = TimeSpan.FromSeconds(1);
+
     private static readonly string SubscribedTopics = string.Join(", ", EventTopics.Consumed);
 
     private readonly KafkaClientLog _consumeErrors = new(logger, timeProvider);
@@ -92,7 +94,7 @@ public sealed partial class KafkaConsumerWorker(
                 LogConsumeError(exception.Error.Code, exception.Error.Reason);
             }
 
-            await Pause.ForAsync(TimeSpan.FromSeconds(1), timeProvider, stoppingToken);
+            await Pause.ForAsync(ConsumeErrorPause, timeProvider, stoppingToken);
             return null;
         }
     }

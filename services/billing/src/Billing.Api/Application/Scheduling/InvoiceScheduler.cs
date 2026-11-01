@@ -26,7 +26,8 @@ public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOption
                     token);
                 foreach (var draft in drafts)
                 {
-                    Finalise(draft, IssueTimeOf(draft), now);
+                    var finalisedAt = draft.AutoIssueTime(AutoIssueDelay);
+                    draft.Finalise(finalisedAt, AnnouncementTime.For(finalisedAt, now));
                 }
 
                 await store.SaveChangesAsync(token);
@@ -51,7 +52,7 @@ public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOption
                 foreach (var invoice in invoices)
                 {
                     var paidAt = invoice.IssuedAt!.Value + payDelay;
-                    invoice.Pay(PaymentMethods.Demo, $"DEMO-{invoice.Number}", paidAt, AnnouncementTime.For(paidAt, now));
+                    invoice.Pay(PaymentMethods.Demo, PaymentReference.ForDemo(invoice.Number), paidAt, AnnouncementTime.For(paidAt, now));
                 }
 
                 await store.SaveChangesAsync(token);
@@ -68,25 +69,6 @@ public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOption
 
         while (await PayOldIssuedInvoicesAsync(cancellationToken) == _options.SchedulerBatchSize)
         {
-        }
-    }
-
-    private DateTimeOffset IssueTimeOf(Invoice draft)
-    {
-        var dueAt = draft.AppointmentEndsAt + AutoIssueDelay;
-        return draft.CreatedAt > dueAt ? draft.CreatedAt : dueAt;
-    }
-
-    private static void Finalise(Invoice draft, DateTimeOffset at, DateTimeOffset now)
-    {
-        var announcedAt = AnnouncementTime.For(at, now);
-        if (draft.Lines.Count == 0)
-        {
-            draft.Void(at, announcedAt);
-        }
-        else
-        {
-            draft.Issue(at, announcedAt);
         }
     }
 }

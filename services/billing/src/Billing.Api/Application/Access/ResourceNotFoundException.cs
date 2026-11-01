@@ -15,4 +15,6 @@ public sealed class ResourceNotFoundException : Exception
         : base(message, innerException)
     {
     }
+
+    public static ResourceNotFoundException Invoice(Guid invoiceId) => new($"Invoice {invoiceId} was not found.");
 }

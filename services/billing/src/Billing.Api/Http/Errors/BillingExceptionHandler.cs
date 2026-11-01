@@ -4,11 +4,15 @@ using Billing.Api.Http.Auth;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Billing.Api.Http.Errors;
 
 public sealed class BillingExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
 {
+    private const string ConcurrentChangeTitle = "The data changed meanwhile.";
+    private const string ConcurrentChangeDetail = "Reload and try again.";
+
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
@@ -35,14 +39,13 @@ public sealed class BillingExceptionHandler(IProblemDetailsService problemDetail
             Status = StatusCodes.Status400BadRequest,
             Title = "The request is not valid.",
         },
-        ResourceNotFoundException notFound => Problem(StatusCodes.Status404NotFound, "Not found", notFound.Message),
+        BadHttpRequestException badRequest => Problem(badRequest.StatusCode, "The request could not be read.", badRequest.Message),
+        InvalidCallerException caller => Problem(StatusCodes.Status403Forbidden, "The token does not identify a caller.", caller.Message),
+        ResourceNotFoundException notFound => Problem(StatusCodes.Status404NotFound, "The resource was not found.", notFound.Message),
         DomainRuleException rule => Problem(StatusCodes.Status409Conflict, "The invoice is not in a state that allows this.", rule.Message),
-        DbUpdateConcurrencyException => Problem(
-            StatusCodes.Status409Conflict,
-            "The invoice changed meanwhile.",
-            "Reload the invoice and try again."),
-        InvalidCallerException caller => Problem(StatusCodes.Status403Forbidden, "Forbidden", caller.Message),
-        BadHttpRequestException badRequest => Problem(badRequest.StatusCode, "Bad request", badRequest.Message),
+        DbUpdateConcurrencyException => Problem(StatusCodes.Status409Conflict, ConcurrentChangeTitle, ConcurrentChangeDetail),
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
+            Problem(StatusCodes.Status409Conflict, ConcurrentChangeTitle, ConcurrentChangeDetail),
         _ => null,
     };
 

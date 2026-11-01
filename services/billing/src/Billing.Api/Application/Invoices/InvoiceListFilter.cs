@@ -10,18 +10,7 @@ public sealed record InvoiceListFilter(InvoiceStatus? Status, Guid? PetId, Guid?
     public static InvoiceListFilter Create(string? status, Guid? petId, Guid? clinicId, int? page, int? pageSize)
     {
         var errors = new Dictionary<string, string[]>();
-        InvoiceStatus? parsedStatus = null;
-        if (!string.IsNullOrEmpty(status))
-        {
-            if (InvoiceStatusNames.TryParse(status, out var value))
-            {
-                parsedStatus = value;
-            }
-            else
-            {
-                errors["status"] = ["Status must be draft, issued, paid or void."];
-            }
-        }
+        var parsedStatus = ParseStatus(status, errors);
 
         if (page is < 1)
         {
@@ -39,5 +28,21 @@ public sealed record InvoiceListFilter(InvoiceStatus? Status, Guid? PetId, Guid?
         }
 
         return new InvoiceListFilter(parsedStatus, petId, clinicId, page ?? 1, pageSize ?? DefaultPageSize);
+    }
+
+    private static InvoiceStatus? ParseStatus(string? status, Dictionary<string, string[]> errors)
+    {
+        if (string.IsNullOrEmpty(status))
+        {
+            return null;
+        }
+
+        if (InvoiceStatusNames.TryParse(status, out var parsed))
+        {
+            return parsed;
+        }
+
+        errors["status"] = ["Status must be draft, issued, paid or void."];
+        return null;
     }
 }
