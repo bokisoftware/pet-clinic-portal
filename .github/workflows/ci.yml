@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks (typecheck, lint, layers, audit, unit tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp backend/.env.example backend/.env
+      - run: make build
+      - run: make check
+
+  integration:
+    name: integration (api against Postgres)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp backend/.env.example backend/.env
+      - run: make test-int
+
+  coverage:
+    name: coverage (api and web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp backend/.env.example backend/.env
+      - run: docker compose -f docker-compose.yml -f docker-compose.test.yml --profile test run --rm backend-test pnpm test:coverage
+      - run: docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm --no-deps web pnpm test:coverage
+
+  billing:
+    name: billing (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - working-directory: services/billing
+        run: MIN_LINE_COVERAGE=90 ./coverage.sh
+
+  python:
+    name: ${{ matrix.service }} (Python)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [insights, documents]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: make -C services/${{ matrix.service }} check
+
+  tools:
+    name: tools (seedgen, meddata)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD":/repo -w /repo/tools/seedgen python:3.12-slim ./check.sh
+      - run: make meddata-check
