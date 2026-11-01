@@ -43,6 +43,482 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/demo/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether this server runs the public demo, and the human-check site key */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            turnstileSiteKey: string | null;
+                            resetHourUtc: number;
+                            leaseMinutes: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lease a private sandbox clinic for about two hours and sign in as its vet */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        turnstileToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            accessToken: string;
+                            /** Me */
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string;
+                                role: "owner" | "vet" | "admin";
+                                roles: ("owner" | "vet" | "admin")[];
+                                displayName: string;
+                                clinicId: string | null;
+                                clinicSlug: string | null;
+                                isManager: boolean;
+                                phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
+                                demo: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch between the sandbox's vet and its pet owner */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        role: "vet" | "owner";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            accessToken: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string;
+                                role: "owner" | "vet" | "admin";
+                                roles: ("owner" | "vet" | "admin")[];
+                                displayName: string;
+                                clinicId: string | null;
+                                clinicSlug: string | null;
+                                isManager: boolean;
+                                phone: string | null;
+                                preferences: {
+                                    timeZone: string | null;
+                                    dateOrder: ("dmy" | "mdy" | "ymd") | null;
+                                    hourCycle: ("h12" | "h23") | null;
+                                };
+                                demo: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            clinicName: string;
+                            clinicSlug: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: date-time */
+                            resetsAt: string;
+                            aiCallsLeft: number;
+                            aiExhausted: boolean;
+                            tutorial: {
+                                [key: string]: "finished" | "skipped";
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo/tutorial/{portal}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Remember that the visitor finished or skipped a portal tour; null restarts it */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    portal: "owner" | "vet" | "admin";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        state: ("finished" | "skipped") | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: "finished" | "skipped";
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -81,7 +557,6 @@ export interface paths {
                     content: {
                         "application/json": {
                             accessToken: string;
-                            /** Me */
                             user: {
                                 /** Format: uuid */
                                 id: string;
@@ -98,6 +573,7 @@ export interface paths {
                                     dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                     hourCycle: ("h12" | "h23") | null;
                                 };
+                                demo: boolean;
                             };
                         };
                     };
@@ -201,6 +677,7 @@ export interface paths {
                                     dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                     hourCycle: ("h12" | "h23") | null;
                                 };
+                                demo: boolean;
                             };
                         };
                     };
@@ -317,6 +794,7 @@ export interface paths {
                                     dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                     hourCycle: ("h12" | "h23") | null;
                                 };
+                                demo: boolean;
                             };
                         };
                     };
@@ -396,6 +874,7 @@ export interface paths {
                                     dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                     hourCycle: ("h12" | "h23") | null;
                                 };
+                                demo: boolean;
                             };
                         };
                     };
@@ -515,6 +994,7 @@ export interface paths {
                                     dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                     hourCycle: ("h12" | "h23") | null;
                                 };
+                                demo: boolean;
                             };
                         };
                     };
@@ -606,6 +1086,7 @@ export interface paths {
                                     dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                     hourCycle: ("h12" | "h23") | null;
                                 };
+                                demo: boolean;
                             };
                         };
                     };
@@ -721,6 +1202,7 @@ export interface paths {
                                 dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                 hourCycle: ("h12" | "h23") | null;
                             };
+                            demo: boolean;
                         };
                     };
                 };
@@ -793,6 +1275,7 @@ export interface paths {
                                 dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                 hourCycle: ("h12" | "h23") | null;
                             };
+                            demo: boolean;
                         };
                     };
                 };
@@ -886,6 +1369,7 @@ export interface paths {
                                     dateOrder: ("dmy" | "mdy" | "ymd") | null;
                                     hourCycle: ("h12" | "h23") | null;
                                 };
+                                demo: boolean;
                             };
                         };
                     };

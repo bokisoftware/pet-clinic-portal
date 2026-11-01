@@ -40,7 +40,8 @@ describe('seed runner', () => {
     const result = await runSeed(app.deps.db, new FakeProvider())
     expect(result.appointments).toBeGreaterThan(3000)
     expect(result.records).toBeGreaterThan(5000)
-    expect(result.clinics).toBe(4)
+    expect(result.clinics).toBe(29)
+    expect(result.demo_sandboxes).toBe(25)
     const overlaps = await app.deps.db.execute(sql`
       select count(*)::int as n from appointments a
       join appointments b on a.vet_user_id = b.vet_user_id and a.id < b.id
@@ -50,7 +51,21 @@ describe('seed runner', () => {
     const managers = await app.deps.db.execute(
       sql`select count(distinct clinic_id)::int as n from users where is_manager and role = 'vet'`,
     )
-    expect(managers.rows[0]).toEqual({ n: 4 })
+    expect(managers.rows[0]).toEqual({ n: 29 })
+    const sandboxStates = await app.deps.db.execute(sql`
+      select
+        count(*) filter (where exists (
+          select 1 from appointments a where a.clinic_id = s.clinic_id and a.status = 'requested'))::int as requested,
+        count(*) filter (where exists (
+          select 1 from appointments a where a.clinic_id = s.clinic_id and a.status = 'confirmed'
+            and a.starts_at between now() and now() + interval '48 hours'))::int as soon,
+        count(*) filter (where exists (
+          select 1 from records r where r.clinic_id = s.clinic_id and r.kind = 'vaccination'
+            and (r.data->>'nextDueAt')::date < current_date))::int as overdue,
+        count(*) filter (where exists (
+          select 1 from conversations c where c.clinic_id = s.clinic_id and c.status = 'open'))::int as threads
+      from demo_sandboxes s`)
+    expect(sandboxStates.rows[0]).toEqual({ requested: 25, soon: 25, overdue: 25, threads: 25 })
     const futureHistory = await app.deps.db.execute(
       sql`select count(*)::int as n from appointments where status in ('completed', 'no_show') and starts_at > now()`,
     )

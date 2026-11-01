@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from seedgen.generate import generate
+from seedgen.build import generate
 
 REPO = Path(__file__).resolve().parents[3]
 MANIFEST_PATH = REPO / "backend" / "src" / "domain" / "seed" / "manifest.json"

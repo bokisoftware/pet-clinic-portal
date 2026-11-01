@@ -42,6 +42,15 @@ import {
   type AppointmentsRepo,
 } from './domain/repositories/appointments.repository.js'
 import { AiUsageRepository } from './domain/repositories/ai-usage.repository.js'
+import { DemoRepository, type DemoRepo } from './domain/repositories/demo.repository.js'
+import { BudgetedProvider } from './common/ai/budgeted.provider.js'
+import { FakeProvider } from './common/ai/providers/fake.provider.js'
+import { registerDemoGuard } from './common/demo-guard.js'
+import { currentContext } from './common/request-context.js'
+import { NoHumanCheck, TurnstileCheck } from './common/turnstile.js'
+import { demoController } from './controllers/demo.controller.js'
+import { AiBudgetService } from './services/ai-budget.service.js'
+import { DemoService } from './services/demo.service.js'
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
 import { MedicationsRepository, type MedicationsRepo } from './domain/repositories/medications.repository.js'
 import {
@@ -88,9 +97,12 @@ export type Repos = {
   outbox: OutboxRepository
   conversations: ConversationsRepo
   medications: MedicationsRepo
+  demo: DemoRepo
 }
 
 export type Services = {
+  demo: DemoService
+  aiBudget: AiBudgetService
   auth: AuthService
   clinics: ClinicsService
   clients: ClientsService
@@ -136,7 +148,9 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const tokens = new TokenService(config.jwt)
   const usage = new AiUsageRepository(db)
   const usageLog = createLogger(config, 'ai-usage')
-  const provider =
+  const demoRepo = overrides.repos?.demo ?? new DemoRepository(db)
+  const aiBudget = new AiBudgetService(demoRepo, config.demo.budgets, clock)
+  const baseProvider =
     overrides.provider ??
     createProvider(config.ai, (event) => {
       usage
@@ -148,6 +162,17 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
           ),
         )
     })
+  const provider = config.demo.enabled
+    ? new BudgetedProvider(baseProvider, new FakeProvider(), aiBudget, currentContext)
+    : baseProvider
+  const demo = new DemoService(
+    demoRepo,
+    config.demo,
+    config.demo.turnstileSecret
+      ? new TurnstileCheck(config.demo.turnstileSecret, createLogger(config, 'turnstile'))
+      : new NoHumanCheck(),
+    clock,
+  )
 
   const repos: Repos = {
     users: overrides.repos?.users ?? new UsersRepository(db),
@@ -162,6 +187,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     outbox: overrides.repos?.outbox ?? new OutboxRepository(db),
     conversations: overrides.repos?.conversations ?? new ConversationsRepository(db),
     medications: overrides.repos?.medications ?? new MedicationsRepository(db),
+    demo: demoRepo,
   }
 
   const notifications = new NotificationsService(
@@ -185,7 +211,12 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       createLogger(config, 'insights-client'),
     )
   const services: Services = {
-    auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock),
+    demo,
+    aiBudget,
+    auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock, {
+      demoMode: config.demo.enabled,
+      demoSessions: demo,
+    }),
     clinics: new ClinicsService(
       repos.clinics,
       repos.users,
@@ -349,6 +380,26 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   )
   app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler)
 
+  if (opts.config.demo.enabled)
+    registerDemoGuard(app, {
+      tokens: deps.tokens,
+      isLive: (sessionId) => deps.services.demo.isLive(sessionId),
+      ipSalt: opts.config.demo.ipSalt,
+      trustCloudflare: opts.config.demo.trustCfIp,
+    })
+
+  await app.register(
+    demoController({
+      demo: deps.services.demo,
+      budget: deps.services.aiBudget,
+      auth: deps.services.auth,
+      tokens: deps.tokens,
+      cookieSecure: opts.config.cookieSecure,
+      ipSalt: opts.config.demo.ipSalt,
+      trustCloudflare: opts.config.demo.trustCfIp,
+    }),
+    { prefix: '/api/v1/demo' },
+  )
   await app.register(authController(deps.services.auth, deps.tokens, opts.config.cookieSecure), {
     prefix: '/api/v1',
   })

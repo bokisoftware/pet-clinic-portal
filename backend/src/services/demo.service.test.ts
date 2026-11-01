@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { DemoConfig } from '../common/config.js'
+import { BusyError, ForbiddenError, RateLimitError, UnauthorizedError } from '../common/errors.js'
+import type { HumanCheck } from '../common/turnstile.js'
+import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeDemoRepository } from '../../test/fakes/demo.repository.js'
+import { DemoService, nextReset } from './demo.service.js'
+
+const LEASE_MS = 2 * 60 * 60 * 1000
+const config: DemoConfig = {
+  enabled: true,
+  leaseMs: LEASE_MS,
+  sessionsPerIpHour: 2,
+  ipSalt: 'salt',
+  trustCfIp: false,
+  replyDelayMs: 0,
+  budgets: { sessionCalls: 5, ipDailyCalls: 10, dailyCalls: 100, dailyUsd: 1 },
+  turnstileSiteKey: '',
+  turnstileSecret: '',
+}
+
+class ScriptedHumanCheck implements HumanCheck {
+  readonly required = true
+  pass = true
+  async verify(): Promise<boolean> {
+    return this.pass
+  }
+}
+
+describe('DemoService', () => {
+  let repo: FakeDemoRepository
+  let clock: FakeClock
+  let human: ScriptedHumanCheck
+  let service: DemoService
+
+  beforeEach(() => {
+    repo = new FakeDemoRepository()
+    repo.addSandbox('clinic-a', 'vet-a', 'owner-a')
+    repo.addSandbox('clinic-b', 'vet-b', 'owner-b')
+    clock = new FakeClock(new Date('2026-11-01T10:00:00.000Z'))
+    human = new ScriptedHumanCheck()
+    service = new DemoService(repo, config, human, clock)
+  })
+
+  it('leases a free sandbox and signs the visitor in as its vet', async () => {
+    const started = await service.start('203.0.113.7', 'group-1', 'token')
+    expect(started.userId).toBe('vet-a')
+    expect(await service.userFor(started.sessionId, 'owner')).toBe('owner-a')
+    expect(await service.isLive(started.sessionId)).toBe(true)
+  })
+
+  it('says the demo is busy when every sandbox is leased', async () => {
+    await service.start('ip', 'g1', 't')
+    await service.start('ip', 'g2', 't')
+    await expect(service.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError)
+  })
+
+  it('limits new sessions per network per hour', async () => {
+    repo.addSandbox('clinic-c', 'vet-c', 'owner-c')
+    await service.start('ip', 'same', 't')
+    await service.start('ip', 'same', 't')
+    await expect(service.start('ip', 'same', 't')).rejects.toBeInstanceOf(RateLimitError)
+    clock.advance(61 * 60 * 1000)
+    await expect(service.start('ip', 'same', 't')).resolves.toMatchObject({ userId: 'vet-c' })
+  })
+
+  it('refuses a failed human check and a server without demo mode', async () => {
+    human.pass = false
+    await expect(service.start('ip', 'g', undefined)).rejects.toBeInstanceOf(ForbiddenError)
+    const off = new DemoService(repo, { ...config, enabled: false }, human, clock)
+    await expect(off.start('ip', 'g', 't')).rejects.toBeInstanceOf(ForbiddenError)
+  })
+
+  it('slides the lease while the visitor is active and ends it after two idle hours', async () => {
+    const { sessionId } = await service.start('ip', 'g', 't')
+    clock.advance(LEASE_MS - 60_000)
+    expect(await service.isLive(sessionId)).toBe(true)
+    clock.advance(LEASE_MS - 60_000)
+    expect(await service.isLive(sessionId)).toBe(true)
+    clock.advance(LEASE_MS + 1)
+    expect(await service.isLive(sessionId)).toBe(false)
+    await expect(service.userFor(sessionId, 'vet')).rejects.toBeInstanceOf(UnauthorizedError)
+  })
+
+  it('hands an expired sandbox to the next visitor and ends the old session', async () => {
+    const first = await service.start('ip', 'g1', 't')
+    await service.start('ip', 'g2', 't')
+    clock.advance(LEASE_MS + 1)
+    const next = await service.start('ip', 'g3', 't')
+    expect(next.userId).toBe('vet-a')
+    await expect(service.info(first.sessionId)).rejects.toBeInstanceOf(UnauthorizedError)
+  })
+
+  it('remembers finished and skipped tours and restarts them', async () => {
+    const { sessionId } = await service.start('ip', 'g', 't')
+    expect(await service.saveTutorial(sessionId, 'vet', 'finished')).toEqual({ vet: 'finished' })
+    expect(await service.saveTutorial(sessionId, 'owner', 'skipped')).toEqual({
+      vet: 'finished',
+      owner: 'skipped',
+    })
+    expect(await service.saveTutorial(sessionId, 'vet', null)).toEqual({ owner: 'skipped' })
+    expect((await service.info(sessionId)).tutorial).toEqual({ owner: 'skipped' })
+  })
+
+  it('reports its public settings and the next 03:00 UTC reset', () => {
+    expect(service.publicConfig()).toEqual({
+      enabled: true,
+      turnstileSiteKey: null,
+      resetHourUtc: 3,
+      leaseMinutes: 120,
+    })
+    expect(nextReset(new Date('2026-11-01T02:00:00Z')).toISOString()).toBe('2026-11-01T03:00:00.000Z')
+    expect(nextReset(new Date('2026-11-01T03:00:00Z')).toISOString()).toBe('2026-11-02T03:00:00.000Z')
+  })
+})

@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import type { FastifyReply } from 'fastify'
-import { REFRESH_COOKIE, requireAuth, type TokenService } from '../common/auth.js'
+import { REFRESH_COOKIE, refreshCookieOptions, requireAuth, type TokenService } from '../common/auth.js'
 import {
   ActivateBody,
   AuthResponse,
@@ -21,12 +21,7 @@ export function authController(
   tokens: TokenService,
   cookieSecure: boolean,
 ): FastifyPluginAsyncTypebox {
-  const cookieBase = {
-    httpOnly: true,
-    sameSite: 'lax' as const,
-    secure: cookieSecure,
-    path: '/api/v1/auth',
-  }
+  const cookieBase = refreshCookieOptions(cookieSecure)
 
   function send(reply: FastifyReply, status: number, result: AuthResult) {
     reply.setCookie(REFRESH_COOKIE, result.refreshToken, { ...cookieBase, maxAge: tokens.refreshTtlSeconds })
@@ -140,7 +135,7 @@ export function authController(
           response: { 200: MeResponse, ...errorResponses(401) },
         },
       },
-      async (request) => service.me(request.user.sub, request.user.role),
+      async (request) => service.me(request.user.sub, request.user.role, request.user.demo),
     )
 
     app.patch(
@@ -155,7 +150,8 @@ export function authController(
           response: { 200: MeResponse, ...errorResponses(400, 401) },
         },
       },
-      async (request) => service.updateProfile(request.user.sub, request.body, request.user.role),
+      async (request) =>
+        service.updateProfile(request.user.sub, request.body, request.user.role, request.user.demo),
     )
 
     app.post(

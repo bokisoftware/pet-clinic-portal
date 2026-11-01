@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from seedgen.generate import generate
+from seedgen.build import generate
 
 
 def main(argv: list[str] | None = None) -> None:

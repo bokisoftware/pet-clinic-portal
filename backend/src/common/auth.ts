@@ -12,14 +12,15 @@ import { parseDuration } from './time.js'
 
 export type Role = 'owner' | 'vet' | 'admin'
 
-export type JwtUser = { sub: string; role: Role; clinicId?: string; ver?: number }
-export type RefreshClaims = { sub: string; version: number; role?: Role }
+export type JwtUser = { sub: string; role: Role; clinicId?: string; ver?: number; demo?: string }
+export type RefreshClaims = { sub: string; version: number; role?: Role; demo?: string }
 
 const JwtUserSchema = Type.Object({
   sub: Type.String(),
   role: Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]),
   clinicId: Type.Optional(Type.String()),
   ver: Type.Optional(Type.Integer({ minimum: 0 })),
+  demo: Type.Optional(Type.String()),
 })
 
 declare module 'fastify' {
@@ -36,6 +37,10 @@ declare module '@fastify/jwt' {
 }
 
 export const REFRESH_COOKIE = 'pp_refresh'
+
+export function refreshCookieOptions(secure: boolean) {
+  return { httpOnly: true, sameSite: 'lax' as const, secure, path: '/api/v1/auth' }
+}
 
 export const jwtPlugin = fp<JwtConfig>(
   async (app: FastifyInstance, opts: JwtConfig) => {
@@ -78,6 +83,7 @@ function toJwtUser(payload: unknown): JwtUser {
   const user: JwtUser = { sub: payload.sub, role: payload.role }
   if (payload.clinicId !== undefined) user.clinicId = payload.clinicId
   if (payload.ver !== undefined) user.ver = payload.ver
+  if (payload.demo !== undefined) user.demo = payload.demo
   return user
 }
 
@@ -116,10 +122,13 @@ export class TokenService {
     return this.signAccessToken({ sub: subject, role: 'service' })
   }
 
-  signRefresh(userId: string, version = 0, role?: Role): string {
-    return this.signRefreshToken(
-      role ? { sub: userId, ver: version, act: role } : { sub: userId, ver: version },
-    )
+  signRefresh(userId: string, version = 0, role?: Role, demo?: string): string {
+    return this.signRefreshToken({
+      sub: userId,
+      ver: version,
+      ...(role ? { act: role } : {}),
+      ...(demo ? { demo } : {}),
+    })
   }
 
   verifyAccess(token: string): JwtUser {
@@ -151,6 +160,7 @@ export class TokenService {
         version: 'ver' in payload && typeof payload.ver === 'number' ? payload.ver : 0,
       }
       if ('act' in payload && isRole(payload.act)) claims.role = payload.act
+      if ('demo' in payload && typeof payload.demo === 'string') claims.demo = payload.demo
       return claims
     }
     return null

@@ -4,11 +4,11 @@ from collections import Counter, defaultdict
 from datetime import date
 from typing import Any
 
+from seedgen.build import generate
 from seedgen.catalog import LabTest
 from seedgen.generate import (
     ANCHOR,
     CLINIC_PLANS,
-    generate,
     lab_result,
     no_show_probability,
     pick_weighted,

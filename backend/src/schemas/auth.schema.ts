@@ -80,6 +80,7 @@ export const MeResponse = Type.Object(
     isManager: Type.Boolean(),
     phone: Nullable(Type.String()),
     preferences: PreferencesSchema,
+    demo: Type.Boolean(),
   },
   { $id: 'Me' },
 )

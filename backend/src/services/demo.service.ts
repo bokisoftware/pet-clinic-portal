@@ -1,0 +1,115 @@
+import type { DemoConfig } from '../common/config.js'
+import { BusyError, ForbiddenError, RateLimitError, UnauthorizedError } from '../common/errors.js'
+import type { HumanCheck } from '../common/turnstile.js'
+import type { Clock } from '../common/time.js'
+import type { DemoRepo, DemoSessionView } from '../domain/repositories/demo.repository.js'
+import type { TutorialProgress } from '../domain/schema/demo.js'
+
+export const RESET_HOUR_UTC = 3
+const HOUR_MS = 60 * 60 * 1000
+const LIVE_CHECK_MS = 60 * 1000
+const MAX_CACHED_SESSIONS = 5000
+
+export type DemoRole = 'vet' | 'owner'
+export type DemoPublicConfig = {
+  enabled: boolean
+  turnstileSiteKey: string | null
+  resetHourUtc: number
+  leaseMinutes: number
+}
+export type DemoStart = { sessionId: string; userId: string }
+export type DemoSessionInfo = {
+  clinicName: string
+  clinicSlug: string
+  expiresAt: Date
+  resetsAt: Date
+  tutorial: TutorialProgress
+}
+
+export function nextReset(now: Date): Date {
+  const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RESET_HOUR_UTC))
+  return reset > now ? reset : new Date(reset.getTime() + 24 * HOUR_MS)
+}
+
+export class DemoService {
+  private readonly liveChecks = new Map<string, { live: boolean; at: number }>()
+
+  constructor(
+    private readonly repo: DemoRepo,
+    private readonly config: DemoConfig,
+    private readonly human: HumanCheck,
+    private readonly clock: Clock,
+  ) {}
+
+  publicConfig(): DemoPublicConfig {
+    return {
+      enabled: this.config.enabled,
+      turnstileSiteKey: this.config.turnstileSiteKey || null,
+      resetHourUtc: RESET_HOUR_UTC,
+      leaseMinutes: Math.round(this.config.leaseMs / 60_000),
+    }
+  }
+
+  async start(ip: string, ipGroup: string, humanToken: string | undefined): Promise<DemoStart> {
+    if (!this.config.enabled) throw new ForbiddenError('The demo mode is off on this server')
+    if (!(await this.human.verify(humanToken, ip)))
+      throw new ForbiddenError('The human check did not pass. Reload the page and try again.')
+    const now = this.clock.now()
+    if (
+      (await this.repo.sessionsSince(ipGroup, new Date(now.getTime() - HOUR_MS))) >=
+      this.config.sessionsPerIpHour
+    )
+      throw new RateLimitError('Too many demo sessions from your network this hour. Try again later.')
+    const leased = await this.repo.lease(ipGroup, now, this.config.leaseMs)
+    if (!leased)
+      throw new BusyError('The demo is busy: every sandbox clinic is in use. Try again in a few minutes.')
+    this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() })
+    return { sessionId: leased.session.id, userId: leased.sandbox.vetUserId }
+  }
+
+  async isLive(sessionId: string): Promise<boolean> {
+    const now = this.clock.now()
+    const cached = this.liveChecks.get(sessionId)
+    if (cached && now.getTime() - cached.at < LIVE_CHECK_MS) return cached.live
+    const live = await this.repo.touch(sessionId, now, this.config.leaseMs)
+    if (this.liveChecks.size > MAX_CACHED_SESSIONS) this.liveChecks.clear()
+    this.liveChecks.set(sessionId, { live, at: now.getTime() })
+    return live
+  }
+
+  async userFor(sessionId: string, role: DemoRole): Promise<string> {
+    const view = await this.live(sessionId)
+    return role === 'vet' ? view.sandbox.vetUserId : view.sandbox.ownerUserId
+  }
+
+  async info(sessionId: string): Promise<DemoSessionInfo> {
+    const view = await this.live(sessionId)
+    return {
+      clinicName: view.clinicName,
+      clinicSlug: view.clinicSlug,
+      expiresAt: view.session.expiresAt,
+      resetsAt: nextReset(this.clock.now()),
+      tutorial: view.session.tutorial,
+    }
+  }
+
+  async saveTutorial(
+    sessionId: string,
+    portal: string,
+    state: 'finished' | 'skipped' | null,
+  ): Promise<TutorialProgress> {
+    const view = await this.live(sessionId)
+    const progress: TutorialProgress = { ...view.session.tutorial }
+    if (state === null) delete progress[portal]
+    else progress[portal] = state
+    await this.repo.setTutorial(sessionId, progress)
+    return progress
+  }
+
+  private async live(sessionId: string): Promise<DemoSessionView> {
+    const view = await this.repo.find(sessionId)
+    if (!view || view.sandbox.sessionId !== sessionId || view.session.expiresAt <= this.clock.now())
+      throw new UnauthorizedError('Your demo session has ended. Start a new one.')
+    return view
+  }
+}

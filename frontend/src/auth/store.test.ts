@@ -12,6 +12,7 @@ const owner = {
   isManager: false,
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
+  demo: false,
 }
 
 describe('auth store', () => {

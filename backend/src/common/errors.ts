@@ -42,6 +42,11 @@ export class RateLimitError extends AppError {
     super('RATE_LIMITED', message, 429, details)
   }
 }
+export class BusyError extends AppError {
+  constructor(message = 'Busy, try again shortly', details?: unknown) {
+    super('BUSY', message, 503, details)
+  }
+}
 export class UpstreamError extends AppError {
   constructor(message = 'Upstream service failed', details?: unknown) {
     super('UPSTREAM_ERROR', message, 502, details)

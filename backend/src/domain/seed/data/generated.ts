@@ -48,9 +48,7 @@ const GeneratedRecordData = Type.Union([
 ])
 type GeneratedRecordData = Static<typeof GeneratedRecordData>
 
-const GeneratedSchema = Type.Object({
-  anchor: IsoDate,
-  managers: Type.Array(Id),
+const rowFields = {
   clinics: Type.Array(
     Type.Object({
       id: Id,
@@ -155,9 +153,31 @@ const GeneratedSchema = Type.Object({
       data: GeneratedRecordData,
     }),
   ),
+}
+
+const SandboxEntry = Type.Object({
+  clinicId: Id,
+  slug: Type.String(),
+  vetUserId: Id,
+  secondVetUserId: Id,
+  ownerUserId: Id,
+  threadPetId: Id,
+  anomalyPetId: Id,
+})
+
+const SandboxesSchema = Type.Object({ anchor: IsoDate, pool: Type.Array(SandboxEntry), ...rowFields })
+
+const GeneratedSchema = Type.Object({
+  anchor: IsoDate,
+  managers: Type.Array(Id),
+  ...rowFields,
+  sandboxes: SandboxesSchema,
 })
 
 export type GeneratedData = Static<typeof GeneratedSchema>
+export type SandboxData = Static<typeof SandboxesSchema>
+export type SandboxEntry = Static<typeof SandboxEntry>
+type RowData = Omit<SandboxData, 'anchor' | 'pool'>
 
 export type GeneratedRows = {
   clinics: NewClinic[]
@@ -176,9 +196,12 @@ export function loadGenerated(): GeneratedData {
   return parseOrThrow(GeneratedSchema, raw, 'generated.json is invalid')
 }
 
+export function dayShiftDays(anchor: string, now: Date): number {
+  return Math.floor((Date.parse(zonedDateIso(now, 'UTC')) - Date.parse(anchor)) / DAY_MS)
+}
+
 export function weekShiftDays(anchor: string, now: Date): number {
-  const days = Math.floor((Date.parse(zonedDateIso(now, 'UTC')) - Date.parse(anchor)) / DAY_MS)
-  return Math.floor(days / 7) * 7
+  return Math.floor(dayShiftDays(anchor, now) / 7) * 7
 }
 
 function shiftRecordData(data: GeneratedRecordData, shift: number): RecordData {
@@ -200,7 +223,29 @@ export function generatedRows(
   passwordHash: string,
   fixedAppointments: NewAppointment[],
 ): GeneratedRows {
-  const shift = weekShiftDays(data.anchor, now)
+  return {
+    ...shiftedRows(data, weekShiftDays(data.anchor, now), now, timezoneOf, passwordHash, fixedAppointments),
+    managerIds: data.managers,
+  }
+}
+
+export function sandboxRows(
+  data: SandboxData,
+  now: Date,
+  timezoneOf: (clinicId: string) => string,
+  passwordHash: string,
+): Omit<GeneratedRows, 'managerIds'> {
+  return shiftedRows(data, dayShiftDays(data.anchor, now), now, timezoneOf, passwordHash, [])
+}
+
+function shiftedRows(
+  data: RowData,
+  shift: number,
+  now: Date,
+  timezoneOf: (clinicId: string) => string,
+  passwordHash: string,
+  fixedAppointments: NewAppointment[],
+): Omit<GeneratedRows, 'managerIds'> {
   const at = (clinicId: string, date: string, time: string) =>
     zonedTimeToUtc(addDaysIso(date, shift), time, timezoneOf(clinicId))
 
@@ -242,7 +287,6 @@ export function generatedRows(
   }
 
   return {
-    managerIds: data.managers,
     clinics: data.clinics.map((c) => ({ ...c, isActive: true })),
     users: [
       ...data.vets.map((v) => ({

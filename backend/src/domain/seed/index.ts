@@ -9,7 +9,7 @@ import { createLogger } from '../../common/logger.js'
 import { createDb, type Db } from '../db.js'
 import * as schema from '../schema/index.js'
 import { appointmentRows } from './data/appointments.js'
-import { generatedRows, loadGenerated } from './data/generated.js'
+import { generatedRows, loadGenerated, sandboxRows } from './data/generated.js'
 import { clinicRows } from './data/clinics.js'
 import { conversationRows } from './data/conversations.js'
 import { medicationRows } from './data/medications.js'
@@ -19,6 +19,7 @@ import { ownerRows } from './data/owners.js'
 import { petRows } from './data/pets.js'
 import { photoRows } from './data/photos.js'
 import { recordRows } from './data/records.js'
+import { sandboxConversationRows, sandboxPoolRows } from './data/sandboxes.js'
 import { userRows } from './data/users.js'
 import { loadManifest } from './manifest.js'
 
@@ -35,13 +36,18 @@ const TABLES_IN_ORDER = [
   'knowledge_chunks',
   'conversations',
   'messages',
+  'demo_sandboxes',
 ] as const
 
 export type SeedResult = Record<(typeof TABLES_IN_ORDER)[number], number>
 
 export async function truncateAll(db: Db): Promise<void> {
   const list = TABLES_IN_ORDER.map((t) => `"${t}"`).join(', ')
-  await db.execute(sql.raw(`TRUNCATE TABLE ${list}, outbox_events, consumed_events RESTART IDENTITY CASCADE`))
+  await db.execute(
+    sql.raw(
+      `TRUNCATE TABLE ${list}, demo_sessions, demo_ip_usage, outbox_events, consumed_events RESTART IDENTITY CASCADE`,
+    ),
+  )
 }
 
 const INSERT_CHUNK = 1000
@@ -66,7 +72,9 @@ export async function runSeed(
   const fixedClinics = clinicRows(manifest)
   const fixedAppointments = appointmentRows(manifest, now)
   const timezones = new Map(
-    [...fixedClinics, ...generated.clinics].map((c) => [c.id ?? '', c.timezone] as const),
+    [...fixedClinics, ...generated.clinics, ...generated.sandboxes.clinics].map(
+      (c) => [c.id ?? '', c.timezone] as const,
+    ),
   )
   const timezoneOf = (clinicId: string) => {
     const zone = timezones.get(clinicId)
@@ -84,19 +92,35 @@ export async function runSeed(
         records: [],
         managerIds: generated.managers,
       }
-  const clinics = [...fixedClinics, ...bulk.clinics]
-  const users = [...userRows(manifest, passwordHash, new Set(bulk.managerIds)), ...bulk.users]
-  const owners = [...ownerRows(manifest), ...bulk.owners]
+  const sandbox = options.bulk
+    ? sandboxRows(generated.sandboxes, now, timezoneOf, passwordHash)
+    : { clinics: [], users: [], owners: [], pets: [], appointments: [], records: [] }
+  const pool = options.bulk ? sandboxPoolRows(generated.sandboxes) : []
+  const clinics = [...fixedClinics, ...bulk.clinics, ...sandbox.clinics]
+  const users = [
+    ...userRows(manifest, passwordHash, new Set(bulk.managerIds)),
+    ...bulk.users,
+    ...sandbox.users,
+  ]
+  const owners = [...ownerRows(manifest), ...bulk.owners, ...sandbox.owners]
   const photos = photoRows(manifest, now)
   const withPhoto = new Set(photos.map((p) => p.petId))
-  const pets = [...petRows(manifest), ...bulk.pets].map((p) =>
+  const pets = [...petRows(manifest), ...bulk.pets, ...sandbox.pets].map((p) =>
     withPhoto.has(p.id ?? '') ? { ...p, photoUpdatedAt: now } : p,
   )
-  const records = [...recordRows(manifest, now), ...bulk.records]
-  const appointments = [...fixedAppointments, ...bulk.appointments]
+  const records = [...recordRows(manifest, now), ...bulk.records, ...sandbox.records]
+  const appointments = [...fixedAppointments, ...bulk.appointments, ...sandbox.appointments]
   const notifications = notificationRows(manifest, now, appointments, records)
   const articles = knowledgeRows(manifest)
-  const threads = conversationRows(manifest, now)
+  const fixedThreads = conversationRows(manifest, now)
+  const sandboxThreads = options.bulk
+    ? sandboxConversationRows(generated.sandboxes, now)
+    : { conversations: [], messages: [], reads: [] }
+  const threads = {
+    conversations: [...fixedThreads.conversations, ...sandboxThreads.conversations],
+    messages: [...fixedThreads.messages, ...sandboxThreads.messages],
+    reads: [...fixedThreads.reads, ...sandboxThreads.reads],
+  }
   const drugs = medicationRows()
   const chunkRows: schema.NewKnowledgeChunk[] = []
   for (const article of articles) {
@@ -120,9 +144,10 @@ export async function runSeed(
     await insertInChunks(tx, schema.records, records)
     await insertInChunks(tx, schema.appointments, appointments)
     await tx.insert(schema.notifications).values(notifications)
-    await tx.insert(schema.conversations).values(threads.conversations)
-    await tx.insert(schema.messages).values(threads.messages)
+    await insertInChunks(tx, schema.conversations, threads.conversations)
+    await insertInChunks(tx, schema.messages, threads.messages)
     await tx.insert(schema.conversationReads).values(threads.reads)
+    if (pool.length > 0) await tx.insert(schema.demoSandboxes).values(pool)
     const [{ known } = { known: 0 }] = await tx.select({ known: count() }).from(schema.medications)
     if (known !== drugs.length) {
       await tx.delete(schema.medications)
@@ -145,6 +170,7 @@ export async function runSeed(
     knowledge_chunks: chunkRows.length,
     conversations: threads.conversations.length,
     messages: threads.messages.length,
+    demo_sandboxes: pool.length,
   }
 }
 

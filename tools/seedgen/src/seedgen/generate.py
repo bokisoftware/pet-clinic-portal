@@ -248,6 +248,7 @@ class Generator:
     vets_by_clinic: dict[str, list[Vet]] = field(default_factory=lambda: defaultdict(list))
     used_emails: set[str] = field(default_factory=set)
     microchips: int = 0
+    plans: dict[str, ClinicPlan] = field(default_factory=lambda: {plan.key: plan for plan in CLINIC_PLANS})
 
     def __post_init__(self) -> None:
         self.rng = random.Random(self.seed)
@@ -258,6 +259,9 @@ class Generator:
         self.ids = Ids(codes)
         for user in self.manifest["users"].values():
             self.used_emails.add(user["email"])
+
+    def plan(self, clinic_key: str) -> ClinicPlan:
+        return self.plans[clinic_key]
 
     def clinic_id(self, plan: ClinicPlan) -> str:
         existing = self.manifest["clinics"].get(plan.key)
@@ -423,7 +427,7 @@ class Generator:
                 {
                     "id": pet.id,
                     "ownerId": owner_id,
-                    "clinicId": self.clinic_id(plan_for(clinic_key)),
+                    "clinicId": self.clinic_id(self.plan(clinic_key)),
                     "name": name,
                     "species": species,
                     "breed": breed,
@@ -503,7 +507,7 @@ class Generator:
         return ANCHOR - timedelta(days=self.rng.randint(1, RECENT_BOOKING_DAYS))
 
     def open_day(self, clinic_key: str, day: date) -> tuple[date, tuple[str, str]]:
-        hours = plan_for(clinic_key).hours
+        hours = self.plan(clinic_key).hours
         for _ in range(7):
             span = hours[weekday_key(day)]
             if span is not None:
@@ -549,7 +553,7 @@ class Generator:
         appointment: dict[str, Any] = {
             "id": self.ids.next("appointments"),
             "petId": pet.id,
-            "clinicId": self.clinic_id(plan_for(pet.clinic_key)),
+            "clinicId": self.clinic_id(self.plan(pet.clinic_key)),
             "vetUserId": vet.id,
             "date": day.isoformat(),
             "time": to_hhmm(start),
@@ -574,7 +578,7 @@ class Generator:
             {
                 "id": self.ids.next("records"),
                 "petId": pet.id,
-                "clinicId": self.clinic_id(plan_for(pet.clinic_key)),
+                "clinicId": self.clinic_id(self.plan(pet.clinic_key)),
                 "authorUserId": vet.id,
                 "kind": kind,
                 "date": day.isoformat(),
@@ -667,10 +671,6 @@ def lab_result(test: LabTest, rng: random.Random) -> dict[str, str]:
     }
 
 
-def plan_for(clinic_key: str) -> ClinicPlan:
-    return next(plan for plan in CLINIC_PLANS if plan.key == clinic_key)
-
-
 def pick_count(rng: random.Random) -> int:
     roll = rng.random()
     if roll < 0.6:
@@ -678,7 +678,3 @@ def pick_count(rng: random.Random) -> int:
     if roll < 0.9:
         return 2
     return 3
-
-
-def generate(manifest: dict[str, Any], seed: int = 20261102) -> dict[str, Any]:
-    return Generator(manifest, seed).run()

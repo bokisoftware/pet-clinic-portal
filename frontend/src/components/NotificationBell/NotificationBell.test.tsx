@@ -48,6 +48,7 @@ const vet = {
   isManager: false,
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
+  demo: false,
 }
 const n = (id: string, over: Partial<Notification> = {}): Notification => ({
   id,

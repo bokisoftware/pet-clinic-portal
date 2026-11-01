@@ -1,4 +1,5 @@
 import { EMBEDDING_DIMENSIONS } from './ai/provider.js'
+import { parseDuration } from './time.js'
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 
@@ -61,6 +62,18 @@ const EnvSchema = Type.Object({
   INSIGHTS_URL: Type.String({ default: 'http://insights:8000' }),
   VACCINATION_REMINDER_DAYS: Type.Integer({ minimum: 1, default: 10 }),
   APPOINTMENT_REMINDER_HOURS: Type.Integer({ minimum: 1, default: 24 }),
+  DEMO_MODE: Type.Boolean({ default: false }),
+  DEMO_LEASE_MINUTES: Type.Integer({ minimum: 5, default: 120 }),
+  DEMO_SESSIONS_PER_IP_HOUR: Type.Integer({ minimum: 1, default: 6 }),
+  DEMO_IP_SALT: Type.String({ default: '' }),
+  DEMO_TRUST_CF_IP: Type.Boolean({ default: false }),
+  DEMO_REPLY_DELAY_MS: Type.Integer({ minimum: 0, default: 4000 }),
+  DEMO_AI_SESSION_CALLS: Type.Integer({ minimum: 0, default: 40 }),
+  DEMO_AI_IP_DAILY_CALLS: Type.Integer({ minimum: 0, default: 120 }),
+  DEMO_AI_DAILY_CALLS: Type.Integer({ minimum: 0, default: 3000 }),
+  DEMO_AI_DAILY_USD: Type.Number({ minimum: 0, default: 2 }),
+  TURNSTILE_SITE_KEY: Type.String({ default: '' }),
+  TURNSTILE_SECRET: Type.String({ default: '' }),
 })
 
 type Env = Static<typeof EnvSchema>
@@ -93,6 +106,25 @@ export type EventsConfig = {
   outboxBatchSize: number
 }
 
+export type AiBudgets = {
+  sessionCalls: number
+  ipDailyCalls: number
+  dailyCalls: number
+  dailyUsd: number
+}
+
+export type DemoConfig = {
+  enabled: boolean
+  leaseMs: number
+  sessionsPerIpHour: number
+  ipSalt: string
+  trustCfIp: boolean
+  replyDelayMs: number
+  budgets: AiBudgets
+  turnstileSiteKey: string
+  turnstileSecret: string
+}
+
 export type Config = {
   env: Env['NODE_ENV']
   port: number
@@ -108,6 +140,7 @@ export type Config = {
   insightsUrl: string
   vaccinationReminderDays: number
   appointmentReminderHours: number
+  demo: DemoConfig
 }
 
 export class ConfigError extends Error {
@@ -133,6 +166,11 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
   if (env.AI_PROVIDER === 'openrouter' && !env.OPENROUTER_API_KEY)
     throw new ConfigError(
       'Invalid configuration:\n  OPENROUTER_API_KEY: required when AI_PROVIDER=openrouter',
+    )
+  const leaseMs = env.DEMO_LEASE_MINUTES * 60 * 1000
+  if (env.DEMO_MODE && parseDuration(env.JWT_ACCESS_TTL) >= leaseMs)
+    throw new ConfigError(
+      'Invalid configuration:\n  JWT_ACCESS_TTL: must be shorter than DEMO_LEASE_MINUTES in demo mode',
     )
   const openRouter = env.AI_PROVIDER === 'openrouter'
   return {
@@ -195,6 +233,22 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     insightsUrl: env.INSIGHTS_URL,
     vaccinationReminderDays: env.VACCINATION_REMINDER_DAYS,
     appointmentReminderHours: env.APPOINTMENT_REMINDER_HOURS,
+    demo: {
+      enabled: env.DEMO_MODE,
+      leaseMs,
+      sessionsPerIpHour: env.DEMO_SESSIONS_PER_IP_HOUR,
+      ipSalt: env.DEMO_IP_SALT || env.JWT_SECRET,
+      trustCfIp: env.DEMO_TRUST_CF_IP,
+      replyDelayMs: env.DEMO_REPLY_DELAY_MS,
+      budgets: {
+        sessionCalls: env.DEMO_AI_SESSION_CALLS,
+        ipDailyCalls: env.DEMO_AI_IP_DAILY_CALLS,
+        dailyCalls: env.DEMO_AI_DAILY_CALLS,
+        dailyUsd: env.DEMO_AI_DAILY_USD,
+      },
+      turnstileSiteKey: env.TURNSTILE_SITE_KEY,
+      turnstileSecret: env.TURNSTILE_SECRET,
+    },
   }
 }
 
