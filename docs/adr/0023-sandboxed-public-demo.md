@@ -4,7 +4,7 @@ Date: 2026-11-01
 
 ## Status
 
-Accepted. Amended the same day: the demo is optional, sign-up stays on.
+Accepted, with one amendment: the demo is optional and sign-up stays on.
 
 ## Context
 

@@ -42,13 +42,15 @@ earliest offset, which is what lets a fresh billing database rebuild itself from
 
 ## What happens when something fails?
 
-- Publishing fails: the relay keeps the rows, records the error, backs off and retries. After six
-  failed attempts a row is marked dead (`dead_at`) and skipped, so one poison event cannot block the
-  partition behind it; dead rows stay in the table for inspection.
+- Publishing fails: the relay keeps the rows, records the error, backs off and retries. After three
+  failed attempts it publishes the batch one event at a time, and a single event that fails six times
+  is marked dead (`dead_at`) and skipped, so one poison event cannot block the partition behind it;
+  dead rows stay in the table for inspection.
 - A handler fails: the api's consumer retries a message up to five times, then logs it as skipped
-  and moves on (`poisonGuard` in `backend/src/jobs/event-platform.ts`). Billing and insights retry
-  with backoff the same way. There is no separate dead-letter topic; the outbox and the logs are the
-  record.
+  and moves on (`poisonGuard` in `backend/src/jobs/event-platform.ts`). Billing, insights and
+  documents skip a message that is not a valid event and retry anything else with backoff until it
+  succeeds, so a lasting failure holds their partition instead of losing an invoice. There is no
+  separate dead-letter topic; the outbox and the logs are the record.
 - A service is down: its events wait in Kafka; the others carry on. The api answers without billing
   or insights where it can: a briefing is written from the facts that arrived and is not cached
   until every source answers, and the assistant leaves out invoice facts.

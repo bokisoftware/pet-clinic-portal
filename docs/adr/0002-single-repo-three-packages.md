@@ -4,7 +4,8 @@ Date: 2026-10-13
 
 ## Status
 
-Accepted
+Accepted. Amended by ADR 0016, ADR 0017 and ADR 0020, which add `services/billing`,
+`services/insights` and `services/documents` as further packages.
 
 ## Context
 

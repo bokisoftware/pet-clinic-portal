@@ -4,7 +4,7 @@ Four services share data only through Kafka events and HTTP APIs:
 
 | Service | Language | Owns |
 |---|---|---|
-| `api` (`backend/`) | Node 24, Fastify | clinics, users, pets, appointments, records, knowledge, notifications |
+| `api` (`backend/`) | Node 24, Fastify | clinics, users, pets, appointments, records, messages, medications, knowledge, notifications |
 | `billing` (`services/billing/`) | .NET 10, ASP.NET Core | price lists, invoices, payments |
 | `insights` (`services/insights/`) | Python 3.12, FastAPI | no-show risk, weight trends, demand forecasts, records import |
 | `documents` (`services/documents/`) | Python 3.12, FastAPI | uploaded files and scans, letterheads, PDF templates, PDF invoices and visit reports |
@@ -17,14 +17,14 @@ Broker: `kafka:9092` inside compose (`localhost:9094` from the host). Every mess
 CloudEvents 1.0 structured JSON envelope (`events/envelope.schema.json`); the `data` member
 matches the schema for its `type`. The message key is the `subject`.
 
-| Topic | Producer | Types | Subject (key) |
-|---|---|---|---|
-| `petportal.appointments` | api | `petportal.appointment.{requested,confirmed,completed,cancelled,no_show}.v1` | appointmentId |
-| `petportal.records` | api | `petportal.record.created.v1` | petId |
-| `petportal.pets` | api | `petportal.pet.{created,updated}.v1` | petId |
-| `petportal.messages` | api | `petportal.message.sent.v1` (ids and length, never the text) | conversationId |
-| `petportal.billing` | billing | `petportal.invoice.{issued,paid,void}.v1` | invoiceId |
-| `petportal.insights` | insights | `petportal.insight.weight_anomaly.v1`, `petportal.insight.no_show_risk.v1` | petId / appointmentId |
+| Topic | Producer | Consumers | Types | Subject (key) |
+|---|---|---|---|---|
+| `petportal.appointments` | api | billing, insights, documents | `petportal.appointment.{requested,confirmed,completed,cancelled,no_show}.v1` | appointmentId |
+| `petportal.records` | api | billing, insights | `petportal.record.created.v1` | petId |
+| `petportal.pets` | api | documents | `petportal.pet.{created,updated}.v1` | petId |
+| `petportal.messages` | api | none yet | `petportal.message.sent.v1` (ids and length, never the text) | conversationId |
+| `petportal.billing` | billing | api | `petportal.invoice.{issued,paid,void}.v1` | invoiceId |
+| `petportal.insights` | insights | api | `petportal.insight.weight_anomaly.v1`, `petportal.insight.no_show_risk.v1` | petId / appointmentId |
 
 Data schemas: `events/appointment.v1.schema.json` (every appointment type, `data.status`
 equals the type's status), `events/record.created.v1.schema.json`,

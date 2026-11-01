@@ -4,14 +4,14 @@ A veterinary practice management platform: an owner portal, a clinic portal and 
 over five services in three languages, joined by Kafka.
 
 > **A non-commercial portfolio project and demo.** Every clinic, person and pet is fictional. The
-> demo needs no sign-up, sends no email and only simulates payments. Please don't enter real
-> personal or medical information.
+> demo needs no sign-up, the app sends no email and payments are only simulated. Please don't enter
+> real personal or medical information.
 
 [![ci](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml)
 [![e2e](https://github.com/bojandevelops/petportal/actions/workflows/e2e.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/e2e.yml)
 [![security](https://github.com/bojandevelops/petportal/actions/workflows/security.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/security.yml)
 
-- Latest end-to-end report: https://bojandevelops.github.io/petportal/
+- Latest end-to-end report: https://bojandevelops.github.io/petportal/html/
 - Video walkthrough: coming with the live demo
 - License: MIT
 
@@ -99,7 +99,7 @@ contract, with JSON Schemas that all three languages test against, is in `contra
 cp backend/.env.example backend/.env
 cp .env.example .env    # set MODELS_DIR to the folder with the GGUF files (see Local AI)
 make reset              # databases and Kafka from scratch, migrate, seed
-make up                 # db, Kafka, billing, insights, local models, api (watch) and web (vite)
+make up                 # db, Kafka, the services, local models, api (watch) and web (vite)
 ```
 
 | What | URL |
@@ -112,17 +112,21 @@ make up                 # db, Kafka, billing, insights, local models, api (watch
 | Kafka UI | http://localhost:8085 |
 | Postgres | localhost:5432, user/password `pet_portal`; databases `pet_portal`, `billing`, `insights`, `documents` |
 | Local models | chat 127.0.0.1:8180, embeddings :8181, reranker :8182 |
+| Grafana (`TELEMETRY=1`) | http://127.0.0.1:3001 |
+| api debugger | 127.0.0.1:9229 |
 
-Host ports move with the variables in the root `.env`.
+Host ports move with the variables in the root `.env` (see `.env.example`).
 
 ## Demo data and accounts
 
-`make reset` loads two years of history for four clinics: 14 vets, about 490 owners, 700 pets,
-9,500 appointments and 14,000 records, generated deterministically by `tools/seedgen` (Python).
-Replaying those events gives billing about 8,000 invoices and gives insights its training data.
+`make reset` loads two years of history for four showcase clinics: 14 vets, about 490 owners, 740
+pets, 8,900 appointments and 18,000 records, generated deterministically by `tools/seedgen`
+(Python), plus the 25 small sandbox clinics of the demo. Replaying those events gives billing about
+8,500 invoices and gives insights its training data.
 The login pages have a "Try a demo account" button (`VITE_DEMO_ACCOUNTS=false` hides it; the admin
 entry appears only with `VITE_DEMO_ADMIN=true`, which the dev stack sets). Every seeded password
-is `Passw0rd!`.
+is `Passw0rd!`; sandbox users get a random password at every seed, so a sandbox is reached only
+through Try the demo.
 
 | Role | Log in at | Email |
 |---|---|---|
@@ -134,21 +138,31 @@ is `Passw0rd!`.
 | owner (Max, Pepper) | `/portal/north-paws` | `mia.walker@test.com` |
 | owner (Luna) | `/portal/north-paws` | `sam.rivers@test.com` |
 | owner (Rocky, Kiwi) | `/portal/south-tails` | `noah.reed@test.com` |
+| owner (Biscuit) | `/portal/south-tails` | `sam.rivers@test.com` |
 
 Anyone can create a clinic at `/signup` and becomes its manager; owners sign up at their clinic's
 portal. A client the clinic added has no password until they open the invite link a vet creates on
 the patient page (`/portal/<clinic>/activate`, valid 7 days, one use); signing up with that email
-instead is refused, so knowing someone's email is not enough to see their pet's records. `make seedgen` regenerates `backend/src/domain/seed/generated.json` after a generator
-change.
+instead is refused, so knowing someone's email is not enough to see their pet's records.
+`make seedgen` regenerates `backend/src/domain/seed/generated.json` after a generator change.
 
 ## Demo mode
 
-`DEMO=1` in the root `.env` turns on the public demo (ADR 0023): the login and sign-up pages keep
-working and offer "Try the demo" as the quickest way in. Each visitor leases one of 25 private sandbox clinics for two hours and plays both
-the vet and the pet owner, a banner shows the nightly reset and the AI requests left, tours and
-guided scenarios explain each screen, and AI calls are budgeted per session, per network and per
-day. How to run it, the budgets and the telemetry
-stack: [`docs/demo-mode.md`](docs/demo-mode.md).
+`DEMO=1` in the root `.env` turns on the public demo (ADR 0023). It is optional: sign-up and
+password login keep working, and the login, sign-up and register pages show a "Try the demo"
+callout. `/demo` starts it and `/demo/how-it-works` explains it. Each visitor leases one of 25
+private sandbox clinics (Riverside Vets, Willow Lane Vets and so on) until two hours after their
+last request and plays both the vet and the pet owner. A banner shows the AI requests left, a
+switch between the vet and the owner view, and a Help menu with the portal tour, guided scenarios
+and how the demo works. AI calls are budgeted per session, per network and per day. How to run it
+and the budgets: [`docs/demo-mode.md`](docs/demo-mode.md).
+
+## Telemetry
+
+`TELEMETRY=1` in the root `.env` makes `make up` and `make serve` also start an OpenTelemetry
+Collector, Tempo, Loki, Prometheus and Grafana (ADR 0025). Grafana is on http://127.0.0.1:3001
+with a provisioned Pet Portal dashboard. Only the api is instrumented so far, and it exports from
+the production image (`make serve`); the dev api under `tsx watch` does not load the SDK.
 
 ## What each portal does
 
@@ -156,9 +170,9 @@ stack: [`docs/demo-mode.md`](docs/demo-mode.md).
   and anomalies from insights), records grouped by category with allergy alerts, appointments,
   invoices (with a PDF) and files they or the clinic uploaded; a booking stepper over the
   clinic's real free slots, showing the clinic time when the owner lives in another time zone;
-  messages with the clinic; invoices with payment; an assistant that answers from the pet's
-  records, invoices and the clinic's articles, with sources; account settings with their own time
-  zone, date format and clock.
+  messages with the clinic, with photos and read receipts; invoices with a simulated payment; an
+  assistant that answers from the pet's records, invoices and the clinic's articles, with sources;
+  account settings with their own time zone, date format and clock.
 - **Vets:** Today (own visits, requests to confirm, likely no-shows, invoices to issue); a calendar
   with a week grid and per-vet day columns; booking for a patient on the phone or at the desk
   (confirmed straight away, any vet of the clinic, the clinic's real free slots); patients, including
@@ -236,16 +250,22 @@ latest file. Contains public sector information licensed under the Open Governme
 
 | Command | What |
 |---|---|
-| `make check` | typecheck, lint (ESLint, Stylelint, Prettier), layer rules (dependency-cruiser), component structure, the audit script, unit tests |
+| `make check` | typecheck, lint (ESLint, Stylelint, Prettier), layer rules (dependency-cruiser), component structure, the audit script, api and web unit tests |
 | `make test-int` | api integration tests against a disposable Postgres, including the outbox triggers validated against the event schemas |
-| `make test-e2e` | Playwright against the production images, a desktop and a phone project |
-| `make coverage` | coverage with enforced minimums: api 93% lines (unit + integration), billing 92%, insights 96%, documents 90%, seed generator 98%, web |
-| `make ui-tour` | screenshots of every page at 1440 and 390 px; fails on console errors |
+| `make test-e2e` | Playwright against the production images of the api and web with demo mode on and the fake AI provider, a desktop and a phone project; Kafka, billing, insights and documents are not in that stack, so specs that need billing mock it |
+| `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, billing 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
+| `make seedgen-check` / `make meddata-check` | ruff, mypy and pytest for the two Python tools |
+| `make ui-tour` | screenshots of every page of the running dev stack at 1440 and 390 px; fails on console errors |
 
 Billing: `cd services/billing && ./coverage.sh` (xUnit, Testcontainers Postgres and Kafka).
 Insights: `make -C services/insights check` (ruff, mypy --strict, pytest with Testcontainers).
 Documents: `make -C services/documents check` (same tools; PDF tests need Pango on the host, which
 the image ships).
+
+CI (`.github/workflows/`): `ci` runs `make check`, `make test-int`, api and web coverage, billing,
+insights, documents, seedgen and meddata; `e2e` runs `make test-e2e` and publishes the report to
+GitHub Pages from `main`; `security` runs CodeQL (TypeScript, Python, C#), gitleaks over the
+history, Trivy on the production images and an OWASP ZAP baseline against the end-to-end stack.
 
 ## Commands
 
@@ -256,9 +276,11 @@ Run `make help` for the full list.
 | `make up` / `make down` / `make logs` | start, stop, follow the dev stack |
 | `make reset` | drop the databases and Kafka, migrate, seed |
 | `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration |
-| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, insights and documents (`make -C services/documents openapi` first after changing that service) |
+| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, insights and documents (`make -C services/insights openapi` or `make -C services/documents openapi` first after changing that service) |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
+| `make demo-reset` / `make demo-assets` | the nightly reset (`make reset`, then `make serve`); render the sample referral letter offered for records import |
+| `make seedgen` / `make meddata` | regenerate the seed data; rebuild the medication list |
 | `make lock` / `make clean-deps` | regenerate lockfiles; drop the `node_modules` volumes after a lockfile change |
 
 Package scripts run only inside images. To change a dependency: edit `package.json`, `make lock`,
@@ -266,8 +288,9 @@ then `make clean-deps && make up`.
 
 ## Debugging
 
-- **API:** the dev container runs `tsx watch --inspect=0.0.0.0:9229`; attach with
-  `localRoot: ${workspaceFolder}/backend/src`, `remoteRoot: /app/src`.
+- **API:** the dev container runs `tsx watch --inspect=0.0.0.0:9229`, published on
+  127.0.0.1:9229 only; attach with `localRoot: ${workspaceFolder}/backend/src`,
+  `remoteRoot: /app/src`.
 - **Events:** Kafka UI at http://localhost:8085 shows topics, messages and consumer lag; the api's
   `outbox_events` table shows what is waiting to be published.
 - **Playwright:** traces for failed tests are in `e2e/report/test-results/`, the HTML report in

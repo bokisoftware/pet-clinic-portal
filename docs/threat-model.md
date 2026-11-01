@@ -14,9 +14,11 @@ details typed in despite the warnings).
 
 | Threat | Example | Mitigation | Left over |
 |---|---|---|---|
-| Spoofing | Log in as a seeded showcase vet with the documented demo password | The deployment must change seeded passwords or not seed showcase accounts; the admin console sits behind Cloudflare Access | Open until the deployment round |
+| Spoofing | Log in to a showcase clinic with the password the README publishes | Deliberate: the showcase clinics hold fictional data and reset nightly | Showcase logins are not demo sessions, so the guard does not apply: a visitor can change a showcase password or data and lock others out until the reset |
+| Spoofing | Log in as `admin@test.com` with the published password | The admin entry on the login page appears only in the dev stack; the deployment must change the admin password or put the admin console and its api behind Cloudflare Access | Open until the deployment round |
+| Spoofing | Log in to a leased sandbox directly as its vet or owner (predictable `+demoNN` emails) | Sandbox users get a random password at every seed that nobody knows, so the only way in is a lease | |
 | Spoofing | Reuse a leaked access token after the sandbox moved on | Access tokens live 15 minutes, leases end two idle hours after the last request, the api checks the lease on every request and refresh | Other services check only the token; covered by the TTL being shorter than the lease |
-| Tampering | Lock others out by changing the sandbox vet's password or removing the manager | Guard blocks password, role, clinic and manager changes for demo sessions | |
+| Tampering | Lock others out by changing the sandbox vet's password or removing the manager | Guard blocks password and role changes, creating or deactivating a clinic, deactivating staff and manager changes for demo sessions | |
 | Tampering | Poison a shared knowledge article | Knowledge is admin-only | |
 | Repudiation | Abuse that cannot be traced | Request logs with a hashed network and trace ids; demo sessions record their hashed network | Hashes are salted per deployment, so they cannot be reversed even by the operator |
 | Information disclosure | Read another visitor's sandbox through any service | Clinic-scoped queries everywhere; isolation tests over the api; services check the clinic claim | End-to-end isolation tests across billing and documents are still to come |

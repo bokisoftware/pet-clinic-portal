@@ -4,7 +4,8 @@ Date: 2026-10-18
 
 ## Status
 
-Accepted. Refines section 18.2 (theme) and the route shapes of section 3.
+Accepted. Refines section 18.2 (theme) and the route shapes of section 3. The type scale and the
+phone header were replaced by ADR 0014.
 
 ## Context
 

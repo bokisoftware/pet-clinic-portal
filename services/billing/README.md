@@ -12,8 +12,10 @@ reads no other service's data.
   transaction as its effect, so redelivery is harmless. Unknown types are skipped; messages that
   are not valid CloudEvents are logged and skipped.
 - Keeps a projection of billable records per pet: a vaccination becomes a `VACCINE` line named
-  after the vaccine, a medication record a `MEDICATION` line, a visit one `MEDICATION` line per
-  medication. Weights and notes are ignored.
+  after the vaccine, a medication record a `MEDICATION` line, a lab record a `LAB` line named after
+  the test, an imaging record an `IMAGING` line named after the region, a procedure record a
+  `PROCEDURE` line, a visit one `MEDICATION` line per medication. Other kinds (weights, notes) are
+  ignored.
 - Calendar days are days in the clinic's time zone (`clinicTimezone` from appointment events,
   stored with the clinic's price list; UTC until it is known). They decide which records belong
   to a visit, the invoice's service date and number year, and the months of the summary.
@@ -26,7 +28,7 @@ reads no other service's data.
 - `appointment.no_show`: an issued invoice with a `NO_SHOW` line.
 - Other appointment statuses create no invoice.
 - The first appointment event of a clinic creates its price list: `CONSULT` 4500,
-  `VACCINE` 3500, `MEDICATION` 1500, `NO_SHOW` 2500 cents, `USD` for `America/*` timezones and
+  `VACCINE` 3500, `MEDICATION` 1500, `NO_SHOW` 2500, `LAB` 4000, `IMAGING` 9000, `PROCEDURE` 12000 cents, `USD` for `America/*` timezones and
   `EUR` otherwise. A price list a vet saved before any event starts in `EUR`; the next
   appointment event corrects the currency from the time zone as long as the clinic has no
   invoices. Codes missing from an edited price list fall back to these prices.
@@ -65,8 +67,8 @@ docker run --rm -p 8080:8080 \
 
 The image listens on 8080 as a non-root user. Its `HEALTHCHECK` runs
 `dotnet Billing.Api.dll --health`, which calls `GET /health` on the local port and exits 0 on
-success (Kafka down is still healthy, the database is not). On start the service creates the database if it is missing and
-applies the migrations, retrying until Postgres answers. The Kafka consumer and relay retry
+success (Kafka down is still healthy, the database is not). On start the service creates the
+database if it is missing and applies the migrations, retrying until Postgres answers. The Kafka consumer and relay retry
 with backoff until the broker is reachable; the HTTP API works meanwhile.
 
 Locally: `dotnet run --project src/Billing.Api` with the same settings as environment
@@ -83,6 +85,11 @@ variables.
 | `Billing__AutoIssueGraceMinutes` | `10` | Minimum time a draft exists before auto-issue |
 | `Billing__AutoPayIssuedOlderThanDays` | unset (off) | Demo: pay issued invoices older than this |
 | `Billing__SchedulerIntervalSeconds` | `60` | How often the scheduler runs |
+| `Billing__SchedulerBatchSize` | `200` | Invoices the scheduler issues or pays per step |
+| `Kafka__ConsumerGroupId` | `billing` | Consumer group |
+| `Kafka__BillingTopicPartitions` | `3` | Partitions when the relay creates `petportal.billing` |
+| `Kafka__BillingTopicReplicationFactor` | `1` | Replication factor of that topic |
+| `Kafka__OutboxBatchSize` | `100` | Outbox rows the relay publishes per batch |
 | `Kafka__OutboxPollMilliseconds` | `1000` | Relay poll interval when the outbox is empty |
 
 ## Auth

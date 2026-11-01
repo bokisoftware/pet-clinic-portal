@@ -1,9 +1,12 @@
 # Deploy
 
-Two ways to run the production images outside Docker Compose:
+Two ways to run the production images outside Docker Compose, and the telemetry config compose
+uses:
 
 - `k8s/`: Kubernetes manifests built with kustomize.
 - `podman/`: one pod for `podman kube play`.
+- `telemetry/`: OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana config for
+  `docker-compose.telemetry.yml` (ADR 0025).
 
 Both run the same seven workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
 insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
@@ -91,7 +94,7 @@ exists: `kubectl -n petportal delete job migrate --ignore-not-found`.
 ## Secrets
 
 The Secret `petportal-secrets` holds `POSTGRES_PASSWORD`, `JWT_SECRET` (at least 16 characters;
-the same value signs and verifies tokens in api, billing and insights) and `AI_API_KEY` (optional).
+the same value signs and verifies tokens in api, billing, insights and documents) and `AI_API_KEY` (optional).
 The base generates it from `k8s/base/secrets.env.example`, which holds placeholders. Each overlay
 replaces it with `secretGenerator` and `behavior: replace`: `overlays/local/secrets.dev.env` holds
 the dev values used by compose, `overlays/cluster/secrets.env` is created by hand and never
@@ -130,6 +133,22 @@ This component renders and validates but was not run on a cluster.
 Makefile). Without a local kubectl:
 `make kube-check KUBECTL="docker run --rm -v $PWD/deploy:/deploy:ro -w / registry.k8s.io/kubectl:v1.34.1"`.
 
+## Telemetry
+
+`make up TELEMETRY=1` (or `make serve TELEMETRY=1`) adds the `telemetry` profile from
+`docker-compose.telemetry.yml`, which mounts the files in `telemetry/`:
+
+| File | What |
+|---|---|
+| `telemetry/otel-collector.yaml` | Receives OTLP (4317 gRPC, 4318 HTTP), drops client address attributes, sends traces to Tempo, logs to Loki and exposes metrics for Prometheus |
+| `telemetry/tempo.yaml`, `telemetry/loki.yaml` | Trace and log storage, 72 hours |
+| `telemetry/prometheus.yml` | Scrapes the collector; compose keeps 3 days |
+| `telemetry/grafana/` | Datasources and the dashboard in `grafana/dashboards/petportal.json` |
+
+Grafana listens on http://127.0.0.1:3001 (`GRAFANA_PORT`), anonymous read-only. Only the api sends
+telemetry (`OTEL_EXPORTER_OTLP_ENDPOINT`); billing, insights and documents do not yet. The k8s and
+Podman manifests do not include the telemetry stack.
+
 ## Podman
 
-See `podman/README.md`.
+See [podman/README.md](podman/README.md).

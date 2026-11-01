@@ -17,10 +17,16 @@ with fictional data; there is no bounty.
 - **Service to service:** short-lived tokens with `role: service`, accepted only on internal routes.
 - **Uploads:** size limits, magic-byte checks, images re-encoded without metadata, PDFs and DICOM
   rendered server side.
-- **Public demo:** a guard on account-changing routes, Turnstile,
-  per-network limits on hashed /64 groups, AI budgets with a fallback, nightly reset (ADR 0023).
+- **Public demo:** a guard on account-changing routes for demo sessions, Turnstile, per-network
+  limits on hashed networks (IPv4 address or IPv6 /64), AI budgets with a fallback, nightly reset
+  (ADR 0023).
+- **Seeded accounts:** every seeded account, including the admin and the sandbox users, has the
+  password the README publishes, and password login stays on. That is deliberate for the showcase
+  clinics, which hold only fictional data and reset nightly; what it leaves open is listed in the
+  threat model.
 - **Secrets:** only in untracked `.env` files; gitleaks runs over the whole history in CI.
-- **Supply chain and code:** CodeQL for TypeScript, Python and C#, Trivy on the images, Dependabot,
-  an OWASP ZAP baseline against the running demo.
+- **Supply chain and code:** CodeQL for TypeScript, Python and C#, Trivy on the production images,
+  Dependabot, an OWASP ZAP baseline against the end-to-end stack (production images of the api and
+  web with demo mode on).
 
 The threat model is in [`docs/threat-model.md`](docs/threat-model.md).

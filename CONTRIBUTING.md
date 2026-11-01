@@ -4,10 +4,12 @@
 
 1. Branch from `main` (`feature/…`, `fix/…`). Small pull requests, one concern each.
 2. Run the gates locally before pushing: `make check`, and `make test-int` when you touched the
-   api's data access. Services have their own: `make -C services/insights check`,
-   `make -C services/documents check`, `cd services/billing && ./coverage.sh`.
-3. Open a pull request. CI runs the same gates plus end to end, coverage and security scans; a
-   review from the area's owner (see the team table in the README) is required.
+   api's data access, `make test-e2e` when you touched a page. Services and tools have their own:
+   `make -C services/insights check`, `make -C services/documents check`,
+   `cd services/billing && ./coverage.sh`, `make seedgen-check`, `make meddata-check`.
+3. Open a pull request. CI runs the same gates plus end to end, coverage and security scans (the
+   three workflows in `.github/workflows/`); ask the area's owner (see the team table in the
+   README) for a review.
 4. A decision that changes the architecture, a contract or a security property gets an ADR in
    `docs/adr/` in the same pull request (copy the format of the latest one).
 
@@ -18,12 +20,15 @@
 - **Layers in the api** (ADR 0003): controllers import services, schemas and common; services
   import repositories and common, never other services; the domain imports nothing above it.
   `dependency-cruiser` fails the build otherwise.
-- **The audit** (`make audit`) forbids `any`, `as unknown as`, `process.env` outside
-  `common/config.ts` and `fetch` outside `frontend/src/api/`.
+- **The audit** (`make audit`, `scripts/audit.sh`) forbids `any`, `as unknown as` and `console.*` in the
+  api, `process.env` outside `backend/src/common/config.ts`, `fetch` outside
+  `frontend/src/api/`, inline styles in the frontend, `.only`/`.skip` in tests, `waitForTimeout` in
+  end-to-end tests, and TODO/FIXME (known gaps go in `docs/PROGRESS.md`).
 - **Frontend:** one component per folder with its own CSS file nested under the component's root
   class, MUI components, no inline styles, every page usable at 390 px.
-- **Python:** ruff, ruff format and mypy strict; tests with Testcontainers; coverage minimums.
-- **.NET:** nullable enabled, analyzers as errors, 90% line coverage.
+- **Python:** ruff, ruff format and mypy strict; tests with Testcontainers in the services;
+  coverage minimums.
+- **.NET:** nullable enabled, warnings and analyzers as errors, 90% line coverage.
 - **Contracts:** event payloads change only through `contracts/events/`; every producer and
   consumer tests against the schemas.
 - **Migrations:** `make generate`, then rename the file to say what it does and update
@@ -32,4 +37,4 @@
 ## Commits
 
 Imperative subject under about 70 characters, a body that says why. Never commit `.env` files or
-keys; `.env.example` lists every variable with a safe default.
+keys; `.env.example` and `backend/.env.example` list the variables with safe defaults.

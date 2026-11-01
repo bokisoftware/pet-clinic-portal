@@ -8,22 +8,36 @@ DEMO=1                 # sandbox clinics, Try the demo, banner, budgets (ADR 002
 TELEMETRY=1            # collector, Tempo, Loki, Prometheus, Grafana (ADR 0025)
 ```
 
+`DEMO=1` adds `docker-compose.demo.yml`, which sets `DEMO_MODE=true`, `TRUST_PROXY=true` and
+15-minute access tokens on the api and passes the Turnstile and network settings through. The
+sandboxes are seeded either way; demo mode only offers them.
+
 ```sh
 make reset             # rebuild every database and Kafka, seed the 25 sandboxes
 WEB_PORT=5175 make serve
 ```
 
-Open http://localhost:5175 and press **Try the demo** (or go to `/demo`). Logging in and signing up
-work as usual next to it. Grafana is on http://127.0.0.1:3001
-(localhost only); the dashboard is under Dashboards → Pet Portal.
+Open http://localhost:5175 and press **Try the demo** on the login, sign-up or register page (or
+go to `/demo`); `/demo/how-it-works` explains the demo. Logging in and signing up work as usual next
+to it. `make up` works too, on the dev port.
+
+Inside the demo, the banner shows the AI requests left, a button to view the sandbox as the vet or
+as the pet owner, and a Help menu: a tour of the current portal, the guided scenarios (checklists
+that tick themselves off from the sandbox's data) and how the demo works.
+
+Grafana is on http://127.0.0.1:3001 (localhost only); the dashboard is under Dashboards → Pet
+Portal. Only the api sends telemetry so far, and only from the production image that `make serve`
+runs.
 
 ## Sandbox pool
 
 - `tools/seedgen` writes 25 identical sandboxes into `generated.json` under `sandboxes`: Riverside
-  Vets, Willow Lane Vets and 23 more, two vets (Dr. Maya Lindqvist manages), five owners, six pets, a year of
-  history. Sam Rivera owns Biscuit (weight jumped 11% three days ago) and Miso (FVRCP booster a month
-  overdue, a booster requested for the day after tomorrow, an unread thread). Jordan Blake's Pepper
-  has missed four of seven visits and is booked for 08:00 tomorrow.
+  Vets, Willow Lane Vets and 23 more (slugs `demo-01` to `demo-25`), each with two vets (Dr. Maya
+  Lindqvist manages), five owners, six pets and a year of history. Sam Rivera owns Biscuit (weight
+  jumped about 10% three days ago) and Miso (FVRCP booster a month overdue, a booster requested for
+  the day after tomorrow, an unread thread). Jordan Blake's Pepper has missed five of seven visits
+  and is booked for 08:00 tomorrow. The sample referral letter for records import is
+  `frontend/public/demo/referral-letter.pdf` (`make demo-assets` renders it).
 - The seed shifts sandbox dates by whole days so "tomorrow" stays tomorrow; billing and insights
   build their invoices, weight anomalies and no-show scores from the replayed events, which takes a
   few minutes after a reset.
@@ -48,11 +62,13 @@ work as usual next to it. Grafana is on http://127.0.0.1:3001
 | `DEMO_IP_SALT` | `JWT_SECRET` | salt for the hashed network |
 
 When a budget is spent, AI features answer from the fake provider; responses carry
-`x-ai-fallback: budget` and the banner says the AI requests are used up. Records import runs in the
-insights service and should use its own OpenRouter key with a credit limit set on OpenRouter.
+`x-ai-fallback: budget` and the banner says the AI is used up. Records import runs in the insights
+service outside these budgets. With `AI=openrouter` it uses the same `OPENROUTER_API_KEY`; a public
+deployment should give it its own key with a credit limit set on OpenRouter.
 
 ## What is switched off
 
-For demo sessions: password and role changes, clinic deactivation and manager changes. Sign-up and
-password login stay on for everyone else. No code
-path sends email. Payments are simulated everywhere.
+For demo sessions: password and role changes, creating or deactivating a clinic, deactivating staff
+and manager changes. Sign-up and password login stay on for everyone else, and the seeded accounts
+keep the password the README publishes (see the threat model). No code path sends email. Payments
+are simulated everywhere.

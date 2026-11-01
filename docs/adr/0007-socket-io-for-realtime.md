@@ -4,7 +4,7 @@ Date: 2026-10-13
 
 ## Status
 
-Accepted
+Accepted. Extended by ADR 0024 (read receipts, message events, fan-out across instances).
 
 ## Context
 

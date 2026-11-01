@@ -4,7 +4,7 @@ Date: 2026-10-13
 
 ## Status
 
-Accepted
+Accepted. Extended by ADR 0012 (local models) and ADR 0022 (OpenRouter).
 
 ## Context
 

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { count, sql } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
@@ -67,6 +68,7 @@ export async function runSeed(
 ): Promise<SeedResult> {
   const manifest = loadManifest()
   const passwordHash = await bcrypt.hash(manifest.password, 10)
+  const sandboxPasswordHash = await bcrypt.hash(randomBytes(32).toString('hex'), 10)
 
   const generated = loadGenerated()
   const fixedClinics = clinicRows(manifest)
@@ -93,7 +95,7 @@ export async function runSeed(
         managerIds: generated.managers,
       }
   const sandbox = options.bulk
-    ? sandboxRows(generated.sandboxes, now, timezoneOf, passwordHash)
+    ? sandboxRows(generated.sandboxes, now, timezoneOf, sandboxPasswordHash)
     : { clinics: [], users: [], owners: [], pets: [], appointments: [], records: [] }
   const pool = options.bulk ? sandboxPoolRows(generated.sandboxes) : []
   const clinics = [...fixedClinics, ...bulk.clinics, ...sandbox.clinics]

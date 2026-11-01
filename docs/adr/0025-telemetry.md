@@ -4,7 +4,8 @@ Date: 2026-11-01
 
 ## Status
 
-Accepted. The api is instrumented; billing, insights, documents and error tracking follow.
+Accepted, partly implemented: only the api is instrumented; billing, insights, documents and
+error tracking are not yet.
 
 ## Context
 

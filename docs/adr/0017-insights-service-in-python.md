@@ -4,7 +4,8 @@ Date: 2026-10-31
 
 ## Status
 
-Accepted.
+Accepted. Extended by ADR 0021 (lapsed clients and weekly anomalies). Amended by ADR 0022:
+records import can use OpenRouter instead of the local model.
 
 ## Context
 

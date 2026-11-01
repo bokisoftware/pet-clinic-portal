@@ -1,5 +1,9 @@
 # Progress
 
+The build order below records the original build from `PET_PORTAL_ARCHITECTURE.md`; later work is
+in `docs/plans/` and `docs/adr/`. Known gaps lists what was left open; the audit points here instead
+of TODO comments.
+
 ## Build order (section 19)
 - [x] 01 Repo scaffold
 - [x] 02 Database + seed foundation
@@ -23,7 +27,7 @@
 - [x] 20 Vet brief (API + web)
 - [x] 21 Admin analytics (API + web + e2e)
 - [x] 22 OpenAPI and client review
-- [x] 23 ADRs 0003–0008 (later: 0009 separate entry points, 0010 readable type and short ids, 0011 pet photos in Postgres, 0012 local models in Docker, 0013 no comments in code, 0014 app frame, type and phone forms, 0015 Kafka and outbox, 0016 billing in .NET, 0017 insights in Python, 0018 Kubernetes and Podman)
+- [x] 23 ADRs 0003–0008 (later: 0009 separate entry points, 0010 readable type and short ids, 0011 pet photos in Postgres, 0012 local models in Docker, 0013 no comments in code, 0014 app frame, type and phone forms, 0015 Kafka and outbox, 0016 billing in .NET, 0017 insights in Python, 0018 Kubernetes and Podman, and 0019 to 0025 since)
 - [x] 24 Final acceptance
 
 ## Known gaps

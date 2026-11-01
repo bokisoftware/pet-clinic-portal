@@ -17,6 +17,8 @@ optional `clinicId`, 30 s leeway). Errors are `{"error": {"code", "message"}}`.
 | `GET /api/insights/pets/{petId}/weight-trend` | owner of the pet, vet of its clinic, admin | history, Theil-Sen slope (kg and % per month), last and expected weight, anomaly flag, 90-day projection, verdict |
 | `GET /api/insights/clinics/{clinicId}/forecast` | vet of the clinic, admin | next 28 days with 80% interval and already-booked counts, weekday averages, last 8 weeks of actuals |
 | `GET /api/insights/clinics/{clinicId}/no-show-stats` | vet of the clinic, admin | rate overall, by weekday, by lead-time bucket, by month for 12 months |
+| `GET /api/insights/clinics/{clinicId}/retention` | vet of the clinic, admin, service | active clients (seen in the last year), lapsed clients (seen 1-2 years ago, nothing booked) and the lapsed rate |
+| `GET /api/insights/clinics/{clinicId}/weekly-anomalies` | vet of the clinic, admin, service | bookings, visits, no-shows and cancellations per week in the clinic's time zone, and last week's unusual numbers |
 | `GET /api/insights/model` | vet, admin | latest training run: time, rows, holdout AUC, positive rate, features |
 | `POST /api/insights/records/extract` | vet | multipart `file` (PDF or text/plain, at most 5 MB) to `{records, dropped, sourceChars, truncated}` |
 
@@ -30,7 +32,9 @@ offset). Each envelope id is stored in `processed_events` in the same transactio
 An appointment row only takes a newer event (envelope `time`, then status rank), so replays and
 out-of-order delivery are safe. Unknown types, non-weight records and invalid payloads are skipped.
 
-Publishes to `petportal.insights` (source `/petportal/insights`, key = subject), once per fact:
+Publishes to `petportal.insights` (source `/petportal/insights`, key = subject), once per fact. The
+event is written to `insight_outbox` in the same transaction as the projection change, with an id
+derived from the fact, and a relay publishes it with backoff:
 
 - `petportal.insight.weight_anomaly.v1` when a weight measured in the last 30 days is at least 7%
   and at least 0.3 kg away from the Theil-Sen line of the pet's earlier weights (three or more).
@@ -43,8 +47,8 @@ Logistic regression with standardisation, trained on completed versus no-show ap
 (cancelled are ignored) once there are 200 such rows with both outcomes. Features: lead time,
 local hour and weekday, the owner's prior no-show rate and visit count from earlier appointments
 only, pet age, species, urgency, reason length. AUC is measured on the latest 20% by start time.
-Trains at start, then hourly (every 2 minutes while untrained). Until trained, the probability is
-the clinic's no-show rate shrunk towards 0.08.
+Trains at start, then every `RETRAIN_INTERVAL_SECONDS` (every `UNTRAINED_RETRY_SECONDS` while
+untrained). Until trained, the probability is the clinic's no-show rate shrunk towards 0.08.
 
 ## Configuration
 
@@ -53,12 +57,18 @@ the clinic's no-show rate shrunk towards 0.08.
 | `DATABASE_URL` | `postgresql+psycopg://pet_portal:pet_portal@db:5432/insights` (created if missing, migrated with Alembic at start) |
 | `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` |
 | `KAFKA_ENABLED` | `true` |
+| `KAFKA_GROUP_ID` | `insights` |
 | `JWT_SECRET` | required |
 | `AI_BASE_URL` | `http://llm:8080/v1` |
 | `AI_CHAT_MODEL` | `chat` |
+| `AI_API_KEY` | `local` |
+| `AI_OPENROUTER` | `false` |
 | `AI_REASONING_EFFORT` | `low` |
 | `AI_TIMEOUT_SECONDS` | `60` |
+| `PDF_EXTRACT_TIMEOUT_SECONDS` | `20` |
 | `RETRAIN_INTERVAL_SECONDS` | `3600` |
+| `UNTRAINED_RETRY_SECONDS` | `120` |
+| `DATABASE_CONNECT_TIMEOUT_SECONDS` | `10` |
 | `LOG_LEVEL` | `INFO` |
 
 The service starts without its database or Kafka and keeps retrying both; `/health` reports the state.
@@ -83,7 +93,9 @@ make check
 `make check` runs `ruff check`, `ruff format --check`, `mypy --strict` and pytest with coverage
 (at least 85%). `make test-unit` skips the tests marked `integration`. Contract tests read the JSON
 Schemas from `../../contracts/events`. After changing a route or a response model, run `make openapi`
-to rewrite `openapi.json` (a test fails while it is stale), then regenerate the frontend client.
+to rewrite `openapi.json` through `src/insights/openapi_export.py` (a test fails while it is stale),
+then regenerate the frontend client with `make client` from the repo root. Response models extend
+`CamelModel` in `src/insights/api/schemas.py`, so JSON fields are camelCase.
 
 ## Retrieval evaluation
 

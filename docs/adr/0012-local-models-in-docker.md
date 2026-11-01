@@ -4,7 +4,8 @@ Date: 2026-10-31
 
 ## Status
 
-Accepted. Extends 0006.
+Accepted. Extends 0006. Amended by ADR 0022: OpenRouter can replace the local models; they
+still run in development.
 
 ## Context
 

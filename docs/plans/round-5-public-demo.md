@@ -111,12 +111,20 @@ Done: phases 1 to 7, 9 and 10, and the api part of phase 8 (OpenTelemetry in the
 context through the outbox and Kafka headers, collector, Tempo, Loki, Prometheus, a provisioned
 Grafana dashboard).
 
+Changed on the way (ADR 0023): demo mode is optional. Sign-up, invite activation and password login
+stay on, the login, sign-up and register pages offer "Try the demo" next to them, and the showcase
+clinics are not read only. The banner shows the AI requests left, the vet/owner switch and a Help
+menu (tour, guided scenarios, how the demo works); the nightly reset is explained on
+`/demo/how-it-works`. The end-to-end stack runs the api and web with demo mode on and has no Kafka,
+billing, insights or documents; the ZAP baseline runs against it.
+
 Still open:
 
 - Telemetry in billing (.NET), insights and documents (Python), their outboxes carrying
-  `traceparent` back, GlitchTip error tracking, alerts on the global AI budget.
+  `traceparent` back, GlitchTip error tracking, alerts on the global AI budget. The dev api does not
+  load the telemetry SDK; only the production image exports.
 - The "under the hood" events panel.
-- The documents service in the end-to-end stack, and isolation tests through billing and
+- Billing, insights and documents in the end-to-end stack, and isolation tests through billing and
   documents.
 - Axe and visual regression suites in Playwright.
 - Owner-approved estimates (left over from round 5 features).
