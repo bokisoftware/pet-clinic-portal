@@ -7,7 +7,7 @@ import type { RecordItem } from '../../../../../api/types'
 import { useOwnerWeightTrend } from '../../../../../api/hooks/useOwnerWeightTrend'
 import { EmptyState } from '../../../../../components/EmptyState'
 import { Panel } from '../../../components/Panel'
-import { RecordList } from '../../../components/RecordList'
+import { PetRecordList } from '../../../components/PetRecordList'
 import { VaccinationList } from '../../../components/VaccinationList'
 import { WeightChart } from '../../../components/WeightChart'
 import { WeightVerdict } from '../../../components/WeightVerdict'
@@ -63,7 +63,7 @@ export function PetOverview({ petId, records }: Props) {
           )
         }
       >
-        <RecordList records={records.slice(0, RECENT_SHOWN)} emptyMessage="No records" />
+        <PetRecordList records={records.slice(0, RECENT_SHOWN)} emptyMessage="No records" />
       </Panel>
     </Box>
   )

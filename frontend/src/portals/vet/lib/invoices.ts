@@ -1,4 +1,4 @@
-import { formatCents, type InvoiceStatus } from '../../../api/billing'
+import type { InvoiceStatus } from '../../../api/billing'
 import type { Tone } from '../../../lib/status'
 
 const INVOICE_TONE: Record<InvoiceStatus, Tone> = {
@@ -21,8 +21,4 @@ export function invoiceStatusTone(status: InvoiceStatus): Tone {
 
 export function invoiceStatusLabel(status: InvoiceStatus): string {
   return INVOICE_LABEL[status]
-}
-
-export function money(cents: number | string, currency: string): string {
-  return formatCents(Number(cents), currency)
 }

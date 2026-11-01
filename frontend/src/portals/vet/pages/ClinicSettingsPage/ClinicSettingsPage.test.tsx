@@ -373,6 +373,21 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(screen.queryByRole('button', { name: 'Actions for Dr Marko Manager' })).not.toBeInTheDocument()
   })
 
+  it('shows why a manager role change failed', async () => {
+    server.use(
+      http.patch('/api/v1/clinics/:id/staff/:userId', () =>
+        HttpResponse.json(
+          { error: { code: 'FORBIDDEN', message: 'Keep at least one manager' } },
+          { status: 403 },
+        ),
+      ),
+    )
+    const { user } = renderAs(managerUser)
+    await sectionLoaded()
+    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }))
+    expect(await screen.findByTestId('team-role-error')).toHaveTextContent('Keep at least one manager')
+  })
+
   it('changes the password after validating the repeat and reports server errors', async () => {
     const { user } = renderAs(vetUser)
     await sectionLoaded()

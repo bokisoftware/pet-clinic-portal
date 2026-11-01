@@ -12,7 +12,6 @@ import TablePagination from '@mui/material/TablePagination'
 import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import { Link as RouterLink, useSearchParams } from 'react-router'
 import { formatCents, type InvoiceStatus, type InvoiceSummary } from '../../../../api/billing'
 import { formatDate } from '../../../../api/format'
@@ -30,6 +29,7 @@ import { StatusDot } from '../../../../components/StatusDot'
 import type { Tone } from '../../../../lib/status'
 import { toShortId } from '../../../../lib/ids'
 import { RevenueChart } from './RevenueChart'
+import { usePhone } from '../../../../lib/usePhone'
 
 const STATUSES: { value: InvoiceStatus; label: string; tone: Tone }[] = [
   { value: 'draft', label: 'Draft', tone: 'neutral' },
@@ -54,7 +54,7 @@ function invoiceHref(invoice: InvoiceSummary): string {
 }
 
 export function BillingPage() {
-  const phone = useMediaQuery('(max-width: 719px)', { noSsr: true })
+  const phone = usePhone()
   const [params, setParams] = useSearchParams()
   const statusParam = params.get('status')
   const status = STATUSES.find((s) => s.value === statusParam)?.value

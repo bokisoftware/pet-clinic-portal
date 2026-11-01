@@ -8,6 +8,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import CloseIcon from '@mui/icons-material/Close'
 import clsx from 'clsx'
+import { cssVars } from '../../lib/cssVars'
 import type { TourStep } from '../../lib/tours'
 
 type Props = {
@@ -23,6 +24,7 @@ type Box = { top: number; left: number; width: number; height: number }
 
 const FIND_ATTEMPTS = 20
 const FIND_INTERVAL_MS = 50
+const SPOTLIGHT_PAD = 4
 
 function boxOf(element: Element | null): Box | null {
   if (!element) return null
@@ -142,13 +144,12 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'rig
         <div
           className="tour-spotlight"
           aria-hidden="true"
-          ref={(el) => {
-            if (!el) return
-            el.style.setProperty('--tour-top', `${box.top - 4}px`)
-            el.style.setProperty('--tour-left', `${box.left - 4}px`)
-            el.style.setProperty('--tour-width', `${box.width + 8}px`)
-            el.style.setProperty('--tour-height', `${box.height + 8}px`)
-          }}
+          ref={cssVars({
+            '--tour-top': `${box.top - SPOTLIGHT_PAD}px`,
+            '--tour-left': `${box.left - SPOTLIGHT_PAD}px`,
+            '--tour-width': `${box.width + 2 * SPOTLIGHT_PAD}px`,
+            '--tour-height': `${box.height + 2 * SPOTLIGHT_PAD}px`,
+          })}
         />
       )}
       {anchor ? (

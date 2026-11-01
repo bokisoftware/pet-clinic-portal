@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form'
-import { ApiError, fieldErrorsOf } from '../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../api/client'
 import { useSaveBarSection } from './saveBar'
 
 export function applyServerErrors<T extends FieldValues>(form: UseFormReturn<T>, error: unknown): void {
@@ -15,7 +15,7 @@ export function applyServerErrors<T extends FieldValues>(form: UseFormReturn<T>,
   }
   if (!placed)
     form.setError('root', {
-      message: error instanceof ApiError ? error.message : 'Saving failed. Try again.',
+      message: errorMessage(error, SAVE_FAILED),
     })
 }
 

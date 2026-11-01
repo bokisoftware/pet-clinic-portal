@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { invoiceStatusLabel, invoiceStatusTone, money } from './invoices'
+import { invoiceStatusLabel, invoiceStatusTone } from './invoices'
+import { formatCents } from '../../../api/billing'
 
 describe('vet invoice helpers', () => {
   it('labels and colours every invoice status', () => {
@@ -13,6 +14,6 @@ describe('vet invoice helpers', () => {
   })
 
   it('formats string cents as money', () => {
-    expect(money('1999', 'USD')).toBe('$19.99')
+    expect(formatCents('1999', 'USD')).toBe('$19.99')
   })
 })

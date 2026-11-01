@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
 import type { CreateRecordInput } from '../types'
+import { PATIENTS_KEY } from './usePatients'
 
 export const recordsKey = (petId: string) => ['pets', petId, 'records'] as const
 
@@ -25,7 +26,7 @@ export function useCreateRecord(petId: string) {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: recordsKey(petId) }),
-        queryClient.invalidateQueries({ queryKey: ['patients', petId, 'synopsis'] }),
+        queryClient.invalidateQueries({ queryKey: [...PATIENTS_KEY, petId, 'synopsis'] }),
       ]),
   })
 }

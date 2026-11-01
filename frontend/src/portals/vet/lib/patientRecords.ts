@@ -1,5 +1,6 @@
 import { isRecordKind, RECORD_KINDS, describeRecord } from '../../../lib/records'
 import type { CreateRecordInput, RecordItem, RecordKind } from '../../../api/types'
+import { DAY_MS } from '../../../api/format'
 
 export const VET_RECORD_KINDS: readonly RecordKind[] = RECORD_KINDS
 
@@ -13,7 +14,6 @@ export type VaccinationStatus = {
 }
 
 const DUE_SOON_DAYS = 30
-const DAY_MS = 24 * 60 * 60 * 1000
 
 export function vaccinationStatuses(records: RecordItem[], today: Date = new Date()): VaccinationStatus[] {
   const latest = new Map<string, VaccinationStatus>()

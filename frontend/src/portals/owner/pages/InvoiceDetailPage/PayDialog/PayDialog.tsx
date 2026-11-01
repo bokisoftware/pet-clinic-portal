@@ -7,7 +7,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import Typography from '@mui/material/Typography'
-import { ApiError } from '../../../../../api/client'
+import { errorMessage } from '../../../../../api/client'
 
 type Props = { open: boolean; amount: string; busy: boolean; onPay: () => Promise<void>; onClose: () => void }
 
@@ -23,7 +23,7 @@ export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
     try {
       await onPay()
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : 'The payment did not go through.')
+      setError(errorMessage(failure, 'The payment did not go through.'))
     }
   }
 

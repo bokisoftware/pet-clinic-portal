@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { billingApi, type PriceListItem } from '../billing'
 import { unwrap } from '../client'
+import { BILLING_KEY } from './useClinicBilling'
 
-export const PRICE_LIST_KEY = ['billing', 'price-list'] as const
+export const PRICE_LIST_KEY = [...BILLING_KEY, 'price-list'] as const
 
 export function usePriceList(enabled = true) {
   return useQuery({

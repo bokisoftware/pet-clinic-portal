@@ -52,12 +52,16 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   })
 
   async function copy() {
-    await navigator.clipboard.writeText(portalUrl)
-    setCopied(true)
+    try {
+      await navigator.clipboard.writeText(portalUrl)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
   }
 
   return (
-    <SettingsSection id="general" title="Clinic">
+    <SettingsSection id="general" title="Clinic" className="general-section">
       {!canEdit && <Alert severity="info">Only a clinic manager can change these.</Alert>}
       <Controller
         name="name"

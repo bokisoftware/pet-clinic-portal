@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
 import type { Pet } from '../types'
+import { PATIENTS_KEY } from './usePatients'
+import { PETS_KEY } from './usePets'
 
 export type PhotoScope = 'pets' | 'patients'
 
@@ -31,8 +33,8 @@ export function usePetPhotoUrl(scope: PhotoScope, pet: PhotoRef, clinicId?: stri
 }
 
 function invalidatePets(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: ['pets'] })
-  void queryClient.invalidateQueries({ queryKey: ['patients'] })
+  void queryClient.invalidateQueries({ queryKey: PETS_KEY })
+  void queryClient.invalidateQueries({ queryKey: PATIENTS_KEY })
 }
 
 export function useUploadPetPhoto(scope: PhotoScope, petId: string, clinicId?: string) {

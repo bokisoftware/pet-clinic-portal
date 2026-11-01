@@ -8,6 +8,7 @@ export type DemoRole = 'vet' | 'owner'
 export type TutorialPortal = 'owner' | 'vet' | 'admin'
 export type TutorialState = 'finished' | 'skipped'
 
+export const DEMO_SESSION_KEY = ['demo', 'session'] as const
 const SESSION_REFRESH_MS = 60 * 1000
 
 export function useDemoConfig() {
@@ -23,10 +24,10 @@ export function useDemoSession(enabled: boolean) {
   const queryClient = useQueryClient()
   const fellBack = useSyncExternalStore(subscribeAiFallback, aiFallbackUsed, aiFallbackUsed)
   useEffect(() => {
-    if (fellBack) void queryClient.invalidateQueries({ queryKey: ['demo', 'session'] })
+    if (fellBack) void queryClient.invalidateQueries({ queryKey: DEMO_SESSION_KEY })
   }, [fellBack, queryClient])
   return useQuery({
-    queryKey: ['demo', 'session'],
+    queryKey: DEMO_SESSION_KEY,
     enabled,
     refetchInterval: SESSION_REFRESH_MS,
     queryFn: async () => unwrap(await api.GET('/api/v1/demo/session')),

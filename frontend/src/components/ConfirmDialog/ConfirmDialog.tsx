@@ -7,7 +7,7 @@ import DialogContentText from '@mui/material/DialogContentText'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
-import { ApiError } from '../../api/client'
+import { errorMessage } from '../../api/client'
 
 type Props = {
   open: boolean
@@ -39,7 +39,7 @@ export function ConfirmDialog({
     try {
       await onConfirm()
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : 'That did not work. Try again.')
+      setError(errorMessage(failure, 'That did not work. Try again.'))
     }
   }
 

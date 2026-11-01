@@ -7,29 +7,40 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined'
 import HelpIcon from '@mui/icons-material/HelpOutlineOutlined'
 import TourIcon from '@mui/icons-material/TourOutlined'
 import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
 import InfoIcon from '@mui/icons-material/InfoOutlined'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
-import { useDemoSession } from '../../api/hooks/useDemo'
+import { useDemoSession, type DemoRole } from '../../api/hooks/useDemo'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { markRoute } from '../../lib/scenarios'
 import { requestTour, type TourPortal } from '../../lib/tours'
 import { ScenariosPanel } from '../ScenariosPanel'
+import { usePhone } from '../../lib/usePhone'
+
+const SWITCH_LABELS: Record<DemoRole, { full: string; short: string }> = {
+  owner: { full: 'View as pet owner', short: 'Owner' },
+  vet: { full: 'View as vet', short: 'Vet' },
+}
+
+function aiLabel(session: { aiExhausted: boolean; aiCallsLeft: number } | undefined): string | null {
+  if (!session) return null
+  return session.aiExhausted ? 'AI used up' : `${session.aiCallsLeft} AI requests left`
+}
 
 export function DemoBanner() {
   const { user, switchDemo } = useAuth()
   const navigate = useNavigate()
   const session = useDemoSession(user?.demo === true)
   const [switching, setSwitching] = useState(false)
+  const [switchFailed, setSwitchFailed] = useState(false)
   const [scenarios, setScenarios] = useState(false)
   const [help, setHelp] = useState<HTMLElement | null>(null)
   const { pathname } = useLocation()
-  const phone = useMediaQuery('(max-width: 719px)', { noSsr: true })
+  const phone = usePhone()
   const root = useRef<HTMLElement | null>(null)
   const demo = user?.demo === true
 
@@ -54,18 +65,17 @@ export function DemoBanner() {
   if (!user?.demo) return null
 
   const portal: TourPortal = user.role
-  const target = user.role === 'owner' ? 'vet' : 'owner'
-  const ai = session.data
-    ? session.data.aiExhausted
-      ? 'AI used up'
-      : `${session.data.aiCallsLeft} AI requests left`
-    : null
+  const target: DemoRole = user.role === 'owner' ? 'vet' : 'owner'
+  const ai = switchFailed ? 'Switching failed. Try again.' : aiLabel(session.data)
 
   async function onSwitch() {
     setSwitching(true)
+    setSwitchFailed(false)
     try {
       const me = await switchDemo(target)
       void navigate(homeFor(me), { replace: true })
+    } catch {
+      setSwitchFailed(true)
     } finally {
       setSwitching(false)
     }
@@ -112,7 +122,7 @@ export function DemoBanner() {
           disabled={switching}
           data-testid="demo-switch-button"
         >
-          {target === 'owner' ? (phone ? 'Owner' : 'View as pet owner') : phone ? 'Vet' : 'View as vet'}
+          {phone ? SWITCH_LABELS[target].short : SWITCH_LABELS[target].full}
         </Button>
       </Stack>
       <Menu

@@ -14,12 +14,13 @@ import SendIcon from '@mui/icons-material/SendOutlined'
 import PhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import clsx from 'clsx'
 import { Link as RouterLink } from 'react-router'
-import { ApiError } from '../../api/client'
+import { errorMessage } from '../../api/client'
 import { formatDateTime } from '../../api/format'
 import type { ConversationDetail } from '../../api/types'
 import { StatusDot } from '../StatusDot'
 import { DemoWarning } from '../DemoWarning'
 import { MessageImage } from '../MessageImage'
+import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos'
 
 type Props = {
   detail: ConversationDetail
@@ -31,9 +32,6 @@ type Props = {
   onSendPhoto?: ((file: File) => Promise<void>) | undefined
   onDraft?: (() => Promise<string>) | undefined
 }
-
-const PHOTO_TYPES = 'image/jpeg,image/png,image/webp,image/avif'
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
 export function ConversationThread({
   detail,
@@ -71,7 +69,7 @@ export function ConversationThread({
       await onSend(text)
       setBody('')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'The message was not sent. Try again.')
+      setError(errorMessage(err, 'The message was not sent. Try again.'))
     } finally {
       setSending(false)
     }
@@ -89,7 +87,7 @@ export function ConversationThread({
     try {
       await onSendPhoto(file)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'The photo was not sent. Try again.')
+      setError(errorMessage(err, 'The photo was not sent. Try again.'))
     } finally {
       setSending(false)
     }
@@ -102,7 +100,7 @@ export function ConversationThread({
     try {
       setBody(await onDraft())
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No draft this time. Write the reply yourself.')
+      setError(errorMessage(err, 'No draft this time. Write the reply yourself.'))
     } finally {
       setDrafting(false)
     }

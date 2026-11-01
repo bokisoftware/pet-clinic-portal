@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Alert from '@mui/material/Alert'
 import Autocomplete from '@mui/material/Autocomplete'
 import TextField from '@mui/material/TextField'
-import { ApiError } from '../../../../api/client'
+import { errorMessage } from '../../../../api/client'
 import { dateIsoIn } from '../../../../api/format'
 import { useCreateAppointment } from '../../../../api/hooks/useAppointments'
 import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics'
@@ -77,7 +77,7 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
       onBooked(booked)
     } catch (err) {
       setStartsAt(undefined)
-      setErrors({ root: err instanceof ApiError ? err.message : 'Booking failed. Try again.' })
+      setErrors({ root: errorMessage(err, 'Booking failed. Try again.') })
     }
   }
 

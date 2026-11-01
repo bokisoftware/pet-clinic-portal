@@ -11,7 +11,7 @@ import Stepper from '@mui/material/Stepper'
 import TextField from '@mui/material/TextField'
 import clsx from 'clsx'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ApiError } from '../../../../api/client'
+import { errorMessage } from '../../../../api/client'
 import { clinicTimeNote, formatTime, todayIso } from '../../../../api/format'
 import { useCreateAppointment } from '../../../../api/hooks/useAppointments'
 import { useClinicStaff, useClinicTimeZone } from '../../../../api/hooks/useClinics'
@@ -71,7 +71,7 @@ export function BookAppointmentPage() {
       })
       void navigate(appointmentsUrl)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Booking failed. Try again.')
+      setError(errorMessage(err, 'Booking failed. Try again.'))
       setStartsAt(undefined)
     }
   }

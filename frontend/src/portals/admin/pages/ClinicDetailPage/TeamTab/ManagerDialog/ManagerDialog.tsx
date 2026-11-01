@@ -7,7 +7,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogTitle from '@mui/material/DialogTitle'
-import { ApiError } from '../../../../../../api/client'
+import { errorMessage } from '../../../../../../api/client'
 import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam'
 
 type Props = {
@@ -34,7 +34,7 @@ export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
     try {
       await onConfirm(shown)
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : 'That did not work. Try again.')
+      setError(errorMessage(failure, 'That did not work. Try again.'))
     }
   }
 

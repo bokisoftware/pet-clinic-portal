@@ -11,7 +11,7 @@ import { PetAvatar } from '../../../../components/PetAvatar'
 import { StatusDot } from '../../../../components/StatusDot'
 import type { Tone } from '../../../../lib/status'
 import { toShortId } from '../../../../lib/ids'
-import { formatCalendarDate } from '../../lib/dates'
+import { formatCalendarDate } from '../../../../api/format'
 import type { VaccinationDue, VaccinationState } from '../../lib/vaccinations'
 
 type Props = { vaccinations: VaccinationDue[]; pets?: Pet[]; bookable?: boolean }

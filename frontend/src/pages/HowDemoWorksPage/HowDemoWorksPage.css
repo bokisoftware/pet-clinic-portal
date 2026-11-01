@@ -1,25 +1,4 @@
 .how-demo-works-page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 32px 0;
-  background: var(--mui-palette-background-default);
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 32px;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--mui-palette-primary-main);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
   .section {
     display: flex;
     flex-direction: column;
@@ -41,15 +20,5 @@
   .actions {
     align-items: center;
     gap: 16px;
-  }
-
-  @media (width <= 719px) {
-    padding: 16px 0;
-
-    .card {
-      padding: 8px 0;
-      border: 0;
-      background: transparent;
-    }
   }
 }

@@ -1,4 +1,4 @@
-import './HoursSection.css'
+import './AdminHoursSection.css'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Alert from '@mui/material/Alert'
@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { ApiError, fieldErrorsOf } from '../../../../../../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client'
 import { useUpdateClinic } from '../../../../../../api/hooks/useAdmin'
 import type { Clinic } from '../../../../../../api/types'
 import {
@@ -37,7 +37,7 @@ function hoursOf(clinic: Clinic): HoursValues {
 
 type Props = { clinic: Clinic }
 
-export function HoursSection({ clinic }: Props) {
+export function AdminHoursSection({ clinic }: Props) {
   const update = useUpdateClinic()
   const form = useForm<HoursValues>({ defaultValues: hoursOf(clinic) })
   const { isDirty } = form.formState
@@ -57,13 +57,7 @@ export function HoursSection({ clinic }: Props) {
         saved = true
       } catch (err) {
         const detail = fieldErrorsOf(err)[0]
-        form.setError('root', {
-          message: detail
-            ? detail.message
-            : err instanceof ApiError
-              ? err.message
-              : 'Saving failed. Try again.',
-        })
+        form.setError('root', { message: detail?.message ?? errorMessage(err, SAVE_FAILED) })
       }
     })()
     return saved
@@ -73,7 +67,7 @@ export function HoursSection({ clinic }: Props) {
 
   return (
     <SettingsSection id="hours" title="Opening hours">
-      <List disablePadding className="hours-section">
+      <List disablePadding className="admin-hours-section">
         {DAYS.map((day) => {
           const open = hours[day.key].open
           return (

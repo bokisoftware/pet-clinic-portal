@@ -8,13 +8,13 @@ import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import CloseIcon from '@mui/icons-material/Close'
 import DownloadIcon from '@mui/icons-material/DownloadOutlined'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
 import ZoomOutIcon from '@mui/icons-material/ZoomOut'
 import { cssVars } from '../../lib/cssVars'
 import { ErrorState } from '../ErrorState'
+import { usePhone } from '../../lib/usePhone'
 
 type Props = {
   open: boolean
@@ -26,11 +26,10 @@ type Props = {
   onClose: () => void
 }
 
-const PHONE_QUERY = '(max-width: 719px)'
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3]
 
 export function FileViewerDialog({ open, title, subtitle, kind, load, filename, onClose }: Props) {
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   const [url, setUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [zoom, setZoom] = useState(2)

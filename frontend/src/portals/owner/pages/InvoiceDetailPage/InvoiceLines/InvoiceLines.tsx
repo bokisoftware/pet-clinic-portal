@@ -7,14 +7,14 @@ import TableContainer from '@mui/material/TableContainer'
 import TableFooter from '@mui/material/TableFooter'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
-import useMediaQuery from '@mui/material/useMediaQuery'
-import type { InvoiceDetail } from '../../../../../api/billing'
-import { money } from '../../../lib/invoices'
+import { formatCents, type InvoiceDetail } from '../../../../../api/billing'
+
+import { usePhone } from '../../../../../lib/usePhone'
 
 type Props = { invoice: InvoiceDetail }
 
 export function InvoiceLines({ invoice }: Props) {
-  const phone = useMediaQuery('(max-width: 719px)', { noSsr: true })
+  const phone = usePhone()
   return (
     <TableContainer component={Paper} variant="outlined" className="invoice-lines table-scroll">
       <Table size="small">
@@ -36,16 +36,16 @@ export function InvoiceLines({ invoice }: Props) {
               <TableCell className="description">
                 {line.description}
                 <span className="unit">
-                  {line.quantity} × {money(line.unitPriceCents, invoice.currency)}
+                  {line.quantity} × {formatCents(line.unitPriceCents, invoice.currency)}
                 </span>
               </TableCell>
               <TableCell align="right" className="qty">
                 {line.quantity}
               </TableCell>
               <TableCell align="right" className="price">
-                {money(line.unitPriceCents, invoice.currency)}
+                {formatCents(line.unitPriceCents, invoice.currency)}
               </TableCell>
-              <TableCell align="right">{money(line.totalCents, invoice.currency)}</TableCell>
+              <TableCell align="right">{formatCents(line.totalCents, invoice.currency)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -55,7 +55,7 @@ export function InvoiceLines({ invoice }: Props) {
               Total
             </TableCell>
             <TableCell align="right" data-testid="invoice-total">
-              {money(invoice.totalCents, invoice.currency)}
+              {formatCents(invoice.totalCents, invoice.currency)}
             </TableCell>
           </TableRow>
         </TableFooter>

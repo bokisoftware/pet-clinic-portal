@@ -4,12 +4,12 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useParams } from 'react-router'
-import type { InvoiceSummary } from '../../../../api/billing'
+import { formatCents, type InvoiceSummary } from '../../../../api/billing'
 import { formatDate } from '../../../../api/format'
 import { DataTable, type Column } from '../../../../components/DataTable/DataTable'
 import { StatusDot } from '../../../../components/StatusDot'
 import { toShortId } from '../../../../lib/ids'
-import { invoiceLabel, invoiceTone, money } from '../../lib/invoices'
+import { invoiceLabel, invoiceTone } from '../../lib/invoices'
 
 type Props = {
   invoices: InvoiceSummary[]
@@ -62,7 +62,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
       sortValue: (i) => Number(i.totalCents),
       render: (i) => (
         <Typography component="span" variant="body2" className="amount">
-          {money(i.totalCents, i.currency)}
+          {formatCents(i.totalCents, i.currency)}
         </Typography>
       ),
     },
@@ -88,7 +88,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
             <Stack direction="row" className="card-row">
               <Typography variant="subtitle1">{i.number}</Typography>
               <Typography variant="subtitle1" className="amount">
-                {money(i.totalCents, i.currency)}
+                {formatCents(i.totalCents, i.currency)}
               </Typography>
             </Stack>
             <Stack direction="row" className="card-row">

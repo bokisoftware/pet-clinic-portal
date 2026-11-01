@@ -29,7 +29,7 @@ export function DemoCallout() {
         <Link
           component={RouterLink}
           to="/demo/how-it-works"
-          className="how"
+          variant="body2"
           data-testid="how-demo-works-link"
         >
           How it works

@@ -9,7 +9,7 @@ import type { Pet } from '../../../../api/types'
 import { PetAvatar } from '../../../../components/PetAvatar'
 import { toShortId } from '../../../../lib/ids'
 import { describeAge } from '../../../../lib/pets'
-import { speciesLabel } from '../../lib/pets'
+import { speciesLabel } from '../../../../lib/pets'
 
 type Props = { pet: Pet }
 

@@ -1,9 +1,9 @@
-import './ProfileSection.css'
+import './AccountProfileSection.css'
 import { useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
-import { ApiError, fieldErrorsOf } from '../../../../../api/client'
+import { errorMessage, fieldErrorsOf } from '../../../../../api/client'
 import { useUpdateOwnerProfile } from '../../../../../api/hooks/useOwnerAccount'
 import type { Me } from '../../../../../api/types'
 import { SettingsSection } from '../../../../../components/SettingsSection'
@@ -18,7 +18,7 @@ function valuesOf(profile: Me): Values {
   return { displayName: profile.displayName, phone: profile.phone ?? '' }
 }
 
-export function ProfileSection({ profile }: Props) {
+export function AccountProfileSection({ profile }: Props) {
   const update = useUpdateOwnerProfile()
   const [saved, setSaved] = useState(() => valuesOf(profile))
   const [values, setValues] = useState(saved)
@@ -51,7 +51,7 @@ export function ProfileSection({ profile }: Props) {
       }
       setErrors(fields)
       if (Object.keys(fields).length === 0) {
-        setFailure(err instanceof ApiError ? err.message : 'Your profile could not be saved.')
+        setFailure(errorMessage(err, 'Your profile could not be saved.'))
       }
       return false
     }
@@ -72,7 +72,7 @@ export function ProfileSection({ profile }: Props) {
 
   return (
     <SettingsSection id="profile" title="Profile">
-      <Stack className="profile-section">
+      <Stack className="account-profile-section">
         <TextField
           label="Name"
           value={values.displayName}

@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Alert from '@mui/material/Alert'
 import Skeleton from '@mui/material/Skeleton'
 import TextField from '@mui/material/TextField'
-import { ApiError } from '../../../../api/client'
+import { errorMessage } from '../../../../api/client'
 import { useClientInvite } from '../../../../api/hooks/useClients'
 import { FormSheet } from '../../../../components/FormSheet'
 
@@ -56,7 +56,7 @@ export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied
       {invite.isPending && <Skeleton variant="rounded" height={56} />}
       {invite.isError && (
         <Alert severity="error" data-testid="invite-error">
-          {invite.error instanceof ApiError ? invite.error.message : 'The invite link could not be created.'}
+          {errorMessage(invite.error, 'The invite link could not be created.')}
         </Alert>
       )}
       {invite.data && (

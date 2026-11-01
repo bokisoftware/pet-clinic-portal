@@ -17,6 +17,6 @@ export const billingApi = createClient<paths>({
 })
 billingApi.use(authMiddleware)
 
-export function formatCents(cents: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100)
+export function formatCents(cents: number | string, currency: string): string {
+  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(cents) / 100)
 }

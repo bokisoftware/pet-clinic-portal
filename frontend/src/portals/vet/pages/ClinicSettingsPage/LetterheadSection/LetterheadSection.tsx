@@ -7,7 +7,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import ImageIcon from '@mui/icons-material/ImageOutlined'
-import { ApiError } from '../../../../../api/client'
+import { errorMessage } from '../../../../../api/client'
 import type { Letterhead } from '../../../../../api/documents'
 import { useLetterheadLogo, useSaveLetterhead, useUploadLogo } from '../../../../../api/hooks/useDocuments'
 import { SettingsSection } from '../../../../../components/SettingsSection'
@@ -88,7 +88,7 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     try {
       await uploadLogo.mutateAsync(file)
     } catch (err) {
-      setLogoError(err instanceof ApiError ? err.message : 'The logo could not be uploaded.')
+      setLogoError(errorMessage(err, 'The logo could not be uploaded.'))
     }
   }
 
@@ -113,6 +113,7 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
           type="file"
           accept="image/png,image/jpeg"
           className="file-input"
+          aria-label="Logo file"
           onChange={(event: ChangeEvent<HTMLInputElement>) => void onLogo(event)}
           data-testid="logo-input"
         />

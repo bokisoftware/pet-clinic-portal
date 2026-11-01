@@ -26,6 +26,7 @@ import { PortalTour } from '../PortalTour'
 import type { Clinic } from '../../api/types'
 import { describeTodayHours } from '../../lib/clinic'
 import { regionalKey } from '../../lib/regional'
+import { usePhone } from '../../lib/usePhone'
 
 export type NavItem = {
   to: string
@@ -42,14 +43,13 @@ type Props = {
   clinic?: Clinic | undefined
 }
 
-const PHONE_QUERY = '(max-width: 719px)'
 const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)'
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const { user, logout, switchRole } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   const rail = useMediaQuery(RAIL_QUERY, { noSsr: true })
   const [menuOpen, setMenuOpen] = useState(false)
   const [touring, setTouring] = useState(false)

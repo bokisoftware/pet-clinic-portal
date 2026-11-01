@@ -1,12 +1,11 @@
-import type { Pet } from '../api/types'
-
-const DAY = 24 * 60 * 60 * 1000
+import { DAY_MS } from '../api/format'
+import type { Pet, PetSpecies } from '../api/types'
 
 export function describeAge(birthDate: string | null, now: Date = new Date()): string | null {
   if (!birthDate) return null
   const born = new Date(`${birthDate}T00:00:00Z`)
   if (Number.isNaN(born.getTime())) return null
-  const days = Math.floor((now.getTime() - born.getTime()) / DAY)
+  const days = Math.floor((now.getTime() - born.getTime()) / DAY_MS)
   if (days < 0) return null
   if (days < 14) return 'newborn'
   if (days < 61) return plural(Math.floor(days / 7), 'week')
@@ -24,4 +23,21 @@ function plural(n: number, unit: string): string {
 export function sexLabel(sex: Pet['sex']): string | null {
   if (sex === 'unknown') return null
   return sex === 'male' ? 'Male' : 'Female'
+}
+
+const SPECIES_LABEL: Record<PetSpecies, string> = {
+  dog: 'Dog',
+  cat: 'Cat',
+  rabbit: 'Rabbit',
+  bird: 'Bird',
+  reptile: 'Reptile',
+  other: 'Other',
+}
+
+function isSpecies(value: string): value is PetSpecies {
+  return value in SPECIES_LABEL
+}
+
+export function speciesLabel(species: string): string {
+  return isSpecies(species) ? SPECIES_LABEL[species] : species
 }

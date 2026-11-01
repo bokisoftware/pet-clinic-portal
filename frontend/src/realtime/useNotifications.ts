@@ -9,6 +9,10 @@ import {
   useNotificationListQuery,
   useUnreadCountQuery,
 } from '../api/hooks/useNotificationsApi'
+import { APPOINTMENTS_KEY } from '../api/hooks/useAppointments'
+import { CONVERSATIONS_KEY } from '../api/hooks/useConversations'
+import { PATIENTS_KEY } from '../api/hooks/usePatients'
+import { PETS_KEY } from '../api/hooks/usePets'
 import type { Notification } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { socket } from './socket'
@@ -31,12 +35,12 @@ export function useNotifications() {
           : page,
       )
       if (notification.kind.startsWith('appointment.'))
-        void queryClient.invalidateQueries({ queryKey: ['appointments'] })
+        void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY })
       if (notification.kind === 'message.received')
-        void queryClient.invalidateQueries({ queryKey: ['conversations'] })
+        void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY })
       if (notification.kind === 'record.created') {
-        void queryClient.invalidateQueries({ queryKey: ['pets'] })
-        void queryClient.invalidateQueries({ queryKey: ['patients'] })
+        void queryClient.invalidateQueries({ queryKey: PETS_KEY })
+        void queryClient.invalidateQueries({ queryKey: PATIENTS_KEY })
       }
     }
     const onCount = ({ count }: { count: number }) => {

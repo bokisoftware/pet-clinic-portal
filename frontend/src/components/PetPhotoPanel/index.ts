@@ -1,1 +1,0 @@
-export { PetPhotoPanel } from './PetPhotoPanel'

@@ -11,7 +11,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import MoreIcon from '@mui/icons-material/MoreVert'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router'
-import { ApiError } from '../../../../api/client'
+import { errorMessage } from '../../../../api/client'
 import { useAppointments } from '../../../../api/hooks/useAppointments'
 import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { useRemovePetPhoto } from '../../../../api/hooks/usePetPhoto'
@@ -30,12 +30,12 @@ import { StatusDot } from '../../../../components/StatusDot'
 import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
 import { toUuid } from '../../../../lib/ids'
 import { describeAge, sexLabel } from '../../../../lib/pets'
-import { formatCalendarDate } from '../../lib/dates'
-import { speciesLabel } from '../../lib/pets'
+import { formatCalendarDate } from '../../../../api/format'
+import { speciesLabel } from '../../../../lib/pets'
 import { PetAppointments } from './PetAppointments'
 import { PetInvoices } from './PetInvoices'
 import { PetOverview } from './PetOverview'
-import { PetPhotoButton } from './PetPhotoButton'
+import { PetPhotoButton } from '../../../../components/PetPhotoButton'
 import { PetRecords } from './PetRecords'
 
 type PetTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files'
@@ -101,7 +101,7 @@ export function PetDetailPage() {
     try {
       await removePhoto.mutateAsync()
     } catch (err) {
-      setPhotoError(err instanceof ApiError ? err.message : 'Remove failed')
+      setPhotoError(errorMessage(err, 'Remove failed'))
     }
   }
 
@@ -116,7 +116,7 @@ export function PetDetailPage() {
           <ObjectHeader
             testId="pet-header"
             back={{ to: listUrl, label: 'Pets', testId: 'back-to-pets-link' }}
-            avatar={<PetPhotoButton pet={pet.data} onError={setPhotoError} />}
+            avatar={<PetPhotoButton pet={pet.data} scope="pets" onError={setPhotoError} />}
             title={
               <Box component="span" data-testid="pet-detail-name">
                 {pet.data.name}

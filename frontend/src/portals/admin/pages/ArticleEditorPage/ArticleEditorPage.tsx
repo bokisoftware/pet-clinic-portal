@@ -7,7 +7,7 @@ import Paper from '@mui/material/Paper'
 import Snackbar from '@mui/material/Snackbar'
 import TextField from '@mui/material/TextField'
 import { useBlocker, useNavigate, useParams } from 'react-router'
-import { ApiError, fieldErrorsOf } from '../../../../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client'
 import { useAdminClinics } from '../../../../api/hooks/useAdmin'
 import {
   useCreateArticle,
@@ -88,7 +88,7 @@ export function ArticleEditorPage() {
       for (const d of details) if (isFieldPath(d.path)) form.setError(d.path, { message: d.message })
       if (!details.some((d) => isFieldPath(d.path)))
         form.setError('root', {
-          message: err instanceof ApiError ? err.message : 'Saving failed. Try again.',
+          message: errorMessage(err, SAVE_FAILED),
         })
     }
   }
@@ -101,7 +101,7 @@ export function ArticleEditorPage() {
       const result = await draft.mutateAsync({ title: draftTitle, species: species ?? [] })
       form.setValue('body', result.body, { shouldDirty: true, shouldValidate: true })
     } catch (error) {
-      setDraftError(error instanceof ApiError ? error.message : 'The draft could not be written. Try again.')
+      setDraftError(errorMessage(error, 'The draft could not be written. Try again.'))
     }
   }
 

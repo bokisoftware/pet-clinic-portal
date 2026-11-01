@@ -57,6 +57,12 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
   return result.data
 }
 
+export const SAVE_FAILED = 'Saving failed. Try again.'
+
+export function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof ApiError ? err.message : fallback
+}
+
 export function fieldErrorsOf(err: unknown): { path: string; message: string }[] {
   if (!(err instanceof ApiError) || !Array.isArray(err.details)) return []
   return err.details.filter(

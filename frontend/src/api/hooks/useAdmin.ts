@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
+import { CLINICS_KEY } from './useClinics'
+import { PATIENTS_KEY } from './usePatients'
 import type { CreateClinicInput, CreateStaffInput, UpdateClinicInput, UpdateStaffInput } from '../types'
 
 export const ADMIN_CLINICS_KEY = ['admin', 'clinics'] as const
@@ -17,8 +19,8 @@ function useClinicMutation<TVars, TResult>(mutationFn: (vars: TVars) => Promise<
     mutationFn,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ADMIN_CLINICS_KEY })
-      void queryClient.invalidateQueries({ queryKey: ['clinics'] })
-      void queryClient.invalidateQueries({ queryKey: ['patients'] })
+      void queryClient.invalidateQueries({ queryKey: CLINICS_KEY })
+      void queryClient.invalidateQueries({ queryKey: PATIENTS_KEY })
     },
   })
 }

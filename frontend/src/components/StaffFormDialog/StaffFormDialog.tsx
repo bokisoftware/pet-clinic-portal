@@ -5,7 +5,7 @@ import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
-import { ApiError, fieldErrorsOf } from '../../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client'
 import type { CreateStaffInput, StaffMember, UpdateStaffInput } from '../../api/types'
 import { FormSheet } from '../FormSheet'
 
@@ -76,7 +76,7 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
       }
       if (details.length === 0)
         form.setError('root', {
-          message: err instanceof ApiError ? err.message : 'Saving failed. Try again.',
+          message: errorMessage(err, SAVE_FAILED),
         })
     }
   }

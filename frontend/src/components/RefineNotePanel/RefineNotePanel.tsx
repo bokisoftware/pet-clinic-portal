@@ -10,7 +10,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import { ApiError } from '../../api/client'
+import { errorMessage } from '../../api/client'
 import type { NoteFormat } from '../../api/hooks/useRecords'
 
 type Props = {
@@ -36,7 +36,7 @@ export function RefineNotePanel({ source, refine, onAccept, onClose }: Props) {
         current &&
         setState({
           status: 'error',
-          message: err instanceof ApiError ? err.message : 'The notes could not be refined.',
+          message: errorMessage(err, 'The notes could not be refined.'),
         }),
     )
     return () => {

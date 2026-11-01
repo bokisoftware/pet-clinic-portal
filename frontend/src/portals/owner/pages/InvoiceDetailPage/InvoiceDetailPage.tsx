@@ -5,17 +5,17 @@ import Button from '@mui/material/Button'
 import { useParams } from 'react-router'
 import { invoicePdf } from '../../../../api/hooks/useDocuments'
 import { PdfButton } from '../../../../components/PdfButton'
-import { formatDate, formatDateTime } from '../../../../api/format'
+import { formatCalendarDate, formatDate, formatDateTime } from '../../../../api/format'
 import { useOwnerInvoice, usePayOwnerInvoice } from '../../../../api/hooks/useOwnerInvoices'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
 import { StatusDot } from '../../../../components/StatusDot'
 import { toUuid } from '../../../../lib/ids'
-import { formatCalendarDate } from '../../lib/dates'
-import { invoiceLabel, invoiceTone, money } from '../../lib/invoices'
+import { invoiceLabel, invoiceTone } from '../../lib/invoices'
 import { InvoiceLines } from './InvoiceLines'
 import { PayDialog } from './PayDialog'
+import { formatCents } from '../../../../api/billing'
 
 export function InvoiceDetailPage() {
   const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams()
@@ -42,7 +42,7 @@ export function InvoiceDetailPage() {
               },
             ]
           : []),
-        { label: 'Total', value: money(invoice.data.totalCents, invoice.data.currency) },
+        { label: 'Total', value: formatCents(invoice.data.totalCents, invoice.data.currency) },
       ]
     : []
 
@@ -93,7 +93,7 @@ export function InvoiceDetailPage() {
           <InvoiceLines invoice={invoice.data} />
           <PayDialog
             open={paying}
-            amount={money(invoice.data.totalCents, invoice.data.currency)}
+            amount={formatCents(invoice.data.totalCents, invoice.data.currency)}
             busy={pay.isPending}
             onPay={onPay}
             onClose={() => setPaying(false)}

@@ -14,11 +14,11 @@ import TablePagination from '@mui/material/TablePagination'
 import TableRow from '@mui/material/TableRow'
 import TableSortLabel from '@mui/material/TableSortLabel'
 import TextField from '@mui/material/TextField'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import SearchIcon from '@mui/icons-material/Search'
 import clsx from 'clsx'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { EmptyState } from '../EmptyState'
+import { usePhone } from '../../lib/usePhone'
 
 export type SortDirection = 'asc' | 'desc'
 
@@ -48,7 +48,6 @@ type Props<T> = {
   rowTestId?: string | undefined
 }
 
-const PHONE_QUERY = '(max-width: 719px)'
 export const SEARCH_DELAY_MS = 250
 
 export function compareValues(a: string | number, b: string | number): number {
@@ -72,7 +71,7 @@ export function DataTable<T>({
   testId,
   rowTestId,
 }: Props<T>) {
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''

@@ -1,1 +1,0 @@
-export { PatientPhotoButton } from './PatientPhotoButton'

@@ -2,7 +2,7 @@ import './PetFormDialog.css'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import Alert from '@mui/material/Alert'
-import { ApiError, fieldErrorsOf } from '../../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client'
 import type { CreatePetInput, Pet } from '../../api/types'
 import { petFormValues, toPetInput, type PetFormValues } from '../../lib/petForm'
 import { FormSheet } from '../FormSheet'
@@ -34,7 +34,7 @@ export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
       }
       if (details.length === 0) {
         form.setError('root', {
-          message: err instanceof ApiError ? err.message : 'Saving failed. Try again.',
+          message: errorMessage(err, SAVE_FAILED),
         })
       }
     }

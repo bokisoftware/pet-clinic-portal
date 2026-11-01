@@ -18,9 +18,9 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import Slide from '@mui/material/Slide'
 import type { TransitionProps } from '@mui/material/transitions'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import clsx from 'clsx'
+import { usePhone } from '../../lib/usePhone'
 
 type Props = {
   open: boolean
@@ -35,8 +35,6 @@ type Props = {
   maxWidth?: 'xs' | 'sm' | 'md'
   children: ReactNode
 }
-
-const PHONE_QUERY = '(max-width: 719px)'
 
 let sheetsOpened = 0
 
@@ -84,7 +82,7 @@ export function FormSheet({
   maxWidth = 'sm',
   children,
 }: Props) {
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   useBackGestureCloses(open && phone, onClose)
 
   return (

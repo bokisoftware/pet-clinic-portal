@@ -4,14 +4,14 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useNavigate, useSearchParams } from 'react-router'
-import type { InvoiceSummary } from '../../../../../api/billing'
+import { formatCents, type InvoiceSummary } from '../../../../../api/billing'
 import { formatDate } from '../../../../../api/format'
 import { usePetInvoices } from '../../../../../api/hooks/useInvoices'
 import { DataTable, type Column } from '../../../../../components/DataTable/DataTable'
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
 import { StatusDot } from '../../../../../components/StatusDot'
-import { invoiceStatusLabel, invoiceStatusTone, money } from '../../../lib/invoices'
+import { invoiceStatusLabel, invoiceStatusTone } from '../../../lib/invoices'
 import { InvoiceSheet } from '../InvoiceSheet'
 
 type Props = { petId: string }
@@ -68,7 +68,7 @@ export function PatientInvoices({ petId }: Props) {
       key: 'total',
       header: 'Total',
       align: 'right',
-      render: (i) => money(i.totalCents, i.currency),
+      render: (i) => formatCents(i.totalCents, i.currency),
       sortValue: (i) => Number(i.totalCents),
     },
   ]
@@ -96,7 +96,7 @@ export function PatientInvoices({ petId }: Props) {
                   {i.number}
                 </Typography>
                 <Typography variant="body1" className="card-title">
-                  {money(i.totalCents, i.currency)}
+                  {formatCents(i.totalCents, i.currency)}
                 </Typography>
               </Stack>
               <Stack direction="row" className="card-head">

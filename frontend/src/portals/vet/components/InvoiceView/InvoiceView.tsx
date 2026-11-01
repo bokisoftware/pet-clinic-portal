@@ -16,8 +16,8 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
-import type { InvoiceDetail } from '../../../../api/billing'
-import { ApiError } from '../../../../api/client'
+import { formatCents, type InvoiceDetail } from '../../../../api/billing'
+import { errorMessage } from '../../../../api/client'
 import { formatCalendarDate, formatDate } from '../../../../api/format'
 import {
   useAddInvoiceLine,
@@ -28,13 +28,9 @@ import {
 import { usePriceList } from '../../../../api/hooks/usePriceList'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { StatusDot } from '../../../../components/StatusDot'
-import { invoiceStatusLabel, invoiceStatusTone, money } from '../../lib/invoices'
+import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices'
 
 type Props = { invoice: InvoiceDetail; showNumber?: boolean }
-
-function messageOf(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback
-}
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
   const isDraft = invoice.status === 'draft'
@@ -56,7 +52,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
     try {
       await action()
     } catch (err) {
-      setError(messageOf(err, fallback))
+      setError(errorMessage(err, fallback))
     }
   }
 
@@ -121,9 +117,9 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
                 <TableCell className="description">{line.description}</TableCell>
                 <TableCell align="right">{line.quantity}</TableCell>
                 <TableCell align="right" className="price-col">
-                  {money(line.unitPriceCents, invoice.currency)}
+                  {formatCents(line.unitPriceCents, invoice.currency)}
                 </TableCell>
-                <TableCell align="right">{money(line.totalCents, invoice.currency)}</TableCell>
+                <TableCell align="right">{formatCents(line.totalCents, invoice.currency)}</TableCell>
                 {isDraft && (
                   <TableCell align="right" className="remove-cell">
                     <IconButton
@@ -150,7 +146,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
               <TableCell colSpan={2}>Total</TableCell>
               <TableCell className="price-col" />
               <TableCell align="right" data-testid="invoice-total">
-                {money(invoice.totalCents, invoice.currency)}
+                {formatCents(invoice.totalCents, invoice.currency)}
               </TableCell>
               {isDraft && <TableCell className="remove-cell" />}
             </TableRow>
@@ -185,7 +181,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
           >
             {(prices.data?.items ?? []).map((item) => (
               <MenuItem key={item.code} value={item.code}>
-                {item.name} · {money(item.unitPriceCents, prices.data?.currency ?? invoice.currency)}
+                {item.name} · {formatCents(item.unitPriceCents, prices.data?.currency ?? invoice.currency)}
               </MenuItem>
             ))}
           </TextField>

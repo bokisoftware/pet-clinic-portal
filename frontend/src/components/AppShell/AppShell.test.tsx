@@ -178,6 +178,33 @@ describe('AppShell', () => {
     await waitFor(() => expect(getAuthState().user?.role).toBe('owner'))
   })
 
+  it('keeps the vet signed in and says so when switching to the owner fails', async () => {
+    setSession('tok', { ...vetUser, demo: true })
+    server.use(
+      http.get('/api/v1/demo/session', () =>
+        HttpResponse.json({
+          clinicName: 'Riverside Vets',
+          clinicSlug: 'demo-01',
+          expiresAt: '2026-06-15T12:00:00.000Z',
+          resetsAt: '2026-06-16T03:00:00.000Z',
+          aiCallsLeft: 0,
+          aiExhausted: true,
+          tutorial: { vet: 'skipped' },
+        }),
+      ),
+      http.post('/api/v1/demo/switch', () =>
+        HttpResponse.json({ error: { code: 'BUSY', message: 'Try later' } }, { status: 503 }),
+      ),
+    )
+    const { user } = renderShell()
+    const banner = await screen.findByTestId('demo-banner')
+    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('AI used up')
+    await user.click(within(banner).getByTestId('demo-switch-button'))
+    expect(await within(banner).findByText(/Switching failed/)).toBeInTheDocument()
+    expect(within(banner).getByTestId('demo-switch-button')).toBeEnabled()
+    expect(getAuthState().user?.role).toBe('vet')
+  })
+
   it('shows no demo banner outside demo sessions', () => {
     renderShell()
     expect(screen.queryByTestId('demo-banner')).not.toBeInTheDocument()

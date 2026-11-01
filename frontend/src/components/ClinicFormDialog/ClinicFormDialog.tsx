@@ -6,7 +6,7 @@ import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
-import { ApiError, fieldErrorsOf } from '../../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client'
 import type { Clinic, CreateClinicInput, OpeningHours } from '../../api/types'
 import { FormSheet } from '../FormSheet'
 
@@ -104,7 +104,7 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
       }
       if (details.length === 0)
         form.setError('root', {
-          message: err instanceof ApiError ? err.message : 'Saving failed. Try again.',
+          message: errorMessage(err, SAVE_FAILED),
         })
     }
   }
@@ -182,7 +182,12 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
                   type="time"
                   size="small"
                   disabled={!form.watch(`hours.${d}.open`)}
-                  slotProps={{ htmlInput: { 'data-testid': `hours-${d}-from-input` } }}
+                  slotProps={{
+                    htmlInput: {
+                      'aria-label': `${DAY_LABEL[d]} opens`,
+                      'data-testid': `hours-${d}-from-input`,
+                    },
+                  }}
                 />
               )}
             />
@@ -195,7 +200,12 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
                   type="time"
                   size="small"
                   disabled={!form.watch(`hours.${d}.open`)}
-                  slotProps={{ htmlInput: { 'data-testid': `hours-${d}-to-input` } }}
+                  slotProps={{
+                    htmlInput: {
+                      'aria-label': `${DAY_LABEL[d]} closes`,
+                      'data-testid': `hours-${d}-to-input`,
+                    },
+                  }}
                 />
               )}
             />

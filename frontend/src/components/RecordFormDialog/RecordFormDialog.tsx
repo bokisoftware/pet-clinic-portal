@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 import './RecordFormDialog.css'
-import { Controller, useFieldArray, useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
-import IconButton from '@mui/material/IconButton'
-import DeleteIcon from '@mui/icons-material/Delete'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import { nowLocalInput } from '../../api/format'
@@ -13,6 +11,7 @@ import type { CreateRecordInput, PetSpecies, RecordKind } from '../../api/types'
 import type { NoteFormat } from '../../api/hooks/useRecords'
 import { RECORD_KIND_LABEL } from '../../lib/records'
 import { MedicationField } from '../MedicationField'
+import { VisitMedications } from './VisitMedications'
 import { RefineNotePanel } from '../RefineNotePanel'
 import { FormSheet } from '../FormSheet'
 
@@ -159,6 +158,19 @@ const MODALITIES: { value: RecordFormValues['modality']; label: string }[] = [
   { value: 'other', label: 'Other' },
 ]
 
+const LAB_FLAGS: { value: RecordFormValues['flag']; label: string }[] = [
+  { value: '', label: '—' },
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+]
+
+const SEVERITIES: { value: RecordFormValues['severity']; label: string }[] = [
+  { value: 'mild', label: 'Mild' },
+  { value: 'moderate', label: 'Moderate' },
+  { value: 'severe', label: 'Severe' },
+]
+
 const emptyValues = (kind: RecordKind): RecordFormValues => ({
   kind,
   occurredAt: nowLocalInput(),
@@ -189,7 +201,6 @@ const emptyValues = (kind: RecordKind): RecordFormValues => ({
 
 export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, species }: Props) {
   const form = useForm<RecordFormValues>({ defaultValues: emptyValues(kinds[0] ?? 'note') })
-  const medications = useFieldArray({ control: form.control, name: 'medications' })
   const kind = form.watch('kind')
   const rootError = form.formState.errors.root?.message
   const [refining, setRefining] = useState<RefinableField | null>(null)
@@ -406,70 +417,7 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
       {kind === 'visit' && (
         <>
           {text('diagnosis', 'Diagnosis', 'record-diagnosis-input')}
-          <div className="medications" data-testid="visit-medications">
-            {medications.fields.map((m, i) => (
-              <div className="medication" key={m.id} data-testid="visit-medication-row">
-                <Controller
-                  name={`medications.${i}.name`}
-                  control={form.control}
-                  rules={{ required: 'Required' }}
-                  render={({ field, fieldState }) => (
-                    <MedicationField
-                      value={field.value}
-                      onChange={field.onChange}
-                      label="Medication"
-                      testId="visit-medication-name-input"
-                      species={species}
-                      error={fieldState.error ? ' ' : undefined}
-                    />
-                  )}
-                />
-                <Controller
-                  name={`medications.${i}.dosage`}
-                  control={form.control}
-                  rules={{ required: 'Required' }}
-                  render={({ field, fieldState }) => (
-                    <TextField
-                      {...field}
-                      label="Dosage"
-                      error={fieldState.invalid}
-                      slotProps={{ htmlInput: { 'data-testid': 'visit-medication-dosage-input' } }}
-                    />
-                  )}
-                />
-                <Controller
-                  name={`medications.${i}.durationDays`}
-                  control={form.control}
-                  rules={{ validate: (v) => !v || Number(v) >= 1 || 'Days ≥ 1' }}
-                  render={({ field, fieldState }) => (
-                    <TextField
-                      {...field}
-                      type="number"
-                      label="Days"
-                      error={fieldState.invalid}
-                      slotProps={{
-                        htmlInput: { 'data-testid': 'visit-medication-days-input', min: '1' },
-                      }}
-                    />
-                  )}
-                />
-                <IconButton
-                  aria-label="Remove medication"
-                  onClick={() => medications.remove(i)}
-                  data-testid="remove-medication-button"
-                >
-                  <DeleteIcon />
-                </IconButton>
-              </div>
-            ))}
-            <Button
-              size="small"
-              onClick={() => medications.append({ name: '', dosage: '', durationDays: '' })}
-              data-testid="add-medication-button"
-            >
-              Add medication
-            </Button>
-          </div>
+          <VisitMedications control={form.control} species={species} />
           {text('followUpAt', 'Follow-up', 'record-follow-up-input', { type: 'date' }, false)}
         </>
       )}
@@ -488,12 +436,7 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
           <div className="row">
             {text('unit', 'Unit', 'record-lab-unit-input', {}, false)}
             {text('referenceRange', 'Reference range', 'record-lab-range-input', {}, false)}
-            {choice('flag', 'Flag', 'record-lab-flag-select', [
-              { value: '', label: '—' },
-              { value: 'low', label: 'Low' },
-              { value: 'normal', label: 'Normal' },
-              { value: 'high', label: 'High' },
-            ])}
+            {choice('flag', 'Flag', 'record-lab-flag-select', LAB_FLAGS)}
           </div>
         </>
       )}
@@ -518,11 +461,7 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
         <>
           <div className="row">
             {text('substance', 'Substance', 'record-allergy-substance-input')}
-            {choice('severity', 'Severity', 'record-allergy-severity-select', [
-              { value: 'mild', label: 'Mild' },
-              { value: 'moderate', label: 'Moderate' },
-              { value: 'severe', label: 'Severe' },
-            ])}
+            {choice('severity', 'Severity', 'record-allergy-severity-select', SEVERITIES)}
           </div>
           {text('reaction', 'Reaction', 'record-allergy-reaction-input', {}, false)}
         </>

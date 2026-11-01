@@ -11,26 +11,12 @@
     gap: 16px;
   }
 
-  .medications {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
-
-  .medication {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
   .actions {
     padding: 16px 24px;
   }
 
-  @media (width <= 600px) {
-    .row,
-    .medication {
+  @media (width <= 719px) {
+    .row {
       flex-direction: column;
       align-items: stretch;
     }

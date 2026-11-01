@@ -38,7 +38,7 @@ export function ProfileSection({ me, onSave }: Props) {
   )
 
   return (
-    <SettingsSection id="profile" title="Your profile">
+    <SettingsSection id="profile" title="Your profile" className="profile-section">
       <Controller
         name="displayName"
         control={form.control}

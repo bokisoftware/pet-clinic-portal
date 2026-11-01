@@ -1,4 +1,3 @@
-import { useMutation } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
 import type { Me } from '../types'
 
@@ -44,12 +43,4 @@ export async function switchRoleRequest(role: 'vet' | 'admin'): Promise<AuthResu
 
 export async function logoutRequest(): Promise<void> {
   await api.POST('/api/v1/auth/logout')
-}
-
-export function useLoginMutation() {
-  return useMutation({ mutationFn: loginRequest })
-}
-
-export function useRegisterMutation() {
-  return useMutation({ mutationFn: registerRequest })
 }

@@ -9,7 +9,8 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import Alert from '@mui/material/Alert'
 import IconButton from '@mui/material/IconButton'
 import DeleteIcon from '@mui/icons-material/Delete'
-import { ApiError } from '../../../../../api/client'
+import { errorMessage, SAVE_FAILED } from '../../../../../api/client'
+import { APPOINTMENTS_KEY } from '../../../../../api/hooks/useAppointments'
 import { refineNoteRequest, useCreateRecord, type NoteFormat } from '../../../../../api/hooks/useRecords'
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel'
 import { useStructureVisitNotes } from '../../../../../api/hooks/useVisitNotes'
@@ -62,7 +63,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       setNotes('')
       onSaved(record)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Saving failed. Try again.')
+      setError(errorMessage(err, SAVE_FAILED))
     }
   }
 
@@ -71,7 +72,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
     try {
       setDraft(toDraft(await structure.mutateAsync(notes)))
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Drafting failed. Try again.')
+      setError(errorMessage(err, 'Drafting failed. Try again.'))
     }
   }
 
@@ -104,13 +105,13 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       if (draft.followUpAt) data.followUpAt = draft.followUpAt
       const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString()
       const record = await createRecord.mutateAsync({ kind: 'visit', occurredAt, data })
-      void queryClient.invalidateQueries({ queryKey: ['appointments', appointment.id] })
+      void queryClient.invalidateQueries({ queryKey: [...APPOINTMENTS_KEY, appointment.id] })
       setSaved(record)
       setDraft(null)
       setNotes('')
       onSaved(record)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Saving failed. Try again.')
+      setError(errorMessage(err, SAVE_FAILED))
     }
   }
 

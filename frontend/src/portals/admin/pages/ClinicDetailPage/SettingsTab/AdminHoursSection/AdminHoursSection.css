@@ -1,4 +1,4 @@
-.hours-section {
+.admin-hours-section {
   .day {
     display: grid;
     grid-template-columns: 120px auto minmax(0, 1fr);

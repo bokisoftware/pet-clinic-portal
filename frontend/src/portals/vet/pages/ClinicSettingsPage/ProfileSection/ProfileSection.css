@@ -1,3 +1,5 @@
-.settings-section .MuiAutocomplete-root {
-  width: 100%;
+.profile-section {
+  .MuiAutocomplete-root {
+    width: 100%;
+  }
 }

@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { billingApi, type InvoiceDetail, type InvoiceSummary } from '../billing'
 import { unwrap } from '../client'
+import { BILLING_KEY } from './useClinicBilling'
 
-export const INVOICES_KEY = ['billing', 'invoices'] as const
+export const INVOICES_KEY = [...BILLING_KEY, 'invoices'] as const
 
 const PAGE_SIZE = 100
 
@@ -42,7 +43,7 @@ function useInvoiceCommand<TVars>(command: (vars: TVars) => Promise<InvoiceDetai
     mutationFn: command,
     onSuccess: (invoice) => {
       queryClient.setQueryData([...INVOICES_KEY, 'detail', invoice.id], invoice)
-      return queryClient.invalidateQueries({ queryKey: ['billing'] })
+      return queryClient.invalidateQueries({ queryKey: BILLING_KEY })
     },
   })
 }

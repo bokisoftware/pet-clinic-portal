@@ -10,7 +10,6 @@ import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import AddIcon from '@mui/icons-material/Add'
@@ -31,8 +30,7 @@ import { AgendaList } from './AgendaList'
 import type { Scope, View } from './calendar'
 import { CalendarGrid } from './CalendarGrid'
 import type { CalendarColumn } from './CalendarGrid/CalendarGrid'
-
-const PHONE_QUERY = '(max-width: 719px)'
+import { usePhone } from '../../../../lib/usePhone'
 
 export function localDateIso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -88,7 +86,7 @@ function isOpen(a: Appointment): boolean {
 }
 
 export function SchedulePage() {
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   const [params, setParams] = useSearchParams()
   const view: View = params.get('view') === 'day' || (phone && params.get('view') !== 'week') ? 'day' : 'week'
   const scope: Scope = params.get('scope') === 'clinic' ? 'clinic' : 'mine'

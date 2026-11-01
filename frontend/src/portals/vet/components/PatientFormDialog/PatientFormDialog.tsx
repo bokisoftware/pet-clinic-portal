@@ -6,7 +6,7 @@ import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete'
 import Divider from '@mui/material/Divider'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { ApiError, fieldErrorsOf } from '../../../../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client'
 import { useClients, useCreateClient } from '../../../../api/hooks/useClients'
 import { useCreatePatient } from '../../../../api/hooks/usePatients'
 import type { Client, CreateClientInput, Patient } from '../../../../api/types'
@@ -75,7 +75,7 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
       return created.id
     } catch (err) {
       if (!applyFieldErrors(clientForm, err))
-        setRootError(err instanceof ApiError ? err.message : 'The client could not be added. Try again.')
+        setRootError(errorMessage(err, 'The client could not be added. Try again.'))
       return undefined
     }
   }
@@ -95,8 +95,7 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
       if (!ownerId) return
       onCreated(await createPatient.mutateAsync({ ownerId, ...toPetInput(petForm.getValues()) }))
     } catch (err) {
-      if (!applyFieldErrors(petForm, err))
-        setRootError(err instanceof ApiError ? err.message : 'Saving failed. Try again.')
+      if (!applyFieldErrors(petForm, err)) setRootError(errorMessage(err, SAVE_FAILED))
     } finally {
       setSubmitting(false)
     }

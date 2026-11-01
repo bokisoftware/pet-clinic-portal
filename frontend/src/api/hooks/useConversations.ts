@@ -115,3 +115,25 @@ export function useAttachmentUrl(conversationId: string, attachmentId: string) {
       ),
   })
 }
+
+export function useOpenConversation(id: string | undefined) {
+  const detail = useConversation(id)
+  const reply = useReply(id ?? '')
+  const photo = useSendPhoto(id ?? '')
+  const { mutate: markRead } = useMarkConversationRead()
+  const unread = detail.data?.conversation.unread ?? false
+
+  useEffect(() => {
+    if (id && unread) markRead(id)
+  }, [id, unread, markRead])
+
+  async function send(body: string): Promise<void> {
+    await reply.mutateAsync(body)
+  }
+
+  async function sendPhoto(file: File): Promise<void> {
+    await photo.mutateAsync(file)
+  }
+
+  return { detail, send, sendPhoto }
+}

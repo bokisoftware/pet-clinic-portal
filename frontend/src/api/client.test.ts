@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { clearSession, getAuthState, setSession } from '../auth/store'
 import { server } from '../test-utils/msw'
 import { vetUser } from '../test-utils/fixtures'
-import { api, ApiError, fieldErrorsOf, refreshSession, unwrap } from './client'
+import { api, ApiError, errorMessage, fieldErrorsOf, refreshSession, unwrap } from './client'
 
 function result(status: number, error?: unknown, data?: unknown) {
   return { data, error, response: new Response(null, { status }) }
@@ -172,5 +172,13 @@ describe('auth middleware', () => {
     const res = await api.POST('/api/v1/auth/login', { body: { email: 'a@b.c', password: 'x' } })
     expect(res.response.status).toBe(401)
     expect(refreshes).toBe(0)
+  })
+})
+
+describe('errorMessage', () => {
+  it('uses the API message and falls back for anything else', () => {
+    expect(errorMessage(new ApiError(409, 'CONFLICT', 'Slug taken'), 'Saving failed')).toBe('Slug taken')
+    expect(errorMessage(new Error('boom'), 'Saving failed')).toBe('Saving failed')
+    expect(errorMessage(undefined, 'Saving failed')).toBe('Saving failed')
   })
 })

@@ -1,13 +1,11 @@
 import './HowDemoWorksPage.css'
 import Button from '@mui/material/Button'
-import Card from '@mui/material/Card'
-import Container from '@mui/material/Container'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import PetsIcon from '@mui/icons-material/PetsOutlined'
 import { Link as RouterLink } from 'react-router'
 import { SCENARIOS } from '../../lib/scenarios'
+import { PublicPage } from '../../components/PublicPage'
 
 const SECTIONS: { title: string; body: string }[] = [
   {
@@ -38,50 +36,42 @@ const SECTIONS: { title: string; body: string }[] = [
 
 export function HowDemoWorksPage() {
   return (
-    <div className="how-demo-works-page" data-testid="how-demo-works-page">
-      <Container maxWidth="sm">
-        <Card className="card">
-          <Typography className="brand" component="p">
-            <PetsIcon fontSize="small" />
-            Pet Portal
+    <PublicPage className="how-demo-works-page" testId="how-demo-works-page" width="sm" layout="document">
+      <Typography variant="h4" component="h1">
+        How the demo works
+      </Typography>
+      {SECTIONS.map((section) => (
+        <section key={section.title} className="section">
+          <Typography variant="h6" component="h2">
+            {section.title}
           </Typography>
-          <Typography variant="h4" component="h1">
-            How the demo works
+          <Typography variant="body1" className="body">
+            {section.body}
           </Typography>
-          {SECTIONS.map((section) => (
-            <section key={section.title} className="section">
-              <Typography variant="h6" component="h2">
-                {section.title}
-              </Typography>
+        </section>
+      ))}
+      <section className="section">
+        <Typography variant="h6" component="h2">
+          Things to try
+        </Typography>
+        <ul className="list">
+          {SCENARIOS.map((scenario) => (
+            <li key={scenario.id}>
               <Typography variant="body1" className="body">
-                {section.body}
+                <strong>{scenario.title}.</strong> {scenario.summary}
               </Typography>
-            </section>
+            </li>
           ))}
-          <section className="section">
-            <Typography variant="h6" component="h2">
-              Things to try
-            </Typography>
-            <ul className="list">
-              {SCENARIOS.map((scenario) => (
-                <li key={scenario.id}>
-                  <Typography variant="body1" className="body">
-                    <strong>{scenario.title}.</strong> {scenario.summary}
-                  </Typography>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <Stack direction="row" className="actions">
-            <Button component={RouterLink} to="/demo" variant="contained" data-testid="how-start-demo">
-              Start the demo
-            </Button>
-            <Link component={RouterLink} to="/privacy" className="privacy">
-              Privacy
-            </Link>
-          </Stack>
-        </Card>
-      </Container>
-    </div>
+        </ul>
+      </section>
+      <Stack direction="row" className="actions">
+        <Button component={RouterLink} to="/demo" variant="contained" data-testid="how-start-demo">
+          Start the demo
+        </Button>
+        <Link component={RouterLink} to="/privacy" className="privacy">
+          Privacy
+        </Link>
+      </Stack>
+    </PublicPage>
   )
 }

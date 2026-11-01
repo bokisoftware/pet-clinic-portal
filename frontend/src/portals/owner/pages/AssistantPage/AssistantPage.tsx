@@ -6,7 +6,7 @@ import Paper from '@mui/material/Paper'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ApiError } from '../../../../api/client'
+import { errorMessage } from '../../../../api/client'
 import { conversationHistory, useAskAssistant, type ChatMessage } from '../../../../api/hooks/useAssistant'
 import { usePets } from '../../../../api/hooks/usePets'
 import type { AssistantReply } from '../../../../api/types'
@@ -50,7 +50,7 @@ export function AssistantPage() {
       markScenarioStep('assistant.asked')
       append(forPet, { id: `${Date.now()}-a`, role: 'assistant', reply, question })
     } catch (error) {
-      const message = error instanceof ApiError ? error.message : 'The assistant is unavailable. Try again.'
+      const message = errorMessage(error, 'The assistant is unavailable. Try again.')
       setErrors((current) => ({ ...current, [forPet]: message }))
     } finally {
       setPending((current) => ({ ...current, [forPet]: false }))

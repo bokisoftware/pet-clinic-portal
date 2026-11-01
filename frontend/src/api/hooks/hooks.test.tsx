@@ -7,6 +7,7 @@ import { clearSession, getAuthState, setSession } from '../../auth/store'
 import { clinic, ownerUser, vetUser } from '../../test-utils/fixtures'
 import { recordRequests, type RecordedRequest } from '../../test-utils/logic-requests'
 import { server } from '../../test-utils/msw'
+import { CONVERSATION_ID, conversation, detail } from '../../test-utils/messaging-fixtures'
 import { createTestQueryClient, TestProviders } from '../../test-utils/router'
 import { useChangePassword, useUpdateProfile } from './useAccount'
 import {
@@ -33,7 +34,7 @@ import {
   useNoShowAppointment,
 } from './useAppointments'
 import { conversationHistory, useAskAssistant, type ChatMessage } from './useAssistant'
-import { logoutRequest, useLoginMutation, useRegisterMutation } from './useAuthApi'
+import { loginRequest, logoutRequest, registerRequest } from './useAuthApi'
 import { useAppointmentBrief, useAppointmentSynopsis } from './useBrief'
 import { BILLING_PAGE_SIZE, useClinicInvoices, useRevenueSummary } from './useClinicBilling'
 import { useClinicTeam } from './useClinicTeam'
@@ -46,6 +47,7 @@ import {
   useRemoveInvoiceLine,
   useVoidInvoice,
 } from './useInvoices'
+import { useOpenConversation } from './useConversations'
 import { useCreateArticle, useDraftArticle, useKnowledgeArticles, useUpdateArticle } from './useKnowledge'
 import { useNoShowRisk } from './useNoShowRisk'
 import { useChangeOwnerPassword, useOwnerProfile, useUpdateOwnerProfile } from './useOwnerAccount'
@@ -439,23 +441,49 @@ describe('API hooks', () => {
     })
   })
 
+  describe('conversations', () => {
+    it('marks an unread conversation read once it loads and posts replies', async () => {
+      setSession('tok', ownerUser)
+      const unread = detail(conversation(CONVERSATION_ID, { unread: true }), [])
+      const requests = recordRequests((r) => (r.method === 'GET' ? unread : { ok: true }))
+      const opened = hook(() => useOpenConversation(CONVERSATION_ID))
+      await waitFor(() =>
+        expect(requests.map((r) => `${r.method} ${r.path}`)).toContain(
+          `POST /api/v1/conversations/${CONVERSATION_ID}/read`,
+        ),
+      )
+      await act(() => opened.result.current.send('Thanks'))
+      expect(requests.find((r) => r.path.endsWith('/messages'))).toMatchObject({
+        method: 'POST',
+        body: { body: 'Thanks' },
+      })
+    })
+
+    it('leaves a read conversation alone and loads nothing without an id', async () => {
+      setSession('tok', ownerUser)
+      const read = detail(conversation(CONVERSATION_ID), [])
+      const requests = recordRequests(() => read)
+      const none = hook(() => useOpenConversation(undefined))
+      expect(none.result.current.detail.fetchStatus).toBe('idle')
+      const opened = hook(() => useOpenConversation(CONVERSATION_ID))
+      await settle(() => opened.result.current.detail)
+      expect(requests.map((r) => `${r.method} ${r.path}`)).toEqual([
+        `GET /api/v1/conversations/${CONVERSATION_ID}`,
+      ])
+    })
+  })
+
   describe('auth requests', () => {
-    it('login and register mutations post credentials and logout posts with no body', async () => {
+    it('login and register post credentials and logout posts with no body', async () => {
       const requests = recordRequests(() => ({ accessToken: 't', user: ownerUser }))
-      const login = hook(() => useLoginMutation())
-      await act(() =>
-        login.result.current.mutateAsync({ email: 'a@b.c', password: 'p', clinicSlug: 'north-paws' }),
-      )
-      const register = hook(() => useRegisterMutation())
-      await act(() =>
-        register.result.current.mutateAsync({
-          clinicSlug: 'north-paws',
-          email: 'a@b.c',
-          password: 'p',
-          displayName: 'A',
-          phone: '1',
-        }),
-      )
+      await loginRequest({ email: 'a@b.c', password: 'p', clinicSlug: 'north-paws' })
+      await registerRequest({
+        clinicSlug: 'north-paws',
+        email: 'a@b.c',
+        password: 'p',
+        displayName: 'A',
+        phone: '1',
+      })
       await logoutRequest()
       expect(requests.map((r) => r.path)).toEqual([
         '/api/v1/auth/login',

@@ -1,6 +1,7 @@
 import './TeamSection.css'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
@@ -11,6 +12,7 @@ import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined'
+import { errorMessage } from '../../../../../api/client'
 import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin'
 import { teamKey, useClinicTeam } from '../../../../../api/hooks/useClinicTeam'
 import type { StaffDetail } from '../../../../../api/types'
@@ -35,7 +37,18 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const [adding, setAdding] = useState(false)
   const [menu, setMenu] = useState<{ anchor: HTMLElement; member: Member } | null>(null)
   const [leaving, setLeaving] = useState<Member | null>(null)
+  const [roleError, setRoleError] = useState<string | null>(null)
   const refresh = () => queryClient.invalidateQueries({ queryKey: teamKey(clinicId) })
+
+  async function setManager(member: Member, value: boolean) {
+    setRoleError(null)
+    try {
+      await update.mutateAsync({ clinicId, userId: member.id, body: { isManager: value } })
+      await refresh()
+    } catch (err) {
+      setRoleError(errorMessage(err, 'The role could not be changed. Try again.'))
+    }
+  }
 
   const columns: Column<Member>[] = [
     {
@@ -78,11 +91,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         <Switch
           checked={m.isManager}
           disabled={!isManager || !m.isActive || update.isPending}
-          onChange={(event) =>
-            void update
-              .mutateAsync({ clinicId, userId: m.id, body: { isManager: event.target.checked } })
-              .then(refresh)
-          }
+          onChange={(event) => void setManager(m, event.target.checked)}
           slotProps={{ input: { 'aria-label': `${m.displayName} is a manager` } }}
           data-testid="manager-switch"
         />
@@ -161,6 +170,11 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
             </Stack>
           )}
         />
+      )}
+      {roleError && (
+        <Alert severity="error" onClose={() => setRoleError(null)} data-testid="team-role-error">
+          {roleError}
+        </Alert>
       )}
       <StaffFormDialog
         open={adding}

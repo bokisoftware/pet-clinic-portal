@@ -51,7 +51,7 @@
   }
 
   &.cat {
-    background: rgb(224 138 60 / 18%);
+    background: rgb(var(--mui-palette-secondary-mainChannel) / 18%);
     color: var(--mui-palette-secondary-dark);
   }
 

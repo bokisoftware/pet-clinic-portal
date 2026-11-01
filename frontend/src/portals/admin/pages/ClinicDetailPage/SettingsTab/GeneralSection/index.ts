@@ -1,1 +1,0 @@
-export { GeneralSection } from './GeneralSection'

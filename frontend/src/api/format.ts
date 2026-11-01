@@ -1,5 +1,7 @@
 import { dateTimeFormat, displayZone, getRegional, isoDate } from '../lib/regional'
 
+export const DAY_MS = 24 * 60 * 60 * 1000
+
 function usesIsoDates(): boolean {
   return getRegional().dateOrder === 'ymd'
 }

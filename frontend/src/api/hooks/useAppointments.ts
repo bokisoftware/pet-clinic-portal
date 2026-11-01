@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '../client'
+import { CLINICS_KEY } from './useClinics'
 import type { AppointmentStatus, CreateAppointmentInput } from '../types'
 
 export const APPOINTMENTS_KEY = ['appointments'] as const
@@ -41,7 +42,7 @@ export function useAvailability(
   durationMinutes: number,
 ) {
   return useQuery({
-    queryKey: ['clinics', slug, 'availability', vetUserId, date, durationMinutes],
+    queryKey: [...CLINICS_KEY, slug, 'availability', vetUserId, date, durationMinutes],
     enabled: Boolean(vetUserId && date),
     queryFn: async () =>
       unwrap(
@@ -61,7 +62,7 @@ function useAppointmentMutation<TVars, TResult>(mutationFn: (vars: TVars) => Pro
     mutationFn,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY })
-      void queryClient.invalidateQueries({ queryKey: ['clinics'] })
+      void queryClient.invalidateQueries({ queryKey: CLINICS_KEY })
     },
   })
 }

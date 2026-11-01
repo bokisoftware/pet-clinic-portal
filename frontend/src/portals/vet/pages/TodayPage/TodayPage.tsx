@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link as RouterLink } from 'react-router'
 import { formatCents } from '../../../../api/billing'
-import { dateIsoIn } from '../../../../api/format'
+import { DAY_MS, dateIsoIn } from '../../../../api/format'
 import { useAppointments, useConfirmAppointment } from '../../../../api/hooks/useAppointments'
 import { useClinicInvoices } from '../../../../api/hooks/useClinicBilling'
 import { useClinic } from '../../../../api/hooks/useClinics'
@@ -20,8 +20,6 @@ import { SettingsSection } from '../../../../components/SettingsSection'
 import { StatusDot } from '../../../../components/StatusDot'
 import { TodayAppointmentRow } from './TodayAppointmentRow'
 import { dateTimeFormat, displayZone } from '../../../../lib/regional'
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 function startOfDay(): Date {
   const d = new Date()

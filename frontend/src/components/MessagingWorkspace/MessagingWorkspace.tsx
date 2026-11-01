@@ -2,9 +2,9 @@ import './MessagingWorkspace.css'
 import type { ReactNode } from 'react'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import clsx from 'clsx'
 import { EmptyState } from '../EmptyState'
+import { usePhone } from '../../lib/usePhone'
 
 type Props = {
   toolbar?: ReactNode | undefined
@@ -12,10 +12,8 @@ type Props = {
   thread: ReactNode | null
 }
 
-const PHONE_QUERY = '(max-width: 719px)'
-
 export function MessagingWorkspace({ toolbar, list, thread }: Props) {
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   if (phone && thread) return <Stack className="messaging-workspace phone">{thread}</Stack>
   return (
     <Stack className={clsx('messaging-workspace', phone && 'phone')}>

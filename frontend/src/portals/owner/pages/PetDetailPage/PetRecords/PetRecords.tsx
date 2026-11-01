@@ -6,7 +6,7 @@ import { useCreateRecord } from '../../../../../api/hooks/useRecords'
 import type { RecordItem } from '../../../../../api/types'
 import { RecordCategoryView } from '../../../../../components/RecordCategoryView'
 import { RecordFormDialog } from '../../../../../components/RecordFormDialog'
-import { RecordList } from '../../../components/RecordList'
+import { PetRecordList } from '../../../components/PetRecordList'
 import { OWNER_RECORD_KINDS } from '../../../lib/records'
 
 type Props = { petId: string; records: RecordItem[] }
@@ -20,7 +20,7 @@ export function PetRecords({ petId, records }: Props) {
       <RecordCategoryView
         className="pet-records"
         records={records}
-        renderList={(inCategory) => <RecordList records={inCategory} emptyMessage="No records" />}
+        renderList={(inCategory) => <PetRecordList records={inCategory} emptyMessage="No records" />}
         actions={
           <Button
             variant="outlined"

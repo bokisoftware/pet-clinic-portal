@@ -105,6 +105,7 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
           multiple
           accept={ACCEPTED_FILES}
           className="file-input"
+          aria-label="Files to upload"
           onChange={(event: ChangeEvent<HTMLInputElement>) => void onChoose(event)}
           data-testid="file-input"
         />

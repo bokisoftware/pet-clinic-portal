@@ -11,7 +11,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import Link from '@mui/material/Link'
 import TextField from '@mui/material/TextField'
 import { Link as RouterLink, useParams } from 'react-router'
-import { ApiError } from '../../../../api/client'
+import { errorMessage } from '../../../../api/client'
 import { formatDateTime, formatTime } from '../../../../api/format'
 import {
   useAppointment,
@@ -34,6 +34,7 @@ import { FileGallery } from '../../../../components/FileGallery'
 import { PdfButton } from '../../../../components/PdfButton'
 import { visitReportPdf } from '../../../../api/hooks/useDocuments'
 import { toUuid } from '../../../../lib/ids'
+import { speciesLabel } from '../../../../lib/pets'
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status'
 import { AppointmentInvoice } from './AppointmentInvoice'
 import { BriefPanel } from './BriefPanel'
@@ -60,10 +61,6 @@ function tabsFor(appointment: Appointment | undefined, isAssigned: boolean): Tab
   return tabs
 }
 
-function speciesLabel(species: string): string {
-  return species.charAt(0).toUpperCase() + species.slice(1)
-}
-
 export function AppointmentPage() {
   const { appointmentId: appointmentParam = '' } = useParams()
   const appointmentId = toUuid(appointmentParam)
@@ -88,7 +85,7 @@ export function AppointmentPage() {
     try {
       await action()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'The action failed. Try again.')
+      setError(errorMessage(err, 'The action failed. Try again.'))
     }
   }
 

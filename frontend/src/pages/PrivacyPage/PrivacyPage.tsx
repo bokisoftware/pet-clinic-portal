@@ -1,10 +1,8 @@
 import './PrivacyPage.css'
-import Card from '@mui/material/Card'
-import Container from '@mui/material/Container'
 import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
-import PetsIcon from '@mui/icons-material/PetsOutlined'
 import { Link as RouterLink } from 'react-router'
+import { PublicPage } from '../../components/PublicPage'
 
 const CONTACT = import.meta.env['VITE_PRIVACY_CONTACT'] ?? ''
 
@@ -50,47 +48,39 @@ const SECTIONS: { title: string; body: string[] }[] = [
 
 export function PrivacyPage() {
   return (
-    <div className="privacy-page" data-testid="privacy-page">
-      <Container maxWidth="md">
-        <Card className="card">
-          <Typography className="brand" component="p">
-            <PetsIcon fontSize="small" />
-            Pet Portal
+    <PublicPage className="privacy-page" testId="privacy-page" width="md" layout="document">
+      <Typography variant="h4" component="h1">
+        Privacy
+      </Typography>
+      {SECTIONS.map((section) => (
+        <section key={section.title} className="section">
+          <Typography variant="h6" component="h2">
+            {section.title}
           </Typography>
-          <Typography variant="h4" component="h1">
-            Privacy
-          </Typography>
-          {SECTIONS.map((section) => (
-            <section key={section.title} className="section">
-              <Typography variant="h6" component="h2">
-                {section.title}
-              </Typography>
-              {section.body.map((paragraph) => (
-                <Typography key={paragraph} variant="body1" className="paragraph">
-                  {paragraph}
-                </Typography>
-              ))}
-            </section>
+          {section.body.map((paragraph) => (
+            <Typography key={paragraph} variant="body1" className="paragraph">
+              {paragraph}
+            </Typography>
           ))}
-          <section className="section">
-            <Typography variant="h6" component="h2">
-              Contact
-            </Typography>
-            <Typography variant="body1" className="paragraph" data-testid="privacy-contact">
-              {CONTACT ? (
-                <Link href={`mailto:${CONTACT}`}>{CONTACT}</Link>
-              ) : (
-                'Use the contact address in the project README.'
-              )}
-            </Typography>
-          </section>
-          <Typography variant="body2">
-            <Link component={RouterLink} to="/">
-              Back to the demo
-            </Link>
-          </Typography>
-        </Card>
-      </Container>
-    </div>
+        </section>
+      ))}
+      <section className="section">
+        <Typography variant="h6" component="h2">
+          Contact
+        </Typography>
+        <Typography variant="body1" className="paragraph" data-testid="privacy-contact">
+          {CONTACT ? (
+            <Link href={`mailto:${CONTACT}`}>{CONTACT}</Link>
+          ) : (
+            'Use the contact address in the project README.'
+          )}
+        </Typography>
+      </section>
+      <Typography variant="body2">
+        <Link component={RouterLink} to="/">
+          Back to the demo
+        </Link>
+      </Typography>
+    </PublicPage>
   )
 }

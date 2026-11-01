@@ -45,10 +45,6 @@ export function isRecordKind(value: unknown): value is RecordKind {
   return typeof value === 'string' && (RECORD_KINDS as readonly string[]).includes(value)
 }
 
-export function categoryOf(kind: RecordKind): RecordCategory {
-  return RECORD_CATEGORIES.find((category) => category.kinds.includes(kind)) ?? RECORD_CATEGORIES[1]!
-}
-
 export function isCategoryId(value: unknown): value is RecordCategory['id'] {
   return RECORD_CATEGORIES.some((category) => category.id === value)
 }

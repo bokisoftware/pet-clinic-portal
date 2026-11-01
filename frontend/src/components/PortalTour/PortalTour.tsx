@@ -1,7 +1,7 @@
 import './PortalTour.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { saveTutorialRequest, useDemoSession } from '../../api/hooks/useDemo'
+import { DEMO_SESSION_KEY, saveTutorialRequest, useDemoSession } from '../../api/hooks/useDemo'
 import { useAuth } from '../../auth/useAuth'
 import { onTourRequest, stepsFor, type TourPortal } from '../../lib/tours'
 import { Tour } from '../Tour'
@@ -45,7 +45,7 @@ export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
     if (phone) onMenu(false)
     if (!demo) return
     await saveTutorialRequest(portal, state).catch(() => undefined)
-    void queryClient.invalidateQueries({ queryKey: ['demo', 'session'] })
+    void queryClient.invalidateQueries({ queryKey: DEMO_SESSION_KEY })
   }
 
   if (index === null) return null

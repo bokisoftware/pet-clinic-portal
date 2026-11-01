@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack'
 import { useQueryClient } from '@tanstack/react-query'
 import { useUpdateClinic, useUpdateStaff } from '../../../../api/hooks/useAdmin'
 import { teamKey, useClinicTeam } from '../../../../api/hooks/useClinicTeam'
-import { useClinic } from '../../../../api/hooks/useClinics'
+import { CLINICS_KEY, useClinic } from '../../../../api/hooks/useClinics'
 import { getAccessToken, setSession } from '../../../../auth/store'
 import { useAuth } from '../../../../auth/useAuth'
 import { ErrorState } from '../../../../components/ErrorState'
@@ -100,7 +100,9 @@ export function ClinicSettingsPage() {
                     const token = getAccessToken()
                     if (token && user) setSession(token, { ...user, displayName: saved.displayName })
                     await queryClient.invalidateQueries({ queryKey: teamKey(clinic.data.id) })
-                    await queryClient.invalidateQueries({ queryKey: ['clinics', clinic.data.slug, 'staff'] })
+                    await queryClient.invalidateQueries({
+                      queryKey: [...CLINICS_KEY, clinic.data.slug, 'staff'],
+                    })
                   }}
                 />
               )}

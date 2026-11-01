@@ -3,7 +3,7 @@ import { useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Stack from '@mui/material/Stack'
 import { useSearchParams } from 'react-router'
-import { ApiError } from '../../../../api/client'
+import { errorMessage } from '../../../../api/client'
 import { useAdminClinics } from '../../../../api/hooks/useAdmin'
 import { useAskAdmin } from '../../../../api/hooks/useAnalytics'
 import type { AdminAnswer } from '../../../../api/types'
@@ -37,7 +37,7 @@ export function AnalyticsPage() {
       return true
     } catch (err) {
       setEntries((list) => list.filter((entry) => entry.id !== id))
-      setError(err instanceof ApiError ? err.message : 'The question could not be answered. Try again.')
+      setError(errorMessage(err, 'The question could not be answered. Try again.'))
       return false
     }
   }

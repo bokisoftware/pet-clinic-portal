@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import clsx from 'clsx'
 import type { WeightTrend } from '../../../../../api/insights'
-import { formatDate } from '../../../../../api/format'
+import { DAY_MS, formatDate } from '../../../../../api/format'
 import { StatusDot } from '../../../../../components/StatusDot'
 import { cssVars } from '../../../../../lib/cssVars'
 
@@ -17,7 +17,6 @@ type PlotPoint = { time: number; kg: number; projected: boolean }
 const HEIGHT = 200
 const PAD = { top: 12, right: 12, bottom: 28, left: 44 }
 const DAYS_PER_MONTH = 30.4375
-const DAY_MS = 24 * 60 * 60 * 1000
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null)

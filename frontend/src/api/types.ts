@@ -42,7 +42,6 @@ export type Client = Json<paths['/api/v1/clients']['get']['responses']['200']>[n
 export type CreateClientInput = NonNullable<
   paths['/api/v1/clients']['post']['requestBody']
 >['content']['application/json']
-export type ClientInvite = Json<paths['/api/v1/clients/{id}/invite']['post']['responses']['200']>
 
 export type CreateClinicInput = NonNullable<
   paths['/api/v1/clinics']['post']['requestBody']

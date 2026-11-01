@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RecordItem } from '../../../api/types'
 import { BOOKING_STEPS, durationFrom } from './booking'
-import { formatCalendarDate, formatDayMonth, formatLongDate, formatWeekdayDate } from './dates'
-import { hourIn } from '../../../api/format'
-import { INVOICE_STATUSES, invoiceLabel, invoiceTone, money } from './invoices'
-import { speciesLabel } from './pets'
+import { formatDayMonth, formatWeekdayDate } from './dates'
+import { formatCalendarDate, hourIn } from '../../../api/format'
+import { INVOICE_STATUSES, invoiceLabel, invoiceTone } from './invoices'
+import { speciesLabel } from '../../../lib/pets'
 import { isRecordKind, RECORD_KIND_LABEL } from '../../../lib/records'
 import { OWNER_RECORD_KINDS } from './records'
 import { formatKg, formatKgChange, weightSeries } from './weights'
+import { formatCents } from '../../../api/billing'
 
 describe('owner booking helpers', () => {
   it('accepts only the offered durations and defaults to 30 minutes', () => {
@@ -24,7 +25,6 @@ describe('owner date helpers', () => {
 
   it('formats short and long calendar dates', () => {
     expect(formatDayMonth('2026-03-05T12:00:00Z', 'UTC')).toBe('Mar 5')
-    expect(formatLongDate('2026-03-05')).toBe('Thursday, March 5')
     expect(formatCalendarDate('2026-03-05')).toBe('Mar 5, 2026')
   })
 
@@ -53,8 +53,8 @@ describe('owner invoice helpers', () => {
   })
 
   it('formats string or number cents as money', () => {
-    expect(money('2500', 'EUR')).toBe(money(2500, 'EUR'))
-    expect(money(2500, 'USD')).toBe('$25.00')
+    expect(formatCents('2500', 'EUR')).toBe(formatCents(2500, 'EUR'))
+    expect(formatCents(2500, 'USD')).toBe('$25.00')
   })
 })
 

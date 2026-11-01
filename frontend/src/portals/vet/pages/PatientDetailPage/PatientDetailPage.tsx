@@ -11,7 +11,6 @@ import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Snackbar from '@mui/material/Snackbar'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import AddIcon from '@mui/icons-material/Add'
 import EventIcon from '@mui/icons-material/EventOutlined'
 import LinkIcon from '@mui/icons-material/LinkOutlined'
@@ -44,14 +43,13 @@ import { allergiesOf } from '../../../../lib/records'
 import { PatientAppointments } from './PatientAppointments'
 import { PatientInvoices } from './PatientInvoices'
 import { PatientOverview } from './PatientOverview'
-import { PatientPhotoButton } from './PatientPhotoButton'
+import { PetPhotoButton } from '../../../../components/PetPhotoButton'
 import { PatientRecords } from './PatientRecords'
 import { ClientInviteDialog } from '../../components/ClientInviteDialog'
 import { VetBookingDialog } from '../../components/VetBookingDialog'
 import { VET_RECORD_KINDS } from '../../lib/patientRecords'
 import { RecordImportSheet } from './RecordImportSheet'
-
-const PHONE_QUERY = '(max-width: 719px)'
+import { usePhone } from '../../../../lib/usePhone'
 
 type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files'
 
@@ -116,7 +114,7 @@ export function PatientDetailPage() {
   const [inviting, setInviting] = useState(false)
   const [messaging, setMessaging] = useState(false)
   const navigate = useNavigate()
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   const refineNote = useCallback(
     (notes: string, format: NoteFormat) => refineNoteRequest(petId, notes, format),
     [petId],
@@ -137,7 +135,7 @@ export function PatientDetailPage() {
           <ObjectHeader
             testId="patient-header"
             back={{ to: '/clinic/patients', label: 'Patients', testId: 'back-to-patients-link' }}
-            avatar={<PatientPhotoButton pet={patient.data.pet} onError={setPhotoError} />}
+            avatar={<PetPhotoButton pet={patient.data.pet} scope="patients" onError={setPhotoError} />}
             title={
               <Box component="span" data-testid="patient-name">
                 {patient.data.pet.name}

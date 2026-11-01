@@ -11,7 +11,7 @@ import ListItemText from '@mui/material/ListItemText'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
-import { ApiError } from '../../../../../api/client'
+import { errorMessage } from '../../../../../api/client'
 import { fetchSampleLetter } from '../../../../../api/demoAssets'
 import { formatDate } from '../../../../../api/format'
 import { useCreateRecord } from '../../../../../api/hooks/useRecords'
@@ -98,7 +98,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       setExtraction({ candidates, dropped, truncated: result.truncated })
       setSelected(new Set(candidates.map((_, index) => index)))
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'The document could not be read.')
+      setError(errorMessage(err, 'The document could not be read.'))
     }
   }
 
@@ -126,7 +126,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       onImported(added)
       onClose()
     } catch (err) {
-      const reason = err instanceof ApiError ? err.message : 'Saving failed.'
+      const reason = errorMessage(err, 'Saving failed.')
       setError(added > 0 ? `${added} added. The next one failed: ${reason}` : reason)
     } finally {
       setSaving(false)

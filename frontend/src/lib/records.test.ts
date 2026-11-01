@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { RecordItem } from '../api/types'
 import {
   allergiesOf,
-  categoryOf,
   describeRecord,
   isCategoryId,
   labFlag,
@@ -30,8 +29,6 @@ describe('record helpers', () => {
     for (const kind of RECORD_KINDS) {
       expect(RECORD_CATEGORIES.filter((category) => category.kinds.includes(kind))).toHaveLength(1)
     }
-    expect(categoryOf('lab').id).toBe('diagnostics')
-    expect(categoryOf('allergy').label).toBe('Alerts')
     expect(isCategoryId('diagnostics')).toBe(true)
     expect(isCategoryId('surgery')).toBe(false)
   })

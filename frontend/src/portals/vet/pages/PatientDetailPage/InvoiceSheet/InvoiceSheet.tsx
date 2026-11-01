@@ -4,7 +4,6 @@ import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import CloseIcon from '@mui/icons-material/Close'
 import clsx from 'clsx'
@@ -14,13 +13,12 @@ import { LoadingState } from '../../../../../components/LoadingState'
 import { InvoiceView } from '../../../components/InvoiceView'
 import { invoicePdf } from '../../../../../api/hooks/useDocuments'
 import { PdfButton } from '../../../../../components/PdfButton'
+import { usePhone } from '../../../../../lib/usePhone'
 
 type Props = { invoiceId: string | null; onClose: () => void }
 
-const PHONE_QUERY = '(max-width: 719px)'
-
 export function InvoiceSheet({ invoiceId, onClose }: Props) {
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   const invoice = useInvoice(invoiceId)
 
   return (

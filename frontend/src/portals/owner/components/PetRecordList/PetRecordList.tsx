@@ -1,4 +1,4 @@
-import './RecordList.css'
+import './PetRecordList.css'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import Stack from '@mui/material/Stack'
@@ -11,12 +11,12 @@ import { EmptyState } from '../../../../components/EmptyState'
 
 type Props = { records: RecordItem[]; emptyMessage: string }
 
-export function RecordList({ records, emptyMessage }: Props) {
+export function PetRecordList({ records, emptyMessage }: Props) {
   if (records.length === 0) {
     return <EmptyState message={emptyMessage} testId="record-timeline-empty" />
   }
   return (
-    <List className="record-list" disablePadding data-testid="record-timeline" aria-label="Records">
+    <List className="pet-record-list" disablePadding data-testid="record-timeline" aria-label="Records">
       {records.map((record) => (
         <ListItem key={record.id} className="item" data-testid="record-item" data-kind={record.kind}>
           <RecordKindIcon kind={record.kind} />

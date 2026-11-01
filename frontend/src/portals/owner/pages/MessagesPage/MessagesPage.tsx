@@ -1,17 +1,10 @@
 import './MessagesPage.css'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import EditIcon from '@mui/icons-material/EditOutlined'
 import { useNavigate, useParams } from 'react-router'
-import {
-  useConversation,
-  useConversations,
-  useMarkConversationRead,
-  useReply,
-  useSendPhoto,
-} from '../../../../api/hooks/useConversations'
+import { useConversations, useOpenConversation } from '../../../../api/hooks/useConversations'
 import { useClinic } from '../../../../api/hooks/useClinics'
 import { usePets } from '../../../../api/hooks/usePets'
 import type { Conversation } from '../../../../api/types'
@@ -23,8 +16,7 @@ import { MessagingWorkspace } from '../../../../components/MessagingWorkspace'
 import { NewConversationSheet } from '../../../../components/NewConversationSheet'
 import { PageHeader } from '../../../../components/PageHeader'
 import { toShortId, toUuid } from '../../../../lib/ids'
-
-const PHONE_QUERY = '(max-width: 719px)'
+import { usePhone } from '../../../../lib/usePhone'
 
 export function MessagesPage() {
   const { clinicSlug = '', conversationId } = useParams()
@@ -34,20 +26,10 @@ export function MessagesPage() {
   const clinic = useClinic(clinicSlug)
   const pets = usePets()
   const conversations = useConversations()
-  const detail = useConversation(selectedId)
-  const reply = useReply(selectedId ?? '')
-  const photo = useSendPhoto(selectedId ?? '')
-  const markRead = useMarkConversationRead()
+  const { detail, send, sendPhoto } = useOpenConversation(selectedId)
   const [writing, setWriting] = useState(false)
-  const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
+  const phone = usePhone()
   const clinicName = clinic.data?.name ?? 'Your clinic'
-  const unread = detail.data?.conversation.unread ?? false
-  const { mutate: markAsRead } = markRead
-
-  useEffect(() => {
-    if (selectedId && unread) markAsRead(selectedId)
-  }, [selectedId, unread, markAsRead])
-
   const hrefFor = (conversation: Conversation) => `${base}/${toShortId(conversation.id)}`
   const counterpartOf = (conversation: Conversation) =>
     conversation.assignedVet ? `${conversation.assignedVet.displayName} · ${clinicName}` : clinicName
@@ -63,12 +45,8 @@ export function MessagesPage() {
         viewerIsClinic={false}
         subtitle={counterpartOf(detail.data.conversation)}
         back={phone ? { to: base, label: 'Messages' } : undefined}
-        onSend={async (body) => {
-          await reply.mutateAsync(body)
-        }}
-        onSendPhoto={async (file) => {
-          await photo.mutateAsync(file)
-        }}
+        onSend={send}
+        onSendPhoto={sendPhoto}
       />
     )
 

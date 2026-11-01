@@ -4,7 +4,7 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
-import { ApiError, fieldErrorsOf } from '../../../../../api/client'
+import { errorMessage, fieldErrorsOf } from '../../../../../api/client'
 import { useChangeOwnerPassword } from '../../../../../api/hooks/useOwnerAccount'
 import { SettingsSection } from '../../../../../components/SettingsSection'
 
@@ -45,7 +45,7 @@ export function AccountPasswordSection() {
       if (Object.keys(fields).length === 0) {
         setResult({
           ok: false,
-          message: err instanceof ApiError ? err.message : 'Password could not be changed.',
+          message: errorMessage(err, 'Password could not be changed.'),
         })
       }
     }

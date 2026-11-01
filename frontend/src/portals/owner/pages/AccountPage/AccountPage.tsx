@@ -11,7 +11,7 @@ import { LoadingState } from '../../../../components/LoadingState'
 import { PageHeader } from '../../../../components/PageHeader'
 import { SaveBar } from '../../../../components/SaveBar'
 import { AccountPasswordSection } from './AccountPasswordSection'
-import { ProfileSection } from './ProfileSection'
+import { AccountProfileSection } from './AccountProfileSection'
 
 export function AccountPage() {
   const profile = useOwnerProfile()
@@ -27,7 +27,7 @@ export function AccountPage() {
       {profile.isSuccess && (
         <SaveBar>
           <Stack className="sections">
-            <ProfileSection profile={profile.data} />
+            <AccountProfileSection profile={profile.data} />
             {user && (
               <RegionalSection preferences={user.preferences} defaultTimeZone={clinicTimeZone ?? 'UTC'} />
             )}

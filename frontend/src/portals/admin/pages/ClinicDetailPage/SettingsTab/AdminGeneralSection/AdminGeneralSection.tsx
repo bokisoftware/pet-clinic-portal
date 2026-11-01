@@ -1,11 +1,11 @@
-import './GeneralSection.css'
+import './AdminGeneralSection.css'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Alert from '@mui/material/Alert'
 import Autocomplete from '@mui/material/Autocomplete'
 import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
-import { ApiError, fieldErrorsOf } from '../../../../../../api/client'
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client'
 import { useUpdateClinic } from '../../../../../../api/hooks/useAdmin'
 import type { Clinic } from '../../../../../../api/types'
 import { SettingsSection } from '../../../../../../components/SettingsSection'
@@ -16,7 +16,7 @@ const TIME_ZONES = timeZones()
 
 type Props = { clinic: Clinic }
 
-export function GeneralSection({ clinic }: Props) {
+export function AdminGeneralSection({ clinic }: Props) {
   const update = useUpdateClinic()
   const form = useForm<GeneralValues>({ defaultValues: generalValuesOf(clinic) })
   const { isDirty } = form.formState
@@ -38,7 +38,7 @@ export function GeneralSection({ clinic }: Props) {
         for (const d of details) if (isGeneralField(d.path)) form.setError(d.path, { message: d.message })
         if (!details.some((d) => isGeneralField(d.path)))
           form.setError('root', {
-            message: err instanceof ApiError ? err.message : 'Saving failed. Try again.',
+            message: errorMessage(err, SAVE_FAILED),
           })
       }
     })()
@@ -67,7 +67,7 @@ export function GeneralSection({ clinic }: Props) {
 
   return (
     <SettingsSection id="general" title="General">
-      <div className="general-section">
+      <div className="admin-general-section">
         {text('name', 'Name', 'clinic-name-input')}
         <Controller
           name="slug"
