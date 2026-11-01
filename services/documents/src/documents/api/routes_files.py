@@ -8,12 +8,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 
-from documents.api.auth import Principal, require_roles
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.errors import ApiError, bad_request, error_responses, forbidden, not_found
 from documents.api.responses import PNG_MEDIA_TYPE, PRIVATE_CACHE, inline_file, no_content
-from documents.api.schemas import DicomSummary, FileResponse
-from documents.api.upload_limit import size_label, too_large_message
+from documents.api.schemas import DicomSummary, StoredFileResponse
 from documents.db.repository import (
     FileBlob,
     FileRow,
@@ -30,6 +27,9 @@ from documents.db.repository import (
 )
 from documents.files.previews import PREVIEW_MAX_PX, THUMBNAIL_MAX_PX, Rendered, render
 from documents.files.sniff import FileKind, sniff
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import ApiError, bad_request, error_responses, forbidden, not_found
+from petportal_shared.upload_limit import size_label, too_large_message
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ Reader = Annotated[Principal, Depends(require_roles("owner", "vet", "admin"))]
 Writer = Annotated[Principal, Depends(require_roles("owner", "vet"))]
 
 
-def to_response(row: FileRow) -> FileResponse:
+def to_response(row: FileRow) -> StoredFileResponse:
     dicom = (
         DicomSummary(
             modality=row.dicom_modality, body_part=row.dicom_body_part, study_date=row.dicom_study_date
@@ -52,7 +52,7 @@ def to_response(row: FileRow) -> FileResponse:
         if row.kind == "dicom"
         else None
     )
-    return FileResponse(
+    return StoredFileResponse(
         id=row.id,
         pet_id=row.pet_id,
         appointment_id=row.appointment_id,
@@ -120,7 +120,7 @@ async def read_upload(file: UploadFile) -> tuple[bytes, FileKind, str, Rendered]
 @router.post(
     "/pets/{pet_id}/files",
     status_code=201,
-    response_model=FileResponse,
+    response_model=StoredFileResponse,
     summary=(
         "Upload a scan, photo or document for a pet "
         f"(JPEG, PNG, PDF or DICOM, up to {size_label(MAX_FILE_BYTES)})"
@@ -135,7 +135,7 @@ async def upload_file(
     file: Annotated[UploadFile, File()],
     appointment_id: Annotated[UUID | None, Form(alias="appointmentId")] = None,
     title: Annotated[str | None, Form(max_length=MAX_TITLE_CHARS)] = None,
-) -> FileResponse:
+) -> StoredFileResponse:
     pet = await visible_pet(connection, principal, pet_id)
     if appointment_id is not None:
         await ensure_appointment_of_pet(connection, appointment_id, pet_id)
@@ -170,24 +170,24 @@ async def upload_file(
 
 @router.get(
     "/pets/{pet_id}/files",
-    response_model=list[FileResponse],
+    response_model=list[StoredFileResponse],
     summary="Files of a pet, newest first",
     responses=error_responses(400, 401, 403, 404, 503),
 )
-async def pet_files(pet_id: UUID, principal: Reader, connection: ConnectionDep) -> list[FileResponse]:
+async def pet_files(pet_id: UUID, principal: Reader, connection: ConnectionDep) -> list[StoredFileResponse]:
     await visible_pet(connection, principal, pet_id)
     return [to_response(row) for row in await files_for_pet(connection, pet_id)]
 
 
 @router.get(
     "/appointments/{appointment_id}/files",
-    response_model=list[FileResponse],
+    response_model=list[StoredFileResponse],
     summary="Files attached to an appointment",
     responses=error_responses(400, 401, 403, 404, 503),
 )
 async def appointment_files(
     appointment_id: UUID, principal: Reader, connection: ConnectionDep
-) -> list[FileResponse]:
+) -> list[StoredFileResponse]:
     appointment = await appointment_by_id(connection, appointment_id)
     if appointment is None or not principal.can_see(appointment.clinic_id, appointment.owner_user_id):
         raise not_found("Appointment not found")

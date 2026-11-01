@@ -6,15 +6,10 @@ import httpx
 import jwt
 import pytest
 
-from documents.api.auth import (
-    SERVICE_SUBJECT,
-    SERVICE_TOKEN_LIFETIME_SECONDS,
-    Principal,
-    decode_token,
-    service_token,
-)
-from documents.api.errors import ApiError
+from documents.api.auth import SERVICE_SUBJECT, documents_service_token
 from documents.clients.upstream import Upstream
+from petportal_shared.auth import SERVICE_TOKEN_LIFETIME_SECONDS, Principal, decode_token
+from petportal_shared.errors import ApiError
 from tests.factories import CLINIC_ID, JWT_SECRET, OWNER_USER_ID, token
 
 
@@ -33,7 +28,7 @@ def test_tokens_decode_into_principals_and_bad_ones_are_rejected() -> None:
 
 def test_service_tokens_carry_the_documents_subject() -> None:
     now = int(time.time())
-    claims = jwt.decode(service_token(JWT_SECRET, now), JWT_SECRET, algorithms=["HS256"])
+    claims = jwt.decode(documents_service_token(JWT_SECRET, now), JWT_SECRET, algorithms=["HS256"])
     assert claims == {
         "sub": SERVICE_SUBJECT,
         "role": "service",

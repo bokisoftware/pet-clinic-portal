@@ -9,6 +9,7 @@ dependencies = [
     "fastapi==0.118.0",
     "httpx==0.28.1",
     "numpy==2.3.3",
+    "petportal-shared",
     "psycopg[binary]==3.2.10",
     "pydantic==2.11.9",
     "pydantic-settings==2.11.0",
@@ -48,6 +49,9 @@ packages = ["src/insights"]
 [tool.uv]
 package = true
 
+[tool.uv.sources]
+petportal-shared = { path = "../shared", editable = true }
+
 [tool.ruff]
 line-length = 110
 target-version = "py312"
@@ -61,7 +65,7 @@ ignore = ["PLR0913", "PLR2004", "PLR0911", "PLC0415"]
 "tests/**" = ["PLR0915", "S101"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["insights"]
+known-first-party = ["insights", "petportal_shared"]
 
 [tool.mypy]
 strict = true

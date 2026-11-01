@@ -6,7 +6,7 @@ from uuid import UUID
 
 import httpx
 
-from documents.api.errors import ApiError, not_found
+from petportal_shared.errors import ApiError, not_found
 
 logger = logging.getLogger(__name__)
 

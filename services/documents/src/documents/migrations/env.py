@@ -12,5 +12,5 @@ def run_with_connection(connection: Connection) -> None:
 
 connection = context.config.attributes.get("connection")
 if not isinstance(connection, Connection):
-    raise RuntimeError("Migrations run through documents.db.bootstrap.run_migrations")
+    raise RuntimeError("Migrations run through petportal_shared.database.run_migrations")
 run_with_connection(connection)

@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from markupsafe import Markup
 
 from documents.pdf.render import Letterhead
-from documents.pdf.snippets import render_snippet
+from documents.pdf.snippets import render_snippets
 
 type TemplateKind = Literal["visit_report", "invoice"]
 
@@ -127,8 +127,9 @@ def snippet_context(pet: str, species: str, owner: str, vet: str, clinic: str, t
     }
 
 
-def snippets(spec: TemplateSpec, context: dict[str, Any]) -> tuple[Markup, Markup]:
-    return render_snippet(spec.intro, context), render_snippet(spec.closing, context)
+async def snippets(spec: TemplateSpec, context: dict[str, Any]) -> tuple[Markup, Markup]:
+    intro, closing = await render_snippets([spec.intro, spec.closing], context)
+    return intro, closing
 
 
 type RecordGroups = dict[str, list[Any]]
@@ -241,7 +242,7 @@ def clinic_zone(name: str) -> ZoneInfo:
         return ZoneInfo(FALLBACK_TIMEZONE)
 
 
-def report_context(data: dict[str, Any], spec: TemplateSpec, today: date) -> dict[str, Any]:
+async def report_context(data: dict[str, Any], spec: TemplateSpec, today: date) -> dict[str, Any]:
     appointment = data.get("appointment", {})
     clinic = data.get("clinic", {})
     pet = data.get("pet", {})
@@ -260,7 +261,7 @@ def report_context(data: dict[str, Any], spec: TemplateSpec, today: date) -> dic
         text(clinic.get("name")),
         today,
     )
-    intro, closing = snippets(spec, context)
+    intro, closing = await snippets(spec, context)
     return {
         "title": f"Visit report, {text(pet.get('name'))}",
         "visit": {
@@ -302,7 +303,7 @@ def payment_context(payment: Any, currency: str) -> dict[str, Any] | None:
     }
 
 
-def invoice_context(
+async def invoice_context(
     invoice: dict[str, Any], visit: dict[str, Any] | None, spec: TemplateSpec, today: date
 ) -> dict[str, Any]:
     currency = text(invoice.get("currency")) or DEFAULT_CURRENCY
@@ -313,7 +314,7 @@ def invoice_context(
     context = snippet_context(
         pet_name, text((visit or {}).get("pet", {}).get("species")), owner_name, vet_name, clinic_name, today
     )
-    intro, closing = snippets(spec, context)
+    intro, closing = await snippets(spec, context)
     status = text(invoice.get("status")).replace("_", " ").capitalize()
     return {
         "title": f"Invoice {text(invoice.get('number'))}",

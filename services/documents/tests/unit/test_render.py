@@ -22,7 +22,7 @@ def pdf_text(pdf: bytes) -> str:
     return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
 
 
-def test_visit_report_pdf_has_the_letterhead_sections_and_page_numbers() -> None:
+async def test_visit_report_pdf_has_the_letterhead_sections_and_page_numbers() -> None:
     letterhead = Letterhead(
         clinic_name="North Paws",
         address_lines=["12 Birch Street"],
@@ -31,7 +31,7 @@ def test_visit_report_pdf_has_the_letterhead_sections_and_page_numbers() -> None
         accent_color="#aa3355",
     )
     pdf = render_pdf(
-        "report.html.j2", letterhead, report_context(SAMPLE_REPORT, BUILT_IN["visit_report"], TODAY)
+        "report.html.j2", letterhead, await report_context(SAMPLE_REPORT, BUILT_IN["visit_report"], TODAY)
     )
     assert pdf.startswith(b"%PDF-")
     text = pdf_text(pdf).lower()
@@ -48,20 +48,20 @@ def test_visit_report_pdf_has_the_letterhead_sections_and_page_numbers() -> None
         assert expected.lower() in text
 
 
-def test_invoice_pdf_lists_the_lines_and_the_total() -> None:
-    context = invoice_context(SAMPLE_INVOICE, None, BUILT_IN["invoice"], TODAY)
+async def test_invoice_pdf_lists_the_lines_and_the_total() -> None:
+    context = await invoice_context(SAMPLE_INVOICE, None, BUILT_IN["invoice"], TODAY)
     text = pdf_text(render_pdf("invoice.html.j2", Letterhead(clinic_name="North Paws"), context)).lower()
     for expected in ("Invoice INV-2026-0001", "Consultation", "EUR 105.00", "Please pay"):
         assert expected.lower() in text
 
 
-def test_logo_is_embedded_as_a_data_uri() -> None:
+async def test_logo_is_embedded_as_a_data_uri() -> None:
     logo = image_bytes("PNG", (40, 20))
     letterhead = Letterhead(clinic_name="X", logo=logo, logo_content_type="image/png")
     assert (logo_uri(letterhead) or "").startswith("data:image/png;base64,")
     assert logo_uri(Letterhead()) is None
     html = render_html(
-        "invoice.html.j2", letterhead, invoice_context(SAMPLE_INVOICE, None, BUILT_IN["invoice"], TODAY)
+        "invoice.html.j2", letterhead, await invoice_context(SAMPLE_INVOICE, None, BUILT_IN["invoice"], TODAY)
     )
     assert '<img class="logo" src="data:image/png;base64,' in html
 

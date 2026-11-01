@@ -4,8 +4,8 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from insights.api.errors import ApiError
 from insights.runtime import Runtime
+from petportal_shared.errors import ApiError
 
 
 def get_runtime(request: Request) -> Runtime:

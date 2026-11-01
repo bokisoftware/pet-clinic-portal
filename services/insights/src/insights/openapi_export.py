@@ -1,19 +1,23 @@
-import json
 import sys
-from pathlib import Path
+
+from fastapi import FastAPI
 
 from insights.application import create_app
 from insights.settings import Settings
+from petportal_shared.app import openapi_document as render_openapi
+from petportal_shared.app import write_openapi
+
+
+def export_app() -> FastAPI:
+    return create_app(Settings.model_validate({"jwt_secret": "openapi-export-only", "log_level": "WARNING"}))
 
 
 def openapi_document() -> str:
-    app = create_app(Settings.model_validate({"jwt_secret": "openapi-export-only", "log_level": "WARNING"}))
-    return json.dumps(app.openapi(), indent=4) + "\n"
+    return render_openapi(export_app())
 
 
 def main() -> None:
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("openapi.json")
-    target.write_text(openapi_document(), encoding="utf-8")
+    write_openapi(openapi_document(), sys.argv)
 
 
 if __name__ == "__main__":

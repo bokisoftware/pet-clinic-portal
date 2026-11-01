@@ -138,3 +138,25 @@ async def test_invoice_pdf_renders_when_the_visit_cannot_be_loaded(api: ApiHarne
     response = await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=owner())
     assert response.status_code == 200
     assert "invoice inv-2026-0042" in text_of(response.content)
+
+
+async def test_template_snippets_have_a_total_render_limit(api: ApiHarness) -> None:
+    templates = f"{BASE}/clinics/{CLINIC_ID}/templates"
+    report = {"kind": "visit_report", "name": "Heavy", "isDefault": True, "sections": ["reason"]}
+    loops = (
+        "{% for a in range(99999) %}{% for b in range(99999) %}{% for c in range(99999) %}"
+        "{% endfor %}{% endfor %}{% endfor %}"
+    )
+    rejected = await api.client.post(templates, headers=vet(), json={**report, "intro": loops})
+    assert rejected.status_code == 400
+    assert rejected.json()["error"]["message"] == "intro: The intro or closing takes too long to render"
+    huge = await api.client.post(templates, headers=vet(), json={**report, "closing": "{{ 'x' * 99999 }}"})
+    assert huge.status_code == 400
+    assert "more than 20000 characters" in huge.json()["error"]["message"]
+    data_dependent = "{% if clinic.name|length > 6 %}{{ 'x' * 99999 }}{% endif %}"
+    saved = await api.client.post(templates, headers=vet(), json={**report, "intro": data_dependent})
+    assert saved.status_code == 201
+    api.upstreams.json("/api/v1/internal/appointments/", report_data())
+    response = await api.client.get(f"{BASE}/appointments/{APPOINTMENT_ID}/report.pdf", headers=vet())
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "UNPROCESSABLE"

@@ -2,11 +2,8 @@ from typing import Annotated, Final
 
 from fastapi import APIRouter, Depends, File, UploadFile
 
-from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import RuntimeDep
-from insights.api.errors import ApiError, error_responses
 from insights.api.schemas import ExtractResponse
-from insights.api.upload_limit import size_label, too_large_message
 from insights.llm.client import LlmError
 from insights.records_import.extraction import extract_records
 from insights.records_import.source_text import (
@@ -19,6 +16,9 @@ from insights.records_import.source_text import (
     pdf_text_isolated,
     plain_text,
 )
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import ApiError, error_responses
+from petportal_shared.upload_limit import size_label, too_large_message
 
 EXTRACT_PATH: Final = "/records/extract"
 

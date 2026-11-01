@@ -11,9 +11,7 @@ from insights.analytics.no_show_stats import RateBucket, no_show_stats
 from insights.analytics.retention import retention
 from insights.analytics.weekly_anomalies import weekly_report
 from insights.api.access import ensure_clinic_access
-from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import ConnectionDep, RuntimeDep
-from insights.api.errors import error_responses, not_found
 from insights.api.schemas import (
     DailyCountOut,
     ForecastDayOut,
@@ -29,6 +27,8 @@ from insights.api.schemas import (
 )
 from insights.db.repository import clinic_appointments
 from insights.projection.records import AppointmentRecord
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import error_responses, not_found
 
 router = APIRouter(prefix="/clinics", tags=["clinics"])
 

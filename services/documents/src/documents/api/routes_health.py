@@ -3,8 +3,8 @@ from fastapi.responses import JSONResponse
 
 from documents.api.dependencies import RuntimeDep
 from documents.api.schemas import HealthResponse, KafkaHealth
-from documents.kafka.consumer import ConsumerState
 from documents.runtime import Runtime
+from petportal_shared.kafka_consumer import ConsumerState
 
 router = APIRouter(tags=["health"])
 

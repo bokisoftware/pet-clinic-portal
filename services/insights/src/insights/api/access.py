@@ -1,7 +1,7 @@
 from uuid import UUID
 
-from insights.api.auth import Principal
-from insights.api.errors import forbidden
+from petportal_shared.auth import Principal
+from petportal_shared.errors import forbidden
 
 
 def can_see_appointment(principal: Principal, clinic_id: UUID) -> bool:

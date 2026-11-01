@@ -1,0 +1,10 @@
+*
+!shared/pyproject.toml
+!shared/src
+!insights/pyproject.toml
+!insights/uv.lock
+!insights/src
+!documents/pyproject.toml
+!documents/uv.lock
+!documents/src
+**/__pycache__

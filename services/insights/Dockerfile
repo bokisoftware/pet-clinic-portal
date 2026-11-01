@@ -7,9 +7,10 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/app/.venv
 WORKDIR /app
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
-COPY src ./src
+COPY shared /shared
+COPY insights/pyproject.toml insights/uv.lock ./
+RUN uv sync --frozen --no-dev --no-editable --no-install-project
+COPY insights/src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.12-slim AS runtime

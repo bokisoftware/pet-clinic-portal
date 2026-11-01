@@ -10,11 +10,12 @@ from insights.analytics.no_show_model import (
     clinic_base_rates,
     train_no_show_model,
 )
-from insights.clock import Clock
 from insights.db.repository import all_appointments, save_model_run
 from insights.services.detector import InsightDetector
 from insights.services.model_registry import ModelRegistry
 from insights.services.outbox import OutboxRelay
+from petportal_shared.clock import Clock
+from petportal_shared.telemetry import internal_span
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +45,10 @@ class ModelTrainer:
         self.first_attempt_done = asyncio.Event()
 
     async def train_once(self) -> TrainedModel | InsufficientData:
+        with internal_span("insights retrain"):
+            return await self.train_and_sweep()
+
+    async def train_and_sweep(self) -> TrainedModel | InsufficientData:
         async with self.engine.connect() as connection:
             rows = await all_appointments(connection)
         outcome = await asyncio.to_thread(train_no_show_model, rows, self.clock())

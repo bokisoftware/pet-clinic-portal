@@ -1,40 +1,9 @@
 import pytest
 
 from insights.api.access import can_see_appointment, ensure_clinic_access
-from insights.api.auth import Principal, decode_token
-from insights.api.errors import ApiError
-from tests.factories import CLINIC_ID, JWT_SECRET, OTHER_CLINIC_ID, OWNER_USER_ID, VET_USER_ID, token
-
-
-def test_valid_token_becomes_principal() -> None:
-    principal = decode_token(token("vet"), JWT_SECRET)
-    assert principal == Principal(sub=str(VET_USER_ID), role="vet", clinic_id=CLINIC_ID)
-
-
-def test_service_token_without_clinic() -> None:
-    principal = decode_token(token("service", sub="api", clinic_id=None), JWT_SECRET)
-    assert principal.role == "service"
-    assert principal.clinic_id is None
-
-
-def test_leeway_accepts_recently_expired_tokens() -> None:
-    assert decode_token(token("vet", expires_in=-20), JWT_SECRET).role == "vet"
-
-
-@pytest.mark.parametrize(
-    ("raw", "message"),
-    [
-        (token("vet", expires_in=-120), "Token expired"),
-        (token("vet", secret="another-secret-that-is-long-enough"), "Invalid token"),
-        (token("superuser"), "Invalid token"),
-        ("not-a-jwt", "Invalid token"),
-    ],
-)
-def test_bad_tokens_are_unauthorized(raw: str, message: str) -> None:
-    with pytest.raises(ApiError) as caught:
-        decode_token(raw, JWT_SECRET)
-    assert caught.value.status == 401
-    assert caught.value.message == message
+from petportal_shared.auth import Principal
+from petportal_shared.errors import ApiError
+from tests.factories import CLINIC_ID, OTHER_CLINIC_ID, OWNER_USER_ID, VET_USER_ID
 
 
 def test_clinic_and_pet_access_rules() -> None:

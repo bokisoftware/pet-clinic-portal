@@ -17,7 +17,7 @@ from documents.pdf.builders import (
     spec_from_row,
 )
 from documents.pdf.render import Letterhead
-from documents.pdf.snippets import SnippetError, render_snippet, validate_snippet
+from documents.pdf.snippets import SnippetError, render_snippets, validate_snippet
 from tests.factories import billing_invoice, report_data
 
 TODAY = date(2026, 11, 2)
@@ -33,13 +33,21 @@ def test_valid_snippets_pass_and_bad_ones_name_the_problem() -> None:
         validate_snippet("x" * 2001)
 
 
-def test_snippets_escape_html_and_keep_line_breaks() -> None:
-    rendered = render_snippet(
-        "<b>Hi</b> {{ owner.name }}\n\n{{ vet.name }}", {"owner": {"name": "<Mia>"}, "vet": {"name": "Ana"}}
+async def test_snippets_escape_html_and_keep_line_breaks() -> None:
+    rendered, blank, missing = await render_snippets(
+        ["<b>Hi</b> {{ owner.name }}\n\n{{ vet.name }}", "   ", "{{ pet.missing }}x"],
+        {"owner": {"name": "<Mia>"}, "vet": {"name": "Ana"}, "pet": {}},
     )
     assert rendered == Markup("&lt;b&gt;Hi&lt;/b&gt; &lt;Mia&gt;<br><br>Ana")
-    assert render_snippet("   ", {}) == Markup("")
-    assert render_snippet("{{ pet.missing }}x", {"pet": {}}) == Markup("x")
+    assert blank == Markup("")
+    assert missing == Markup("x")
+
+
+async def test_plain_snippets_skip_the_template_engine() -> None:
+    assert await render_snippets(["Line one\n<i>two</i>", ""], {}) == [
+        Markup("Line one<br>&lt;i&gt;two&lt;/i&gt;"),
+        Markup(""),
+    ]
 
 
 def test_report_records_group_every_kind() -> None:
@@ -55,13 +63,13 @@ def test_report_records_group_every_kind() -> None:
     assert grouped["notes"] == ["Calm on the table.", "Allergic to Penicillin: Hives"]
 
 
-def test_report_context_uses_clinic_time_and_the_template() -> None:
-    context = report_context(report_data(), BUILT_IN["visit_report"], TODAY)
+async def test_report_context_uses_clinic_time_and_the_template() -> None:
+    context = await report_context(report_data(), BUILT_IN["visit_report"], TODAY)
     assert context["visit"]["when"] == "Monday 2 Nov 2026, 10:30"
     assert context["pet"]["description"] == "Dog, Labrador"
     assert "Max" in str(context["intro"]) and "North Paws" in str(context["intro"])
     assert context["sections"][0] == "reason"
-    bare = report_context(
+    bare = await report_context(
         {"pet": {"species": "cat"}},
         spec_from_row({"name": "x", "intro": "", "closing": "", "sections": ["notes", "lines"]}),
         TODAY,
@@ -70,13 +78,13 @@ def test_report_context_uses_clinic_time_and_the_template() -> None:
     assert bare["sections"] == ["notes"]
 
 
-def test_invoice_context_with_and_without_a_payment() -> None:
-    paid = invoice_context(billing_invoice(), report_data(), BUILT_IN["invoice"], TODAY)
+async def test_invoice_context_with_and_without_a_payment() -> None:
+    paid = await invoice_context(billing_invoice(), report_data(), BUILT_IN["invoice"], TODAY)
     assert paid["invoice"]["total"] == "EUR 60.00"
     assert paid["invoice"]["payment"]["paid_at"] == "3 Nov 2026"
     assert paid["owner"]["name"] == "Mia Walker"
     assert "North Paws" in str(paid["closing"])
-    open_invoice = invoice_context(
+    open_invoice = await invoice_context(
         billing_invoice(payment=None, status="issued", issuedAt=None), None, BUILT_IN["invoice"], TODAY
     )
     assert open_invoice["invoice"]["payment"] is None
@@ -97,13 +105,13 @@ def test_small_helpers() -> None:
     assert derived.address_lines == ["12 Birch Street", "Berlin", "DE"]
 
 
-def test_unknown_clinic_timezones_fall_back_to_utc() -> None:
+async def test_unknown_clinic_timezones_fall_back_to_utc() -> None:
     assert str(clinic_zone("Mars/Olympus")) == FALLBACK_TIMEZONE
     assert str(clinic_zone("")) == FALLBACK_TIMEZONE
     assert str(clinic_zone("Europe/Belgrade")) == "Europe/Belgrade"
     data = report_data()
     data["clinic"] = {**data["clinic"], "timezone": "Mars/Olympus"}
-    assert report_context(data, BUILT_IN["visit_report"], TODAY)["visit"]["when"].endswith("09:30")
+    assert (await report_context(data, BUILT_IN["visit_report"], TODAY))["visit"]["when"].endswith("09:30")
 
 
 def test_records_of_unknown_kinds_or_shapes_are_skipped() -> None:

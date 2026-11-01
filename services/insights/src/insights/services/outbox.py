@@ -10,13 +10,14 @@ from sqlalchemy import RowMapping
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from insights.clock import Clock
 from insights.db.tables import insight_outbox
 from insights.events.builder import build_insight_event
-from insights.events.envelope import CloudEvent
 from insights.events.payloads import OutboundPayload
 from insights.events.types import INSIGHTS_TOPIC
 from insights.kafka.publisher import EventPublisher, PublishError
+from petportal_shared.clock import Clock
+from petportal_shared.envelope import CloudEvent
+from petportal_shared.telemetry import current_traceparent
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,7 @@ async def enqueue_insight(
             created_at=now,
             attempts=0,
             next_attempt_at=now,
+            traceparent=current_traceparent(),
         )
         .on_conflict_do_nothing(index_elements=[insight_outbox.c.insight_key])
         .returning(insight_outbox.c.insight_key)
@@ -82,7 +84,9 @@ class OutboxRelay:
     async def publish_row(self, connection: AsyncConnection, row: RowMapping, now: datetime) -> bool:
         key = insight_outbox.c.insight_key == row["insight_key"]
         try:
-            await self.publisher.publish(row["topic"], CloudEvent.model_validate(row["envelope"]))
+            await self.publisher.publish(
+                row["topic"], CloudEvent.model_validate(row["envelope"]), row["traceparent"]
+            )
         except PublishError as error:
             attempts = row["attempts"] + 1
             await connection.execute(

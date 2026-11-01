@@ -10,9 +10,9 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from insights.application import create_app
-from insights.kafka.consumer import ConsumerState
 from insights.kafka.publisher import RecordingPublisher
 from insights.runtime import Runtime, RuntimeOverrides
+from petportal_shared.kafka_consumer import ConsumerState
 from tests.factories import NOW, appointment, appointment_event, bearer
 from tests.integration.conftest import settings_for
 
@@ -20,6 +20,7 @@ from tests.integration.conftest import settings_for
 @dataclass
 class FakeMessage:
     value: bytes | None
+    topic: str = "petportal.appointments"
 
 
 @dataclass

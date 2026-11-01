@@ -1,18 +1,19 @@
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import date
-from typing import Annotated, Any
+from typing import Annotated, Any, Final
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.api.access import ensure_editor, ensure_reader
-from documents.api.auth import Principal, require_roles
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.errors import bad_request, error_responses, not_found
 from documents.api.responses import PDF_MEDIA_TYPE, no_content, pdf_response
 from documents.api.schemas import TemplateBody, TemplatePatch, TemplateResponse
 from documents.db.repository import (
+    DefaultTemplateConflictError,
     clear_default,
     delete_template,
     insert_template,
@@ -33,10 +34,13 @@ from documents.pdf.builders import (
     invoice_context,
     letterhead_with_defaults,
     report_context,
+    snippet_context,
     spec_from_row,
 )
 from documents.pdf.render import Letterhead, render_pdf_async
-from documents.pdf.snippets import SnippetError, validate_snippet
+from documents.pdf.snippets import SnippetError, SnippetRenderError, render_snippets, validate_snippet
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import ApiError, bad_request, error_responses, not_found
 
 router = APIRouter(tags=["templates"])
 Staff = Annotated[Principal, Depends(require_roles("vet", "admin"))]
@@ -56,16 +60,31 @@ def to_response(row: dict[str, Any]) -> TemplateResponse:
     )
 
 
-def check_content(
-    kind: TemplateKind, intro: str | None, closing: str | None, sections: list[str] | None
-) -> None:
+DEFAULT_CONFLICT_MESSAGE: Final = (
+    "Another template was made the default at the same time; reload the templates and try again"
+)
+
+
+@asynccontextmanager
+async def default_conflict_as_409() -> AsyncIterator[None]:
+    try:
+        yield
+    except DefaultTemplateConflictError as error:
+        raise ApiError(409, DEFAULT_CONFLICT_MESSAGE) from error
+
+
+async def check_snippets(intro: str | None, closing: str | None, today: date) -> None:
     for field, value in (("intro", intro), ("closing", closing)):
         if value is None:
             continue
         try:
             validate_snippet(value)
-        except SnippetError as error:
+            await render_snippets([value], snippet_context("Max", "dog", "Owner", "Vet", "Clinic", today))
+        except (SnippetError, SnippetRenderError) as error:
             raise bad_request(f"{field}: {error}") from error
+
+
+def check_sections(kind: TemplateKind, sections: list[str] | None) -> None:
     if sections is not None:
         unknown = [section for section in sections if section not in SECTIONS[kind]]
         if unknown:
@@ -99,13 +118,14 @@ async def list_templates(
     status_code=201,
     response_model=TemplateResponse,
     summary="Add a template; a new default replaces the old one of its kind",
-    responses=error_responses(400, 401, 403, 503),
+    responses=error_responses(400, 401, 403, 409, 503),
 )
 async def create_template(
     clinic_id: UUID, body: TemplateBody, principal: Vet, connection: ConnectionDep, runtime: RuntimeDep
 ) -> TemplateResponse:
     ensure_editor(principal, clinic_id)
-    check_content(body.kind, body.intro, body.closing, body.sections)
+    check_sections(body.kind, body.sections)
+    await check_snippets(body.intro, body.closing, runtime.clock().date())
     if body.is_default:
         await clear_default(connection, clinic_id, body.kind)
     now = runtime.clock()
@@ -121,7 +141,8 @@ async def create_template(
         "created_at": now,
         "updated_at": now,
     }
-    await insert_template(connection, values)
+    async with default_conflict_as_409():
+        await insert_template(connection, values)
     return to_response(values)
 
 
@@ -129,18 +150,20 @@ async def create_template(
     "/templates/{template_id}",
     response_model=TemplateResponse,
     summary="Change a template",
-    responses=error_responses(400, 401, 403, 404, 503),
+    responses=error_responses(400, 401, 403, 404, 409, 503),
 )
 async def patch_template(
     template_id: UUID, body: TemplatePatch, principal: Vet, connection: ConnectionDep, runtime: RuntimeDep
 ) -> TemplateResponse:
     row = await editable(connection, principal, template_id)
     ensure_editor(principal, row["clinic_id"])
-    check_content(row["kind"], body.intro, body.closing, body.sections)
+    check_sections(row["kind"], body.sections)
+    await check_snippets(body.intro, body.closing, runtime.clock().date())
     changes = {key: value for key, value in body.model_dump(exclude_unset=True).items() if value is not None}
     if changes.get("is_default"):
         await clear_default(connection, row["clinic_id"], row["kind"])
-    await update_template(connection, template_id, {**changes, "updated_at": runtime.clock()})
+    async with default_conflict_as_409():
+        await update_template(connection, template_id, {**changes, "updated_at": runtime.clock()})
     updated = await template_by_id(connection, template_id)
     if updated is None:
         raise not_found("Template not found")
@@ -161,20 +184,22 @@ async def remove_template(template_id: UUID, principal: Vet, connection: Connect
     return no_content()
 
 
-def sample_context(
+async def sample_context(
     kind: TemplateKind, letterhead: Letterhead, spec: TemplateSpec, today: date
 ) -> dict[str, Any]:
     if kind == "invoice":
-        return invoice_context({**SAMPLE_INVOICE, "clinicName": letterhead.clinic_name}, None, spec, today)
+        return await invoice_context(
+            {**SAMPLE_INVOICE, "clinicName": letterhead.clinic_name}, None, spec, today
+        )
     sample = {**SAMPLE_REPORT, "clinic": {**SAMPLE_REPORT["clinic"], "name": letterhead.clinic_name}}
-    return report_context(sample, spec, today)
+    return await report_context(sample, spec, today)
 
 
 @router.get(
     "/templates/{template_id}/preview.pdf",
     response_class=Response,
     summary="The template rendered with sample data and the clinic's letterhead",
-    responses={200: {"content": {PDF_MEDIA_TYPE: {}}}, **error_responses(400, 401, 403, 404, 503)},
+    responses={200: {"content": {PDF_MEDIA_TYPE: {}}}, **error_responses(400, 401, 403, 404, 422, 503)},
 )
 async def preview_template(
     template_id: UUID, principal: Staff, connection: ConnectionDep, runtime: RuntimeDep
@@ -185,6 +210,6 @@ async def preview_template(
         await saved_letterhead(connection, row["clinic_id"]), clinic_name, ""
     )
     kind: TemplateKind = row["kind"]
-    context = sample_context(kind, letterhead, spec_from_row(row), runtime.clock().date())
+    context = await sample_context(kind, letterhead, spec_from_row(row), runtime.clock().date())
     pdf = await render_pdf_async(TEMPLATE_FILES[kind], letterhead, context)
     return pdf_response(pdf, f"{row['name']}.pdf")

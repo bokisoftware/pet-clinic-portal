@@ -15,8 +15,19 @@ from testcontainers.kafka import KafkaContainer
 from insights.application import create_app
 from insights.db.repository import appointment_by_id, pet_weights
 from insights.events.types import APPOINTMENTS_TOPIC, INSIGHTS_TOPIC, RECORDS_TOPIC, WEIGHT_ANOMALY_TYPE
-from insights.kafka.consumer import ConsumerState
-from tests.factories import CONTRACTS_DIR, appointment, appointment_event, bearer, weight_event
+from petportal_shared.kafka_consumer import ConsumerState
+from petportal_shared.telemetry import TRACEPARENT, header_value, traceparent_headers
+from petportal_shared.telemetry_testing import InMemoryTelemetry
+from tests.factories import (
+    CONTRACTS_DIR,
+    INCOMING_SPAN_ID,
+    INCOMING_TRACE_ID,
+    INCOMING_TRACEPARENT,
+    appointment,
+    appointment_event,
+    bearer,
+    weight_event,
+)
 from tests.integration.conftest import settings_for
 
 KAFKA_IMAGE = "confluentinc/cp-kafka:7.6.0"
@@ -42,18 +53,23 @@ async def create_topics(bootstrap: str) -> None:
         await admin.close()
 
 
-async def produce(bootstrap: str, messages: list[tuple[str, dict[str, Any]]]) -> None:
+async def produce(
+    bootstrap: str, messages: list[tuple[str, dict[str, Any]]], last_traceparent: str | None = None
+) -> None:
     producer = AIOKafkaProducer(bootstrap_servers=bootstrap)
     await producer.start()
     try:
-        for topic, event in messages:
-            await producer.send_and_wait(topic, json.dumps(event).encode(), key=event["subject"].encode())
+        for index, (topic, event) in enumerate(messages):
+            headers = traceparent_headers(last_traceparent) if index == len(messages) - 1 else None
+            await producer.send_and_wait(
+                topic, json.dumps(event).encode(), key=event["subject"].encode(), headers=headers
+            )
         await producer.send_and_wait(APPOINTMENTS_TOPIC, b"not json", key=b"poison")
     finally:
         await producer.stop()
 
 
-async def first_insight(bootstrap: str, timeout: float) -> dict[str, Any]:
+async def first_insight(bootstrap: str, timeout: float) -> tuple[dict[str, Any], str | None]:
     consumer = AIOKafkaConsumer(
         INSIGHTS_TOPIC, bootstrap_servers=bootstrap, auto_offset_reset="earliest", group_id=None
     )
@@ -66,11 +82,11 @@ async def first_insight(bootstrap: str, timeout: float) -> dict[str, Any]:
     assert message.value is not None
     decoded: dict[str, Any] = json.loads(message.value)
     assert message.key == decoded["subject"].encode()
-    return decoded
+    return decoded, header_value(message.headers, TRACEPARENT)
 
 
 async def test_events_flow_from_kafka_into_the_projection_and_out_as_insights(
-    engine: AsyncEngine, database_url: str, kafka_bootstrap: str
+    engine: AsyncEngine, database_url: str, kafka_bootstrap: str, otel: InMemoryTelemetry
 ) -> None:
     now = datetime.now(UTC)
     record = appointment(starts_at=now + timedelta(days=3), status="confirmed")
@@ -87,11 +103,12 @@ async def test_events_flow_from_kafka_into_the_projection_and_out_as_insights(
             (APPOINTMENTS_TOPIC, appointment_event(record, time=now - timedelta(days=1))),
             *((RECORDS_TOPIC, w) for w in weights),
         ],
+        last_traceparent=INCOMING_TRACEPARENT,
     )
     app = create_app(settings_for(database_url, kafka_enabled=True, kafka_bootstrap_servers=kafka_bootstrap))
     async with app.router.lifespan_context(app):
         runtime = app.state.runtime
-        insight = await first_insight(kafka_bootstrap, timeout=90)
+        insight, insight_traceparent = await first_insight(kafka_bootstrap, timeout=90)
         async with asyncio.timeout(30):
             while True:
                 async with engine.connect() as connection:
@@ -112,6 +129,16 @@ async def test_events_flow_from_kafka_into_the_projection_and_out_as_insights(
     assert health["status"] == "ok"
     assert health["kafka"]["state"] == "connected"
     assert trend["anomaly"] is True
+    [handling] = [
+        span
+        for span in otel.spans_named(f"{RECORDS_TOPIC} process")
+        if span.context is not None and span.context.trace_id == INCOMING_TRACE_ID
+    ]
+    assert handling.parent is not None
+    assert handling.parent.span_id == INCOMING_SPAN_ID
+    assert handling.context is not None
+    assert insight_traceparent is not None
+    assert insight_traceparent.startswith(f"00-{INCOMING_TRACE_ID:032x}-{handling.context.span_id:016x}-")
     assert insight["type"] == WEIGHT_ANOMALY_TYPE
     assert insight["source"] == "/petportal/insights"
     assert insight["subject"] == str(pet_id)

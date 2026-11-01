@@ -34,7 +34,8 @@ out-of-order delivery are safe. Unknown types, non-weight records and invalid pa
 
 Publishes to `petportal.insights` (source `/petportal/insights`, key = subject), once per fact. The
 event is written to `insight_outbox` in the same transaction as the projection change, with an id
-derived from the fact, and a relay publishes it with backoff:
+derived from the fact and the current W3C `traceparent`, and a relay publishes it with backoff and
+sends the stored `traceparent` as a Kafka header:
 
 - `petportal.insight.weight_anomaly.v1` when a weight measured in the last 30 days is at least 7%
   and at least 0.3 kg away from the Theil-Sen line of the pet's earlier weights (three or more).
@@ -70,20 +71,36 @@ untrained). Until trained, the probability is the clinic's no-show rate shrunk t
 | `UNTRAINED_RETRY_SECONDS` | `120` |
 | `DATABASE_CONNECT_TIMEOUT_SECONDS` | `10` |
 | `LOG_LEVEL` | `INFO` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset: telemetry off. Set (for example `http://otel-collector:4318`) to export traces, metrics and logs over OTLP HTTP |
+| `OTEL_SERVICE_NAME` | `insights` |
+| `OTEL_RESOURCE_ATTRIBUTES` | none; for example `deployment.environment=local` |
 
 The service starts without its database or Kafka and keeps retrying both; `/health` reports the state.
 
+## Telemetry
+
+Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set (ADR 0025). Then the service traces incoming
+requests (not `/health`), outbound httpx calls (the LLM) and psycopg queries, exports the HTTP and
+Kafka metrics, and sends its logs with their trace ids; stdout JSON logs carry `traceId` and
+`spanId` inside a span. Each Kafka message is handled in a consumer span that is a child of the
+message's `traceparent` header, so an insight published because of an api event joins the api's
+trace. Each training run starts its own trace. The setup lives in `petportal_shared.telemetry`.
+
 ## Run
 
+The image builds from `services/`, so the shared package is in the context:
+
 ```sh
-docker build -t pet-portal-insights:dev .
+docker build -t pet-portal-insights:dev -f services/insights/Dockerfile services
 docker run --rm -p 8000:8000 -e JWT_SECRET=... -e DATABASE_URL=... pet-portal-insights:dev
 ```
 
 ## Develop and test
 
-Tooling runs in a local venv managed by uv (`.venv`, from `uv.lock`). Integration tests start
-Postgres and Kafka with testcontainers, so Docker must be running.
+Tooling runs in a local venv managed by uv (`.venv`, from `uv.lock`). Auth, errors, logging, the
+upload limit, database bootstrap, the Kafka consumer loop and telemetry come from the shared package
+in `../shared` (installed editable as `petportal-shared`). Integration tests start Postgres and Kafka
+with testcontainers, so Docker must be running.
 
 ```sh
 make install
@@ -91,7 +108,9 @@ make check
 ```
 
 `make check` runs `ruff check`, `ruff format --check`, `mypy --strict` and pytest with coverage
-(at least 85%). `make test-unit` skips the tests marked `integration`. Contract tests read the JSON
+(at least 85%). `make test-unit` skips the tests marked `integration`. Records import reads at most
+`MAX_PROMPT_CHARS` (12000) characters from a PDF and sends the same number to the model; both come
+from `records_import/limits.py`. Contract tests read the JSON
 Schemas from `../../contracts/events`. After changing a route or a response model, run `make openapi`
 to rewrite `openapi.json` through `src/insights/openapi_export.py` (a test fails while it is stale),
 then regenerate the frontend client with `make client` from the repo root. Response models extend

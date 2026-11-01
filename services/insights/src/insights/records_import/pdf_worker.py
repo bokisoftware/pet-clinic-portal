@@ -6,12 +6,13 @@ from typing import BinaryIO, Final, TextIO
 
 from pypdf import PdfReader
 
+from insights.records_import.limits import MAX_PROMPT_CHARS
+
 MAX_PAGES: Final = 30
-MAX_CHARS: Final = 12000
 MEMORY_LIMIT_BYTES: Final = 768 * 1024 * 1024
 
 
-def extract_limited(content: bytes, max_pages: int = MAX_PAGES, max_chars: int = MAX_CHARS) -> str:
+def extract_limited(content: bytes, max_pages: int = MAX_PAGES, max_chars: int = MAX_PROMPT_CHARS) -> str:
     reader = PdfReader(io.BytesIO(content))
     pages: list[str] = []
     total = 0
@@ -20,7 +21,7 @@ def extract_limited(content: bytes, max_pages: int = MAX_PAGES, max_chars: int =
         if text:
             pages.append(text)
             total += len(text)
-        if total >= max_chars:
+        if total > max_chars:
             break
     return "\n\n".join(pages)
 

@@ -15,6 +15,24 @@ logger = logging.getLogger(__name__)
 
 PREVIEW_MAX_PX: Final = 1600
 THUMBNAIL_MAX_PX: Final = 320
+MAX_SOURCE_PIXELS: Final = 40_000_000
+
+
+class TooManyPixelsError(ValueError):
+    pass
+
+
+def check_pixels(count: int) -> None:
+    if count > MAX_SOURCE_PIXELS:
+        raise TooManyPixelsError(f"{count} pixels is more than the {MAX_SOURCE_PIXELS} a preview decodes")
+
+
+def dicom_pixel_count(dataset: pydicom.Dataset) -> int:
+    rows = int(dataset.get("Rows") or 0)
+    columns = int(dataset.get("Columns") or 0)
+    frames = max(int(dataset.get("NumberOfFrames") or 1), 1)
+    samples = max(int(dataset.get("SamplesPerPixel") or 1), 1)
+    return rows * columns * frames * samples
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +83,7 @@ def study_date(dataset: pydicom.Dataset) -> date | None:
 
 
 def windowed(dataset: pydicom.Dataset) -> Image.Image:
+    check_pixels(dicom_pixel_count(dataset))
     pixels = dataset.pixel_array
     if pixels.ndim == 4 or (pixels.ndim == 3 and int(dataset.get("SamplesPerPixel", 1)) == 1):
         pixels = pixels[0]
@@ -104,6 +123,13 @@ def render_dicom(data: bytes) -> Rendered:
 
 def render_image(data: bytes) -> Rendered:
     with Image.open(io.BytesIO(data)) as opened:
+        opened.draft("RGB", (PREVIEW_MAX_PX, PREVIEW_MAX_PX))
+        width, height = opened.size
+        try:
+            check_pixels(width * height)
+        except TooManyPixelsError as error:
+            logger.info("image too large to preview", extra={"error": str(error)})
+            return Rendered(preview=None, thumbnail=None, dicom=None)
         image = ImageOps.exif_transpose(opened).convert("RGB")
     return Rendered(
         preview=to_png(image, PREVIEW_MAX_PX), thumbnail=to_png(image, THUMBNAIL_MAX_PX), dicom=None

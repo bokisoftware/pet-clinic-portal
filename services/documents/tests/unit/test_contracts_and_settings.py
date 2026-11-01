@@ -4,10 +4,10 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
-from documents.events.envelope import parse_envelope
 from documents.events.payloads import PetData
-from documents.logging_setup import JsonFormatter, configure_logging
 from documents.settings import Settings
+from petportal_shared.envelope import parse_envelope
+from petportal_shared.logging_setup import JsonFormatter, configure_logging
 from tests.factories import CONTRACTS_DIR
 
 pytestmark = pytest.mark.skipif(
@@ -65,6 +65,24 @@ def test_committed_openapi_document_is_current() -> None:
         "/api/documents/appointments/{appointment_id}/report.pdf",
     ):
         assert path in paths
+
+
+def test_frontend_schema_names_stay_stable() -> None:
+    from documents.openapi_export import openapi_document
+
+    schemas = json.loads(openapi_document())["components"]["schemas"]
+    for name in (
+        "FileResponse",
+        "LetterheadResponse",
+        "LetterheadBody",
+        "TemplateResponse",
+        "TemplateBody",
+        "TemplatePatch",
+        "TemplateKind",
+    ):
+        assert name in schemas
+    assert schemas["FileResponse"]["title"] == "FileResponse"
+    assert "StoredFileResponse" not in schemas
 
 
 def test_openapi_export_writes_the_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

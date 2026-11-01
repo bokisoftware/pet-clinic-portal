@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from insights.analytics.no_show_features import FEATURE_NAMES, GLOBAL_NO_SHOW_PRIOR
-from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import ConnectionDep, RuntimeDep
-from insights.api.errors import error_responses
 from insights.api.schemas import ModelResponse
 from insights.db.repository import latest_model_run
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import error_responses
 
 router = APIRouter(tags=["model"])
 

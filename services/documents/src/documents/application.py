@@ -2,14 +2,16 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Final
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from documents.api import routes_files, routes_health, routes_letterhead, routes_pdfs, routes_templates
-from documents.api.errors import install_error_handlers
-from documents.api.upload_limit import UploadLimit, UploadSizeLimitMiddleware
-from documents.logging_setup import configure_logging
+from documents.pdf.snippets import SnippetRenderError
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
+from petportal_shared.app import service_app
+from petportal_shared.errors import error_response
+from petportal_shared.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 
 API_PREFIX: Final = "/api/documents"
 UPLOAD_LIMITS: Final = (
@@ -26,9 +28,12 @@ UPLOAD_LIMITS: Final = (
 )
 
 
+async def handle_snippet_render_error(_: Request, error: Exception) -> JSONResponse:
+    return error_response(422, "UNPROCESSABLE", str(error))
+
+
 def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | None = None) -> FastAPI:
     chosen = settings or Settings()
-    configure_logging(chosen.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -40,15 +45,8 @@ def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | N
         finally:
             await runtime.stop()
 
-    app = FastAPI(
-        title="Pet Portal documents",
-        version="0.1.0",
-        lifespan=lifespan,
-        openapi_url=f"{API_PREFIX}/openapi.json",
-        docs_url=f"{API_PREFIX}/docs",
-        redoc_url=None,
-    )
-    install_error_handlers(app)
+    app = service_app("documents", "Pet Portal documents", API_PREFIX, lifespan, chosen.log_level)
+    app.add_exception_handler(SnippetRenderError, handle_snippet_render_error)
     for limit in UPLOAD_LIMITS:
         app.add_middleware(UploadSizeLimitMiddleware, limit=limit)
     api = APIRouter(prefix=API_PREFIX)

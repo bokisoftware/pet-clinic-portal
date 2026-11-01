@@ -32,4 +32,4 @@ eval-retrieval:
 	$(RUN) python -m insights.eval retrieval --base-url $(or $(BASE_URL),http://localhost:3000) --cases evals/retrieval_cases.yaml --out evals/results/retrieval.json
 
 image:
-	docker build -t pet-portal-insights:dev .
+	docker build -t pet-portal-insights:dev -f Dockerfile ..

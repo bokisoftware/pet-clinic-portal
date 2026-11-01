@@ -1,5 +1,9 @@
+from typing import Final
+
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import BYTEA, JSONB, UUID
+
+DEFAULT_TEMPLATE_INDEX: Final = "templates_one_default_idx"
 
 metadata = sa.MetaData()
 
@@ -96,7 +100,7 @@ templates = sa.Table(
     sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
     sa.Index("templates_clinic_kind_idx", "clinic_id", "kind"),
     sa.Index(
-        "templates_one_default_idx",
+        DEFAULT_TEMPLATE_INDEX,
         "clinic_id",
         "kind",
         unique=True,

@@ -3,7 +3,12 @@ from typing import Any
 
 from starlette.types import Message, Receive, Scope, Send
 
-from insights.api.upload_limit import UploadLimit, UploadSizeLimitMiddleware, size_label, too_large_message
+from petportal_shared.upload_limit import (
+    UploadLimit,
+    UploadSizeLimitMiddleware,
+    size_label,
+    too_large_message,
+)
 
 PATH = "/api/insights/records/extract"
 

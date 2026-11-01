@@ -12,13 +12,14 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from testcontainers.postgres import PostgresContainer
 
 from insights.application import create_app
-from insights.db.bootstrap import ensure_database, run_migrations
+from insights.db.bootstrap import MIGRATIONS
 from insights.db.tables import metadata
 from insights.kafka.publisher import RecordingPublisher
 from insights.llm.fake import FakeJsonChatClient
 from insights.projection.apply import ProjectionOutcome
 from insights.runtime import Runtime, RuntimeOverrides
 from insights.settings import Settings
+from petportal_shared.database import ensure_database, run_migrations
 from tests.factories import JWT_SECRET, FakeClock
 
 POSTGRES_IMAGE = "pgvector/pgvector:pg16"
@@ -36,7 +37,7 @@ def postgres_server() -> Iterator[str]:
 def database_url(postgres_server: str) -> str:
     url = make_url(postgres_server).set(database="insights_test").render_as_string(hide_password=False)
     ensure_database(url)
-    run_migrations(url)
+    run_migrations(url, MIGRATIONS)
     return url
 
 
@@ -62,7 +63,7 @@ class ApiHarness:
         return await self.runtime.relay.relay_once()
 
     async def project(self, event: dict[str, Any]) -> ProjectionOutcome:
-        return await self.runtime.consumer.processor.process(json.dumps(event).encode())
+        return await self.runtime.processor.process(json.dumps(event).encode())
 
 
 def settings_for(database_url: str, **overrides: Any) -> Settings:

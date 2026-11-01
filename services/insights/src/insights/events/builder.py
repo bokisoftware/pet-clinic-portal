@@ -1,9 +1,9 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from insights.events.envelope import CloudEvent
 from insights.events.payloads import OutboundPayload
 from insights.events.types import INSIGHTS_SOURCE
+from petportal_shared.envelope import CloudEvent
 
 
 def build_insight_event(

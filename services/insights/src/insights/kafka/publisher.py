@@ -5,7 +5,8 @@ from typing import Protocol
 from aiokafka import AIOKafkaProducer
 
 from insights.events.builder import encode_event
-from insights.events.envelope import CloudEvent
+from petportal_shared.envelope import CloudEvent
+from petportal_shared.telemetry import traceparent_headers
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +16,7 @@ class PublishError(Exception):
 
 
 class EventPublisher(Protocol):
-    async def publish(self, topic: str, event: CloudEvent) -> None: ...
+    async def publish(self, topic: str, event: CloudEvent, traceparent: str | None = None) -> None: ...
 
     async def close(self) -> None: ...
 
@@ -45,11 +46,16 @@ class KafkaEventPublisher:
             self.producer = producer
             return producer
 
-    async def publish(self, topic: str, event: CloudEvent) -> None:
+    async def publish(self, topic: str, event: CloudEvent, traceparent: str | None = None) -> None:
         try:
             producer = await self.connected_producer()
             await asyncio.wait_for(
-                producer.send_and_wait(topic, value=encode_event(event), key=event.subject.encode()),
+                producer.send_and_wait(
+                    topic,
+                    value=encode_event(event),
+                    key=event.subject.encode(),
+                    headers=traceparent_headers(traceparent),
+                ),
                 timeout=self.send_timeout_seconds,
             )
         except Exception as error:
@@ -72,12 +78,14 @@ class KafkaEventPublisher:
 class RecordingPublisher:
     def __init__(self, fail: bool = False) -> None:
         self.sent: list[tuple[str, CloudEvent]] = []
+        self.traceparents: list[str | None] = []
         self.fail = fail
 
-    async def publish(self, topic: str, event: CloudEvent) -> None:
+    async def publish(self, topic: str, event: CloudEvent, traceparent: str | None = None) -> None:
         if self.fail:
             raise PublishError("publishing disabled")
         self.sent.append((topic, event))
+        self.traceparents.append(traceparent)
 
     async def close(self) -> None:
         return None

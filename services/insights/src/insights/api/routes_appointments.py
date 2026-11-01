@@ -4,11 +4,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from insights.api.access import can_see_appointment
-from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import ConnectionDep, RuntimeDep
-from insights.api.errors import bad_request, error_responses
 from insights.api.schemas import AppointmentRisk, Factor
 from insights.services.risk import assess_appointments
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import bad_request, error_responses
 
 MAX_IDS: Final = 200
 

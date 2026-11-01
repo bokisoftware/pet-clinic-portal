@@ -8,7 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from insights.db.repository import appointment_by_id, pet_weights
 from insights.db.tables import appointments, processed_events
-from insights.events.envelope import CloudEvent
 from insights.projection.apply import (
     AppointmentProjected,
     Duplicate,
@@ -17,6 +16,7 @@ from insights.projection.apply import (
     WeightProjected,
     apply_event,
 )
+from petportal_shared.envelope import CloudEvent
 from tests.factories import NOW, appointment, appointment_event, record_event, weight_event
 
 

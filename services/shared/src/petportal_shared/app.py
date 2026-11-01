@@ -1,0 +1,61 @@
+import asyncio
+import contextlib
+import json
+from collections.abc import Callable, Coroutine, Sequence
+from contextlib import AbstractAsyncContextManager
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI
+
+from petportal_shared.errors import install_error_handlers
+from petportal_shared.logging_setup import configure_logging
+from petportal_shared.telemetry import start_telemetry
+
+type Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
+
+
+def service_app(
+    service_name: str, title: str, api_prefix: str, lifespan: Lifespan, log_level: str, version: str = "0.1.0"
+) -> FastAPI:
+    configure_logging(log_level)
+    telemetry = start_telemetry(service_name)
+    app = FastAPI(
+        title=title,
+        version=version,
+        lifespan=lifespan,
+        openapi_url=f"{api_prefix}/openapi.json",
+        docs_url=f"{api_prefix}/docs",
+        redoc_url=None,
+    )
+    install_error_handlers(app)
+    if telemetry is not None:
+        telemetry.attach_log_handler()
+        telemetry.instrument_app(app)
+    return app
+
+
+def openapi_document(app: FastAPI, indent: int = 4, sort_keys: bool = False) -> str:
+    return json.dumps(app.openapi(), indent=indent, sort_keys=sort_keys) + "\n"
+
+
+def write_openapi(document: str, argv: Sequence[str]) -> Path:
+    target = Path(argv[1]) if len(argv) > 1 else Path("openapi.json")
+    target.write_text(document, encoding="utf-8")
+    return target
+
+
+class BackgroundTasks:
+    def __init__(self) -> None:
+        self.tasks: list[asyncio.Task[None]] = []
+
+    def spawn(self, name: str, coroutine: Coroutine[Any, Any, None]) -> None:
+        self.tasks.append(asyncio.create_task(coroutine, name=name))
+
+    async def stop(self) -> None:
+        for task in self.tasks:
+            task.cancel()
+        for task in self.tasks:
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await task
+        self.tasks.clear()

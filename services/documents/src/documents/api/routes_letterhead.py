@@ -5,15 +5,15 @@ from fastapi import APIRouter, Depends, File, Response, UploadFile
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.api.access import ensure_editor, ensure_reader
-from documents.api.auth import Principal, require_roles
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.errors import ApiError, error_responses, not_found
 from documents.api.responses import NO_CACHE, no_content
 from documents.api.schemas import LetterheadBody, LetterheadResponse
-from documents.api.upload_limit import size_label, too_large_message
 from documents.db.repository import latest_clinic_name, save_letterhead, saved_letterhead, set_logo
 from documents.files.sniff import sniff_image
 from documents.pdf.render import DEFAULT_ACCENT, Letterhead
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import ApiError, error_responses, not_found
+from petportal_shared.upload_limit import size_label, too_large_message
 
 MAX_LOGO_BYTES: Final = 2 * 1024 * 1024
 LOGO_UPLOAD_PATH: Final = r"/api/documents/clinics/[^/]+/letterhead/logo"

@@ -13,12 +13,12 @@ from insights.llm.fake import FakeJsonChatClient
 from insights.llm.prompts import load_prompt, render_prompt
 from insights.records_import.candidates import candidate_to_wire, parse_candidate
 from insights.records_import.extraction import (
-    MAX_PROMPT_CHARS,
     date_mentioned,
     extract_records,
     ordinal,
     validated_candidates,
 )
+from insights.records_import.limits import MAX_PROMPT_CHARS
 from insights.records_import.pdf_worker import extract_limited, run
 from insights.records_import.source_text import (
     UnreadableDocumentError,
@@ -151,6 +151,14 @@ def test_extraction_stops_once_enough_text_is_read() -> None:
     text = extract_limited(multi_page_pdf(pages), max_chars=3000)
     assert "page3 " in text
     assert "page4 " not in text
+
+
+def test_worker_reads_past_the_prompt_limit_so_truncation_is_reported() -> None:
+    pages = [f"p{number:02d}" + "w" * (MAX_PROMPT_CHARS // 12 - 3) for number in range(1, 15)]
+    text = extract_limited(multi_page_pdf(pages))
+    assert "p13" in text
+    assert "p14" not in text
+    assert len(text) > MAX_PROMPT_CHARS
 
 
 def test_worker_reports_text_or_error_as_json() -> None:

@@ -16,7 +16,7 @@ HASH_COMMENT_FILES = sorted(
     [
         *(
             SERVICE_ROOT / name
-            for name in ("Dockerfile", "Makefile", "pyproject.toml", ".gitignore", ".dockerignore")
+            for name in ("Dockerfile", "Makefile", "pyproject.toml", ".gitignore", "../.dockerignore")
         ),
         *(SERVICE_ROOT / "evals").glob("*.yaml"),
     ]

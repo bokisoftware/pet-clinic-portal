@@ -12,11 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from testcontainers.postgres import PostgresContainer
 
 from documents.application import create_app
-from documents.db.bootstrap import ensure_database, run_migrations
+from documents.db.bootstrap import MIGRATIONS
 from documents.db.tables import metadata
 from documents.projection.apply import ProjectionOutcome
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
+from petportal_shared.database import ensure_database, run_migrations
 from tests.factories import JWT_SECRET, FakeClock
 
 POSTGRES_IMAGE = "pgvector/pgvector:pg16"
@@ -34,7 +35,7 @@ def postgres_server() -> Iterator[str]:
 def database_url(postgres_server: str) -> str:
     url = make_url(postgres_server).set(database="documents_test").render_as_string(hide_password=False)
     ensure_database(url)
-    run_migrations(url)
+    run_migrations(url, MIGRATIONS)
     return url
 
 
@@ -72,7 +73,7 @@ class ApiHarness:
     upstreams: Upstreams
 
     async def project(self, event: dict[str, Any]) -> ProjectionOutcome:
-        return await self.runtime.consumer.processor.process(json.dumps(event).encode())
+        return await self.runtime.processor.process(json.dumps(event).encode())
 
 
 def settings_for(database_url: str, **overrides: Any) -> Settings:

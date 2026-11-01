@@ -20,11 +20,30 @@ preview, `invoices/{id}.pdf` and `appointments/{id}/report.pdf`. `GET /health` a
 `GET /api/documents/health` need no auth. OpenAPI docs are served at `/api/documents/docs`.
 Who may read or change a clinic's documents is decided in `src/documents/api/access.py`.
 
+**Limits:** previews decode at most 40 million pixels (JPEGs decode at a reduced scale first); a
+larger image or DICOM is stored without a preview. Template intro and closing are Jinja snippets in a
+sandbox, at most 2000 characters; templated ones render in a separate process with a 3 second
+timeout, a 256 MB memory cap and at most 20000 output characters. Saving a snippet that breaks a
+limit with sample data is 400; one that breaks it with real data makes the PDF request 422. Two vets
+making different templates the default at the same moment get 409 for the one that loses.
+
 **Configuration:** `DATABASE_URL` (default `postgresql+psycopg://pet_portal:pet_portal@db:5432/documents`),
 `JWT_SECRET` (required), `KAFKA_BOOTSTRAP_SERVERS` (`kafka:9092`), `KAFKA_ENABLED` (`true`),
 `KAFKA_GROUP_ID` (`documents`), `API_BASE_URL` (`http://api:3000`), `BILLING_BASE_URL`
 (`http://billing:8080`), `UPSTREAM_TIMEOUT_SECONDS` (`15`), `DATABASE_CONNECT_TIMEOUT_SECONDS`
 (`10`), `LOG_LEVEL` (`INFO`).
+
+**Telemetry** (ADR 0025) is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set (OTLP over HTTP, for
+example `http://otel-collector:4318`); `OTEL_SERVICE_NAME` defaults to `documents` and
+`OTEL_RESOURCE_ATTRIBUTES` is honoured. It traces requests (not `/health`), the httpx calls to the
+api and billing, and psycopg queries, exports HTTP and Kafka metrics and the logs with trace ids.
+Each Kafka message is handled in a span that is a child of its `traceparent` header.
+
+**Shared code:** auth, errors, logging, the upload limit, database bootstrap, the Kafka consumer
+loop and telemetry come from `../shared` (`petportal-shared`, an editable uv path dependency).
+
+**Image:** built from `services/` so the shared package is in the context:
+`docker build -t pet-portal-documents:dev -f services/documents/Dockerfile services` (or `make image`).
 
 **Run alone:** `make install` creates the uv venv; `make -C services/documents check` runs ruff,
 mypy strict and the tests with Testcontainers (Docker must be running) and fails below 90%

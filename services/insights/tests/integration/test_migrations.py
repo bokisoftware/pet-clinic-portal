@@ -5,8 +5,9 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 
-from insights.db.bootstrap import ensure_database, migrations_config, run_migrations
+from insights.db.bootstrap import MIGRATIONS
 from insights.db.tables import metadata
+from petportal_shared.database import ensure_database, migrations_config, run_migrations
 
 
 def test_migrations_match_the_table_metadata(database_url: str) -> None:
@@ -21,8 +22,8 @@ def test_database_is_created_once_and_migrations_are_idempotent(postgres_server:
     url = make_url(postgres_server).set(database="insights_fresh").render_as_string(hide_password=False)
     assert ensure_database(url) is True
     assert ensure_database(url) is False
-    run_migrations(url)
-    run_migrations(url)
+    run_migrations(url, MIGRATIONS)
+    run_migrations(url, MIGRATIONS)
 
 
 def test_upgrade_keeps_previously_published_insights_published(postgres_server: str) -> None:
@@ -31,7 +32,7 @@ def test_upgrade_keeps_previously_published_insights_published(postgres_server: 
     engine = create_engine(url)
     try:
         with engine.begin() as connection:
-            config = migrations_config()
+            config = migrations_config(MIGRATIONS)
             config.attributes["connection"] = connection
             command.upgrade(config, "0002")
             connection.execute(
@@ -40,7 +41,7 @@ def test_upgrade_keeps_previously_published_insights_published(postgres_server: 
                     "'petportal.insight.no_show_risk.v1', now())"
                 )
             )
-        run_migrations(url)
+        run_migrations(url, MIGRATIONS)
         with engine.connect() as connection:
             row = connection.execute(sa.text("SELECT insight_key, published_at FROM insight_outbox")).one()
     finally:

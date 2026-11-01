@@ -12,8 +12,8 @@ from insights.records_import.candidates import (
     candidate_to_wire,
     parse_candidate,
 )
+from insights.records_import.limits import MAX_PROMPT_CHARS
 
-MAX_PROMPT_CHARS: Final = 12000
 EXTRACTION_MAX_TOKENS: Final = 2500
 MONTH_NAMES: Final = (
     "january",

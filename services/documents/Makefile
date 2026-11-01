@@ -29,4 +29,4 @@ openapi:
 	$(RUN) python -m documents.openapi_export openapi.json
 
 image:
-	docker build -t pet-portal-documents:dev .
+	docker build -t pet-portal-documents:dev -f Dockerfile ..

@@ -1,7 +1,7 @@
 from uuid import UUID
 
-from documents.api.auth import Principal
-from documents.api.errors import forbidden
+from petportal_shared.auth import Principal
+from petportal_shared.errors import forbidden
 
 
 def ensure_reader(principal: Principal, clinic_id: UUID) -> None:

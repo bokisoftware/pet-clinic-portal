@@ -8,9 +8,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.db.tables import appointments, pets, processed_events
-from documents.events.envelope import CloudEvent
 from documents.events.payloads import AppointmentData, PetData
 from documents.events.types import APPOINTMENT_TYPES, PET_TYPES
+from petportal_shared.envelope import CloudEvent
 
 logger = logging.getLogger(__name__)
 

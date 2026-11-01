@@ -8,11 +8,12 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, ValidationError
 
-from insights.api.errors import forbidden, unauthorized
+from petportal_shared.errors import forbidden, unauthorized
 
 type Role = Literal["owner", "vet", "admin", "service"]
 
 LEEWAY_SECONDS: Final = 30
+SERVICE_TOKEN_LIFETIME_SECONDS: Final = 300
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -56,6 +57,11 @@ def decode_token(token: str, secret: str) -> Principal:
     except (jwt.InvalidTokenError, ValidationError) as error:
         raise unauthorized("Invalid token") from error
     return Principal(sub=claims.sub, role=claims.role, clinic_id=claims.clinic_id)
+
+
+def service_token(secret: str, now: int, subject: str, lifetime: int = SERVICE_TOKEN_LIFETIME_SECONDS) -> str:
+    claims = {"sub": subject, "role": "service", "iat": now, "exp": now + lifetime}
+    return jwt.encode(claims, secret.encode("utf-8"), algorithm="HS256")
 
 
 def jwt_secret(request: Request) -> str:

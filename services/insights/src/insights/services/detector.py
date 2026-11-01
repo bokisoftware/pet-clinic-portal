@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from insights.analytics.no_show_model import HIGH_RISK_FROM
 from insights.analytics.weight_trend import DEFAULT_THRESHOLDS, AnomalyThresholds, WeightPoint, expect_weight
-from insights.clock import Clock
 from insights.db.repository import (
     appointments_by_ids,
     appointments_of_owners,
@@ -21,6 +20,7 @@ from insights.projection.records import UPCOMING_STATUSES, AppointmentRecord
 from insights.services.model_registry import ModelRegistry
 from insights.services.outbox import enqueue_insight
 from insights.services.risk import assess
+from petportal_shared.clock import Clock
 
 RECENT_WEIGHT_WINDOW: Final = timedelta(days=30)
 

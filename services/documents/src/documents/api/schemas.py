@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Literal
+from typing import Final, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -34,7 +34,13 @@ class DicomSummary(CamelModel):
     study_date: date | None
 
 
-class FileResponse(CamelModel):
+OPENAPI_FILE_SCHEMA: Final = "FileResponse"
+
+
+class StoredFileResponse(CamelModel):
+    __qualname__ = OPENAPI_FILE_SCHEMA
+    model_config = ConfigDict(title=OPENAPI_FILE_SCHEMA)
+
     id: UUID
     pet_id: UUID
     appointment_id: UUID | None

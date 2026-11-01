@@ -4,11 +4,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from insights.analytics.weight_trend import WeightPoint, weight_trend
-from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import ConnectionDep
-from insights.api.errors import error_responses, not_found
 from insights.api.schemas import WeightPointOut, WeightTrendResponse
 from insights.db.repository import latest_pet_appointment, pet_weights
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import error_responses, not_found
 
 router = APIRouter(prefix="/pets", tags=["pets"])
 

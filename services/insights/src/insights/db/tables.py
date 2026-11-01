@@ -64,6 +64,7 @@ insight_outbox = sa.Table(
     sa.Column("next_attempt_at", sa.DateTime(timezone=True), nullable=False),
     sa.Column("last_error", sa.Text(), nullable=True),
     sa.Column("published_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("traceparent", sa.Text(), nullable=True),
     sa.Index(
         "insight_outbox_pending_idx",
         "next_attempt_at",

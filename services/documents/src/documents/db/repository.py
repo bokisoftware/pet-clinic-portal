@@ -7,7 +7,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from documents.db.tables import appointments, files, letterheads, pets, templates
+from documents.db.tables import DEFAULT_TEMPLATE_INDEX, appointments, files, letterheads, pets, templates
 from documents.pdf.render import Letterhead
 
 type FileBlob = Literal["data", "preview", "thumbnail"]
@@ -269,12 +269,32 @@ async def clear_default(connection: AsyncConnection, clinic_id: UUID, kind: str)
     )
 
 
+class DefaultTemplateConflictError(Exception):
+    pass
+
+
+def is_default_conflict(error: sa.exc.IntegrityError) -> bool:
+    diag = getattr(error.orig, "diag", None)
+    return getattr(diag, "constraint_name", None) == DEFAULT_TEMPLATE_INDEX
+
+
+async def write_template(connection: AsyncConnection, statement: sa.Executable) -> None:
+    try:
+        await connection.execute(statement)
+    except sa.exc.IntegrityError as error:
+        if is_default_conflict(error):
+            raise DefaultTemplateConflictError from error
+        raise
+
+
 async def insert_template(connection: AsyncConnection, values: dict[str, Any]) -> None:
-    await connection.execute(sa.insert(templates).values(**values))
+    await write_template(connection, sa.insert(templates).values(**values))
 
 
 async def update_template(connection: AsyncConnection, template_id: UUID, values: dict[str, Any]) -> None:
-    await connection.execute(sa.update(templates).where(templates.c.id == template_id).values(**values))
+    await write_template(
+        connection, sa.update(templates).where(templates.c.id == template_id).values(**values)
+    )
 
 
 async def delete_template(connection: AsyncConnection, template_id: UUID) -> None:

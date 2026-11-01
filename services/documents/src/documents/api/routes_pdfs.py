@@ -5,9 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from documents.api.auth import Principal, require_roles
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.errors import ApiError, error_responses, not_found
 from documents.api.responses import PDF_MEDIA_TYPE, pdf_response
 from documents.clients.upstream import Upstream
 from documents.db.repository import default_template, saved_letterhead, template_by_id
@@ -22,6 +20,8 @@ from documents.pdf.builders import (
     spec_from_row,
 )
 from documents.pdf.render import render_pdf_async
+from petportal_shared.auth import Principal, require_roles
+from petportal_shared.errors import ApiError, error_responses, not_found
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ Reader = Annotated[Principal, Depends(require_roles("owner", "vet", "admin"))]
 TemplateChoice = Annotated[UUID | None, Query(alias="templateId")]
 PDF_ERRORS: Final[dict[int | str, dict[str, Any]]] = {
     200: {"content": {PDF_MEDIA_TYPE: {}}},
-    **error_responses(400, 401, 403, 404, 502, 503),
+    **error_responses(400, 401, 403, 404, 422, 502, 503),
 }
 
 
@@ -91,7 +91,7 @@ async def invoice_pdf(
         str(invoice.get("clinicName") or clinic.get("name") or ""),
         str(clinic.get("address") or ""),
     )
-    context = invoice_context(invoice, visit, spec, runtime.clock().date())
+    context = await invoice_context(invoice, visit, spec, runtime.clock().date())
     pdf = await render_pdf_async(TEMPLATE_FILES["invoice"], letterhead, context)
     return pdf_response(pdf, f"{invoice.get('number') or 'invoice'}.pdf")
 
@@ -120,7 +120,7 @@ async def report_pdf(
         str(clinic.get("name") or ""),
         str(clinic.get("address") or ""),
     )
-    context = report_context(data, spec, runtime.clock().date())
+    context = await report_context(data, spec, runtime.clock().date())
     pdf = await render_pdf_async(TEMPLATE_FILES["visit_report"], letterhead, context)
     pet = str(data.get("pet", {}).get("name") or "visit")
     starts = str(data.get("appointment", {}).get("startsAt") or "")[:10]
