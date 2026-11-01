@@ -3,6 +3,7 @@ namespace Billing.Api.Domain;
 public sealed class Invoice
 {
     public const int MaxPetNameLength = 200;
+    public const int MaxLines = 50;
 
     private readonly List<InvoiceLine> _lines = [];
     private readonly List<InvoiceStatusChange> _pendingStatusChanges = [];
@@ -70,6 +71,8 @@ public sealed class Invoice
 
     public bool IsFollowUp => FollowUpOfInvoiceId is not null;
 
+    public bool HasRoomForLine => _lines.Count < MaxLines;
+
     public DateTimeOffset? IssuedAt { get; private set; }
 
     public DateTimeOffset? PaidAt { get; private set; }
@@ -116,6 +119,11 @@ public sealed class Invoice
         ArgumentNullException.ThrowIfNull(spec);
         EnsureStatus(InvoiceStatus.Draft, "Lines can only be added to a draft invoice.");
         spec.Validate();
+        if (!HasRoomForLine)
+        {
+            throw new DomainRuleException($"An invoice holds at most {MaxLines} lines.");
+        }
+
         var nextPosition = _lines.Count == 0 ? 1 : _lines.Max(line => line.Position) + 1;
         var line = new InvoiceLine(Guid.NewGuid(), nextPosition, spec);
         _lines.Add(line);

@@ -37,7 +37,10 @@ public sealed class RecordBillingHandler(IBillingStore store, TimeProvider timeP
         var pricing = priceList ?? PriceList.CreateDefault(target.ClinicId, target.Currency, envelope.Time);
         foreach (var billableRecord in newRecords)
         {
-            billableRecord.AttachTo(target, pricing);
+            if (!billableRecord.TryAttachTo(target, pricing))
+            {
+                return;
+            }
         }
     }
 

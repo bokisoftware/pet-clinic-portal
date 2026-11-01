@@ -2,6 +2,7 @@ using Billing.Api.Application;
 using Billing.Api.Http;
 using Billing.Api.Infrastructure;
 using Billing.Api.Infrastructure.Hosting;
+using Billing.Api.Infrastructure.Telemetry;
 
 if (HealthProbe.IsRequested(args))
 {
@@ -18,6 +19,7 @@ builder.Logging.AddJsonConsole(options =>
     options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
 });
 
+builder.AddBillingTelemetry();
 builder.Services
     .AddBillingApplication(builder.Configuration)
     .AddBillingInfrastructure(builder.Configuration)

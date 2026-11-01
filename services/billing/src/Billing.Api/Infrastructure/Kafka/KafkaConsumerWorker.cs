@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using Billing.Api.Application.Events;
 using Billing.Api.Application.Handlers;
 using Billing.Api.Infrastructure.Hosting;
+using Billing.Api.Infrastructure.Telemetry;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
 
@@ -101,6 +103,7 @@ public sealed partial class KafkaConsumerWorker(
 
     private async Task ProcessUntilDoneAsync(ConsumeResult<Ignore, byte[]> result, CancellationToken stoppingToken)
     {
+        using var activity = KafkaTraceContext.StartConsume(result.Topic, result.Partition.Value, result.Offset.Value, result.Message.Headers);
         var backoff = RetryBackoff.Default();
         while (true)
         {
@@ -110,17 +113,21 @@ public sealed partial class KafkaConsumerWorker(
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var processor = scope.ServiceProvider.GetRequiredService<IntegrationEventProcessor>();
                 var outcome = await processor.ProcessAsync(envelope, stoppingToken);
+                activity?.SetTag("cloudevents.event_type", envelope.Type);
+                activity?.SetTag("cloudevents.event_id", envelope.Id.ToString());
                 LogProcessed(envelope.Type, envelope.Id, outcome, result.TopicPartitionOffset);
                 return;
             }
             catch (MalformedEventException exception)
             {
+                activity?.SetStatus(ActivityStatusCode.Error, exception.Message);
                 LogMalformedSkipped(exception, result.TopicPartitionOffset);
                 return;
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
             {
                 var delay = backoff.NextDelay();
+                activity?.AddException(exception);
                 LogProcessingRetry(exception, result.TopicPartitionOffset, delay);
                 if (!await Pause.ForAsync(delay, timeProvider, stoppingToken))
                 {

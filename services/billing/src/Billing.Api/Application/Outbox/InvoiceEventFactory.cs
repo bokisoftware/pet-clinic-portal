@@ -46,7 +46,8 @@ public static class InvoiceEventFactory
             cloudEvent.Subject,
             cloudEvent.Type,
             JsonSerializer.Serialize(cloudEvent, EventJson.Options),
-            cloudEvent.Time);
+            cloudEvent.Time,
+            TraceParent.Current());
     }
 
     public static IReadOnlyList<OutboxMessage> DrainMessages(IEnumerable<Invoice> invoices) =>

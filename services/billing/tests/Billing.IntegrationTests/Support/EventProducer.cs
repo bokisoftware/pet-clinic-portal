@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Billing.Api.Application.Events;
 using Confluent.Kafka;
@@ -9,7 +10,14 @@ public sealed class EventProducer(string bootstrapServers) : IDisposable
     private readonly IProducer<string, string> _producer =
         new ProducerBuilder<string, string>(new ProducerConfig { BootstrapServers = bootstrapServers, Acks = Acks.All }).Build();
 
-    public async Task<Guid> PublishAsync(string topic, string type, string subject, DateTimeOffset time, object data, Guid? eventId = null)
+    public async Task<Guid> PublishAsync(
+        string topic,
+        string type,
+        string subject,
+        DateTimeOffset time,
+        object data,
+        Guid? eventId = null,
+        string? traceparent = null)
     {
         var id = eventId ?? Guid.NewGuid();
         var envelope = new
@@ -27,11 +35,18 @@ public sealed class EventProducer(string bootstrapServers) : IDisposable
         {
             Key = subject,
             Value = JsonSerializer.Serialize(envelope, EventJson.Options),
+            Headers = traceparent is null ? [] : [new Header("traceparent", Encoding.UTF8.GetBytes(traceparent))],
         });
         return id;
     }
 
-    public Task<Guid> AppointmentAsync(TestClinic clinic, string status, Guid appointmentId, DateTimeOffset startsAt, Guid? eventId = null) =>
+    public Task<Guid> AppointmentAsync(
+        TestClinic clinic,
+        string status,
+        Guid appointmentId,
+        DateTimeOffset startsAt,
+        Guid? eventId = null,
+        string? traceparent = null) =>
         PublishAsync(
             EventTopics.Appointments,
             $"petportal.appointment.{status}.v1",
@@ -57,7 +72,8 @@ public sealed class EventProducer(string bootstrapServers) : IDisposable
                 reason = "Check-up",
                 urgency = (string?)null,
             },
-            eventId);
+            eventId,
+            traceparent);
 
     public Task<Guid> RecordAsync(TestClinic clinic, string kind, object recordData, DateTimeOffset occurredAt, Guid? eventId = null) =>
         PublishAsync(

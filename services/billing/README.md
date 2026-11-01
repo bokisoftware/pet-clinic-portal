@@ -52,7 +52,18 @@ reads no other service's data.
   billing outage; older facts keep their own time, so a history replay does not notify anyone.
 - Every issue, payment and void writes a `petportal.invoice.{issued,paid,void}.v1` event to
   `outbox_messages` in the same transaction. A relay publishes them to `petportal.billing`
-  (key: invoice id, source `/petportal/billing`) and creates the topic if it is missing.
+  (key: invoice id, source `/petportal/billing`) and creates the topic if it is missing. Each
+  relay batch runs in a transaction holding the Postgres advisory lock
+  `hashtext('petportal.billing.outbox.relay')`, so with several billing instances only one
+  publishes at a time and no row is sent twice by competing relays.
+- A failed publish increments the row's `attempts`, stores `last_error` and makes the relay back
+  off (1 s doubling to 30 s). After 6 attempts (`OutboxMessage.DeadAfterAttempts`) the row gets
+  `dead_at` and the relay moves on to the rows behind it. Broker-side and connectivity errors
+  (timeouts, all brokers down, leader not available and similar) are counted but never mark a row
+  dead, so a Kafka outage cannot dead-letter events. Dead rows stay in `outbox_messages` for
+  inspection; setting `dead_at` back to null gives a row one more try.
+- An invoice holds at most 50 lines (`Invoice.MaxLines`). Adding one more over HTTP is a 409.
+  Records that arrive for a full draft are not billed and wait in the projection.
 
 ## Run
 
@@ -91,6 +102,26 @@ variables.
 | `Kafka__BillingTopicReplicationFactor` | `1` | Replication factor of that topic |
 | `Kafka__OutboxBatchSize` | `100` | Outbox rows the relay publishes per batch |
 | `Kafka__OutboxPollMilliseconds` | `1000` | Relay poll interval when the outbox is empty |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset (off) | OTLP collector base URL; telemetry is on only when set |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | `grpc` for an OTLP/gRPC endpoint (port 4317) |
+| `OTEL_SERVICE_NAME` | `billing` | Service name on traces, metrics and logs |
+| `OTEL_RESOURCE_ATTRIBUTES`, `OTEL_EXPORTER_OTLP_HEADERS`, other `OTEL_*` | unset | Standard SDK settings |
+
+## Telemetry
+
+With `OTEL_EXPORTER_OTLP_ENDPOINT` set, billing sends OTLP traces, metrics and logs (ADR 0025):
+
+- Traces: ASP.NET Core requests (health probes excluded), HttpClient, Npgsql commands (only inside
+  a traced operation, so idle relay and scheduler polls create no spans), and the `Billing`
+  activity source: `<topic> process` (consumer) for every Kafka message and
+  `petportal.billing publish` (producer) for every outbox row.
+- The consumer reads the Kafka `traceparent` header and starts its span as a child of it. An
+  outbox row stores the traceparent of the span that wrote it (`outbox_messages.traceparent`); the
+  relay starts the publish span as its child and sends that span's id as the `traceparent` header.
+  The CloudEvents envelope is unchanged.
+- Metrics: .NET runtime, ASP.NET Core, HttpClient and the gauge `billing.outbox.backlog`
+  (unpublished outbox rows, dead rows excluded).
+- Logs: every log record is exported with its trace and span id; console logs stay JSON.
 
 ## Auth
 
@@ -122,7 +153,7 @@ An invoice the caller may not see is a 404.
 | `GET /api/billing/summary?from=&to=&clinicId=` | vet (own clinic), admin and service |
 
 Invoice commands return the updated invoice with its lines. Errors are RFC 7807 problem
-details: 400 validation, 401/403 auth, 404 not visible, 409 wrong status or a concurrent change.
+details: 400 validation, 401/403 auth, 404 not visible, 409 wrong status, a full invoice or a concurrent change.
 `summary` defaults to the last twelve months and returns totals per currency (issued, paid,
 outstanding), counts by status and issued and paid amounts per month.
 

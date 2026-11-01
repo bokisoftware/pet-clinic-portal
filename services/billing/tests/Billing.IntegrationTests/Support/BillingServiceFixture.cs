@@ -28,6 +28,9 @@ public sealed class BillingServiceFixture : IAsyncLifetime, IDisposable
 
     public EventProducer Events { get; private set; } = null!;
 
+    public string ConnectionStringFor(string database) =>
+        new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Database = database }.ConnectionString;
+
     public BillingTopicListener BillingTopic { get; private set; } = null!;
 
     public async Task InitializeAsync()
@@ -35,7 +38,7 @@ public sealed class BillingServiceFixture : IAsyncLifetime, IDisposable
         await Task.WhenAll(_postgres.StartAsync(), _kafka.StartAsync());
         await CreateTopicsAsync();
 
-        var billingConnection = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Database = "billing" }.ConnectionString;
+        var billingConnection = ConnectionStringFor("billing");
         _factory = new BillingApiFactory(new Dictionary<string, string?>
         {
             ["ConnectionStrings:Billing"] = billingConnection,

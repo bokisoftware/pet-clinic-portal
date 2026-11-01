@@ -13,6 +13,8 @@ public sealed partial class OutboxRelayWorker(
     TimeProvider timeProvider,
     ILogger<OutboxRelayWorker> logger) : BackgroundService
 {
+    public const string RelayLockName = "petportal.billing.outbox.relay";
+
     private readonly KafkaOptions _options = options.Value;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -52,8 +54,14 @@ public sealed partial class OutboxRelayWorker(
     {
         await using var scope = scopeFactory.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (!await TryLockRelayAsync(db, cancellationToken))
+        {
+            return OutboxRelayResult.Locked;
+        }
+
         var pending = await db.OutboxMessages
-            .Where(message => message.PublishedAt == null)
+            .Where(message => message.PublishedAt == null && message.DeadAt == null)
             .OrderBy(message => message.Sequence)
             .Take(_options.OutboxBatchSize)
             .ToListAsync(cancellationToken);
@@ -70,8 +78,14 @@ public sealed partial class OutboxRelayWorker(
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                message.RecordFailure(exception.Message);
-                LogPublishFailed(exception, message.Id, message.EventType);
+                message.RecordFailure(exception.Message, timeProvider.GetUtcNow(), KafkaFailures.IsTransient(exception));
+                if (message.IsDead)
+                {
+                    LogMessageDead(exception, message.Id, message.EventType, message.Attempts);
+                    continue;
+                }
+
+                LogPublishFailed(exception, message.Id, message.EventType, message.Attempts);
                 failed = true;
                 break;
             }
@@ -82,8 +96,14 @@ public sealed partial class OutboxRelayWorker(
             await db.SaveChangesAsync(CancellationToken.None);
         }
 
+        await transaction.CommitAsync(CancellationToken.None);
         return new OutboxRelayResult(published, failed);
     }
+
+    private static Task<bool> TryLockRelayAsync(BillingDbContext db, CancellationToken cancellationToken) =>
+        db.Database
+            .SqlQuery<bool>($"SELECT pg_try_advisory_xact_lock(hashtext({RelayLockName})) AS \"Value\"")
+            .SingleAsync(cancellationToken);
 
     private TimeSpan DelayAfter(OutboxRelayResult relay, RetryBackoff backoff, TimeSpan idleDelay)
     {
@@ -123,8 +143,11 @@ public sealed partial class OutboxRelayWorker(
     [LoggerMessage(EventId = 2001, Level = LogLevel.Warning, Message = "Outbox relay failed, retrying in {Delay}")]
     private partial void LogRelayFailed(Exception exception, TimeSpan delay);
 
-    [LoggerMessage(EventId = 2002, Level = LogLevel.Warning, Message = "Publishing outbox message {MessageId} ({EventType}) failed")]
-    private partial void LogPublishFailed(Exception exception, Guid messageId, string eventType);
+    [LoggerMessage(EventId = 2002, Level = LogLevel.Warning, Message = "Publishing outbox message {MessageId} ({EventType}) failed, attempt {Attempts}")]
+    private partial void LogPublishFailed(Exception exception, Guid messageId, string eventType, int attempts);
+
+    [LoggerMessage(EventId = 2004, Level = LogLevel.Error, Message = "Outbox message {MessageId} ({EventType}) failed {Attempts} times and is marked dead")]
+    private partial void LogMessageDead(Exception exception, Guid messageId, string eventType, int attempts);
 
     [LoggerMessage(EventId = 2003, Level = LogLevel.Warning, Message = "Creating the billing topic failed, retrying in {Delay}")]
     private partial void LogTopicSetupFailed(Exception exception, TimeSpan delay);

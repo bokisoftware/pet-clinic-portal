@@ -52,7 +52,10 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
             cancellationToken);
         foreach (var record in sameDayRecords.OrderBy(record => record.OccurredAt).ThenBy(record => record.SourceKey, StringComparer.Ordinal))
         {
-            record.AttachTo(invoice, priceList);
+            if (!record.TryAttachTo(invoice, priceList))
+            {
+                return;
+            }
         }
     }
 

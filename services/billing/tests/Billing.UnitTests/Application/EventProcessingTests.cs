@@ -358,4 +358,21 @@ public sealed class EventProcessingTests
         await Should.ThrowAsync<MalformedEventException>(() => _harness.Processor.ProcessAsync(envelope, CancellationToken.None));
         Store.InvoiceRows.ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task Records_beyond_the_line_limit_wait_in_the_projection()
+    {
+        var sameDay = Enumerable.Range(0, Invoice.MaxLines)
+            .Select(minute => TestEvents.Vaccination($"Vaccine {minute}", VisitStart.AddMinutes(minute)))
+            .ToArray();
+        await _harness.ProcessAsync(sameDay);
+        await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart));
+        await _harness.ProcessAsync(TestEvents.Vaccination("Late", VisitStart.AddHours(2)));
+
+        var invoice = Store.InvoiceRows.ShouldHaveSingleItem();
+        invoice.Lines.Count.ShouldBe(Invoice.MaxLines);
+        Store.RecordRows.Count(record => record.IsAttached).ShouldBe(Invoice.MaxLines - 1);
+        Store.RecordRows.Single(record => record.Description == $"Vaccine {Invoice.MaxLines - 1}").IsAttached.ShouldBeFalse();
+        Store.RecordRows.Single(record => record.Description == "Late").IsAttached.ShouldBeFalse();
+    }
 }

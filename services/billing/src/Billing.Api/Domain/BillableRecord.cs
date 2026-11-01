@@ -50,15 +50,21 @@ public sealed class BillableRecord
 
     public bool IsAttached => InvoiceId is not null;
 
-    public void AttachTo(Invoice invoice, PriceList priceList)
+    public bool TryAttachTo(Invoice invoice, PriceList priceList)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(priceList);
         if (!invoice.HasLineFromSource(SourceKey))
         {
+            if (!invoice.HasRoomForLine)
+            {
+                return false;
+            }
+
             invoice.AddLine(InvoiceLineSpec.FromPriceList(priceList, Code, description: Description, sourceKey: SourceKey));
         }
 
         InvoiceId = invoice.Id;
+        return true;
     }
 }

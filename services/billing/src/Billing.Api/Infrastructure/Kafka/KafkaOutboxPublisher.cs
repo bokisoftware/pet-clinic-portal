@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Text;
 using Billing.Api.Application.Outbox;
+using Billing.Api.Infrastructure.Telemetry;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
 
@@ -29,13 +31,34 @@ public sealed class KafkaOutboxPublisher(
     public async Task PublishAsync(OutboxMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
-        var kafkaMessage = new Message<string, string>
+        using var activity = KafkaTraceContext.StartPublish(message.Topic, message.MessageKey, message.Id, message.Traceparent);
+        try
+        {
+            await _producer.Value.ProduceAsync(message.Topic, ToKafkaMessage(message, activity?.Id ?? message.Traceparent), cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            activity?.AddException(exception);
+            activity?.SetStatus(ActivityStatusCode.Error, exception.Message);
+            throw;
+        }
+    }
+
+    public static Message<string, string> ToKafkaMessage(OutboxMessage message, string? traceparent)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        var headers = new Headers { new Header(ContentTypeHeader, StructuredContentType) };
+        if (!string.IsNullOrEmpty(traceparent))
+        {
+            headers.Add(KafkaTraceContext.HeaderName, Encoding.UTF8.GetBytes(traceparent));
+        }
+
+        return new Message<string, string>
         {
             Key = message.MessageKey,
             Value = message.Payload,
-            Headers = [new Header(ContentTypeHeader, StructuredContentType)],
+            Headers = headers,
         };
-        await _producer.Value.ProduceAsync(message.Topic, kafkaMessage, cancellationToken);
     }
 
     public void Dispose()

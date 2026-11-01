@@ -205,6 +205,22 @@ public sealed class InvoiceTests
     }
 
     [Fact]
+    public void An_invoice_holds_at_most_the_line_limit()
+    {
+        var invoice = TestInvoices.Draft();
+        for (var index = 0; index < Invoice.MaxLines; index++)
+        {
+            invoice.AddLine(TestInvoices.Consult());
+        }
+
+        invoice.HasRoomForLine.ShouldBeFalse();
+        Should.Throw<DomainRuleException>(() => invoice.AddLine(TestInvoices.Consult()))
+            .Message.ShouldBe($"An invoice holds at most {Invoice.MaxLines} lines.");
+        invoice.RemoveLine(invoice.Lines[0].Id);
+        invoice.AddLine(TestInvoices.Consult()).Position.ShouldBe(Invoice.MaxLines + 1);
+    }
+
+    [Fact]
     public void Status_names_round_trip()
     {
         foreach (var status in Enum.GetValues<InvoiceStatus>())

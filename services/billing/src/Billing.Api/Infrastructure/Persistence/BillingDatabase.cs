@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -12,9 +13,13 @@ public static class BillingDatabase
     {
         ArgumentNullException.ThrowIfNull(options);
         options
-            .UseNpgsql(WithoutGssEncryptionByDefault(connectionString), npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history"))
+            .UseNpgsql(WithoutGssEncryptionByDefault(connectionString), npgsql => npgsql
+                .MigrationsHistoryTable("__ef_migrations_history")
+                .ConfigureDataSource(dataSource => dataSource.ConfigureTracing(tracing => tracing.ConfigureCommandFilter(IsTracedCommand))))
             .UseSnakeCaseNamingConvention();
     }
+
+    public static bool IsTracedCommand(NpgsqlCommand command) => Activity.Current is not null;
 
     public static string WithoutGssEncryptionByDefault(string connectionString)
     {

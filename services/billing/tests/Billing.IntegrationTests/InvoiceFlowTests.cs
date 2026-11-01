@@ -121,6 +121,27 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
     }
 
     [Fact]
+    public async Task Adding_a_line_beyond_the_limit_is_a_conflict()
+    {
+        var clinic = TestClinic.Create();
+        var appointmentId = Guid.NewGuid();
+        await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, RecentVisit);
+        var vet = TestTokens.Vet(clinic);
+        var draft = await WaitForDetailAsync(appointmentId, vet, _ => true);
+        var path = $"/api/billing/invoices/{draft.Id}/lines";
+        for (var count = draft.Lines.Count; count < Invoice.MaxLines; count++)
+        {
+            await _client.PostInvoiceAsync(path, vet, new { description = $"Item {count}", unitPriceCents = 100 });
+        }
+
+        using var response = await _client.SendAsync(HttpMethod.Post, path, vet, new { description = "One too many", unitPriceCents = 100 });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await response.Content.ReadAsStringAsync()).ShouldContain($"An invoice holds at most {Invoice.MaxLines} lines.");
+        (await _client.GetAsync<InvoiceDetailResponse>($"/api/billing/invoices/{draft.Id}", vet)).Lines.Count.ShouldBe(Invoice.MaxLines);
+    }
+
+    [Fact]
     public async Task A_record_that_arrives_after_the_vet_issued_lands_on_a_follow_up_draft()
     {
         var clinic = TestClinic.Create("America/New_York", "Canal Street Vets");

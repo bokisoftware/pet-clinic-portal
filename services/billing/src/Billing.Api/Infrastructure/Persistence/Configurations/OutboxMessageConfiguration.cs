@@ -17,9 +17,11 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         builder.Property(message => message.Topic).HasMaxLength(MaxNameLength);
         builder.Property(message => message.MessageKey).HasMaxLength(MaxNameLength);
         builder.Property(message => message.EventType).HasMaxLength(MaxNameLength);
+        builder.Property(message => message.Traceparent).HasMaxLength(OutboxMessage.MaxTraceparentLength);
         builder.Property(message => message.LastError).HasMaxLength(OutboxMessage.MaxErrorLength);
+        builder.Ignore(message => message.IsDead);
         builder.HasIndex(message => message.Sequence)
             .HasDatabaseName("ix_outbox_messages_unpublished")
-            .HasFilter("published_at IS NULL");
+            .HasFilter("published_at IS NULL AND dead_at IS NULL");
     }
 }
