@@ -1,3 +1,4 @@
+import type { MultipartFile } from '@fastify/multipart'
 import { Type } from '@sinclair/typebox'
 import { DateTimeOut, Id, Nullable } from './common.schema.js'
 
@@ -25,6 +26,7 @@ export const MessageResponse = Type.Object(
     body: Type.String(),
     createdAt: DateTimeOut,
     author: Type.Object({ id: Id, displayName: Type.String(), fromClinic: Type.Boolean() }),
+    attachment: Nullable(Type.Object({ id: Id, width: Type.Integer(), height: Type.Integer() })),
   },
   { $id: 'Message' },
 )
@@ -32,7 +34,18 @@ export const MessageResponse = Type.Object(
 export const ConversationListResponse = Type.Array(ConversationResponse)
 export const MessageListResponse = Type.Array(MessageResponse)
 
+export const ImageUploadBody = Type.Object({
+  file: Type.Unsafe<MultipartFile>({ isFile: true }),
+})
+
+export const AttachmentParams = Type.Object({ id: Id, attachmentId: Id })
+
+export const AttachmentResponse = {
+  content: { 'image/webp': { schema: Type.Unsafe<Buffer>({ type: 'string', format: 'binary' }) } },
+}
+
 export const ConversationDetailResponse = Type.Object({
+  otherReadAt: Nullable(DateTimeOut),
   conversation: ConversationResponse,
   messages: MessageListResponse,
 })

@@ -247,6 +247,15 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       publisher,
       provider,
       clock,
+      config.demo.enabled
+        ? {
+            delayMs: config.demo.replyDelayMs,
+            schedule: (run, delayMs) => {
+              setTimeout(run, delayMs)
+            },
+          }
+        : null,
+      createLogger(config, 'messaging'),
     ),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
     petPhotos: new PetPhotosService(repos.pets, repos.owners, repos.petPhotos, clock),

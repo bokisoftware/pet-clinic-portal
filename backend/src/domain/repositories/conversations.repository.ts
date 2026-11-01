@@ -1,14 +1,17 @@
-import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, ne, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { Db } from '../db.js'
 import {
   conversationReads,
   conversations,
+  messageAttachments,
   messages,
   type Conversation,
   type ConversationStatus,
   type Message,
+  type MessageAttachment,
   type NewConversation,
+  type NewMessageAttachment,
   type NewMessage,
 } from '../schema/messaging.js'
 import { owners } from '../schema/owners.js'
@@ -26,11 +29,16 @@ export type ConversationRow = {
   unread: boolean
 }
 
+export type AttachmentMeta = { id: string; width: number; height: number }
+
 export type MessageRow = {
   message: Message
   authorDisplayName: string
   authorRole: 'owner' | 'vet' | 'admin'
+  attachment: AttachmentMeta | null
 }
+
+export type NewAttachment = Omit<NewMessageAttachment, 'messageId' | 'conversationId' | 'clinicId'>
 
 export type ConversationFilters = {
   status?: ConversationStatus
@@ -44,7 +52,9 @@ export interface ConversationsRepo {
   find(clinicId: string, id: string, viewerUserId: string): Promise<ConversationRow | undefined>
   messages(clinicId: string, conversationId: string): Promise<MessageRow[]>
   start(conversation: NewConversation, first: Omit<NewMessage, 'conversationId'>): Promise<Conversation>
-  addMessage(message: NewMessage): Promise<Message>
+  addMessage(message: NewMessage, attachment?: NewAttachment): Promise<Message>
+  attachment(clinicId: string, conversationId: string, id: string): Promise<MessageAttachment | undefined>
+  otherSideReadAt(conversationId: string, ownerUserId: string, viewerIsOwner: boolean): Promise<Date | null>
   update(
     clinicId: string,
     id: string,
@@ -127,9 +137,19 @@ export class ConversationsRepository implements ConversationsRepo {
 
   async messages(clinicId: string, conversationId: string): Promise<MessageRow[]> {
     return this.db
-      .select({ message: messages, authorDisplayName: users.displayName, authorRole: users.role })
+      .select({
+        message: messages,
+        authorDisplayName: users.displayName,
+        authorRole: users.role,
+        attachment: {
+          id: messageAttachments.id,
+          width: messageAttachments.width,
+          height: messageAttachments.height,
+        },
+      })
       .from(messages)
       .innerJoin(users, eq(users.id, messages.authorUserId))
+      .leftJoin(messageAttachments, eq(messageAttachments.messageId, messages.id))
       .where(and(eq(messages.clinicId, clinicId), eq(messages.conversationId, conversationId)))
       .orderBy(asc(messages.createdAt))
   }
@@ -146,10 +166,17 @@ export class ConversationsRepository implements ConversationsRepo {
     })
   }
 
-  async addMessage(message: NewMessage): Promise<Message> {
+  async addMessage(message: NewMessage, attachment?: NewAttachment): Promise<Message> {
     return this.db.transaction(async (tx) => {
       const [created] = await tx.insert(messages).values(message).returning()
       if (!created) throw new Error('insert returned no row')
+      if (attachment)
+        await tx.insert(messageAttachments).values({
+          ...attachment,
+          messageId: created.id,
+          conversationId: created.conversationId,
+          clinicId: created.clinicId,
+        })
       await tx
         .update(conversations)
         .set({ lastMessageAt: created.createdAt, status: 'open' })
@@ -169,6 +196,43 @@ export class ConversationsRepository implements ConversationsRepo {
       .where(and(eq(conversations.clinicId, clinicId), eq(conversations.id, id)))
       .returning()
     return updated
+  }
+
+  async attachment(
+    clinicId: string,
+    conversationId: string,
+    id: string,
+  ): Promise<MessageAttachment | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(messageAttachments)
+      .where(
+        and(
+          eq(messageAttachments.clinicId, clinicId),
+          eq(messageAttachments.conversationId, conversationId),
+          eq(messageAttachments.id, id),
+        ),
+      )
+    return row
+  }
+
+  async otherSideReadAt(
+    conversationId: string,
+    ownerUserId: string,
+    viewerIsOwner: boolean,
+  ): Promise<Date | null> {
+    const [row] = await this.db
+      .select({ at: sql<Date | null>`max(${conversationReads.lastReadAt})` })
+      .from(conversationReads)
+      .where(
+        and(
+          eq(conversationReads.conversationId, conversationId),
+          viewerIsOwner
+            ? ne(conversationReads.userId, ownerUserId)
+            : eq(conversationReads.userId, ownerUserId),
+        ),
+      )
+    return row?.at ? new Date(row.at) : null
   }
 
   async markRead(conversationId: string, userId: string, at: Date): Promise<void> {

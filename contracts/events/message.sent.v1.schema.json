@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/message.sent.v1.schema.json",
+  "title": "petportal.message.sent.v1 data",
+  "description": "A message was sent in an owner and clinic conversation. Carries ids and the length only, never the text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["messageId", "conversationId", "clinicId", "petId", "authorUserId", "fromClinic", "length"],
+  "properties": {
+    "messageId": { "type": "string", "format": "uuid" },
+    "conversationId": { "type": "string", "format": "uuid" },
+    "clinicId": { "type": "string", "format": "uuid" },
+    "petId": { "type": ["string", "null"], "format": "uuid" },
+    "authorUserId": { "type": "string", "format": "uuid" },
+    "fromClinic": { "type": "boolean" },
+    "length": { "type": "integer", "minimum": 0 }
+  }
+}

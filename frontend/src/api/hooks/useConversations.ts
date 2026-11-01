@@ -83,3 +83,35 @@ export function useUpdateConversation(id: string) {
 export async function draftReplyRequest(id: string): Promise<string> {
   return unwrap(await api.POST('/api/v1/conversations/{id}/draft-reply', { params: { path: { id } } })).draft
 }
+
+export function useSendPhoto(id: string) {
+  return useConversationMutation(async (file: File) =>
+    unwrap(
+      await api.POST('/api/v1/conversations/{id}/images', {
+        params: { path: { id } },
+        body: { file: file.name },
+        bodySerializer: () => {
+          const form = new FormData()
+          form.append('file', file, file.name)
+          return form
+        },
+      }),
+    ),
+  )
+}
+
+export function useAttachmentUrl(conversationId: string, attachmentId: string) {
+  return useQuery({
+    queryKey: [...CONVERSATIONS_KEY, conversationId, 'attachments', attachmentId],
+    staleTime: Infinity,
+    queryFn: async () =>
+      URL.createObjectURL(
+        unwrap(
+          await api.GET('/api/v1/conversations/{id}/attachments/{attachmentId}', {
+            params: { path: { id: conversationId, attachmentId } },
+            parseAs: 'blob',
+          }),
+        ),
+      ),
+  })
+}

@@ -12,6 +12,7 @@ import {
   useConversations,
   useMarkConversationRead,
   useReply,
+  useSendPhoto,
   type InboxFilters,
 } from '../../../../api/hooks/useConversations'
 import type { Conversation } from '../../../../api/types'
@@ -45,6 +46,7 @@ export function InboxPage() {
   const conversations = useConversations(filters)
   const detail = useConversation(selectedId)
   const reply = useReply(selectedId ?? '')
+  const photo = useSendPhoto(selectedId ?? '')
   const markRead = useMarkConversationRead()
   const unread = detail.data?.conversation.unread ?? false
   const { mutate: markAsRead } = markRead
@@ -94,6 +96,9 @@ export function InboxPage() {
         actions={<ThreadActions detail={detail.data} />}
         onSend={async (body) => {
           await reply.mutateAsync(body)
+        }}
+        onSendPhoto={async (file) => {
+          await photo.mutateAsync(file)
         }}
         onDraft={() => draftReplyRequest(detail.data.conversation.id)}
       />

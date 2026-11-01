@@ -67,6 +67,9 @@
   }
 
   .bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     padding: 10px 14px;
     border-radius: 14px;
     background: var(--mui-palette-background-paper);
@@ -76,6 +79,14 @@
   .own .bubble {
     border-color: transparent;
     background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
+  }
+
+  .receipt {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .photo-input {
+    display: none;
   }
 
   .text {

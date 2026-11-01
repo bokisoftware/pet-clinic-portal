@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
-import { ValidationError } from '../common/errors.js'
+import { readUpload } from '../common/upload.js'
 import { errorResponses, IdParams, NoBody } from '../schemas/common.schema.js'
 import {
   ArchivePetResponse,
@@ -167,11 +167,4 @@ export function photoReply(
     },
     body: photo.data,
   }
-}
-
-export async function readUpload(file: { toBuffer: () => Promise<Buffer>; file: { truncated: boolean } }) {
-  const data = await file.toBuffer()
-  if (file.file.truncated)
-    throw new ValidationError('The file is too large', [{ path: 'file', message: 'Larger than 5 MB' }])
-  return { data }
 }

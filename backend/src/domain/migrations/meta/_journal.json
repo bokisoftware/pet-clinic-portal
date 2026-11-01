@@ -141,6 +141,13 @@
       "when": 1793498254530,
       "tag": "0019_demo_sandboxes",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1793500604347,
+      "tag": "0020_message_attachments",
+      "breakpoints": true
     }
   ]
 }

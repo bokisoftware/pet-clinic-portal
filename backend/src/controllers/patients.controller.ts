@@ -15,7 +15,8 @@ import { SynopsisResponse } from '../schemas/appointments.schema.js'
 import type { AppointmentsService } from '../services/appointments.service.js'
 import type { PetPhotosService } from '../services/pet-photos.service.js'
 import type { PatientView, PetsService } from '../services/pets.service.js'
-import { photoReply, readUpload } from './pets.controller.js'
+import { readUpload } from '../common/upload.js'
+import { photoReply } from './pets.controller.js'
 
 const staff = { preHandler: requireRole('vet', 'admin'), security: [{ bearerAuth: [] }] }
 

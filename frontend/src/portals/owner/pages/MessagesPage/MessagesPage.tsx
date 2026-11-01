@@ -10,6 +10,7 @@ import {
   useConversations,
   useMarkConversationRead,
   useReply,
+  useSendPhoto,
 } from '../../../../api/hooks/useConversations'
 import { useClinic } from '../../../../api/hooks/useClinics'
 import { usePets } from '../../../../api/hooks/usePets'
@@ -35,6 +36,7 @@ export function MessagesPage() {
   const conversations = useConversations()
   const detail = useConversation(selectedId)
   const reply = useReply(selectedId ?? '')
+  const photo = useSendPhoto(selectedId ?? '')
   const markRead = useMarkConversationRead()
   const [writing, setWriting] = useState(false)
   const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
@@ -63,6 +65,9 @@ export function MessagesPage() {
         back={phone ? { to: base, label: 'Messages' } : undefined}
         onSend={async (body) => {
           await reply.mutateAsync(body)
+        }}
+        onSendPhoto={async (file) => {
+          await photo.mutateAsync(file)
         }}
       />
     )

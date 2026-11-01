@@ -27,6 +27,7 @@ const validateEnvelope = ajv.compile(loadSchema('envelope.schema.json'))
 const validateAppointment = ajv.compile(loadSchema('appointment.v1.schema.json'))
 const validateRecord = ajv.compile(loadSchema('record.created.v1.schema.json'))
 const validatePet = ajv.compile(loadSchema('pet.v1.schema.json'))
+const validateMessage = ajv.compile(loadSchema('message.sent.v1.schema.json'))
 
 function assertMatchesContract(envelope: CloudEvent): void {
   expect(validateEnvelope(envelope), JSON.stringify(validateEnvelope.errors)).toBe(true)
@@ -34,7 +35,9 @@ function assertMatchesContract(envelope: CloudEvent): void {
     ? validateAppointment
     : envelope.type.startsWith('petportal.pet.')
       ? validatePet
-      : validateRecord
+      : envelope.type.startsWith('petportal.message.')
+        ? validateMessage
+        : validateRecord
   expect(validateData(envelope.data), JSON.stringify(validateData.errors)).toBe(true)
 }
 

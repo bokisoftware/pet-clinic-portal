@@ -3,6 +3,9 @@ import { ReplyAgent } from '../common/ai/agents/reply.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import type { NotificationPublisher } from '../common/realtime/publisher.js'
+import { reencodeImage, sniffImageType } from '../common/image.js'
+import type { Logger } from '../common/logger.js'
+import { currentContext } from '../common/request-context.js'
 import { ageInYears, type Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type {
@@ -21,7 +24,18 @@ import type { NotificationsService } from './notifications.service.js'
 
 export type ConversationView = ConversationRow
 export type MessageView = MessageRow
-export type ConversationDetail = { conversation: ConversationView; messages: MessageView[] }
+export type ConversationDetail = {
+  conversation: ConversationView
+  messages: MessageView[]
+  otherReadAt: Date | null
+}
+export type ImageUpload = { data: Buffer }
+export type AttachmentFile = { contentType: string; byteSize: number; data: Buffer }
+export type DemoReplies = { delayMs: number; schedule: (run: () => void, delayMs: number) => void }
+
+const SCRIPTED_REPLY =
+  "Thanks for your message. I've read it and added a note to the record; we'll go through it together at the visit."
+export const MAX_MESSAGE_IMAGE_BYTES = 5 * 1024 * 1024
 export type StartConversationInput = { subject: string; body: string; petId?: string; ownerId?: string }
 export type ConversationPatch = { status?: ConversationStatus; assignedVetUserId?: string | null }
 export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean }
@@ -45,6 +59,8 @@ export class MessagingService {
     private readonly publisher: NotificationPublisher,
     provider: ModelProvider,
     private readonly clock: Clock,
+    private readonly demoReplies: DemoReplies | null = null,
+    private readonly log: Pick<Logger, 'warn'> | null = null,
   ) {
     this.agent = new ReplyAgent(provider)
   }
@@ -67,7 +83,11 @@ export class MessagingService {
   async get(actor: Actor, id: string): Promise<ConversationDetail> {
     const scope = await this.scope(actor)
     const conversation = await this.require(scope, actor.sub, id)
-    return { conversation, messages: await this.conversations.messages(scope.clinicId, id) }
+    const [messages, otherReadAt] = await Promise.all([
+      this.conversations.messages(scope.clinicId, id),
+      this.conversations.otherSideReadAt(id, conversation.ownerUserId, actor.role === 'owner'),
+    ])
+    return { conversation, messages, otherReadAt }
   }
 
   async start(actor: Actor, input: StartConversationInput): Promise<ConversationDetail> {
@@ -121,14 +141,84 @@ export class MessagingService {
     })
     await this.conversations.markRead(id, actor.sub, now)
     await this.announce(scope.clinicId, conversation, actor, text)
+    this.scheduleDemoReply(actor, conversation)
     return this.conversations.messages(scope.clinicId, id)
+  }
+
+  async sendImage(actor: Actor, id: string, upload: ImageUpload): Promise<MessageView[]> {
+    const scope = await this.scope(actor)
+    const conversation = await this.require(scope, actor.sub, id)
+    if (upload.data.length === 0)
+      throw new ValidationError('The file is empty', [{ path: 'file', message: 'Empty file' }])
+    if (upload.data.length > MAX_MESSAGE_IMAGE_BYTES)
+      throw new ValidationError('The file is too large', [{ path: 'file', message: 'Larger than 5 MB' }])
+    if (sniffImageType(upload.data) === null)
+      throw new ValidationError('Unsupported image', [
+        { path: 'file', message: 'Use a JPEG, PNG, WebP or AVIF image' },
+      ])
+    let image
+    try {
+      image = await reencodeImage(upload.data)
+    } catch {
+      throw new ValidationError('Unreadable image', [
+        { path: 'file', message: 'The image could not be read' },
+      ])
+    }
+    const now = this.clock.now()
+    await this.conversations.addMessage(
+      { conversationId: id, clinicId: scope.clinicId, authorUserId: actor.sub, body: '', createdAt: now },
+      {
+        contentType: image.contentType,
+        width: image.width,
+        height: image.height,
+        byteSize: image.data.length,
+        data: image.data,
+      },
+    )
+    await this.conversations.markRead(id, actor.sub, now)
+    await this.announce(scope.clinicId, conversation, actor, 'Sent a photo')
+    return this.conversations.messages(scope.clinicId, id)
+  }
+
+  async attachment(actor: Actor, id: string, attachmentId: string): Promise<AttachmentFile> {
+    const scope = await this.scope(actor)
+    await this.require(scope, actor.sub, id)
+    const file = await this.conversations.attachment(scope.clinicId, id, attachmentId)
+    if (!file) throw new NotFoundError('Attachment not found')
+    return { contentType: file.contentType, byteSize: file.byteSize, data: file.data }
+  }
+
+  private scheduleDemoReply(author: Actor, conversation: ConversationView): void {
+    if (!this.demoReplies || author.role !== 'owner' || !currentContext()?.demoSessionId) return
+    const replies = this.demoReplies
+    replies.schedule(() => {
+      void this.demoReply(conversation).catch((error: unknown) =>
+        this.log?.warn({ err: error instanceof Error ? error.message : String(error) }, 'demo reply failed'),
+      )
+    }, replies.delayMs)
+  }
+
+  private async demoReply(conversation: ConversationView): Promise<void> {
+    const clinicId = conversation.conversation.clinicId
+    const vetId =
+      conversation.conversation.assignedVetUserId ?? (await this.users.listActiveVets(clinicId))[0]?.id
+    if (!vetId) return
+    const vet: Actor = { sub: vetId, role: 'vet', clinicId }
+    let text = ''
+    try {
+      text = (await this.draftReply(vet, conversation.conversation.id)).trim()
+    } catch {
+      text = ''
+    }
+    await this.reply(vet, conversation.conversation.id, text || SCRIPTED_REPLY)
   }
 
   async markRead(actor: Actor, id: string): Promise<void> {
     const scope = await this.scope(actor)
-    await this.require(scope, actor.sub, id)
+    const conversation = await this.require(scope, actor.sub, id)
     await this.conversations.markRead(id, actor.sub, this.clock.now())
-    this.publisher.publish(actor.sub, 'message:new', { conversationId: id })
+    for (const userId of await this.audience(scope.clinicId, conversation))
+      this.publisher.publish(userId, 'message:new', { conversationId: id })
   }
 
   async update(actor: Actor, id: string, patch: ConversationPatch): Promise<ConversationView> {
@@ -196,10 +286,13 @@ export class MessagingService {
     return conversation
   }
 
-  private async announce(clinicId: string, conversation: ConversationView, author: Actor, body: string) {
+  private async audience(clinicId: string, conversation: ConversationView): Promise<Set<string>> {
     const vets = await this.users.listActiveVets(clinicId)
-    const audience = new Set([conversation.ownerUserId, ...vets.map((vet) => vet.id)])
-    for (const userId of audience)
+    return new Set([conversation.ownerUserId, ...vets.map((vet) => vet.id)])
+  }
+
+  private async announce(clinicId: string, conversation: ConversationView, author: Actor, body: string) {
+    for (const userId of await this.audience(clinicId, conversation))
       this.publisher.publish(userId, 'message:new', { conversationId: conversation.conversation.id })
     const preview = body.length > PREVIEW_CHARS ? `${body.slice(0, PREVIEW_CHARS - 1)}…` : body
     const recipient =

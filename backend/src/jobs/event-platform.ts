@@ -14,6 +14,7 @@ export const PRODUCED_TOPICS: TopicSpec[] = [
   { topic: 'petportal.appointments', partitions: 3 },
   { topic: 'petportal.records', partitions: 3 },
   { topic: 'petportal.pets', partitions: 3 },
+  { topic: 'petportal.messages', partitions: 3 },
 ]
 export const CONSUMED_TOPICS = ['petportal.billing', 'petportal.insights']
 export const CONSUMER_GROUP = 'api'

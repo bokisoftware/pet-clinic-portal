@@ -22,6 +22,7 @@ matches the schema for its `type`. The message key is the `subject`.
 | `petportal.appointments` | api | `petportal.appointment.{requested,confirmed,completed,cancelled,no_show}.v1` | appointmentId |
 | `petportal.records` | api | `petportal.record.created.v1` | petId |
 | `petportal.pets` | api | `petportal.pet.{created,updated}.v1` | petId |
+| `petportal.messages` | api | `petportal.message.sent.v1` (ids and length, never the text) | conversationId |
 | `petportal.billing` | billing | `petportal.invoice.{issued,paid,void}.v1` | invoiceId |
 | `petportal.insights` | insights | `petportal.insight.weight_anomaly.v1`, `petportal.insight.no_show_risk.v1` | petId / appointmentId |
 

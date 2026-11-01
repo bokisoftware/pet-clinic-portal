@@ -27,12 +27,17 @@ export function chatMessage(id: string, over: Partial<ChatMessage> = {}): ChatMe
     body: 'He shakes his head at night.',
     createdAt: '2026-06-15T09:00:00.000Z',
     author: { id: OWNER_ID, displayName: 'Mia Owner', fromClinic: false },
+    attachment: null,
     ...over,
   }
 }
 
-export function detail(base: Conversation, messages: ChatMessage[]): ConversationDetail {
-  return { conversation: base, messages }
+export function detail(
+  base: Conversation,
+  messages: ChatMessage[],
+  otherReadAt: string | null = null,
+): ConversationDetail {
+  return { conversation: base, messages, otherReadAt }
 }
 
 export const clinicReply = chatMessage('m0000000-0000-4000-8000-000000000002', {

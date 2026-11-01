@@ -1,12 +1,16 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import { requireRole } from '../common/auth.js'
 import { errorResponses, IdParams } from '../schemas/common.schema.js'
+import { readUpload } from '../common/upload.js'
 import {
+  AttachmentParams,
+  AttachmentResponse,
   ConversationDetailResponse,
   ConversationListResponse,
   ConversationResponse,
   ConversationsQuery,
   DraftReplyResponse,
+  ImageUploadBody,
   MessageListResponse,
   ReplyBody,
   StartConversationBody,
@@ -48,6 +52,7 @@ function toMessage(row: MessageView) {
       displayName: row.authorDisplayName,
       fromClinic: row.authorRole !== 'owner',
     },
+    attachment: row.attachment,
   }
 }
 
@@ -99,6 +104,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         return reply.status(201).send({
           conversation: toConversation(detail.conversation),
           messages: detail.messages.map(toMessage),
+          otherReadAt: detail.otherReadAt,
         })
       },
     )
@@ -117,7 +123,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       },
       async (request) => {
         const detail = await service.get(request.user, request.params.id)
-        return { conversation: toConversation(detail.conversation), messages: detail.messages.map(toMessage) }
+        return {
+          conversation: toConversation(detail.conversation),
+          messages: detail.messages.map(toMessage),
+          otherReadAt: detail.otherReadAt,
+        }
       },
     )
 
@@ -138,6 +148,50 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         reply
           .status(201)
           .send((await service.reply(request.user, request.params.id, request.body.body)).map(toMessage)),
+    )
+
+    app.post(
+      '/:id/images',
+      {
+        preHandler: participants.preHandler,
+        schema: {
+          tags: ['messages'],
+          consumes: ['multipart/form-data'],
+          summary:
+            'Send a photo (multipart field `file`, JPEG, PNG, WebP or AVIF up to 5 MB, re-encoded without metadata)',
+          security: participants.security,
+          params: IdParams,
+          body: ImageUploadBody,
+          response: { 201: MessageListResponse, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request, reply) => {
+        const upload = await readUpload(request.body.file)
+        const messages = await service.sendImage(request.user, request.params.id, upload)
+        return reply.status(201).send(messages.map(toMessage))
+      },
+    )
+
+    app.get(
+      '/:id/attachments/:attachmentId',
+      {
+        preHandler: participants.preHandler,
+        schema: {
+          tags: ['messages'],
+          summary: 'The image of a message',
+          security: participants.security,
+          params: AttachmentParams,
+          response: { 200: AttachmentResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request, reply) => {
+        const file = await service.attachment(request.user, request.params.id, request.params.attachmentId)
+        return reply
+          .header('Content-Type', file.contentType)
+          .header('Content-Length', String(file.byteSize))
+          .header('Cache-Control', 'private, max-age=3600')
+          .send(file.data)
+      },
     )
 
     app.post(

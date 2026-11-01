@@ -15,6 +15,7 @@ function demoConfig(): Config['demo'] {
     enabled: true,
     leaseMs: 2 * 60 * 60 * 1000,
     sessionsPerIpHour: 50,
+    replyDelayMs: 0,
     budgets: { sessionCalls: 2, ipDailyCalls: 50, dailyCalls: 1000, dailyUsd: 100 },
   }
 }
@@ -203,5 +204,39 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     expect(third.headers['x-ai-fallback']).toBe('budget')
     const session = await app.inject({ method: 'GET', url: '/api/v1/demo/session', headers: bearer(auth) })
     expect(session.json()).toMatchObject({ aiCallsLeft: 0, aiExhausted: true })
+  })
+
+  it('answers an owner message in the sandbox with a reply from its vet after a delay', async () => {
+    const { auth } = await start()
+    const owner = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/v1/demo/switch',
+        headers: bearer(auth),
+        payload: { role: 'owner' },
+      })
+    ).json<Auth>()
+    const thread = '00000000-0000-4000-8000-000900000001'
+    const sent = await app.inject({
+      method: 'POST',
+      url: `/api/v1/conversations/${thread}/messages`,
+      headers: bearer(owner),
+      payload: { body: 'Is it fine to give Max his drops after dinner?' },
+    })
+    expect(sent.statusCode).toBe(201)
+    let fromClinic = 0
+    for (let attempt = 0; attempt < 50 && fromClinic === 0; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const detail = await app.inject({
+        method: 'GET',
+        url: `/api/v1/conversations/${thread}`,
+        headers: bearer(owner),
+      })
+      const messages = detail.json<{ messages: { author: { fromClinic: boolean }; body: string }[] }>()
+        .messages
+      const last = messages.at(-1)
+      fromClinic = last?.author.fromClinic === true && last.body.length > 0 ? 1 : 0
+    }
+    expect(fromClinic).toBe(1)
   })
 })

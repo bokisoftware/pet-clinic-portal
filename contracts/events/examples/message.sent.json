@@ -1,0 +1,18 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000020",
+  "source": "/petportal/api",
+  "type": "petportal.message.sent.v1",
+  "time": "2026-11-01T09:30:00Z",
+  "subject": "09000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "messageId": "0f000000-0000-4000-8000-000000000001",
+    "conversationId": "09000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "petId": "0b000000-0000-4000-8000-000000000001",
+    "authorUserId": "0e000000-0000-4000-8000-000000000001",
+    "fromClinic": false,
+    "length": 64
+  }
+}

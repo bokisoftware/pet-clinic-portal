@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import SendIcon from '@mui/icons-material/SendOutlined'
+import PhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import clsx from 'clsx'
 import { Link as RouterLink } from 'react-router'
 import { ApiError } from '../../api/client'
@@ -18,6 +19,7 @@ import { formatDateTime } from '../../api/format'
 import type { ConversationDetail } from '../../api/types'
 import { StatusDot } from '../StatusDot'
 import { DemoWarning } from '../DemoWarning'
+import { MessageImage } from '../MessageImage'
 
 type Props = {
   detail: ConversationDetail
@@ -26,8 +28,12 @@ type Props = {
   back?: { to: string; label: string } | undefined
   actions?: ReactNode | undefined
   onSend: (body: string) => Promise<void>
+  onSendPhoto?: ((file: File) => Promise<void>) | undefined
   onDraft?: (() => Promise<string>) | undefined
 }
+
+const PHOTO_TYPES = 'image/jpeg,image/png,image/webp,image/avif'
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
 export function ConversationThread({
   detail,
@@ -36,8 +42,10 @@ export function ConversationThread({
   back,
   actions,
   onSend,
+  onSendPhoto,
   onDraft,
 }: Props) {
+  const photoInput = useRef<HTMLInputElement | null>(null)
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
   const [drafting, setDrafting] = useState(false)
@@ -69,6 +77,24 @@ export function ConversationThread({
     }
   }
 
+  async function sendPhoto(file: File | undefined) {
+    if (photoInput.current) photoInput.current.value = ''
+    if (!file || !onSendPhoto) return
+    if (file.size > MAX_PHOTO_BYTES) {
+      setError('The photo is larger than 5 MB.')
+      return
+    }
+    setSending(true)
+    setError(null)
+    try {
+      await onSendPhoto(file)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'The photo was not sent. Try again.')
+    } finally {
+      setSending(false)
+    }
+  }
+
   async function draft() {
     if (!onDraft) return
     setDrafting(true)
@@ -90,6 +116,11 @@ export function ConversationThread({
   }
 
   const { conversation } = detail
+  const lastOwn = [...detail.messages].reverse().find((m) => m.author.fromClinic === viewerIsClinic)
+  const seen =
+    lastOwn !== undefined &&
+    detail.otherReadAt !== null &&
+    Date.parse(detail.otherReadAt) >= Date.parse(lastOwn.createdAt)
   return (
     <Paper variant="outlined" className="conversation-thread" data-testid="conversation-thread">
       <Stack className="head">
@@ -130,10 +161,20 @@ export function ConversationThread({
                 {message.author.displayName} · {formatDateTime(message.createdAt)}
               </Typography>
               <Box className="bubble">
-                <Typography variant="body2" className="text">
-                  {message.body}
-                </Typography>
+                {message.attachment && (
+                  <MessageImage conversationId={conversation.id} attachment={message.attachment} />
+                )}
+                {message.body && (
+                  <Typography variant="body2" className="text">
+                    {message.body}
+                  </Typography>
+                )}
               </Box>
+              {seen && message.id === lastOwn.id && (
+                <Typography variant="caption" className="receipt" data-testid="read-receipt">
+                  Seen
+                </Typography>
+              )}
             </Stack>
           )
         })}
@@ -159,6 +200,27 @@ export function ConversationThread({
           slotProps={{ htmlInput: { 'aria-label': 'Reply', 'data-testid': 'reply-input', maxLength: 5000 } }}
         />
         <Stack direction="row" className="composer-actions">
+          {onSendPhoto && (
+            <>
+              <input
+                ref={photoInput}
+                type="file"
+                accept={PHOTO_TYPES}
+                className="photo-input"
+                onChange={(event) => void sendPhoto(event.target.files?.[0])}
+                data-testid="photo-input"
+                aria-label="Photo"
+              />
+              <Button
+                startIcon={<PhotoIcon />}
+                onClick={() => photoInput.current?.click()}
+                disabled={sending}
+                data-testid="send-photo-button"
+              >
+                Photo
+              </Button>
+            </>
+          )}
           {onDraft && (
             <Button
               startIcon={<AutoAwesomeIcon />}
