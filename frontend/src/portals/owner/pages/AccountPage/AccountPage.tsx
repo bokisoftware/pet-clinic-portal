@@ -5,6 +5,7 @@ import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
 import { useOwnerProfile } from '../../../../api/hooks/useOwnerAccount'
 import { useAuth } from '../../../../auth/useAuth'
 import { RegionalSection } from '../../../../components/RegionalSection'
+import { TutorialSection } from '../../../../components/TutorialSection'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
 import { PageHeader } from '../../../../components/PageHeader'
@@ -30,7 +31,8 @@ export function AccountPage() {
             {user && (
               <RegionalSection preferences={user.preferences} defaultTimeZone={clinicTimeZone ?? 'UTC'} />
             )}
-            <AccountPasswordSection />
+            {!user?.demo && <AccountPasswordSection />}
+            <TutorialSection portal="owner" />
           </Stack>
         </SaveBar>
       )}

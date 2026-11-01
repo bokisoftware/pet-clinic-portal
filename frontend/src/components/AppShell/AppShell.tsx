@@ -22,6 +22,7 @@ import { useAuth } from '../../auth/useAuth'
 import { homeFor, loginFor } from '../../auth/store'
 import { DemoBanner } from '../DemoBanner'
 import { NotificationBell } from '../NotificationBell'
+import { PortalTour } from '../PortalTour'
 import type { Clinic } from '../../api/types'
 import { describeTodayHours } from '../../lib/clinic'
 import { regionalKey } from '../../lib/regional'
@@ -175,6 +176,8 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
           </Box>
         )}
       </Stack>
+
+      <PortalTour portal={portal} phone={phone} onMenu={setMenuOpen} />
 
       {phone && (
         <Drawer

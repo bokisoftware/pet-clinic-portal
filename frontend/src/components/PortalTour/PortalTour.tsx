@@ -1,0 +1,56 @@
+import './PortalTour.css'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { saveTutorialRequest, useDemoSession } from '../../api/hooks/useDemo'
+import { useAuth } from '../../auth/useAuth'
+import { onTourRequest, stepsFor, type TourPortal } from '../../lib/tours'
+import { Tour } from '../Tour'
+
+type Props = { portal: TourPortal; phone: boolean; onMenu: (open: boolean) => void }
+
+export function PortalTour({ portal, phone, onMenu }: Props) {
+  const { user } = useAuth()
+  const demo = user?.demo === true
+  const session = useDemoSession(demo)
+  const queryClient = useQueryClient()
+  const steps = useMemo(() => stepsFor(portal, demo), [portal, demo])
+  const [index, setIndex] = useState<number | null>(null)
+  const decided = useRef<string | null>(null)
+  const userId = user?.id ?? ''
+
+  useEffect(() => onTourRequest((requested) => requested === portal && setIndex(0)), [portal])
+
+  useEffect(() => {
+    const key = `${portal}:${userId}`
+    if (!userId || !demo || decided.current === key) return
+    if (!session.data) return
+    decided.current = key
+    if (!session.data.tutorial[portal]) setIndex(0)
+  }, [portal, userId, demo, session.data])
+
+  const step = index === null ? undefined : steps[index]
+  useEffect(() => {
+    if (phone) onMenu(step?.inMenu === true)
+  }, [phone, step, onMenu])
+
+  async function close(state: 'finished' | 'skipped') {
+    setIndex(null)
+    if (phone) onMenu(false)
+    if (!demo) return
+    await saveTutorialRequest(portal, state).catch(() => undefined)
+    void queryClient.invalidateQueries({ queryKey: ['demo', 'session'] })
+  }
+
+  if (index === null) return null
+  return (
+    <div className="portal-tour">
+      <Tour
+        steps={steps}
+        index={index}
+        onIndex={setIndex}
+        onFinish={() => void close('finished')}
+        onSkip={() => void close('skipped')}
+      />
+    </div>
+  )
+}

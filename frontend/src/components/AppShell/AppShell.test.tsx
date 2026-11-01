@@ -178,4 +178,31 @@ describe('AppShell', () => {
     renderShell()
     expect(screen.queryByTestId('demo-banner')).not.toBeInTheDocument()
   })
+
+  it('starts the portal tour on the first demo visit and remembers a skip on the server', async () => {
+    let saved: unknown = null
+    setSession('tok', { ...vetUser, demo: true })
+    server.use(
+      http.get('/api/v1/demo/session', () =>
+        HttpResponse.json({
+          clinicName: 'Riverside Vets sandbox 01',
+          clinicSlug: 'demo-01',
+          expiresAt: '2026-06-15T12:00:00.000Z',
+          resetsAt: '2026-06-16T03:00:00.000Z',
+          aiCallsLeft: 40,
+          aiExhausted: false,
+          tutorial: saved === null ? {} : { vet: 'skipped' },
+        }),
+      ),
+      http.put('/api/v1/demo/tutorial/:portal', async ({ request, params }) => {
+        saved = { portal: params['portal'], body: await request.json() }
+        return HttpResponse.json({ vet: 'skipped' })
+      }),
+    )
+    const { user } = renderShell()
+    expect(await screen.findByRole('dialog', { name: 'Welcome to the clinic portal' })).toBeInTheDocument()
+    await user.click(screen.getByTestId('tour-skip'))
+    await waitFor(() => expect(saved).toEqual({ portal: 'vet', body: { state: 'skipped' } }))
+    expect(screen.queryByTestId('tour-card')).not.toBeInTheDocument()
+  })
 })

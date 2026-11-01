@@ -16,6 +16,7 @@ import { SaveBar } from '../../../../components/SaveBar'
 import { GeneralSection } from './GeneralSection'
 import { HoursSection } from './HoursSection'
 import { PasswordSection } from './PasswordSection'
+import { TutorialSection } from '../../../../components/TutorialSection'
 import { RegionalSection } from '../../../../components/RegionalSection'
 import { PricesSection } from './PricesSection'
 import { LetterheadSection } from './LetterheadSection'
@@ -104,7 +105,8 @@ export function ClinicSettingsPage() {
                 />
               )}
               {user && <RegionalSection preferences={user.preferences} />}
-              <PasswordSection />
+              {!user?.demo && <PasswordSection />}
+              <TutorialSection portal="vet" />
             </Stack>
           </Stack>
         </SaveBar>

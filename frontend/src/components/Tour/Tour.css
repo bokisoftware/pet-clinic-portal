@@ -1,0 +1,72 @@
+.tour {
+  .tour-spotlight {
+    position: fixed;
+    z-index: 1400;
+    top: var(--tour-top);
+    left: var(--tour-left);
+    width: var(--tour-width);
+    height: var(--tour-height);
+    border: 2px solid var(--mui-palette-primary-main);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  .tour-centre {
+    position: fixed;
+    z-index: 1400;
+    inset: auto 16px 24px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+}
+
+.tour-popper {
+  z-index: 1400;
+  padding: 8px;
+}
+
+.tour-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px;
+  outline: none;
+  pointer-events: auto;
+
+  .tour-head {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tour-title {
+    font-weight: 600;
+  }
+
+  .tour-body {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .tour-foot {
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tour-dots {
+    flex: 1;
+    gap: 6px;
+  }
+
+  .tour-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mui-palette-divider);
+
+    &.current {
+      background: var(--mui-palette-primary-main);
+    }
+  }
+}
