@@ -101,20 +101,27 @@ change.
 ## What each portal does
 
 - **Owners:** home with pets, next visits and what is due; pet pages with a weight chart (trend
-  and anomalies from insights), records, appointments and invoices; a booking stepper over the
-  clinic's real free slots; invoices with payment; an assistant that answers from the pet's
-  records, invoices and the clinic's articles, with sources; account settings.
+  and anomalies from insights), records grouped by category with allergy alerts, appointments,
+  invoices (with a PDF) and files they or the clinic uploaded; a booking stepper over the
+  clinic's real free slots, showing the clinic time when the owner lives in another time zone;
+  messages with the clinic; invoices with payment; an assistant that answers from the pet's
+  records, invoices and the clinic's articles, with sources; account settings with their own time
+  zone, date format and clock.
 - **Vets:** Today (own visits, requests to confirm, likely no-shows, invoices to issue); a calendar
   with a week grid and per-vet day columns; booking for a patient on the phone or at the desk
   (confirmed straight away, any vet of the clinic, the clinic's real free slots); patients, including
   adding a patient for an existing or a new client; a portal invite link for a client the clinic
-  added, which they open to set a password; patient and appointment pages with the AI
-  history summary, visit notes structured by the model, invoices and records import from PDF;
-  billing with revenue per month; settings as always-editable sections with a save bar (clinic,
-  hours, team and managers, prices, profile, password).
-- **Admins:** clinics with revenue, demand forecast, no-show rates, team, patients and settings;
-  the knowledge base editor with AI drafts; an analytics console that answers questions with
-  database look-ups.
+  added; a shared inbox for owner messages with assignment, close and reopen, and an AI draft
+  reply; patient and appointment pages with the AI history summary, records in categories (visits,
+  labs, imaging, procedures, allergies, ...), "Refine with AI" for quick notes (prose or SOAP),
+  medication search over UK-authorised veterinary medicines, files with X-ray (DICOM) previews,
+  visit report PDFs, and records import from PDF; billing with revenue per month; settings as
+  always-editable sections with a save bar (clinic, hours, team and managers, prices, letterhead and
+  PDF templates, profile, date and time, password).
+- **Admins:** an overview with a weekly AI briefing per clinic; clinics with the briefing, revenue,
+  demand forecast, no-show rates, lapsed clients, team, patients and settings; the knowledge base
+  editor with AI drafts; an analytics console that answers questions with database look-ups;
+  administrators. A vet can also be an administrator and switch between the two with one click.
 
 ## Local AI
 
@@ -132,6 +139,10 @@ All model work runs on this machine (ADR 0012); nothing is sent to an outside se
 | Demand forecast | admin clinic page | seasonal-naive by weekday blended with a trailing mean (insights) |
 | Article drafts | admin knowledge | a first draft from the title |
 | Analytics | admin analytics | tool calls over the database, shown under the answer |
+| Refine notes | record form, visit notes | a vet's shorthand rewritten as prose or SOAP, nothing added, shown side by side to accept or ignore |
+| Draft reply | clinic inbox | a reply from the thread and the pet's records, never sent without the vet |
+| Weekly briefing | admin overview and clinic page | the model writes three to five points from billing, insights and api numbers; every point must cite a number, rules take over otherwise |
+| Lapsed clients, weekly anomalies | admin clinic page | clients seen one to two years ago with nothing booked; last week's bookings, visits, no-shows and cancellations against a median and MAD baseline (insights) |
 
 The local models need an NVIDIA GPU with 16 GB and the NVIDIA container runtime; `MODELS_DIR`
 points at:
@@ -145,6 +156,13 @@ hf download gpustack/bge-reranker-v2-m3-GGUF bge-reranker-v2-m3-FP16.gguf --loca
 They take about 14 GB of VRAM; `make ai-down` frees the GPU and the stack keeps working without
 them. `AI_PROVIDER=fake` in `backend/.env` switches to the offline provider the tests use.
 `make eval-retrieval` (in `services/insights`) scores the assistant's retrieval: hit@k and MRR.
+
+## Reference data
+
+Medication search uses the UK Veterinary Medicines Directorate Product Information Database,
+converted by `tools/meddata` into `backend/src/domain/seed/medications.json` and searched in
+Postgres with trigram matching; no query leaves the machine. `make meddata` rebuilds it from the
+latest file. Contains public sector information licensed under the Open Government Licence v3.0.
 
 ## Running it elsewhere
 

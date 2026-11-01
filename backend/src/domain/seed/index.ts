@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs'
-import { sql } from 'drizzle-orm'
+import { count, sql } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { embedArticle } from '../../common/ai/embeddings.js'
 import { createProvider } from '../../common/ai/create-provider.js'
@@ -12,6 +12,7 @@ import { appointmentRows } from './data/appointments.js'
 import { generatedRows, loadGenerated } from './data/generated.js'
 import { clinicRows } from './data/clinics.js'
 import { conversationRows } from './data/conversations.js'
+import { medicationRows } from './data/medications.js'
 import { knowledgeRows } from './data/knowledge.js'
 import { notificationRows } from './data/notifications.js'
 import { ownerRows } from './data/owners.js'
@@ -96,6 +97,7 @@ export async function runSeed(
   const notifications = notificationRows(manifest, now, appointments, records)
   const articles = knowledgeRows(manifest)
   const threads = conversationRows(manifest, now)
+  const drugs = medicationRows()
   const chunkRows: schema.NewKnowledgeChunk[] = []
   for (const article of articles) {
     const embedded = await embedArticle(provider, article.body)
@@ -121,6 +123,11 @@ export async function runSeed(
     await tx.insert(schema.conversations).values(threads.conversations)
     await tx.insert(schema.messages).values(threads.messages)
     await tx.insert(schema.conversationReads).values(threads.reads)
+    const [{ known } = { known: 0 }] = await tx.select({ known: count() }).from(schema.medications)
+    if (known !== drugs.length) {
+      await tx.delete(schema.medications)
+      await insertInChunks(tx, schema.medications, drugs)
+    }
     await tx.insert(schema.knowledgeArticles).values(articles)
     if (chunkRows.length > 0) await tx.insert(schema.knowledgeChunks).values(chunkRows)
   })

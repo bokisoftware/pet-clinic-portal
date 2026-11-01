@@ -275,6 +275,7 @@ export function PatientDetailPage() {
           <RecordFormDialog
             kinds={VET_RECORD_KINDS}
             onRefine={refineNote}
+            species={patient.data.pet.species}
             open={adding}
             onClose={() => setAdding(false)}
             onSubmit={async (body) => {

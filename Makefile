@@ -18,7 +18,7 @@ PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 .PHONY: help up serve down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build \
-        serve coverage seedgen kube-images kube-check kube-up kube-down podman-images podman-up podman-down
+        serve coverage seedgen meddata meddata-check kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
@@ -124,6 +124,12 @@ coverage: ## coverage with enforced minimums for every package (billing needs th
 
 seedgen: ## regenerate backend/src/domain/seed/generated.json from tools/seedgen
 	cd tools/seedgen && PYTHONPATH=src python3 -m seedgen --manifest ../../backend/src/domain/seed/manifest.json --out ../../backend/src/domain/seed/generated.json
+
+meddata: ## rebuild backend/src/domain/seed/medications.json from the latest UK VMD product database
+	docker run --rm -v $(CURDIR):/repo -w /repo/tools/meddata python:3.12-slim sh -c "pip install --quiet -e . && python -m meddata --out ../../backend/src/domain/seed/medications.json && chown -R $(UID):$(GID) /repo/tools/meddata /repo/backend/src/domain/seed/medications.json"
+
+meddata-check: ## lint, typecheck and test tools/meddata
+	docker run --rm -v $(CURDIR):/repo -w /repo/tools/meddata python:3.12-slim sh -c "./check.sh && chown -R $(UID):$(GID) /repo/tools/meddata"
 
 test-all: test test-int test-web test-e2e ## everything
 

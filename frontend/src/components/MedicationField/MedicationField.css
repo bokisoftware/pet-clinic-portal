@@ -1,0 +1,16 @@
+.medication-field {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  .option {
+    min-width: 0;
+  }
+
+  .name {
+    font-weight: 500;
+  }
+
+  .detail {
+    color: var(--mui-palette-text-secondary);
+  }
+}

@@ -9,9 +9,10 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import { ApiError, fieldErrorsOf } from '../../api/client'
 import { nowLocalInput } from '../../api/format'
-import type { CreateRecordInput, RecordKind } from '../../api/types'
+import type { CreateRecordInput, PetSpecies, RecordKind } from '../../api/types'
 import type { NoteFormat } from '../../api/hooks/useRecords'
 import { RECORD_KIND_LABEL } from '../../lib/records'
+import { MedicationField } from '../MedicationField'
 import { RefineNotePanel } from '../RefineNotePanel'
 import { FormSheet } from '../FormSheet'
 
@@ -49,6 +50,7 @@ type Props = {
   onSubmit: (body: CreateRecordInput) => Promise<void>
   onClose: () => void
   onRefine?: ((notes: string, format: NoteFormat) => Promise<string>) | undefined
+  species?: PetSpecies | undefined
 }
 
 type RefinableField = 'text' | 'findings' | 'notes'
@@ -185,7 +187,7 @@ const emptyValues = (kind: RecordKind): RecordFormValues => ({
   severity: 'moderate',
 })
 
-export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine }: Props) {
+export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, species }: Props) {
   const form = useForm<RecordFormValues>({ defaultValues: emptyValues(kinds[0] ?? 'note') })
   const medications = useFieldArray({ control: form.control, name: 'medications' })
   const kind = form.watch('kind')
@@ -374,7 +376,21 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine }: P
       )}
       {kind === 'medication' && (
         <>
-          {text('name', 'Medication', 'record-medication-name-input')}
+          <Controller
+            name="name"
+            control={form.control}
+            rules={{ required: 'Medication is required' }}
+            render={({ field, fieldState }) => (
+              <MedicationField
+                value={field.value}
+                onChange={field.onChange}
+                label="Medication"
+                testId="record-medication-name-input"
+                species={species}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
           <div className="row">
             {text('dosage', 'Dosage', 'record-dosage-input')}
             {text(
@@ -398,11 +414,13 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine }: P
                   control={form.control}
                   rules={{ required: 'Required' }}
                   render={({ field, fieldState }) => (
-                    <TextField
-                      {...field}
+                    <MedicationField
+                      value={field.value}
+                      onChange={field.onChange}
                       label="Medication"
-                      error={fieldState.invalid}
-                      slotProps={{ htmlInput: { 'data-testid': 'visit-medication-name-input' } }}
+                      testId="visit-medication-name-input"
+                      species={species}
+                      error={fieldState.error ? ' ' : undefined}
                     />
                   )}
                 />

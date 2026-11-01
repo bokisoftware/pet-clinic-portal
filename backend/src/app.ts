@@ -22,6 +22,7 @@ import { appointmentsController } from './controllers/appointments.controller.js
 import { assistantController } from './controllers/assistant.controller.js'
 import { authController } from './controllers/auth.controller.js'
 import { clientsController } from './controllers/clients.controller.js'
+import { medicationsController } from './controllers/medications.controller.js'
 import { clinicsController } from './controllers/clinics.controller.js'
 import { conversationsController } from './controllers/conversations.controller.js'
 import { internalController } from './controllers/internal.controller.js'
@@ -41,6 +42,7 @@ import {
   type AppointmentsRepo,
 } from './domain/repositories/appointments.repository.js'
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
+import { MedicationsRepository, type MedicationsRepo } from './domain/repositories/medications.repository.js'
 import {
   ConversationsRepository,
   type ConversationsRepo,
@@ -62,6 +64,7 @@ import { BriefingService } from './services/briefing.service.js'
 import { AssistantService } from './services/assistant.service.js'
 import { AuthService } from './services/auth.service.js'
 import { ClientsService } from './services/clients.service.js'
+import { MedicationsService } from './services/medications.service.js'
 import { ClinicsService } from './services/clinics.service.js'
 import { MessagingService } from './services/messaging.service.js'
 import { ReportsService } from './services/reports.service.js'
@@ -83,6 +86,7 @@ export type Repos = {
   knowledge: KnowledgeRepo
   outbox: OutboxRepository
   conversations: ConversationsRepo
+  medications: MedicationsRepo
 }
 
 export type Services = {
@@ -90,6 +94,7 @@ export type Services = {
   clinics: ClinicsService
   clients: ClientsService
   messaging: MessagingService
+  medications: MedicationsService
   reports: ReportsService
   pets: PetsService
   petPhotos: PetPhotosService
@@ -142,6 +147,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     knowledge: overrides.repos?.knowledge ?? new KnowledgeRepository(db),
     outbox: overrides.repos?.outbox ?? new OutboxRepository(db),
     conversations: overrides.repos?.conversations ?? new ConversationsRepository(db),
+    medications: overrides.repos?.medications ?? new MedicationsRepository(db),
   }
 
   const notifications = new NotificationsService(
@@ -176,6 +182,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
     ),
     clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
+    medications: new MedicationsService(repos.medications),
     reports: new ReportsService(
       repos.appointments,
       repos.clinics,
@@ -333,6 +340,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   })
   await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' })
   await app.register(clientsController(deps.services.clients), { prefix: '/api/v1/clients' })
+  await app.register(medicationsController(deps.services.medications), { prefix: '/api/v1/medications' })
   await app.register(conversationsController(deps.services.messaging), { prefix: '/api/v1/conversations' })
   await app.register(internalController(deps.services.reports), { prefix: '/api/v1/internal' })
   await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' })

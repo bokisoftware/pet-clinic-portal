@@ -79,3 +79,4 @@ export type StartConversationInput = NonNullable<
   paths['/api/v1/conversations']['post']['requestBody']
 >['content']['application/json']
 export type Briefing = Json<paths['/api/v1/admin/clinics/{id}/briefing']['get']['responses']['200']>
+export type MedicationProduct = Json<paths['/api/v1/medications']['get']['responses']['200']>[number]
