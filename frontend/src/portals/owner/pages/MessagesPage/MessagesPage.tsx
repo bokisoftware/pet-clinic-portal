@@ -60,7 +60,7 @@ export function MessagesPage() {
         detail={detail.data}
         viewerIsClinic={false}
         subtitle={counterpartOf(detail.data.conversation)}
-        back={{ to: base, label: 'Messages' }}
+        back={phone ? { to: base, label: 'Messages' } : undefined}
         onSend={async (body) => {
           await reply.mutateAsync(body)
         }}

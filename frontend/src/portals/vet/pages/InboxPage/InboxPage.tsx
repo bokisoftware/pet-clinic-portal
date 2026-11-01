@@ -90,7 +90,7 @@ export function InboxPage() {
             )}
           </>
         }
-        back={{ to: withSearch(BASE), label: 'Inbox' }}
+        back={phone ? { to: withSearch(BASE), label: 'Inbox' } : undefined}
         actions={<ThreadActions detail={detail.data} />}
         onSend={async (body) => {
           await reply.mutateAsync(body)
