@@ -48,6 +48,7 @@ ROWS = [
         "https://example/spc.pdf",
     ),
     ("A2", "Duplicate", "Holder", None, None, "N", None, None, None, None, None),
+    ("A0", "Zeta tabs 10 mg", "Holder B", None, "Meloxicam", "N", "Dogs", "POM-V", "Tablet", "NSAID", None),
     (None, "No id", "Holder", None, None, None, None, None, None, None, None),
 ]
 
@@ -74,7 +75,7 @@ def test_cleans_text_and_splits_lists() -> None:
 
 def test_reads_current_products_sorted_without_duplicates(tmp_path: Path) -> None:
     products = read_workbook(workbook(tmp_path / "vmd.xlsx"))
-    assert [product.id for product in products] == ["A1", "A2"]
+    assert [product.id for product in products] == ["A1", "A0"]
     alpha = products[0].to_json()
     assert alpha == {
         "id": "A1",
@@ -88,7 +89,7 @@ def test_reads_current_products_sorted_without_duplicates(tmp_path: Path) -> Non
         "controlled": True,
         "spcUrl": "https://example/spc.pdf",
     }
-    assert products[1].controlled is False
+    assert products[1].name == "Zeta tabs 10 mg"
 
 
 def test_rejects_a_workbook_with_the_wrong_shape(tmp_path: Path) -> None:
@@ -103,5 +104,5 @@ def test_cli_writes_the_index_with_its_licence(tmp_path: Path, capsys: pytest.Ca
     main(["--source", str(workbook(tmp_path / "vmd.xlsx")), "--out", str(out)])
     payload = json.loads(out.read_text(encoding="utf-8"))
     assert "Open Government Licence" in payload["licence"]
-    assert [product["id"] for product in payload["products"]] == ["A1", "A2"]
+    assert [product["id"] for product in payload["products"]] == ["A1", "A0"]
     assert json.loads(capsys.readouterr().out) == {"products": 2}

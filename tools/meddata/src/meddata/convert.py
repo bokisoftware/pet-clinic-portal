@@ -93,11 +93,17 @@ def records(rows: Iterable[tuple[object, ...]]) -> Iterator[dict[str, object]]:
 
 
 def medications(rows: Iterable[tuple[object, ...]]) -> list[Medication]:
-    unique: dict[str, Medication] = {}
+    unique: dict[tuple[str, str, str], Medication] = {}
+    ids: set[str] = set()
     for row in records(rows):
         item = medication(row)
-        if item is not None:
-            unique.setdefault(item.id, item)
+        if item is None or item.id in ids:
+            continue
+        ids.add(item.id)
+        key = (item.name.lower(), (item.form or "").lower(), item.holder.lower())
+        known = unique.get(key)
+        if known is None or item.id < known.id:
+            unique[key] = item
     return sorted(unique.values(), key=lambda item: (item.name.lower(), item.id))
 
 
