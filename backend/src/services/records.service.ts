@@ -2,7 +2,8 @@ import { Value } from '@sinclair/typebox/value'
 import { type Actor, clinicFor } from '../common/actor.js'
 import { RecordsAgent, type NoteFormat } from '../common/ai/agents/records.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
-import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { errorMessage, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import { silentLogger, type WarnLogger } from '../common/logger.js'
 import { ageInYears, utcDateIso, type Clock } from '../common/time.js'
 import { parseOrThrow } from '../common/validation.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
@@ -32,6 +33,7 @@ export class RecordsService {
     private readonly notifications: NotificationsService,
     provider: ModelProvider,
     private readonly clock: Clock,
+    private readonly log: WarnLogger = silentLogger,
   ) {
     this.agent = new RecordsAgent(provider)
   }
@@ -121,7 +123,8 @@ export class RecordsService {
     if (!Value.Check(VisitData, data)) return null
     try {
       return await this.agent.summarize(data, { name: pet.name, species: pet.species })
-    } catch {
+    } catch (error) {
+      this.log.warn({ err: errorMessage(error), petId: pet.id }, 'visit summary fell back to none')
       return null
     }
   }

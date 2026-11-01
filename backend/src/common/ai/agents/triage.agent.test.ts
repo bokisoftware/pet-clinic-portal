@@ -13,18 +13,19 @@ describe('TriageAgent', () => {
     })
   })
 
-  it('returns null on a timeout, a provider error, or an unexpected shape', async () => {
+  it('rejects with the reason on a timeout, a provider error, or an unexpected shape', async () => {
+    const input = { reason: 'x', species: 'dog', ageYears: 1 }
     const slow = new FakeProvider()
     slow.complete = () => new Promise(() => undefined)
-    expect(await new TriageAgent(slow, 20).run({ reason: 'x', species: 'dog', ageYears: 1 })).toBeNull()
+    await expect(new TriageAgent(slow, 20).run(input)).rejects.toThrow('triage gave up after 20ms')
     const failing = new FakeProvider()
     failing.complete = async () => {
       throw new Error('boom')
     }
-    expect(await new TriageAgent(failing).run({ reason: 'x', species: 'dog', ageYears: 1 })).toBeNull()
+    await expect(new TriageAgent(failing).run(input)).rejects.toThrow('boom')
     const odd = new FakeProvider()
     odd.complete = async () => ({ text: '{"urgency":"maybe"}', usage: { inputTokens: 1, outputTokens: 1 } })
-    expect(await new TriageAgent(odd).run({ reason: 'x', species: 'dog', ageYears: 1 })).toBeNull()
+    await expect(new TriageAgent(odd).run(input)).rejects.toThrow('expected shape')
   })
 
   it('tells the model the species and age', async () => {

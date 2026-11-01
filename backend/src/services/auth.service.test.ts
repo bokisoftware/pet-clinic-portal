@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeRateLimitsRepository } from '../../test/fakes/rate-limits.repository.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { TokenService } from '../common/auth.js'
@@ -12,7 +13,13 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '../common/errors.js'
-import { AuthService, MAX_FAILED_LOGINS, MAX_SIGNUPS_PER_WINDOW, slugFromName } from './auth.service.js'
+import {
+  AuthService,
+  FAILED_LOGIN_WINDOW_MS,
+  MAX_FAILED_LOGINS,
+  MAX_SIGNUPS_PER_WINDOW,
+  slugFromName,
+} from './auth.service.js'
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
 const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
@@ -32,7 +39,7 @@ describe('AuthService', () => {
     clinics = new FakeClinicsRepository()
     clinics.users = users
     tokens = new TokenService(jwt)
-    service = new AuthService(users, owners, clinics, tokens, new FakeClock())
+    service = new AuthService(users, owners, clinics, tokens, new FakeClock(), new FakeRateLimitsRepository())
     clinicA = (
       await clinics.create({ slug: 'a', name: 'A', address: '', timezone: 'UTC', openingHours: hours })
     ).id
@@ -182,6 +189,28 @@ describe('AuthService', () => {
       for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
         await expect(attempt('wrong')).rejects.toBeInstanceOf(UnauthorizedError)
       await expect(attempt('Passw0rd!')).rejects.toBeInstanceOf(RateLimitError)
+    })
+
+    it('keeps the lockout in the shared store across instances and lifts it after the window', async () => {
+      const clock = new FakeClock()
+      const store = new FakeRateLimitsRepository()
+      const first = new AuthService(users, owners, clinics, tokens, clock, store)
+      await first.register({
+        clinicSlug: 'a',
+        email: 'kai@example.com',
+        password: 'Passw0rd!',
+        displayName: 'Kai',
+        phone: '+1',
+      })
+      const attempt = (svc: AuthService, password: string) =>
+        svc.login({ clinicSlug: 'a', email: 'kai@example.com', password })
+      for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
+        await expect(attempt(first, 'wrong')).rejects.toBeInstanceOf(UnauthorizedError)
+      const restarted = new AuthService(users, owners, clinics, tokens, clock, store)
+      await expect(attempt(restarted, 'Passw0rd!')).rejects.toBeInstanceOf(RateLimitError)
+      clock.advance(FAILED_LOGIN_WINDOW_MS + 1)
+      expect((await attempt(restarted, 'Passw0rd!')).user.email).toBe('kai@example.com')
+      expect(store.hits).toHaveLength(0)
     })
 
     it('with clinicSlug matches an owner of that clinic only', async () => {

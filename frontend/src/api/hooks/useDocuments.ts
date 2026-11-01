@@ -81,7 +81,7 @@ export function useUploadFile(scope: FileScope) {
           },
         }),
       ),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: [...DOCUMENTS_KEY, 'files'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...DOCUMENTS_KEY, 'files'] }),
   })
 }
 
@@ -94,7 +94,7 @@ export function useDeleteFile() {
       })
       if (!result.response.ok) unwrap(result)
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: [...DOCUMENTS_KEY, 'files'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...DOCUMENTS_KEY, 'files'] }),
   })
 }
 
@@ -158,7 +158,7 @@ function useDocumentsMutation<TVars, TResult>(mutationFn: (vars: TVars) => Promi
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: DOCUMENTS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: DOCUMENTS_KEY }),
   })
 }
 

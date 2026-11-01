@@ -12,12 +12,14 @@ import HelpIcon from '@mui/icons-material/HelpOutlineOutlined'
 import TourIcon from '@mui/icons-material/TourOutlined'
 import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
 import InfoIcon from '@mui/icons-material/InfoOutlined'
+import EventsIcon from '@mui/icons-material/StreamOutlined'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import { useDemoSession, type DemoRole } from '../../api/hooks/useDemo'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
 import { markRoute } from '../../lib/scenarios'
 import { requestTour, type TourPortal } from '../../lib/tours'
+import { EventsPanel } from '../EventsPanel'
 import { ScenariosPanel } from '../ScenariosPanel'
 import { usePhone } from '../../lib/usePhone'
 
@@ -38,6 +40,7 @@ export function DemoBanner() {
   const [switching, setSwitching] = useState(false)
   const [switchFailed, setSwitchFailed] = useState(false)
   const [scenarios, setScenarios] = useState(false)
+  const [events, setEvents] = useState(false)
   const [help, setHelp] = useState<HTMLElement | null>(null)
   const { pathname } = useLocation()
   const phone = usePhone()
@@ -145,6 +148,12 @@ export function DemoBanner() {
           </ListItemIcon>
           <ListItemText>Guided scenarios</ListItemText>
         </MenuItem>
+        <MenuItem onClick={() => choose(() => setEvents(true))} data-testid="help-events">
+          <ListItemIcon>
+            <EventsIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Under the hood</ListItemText>
+        </MenuItem>
         <MenuItem
           component={RouterLink}
           to="/demo/how-it-works"
@@ -158,6 +167,7 @@ export function DemoBanner() {
         </MenuItem>
       </Menu>
       <ScenariosPanel open={scenarios} onClose={() => setScenarios(false)} />
+      <EventsPanel open={events} onClose={() => setEvents(false)} />
     </Stack>
   )
 }

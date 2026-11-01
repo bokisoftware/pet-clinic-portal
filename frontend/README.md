@@ -10,6 +10,14 @@ folder with its own CSS file (ADR 0008); `make components` checks the folder str
 screen works at 390 px: below 720 px (`usePhone` in `src/lib/usePhone.ts`) the navigation is a
 drawer and forms (`FormSheet`) open as full pages.
 
+**Data and errors:** every mutation hook awaits its query invalidation in `onSuccess`, so a
+`mutateAsync` resolves once the affected lists have refetched; pages do not invalidate after a
+hook. A crash inside any route shows `RouteError` and is reported to Sentry or GlitchTip when the
+image is built with `VITE_SENTRY_DSN` (`VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_RELEASE` are
+optional; the release defaults to `pet-portal-web@<package version>`). The SDK is loaded only
+then, without personal data, breadcrumbs or query strings. In a demo session the banner's Help menu
+also opens "Under the hood": the sandbox's latest outbox events, refreshed every three seconds.
+
 **Run alone:** `make up` serves it with Vite on port 5173 (`WEB_DEV_PORT`); `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,
 90% branches and 86% functions. `make client` regenerates the API clients after a service's

@@ -17,11 +17,12 @@ function useClinicMutation<TVars, TResult>(mutationFn: (vars: TVars) => Promise<
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ADMIN_CLINICS_KEY })
-      void queryClient.invalidateQueries({ queryKey: CLINICS_KEY })
-      void queryClient.invalidateQueries({ queryKey: PATIENTS_KEY })
-    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ADMIN_CLINICS_KEY }),
+        queryClient.invalidateQueries({ queryKey: CLINICS_KEY }),
+        queryClient.invalidateQueries({ queryKey: PATIENTS_KEY }),
+      ]),
   })
 }
 

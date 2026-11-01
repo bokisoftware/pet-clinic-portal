@@ -4,7 +4,8 @@ import { FakeDemoRepository } from '../../test/fakes/demo.repository.js'
 import type { DemoConfig } from '../common/config.js'
 import { BusyError, ForbiddenError, RateLimitError, UnauthorizedError } from '../common/errors.js'
 import type { HumanCheck } from '../common/turnstile.js'
-import { DemoService, nextReset } from './demo.service.js'
+import type { OutboxSummary } from '../domain/repositories/outbox.repository.js'
+import { DemoService, nextReset, SANDBOX_EVENTS_LIMIT } from './demo.service.js'
 
 const LEASE_MS = 2 * 60 * 60 * 1000
 const config: DemoConfig = {
@@ -149,5 +150,43 @@ describe('DemoService', () => {
       'visit.invoiced': true,
       'visit.paid': true,
     })
+  })
+  it('lists the outbox events of the session sandbox only, with delivery state and trace id', async () => {
+    const asked: { clinicId: string; limit: number }[] = []
+    const at = new Date('2026-11-01T09:00:00.000Z')
+    const row = (id: string, over: Partial<OutboxSummary>): OutboxSummary => ({
+      id,
+      type: 'petportal.pet.updated.v1',
+      topic: 'petportal.pets',
+      createdAt: at,
+      publishedAt: null,
+      deadAt: null,
+      traceparent: null,
+      ...over,
+    })
+    const outbox = {
+      recentForClinic: async (clinicId: string, limit: number) => {
+        asked.push({ clinicId, limit })
+        return [
+          row('e1', {
+            publishedAt: at,
+            traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
+          }),
+          row('e2', {}),
+          row('e3', { deadAt: at, traceparent: 'garbage' }),
+        ]
+      },
+    }
+    const withEvents = new DemoService(repo, config, human, clock, undefined, outbox)
+    const started = await withEvents.start('ip', 'g', 't')
+    const events = await withEvents.events(started.sessionId)
+    expect(asked).toEqual([{ clinicId: 'clinic-a', limit: SANDBOX_EVENTS_LIMIT }])
+    expect(events.map((event) => [event.id, event.status, event.traceId])).toEqual([
+      ['e1', 'published', '4bf92f3577b34da6a3ce929d0e0e4736'],
+      ['e2', 'pending', null],
+      ['e3', 'failed', null],
+    ])
+    clock.advance(LEASE_MS + 1)
+    await expect(withEvents.events(started.sessionId)).rejects.toBeInstanceOf(UnauthorizedError)
   })
 })

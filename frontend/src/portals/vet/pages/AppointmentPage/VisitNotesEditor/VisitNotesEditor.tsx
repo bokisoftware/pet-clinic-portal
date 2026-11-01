@@ -105,7 +105,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       if (draft.followUpAt) data.followUpAt = draft.followUpAt
       const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString()
       const record = await createRecord.mutateAsync({ kind: 'visit', occurredAt, data })
-      void queryClient.invalidateQueries({ queryKey: [...APPOINTMENTS_KEY, appointment.id] })
+      await queryClient.invalidateQueries({ queryKey: [...APPOINTMENTS_KEY, appointment.id] })
       setSaved(record)
       setDraft(null)
       setNotes('')

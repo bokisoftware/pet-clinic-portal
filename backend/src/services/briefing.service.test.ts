@@ -1,3 +1,4 @@
+import { recordingLogger } from '../../test/fakes/logger.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
@@ -47,7 +48,12 @@ describe('BriefingService', () => {
     clock = new FakeClock(new Date('2026-10-31T10:00:00.000Z'))
   })
 
-  function service(source: InvoiceSource, provider = new FakeProvider(), clinicInsights = insights) {
+  function service(
+    source: InvoiceSource,
+    provider = new FakeProvider(),
+    clinicInsights = insights,
+    log = recordingLogger(),
+  ) {
     return new BriefingService(
       clinics,
       new FakeAppointmentsRepository(),
@@ -55,6 +61,7 @@ describe('BriefingService', () => {
       clinicInsights,
       provider,
       clock,
+      log,
     )
   }
 
@@ -112,8 +119,10 @@ describe('BriefingService', () => {
   it('falls back to rules when the model fails and says so when there is no data', async () => {
     const broken = new FakeProvider()
     broken.complete = async () => ({ text: 'not json', usage: { inputTokens: 1, outputTokens: 1 } })
-    const ruled = await service(invoices(null, null), broken).forClinic(admin, clinicId)
+    const log = recordingLogger()
+    const ruled = await service(invoices(null, null), broken, insights, log).forClinic(admin, clinicId)
     expect(ruled.writtenBy).toBe('rules')
+    expect(log.warnings.map((warning) => warning.message)).toEqual(['briefing fell back to rules'])
     expect(ruled.items[0]?.tone).toBe('bad')
     const nothing = await service(invoices(null, null), new FakeProvider(), {
       retention: async () => null,

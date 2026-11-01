@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
 import { FakeClock } from '../../test/fakes/clock.js'
+import { FakeRateLimitsRepository } from '../../test/fakes/rate-limits.repository.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
@@ -38,7 +39,14 @@ describe('ClientsService', () => {
     clinics.users = users
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'))
     service = new ClientsService(owners, users, clinics, clock)
-    auth = new AuthService(users, owners, clinics, new TokenService(jwt), clock)
+    auth = new AuthService(
+      users,
+      owners,
+      clinics,
+      new TokenService(jwt),
+      clock,
+      new FakeRateLimitsRepository(),
+    )
     clinicA = (
       await clinics.create({
         slug: 'north',

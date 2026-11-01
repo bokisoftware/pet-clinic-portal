@@ -5,6 +5,7 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
+import Snackbar from '@mui/material/Snackbar'
 import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
@@ -18,6 +19,7 @@ import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
 import ClinicIcon from '@mui/icons-material/LocalHospitalOutlined'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import clsx from 'clsx'
+import { errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import { homeFor, loginFor } from '../../auth/store'
 import { DemoBanner } from '../DemoBanner'
@@ -53,6 +55,8 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
   const rail = useMediaQuery(RAIL_QUERY, { noSsr: true })
   const [menuOpen, setMenuOpen] = useState(false)
   const [touring, setTouring] = useState(false)
+  const [switching, setSwitching] = useState(false)
+  const [switchError, setSwitchError] = useState<string | null>(null)
 
   useEffect(() => {
     setMenuOpen(false)
@@ -69,8 +73,21 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
   )
 
   async function onSwitch(role: 'vet' | 'admin') {
-    const me = await switchRole(role)
-    void navigate(homeFor(me), { replace: true })
+    setSwitching(true)
+    setSwitchError(null)
+    try {
+      const me = await switchRole(role)
+      void navigate(homeFor(me), { replace: true })
+    } catch (error) {
+      setSwitchError(
+        errorMessage(
+          error,
+          role === 'admin' ? 'Could not open the admin console.' : 'Could not open the clinic portal.',
+        ),
+      )
+    } finally {
+      setSwitching(false)
+    }
   }
 
   const brand = (
@@ -113,14 +130,19 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
       </Typography>
       {otherRole && (
         <Tooltip title={otherRole === 'admin' ? 'Admin console' : 'Clinic portal'}>
-          <IconButton
-            className="shell-switch"
-            onClick={() => void onSwitch(otherRole)}
-            aria-label={otherRole === 'admin' ? 'Switch to the admin console' : 'Switch to the clinic portal'}
-            data-testid="switch-role-button"
-          >
-            {otherRole === 'admin' ? <AdminIcon fontSize="small" /> : <ClinicIcon fontSize="small" />}
-          </IconButton>
+          <span className="shell-switch-wrap">
+            <IconButton
+              className="shell-switch"
+              onClick={() => void onSwitch(otherRole)}
+              disabled={switching}
+              aria-label={
+                otherRole === 'admin' ? 'Switch to the admin console' : 'Switch to the clinic portal'
+              }
+              data-testid="switch-role-button"
+            >
+              {otherRole === 'admin' ? <AdminIcon fontSize="small" /> : <ClinicIcon fontSize="small" />}
+            </IconButton>
+          </span>
         </Tooltip>
       )}
       <Tooltip title="Log out">
@@ -177,6 +199,15 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
           </Box>
         )}
       </Stack>
+
+      <Snackbar
+        open={switchError !== null}
+        autoHideDuration={6000}
+        onClose={() => setSwitchError(null)}
+        message={switchError}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        data-testid="switch-role-error"
+      />
 
       <PortalTour portal={portal} phone={phone} onMenu={setMenuOpen} onActive={setTouring} />
 

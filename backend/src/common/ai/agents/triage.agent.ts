@@ -20,28 +20,24 @@ export class TriageAgent {
     private readonly timeoutMs = TRIAGE_TIMEOUT_MS,
   ) {}
 
-  async run(input: TriageInput): Promise<TriageResult | null> {
+  async run(input: TriageInput): Promise<TriageResult> {
     const system = interpolate(loadPrompt('triage'), {
       species: input.species,
       age: input.ageYears === null ? 'unknown' : `${input.ageYears} years`,
     })
-    try {
-      const completion = await withDeadline(
-        this.provider.complete({
-          system,
-          messages: [{ role: 'user', content: JSON.stringify({ reason: input.reason }) }],
-          json: TriageOutput,
-          maxTokens: 400,
-          timeoutMs: this.timeoutMs,
-        }),
-        this.timeoutMs,
-      )
-      const raw: unknown = completion.json ?? parseJson(completion.text)
-      if (!Value.Check(TriageOutput, raw)) return null
-      return { urgency: raw.urgency, note: raw.note.trim() }
-    } catch {
-      return null
-    }
+    const completion = await withDeadline(
+      this.provider.complete({
+        system,
+        messages: [{ role: 'user', content: JSON.stringify({ reason: input.reason }) }],
+        json: TriageOutput,
+        maxTokens: 400,
+        timeoutMs: this.timeoutMs,
+      }),
+      this.timeoutMs,
+    )
+    const raw: unknown = completion.json ?? parseJson(completion.text)
+    if (!Value.Check(TriageOutput, raw)) throw new Error('triage answer did not match the expected shape')
+    return { urgency: raw.urgency, note: raw.note.trim() }
   }
 }
 

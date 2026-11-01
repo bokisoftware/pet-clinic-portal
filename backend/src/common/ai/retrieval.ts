@@ -31,11 +31,16 @@ export type RetrievalProvider = Pick<
 
 export const RERANK_CANDIDATES = 12
 
+export type RetrievalFallback = (stage: 'embed' | 'rerank', error: unknown) => void
+
+const ignoreFallback: RetrievalFallback = () => undefined
+
 async function rerankHits(
   provider: RetrievalProvider,
   question: string,
   hits: KnowledgeHit[],
   limit: number,
+  onFallback: RetrievalFallback,
 ): Promise<KnowledgeHit[] | null> {
   if (!provider.rerank || provider.rerankMinScore === undefined || hits.length === 0) return null
   const minScore = provider.rerankMinScore
@@ -44,7 +49,10 @@ async function rerankHits(
       question,
       hits.map((hit) => hit.content),
     )
-    .catch(() => null)
+    .catch((error: unknown) => {
+      onFallback('rerank', error)
+      return null
+    })
   if (!scores) return null
   return hits
     .map((hit, index) => ({ hit, score: scores[index] ?? Number.NEGATIVE_INFINITY }))
@@ -58,17 +66,21 @@ export async function retrieve(
   provider: RetrievalProvider,
   sources: RetrievalSources,
   input: RetrievalScope & { question: string; limit?: number },
+  onFallback: RetrievalFallback = ignoreFallback,
 ): Promise<RetrievalResult> {
   const scope: RetrievalScope = { ownerId: input.ownerId, petId: input.petId }
   const limit = input.limit ?? 5
   const embedding = await provider.embed([input.question], 'query').then(
     (vectors) => vectors[0],
-    () => undefined,
+    (error: unknown) => {
+      onFallback('embed', error)
+      return undefined
+    },
   )
   const candidates = embedding
     ? await sources.searchKnowledge(scope, embedding, Math.max(limit, RERANK_CANDIDATES))
     : []
-  const reranked = await rerankHits(provider, input.question, candidates, limit)
+  const reranked = await rerankHits(provider, input.question, candidates, limit, onFallback)
   const chunks =
     reranked ?? candidates.filter((hit) => hit.distance <= provider.retrievalMaxDistance).slice(0, limit)
   const records = await sources.recentRecords(scope, 20)

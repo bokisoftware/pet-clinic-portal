@@ -4,11 +4,16 @@ import { BusyError, DemoSessionEndedError, ForbiddenError, RateLimitError } from
 import { DAY_MS, HOUR_MS, MINUTE_MS, type Clock } from '../common/time.js'
 import type { HumanCheck } from '../common/turnstile.js'
 import type { DemoRepo, DemoSessionView } from '../domain/repositories/demo.repository.js'
+import type { ClinicOutboxRepo, OutboxSummary } from '../domain/repositories/outbox.repository.js'
 import type { TutorialProgress } from '../domain/schema/demo.js'
 
 export const RESET_HOUR_UTC = 3
 const LIVE_CHECK_MS = MINUTE_MS
 const MAX_CACHED_SESSIONS = 5000
+export const SANDBOX_EVENTS_LIMIT = 30
+const TRACE_ID = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/
+
+const NO_OUTBOX: ClinicOutboxRepo = { recentForClinic: async () => [] }
 
 export type DemoRole = 'vet' | 'owner'
 export type DemoPublicConfig = {
@@ -28,6 +33,29 @@ export type DemoSessionInfo = {
 
 export type ScenarioProgress = Record<string, boolean>
 
+export type SandboxEventStatus = 'published' | 'pending' | 'failed'
+export type SandboxEvent = {
+  id: string
+  type: string
+  topic: string
+  createdAt: Date
+  status: SandboxEventStatus
+  traceId: string | null
+}
+
+function toSandboxEvent(event: OutboxSummary): SandboxEvent {
+  const status: SandboxEventStatus =
+    event.publishedAt !== null ? 'published' : event.deadAt !== null ? 'failed' : 'pending'
+  return {
+    id: event.id,
+    type: event.type,
+    topic: event.topic,
+    createdAt: event.createdAt,
+    status,
+    traceId: TRACE_ID.exec(event.traceparent ?? '')?.[1] ?? null,
+  }
+}
+
 export function nextReset(now: Date): Date {
   const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RESET_HOUR_UTC))
   return reset > now ? reset : new Date(reset.getTime() + DAY_MS)
@@ -42,7 +70,14 @@ export class DemoService {
     private readonly human: HumanCheck,
     private readonly clock: Clock,
     private readonly invoices: InvoiceSource = NO_INVOICES,
+    private readonly outbox: ClinicOutboxRepo = NO_OUTBOX,
   ) {}
+
+  async events(sessionId: string): Promise<SandboxEvent[]> {
+    const view = await this.live(sessionId)
+    const events = await this.outbox.recentForClinic(view.sandbox.clinicId, SANDBOX_EVENTS_LIMIT)
+    return events.map(toSandboxEvent)
+  }
 
   async scenarios(sessionId: string): Promise<ScenarioProgress> {
     const view = await this.live(sessionId)

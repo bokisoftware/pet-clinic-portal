@@ -1,6 +1,7 @@
 import './Router.css'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { useAuthBootstrap } from '../../auth/useAuth'
+import { RouteError } from '../../components/RouteError'
 import { AdminLoginPage } from '../../pages/AdminLoginPage'
 import { ClinicLoginPage } from '../../pages/ClinicLoginPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
@@ -13,16 +14,21 @@ import { ownerRoutes } from '../../portals/owner/routes'
 import { vetRoutes } from '../../portals/vet/routes'
 
 const router = createBrowserRouter([
-  { path: '/', Component: ClinicLoginPage },
-  { path: '/demo', Component: DemoStartPage },
-  { path: '/demo/how-it-works', Component: HowDemoWorksPage },
-  { path: '/admin/login', Component: AdminLoginPage },
-  { path: '/signup', Component: SignupPage },
-  { path: '/privacy', Component: PrivacyPage },
-  { path: '/portal/:clinicSlug', children: ownerRoutes },
-  { path: '/clinic', children: vetRoutes },
-  { path: '/admin', children: adminRoutes },
-  { path: '*', Component: NotFoundPage },
+  {
+    errorElement: <RouteError />,
+    children: [
+      { path: '/', Component: ClinicLoginPage },
+      { path: '/demo', Component: DemoStartPage },
+      { path: '/demo/how-it-works', Component: HowDemoWorksPage },
+      { path: '/admin/login', Component: AdminLoginPage },
+      { path: '/signup', Component: SignupPage },
+      { path: '/privacy', Component: PrivacyPage },
+      { path: '/portal/:clinicSlug', children: ownerRoutes },
+      { path: '/clinic', children: vetRoutes },
+      { path: '/admin', children: adminRoutes },
+      { path: '*', Component: NotFoundPage },
+    ],
+  },
 ])
 
 export function Router() {

@@ -122,3 +122,22 @@ export class KafkaEventBus implements EventPublisher {
     return producer
   }
 }
+
+const TRANSIENT_KAFKA_ERRORS = new Set([
+  'KafkaJSConnectionError',
+  'KafkaJSConnectionClosedError',
+  'KafkaJSRequestTimeoutError',
+  'KafkaJSBrokerNotFound',
+  'KafkaJSLockTimeout',
+  'KafkaJSNumberOfRetriesExceeded',
+])
+
+export function isTransientKafkaError(error: unknown): boolean {
+  let cursor: unknown = error
+  while (cursor instanceof Error) {
+    if (TRANSIENT_KAFKA_ERRORS.has(cursor.name)) return true
+    if ('retriable' in cursor && cursor.retriable === true) return true
+    cursor = 'cause' in cursor ? cursor.cause : undefined
+  }
+  return false
+}

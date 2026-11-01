@@ -1,3 +1,4 @@
+import { recordingLogger } from '../../test/fakes/logger.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { fakeNotifications } from '../../test/fakes/notifications.js'
@@ -191,18 +192,22 @@ describe('RecordsService', () => {
       expect(w.summary).toBeNull()
     })
 
-    it('a summary failure never blocks the record: summary is null', async () => {
+    it('a summary failure never blocks the record: summary is null and the reason is logged', async () => {
       const failing = new FakeProvider()
       failing.complete = async () => {
         throw new Error('down')
       }
-      const svc = new RecordsService(records, pets, owners, notifications.service, failing, clock)
+      const log = recordingLogger()
+      const svc = new RecordsService(records, pets, owners, notifications.service, failing, clock, log)
       const visit = await svc.create(vetA, maxId, {
         kind: 'visit',
         occurredAt: '2026-06-15T09:00:00.000Z',
         data: { diagnosis: 'x', medications: [] },
       })
       expect(visit.summary).toBeNull()
+      expect(log.warnings).toEqual([
+        { fields: { err: 'down', petId: maxId }, message: 'visit summary fell back to none' },
+      ])
     })
 
     it('structureVisitNotes: vets of the clinic get a draft echoing the first line; owners and other clinics are refused', async () => {

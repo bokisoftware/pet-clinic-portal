@@ -1,3 +1,4 @@
+import { recordingLogger } from '../../test/fakes/logger.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
@@ -215,7 +216,8 @@ describe('AppointmentsService', () => {
       expect(routine.appointment.urgency).toBe('routine')
     })
 
-    it('a triage failure never blocks the booking: urgency stays null', async () => {
+    it('a triage failure never blocks the booking: urgency stays null and the reason is logged', async () => {
+      const log = recordingLogger()
       const failing = new FakeProvider()
       failing.complete = async () => {
         throw new Error('provider down')
@@ -230,6 +232,7 @@ describe('AppointmentsService', () => {
         notifications.service,
         failing,
         clock,
+        log,
       )
       const v = await svc.create(mia, {
         petId: maxId,
@@ -241,6 +244,12 @@ describe('AppointmentsService', () => {
       expect(v.appointment.status).toBe('requested')
       expect(v.appointment.urgency).toBeNull()
       expect(v.appointment.triageNote).toBeNull()
+      expect(log.warnings).toEqual([
+        {
+          fields: { err: 'provider down', appointmentId: v.appointment.id },
+          message: 'triage fell back to no urgency',
+        },
+      ])
     })
   })
 

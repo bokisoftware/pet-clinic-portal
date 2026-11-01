@@ -108,6 +108,26 @@ describe('AppShell', () => {
     expect(getAuthState().user?.role).toBe('admin')
   })
 
+  it('says why the switch failed and stays where it is', async () => {
+    server.use(
+      http.post('/api/v1/auth/role', () =>
+        HttpResponse.json(
+          { error: { code: 'FORBIDDEN', message: 'This account does not have that role' } },
+          { status: 403 },
+        ),
+      ),
+    )
+    setSession('tok', { ...vetUser, roles: ['vet', 'admin'] })
+    const { user } = renderShell()
+    await user.click(screen.getByTestId('switch-role-button'))
+    expect(await screen.findByTestId('switch-role-error')).toHaveTextContent(
+      'This account does not have that role',
+    )
+    expect(screen.getByText('Today page')).toBeInTheDocument()
+    expect(getAuthState().user?.role).toBe('vet')
+    expect(screen.getByTestId('switch-role-button')).toBeEnabled()
+  })
+
   it('offers no switch to an account with one role', () => {
     renderShell()
     expect(screen.queryByTestId('switch-role-button')).not.toBeInTheDocument()

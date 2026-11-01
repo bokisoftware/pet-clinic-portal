@@ -32,3 +32,7 @@ export function buildLoggerOptions(config: Pick<Config, 'env' | 'logLevel'>, ipS
 export function createLogger(config: Pick<Config, 'env' | 'logLevel'>, name: string): Logger {
   return pino({ ...buildLoggerOptions(config), name })
 }
+
+export type WarnLogger = Pick<Logger, 'warn'>
+
+export const silentLogger: WarnLogger = { warn: () => undefined }

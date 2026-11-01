@@ -49,7 +49,7 @@ function useConversationMutation<TVars, TResult>(mutationFn: (vars: TVars) => Pr
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
   })
 }
 

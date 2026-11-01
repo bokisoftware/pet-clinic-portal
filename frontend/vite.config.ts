@@ -6,10 +6,13 @@ const apiProxy = process.env['VITE_API_PROXY'] ?? 'http://localhost:3000'
 const billingProxy = process.env['VITE_BILLING_PROXY'] ?? 'http://localhost:8080'
 const insightsProxy = process.env['VITE_INSIGHTS_PROXY'] ?? 'http://localhost:8000'
 const documentsProxy = process.env['VITE_DOCUMENTS_PROXY'] ?? 'http://localhost:8001'
+process.env['VITE_APP_VERSION'] ??= process.env['npm_package_version'] ?? 'unknown'
+
 const hmrClientPort = Number(process.env['VITE_HMR_CLIENT_PORT'] ?? 5173)
 
 export default defineConfig({
   plugins: [react()],
+
   server: {
     host: true,
     port: 5173,

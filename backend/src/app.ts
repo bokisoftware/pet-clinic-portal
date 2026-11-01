@@ -13,7 +13,8 @@ import { jwtPlugin, TokenService } from './common/auth.js'
 import { BillingHttpClient, type InvoiceSource } from './common/billing-client.js'
 import type { Config } from './common/config.js'
 import { registerDemoGuard } from './common/demo-guard.js'
-import { errorHandler, errorMessage, notFoundHandler } from './common/errors.js'
+import { createErrorTracker, type ErrorTracker } from './common/error-tracking.js'
+import { createErrorHandler, errorMessage, notFoundHandler } from './common/errors.js'
 import { InsightsHttpClient, type ClinicInsightsSource } from './common/insights-client.js'
 import { buildLoggerOptions, createLogger } from './common/logger.js'
 import { registerMetrics } from './common/metrics.js'
@@ -62,6 +63,7 @@ import { OutboxRepository } from './domain/repositories/outbox.repository.js'
 import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js'
 import { PetPhotosRepository, type PetPhotosRepo } from './domain/repositories/pet-photos.repository.js'
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js'
+import { RateLimitsRepository, type RateLimitsRepo } from './domain/repositories/rate-limits.repository.js'
 import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
 import { startEventPlatform } from './jobs/event-platform.js'
@@ -100,6 +102,7 @@ export type Repos = {
   conversations: ConversationsRepo
   medications: MedicationsRepo
   demo: DemoRepo
+  rateLimits: RateLimitsRepo
 }
 
 export type Services = {
@@ -144,7 +147,13 @@ export type DepOverrides = {
 }
 
 export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
-  const { db, close } = createDb(config.databaseUrl)
+  const dbLog = createLogger(config, 'db')
+  const { db, close } = createDb(config.databaseUrl, (error) =>
+    dbLog.warn(
+      { err: errorMessage(error) },
+      'database connection lost; the pool reconnects on the next query',
+    ),
+  )
   const clock = overrides.clock ?? systemClock
   const publisher = overrides.publisher ?? new NoopPublisher()
   const tokens = new TokenService(config.jwt)
@@ -177,6 +186,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     conversations: overrides.repos?.conversations ?? new ConversationsRepository(db),
     medications: overrides.repos?.medications ?? new MedicationsRepository(db),
     demo: demoRepo,
+    rateLimits: overrides.repos?.rateLimits ?? new RateLimitsRepository(db),
   }
 
   const notifications = new NotificationsService(
@@ -207,11 +217,12 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       : new NoHumanCheck(),
     clock,
     invoices,
+    repos.outbox,
   )
   const services: Services = {
     demo,
     aiBudget,
-    auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock, {
+    auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock, repos.rateLimits, {
       demoSessions: demo,
     }),
     clinics: new ClinicsService(
@@ -256,7 +267,15 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     ),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
     petPhotos: new PetPhotosService(repos.pets, repos.owners, repos.petPhotos, clock),
-    records: new RecordsService(repos.records, repos.pets, repos.owners, notifications, provider, clock),
+    records: new RecordsService(
+      repos.records,
+      repos.pets,
+      repos.owners,
+      notifications,
+      provider,
+      clock,
+      createLogger(config, 'records'),
+    ),
     appointments: new AppointmentsService(
       repos.appointments,
       repos.pets,
@@ -267,10 +286,19 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       notifications,
       provider,
       clock,
+      createLogger(config, 'appointments'),
     ),
     notifications,
     administrators: new AdministratorsService(repos.users),
-    admin: new AdminService(repos.clinics, repos.appointments, repos.pets, repos.knowledge, provider, clock),
+    admin: new AdminService(
+      repos.clinics,
+      repos.appointments,
+      repos.pets,
+      repos.knowledge,
+      provider,
+      clock,
+      createLogger(config, 'admin'),
+    ),
     assistant: new AssistantService(
       repos.pets,
       repos.owners,
@@ -281,6 +309,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clock,
       config.assistantDailyLimit,
       invoices,
+      createLogger(config, 'assistant'),
     ),
     briefing: new BriefingService(
       repos.clinics,
@@ -289,6 +318,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       clinicInsights,
       provider,
       clock,
+      createLogger(config, 'briefing'),
     ),
     platformEvents: new PlatformEventsService(
       notifications,
@@ -309,6 +339,7 @@ export function schedulerDeps(deps: Deps): SchedulerDeps {
     records: deps.repos.records,
     appointments: deps.repos.appointments,
     outbox: deps.repos.outbox,
+    rateLimits: deps.repos.rateLimits,
     notifications: deps.services.notifications,
     clock: deps.clock,
   }
@@ -317,6 +348,7 @@ export function schedulerDeps(deps: Deps): SchedulerDeps {
 export type BuildOptions = {
   config: Config
   overrides?: DepOverrides
+  errorTracker?: ErrorTracker
 }
 
 declare module 'fastify' {
@@ -361,7 +393,8 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   })
   await app.register(swaggerUi, { routePrefix: '/api/docs' })
 
-  app.setErrorHandler(errorHandler)
+  const errorTracker = opts.errorTracker ?? createErrorTracker(opts.config.errorTracking)
+  app.setErrorHandler(createErrorHandler(errorTracker.report))
   app.setNotFoundHandler(notFoundHandler)
 
   const deps = buildDeps(opts.config, {
@@ -381,6 +414,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     }, deps.clock),
   )
   app.addHook('onClose', async () => {
+    await errorTracker.flush()
     await deps.closeDb()
   })
 

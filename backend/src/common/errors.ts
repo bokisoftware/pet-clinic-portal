@@ -108,14 +108,44 @@ function isFastifyError(err: unknown): err is FastifyError {
   return typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string'
 }
 
-export function errorHandler(
-  this: FastifyInstance,
+export type ServerErrorContext = { method: string; route: string; status: number; requestId: string }
+export type ServerErrorReporter = (error: unknown, context: ServerErrorContext) => void
+
+const ignoreServerError: ServerErrorReporter = () => undefined
+
+function serverErrorContext(request: FastifyRequest, status: number): ServerErrorContext {
+  return {
+    method: request.method,
+    route: request.routeOptions.url ?? 'unmatched',
+    status,
+    requestId: request.id,
+  }
+}
+
+export function createErrorHandler(report: ServerErrorReporter = ignoreServerError) {
+  return function handleError(
+    this: FastifyInstance,
+    err: unknown,
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): void {
+    respond(err, request, reply, report)
+  }
+}
+
+export const errorHandler = createErrorHandler()
+
+function respond(
   err: unknown,
   request: FastifyRequest,
   reply: FastifyReply,
+  report: ServerErrorReporter,
 ): void {
   if (err instanceof AppError) {
-    if (err.status >= 500) request.log.error({ err }, err.message)
+    if (err.status >= 500 && !(err instanceof BusyError)) {
+      request.log.error({ err }, err.message)
+      report(err, serverErrorContext(request, err.status))
+    }
     void reply.status(err.status).send(body(err.code, err.message, err.details))
     return
   }
@@ -142,6 +172,7 @@ export function errorHandler(
     return
   }
   request.log.error({ err }, 'Unhandled error')
+  report(err, serverErrorContext(request, 500))
   void reply.status(500).send(body('INTERNAL_ERROR', 'Internal server error'))
 }
 

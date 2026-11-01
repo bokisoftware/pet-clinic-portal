@@ -18,9 +18,19 @@ function traceableQueries(client: pg.PoolClient): void {
   )
 }
 
-export function createDb(databaseUrl: string): DbHandle {
+export type PoolErrorHandler = (error: Error) => void
+
+const ignorePoolError: PoolErrorHandler = () => undefined
+
+export function createPool(databaseUrl: string, onError: PoolErrorHandler = ignorePoolError): pg.Pool {
   const pool = new pg.Pool({ connectionString: databaseUrl, max: 10 })
   pool.on('connect', traceableQueries)
+  pool.on('error', onError)
+  return pool
+}
+
+export function createDb(databaseUrl: string, onPoolError?: PoolErrorHandler): DbHandle {
+  const pool = createPool(databaseUrl, onPoolError)
   const db = drizzle(pool, { schema })
   return { db, close: () => pool.end() }
 }

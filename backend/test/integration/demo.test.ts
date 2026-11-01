@@ -260,4 +260,58 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     const after = await app.inject({ method: 'GET', url: '/api/v1/demo/scenarios', headers: bearer(owner) })
     expect(after.json()).toMatchObject({ 'messages.owner': true })
   })
+  it('lists only the visitor sandbox outbox events, newest first, without payload text', async () => {
+    const north = (await start()).auth
+    const south = (await start()).auth
+    const traceId = '4bf92f3577b34da6a3ce929d0e0e4736'
+    const enqueue = (clinicKey: 'northPaws' | 'southTails', type: string, comment = '') =>
+      app.deps.db.execute(
+        sql.raw(
+          `select petportal_enqueue_event('petportal.test', '${type}', 'subject', now(), ` +
+            `jsonb_build_object('clinicId', '${seedClinic(clinicKey).id}', 'note', 'Private note text')) ${comment}`,
+        ),
+      )
+    await enqueue('northPaws', 'petportal.test.north_published.v1')
+    await app.deps.db.execute(
+      sql`update outbox_events set published_at = now() where envelope ->> 'type' = 'petportal.test.north_published.v1'`,
+    )
+    await enqueue(
+      'northPaws',
+      'petportal.test.north_pending.v1',
+      `/*traceparent='00-${traceId}-00f067aa0ba902b7-01'*/`,
+    )
+    await enqueue('southTails', 'petportal.test.south.v1')
+
+    type Events = { items: { type: string; topic: string; status: string; traceId: string | null }[] }
+    const list = async (auth: Auth) => {
+      const res = await app.inject({ method: 'GET', url: '/api/v1/demo/events', headers: bearer(auth) })
+      expect(res.statusCode).toBe(200)
+      expect(res.body).not.toContain('Private note text')
+      return res.json<Events>().items
+    }
+    const northItems = await list(north)
+    expect(northItems.slice(0, 2)).toEqual([
+      expect.objectContaining({ type: 'petportal.test.north_pending.v1', status: 'pending', traceId }),
+      expect.objectContaining({
+        type: 'petportal.test.north_published.v1',
+        topic: 'petportal.test',
+        status: 'published',
+        traceId: null,
+      }),
+    ])
+    expect(northItems.map((item) => item.type)).not.toContain('petportal.test.south.v1')
+    const southItems = await list(south)
+    expect(southItems[0]?.type).toBe('petportal.test.south.v1')
+    expect(southItems.map((item) => item.type).filter((type) => type.includes('north'))).toEqual([])
+
+    const staff = await app.inject({
+      method: 'GET',
+      url: '/api/v1/demo/events',
+      headers: {
+        authorization: `Bearer ${app.deps.tokens.signAccess({ sub: seedUser('benCarter').id, role: 'vet', clinicId: seedClinic('northPaws').id })}`,
+      },
+    })
+    expect(staff.statusCode).toBe(403)
+    expect((await app.inject({ method: 'GET', url: '/api/v1/demo/events' })).statusCode).toBe(401)
+  })
 })

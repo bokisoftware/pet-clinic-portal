@@ -1,5 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
+import { optionalViewer, requireRole } from '../common/auth.js'
 import { DEFAULT_DURATION_MINUTES } from '../common/booking.js'
 import {
   AvailabilityQuery,
@@ -178,10 +178,8 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       },
       async (request) => {
         const { vetUserId, date, durationMinutes } = request.query
-        const viewer = await request.jwtVerify().then(
-          () => (request.user.role === 'vet' ? request.user.clinicId : undefined),
-          () => undefined,
-        )
+        const user = await optionalViewer(request)
+        const viewer = user?.role === 'vet' ? user.clinicId : undefined
         return service.availability(
           request.params.slug,
           vetUserId,

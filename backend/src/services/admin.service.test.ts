@@ -1,3 +1,4 @@
+import { recordingLogger } from '../../test/fakes/logger.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
@@ -56,6 +57,7 @@ describe('AdminService knowledge', () => {
   it('saves the article without chunks when the embedding model is down', async () => {
     const down = new FakeProvider()
     down.embed = async () => Promise.reject(new Error('embedding server down'))
+    const log = recordingLogger()
     const offline = new AdminService(
       clinics,
       new FakeAppointmentsRepository(),
@@ -63,9 +65,13 @@ describe('AdminService knowledge', () => {
       knowledge,
       down,
       new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
+      log,
     )
     const r = await offline.createArticle({ title: 'Ears', body: longBody, published: true })
     expect(r.chunkCount).toBe(0)
+    expect(log.warnings).toEqual([
+      { fields: { err: 'embedding server down' }, message: 'article saved without embeddings' },
+    ])
     expect((await service.listArticles()).find((row) => row.article.id === r.article.id)?.chunkCount).toBe(0)
   })
 

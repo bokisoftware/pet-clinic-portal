@@ -1,0 +1,54 @@
+.events-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: min(400px, 100vw);
+  padding: 16px 20px 24px;
+
+  .head {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .intro {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .event {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px 0;
+    border-top: 1px solid var(--mui-palette-divider);
+  }
+
+  .top,
+  .bottom {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .type {
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .time,
+  .topic,
+  .trace {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .time {
+    flex: none;
+  }
+
+  .trace {
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}

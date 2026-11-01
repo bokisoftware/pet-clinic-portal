@@ -1,5 +1,5 @@
 import { errorMessage } from '../common/errors.js'
-import type { EventBusLogger, EventPublisher } from '../common/events/kafka.js'
+import { isTransientKafkaError, type EventBusLogger, type EventPublisher } from '../common/events/kafka.js'
 import type { OutboxRepo } from '../domain/repositories/outbox.repository.js'
 
 export type OutboxRelayOptions = { pollMs: number; batchSize: number }
@@ -30,16 +30,20 @@ export class OutboxRelay {
   async drainOnce(): Promise<number> {
     let total = 0
     for (;;) {
-      const { published } = await this.outbox.publishPending(this.options.batchSize, async (events) => {
-        await this.publisher.publish(
-          events.map((event) => ({
-            topic: event.topic,
-            key: event.messageKey,
-            value: JSON.stringify(event.envelope),
-            traceparent: event.traceparent,
-          })),
-        )
-      })
+      const { published } = await this.outbox.publishPending(
+        this.options.batchSize,
+        async (events) => {
+          await this.publisher.publish(
+            events.map((event) => ({
+              topic: event.topic,
+              key: event.messageKey,
+              value: JSON.stringify(event.envelope),
+              traceparent: event.traceparent,
+            })),
+          )
+        },
+        isTransientKafkaError,
+      )
       total += published
       if (published < this.options.batchSize) return total
     }

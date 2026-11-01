@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 import { EMBEDDING_DIMENSIONS } from './ai/provider.js'
@@ -75,6 +76,9 @@ const EnvSchema = Type.Object({
   DEMO_AI_DAILY_USD: Type.Number({ minimum: 0, default: 2 }),
   TURNSTILE_SITE_KEY: Type.String({ default: '' }),
   TURNSTILE_SECRET: Type.String({ default: '' }),
+  SENTRY_DSN: Type.String({ default: '' }),
+  SENTRY_ENVIRONMENT: Type.String({ default: '' }),
+  SENTRY_RELEASE: Type.String({ default: '' }),
 })
 
 type Env = Static<typeof EnvSchema>
@@ -126,6 +130,8 @@ export type DemoConfig = {
   turnstileSecret: string
 }
 
+export type ErrorTrackingConfig = { dsn: string | null; environment: string; release: string }
+
 export type Config = {
   env: Env['NODE_ENV']
   port: number
@@ -143,6 +149,7 @@ export type Config = {
   vaccinationReminderDays: number
   appointmentReminderHours: number
   demo: DemoConfig
+  errorTracking: ErrorTrackingConfig
 }
 
 export class ConfigError extends Error {
@@ -252,7 +259,28 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
       turnstileSiteKey: env.TURNSTILE_SITE_KEY,
       turnstileSecret: env.TURNSTILE_SECRET,
     },
+    errorTracking: {
+      dsn: env.SENTRY_DSN || null,
+      environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV,
+      release: env.SENTRY_RELEASE || `pet-portal-api@${packageVersion()}`,
+    },
   }
+}
+
+function packageVersion(): string {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'version' in parsed &&
+      typeof parsed.version === 'string'
+    )
+      return parsed.version
+  } catch {
+    return 'unknown'
+  }
+  return 'unknown'
 }
 
 export type TelemetryConfig = { endpoint: string | null; serviceName: string }

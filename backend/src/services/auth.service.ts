@@ -16,6 +16,7 @@ import { canonicalTimeZone } from '../common/timezone.js'
 import { normalizeEmail } from '../common/validation.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
+import type { RateLimitsRepo } from '../domain/repositories/rate-limits.repository.js'
 import type { UsersRepo } from '../domain/repositories/users.repository.js'
 import type { OpeningHours } from '../domain/schema/clinics.js'
 import type { DateOrder, HourCycle, User, UserPreferences } from '../domain/schema/users.js'
@@ -115,10 +116,11 @@ export class AuthService {
     private readonly clinics: ClinicsRepo,
     private readonly tokens: TokenService,
     private readonly clock: Clock,
+    rateLimits: RateLimitsRepo,
     private readonly options: AuthOptions = {},
   ) {
-    this.failedLogins = new SlidingWindowCounter(FAILED_LOGIN_WINDOW_MS, clock)
-    this.signupsByIp = new SlidingWindowCounter(SIGNUP_WINDOW_MS, clock)
+    this.failedLogins = new SlidingWindowCounter('failed-login', FAILED_LOGIN_WINDOW_MS, rateLimits, clock)
+    this.signupsByIp = new SlidingWindowCounter('signup-ip', SIGNUP_WINDOW_MS, rateLimits, clock)
   }
 
   async register(input: RegisterInput): Promise<AuthResult> {
@@ -154,14 +156,14 @@ export class AuthService {
     return this.issue(user, clinic.slug)
   }
 
-  private throttleSignup(ip: string): void {
-    if (this.signupsByIp.count(ip) >= MAX_SIGNUPS_PER_WINDOW)
+  private async throttleSignup(ip: string): Promise<void> {
+    if ((await this.signupsByIp.count(ip)) >= MAX_SIGNUPS_PER_WINDOW)
       throw new RateLimitError('Too many sign-ups from this address. Try again later.')
-    this.signupsByIp.add(ip)
+    await this.signupsByIp.add(ip)
   }
 
   async signupClinic(input: SignupInput, ip = 'unknown'): Promise<AuthResult> {
-    this.throttleSignup(ip)
+    await this.throttleSignup(ip)
     const timezone = canonicalTimeZone(input.timezone)
     if (timezone === null)
       throw new ValidationError('Invalid sign-up', [{ path: 'timezone', message: 'Not an IANA time zone' }])
@@ -284,14 +286,14 @@ export class AuthService {
       if (user) clinicSlug = await this.slugFor(user)
     }
     const throttleKey = `${input.clinicSlug ?? ''}:${email}`
-    if (this.failedLogins.count(throttleKey) >= MAX_FAILED_LOGINS)
+    if ((await this.failedLogins.count(throttleKey)) >= MAX_FAILED_LOGINS)
       throw new RateLimitError(
         `Too many failed attempts. Try again in ${FAILED_LOGIN_WINDOW_MS / MINUTE_MS} minutes.`,
       )
-    this.failedLogins.add(throttleKey)
+    await this.failedLogins.add(throttleKey)
     const ok = await verifyPassword(input.password, user?.passwordHash)
     if (!user || !user.isActive || !ok) throw new UnauthorizedError('Invalid credentials')
-    this.failedLogins.reset(throttleKey)
+    await this.failedLogins.reset(throttleKey)
     if (input.as && !rolesOf(user).includes(input.as))
       throw new ForbiddenError(
         input.as === 'admin' ? 'This account has no admin access' : 'This account is not clinic staff',

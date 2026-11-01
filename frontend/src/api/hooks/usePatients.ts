@@ -46,9 +46,10 @@ export function useCreatePatient() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (body: CreatePatientInput) => unwrap(await api.POST('/api/v1/patients', { body })),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PATIENTS_KEY })
-      void queryClient.invalidateQueries({ queryKey: CLIENTS_KEY })
-    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: PATIENTS_KEY }),
+        queryClient.invalidateQueries({ queryKey: CLIENTS_KEY }),
+      ]),
   })
 }

@@ -1,6 +1,5 @@
 import './TeamSection.css'
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
@@ -14,7 +13,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined'
 import { errorMessage } from '../../../../../api/client'
 import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin'
-import { teamKey, useClinicTeam } from '../../../../../api/hooks/useClinicTeam'
+import { useClinicTeam } from '../../../../../api/hooks/useClinicTeam'
 import type { StaffDetail } from '../../../../../api/types'
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
 import { DataTable, type Column } from '../../../../../components/DataTable/DataTable'
@@ -30,7 +29,6 @@ type Props = { clinicId: string; currentUserId: string; isManager: boolean }
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const team = useClinicTeam(clinicId)
-  const queryClient = useQueryClient()
   const create = useCreateStaff()
   const update = useUpdateStaff()
   const deactivate = useDeactivateStaff()
@@ -38,13 +36,11 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const [menu, setMenu] = useState<{ anchor: HTMLElement; member: Member } | null>(null)
   const [leaving, setLeaving] = useState<Member | null>(null)
   const [roleError, setRoleError] = useState<string | null>(null)
-  const refresh = () => queryClient.invalidateQueries({ queryKey: teamKey(clinicId) })
 
   async function setManager(member: Member, value: boolean) {
     setRoleError(null)
     try {
       await update.mutateAsync({ clinicId, userId: member.id, body: { isManager: value } })
-      await refresh()
     } catch (err) {
       setRoleError(errorMessage(err, 'The role could not be changed. Try again.'))
     }
@@ -181,7 +177,6 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         onClose={() => setAdding(false)}
         onCreate={async (body) => {
           await create.mutateAsync({ clinicId, body })
-          await refresh()
         }}
         onUpdate={async () => undefined}
       />
@@ -202,7 +197,6 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         confirmLabel="Deactivate"
         onConfirm={async () => {
           if (leaving) await deactivate.mutateAsync({ clinicId, userId: leaving.id })
-          await refresh()
         }}
         onClose={() => setLeaving(null)}
       />

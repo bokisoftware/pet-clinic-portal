@@ -66,4 +66,19 @@ describe('parseConfig', () => {
       embedDimensions: null,
     })
   })
+  it('leaves error tracking off without a DSN and names the release after the package version', () => {
+    expect(parseConfig(base).errorTracking).toEqual({
+      dsn: null,
+      environment: 'development',
+      release: expect.stringMatching(/^pet-portal-api@\d+\.\d+\.\d+$/),
+    })
+    expect(
+      parseConfig({
+        ...base,
+        SENTRY_DSN: 'https://key@errors.example.com/1',
+        SENTRY_ENVIRONMENT: 'demo',
+        SENTRY_RELEASE: 'api@abc123',
+      }).errorTracking,
+    ).toEqual({ dsn: 'https://key@errors.example.com/1', environment: 'demo', release: 'api@abc123' })
+  })
 })

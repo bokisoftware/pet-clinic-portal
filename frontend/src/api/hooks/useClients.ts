@@ -16,7 +16,7 @@ export function useCreateClient() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (body: CreateClientInput) => unwrap(await api.POST('/api/v1/clients', { body })),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: CLIENTS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLIENTS_KEY }),
   })
 }
 

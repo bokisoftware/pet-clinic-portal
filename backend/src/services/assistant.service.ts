@@ -3,7 +3,8 @@ import { AssistantAgent, type ConversationTurn } from '../common/ai/agents/assis
 import type { ModelProvider } from '../common/ai/provider.js'
 import { retrieve, type RetrievalSources } from '../common/ai/retrieval.js'
 import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js'
-import { ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js'
+import { errorMessage, ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js'
+import { silentLogger, type WarnLogger } from '../common/logger.js'
 import { utcDateIso, zonedDateIso, type Clock } from '../common/time.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js'
@@ -52,6 +53,7 @@ export class AssistantService {
     private readonly clock: Clock,
     private readonly dailyLimit: number,
     private readonly invoices: InvoiceSource = NO_INVOICES,
+    private readonly log: WarnLogger = silentLogger,
   ) {
     this.agent = new AssistantAgent(provider)
   }
@@ -97,12 +99,18 @@ export class AssistantService {
         }))
       },
     }
-    const context = await retrieve(this.provider, sources, {
-      ownerId: pet.ownerId,
-      petId: pet.id,
-      question,
-      limit: RETRIEVED_PASSAGES,
-    })
+    const context = await retrieve(
+      this.provider,
+      sources,
+      {
+        ownerId: pet.ownerId,
+        petId: pet.id,
+        question,
+        limit: RETRIEVED_PASSAGES,
+      },
+      (stage, error) =>
+        this.log.warn({ err: errorMessage(error), stage }, 'assistant retrieval fell back without the model'),
+    )
     const invoices = await this.invoices.recentForPet(pet.id)
     const result = await this.agent.run({
       question,

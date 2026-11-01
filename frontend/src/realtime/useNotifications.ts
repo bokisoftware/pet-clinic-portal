@@ -66,16 +66,17 @@ export function useNotifications() {
       queryClient.setQueryData<ListPage>(NOTIFICATIONS_LIST_KEY, (page) =>
         page ? { ...page, items: page.items.map((n) => (n.id === updated.id ? updated : n)) } : page,
       )
-      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_UNREAD_KEY })
+      return queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_UNREAD_KEY })
     },
   })
 
   const markAllRead = useMutation({
     mutationFn: markAllNotificationsRead,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_LIST_KEY })
-      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_UNREAD_KEY })
-    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_LIST_KEY }),
+        queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_UNREAD_KEY }),
+      ]),
   })
 
   return {

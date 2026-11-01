@@ -60,10 +60,11 @@ function useAppointmentMutation<TVars, TResult>(mutationFn: (vars: TVars) => Pro
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY })
-      void queryClient.invalidateQueries({ queryKey: CLINICS_KEY })
-    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY }),
+        queryClient.invalidateQueries({ queryKey: CLINICS_KEY }),
+      ]),
   })
 }
 

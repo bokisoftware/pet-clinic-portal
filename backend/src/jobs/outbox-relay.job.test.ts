@@ -103,6 +103,40 @@ describe('OutboxRelay', () => {
     vi.useRealTimers()
   })
 
+  it('survives the database going away mid-poll and resumes when it is back', async () => {
+    vi.useFakeTimers()
+    const outbox = new MemoryOutbox(2)
+    let down = 2
+    const real = outbox.publishPending.bind(outbox)
+    outbox.publishPending = async (limit, publish) => {
+      if (down > 0) {
+        down -= 1
+        throw Object.assign(new Error('terminating connection due to administrator command'), {
+          code: '57P01',
+        })
+      }
+      return real(limit, publish)
+    }
+    const warn = vi.fn()
+    const relay = new OutboxRelay(
+      outbox,
+      new MemoryPublisher(),
+      { ...silent, warn },
+      { pollMs: 100, batchSize: 10 },
+    )
+    relay.start()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(warn).toHaveBeenCalledWith(
+      { err: 'terminating connection due to administrator command', failures: 1 },
+      'outbox relay failed; retrying',
+    )
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(await outbox.countPending()).toBe(0)
+    relay.stop()
+    vi.useRealTimers()
+  })
+
   it('backs off up to thirty seconds between reconnects', () => {
     expect(reconnectDelay(0)).toBe(1000)
     expect(reconnectDelay(3)).toBe(10_000)

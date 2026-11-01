@@ -23,6 +23,7 @@ describe('jobs (integration)', () => {
     records: app.deps.repos.records,
     appointments: app.deps.repos.appointments,
     outbox: app.deps.repos.outbox,
+    rateLimits: app.deps.repos.rateLimits,
     notifications: app.deps.services.notifications,
     clock: app.deps.clock,
   })

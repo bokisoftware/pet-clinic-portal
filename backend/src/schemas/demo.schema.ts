@@ -37,3 +37,14 @@ export const TutorialParams = Type.Object({
 export const SaveTutorialBody = Type.Object({ state: Nullable(TutorialState) })
 
 export const ScenarioProgressResponse = Type.Record(Type.String(), Type.Boolean())
+
+export const SandboxEvent = Type.Object({
+  id: Type.String({ format: 'uuid' }),
+  type: Type.String(),
+  topic: Type.String(),
+  createdAt: DateTimeOut,
+  status: Type.Union([Type.Literal('published'), Type.Literal('pending'), Type.Literal('failed')]),
+  traceId: Nullable(Type.String()),
+})
+
+export const SandboxEventsResponse = Type.Object({ items: Type.Array(SandboxEvent) })

@@ -9,7 +9,7 @@ import {
   type FieldError,
 } from '../common/errors.js'
 import { reencodeImage, requireImage } from '../common/image.js'
-import type { Logger } from '../common/logger.js'
+import { silentLogger, type WarnLogger } from '../common/logger.js'
 import type { NotificationPublisher } from '../common/realtime/publisher.js'
 import { currentContext } from '../common/request-context.js'
 import { ageInYears, utcDateIso, type Clock } from '../common/time.js'
@@ -65,7 +65,7 @@ export class MessagingService {
     provider: ModelProvider,
     private readonly clock: Clock,
     private readonly demoReplies: DemoReplies | null = null,
-    private readonly log: Pick<Logger, 'warn'> | null = null,
+    private readonly log: WarnLogger = silentLogger,
   ) {
     this.agent = new ReplyAgent(provider)
   }
@@ -191,7 +191,7 @@ export class MessagingService {
     const replies = this.demoReplies
     replies.schedule(() => {
       void this.demoReply(conversation).catch((error: unknown) =>
-        this.log?.warn({ err: errorMessage(error) }, 'demo reply failed'),
+        this.log.warn({ err: errorMessage(error) }, 'demo reply failed'),
       )
     }, replies.delayMs)
   }
@@ -205,7 +205,8 @@ export class MessagingService {
     let text = ''
     try {
       text = (await this.draftReply(vet, conversation.conversation.id)).trim()
-    } catch {
+    } catch (error) {
+      this.log.warn({ err: errorMessage(error) }, 'demo reply fell back to the scripted text')
       text = ''
     }
     await this.reply(vet, conversation.conversation.id, text || SCRIPTED_REPLY)

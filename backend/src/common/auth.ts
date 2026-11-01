@@ -79,6 +79,17 @@ export function requireRole(...roles: Role[]) {
 
 export const requireAuth = requireRole('owner', 'vet', 'admin')
 
+export async function optionalViewer(request: FastifyRequest): Promise<JwtUser | undefined> {
+  if (request.headers.authorization === undefined) return undefined
+  try {
+    await request.jwtVerify()
+  } catch {
+    return undefined
+  }
+  const active = await request.server.activeUsers.isActive(request.user.sub, request.user.ver ?? 0)
+  return active ? request.user : undefined
+}
+
 export async function requireService(request: FastifyRequest): Promise<void> {
   let payload: unknown
   try {

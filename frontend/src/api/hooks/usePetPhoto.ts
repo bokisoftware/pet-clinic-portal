@@ -33,8 +33,10 @@ export function usePetPhotoUrl(scope: PhotoScope, pet: PhotoRef, clinicId?: stri
 }
 
 function invalidatePets(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: PETS_KEY })
-  void queryClient.invalidateQueries({ queryKey: PATIENTS_KEY })
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: PETS_KEY }),
+    queryClient.invalidateQueries({ queryKey: PATIENTS_KEY }),
+  ])
 }
 
 export function useUploadPetPhoto(scope: PhotoScope, petId: string, clinicId?: string) {

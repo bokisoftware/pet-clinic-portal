@@ -31,6 +31,7 @@ export const outboxEvents = pgTable(
     index('outbox_events_pending_idx')
       .on(t.sequence)
       .where(sql`published_at is null`),
+    index('outbox_events_clinic_idx').on(sql`(${t.envelope} -> 'data' ->> 'clinicId')`, t.sequence),
   ],
 )
 

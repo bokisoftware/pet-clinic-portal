@@ -1,0 +1,12 @@
+.route-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 64px;
+  padding-bottom: 64px;
+
+  .route-error-text {
+    color: var(--mui-palette-text-secondary);
+  }
+}

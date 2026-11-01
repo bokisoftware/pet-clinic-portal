@@ -3,7 +3,8 @@ import { ArticleDraftAgent } from '../common/ai/agents/article-draft.agent.js'
 import type { AnalyticsSource, RangeFilter } from '../common/ai/agents/tools/analytics.tools.js'
 import { embedArticle, type EmbeddedChunk } from '../common/ai/embeddings.js'
 import type { ModelProvider } from '../common/ai/provider.js'
-import { NotFoundError, ValidationError } from '../common/errors.js'
+import { errorMessage, NotFoundError, ValidationError } from '../common/errors.js'
+import { silentLogger, type WarnLogger } from '../common/logger.js'
 import { utcDateIso, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
@@ -32,6 +33,7 @@ export class AdminService {
     private readonly knowledge: KnowledgeRepo,
     private readonly provider: ModelProvider,
     private readonly clock: Clock,
+    private readonly log: WarnLogger = silentLogger,
   ) {
     this.analytics = new AnalyticsAgent(provider, this.analyticsSource())
     this.articleDraft = new ArticleDraftAgent(provider)
@@ -126,7 +128,10 @@ export class AdminService {
   }
 
   private async embedOrNothing(body: string): Promise<EmbeddedChunk[]> {
-    return embedArticle(this.provider, body).catch(() => [])
+    return embedArticle(this.provider, body).catch((error: unknown) => {
+      this.log.warn({ err: errorMessage(error) }, 'article saved without embeddings')
+      return []
+    })
   }
 
   async reindexKnowledge(): Promise<{ articles: number; chunks: number }> {

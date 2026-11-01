@@ -9,7 +9,14 @@ import {
   overlaps,
   OWNER_CANCEL_WINDOW_MS,
 } from '../common/booking.js'
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import {
+  ConflictError,
+  errorMessage,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../common/errors.js'
+import { silentLogger, type WarnLogger } from '../common/logger.js'
 import { formatWhen } from '../common/notify-text.js'
 import { addDaysIso, ageInYears, MINUTE_MS, utcDateIso, zonedDateIso, type Clock } from '../common/time.js'
 import type {
@@ -106,6 +113,7 @@ export class AppointmentsService {
     private readonly notifications: NotificationsService,
     provider: ModelProvider,
     private readonly clock: Clock,
+    private readonly log: WarnLogger = silentLogger,
   ) {
     this.triage = new TriageAgent(provider)
     this.synopsisAgent = new SynopsisAgent(provider)
@@ -189,15 +197,22 @@ export class AppointmentsService {
   }
 
   private async triageBooking(clinicId: string, appointmentId: string, booking: Booking): Promise<void> {
-    const triage = await this.triage.run({
-      reason: booking.reason,
-      species: booking.pet.species,
-      ageYears: ageInYears(booking.pet.birthDate, this.clock.now()),
-    })
-    if (triage)
-      await this.appointments
-        .update(clinicId, appointmentId, { urgency: triage.urgency, triageNote: triage.note })
-        .catch(() => undefined)
+    let triage
+    try {
+      triage = await this.triage.run({
+        reason: booking.reason,
+        species: booking.pet.species,
+        ageYears: ageInYears(booking.pet.birthDate, this.clock.now()),
+      })
+    } catch (error) {
+      this.log.warn({ err: errorMessage(error), appointmentId }, 'triage fell back to no urgency')
+      return
+    }
+    await this.appointments
+      .update(clinicId, appointmentId, { urgency: triage.urgency, triageNote: triage.note })
+      .catch((error: unknown) =>
+        this.log.warn({ err: errorMessage(error), appointmentId }, 'triage result not saved'),
+      )
   }
 
   private async notifyBooked(

@@ -247,4 +247,22 @@ describe('domain events through the transactional outbox', () => {
     await app.deps.db.execute(sql.raw(`update pets set name = 'Max' where id = '${pet}'`))
     expect((await outbox()).at(-1)?.traceparent).toBeNull()
   })
+
+  it('never marks an event dead while the broker is unreachable', async () => {
+    const repo = new OutboxRepository(app.deps.db)
+    const outage = Object.assign(new Error('connect ECONNREFUSED'), { name: 'KafkaJSConnectionError' })
+    for (let attempt = 0; attempt < DEAD_AFTER_ATTEMPTS + 2; attempt++)
+      await repo
+        .publishPending(
+          50,
+          async () => {
+            throw outage
+          },
+          (error) => error === outage,
+        )
+        .catch(() => undefined)
+    const rows = await app.deps.db.select().from(schema.outboxEvents)
+    expect(rows.some((row) => row.deadAt !== null)).toBe(false)
+    expect(rows.some((row) => row.attempts >= DEAD_AFTER_ATTEMPTS)).toBe(true)
+  })
 })

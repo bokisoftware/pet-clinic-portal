@@ -57,3 +57,14 @@ export function useScenarioProgress(enabled: boolean) {
     queryFn: async () => unwrap(await api.GET('/api/v1/demo/scenarios')),
   })
 }
+
+export const SANDBOX_EVENTS_REFRESH_MS = 3000
+
+export function useSandboxEvents(enabled: boolean) {
+  return useQuery({
+    queryKey: ['demo', 'events'],
+    enabled,
+    refetchInterval: SANDBOX_EVENTS_REFRESH_MS,
+    queryFn: async () => unwrap(await api.GET('/api/v1/demo/events')).items,
+  })
+}

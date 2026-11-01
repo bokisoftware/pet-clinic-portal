@@ -46,7 +46,7 @@ export async function truncateAll(db: Db): Promise<void> {
   const list = TABLES_IN_ORDER.map((t) => `"${t}"`).join(', ')
   await db.execute(
     sql.raw(
-      `TRUNCATE TABLE ${list}, demo_sessions, demo_ip_usage, outbox_events, consumed_events RESTART IDENTITY CASCADE`,
+      `TRUNCATE TABLE ${list}, demo_sessions, demo_ip_usage, outbox_events, consumed_events, rate_limit_hits RESTART IDENTITY CASCADE`,
     ),
   )
 }

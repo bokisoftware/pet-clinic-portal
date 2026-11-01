@@ -11,7 +11,19 @@ schemas) → `services/` (rules) → `domain/repositories/` (SQL) → `domain/sc
 auth, config, errors, password hashing (`password.ts`), the photo response with its ETag
 (`photo-reply.ts`), the AI provider interface (`common/ai/`), realtime, Kafka and tracing. Wiring
 is by hand in `src/app.ts` (ADR 0004); `src/telemetry.ts` starts OpenTelemetry when
-`OTEL_EXPORTER_OTLP_ENDPOINT` is set (ADR 0025).
+`OTEL_EXPORTER_OTLP_ENDPOINT` is set (ADR 0025), in production and under `make up` alike.
+
+**Operations:** failed logins (10 per email per 15 minutes) and clinic sign-ups (10 per address
+per hour) are counted in the `rate_limit_hits` table, so the limits hold across restarts and api
+instances; the `rate-limit-retention` job deletes hits older than the longest window every ten
+minutes. Errors go to Sentry or GlitchTip when `SENTRY_DSN` is set (`SENTRY_ENVIRONMENT`, and
+`SENTRY_RELEASE`, which defaults to `pet-portal-api@<package version>`): only 5xx responses, tagged
+with method, route and request id, never request bodies, headers, query strings or IPs. Every AI
+fallback (triage, visit summary, briefing, article embeddings, assistant retrieval, demo replies)
+logs a warning with the reason. A dropped database connection (Postgres restart) is logged and the
+pool reconnects on the next query; the outbox relay retries with backoff and a failed scheduled
+job runs again at its next slot. In demo sessions `GET /api/v1/demo/events` lists the sandbox
+clinic's 30 latest outbox events (type, topic, time, delivery state, trace id; never the payload).
 
 **Run alone:** `make up` starts the dev stack with the api in watch mode on port 3000
 (`API_DEV_PORT`); it needs `backend/.env` (copy `backend/.env.example`). `make test` runs the unit

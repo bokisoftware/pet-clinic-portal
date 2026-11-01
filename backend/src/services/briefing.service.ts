@@ -7,7 +7,8 @@ import {
 } from '../common/ai/agents/briefing.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { formatAmount, type InvoiceSource, type RevenueFacts } from '../common/billing-client.js'
-import { ForbiddenError, NotFoundError } from '../common/errors.js'
+import { errorMessage, ForbiddenError, NotFoundError } from '../common/errors.js'
+import { silentLogger, type WarnLogger } from '../common/logger.js'
 import type { ClinicInsightsSource, RetentionFacts, WeeklyFinding } from '../common/insights-client.js'
 import { addDaysIso, DAY_MS, utcDateIso, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
@@ -62,6 +63,7 @@ export class BriefingService {
     private readonly insights: ClinicInsightsSource,
     provider: ModelProvider,
     private readonly clock: Clock,
+    private readonly log: WarnLogger = silentLogger,
   ) {
     this.agent = new BriefingAgent(provider)
   }
@@ -132,7 +134,8 @@ export class BriefingService {
         briefing: { ...base, ...(await this.agent.write(clinicName, facts)), writtenBy: 'model' },
         complete,
       }
-    } catch {
+    } catch (error) {
+      this.log.warn({ err: errorMessage(error), clinicId }, 'briefing fell back to rules')
       return { briefing: { ...base, ...ruleBriefing(facts), writtenBy: 'rules' }, complete: false }
     }
   }

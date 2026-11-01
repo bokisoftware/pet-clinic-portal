@@ -60,7 +60,11 @@ describe('retrieve', () => {
         { id: 'r', kind: 'note', occurredAt: '2026-01-01', data: {}, summary: null },
       ],
     }
-    const result = await retrieve(failing, sources, { ownerId: 'o', petId: 'p', question: 'q' })
+    const stages: string[] = []
+    const result = await retrieve(failing, sources, { ownerId: 'o', petId: 'p', question: 'q' }, (stage) =>
+      stages.push(stage),
+    )
+    expect(stages).toEqual(['embed'])
     expect(result.chunks).toEqual([])
     expect(result.records).toHaveLength(1)
   })
@@ -103,7 +107,11 @@ describe('retrieve', () => {
       ],
       recentRecords: async () => [],
     }
-    const result = await retrieve(broken, sources, { ownerId: 'o', petId: 'p', question: 'q' })
+    const stages: string[] = []
+    const result = await retrieve(broken, sources, { ownerId: 'o', petId: 'p', question: 'q' }, (stage) =>
+      stages.push(stage),
+    )
+    expect(stages).toEqual(['rerank'])
     expect(result.chunks.map((chunk) => chunk.articleId)).toEqual(['near'])
   })
 })

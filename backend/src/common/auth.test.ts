@@ -2,7 +2,7 @@ import Fastify from 'fastify'
 import { describe, expect, it } from 'vitest'
 import { FakeClock } from '../../test/fakes/clock.js'
 import { ActiveUsers } from './active-users.js'
-import { jwtPlugin, requireRole, TokenService, verifyToken } from './auth.js'
+import { jwtPlugin, optionalViewer, requireRole, TokenService, verifyToken } from './auth.js'
 import { errorHandler } from './errors.js'
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
@@ -20,6 +20,7 @@ async function appWithRoutes(inactive: string[] = []) {
   app.setErrorHandler(errorHandler)
   app.get('/vet-only', { preHandler: requireRole('vet') }, async (req) => ({ sub: req.user.sub }))
   app.get('/vet-or-admin', { preHandler: requireRole('vet', 'admin') }, async () => ({ ok: true }))
+  app.get('/public', async (req) => ({ viewer: (await optionalViewer(req))?.sub ?? null }))
   await app.ready()
   return app
 }
@@ -102,5 +103,32 @@ describe('verifyToken', () => {
     expect(() => verifyToken(jwt.secret, undefined)).toThrow(/Missing token/)
     expect(() => verifyToken(jwt.secret, `${token}x`)).toThrow(/Invalid or expired/)
     expect(() => verifyToken('another-secret-another-secret', token)).toThrow(/Invalid or expired/)
+  })
+})
+
+describe('optionalViewer', () => {
+  const tokens = new TokenService(jwt)
+  const viewer = async (app: Awaited<ReturnType<typeof appWithRoutes>>, authorization?: string) =>
+    (
+      await app.inject({
+        method: 'GET',
+        url: '/public',
+        headers: authorization === undefined ? {} : { authorization },
+      })
+    ).json<{ viewer: string | null }>().viewer
+
+  it('names an active signed-in user and treats everyone else as anonymous', async () => {
+    const app = await appWithRoutes(['gone'])
+    expect(await viewer(app)).toBeNull()
+    expect(await viewer(app, 'Bearer nonsense')).toBeNull()
+    expect(await viewer(app, `Bearer ${tokens.signAccess({ sub: 'u1', role: 'vet', clinicId: 'c1' })}`)).toBe(
+      'u1',
+    )
+    expect(
+      await viewer(app, `Bearer ${tokens.signAccess({ sub: 'gone', role: 'vet', clinicId: 'c1' })}`),
+    ).toBeNull()
+    expect(
+      await viewer(app, `Bearer ${tokens.signAccess({ sub: 'u1', role: 'vet', clinicId: 'c1', ver: 3 })}`),
+    ).toBeNull()
   })
 })

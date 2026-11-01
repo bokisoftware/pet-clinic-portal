@@ -14,7 +14,7 @@ function useAdministratorMutation<TVars, TResult>(mutationFn: (vars: TVars) => P
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ADMINISTRATORS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMINISTRATORS_KEY }),
   })
 }
 

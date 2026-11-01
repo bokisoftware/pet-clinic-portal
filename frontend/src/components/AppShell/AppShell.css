@@ -93,6 +93,10 @@
   }
 
   .shell-logout,
+  .shell-switch-wrap {
+    display: inline-flex;
+  }
+
   .shell-switch {
     color: var(--mui-palette-text-secondary);
   }
