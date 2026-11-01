@@ -62,15 +62,25 @@ export class BriefingService {
     const key = `${clinic.id}:${this.clock.now().toISOString().slice(0, 10)}`
     const cached = this.cache.get(key)
     if (cached && !refresh) return cached
-    const pending = this.build(clinic.id, clinic.name).catch((error: unknown) => {
-      this.cache.delete(key)
-      throw error
-    })
+    const pending = this.build(clinic.id, clinic.name).then(
+      ({ briefing, complete }) => {
+        if (!complete) this.cache.delete(key)
+        return briefing
+      },
+      (error: unknown) => {
+        this.cache.delete(key)
+        throw error
+      },
+    )
     this.cache.set(key, pending)
     return pending
   }
 
   async facts(clinicId: string): Promise<BriefingFact[]> {
+    return (await this.gather(clinicId)).facts
+  }
+
+  private async gather(clinicId: string): Promise<{ facts: BriefingFact[]; complete: boolean }> {
     const now = this.clock.now()
     const today = now.toISOString().slice(0, 10)
     const periodStart = addDaysIso(today, -PERIOD_DAYS + 1)
@@ -148,18 +158,27 @@ export class BriefingService {
             ? 'bad'
             : 'good',
       })
-    return facts
+    return { facts, complete: current !== null && retention !== null && findings !== null }
   }
 
-  private async build(clinicId: string, clinicName: string): Promise<Briefing> {
-    const facts = await this.facts(clinicId)
+  private async build(
+    clinicId: string,
+    clinicName: string,
+  ): Promise<{ briefing: Briefing; complete: boolean }> {
+    const { facts, complete } = await this.gather(clinicId)
     const base = { clinicId, clinicName, generatedAt: this.clock.now(), facts }
     if (facts.length === 0)
-      return { ...base, headline: 'Not enough data for a briefing yet.', items: [], writtenBy: 'rules' }
+      return {
+        briefing: { ...base, headline: 'Not enough data for a briefing yet.', items: [], writtenBy: 'rules' },
+        complete,
+      }
     try {
-      return { ...base, ...(await this.agent.write(clinicName, facts)), writtenBy: 'model' }
+      return {
+        briefing: { ...base, ...(await this.agent.write(clinicName, facts)), writtenBy: 'model' },
+        complete,
+      }
     } catch {
-      return { ...base, ...ruleBriefing(facts), writtenBy: 'rules' }
+      return { briefing: { ...base, ...ruleBriefing(facts), writtenBy: 'rules' }, complete: false }
     }
   }
 }

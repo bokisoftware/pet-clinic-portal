@@ -78,12 +78,13 @@ describe('BriefingService', () => {
     expect(byId.has('no_show_rate')).toBe(false)
   })
 
-  it('writes a grounded briefing with the model, caches it for the day, and refreshes on request', async () => {
+  it('writes a grounded briefing with the model, caches a complete one for the day, and refreshes on request', async () => {
     const provider = new FakeProvider()
-    const briefings = service(
-      invoices({ currency: 'EUR', issuedCents: 100, outstandingCents: 0, drafts: 0 }, null),
-      provider,
-    )
+    const steady: InvoiceSource = {
+      recentForPet: async () => [],
+      summary: async () => ({ currency: 'EUR', issuedCents: 100, outstandingCents: 0, drafts: 0 }),
+    }
+    const briefings = service(steady, provider)
     const first = await briefings.forClinic(admin, clinicId)
     expect(first.writtenBy).toBe('model')
     expect(
@@ -98,6 +99,14 @@ describe('BriefingService', () => {
     await expect(briefings.forClinic(admin, '00000000-0000-4000-8000-000000000000')).rejects.toBeInstanceOf(
       NotFoundError,
     )
+  })
+
+  it('does not keep a briefing built while a service was unreachable', async () => {
+    const provider = new FakeProvider()
+    const briefings = service(invoices(null, null), provider)
+    await briefings.forClinic(admin, clinicId)
+    await briefings.forClinic(admin, clinicId)
+    expect(provider.requests).toHaveLength(2)
   })
 
   it('falls back to rules when the model fails and says so when there is no data', async () => {

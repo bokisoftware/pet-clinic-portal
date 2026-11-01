@@ -31,6 +31,10 @@ HISTORY_DAYS = 730
 EXISTING_HISTORY_END_DAYS = 60
 FUTURE_START_DAYS = 1
 FUTURE_END_DAYS = 35
+RECENT_BOOKING_DAYS = 21
+LAPSED_OWNER_SHARE = 0.12
+LAPSED_MIN_DAYS = 380
+LAPSED_MAX_DAYS = 700
 GENERATED_ROW_BASE = 10_000_000
 SLOT_STEP_MINUTES = 15
 
@@ -353,6 +357,12 @@ class Generator:
             }
         )
         reliability = self.rng.betavariate(8, 1.2)
+        lapsed = self.rng.random() < LAPSED_OWNER_SHARE
+        history_to = (
+            ANCHOR - timedelta(days=self.rng.randint(LAPSED_MIN_DAYS, LAPSED_MAX_DAYS))
+            if lapsed
+            else ANCHOR - timedelta(days=1)
+        )
         for _ in range(pick_count(self.rng)):
             species = pick_weighted(self.rng, SPECIES_WEIGHTS)
             breed, low, high = self.rng.choice(BREEDS[species])
@@ -367,12 +377,14 @@ class Generator:
                 base_kg=self.rng.uniform(low, high),
                 reliability=reliability,
                 vets=vets,
-                history_to=ANCHOR - timedelta(days=1),
+                history_to=history_to,
             )
             self.add_history(pet, vets)
-            if self.rng.random() < 0.9:
+            if lapsed:
+                continue
+            if self.rng.random() < 0.45:
                 self.add_future_visit(pet, vets)
-            if self.rng.random() < 0.4:
+            if self.rng.random() < 0.1:
                 self.add_future_visit(pet, vets)
 
     def add_pet(
@@ -484,6 +496,12 @@ class Generator:
         if visit is not None:
             visit.pop("_condition", None)
 
+    def booked_on(self, day: date, lead: int) -> date:
+        booked = day - timedelta(days=lead)
+        if booked < ANCHOR:
+            return booked
+        return ANCHOR - timedelta(days=self.rng.randint(1, RECENT_BOOKING_DAYS))
+
     def open_day(self, clinic_key: str, day: date) -> tuple[date, tuple[str, str]]:
         hours = plan_for(clinic_key).hours
         for _ in range(7):
@@ -517,7 +535,7 @@ class Generator:
         if start is None:
             return None
         lead = lead_days_for(self.rng, urgency)
-        booked = min(day - timedelta(days=lead), ANCHOR - timedelta(days=1))
+        booked = self.booked_on(day, lead)
         if past:
             roll = self.rng.random()
             if roll < 0.09:

@@ -41,8 +41,10 @@
   }
 
   .image {
-    width: calc(var(--zoom) * 50%);
+    width: calc(var(--zoom) * 100%);
+    height: calc(var(--zoom) * 100%);
     max-width: none;
+    object-fit: contain;
   }
 
   .pdf {

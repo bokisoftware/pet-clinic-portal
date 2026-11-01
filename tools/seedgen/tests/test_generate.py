@@ -186,3 +186,21 @@ def test_lab_results_are_flagged_against_their_reference_range() -> None:
     flags = {lab_result(test, random.Random(seed))["flag"] for seed in range(60)}
     assert flags == {"low", "normal", "high"}
     assert lab_result(test, random.Random(1))["referenceRange"] == "70-143"
+
+
+def test_some_owners_lapsed_and_future_bookings_are_spread_over_recent_weeks(data: dict[str, Any]) -> None:
+    last_visit: dict[str, date] = {}
+    pet_owner = {pet["id"]: pet["ownerId"] for pet in data["pets"]}
+    for row in data["appointments"]:
+        owner = pet_owner.get(row["petId"])
+        if owner is None:
+            continue
+        day = date.fromisoformat(row["date"])
+        last_visit[owner] = max(last_visit.get(owner, day), day)
+    lapsed = [owner for owner, day in last_visit.items() if (ANCHOR - day).days > 365]
+    assert 0.05 < len(lapsed) / len(last_visit) < 0.25
+    future = [row for row in data["appointments"] if date.fromisoformat(row["date"]) >= ANCHOR]
+    booked = {row["bookedDate"] for row in future}
+    assert all(date.fromisoformat(day) < ANCHOR for day in booked)
+    assert len(booked) >= 15
+    assert len(future) < len(data["pets"])

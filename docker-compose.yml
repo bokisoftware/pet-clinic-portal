@@ -150,6 +150,7 @@ services:
       API_BASE_URL: http://api:3000
       BILLING_BASE_URL: http://billing:8080
       LOG_LEVEL: INFO
+      PORT: "8000"
     expose: ["8000"]
     depends_on:
       db: { condition: service_healthy }
