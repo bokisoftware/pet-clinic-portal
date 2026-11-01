@@ -1,0 +1,224 @@
+import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
+import { ReplyAgent } from '../common/ai/agents/reply.agent.js'
+import type { ModelProvider } from '../common/ai/provider.js'
+import { ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
+import type { NotificationPublisher } from '../common/realtime/publisher.js'
+import { ageInYears, type Clock } from '../common/time.js'
+import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
+import type {
+  ConversationFilters,
+  ConversationRow,
+  ConversationsRepo,
+  MessageRow,
+} from '../domain/repositories/conversations.repository.js'
+import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
+import type { PetsRepo } from '../domain/repositories/pets.repository.js'
+import type { RecordsRepo } from '../domain/repositories/records.repository.js'
+import type { UsersRepo } from '../domain/repositories/users.repository.js'
+import type { ConversationStatus } from '../domain/schema/messaging.js'
+import type { Owner } from '../domain/schema/owners.js'
+import type { NotificationsService } from './notifications.service.js'
+
+export type ConversationView = ConversationRow
+export type MessageView = MessageRow
+export type ConversationDetail = { conversation: ConversationView; messages: MessageView[] }
+export type StartConversationInput = { subject: string; body: string; petId?: string; ownerId?: string }
+export type ConversationPatch = { status?: ConversationStatus; assignedVetUserId?: string | null }
+export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean }
+
+const PREVIEW_CHARS = 140
+const DRAFT_RECORDS = 15
+
+type Scope = { clinicId: string; owner: Owner | null }
+
+export class MessagingService {
+  private readonly agent: ReplyAgent
+
+  constructor(
+    private readonly conversations: ConversationsRepo,
+    private readonly owners: OwnersRepo,
+    private readonly pets: PetsRepo,
+    private readonly users: UsersRepo,
+    private readonly clinics: ClinicsRepo,
+    private readonly records: RecordsRepo,
+    private readonly notifications: NotificationsService,
+    private readonly publisher: NotificationPublisher,
+    provider: ModelProvider,
+    private readonly clock: Clock,
+  ) {
+    this.agent = new ReplyAgent(provider)
+  }
+
+  async list(actor: Actor, filters: InboxFilters): Promise<ConversationView[]> {
+    const scope = await this.scope(actor)
+    const repoFilters: ConversationFilters = {}
+    if (filters.status) repoFilters.status = filters.status
+    if (filters.unread) repoFilters.unreadOnly = true
+    if (scope.owner) repoFilters.ownerId = scope.owner.id
+    else if (filters.mine) repoFilters.assignedVetUserId = actor.sub
+    return this.conversations.list(scope.clinicId, actor.sub, repoFilters)
+  }
+
+  async unreadCount(actor: Actor): Promise<number> {
+    const scope = await this.scope(actor)
+    return this.conversations.unreadCount(scope.clinicId, actor.sub, scope.owner?.id)
+  }
+
+  async get(actor: Actor, id: string): Promise<ConversationDetail> {
+    const scope = await this.scope(actor)
+    const conversation = await this.require(scope, actor.sub, id)
+    return { conversation, messages: await this.conversations.messages(scope.clinicId, id) }
+  }
+
+  async start(actor: Actor, input: StartConversationInput): Promise<ConversationDetail> {
+    const scope = await this.scope(actor)
+    const subject = input.subject.trim()
+    const body = input.body.trim()
+    const details: { path: string; message: string }[] = []
+    if (!subject) details.push({ path: 'subject', message: 'Required' })
+    if (!body) details.push({ path: 'body', message: 'Required' })
+    if (details.length > 0) throw new ValidationError('Invalid message', details)
+    const ownerId = scope.owner ? scope.owner.id : input.ownerId
+    if (!ownerId || !(await this.owners.findById(scope.clinicId, ownerId)))
+      throw new ValidationError('Unknown client', [
+        { path: 'ownerId', message: 'Not a client of this clinic' },
+      ])
+    if (input.petId) {
+      const pet = await this.pets.findById(scope.clinicId, input.petId)
+      if (!pet || pet.ownerId !== ownerId)
+        throw new ValidationError('Unknown pet', [{ path: 'petId', message: 'Not a pet of this client' }])
+    }
+    const now = this.clock.now()
+    const created = await this.conversations.start(
+      {
+        clinicId: scope.clinicId,
+        ownerId,
+        petId: input.petId ?? null,
+        subject,
+        assignedVetUserId: scope.owner ? null : actor.sub,
+        lastMessageAt: now,
+      },
+      { clinicId: scope.clinicId, authorUserId: actor.sub, body, createdAt: now },
+    )
+    await this.conversations.markRead(created.id, actor.sub, now)
+    const detail = await this.get(actor, created.id)
+    await this.announce(scope.clinicId, detail.conversation, actor, body)
+    return detail
+  }
+
+  async reply(actor: Actor, id: string, body: string): Promise<MessageView[]> {
+    const scope = await this.scope(actor)
+    const conversation = await this.require(scope, actor.sub, id)
+    const text = body.trim()
+    if (!text) throw new ValidationError('Invalid message', [{ path: 'body', message: 'Required' }])
+    const now = this.clock.now()
+    await this.conversations.addMessage({
+      conversationId: id,
+      clinicId: scope.clinicId,
+      authorUserId: actor.sub,
+      body: text,
+      createdAt: now,
+    })
+    await this.conversations.markRead(id, actor.sub, now)
+    await this.announce(scope.clinicId, conversation, actor, text)
+    return this.conversations.messages(scope.clinicId, id)
+  }
+
+  async markRead(actor: Actor, id: string): Promise<void> {
+    const scope = await this.scope(actor)
+    await this.require(scope, actor.sub, id)
+    await this.conversations.markRead(id, actor.sub, this.clock.now())
+    this.publisher.publish(actor.sub, 'message:new', { conversationId: id })
+  }
+
+  async update(actor: Actor, id: string, patch: ConversationPatch): Promise<ConversationView> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff change a conversation')
+    const scope = await this.scope(actor)
+    await this.require(scope, actor.sub, id)
+    if (patch.assignedVetUserId) {
+      const vet = await this.users.findVet(scope.clinicId, patch.assignedVetUserId)
+      if (!vet || !vet.isActive)
+        throw new ValidationError('Unknown vet', [
+          { path: 'assignedVetUserId', message: 'Not an active vet here' },
+        ])
+    }
+    const changes: { status?: ConversationStatus; assignedVetUserId?: string | null } = {}
+    if (patch.status) changes.status = patch.status
+    if (patch.assignedVetUserId !== undefined) changes.assignedVetUserId = patch.assignedVetUserId
+    await this.conversations.update(scope.clinicId, id, changes)
+    return this.require(scope, actor.sub, id)
+  }
+
+  async draftReply(actor: Actor, id: string): Promise<string> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff draft replies')
+    const { conversation, messages } = await this.get(actor, id)
+    const [clinic, vet] = await Promise.all([
+      this.clinics.findById(conversation.conversation.clinicId),
+      this.users.findById(actor.sub),
+    ])
+    const petId = conversation.conversation.petId
+    const pet = petId ? await this.pets.findById(conversation.conversation.clinicId, petId) : undefined
+    const records = pet ? await this.records.listByPet(pet.clinicId, pet.id, DRAFT_RECORDS) : []
+    return this.agent.draft({
+      clinicName: clinic?.name ?? 'the clinic',
+      vetName: vet?.displayName ?? 'the vet',
+      pet: pet
+        ? { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.clock.now()) }
+        : null,
+      records: records.map((record) => ({
+        kind: record.kind,
+        occurredAt: record.occurredAt.toISOString().slice(0, 10),
+        data: record.data,
+      })),
+      messages: messages.map((m) => ({
+        from: m.authorRole === 'owner' ? 'owner' : 'clinic',
+        author: m.authorDisplayName,
+        at: m.message.createdAt.toISOString(),
+        body: m.message.body,
+      })),
+    })
+  }
+
+  private async scope(actor: Actor): Promise<Scope> {
+    if (actor.role === 'owner') {
+      const owner = await requireOwner(this.owners, actor)
+      return { clinicId: owner.clinicId, owner }
+    }
+    if (actor.role !== 'vet') throw new ForbiddenError('Messages are between owners and their clinic')
+    return { clinicId: clinicFor(actor, undefined), owner: null }
+  }
+
+  private async require(scope: Scope, viewerUserId: string, id: string): Promise<ConversationView> {
+    const conversation = await this.conversations.find(scope.clinicId, id, viewerUserId)
+    if (!conversation) throw new NotFoundError('Conversation not found')
+    if (scope.owner && conversation.conversation.ownerId !== scope.owner.id)
+      throw new NotFoundError('Conversation not found')
+    return conversation
+  }
+
+  private async announce(clinicId: string, conversation: ConversationView, author: Actor, body: string) {
+    const vets = await this.users.listActiveVets(clinicId)
+    const audience = new Set([conversation.ownerUserId, ...vets.map((vet) => vet.id)])
+    for (const userId of audience)
+      this.publisher.publish(userId, 'message:new', { conversationId: conversation.conversation.id })
+    const preview = body.length > PREVIEW_CHARS ? `${body.slice(0, PREVIEW_CHARS - 1)}…` : body
+    const recipient =
+      author.role === 'owner' ? conversation.conversation.assignedVetUserId : conversation.ownerUserId
+    if (!recipient || recipient === author.sub) return
+    const clinic = author.role === 'vet' ? await this.clinics.findById(clinicId) : undefined
+    await this.notifications.notify({
+      clinicId,
+      recipientUserId: recipient,
+      kind: 'message.received',
+      title:
+        author.role === 'owner'
+          ? `${conversation.ownerDisplayName}: ${conversation.conversation.subject}`
+          : `New message from ${clinic?.name ?? 'your clinic'}`,
+      body: preview,
+      data: {
+        conversationId: conversation.conversation.id,
+        ...(conversation.conversation.petId ? { petId: conversation.conversation.petId } : {}),
+      },
+    })
+  }
+}

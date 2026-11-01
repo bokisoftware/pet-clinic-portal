@@ -17,6 +17,7 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   'invoice.issued': 'Invoice',
   'insight.weight_anomaly': 'Weight change',
   'insight.no_show_risk': 'Likely no-show',
+  'message.received': 'Message',
 }
 
 export function kindLabel(kind: NotificationKind): string {

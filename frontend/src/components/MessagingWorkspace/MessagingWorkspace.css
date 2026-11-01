@@ -1,0 +1,50 @@
+.messaging-workspace {
+  gap: 12px;
+
+  .toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .panes {
+    align-items: stretch;
+    gap: 16px;
+    height: calc(100dvh - 220px);
+    min-height: 480px;
+  }
+
+  .list-pane {
+    flex: 0 0 360px;
+    min-width: 0;
+    overflow-y: auto;
+  }
+
+  .thread-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+  }
+
+  &.phone {
+    .panes {
+      height: auto;
+      min-height: 0;
+    }
+
+    .list-pane {
+      flex: 1 1 auto;
+      overflow: visible;
+    }
+  }
+
+  &.phone > .conversation-thread {
+    margin: -16px -16px 0;
+    height: calc(100dvh - var(--topbar-height));
+  }
+}

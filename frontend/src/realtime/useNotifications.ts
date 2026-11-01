@@ -32,6 +32,8 @@ export function useNotifications() {
       )
       if (notification.kind.startsWith('appointment.'))
         void queryClient.invalidateQueries({ queryKey: ['appointments'] })
+      if (notification.kind === 'message.received')
+        void queryClient.invalidateQueries({ queryKey: ['conversations'] })
       if (notification.kind === 'record.created') {
         void queryClient.invalidateQueries({ queryKey: ['pets'] })
         void queryClient.invalidateQueries({ queryKey: ['patients'] })

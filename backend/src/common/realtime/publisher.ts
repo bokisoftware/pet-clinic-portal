@@ -1,4 +1,4 @@
-export type NotificationEvent = 'notification:new' | 'notification:unread-count'
+export type NotificationEvent = 'notification:new' | 'notification:unread-count' | 'message:new'
 
 export interface NotificationPublisher {
   publish(userId: string, event: NotificationEvent, payload: unknown): void

@@ -1,0 +1,191 @@
+import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
+import type { Db } from '../db.js'
+import {
+  conversationReads,
+  conversations,
+  messages,
+  type Conversation,
+  type ConversationStatus,
+  type Message,
+  type NewConversation,
+  type NewMessage,
+} from '../schema/messaging.js'
+import { owners } from '../schema/owners.js'
+import { pets } from '../schema/pets.js'
+import { users } from '../schema/users.js'
+
+export type ConversationRow = {
+  conversation: Conversation
+  ownerDisplayName: string
+  ownerUserId: string
+  petName: string | null
+  assignedVetName: string | null
+  lastMessageBody: string
+  lastMessageAuthorUserId: string | null
+  unread: boolean
+}
+
+export type MessageRow = {
+  message: Message
+  authorDisplayName: string
+  authorRole: 'owner' | 'vet' | 'admin'
+}
+
+export type ConversationFilters = {
+  status?: ConversationStatus
+  ownerId?: string
+  assignedVetUserId?: string
+  unreadOnly?: boolean
+}
+
+export interface ConversationsRepo {
+  list(clinicId: string, viewerUserId: string, filters: ConversationFilters): Promise<ConversationRow[]>
+  find(clinicId: string, id: string, viewerUserId: string): Promise<ConversationRow | undefined>
+  messages(clinicId: string, conversationId: string): Promise<MessageRow[]>
+  start(conversation: NewConversation, first: Omit<NewMessage, 'conversationId'>): Promise<Conversation>
+  addMessage(message: NewMessage): Promise<Message>
+  update(
+    clinicId: string,
+    id: string,
+    patch: Partial<Pick<Conversation, 'status' | 'assignedVetUserId'>>,
+  ): Promise<Conversation | undefined>
+  markRead(conversationId: string, userId: string, at: Date): Promise<void>
+  unreadCount(clinicId: string, viewerUserId: string, ownerId?: string): Promise<number>
+}
+
+const assignedVet = alias(users, 'assigned_vet')
+const ownerUser = alias(users, 'owner_user')
+
+function unreadFor(viewerUserId: string): SQL<boolean> {
+  return sql<boolean>`exists (
+    select 1 from ${messages} m
+    where m.conversation_id = ${conversations.id}
+      and m.author_user_id <> ${viewerUserId}
+      and m.created_at > coalesce(
+        (select r.last_read_at from ${conversationReads} r
+          where r.conversation_id = ${conversations.id} and r.user_id = ${viewerUserId}),
+        'epoch'::timestamptz
+      )
+  )`
+}
+
+function filtersOf(clinicId: string, viewerUserId: string, filters: ConversationFilters): SQL {
+  const where = and(
+    eq(conversations.clinicId, clinicId),
+    filters.status ? eq(conversations.status, filters.status) : undefined,
+    filters.ownerId ? eq(conversations.ownerId, filters.ownerId) : undefined,
+    filters.assignedVetUserId ? eq(conversations.assignedVetUserId, filters.assignedVetUserId) : undefined,
+    filters.unreadOnly ? unreadFor(viewerUserId) : undefined,
+  )
+  if (!where) throw new Error('empty conversation filter')
+  return where
+}
+
+export class ConversationsRepository implements ConversationsRepo {
+  constructor(private readonly db: Db) {}
+
+  private select(viewerUserId: string) {
+    return this.db
+      .select({
+        conversation: conversations,
+        ownerDisplayName: ownerUser.displayName,
+        ownerUserId: owners.userId,
+        petName: pets.name,
+        assignedVetName: assignedVet.displayName,
+        lastMessageBody: sql<string>`coalesce((select m.body from ${messages} m
+          where m.conversation_id = ${conversations.id} order by m.created_at desc limit 1), '')`,
+        lastMessageAuthorUserId: sql<string | null>`(select m.author_user_id from ${messages} m
+          where m.conversation_id = ${conversations.id} order by m.created_at desc limit 1)`,
+        unread: unreadFor(viewerUserId),
+      })
+      .from(conversations)
+      .innerJoin(owners, eq(owners.id, conversations.ownerId))
+      .innerJoin(ownerUser, eq(ownerUser.id, owners.userId))
+      .leftJoin(pets, eq(pets.id, conversations.petId))
+      .leftJoin(assignedVet, eq(assignedVet.id, conversations.assignedVetUserId))
+      .$dynamic()
+  }
+
+  async list(
+    clinicId: string,
+    viewerUserId: string,
+    filters: ConversationFilters,
+  ): Promise<ConversationRow[]> {
+    return this.select(viewerUserId)
+      .where(filtersOf(clinicId, viewerUserId, filters))
+      .orderBy(desc(conversations.lastMessageAt))
+      .limit(500)
+  }
+
+  async find(clinicId: string, id: string, viewerUserId: string): Promise<ConversationRow | undefined> {
+    const [row] = await this.select(viewerUserId)
+      .where(and(eq(conversations.clinicId, clinicId), eq(conversations.id, id)))
+      .limit(1)
+    return row
+  }
+
+  async messages(clinicId: string, conversationId: string): Promise<MessageRow[]> {
+    return this.db
+      .select({ message: messages, authorDisplayName: users.displayName, authorRole: users.role })
+      .from(messages)
+      .innerJoin(users, eq(users.id, messages.authorUserId))
+      .where(and(eq(messages.clinicId, clinicId), eq(messages.conversationId, conversationId)))
+      .orderBy(asc(messages.createdAt))
+  }
+
+  async start(
+    conversation: NewConversation,
+    first: Omit<NewMessage, 'conversationId'>,
+  ): Promise<Conversation> {
+    return this.db.transaction(async (tx) => {
+      const [created] = await tx.insert(conversations).values(conversation).returning()
+      if (!created) throw new Error('insert returned no row')
+      await tx.insert(messages).values({ ...first, conversationId: created.id })
+      return created
+    })
+  }
+
+  async addMessage(message: NewMessage): Promise<Message> {
+    return this.db.transaction(async (tx) => {
+      const [created] = await tx.insert(messages).values(message).returning()
+      if (!created) throw new Error('insert returned no row')
+      await tx
+        .update(conversations)
+        .set({ lastMessageAt: created.createdAt, status: 'open' })
+        .where(eq(conversations.id, message.conversationId))
+      return created
+    })
+  }
+
+  async update(
+    clinicId: string,
+    id: string,
+    patch: Partial<Pick<Conversation, 'status' | 'assignedVetUserId'>>,
+  ): Promise<Conversation | undefined> {
+    const [updated] = await this.db
+      .update(conversations)
+      .set(patch)
+      .where(and(eq(conversations.clinicId, clinicId), eq(conversations.id, id)))
+      .returning()
+    return updated
+  }
+
+  async markRead(conversationId: string, userId: string, at: Date): Promise<void> {
+    await this.db
+      .insert(conversationReads)
+      .values({ conversationId, userId, lastReadAt: at })
+      .onConflictDoUpdate({
+        target: [conversationReads.conversationId, conversationReads.userId],
+        set: { lastReadAt: sql`greatest(${conversationReads.lastReadAt}, excluded.last_read_at)` },
+      })
+  }
+
+  async unreadCount(clinicId: string, viewerUserId: string, ownerId?: string): Promise<number> {
+    const [row] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(conversations)
+      .where(filtersOf(clinicId, viewerUserId, { unreadOnly: true, ...(ownerId ? { ownerId } : {}) }))
+    return row?.count ?? 0
+  }
+}

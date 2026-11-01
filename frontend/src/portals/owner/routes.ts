@@ -12,6 +12,7 @@ import { BookAppointmentPage } from './pages/BookAppointmentPage'
 import { HomePage } from './pages/HomePage'
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage'
 import { InvoicesPage } from './pages/InvoicesPage'
+import { MessagesPage } from './pages/MessagesPage'
 import { PetDetailPage } from './pages/PetDetailPage'
 import { PetListPage } from './pages/PetListPage'
 
@@ -32,6 +33,8 @@ export const ownerRoutes: RouteObject[] = [
           { path: 'appointments/new', Component: BookAppointmentPage },
           { path: 'invoices', Component: InvoicesPage },
           { path: 'invoices/:invoiceId', Component: InvoiceDetailPage },
+          { path: 'messages', Component: MessagesPage },
+          { path: 'messages/:conversationId', Component: MessagesPage },
           { path: 'assistant', Component: AssistantPage },
           { path: 'account', Component: AccountPage },
         ],

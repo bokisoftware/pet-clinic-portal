@@ -9,6 +9,10 @@ export function notificationLink(notification: Notification, user: Me): string {
   if (kind === 'invoice.issued' && data.invoiceId && user.role === 'owner') {
     return `${base}/invoices/${toShortId(data.invoiceId)}`
   }
+  if (kind === 'message.received' && data.conversationId) {
+    const segment = user.role === 'vet' ? 'inbox' : 'messages'
+    return `${base}/${segment}/${toShortId(data.conversationId)}`
+  }
   if (kind === 'insight.no_show_risk' && data.appointmentId && user.role === 'vet') {
     return `${base}/appointments/${toShortId(data.appointmentId)}`
   }

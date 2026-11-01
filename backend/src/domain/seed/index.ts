@@ -11,6 +11,7 @@ import * as schema from '../schema/index.js'
 import { appointmentRows } from './data/appointments.js'
 import { generatedRows, loadGenerated } from './data/generated.js'
 import { clinicRows } from './data/clinics.js'
+import { conversationRows } from './data/conversations.js'
 import { knowledgeRows } from './data/knowledge.js'
 import { notificationRows } from './data/notifications.js'
 import { ownerRows } from './data/owners.js'
@@ -31,6 +32,8 @@ const TABLES_IN_ORDER = [
   'notifications',
   'knowledge_articles',
   'knowledge_chunks',
+  'conversations',
+  'messages',
 ] as const
 
 export type SeedResult = Record<(typeof TABLES_IN_ORDER)[number], number>
@@ -92,6 +95,7 @@ export async function runSeed(
   const appointments = [...fixedAppointments, ...bulk.appointments]
   const notifications = notificationRows(manifest, now, appointments, records)
   const articles = knowledgeRows(manifest)
+  const threads = conversationRows(manifest, now)
   const chunkRows: schema.NewKnowledgeChunk[] = []
   for (const article of articles) {
     const embedded = await embedArticle(provider, article.body)
@@ -114,6 +118,9 @@ export async function runSeed(
     await insertInChunks(tx, schema.records, records)
     await insertInChunks(tx, schema.appointments, appointments)
     await tx.insert(schema.notifications).values(notifications)
+    await tx.insert(schema.conversations).values(threads.conversations)
+    await tx.insert(schema.messages).values(threads.messages)
+    await tx.insert(schema.conversationReads).values(threads.reads)
     await tx.insert(schema.knowledgeArticles).values(articles)
     if (chunkRows.length > 0) await tx.insert(schema.knowledgeChunks).values(chunkRows)
   })
@@ -129,6 +136,8 @@ export async function runSeed(
     notifications: notifications.length,
     knowledge_articles: articles.length,
     knowledge_chunks: chunkRows.length,
+    conversations: threads.conversations.length,
+    messages: threads.messages.length,
   }
 }
 

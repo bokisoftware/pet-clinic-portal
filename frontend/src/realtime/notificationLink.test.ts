@@ -67,4 +67,18 @@ describe('notificationLink', () => {
       }),
     ).toMatch(/^\/clinic\/appointments\//)
   })
+
+  it('opens the conversation in the messages or the inbox', () => {
+    const id = '00000000-0000-4000-8000-0000000000d1'
+    expect(notificationLink(n('message.received', { conversationId: id }), owner)).toMatch(
+      /^\/portal\/north-paws\/messages\/[1-9A-Za-z]+$/,
+    )
+    expect(
+      notificationLink(n('message.received', { conversationId: id }), {
+        ...owner,
+        role: 'vet',
+        roles: ['vet'],
+      }),
+    ).toMatch(/^\/clinic\/inbox\/[1-9A-Za-z]+$/)
+  })
 })

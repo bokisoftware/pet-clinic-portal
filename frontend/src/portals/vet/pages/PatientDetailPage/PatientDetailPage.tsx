@@ -15,6 +15,7 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import AddIcon from '@mui/icons-material/Add'
 import EventIcon from '@mui/icons-material/EventOutlined'
 import LinkIcon from '@mui/icons-material/LinkOutlined'
+import MessageIcon from '@mui/icons-material/MailOutlineOutlined'
 import MoreIcon from '@mui/icons-material/MoreVert'
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
 import { useNavigate, useParams } from 'react-router'
@@ -31,6 +32,7 @@ import { useVetPatientAppointments } from '../../../../api/hooks/useVetPatientAp
 import type { Patient } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
 import { LoadingState } from '../../../../components/LoadingState'
+import { NewConversationSheet } from '../../../../components/NewConversationSheet'
 import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
 import { RecordFormDialog } from '../../../../components/RecordFormDialog'
 import { StatusDot } from '../../../../components/StatusDot'
@@ -110,6 +112,7 @@ export function PatientDetailPage() {
   const [importing, setImporting] = useState(false)
   const [booking, setBooking] = useState(false)
   const [inviting, setInviting] = useState(false)
+  const [messaging, setMessaging] = useState(false)
   const navigate = useNavigate()
   const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
   const refineNote = useCallback(
@@ -205,6 +208,18 @@ export function PatientDetailPage() {
               </ListItemIcon>
               <ListItemText>Import records from PDF</ListItemText>
             </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setMenuAnchor(null)
+                setMessaging(true)
+              }}
+              data-testid="message-owner-button"
+            >
+              <ListItemIcon>
+                <MessageIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>Message {patient.data.owner.displayName}</ListItemText>
+            </MenuItem>
             {!patient.data.owner.portalActive && (
               <MenuItem
                 onClick={() => {
@@ -274,6 +289,15 @@ export function PatientDetailPage() {
             patient={patient.data}
             onClose={() => setBooking(false)}
             onBooked={(appointment) => void navigate(`/clinic/appointments/${toShortId(appointment.id)}`)}
+          />
+          <NewConversationSheet
+            open={messaging}
+            title={`Message ${patient.data.owner.displayName}`}
+            pets={[{ id: patient.data.pet.id, name: patient.data.pet.name }]}
+            petId={patient.data.pet.id}
+            ownerId={patient.data.owner.id}
+            onClose={() => setMessaging(false)}
+            onStarted={(started) => void navigate(`/clinic/inbox/${toShortId(started.conversation.id)}`)}
           />
           <ClientInviteDialog
             open={inviting}

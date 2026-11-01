@@ -1,0 +1,115 @@
+.conversation-thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+
+  .head {
+    gap: 8px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--mui-palette-divider);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    font-size: 14px;
+  }
+
+  .title-row {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .titles {
+    min-width: 0;
+  }
+
+  .subtitle {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .actions {
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .messages {
+    flex: 1 1 auto;
+    gap: 14px;
+    min-height: 240px;
+    padding: 20px;
+    overflow-y: auto;
+    background: var(--mui-palette-background-default);
+  }
+
+  .message {
+    max-width: 78%;
+    gap: 4px;
+
+    &.own {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    &.theirs {
+      align-self: flex-start;
+    }
+  }
+
+  .meta {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .bubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--mui-palette-background-paper);
+    border: 1px solid var(--mui-palette-divider);
+  }
+
+  .own .bubble {
+    border-color: transparent;
+    background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
+  }
+
+  .text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .composer {
+    gap: 8px;
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--mui-palette-divider);
+  }
+
+  .composer-actions {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (width <= 719px) {
+    border-radius: 0;
+    border-inline: 0;
+
+    .head,
+    .messages,
+    .composer {
+      padding-inline: 16px;
+    }
+
+    .message {
+      max-width: 90%;
+    }
+
+    .composer-actions {
+      justify-content: space-between;
+    }
+  }
+}

@@ -6,6 +6,8 @@ import EventIcon from '@mui/icons-material/EventOutlined'
 import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined'
 import AssistantIcon from '@mui/icons-material/ChatBubbleOutlineOutlined'
 import AccountIcon from '@mui/icons-material/PersonOutlineOutlined'
+import MessagesIcon from '@mui/icons-material/MailOutlineOutlined'
+import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations'
 import { useClinic } from '../../../api/hooks/useClinics'
 import { AppShell } from '../../../components/AppShell'
 
@@ -13,6 +15,8 @@ export function OwnerShell() {
   const { clinicSlug = '' } = useParams()
   const clinic = useClinic(clinicSlug)
   const base = `/portal/${clinicSlug}`
+  const unread = useUnreadConversations()
+  useConversationUpdates()
   return (
     <div className="owner-shell">
       <AppShell
@@ -27,6 +31,13 @@ export function OwnerShell() {
             label: 'Appointments',
             testId: 'nav-appointments',
             icon: <EventIcon />,
+          },
+          {
+            to: `${base}/messages`,
+            label: 'Messages',
+            testId: 'nav-messages',
+            icon: <MessagesIcon />,
+            badge: unread.data?.count,
           },
           { to: `${base}/invoices`, label: 'Invoices', testId: 'nav-invoices', icon: <ReceiptIcon /> },
           { to: `${base}/assistant`, label: 'Assistant', testId: 'nav-assistant', icon: <AssistantIcon /> },

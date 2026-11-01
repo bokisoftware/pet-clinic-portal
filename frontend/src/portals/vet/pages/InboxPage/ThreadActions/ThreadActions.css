@@ -1,0 +1,8 @@
+.thread-actions-assignee {
+  min-width: 170px;
+
+  @media (width <= 719px) {
+    min-width: 0;
+    max-width: 150px;
+  }
+}

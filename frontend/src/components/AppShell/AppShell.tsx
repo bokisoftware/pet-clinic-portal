@@ -1,5 +1,6 @@
 import './AppShell.css'
 import { useEffect, useState, type ReactNode } from 'react'
+import Badge from '@mui/material/Badge'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Drawer from '@mui/material/Drawer'
@@ -24,7 +25,13 @@ import type { Clinic } from '../../api/types'
 import { describeTodayHours } from '../../lib/clinic'
 import { regionalKey } from '../../lib/regional'
 
-export type NavItem = { to: string; label: string; testId: string; icon: ReactNode }
+export type NavItem = {
+  to: string
+  label: string
+  testId: string
+  icon: ReactNode
+  badge?: number | undefined
+}
 
 type Props = {
   title: string
@@ -79,7 +86,16 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
             className={clsx('shell-nav-item', large && 'shell-large')}
             data-testid={item.testId}
           >
-            <ListItemIcon className="shell-nav-icon">{item.icon}</ListItemIcon>
+            <ListItemIcon className="shell-nav-icon">
+              <Badge
+                badgeContent={item.badge}
+                color="error"
+                invisible={!item.badge}
+                data-testid={`${item.testId}-badge`}
+              >
+                {item.icon}
+              </Badge>
+            </ListItemIcon>
             <ListItemText primary={item.label} className="shell-nav-label" />
           </ListItemButton>
         </Tooltip>

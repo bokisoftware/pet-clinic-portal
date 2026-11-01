@@ -1,0 +1,55 @@
+.conversation-list {
+  .row {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--mui-palette-divider);
+    border-radius: 0;
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .top {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .counterpart {
+    min-width: 0;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .when {
+    flex: none;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .subject {
+    font-weight: 500;
+  }
+
+  .pet,
+  .preview {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .unread .subject,
+  .unread .counterpart {
+    color: var(--mui-palette-text-primary);
+    font-weight: 600;
+  }
+
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--mui-palette-primary-main);
+  }
+}

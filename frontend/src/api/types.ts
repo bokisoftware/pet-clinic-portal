@@ -72,3 +72,9 @@ export type Brief = Json<paths['/api/v1/appointments/{id}/brief']['get']['respon
 
 export type AdminAnswer = Json<paths['/api/v1/admin/ask']['post']['responses']['200']>
 export type Administrator = Json<paths['/api/v1/admin/administrators']['get']['responses']['200']>[number]
+export type Conversation = Json<paths['/api/v1/conversations']['get']['responses']['200']>[number]
+export type ConversationDetail = Json<paths['/api/v1/conversations/{id}']['get']['responses']['200']>
+export type ChatMessage = ConversationDetail['messages'][number]
+export type StartConversationInput = NonNullable<
+  paths['/api/v1/conversations']['post']['requestBody']
+>['content']['application/json']
