@@ -31,6 +31,7 @@ import {
 import { useVetPatientAppointments } from '../../../../api/hooks/useVetPatientAppointments'
 import type { Patient } from '../../../../api/types'
 import { ErrorState } from '../../../../components/ErrorState'
+import { FileGallery } from '../../../../components/FileGallery'
 import { LoadingState } from '../../../../components/LoadingState'
 import { NewConversationSheet } from '../../../../components/NewConversationSheet'
 import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
@@ -52,13 +53,14 @@ import { RecordImportSheet } from './RecordImportSheet'
 
 const PHONE_QUERY = '(max-width: 719px)'
 
-type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices'
+type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files'
 
 const TABS: readonly TabItem<PatientTab>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
   { value: 'records', label: 'Records', testId: 'tab-records' },
   { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
   { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
+  { value: 'files', label: 'Files', testId: 'tab-files' },
 ]
 
 const SPECIES_LABEL: Record<Patient['pet']['species'], string> = {
@@ -269,6 +271,7 @@ export function PatientDetailPage() {
             <PatientAppointments appointments={appointments.data} timeZone={timeZone} />
           )}
           {tab === 'invoices' && <PatientInvoices petId={petId} />}
+          {tab === 'files' && <FileGallery scope={{ petId }} canDelete={() => true} />}
           <RecordFormDialog
             kinds={VET_RECORD_KINDS}
             onRefine={refineNote}

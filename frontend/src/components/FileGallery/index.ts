@@ -1,0 +1,1 @@
+export { FileGallery } from './FileGallery'

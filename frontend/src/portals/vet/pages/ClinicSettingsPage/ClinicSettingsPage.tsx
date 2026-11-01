@@ -18,6 +18,9 @@ import { HoursSection } from './HoursSection'
 import { PasswordSection } from './PasswordSection'
 import { RegionalSection } from '../../../../components/RegionalSection'
 import { PricesSection } from './PricesSection'
+import { LetterheadSection } from './LetterheadSection'
+import { TemplatesSection } from './TemplatesSection'
+import { useLetterhead } from '../../../../api/hooks/useDocuments'
 import { ProfileSection } from './ProfileSection'
 import { TeamSection } from './TeamSection'
 
@@ -26,6 +29,8 @@ const SECTIONS = [
   ['hours', 'Opening hours'],
   ['team', 'Team'],
   ['prices', 'Prices'],
+  ['letterhead', 'Letterhead'],
+  ['templates', 'PDF templates'],
   ['profile', 'Your profile'],
   ['regional', 'Date and time'],
   ['password', 'Password'],
@@ -39,6 +44,7 @@ export function ClinicSettingsPage() {
   const updateStaff = useUpdateStaff()
   const queryClient = useQueryClient()
   const isManager = user?.isManager === true
+  const letterhead = useLetterhead(clinic.data?.id)
   const me = team.data?.find((member) => member.id === user?.id)
 
   async function saveClinic(patch: Parameters<typeof updateClinic.mutateAsync>[0]['body']) {
@@ -73,6 +79,14 @@ export function ClinicSettingsPage() {
               <HoursSection clinic={clinic.data} canEdit={isManager} onSave={saveClinic} />
               <TeamSection clinicId={clinic.data.id} currentUserId={user.id} isManager={isManager} />
               <PricesSection canEdit={isManager} />
+              {letterhead.data && (
+                <LetterheadSection
+                  clinicId={clinic.data.id}
+                  letterhead={letterhead.data}
+                  canEdit={isManager}
+                />
+              )}
+              <TemplatesSection clinicId={clinic.data.id} canEdit={isManager} />
               {me && (
                 <ProfileSection
                   me={me}

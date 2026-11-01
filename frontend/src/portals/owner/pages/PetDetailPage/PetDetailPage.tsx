@@ -21,6 +21,8 @@ import { allergiesOf } from '../../../../lib/records'
 import type { Pet } from '../../../../api/types'
 import { ConfirmDialog } from '../../../../components/ConfirmDialog'
 import { ErrorState } from '../../../../components/ErrorState'
+import { useAuth } from '../../../../auth/useAuth'
+import { FileGallery } from '../../../../components/FileGallery'
 import { LoadingState } from '../../../../components/LoadingState'
 import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
 import { PetFormDialog } from '../../../../components/PetFormDialog'
@@ -36,13 +38,14 @@ import { PetOverview } from './PetOverview'
 import { PetPhotoButton } from './PetPhotoButton'
 import { PetRecords } from './PetRecords'
 
-type PetTab = 'overview' | 'records' | 'appointments' | 'invoices'
+type PetTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files'
 
 const TABS: readonly TabItem<PetTab>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
   { value: 'records', label: 'Records', testId: 'tab-records' },
   { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
   { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
+  { value: 'files', label: 'Files', testId: 'tab-files' },
 ]
 
 function factsOf(pet: Pet): ObjectFact[] {
@@ -78,6 +81,7 @@ export function PetDetailPage() {
   const removePhoto = useRemovePetPhoto(petId)
   const navigate = useNavigate()
   const tab = useTab(TABS)
+  const { user } = useAuth()
   const [editing, setEditing] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
@@ -211,6 +215,9 @@ export function PetDetailPage() {
             <PetAppointments pet={pet.data} appointments={appointments.data} timeZone={timeZone} />
           )}
           {tab === 'invoices' && <PetInvoices petId={petId} />}
+          {tab === 'files' && (
+            <FileGallery scope={{ petId }} canDelete={(file) => file.uploadedByUserId === user?.id} />
+          )}
           <PetFormDialog
             open={editing}
             pet={pet.data}

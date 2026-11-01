@@ -1,7 +1,8 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PriceListItem } from '../../../../api/billing'
+import type { DocumentTemplate, DocumentTemplateInput, LetterheadInput } from '../../../../api/documents'
 import type { Clinic, Me, UpdateClinicInput } from '../../../../api/types'
 import { clearSession, setSession } from '../../../../auth/store'
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures'
@@ -20,6 +21,8 @@ type Calls = {
 
 let calls: Calls
 let current: Clinic
+let letterheadSaves: LetterheadInput[]
+let templates: DocumentTemplate[]
 
 function renderAs(user: Me) {
   setSession('tok', user)
@@ -43,7 +46,50 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   beforeEach(() => {
     calls = { clinicPatches: [], staffPatches: [], deactivated: [], prices: [], passwords: [] }
     current = structuredClone(clinic)
+    letterheadSaves = []
+    templates = []
     server.use(
+      http.get('/api/documents/clinics/:id/letterhead', () =>
+        HttpResponse.json({
+          clinicName: 'North Paws',
+          addressLines: ['Bulevar 1'],
+          phone: '+381 21 000',
+          email: 'hello@test.com',
+          website: '',
+          accentColor: '#1f6b62',
+          footer: '',
+          hasLogo: false,
+        }),
+      ),
+      http.put('/api/documents/clinics/:id/letterhead', async ({ request }) => {
+        const body = (await request.json()) as LetterheadInput
+        letterheadSaves.push(body)
+        return HttpResponse.json({ ...body, hasLogo: false })
+      }),
+      http.put('/api/documents/clinics/:id/letterhead/logo', () =>
+        HttpResponse.json({ error: { code: 'X', message: 'Logo must be PNG or JPEG' } }, { status: 415 }),
+      ),
+      http.get('/api/documents/clinics/:id/templates', () => HttpResponse.json(templates)),
+      http.post('/api/documents/clinics/:id/templates', async ({ request }) => {
+        const body = (await request.json()) as DocumentTemplateInput
+        const created = { ...body, id: 't0000000-0000-4000-8000-000000000001', clinicId: clinic.id }
+        templates = [created]
+        return HttpResponse.json(created, { status: 201 })
+      }),
+      http.patch('/api/documents/templates/:id', async ({ request }) => {
+        const body = (await request.json()) as Partial<DocumentTemplateInput>
+        templates = templates.map((t) => ({ ...t, ...body }))
+        return HttpResponse.json(templates[0])
+      }),
+      http.delete('/api/documents/templates/:id', () => {
+        templates = []
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.get('/api/documents/templates/:id/preview.pdf', () =>
+        HttpResponse.arrayBuffer(new TextEncoder().encode('%PDF-1.7').buffer, {
+          headers: { 'Content-Type': 'application/pdf' },
+        }),
+      ),
       http.get('/api/v1/clinics/:slug', () => HttpResponse.json(current)),
       http.patch('/api/v1/clinics/:id', async ({ request }) => {
         const body = (await request.json()) as UpdateClinicInput
@@ -81,7 +127,14 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(screen.getByTestId('clinic-address-input')).toBeDisabled()
     expect(screen.getByTestId('clinic-slug-input')).toBeDisabled()
     expect(screen.getByRole('switch', { name: 'Monday open' })).toBeDisabled()
-    expect(screen.getByText('Only a clinic manager can change these.')).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId('section-general')).getByText('Only a clinic manager can change these.'),
+    ).toBeInTheDocument()
+    expect(
+      within(await screen.findByTestId('section-letterhead')).getByText(
+        'Only a clinic manager can change these.',
+      ),
+    ).toBeInTheDocument()
     expect(screen.queryByTestId('add-vet-button')).not.toBeInTheDocument()
     expect(screen.queryByTestId('add-price-button')).not.toBeInTheDocument()
     for (const input of within(screen.getByTestId('section-prices')).getAllByLabelText('Code'))
@@ -103,6 +156,60 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument())
     expect(await screen.findByText('Saved')).toBeInTheDocument()
     expect(screen.getByTestId('clinic-name-input')).toHaveValue('North Paws Centar')
+  })
+
+  it('lets a manager save the letterhead and manage PDF templates with a preview', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:preview')
+    URL.revokeObjectURL = vi.fn()
+    setSession('tok', managerUser)
+    const { user } = renderRoute(<ClinicSettingsPage />)
+    const letterhead = await screen.findByTestId('section-letterhead')
+    const phone = within(letterhead).getByTestId('letterhead-phone-input')
+    await user.clear(phone)
+    await user.type(phone, '+381 21 999')
+    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'))
+    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red')
+    await user.click(await screen.findByTestId('save-bar-save'))
+    expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument()
+    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'))
+    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300')
+    await user.click(screen.getByTestId('save-bar-save'))
+    await waitFor(() => expect(letterheadSaves).toHaveLength(1))
+    expect(letterheadSaves[0]).toMatchObject({
+      phone: '+381 21 999',
+      accentColor: '#aa3300',
+      addressLines: ['Bulevar 1'],
+    })
+    await user.upload(
+      within(letterhead).getByTestId('logo-input'),
+      new File(['x'], 'logo.png', { type: 'image/png' }),
+    )
+    expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument()
+
+    const section = screen.getByTestId('section-templates')
+    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument()
+    await user.click(within(section).getByTestId('new-template-button'))
+    const sheet = await screen.findByTestId('template-sheet')
+    await user.type(within(sheet).getByTestId('template-name-input'), 'Friendly report')
+    await user.click(within(sheet).getByLabelText('Lab results'))
+    await user.click(within(sheet).getByTestId('template-default-switch'))
+    await user.click(within(sheet).getByTestId('save-template-button'))
+    expect(await within(section).findByText('Friendly report')).toBeInTheDocument()
+    expect(templates[0]).toMatchObject({ kind: 'visit_report', isDefault: true })
+    expect(templates[0]?.sections).not.toContain('labs')
+    await user.click(within(section).getByTestId('template-preview-button'))
+    expect(await screen.findByTestId('file-viewer')).toBeInTheDocument()
+    await user.click(screen.getByTestId('viewer-close'))
+    await waitFor(() => expect(screen.queryByTestId('file-viewer')).not.toBeInTheDocument())
+    await user.click(within(section).getByTestId('edit-template-button'))
+    const edit = await screen.findByTestId('template-sheet')
+    await user.clear(within(edit).getByTestId('template-name-input'))
+    await user.type(within(edit).getByTestId('template-name-input'), 'Short report')
+    await user.click(within(edit).getByTestId('save-template-button'))
+    expect(await within(section).findByText('Short report')).toBeInTheDocument()
+    await user.click(within(section).getByTestId('delete-template-button'))
+    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument()
   })
 
   it('saves opening hours as a full week with closed days as null', async () => {

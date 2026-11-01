@@ -1,0 +1,24 @@
+.template-sheet {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    legend {
+      grid-column: 1 / -1;
+      margin-bottom: 4px;
+    }
+  }
+
+  @media (width <= 719px) {
+    .sections {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

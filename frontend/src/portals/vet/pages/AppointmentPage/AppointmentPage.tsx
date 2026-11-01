@@ -30,13 +30,16 @@ import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHead
 import { PetAvatar } from '../../../../components/PetAvatar'
 import { StatusDot } from '../../../../components/StatusDot'
 import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
+import { FileGallery } from '../../../../components/FileGallery'
+import { PdfButton } from '../../../../components/PdfButton'
+import { visitReportPdf } from '../../../../api/hooks/useDocuments'
 import { toUuid } from '../../../../lib/ids'
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status'
 import { AppointmentInvoice } from './AppointmentInvoice'
 import { BriefPanel } from './BriefPanel'
 import { VisitNotesEditor } from './VisitNotesEditor'
 
-type AppointmentTab = 'brief' | 'visit-notes' | 'invoice'
+type AppointmentTab = 'brief' | 'visit-notes' | 'invoice' | 'files'
 
 const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' }
 const NOTES_TAB: TabItem<AppointmentTab> = {
@@ -45,6 +48,7 @@ const NOTES_TAB: TabItem<AppointmentTab> = {
   testId: 'tab-visit-notes',
 }
 const INVOICE_TAB: TabItem<AppointmentTab> = { value: 'invoice', label: 'Invoice', testId: 'tab-invoice' }
+const FILES_TAB: TabItem<AppointmentTab> = { value: 'files', label: 'Files', testId: 'tab-files' }
 
 function tabsFor(appointment: Appointment | undefined, isAssigned: boolean): TabItem<AppointmentTab>[] {
   const tabs = [BRIEF_TAB]
@@ -52,6 +56,7 @@ function tabsFor(appointment: Appointment | undefined, isAssigned: boolean): Tab
   const visited = appointment.status === 'confirmed' || appointment.status === 'completed'
   if (visited && isAssigned) tabs.push(NOTES_TAB)
   if (appointment.status === 'completed' || appointment.status === 'no_show') tabs.push(INVOICE_TAB)
+  tabs.push(FILES_TAB)
   return tabs
 }
 
@@ -189,6 +194,15 @@ export function AppointmentPage() {
                 >
                   Open patient
                 </Button>
+                {a.status === 'completed' && (
+                  <PdfButton
+                    label="Visit report"
+                    title={`Visit report: ${a.petName}`}
+                    filename={`visit-report-${a.petName.toLowerCase()}.pdf`}
+                    load={() => visitReportPdf(a.id)}
+                    testId="visit-report-button"
+                  />
+                )}
                 {(a.status === 'requested' || a.status === 'confirmed') && (
                   <Button
                     variant="outlined"
@@ -249,6 +263,13 @@ export function AppointmentPage() {
           {tab === 'brief' && <BriefPanel appointment={a} />}
           {tab === 'visit-notes' && <VisitNotesEditor appointment={a} onSaved={() => undefined} />}
           {tab === 'invoice' && <AppointmentInvoice appointmentId={a.id} petId={a.petId} />}
+          {tab === 'files' && (
+            <FileGallery
+              scope={{ petId: a.petId, appointmentId: a.id }}
+              title="Files from this visit"
+              canDelete={() => true}
+            />
+          )}
 
           <Dialog
             open={cancelOpen}

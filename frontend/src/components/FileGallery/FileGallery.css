@@ -1,0 +1,31 @@
+.file-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+
+  .head {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .file-input {
+    display: none;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+  }
+
+  @media (width <= 719px) {
+    padding: 14px 16px 16px;
+
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+}

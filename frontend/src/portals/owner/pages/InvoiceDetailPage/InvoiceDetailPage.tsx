@@ -3,6 +3,8 @@ import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import { useParams } from 'react-router'
+import { invoicePdf } from '../../../../api/hooks/useDocuments'
+import { PdfButton } from '../../../../components/PdfButton'
 import { formatDate, formatDateTime } from '../../../../api/format'
 import { useOwnerInvoice, usePayOwnerInvoice } from '../../../../api/hooks/useOwnerInvoices'
 import { ErrorState } from '../../../../components/ErrorState'
@@ -68,11 +70,24 @@ export function InvoiceDetailPage() {
             }
             facts={facts}
             actions={
-              invoice.data.status === 'issued' && (
-                <Button variant="contained" onClick={() => setPaying(true)} data-testid="pay-invoice-button">
-                  Pay {money(invoice.data.totalCents, invoice.data.currency)}
-                </Button>
-              )
+              <>
+                <PdfButton
+                  label="PDF"
+                  title={`Invoice ${invoice.data.number}`}
+                  filename={`invoice-${invoice.data.number}.pdf`}
+                  load={() => invoicePdf(invoiceId)}
+                  testId="invoice-pdf-button"
+                />
+                {invoice.data.status === 'issued' && (
+                  <Button
+                    variant="contained"
+                    onClick={() => setPaying(true)}
+                    data-testid="pay-invoice-button"
+                  >
+                    Pay {money(invoice.data.totalCents, invoice.data.currency)}
+                  </Button>
+                )}
+              </>
             }
           />
           <InvoiceLines invoice={invoice.data} />

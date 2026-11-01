@@ -12,6 +12,8 @@ import { useInvoice } from '../../../../../api/hooks/useInvoices'
 import { ErrorState } from '../../../../../components/ErrorState'
 import { LoadingState } from '../../../../../components/LoadingState'
 import { InvoiceView } from '../../../components/InvoiceView'
+import { invoicePdf } from '../../../../../api/hooks/useDocuments'
+import { PdfButton } from '../../../../../components/PdfButton'
 
 type Props = { invoiceId: string | null; onClose: () => void }
 
@@ -40,6 +42,16 @@ export function InvoiceSheet({ invoiceId, onClose }: Props) {
         <Typography component="h2" className="sheet-title" noWrap>
           {invoice.data?.number ?? 'Invoice'}
         </Typography>
+        {invoiceId && invoice.data && (
+          <PdfButton
+            variant="text"
+            label="PDF"
+            title={`Invoice ${invoice.data.number}`}
+            filename={`invoice-${invoice.data.number}.pdf`}
+            load={() => invoicePdf(invoiceId)}
+            testId="invoice-pdf-button"
+          />
+        )}
         {!phone && (
           <IconButton edge="end" onClick={onClose} aria-label="Close" data-testid="close-invoice-button">
             <CloseIcon />

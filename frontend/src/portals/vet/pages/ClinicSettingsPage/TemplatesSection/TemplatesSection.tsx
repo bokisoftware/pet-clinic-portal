@@ -1,0 +1,123 @@
+import './TemplatesSection.css'
+import { useState } from 'react'
+import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
+import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
+import Stack from '@mui/material/Stack'
+import Tooltip from '@mui/material/Tooltip'
+import Typography from '@mui/material/Typography'
+import AddIcon from '@mui/icons-material/Add'
+import DeleteIcon from '@mui/icons-material/DeleteOutline'
+import EditIcon from '@mui/icons-material/EditOutlined'
+import type { DocumentTemplate } from '../../../../../api/documents'
+import { templatePreviewPdf, useDeleteTemplate, useTemplates } from '../../../../../api/hooks/useDocuments'
+import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
+import { EmptyState } from '../../../../../components/EmptyState'
+import { ErrorState } from '../../../../../components/ErrorState'
+import { LoadingState } from '../../../../../components/LoadingState'
+import { PdfButton } from '../../../../../components/PdfButton'
+import { SettingsSection } from '../../../../../components/SettingsSection'
+import { StatusDot } from '../../../../../components/StatusDot'
+import { TemplateSheet } from './TemplateSheet'
+
+type Props = { clinicId: string; canEdit: boolean }
+
+const KIND_LABEL = { visit_report: 'Visit report', invoice: 'Invoice' } as const
+
+export function TemplatesSection({ clinicId, canEdit }: Props) {
+  const templates = useTemplates(clinicId)
+  const remove = useDeleteTemplate()
+  const [editing, setEditing] = useState<DocumentTemplate | null | 'new'>(null)
+  const [deleting, setDeleting] = useState<DocumentTemplate | null>(null)
+
+  return (
+    <SettingsSection
+      id="templates"
+      title="PDF templates"
+      className="templates-section"
+      actions={
+        canEdit && (
+          <Button startIcon={<AddIcon />} onClick={() => setEditing('new')} data-testid="new-template-button">
+            New template
+          </Button>
+        )
+      }
+    >
+      {templates.isPending && <LoadingState label="Loading templates" />}
+      {templates.isError && (
+        <ErrorState message="Templates could not be loaded." onRetry={() => void templates.refetch()} />
+      )}
+      {templates.isSuccess && templates.data.length === 0 && (
+        <EmptyState message="The built-in layouts are used" testId="templates-empty" />
+      )}
+      {templates.isSuccess && templates.data.length > 0 && (
+        <List disablePadding className="list">
+          {templates.data.map((template) => (
+            <ListItem key={template.id} disableGutters className="row" data-testid="template-item">
+              <Stack className="text">
+                <Typography variant="body2" className="name">
+                  {template.name}
+                </Typography>
+                <Stack direction="row" className="meta">
+                  <Typography variant="caption" className="muted">
+                    {KIND_LABEL[template.kind]}
+                  </Typography>
+                  {template.isDefault && <StatusDot label="Default" tone="success" />}
+                </Stack>
+              </Stack>
+              <Stack direction="row" className="actions">
+                <PdfButton
+                  variant="text"
+                  label="Preview"
+                  title={`Preview: ${template.name}`}
+                  filename={`${template.name}.pdf`}
+                  load={() => templatePreviewPdf(template.id)}
+                  testId="template-preview-button"
+                />
+                {canEdit && (
+                  <>
+                    <Tooltip title="Edit">
+                      <IconButton
+                        aria-label={`Edit ${template.name}`}
+                        onClick={() => setEditing(template)}
+                        data-testid="edit-template-button"
+                      >
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <IconButton
+                        aria-label={`Delete ${template.name}`}
+                        onClick={() => setDeleting(template)}
+                        data-testid="delete-template-button"
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </>
+                )}
+              </Stack>
+            </ListItem>
+          ))}
+        </List>
+      )}
+      <TemplateSheet
+        open={editing !== null}
+        clinicId={clinicId}
+        template={editing === 'new' ? null : editing}
+        onClose={() => setEditing(null)}
+      />
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Delete ${deleting?.name ?? ''}?`}
+        confirmLabel="Delete"
+        onConfirm={async () => {
+          if (deleting) await remove.mutateAsync(deleting.id)
+          setDeleting(null)
+        }}
+        onClose={() => setDeleting(null)}
+      />
+    </SettingsSection>
+  )
+}
