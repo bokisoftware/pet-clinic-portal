@@ -115,3 +115,25 @@ async def test_errors_become_llm_errors(response: httpx.Response | Exception, me
 def test_parse_json_text_strips_code_fences() -> None:
     assert parse_json_text('```json\n{"a": 1}\n```') == {"a": 1}
     assert parse_json_text(' {"b": 2} ') == {"b": 2}
+
+
+async def test_openrouter_gets_private_routing_and_its_reasoning_form() -> None:
+    server = ScriptedServer(httpx.Response(200, json=completion('{"ok": true}')))
+    settings = LlmSettings(
+        base_url="https://openrouter.test/api/v1",
+        model="openai/gpt-oss-120b",
+        reasoning_effort="low",
+        timeout_seconds=5,
+        api_key="sk-or",
+        openrouter=True,
+    )
+    assert await client_for(server, settings).complete_json(REQUEST) == {"ok": True}
+    [body] = server.bodies
+    assert body["provider"] == {"data_collection": "deny", "zdr": True, "sort": "throughput"}
+    assert body["reasoning"] == {"effort": "low"}
+    assert body["usage"] == {"include": True}
+    assert "reasoning_effort" not in body
+    assert "chat_template_kwargs" not in body
+    quiet = ScriptedServer(httpx.Response(200, json=completion('{"ok": true}')))
+    await client_for(quiet, replace(settings, reasoning_effort="none")).complete_json(REQUEST)
+    assert "reasoning" not in quiet.bodies[0]

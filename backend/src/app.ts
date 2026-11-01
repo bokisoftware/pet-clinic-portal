@@ -41,6 +41,7 @@ import {
   AppointmentsRepository,
   type AppointmentsRepo,
 } from './domain/repositories/appointments.repository.js'
+import { AiUsageRepository } from './domain/repositories/ai-usage.repository.js'
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js'
 import { MedicationsRepository, type MedicationsRepo } from './domain/repositories/medications.repository.js'
 import {
@@ -132,8 +133,21 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const { db, close } = createDb(config.databaseUrl)
   const clock = overrides.clock ?? systemClock
   const publisher = overrides.publisher ?? new NoopPublisher()
-  const provider = overrides.provider ?? createProvider(config.ai)
   const tokens = new TokenService(config.jwt)
+  const usage = new AiUsageRepository(db)
+  const usageLog = createLogger(config, 'ai-usage')
+  const provider =
+    overrides.provider ??
+    createProvider(config.ai, (event) => {
+      usage
+        .record(clock.now().toISOString().slice(0, 10), config.ai.provider, event)
+        .catch((error: unknown) =>
+          usageLog.warn(
+            { err: error instanceof Error ? error.message : String(error) },
+            'ai usage not recorded',
+          ),
+        )
+    })
 
   const repos: Repos = {
     users: overrides.repos?.users ?? new UsersRepository(db),

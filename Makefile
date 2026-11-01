@@ -8,9 +8,10 @@ export COMPOSE_IGNORE_ORPHANS := 1
 -include .env
 export
 
+AI_COMPOSE   := $(if $(filter openrouter,$(AI)),-f docker-compose.openrouter.yml,)
 COMPOSE_BASE := docker compose -f docker-compose.yml
-COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml
-COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml
+COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE)
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE)
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
@@ -92,7 +93,7 @@ job-appointment-reminders: ## run the appointment reminder job once
 	$(COMPOSE_DEV) exec api pnpm job appointment-reminders
 
 reindex-knowledge: ## re-embed every knowledge article with the configured embedding model
-	$(COMPOSE_DEV) exec api pnpm job reindex-knowledge
+	$(COMPOSE_DEV) --profile tools run --rm --build seed node dist/jobs/run.js reindex-knowledge
 
 test: ## backend unit tests
 	$(COMPOSE_TEST) --profile test run --rm --no-deps backend-test pnpm test

@@ -127,6 +127,13 @@
       "when": 1793494327849,
       "tag": "0017_medications",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793496495169,
+      "tag": "0018_ai_usage",
+      "breakpoints": true
     }
   ]
 }

@@ -125,7 +125,10 @@ change.
 
 ## Local AI
 
-All model work runs on this machine (ADR 0012); nothing is sent to an outside service.
+In development all model work runs on this machine (ADR 0012). The hosted demo uses OpenRouter
+instead (ADR 0022): put `AI=openrouter` and `OPENROUTER_API_KEY` in the root `.env`, then
+`make reset` or `make reindex-knowledge`. Only OpenRouter providers that neither store nor train on
+prompts are used, and the api records tokens and cost per day in `ai_usage`.
 
 | Feature | Where | How |
 |---|---|---|

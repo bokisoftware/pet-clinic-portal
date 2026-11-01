@@ -10,8 +10,15 @@ import {
   type Message,
   type ModelProvider,
   type ToolCall,
+  type UsageListener,
 } from '../provider.js'
 import { parseJson } from '../agents/json.js'
+
+const WireUsage = Type.Object({
+  prompt_tokens: Type.Optional(Type.Number()),
+  completion_tokens: Type.Optional(Type.Number()),
+  cost: Type.Optional(Type.Number()),
+})
 
 type WireToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } }
 
@@ -41,12 +48,7 @@ const ChatResponse = Type.Object({
       }),
     ),
   ),
-  usage: Type.Optional(
-    Type.Object({
-      prompt_tokens: Type.Optional(Type.Number()),
-      completion_tokens: Type.Optional(Type.Number()),
-    }),
-  ),
+  usage: Type.Optional(WireUsage),
 })
 type ChatResponse = Static<typeof ChatResponse>
 
@@ -54,6 +56,7 @@ const EmbeddingsResponse = Type.Object({
   data: Type.Optional(
     Type.Array(Type.Object({ embedding: Type.Array(Type.Number()), index: Type.Number() })),
   ),
+  usage: Type.Optional(WireUsage),
 })
 type EmbeddingsResponse = Static<typeof EmbeddingsResponse>
 
@@ -94,14 +97,20 @@ function parseArguments(raw: string): Record<string, unknown> {
 }
 
 export class OpenAiCompatibleProvider implements ModelProvider {
-  readonly name = 'openai-compatible' as const
+  readonly name: 'openai-compatible' | 'openrouter'
 
   readonly retrievalMaxDistance: number
   readonly rerankMinScore: number
+  readonly rerank?: (query: string, documents: string[]) => Promise<number[]>
 
-  constructor(private readonly config: AiConfig) {
+  constructor(
+    private readonly config: AiConfig,
+    private readonly onUsage: UsageListener = () => undefined,
+  ) {
+    this.name = config.provider === 'openrouter' ? 'openrouter' : 'openai-compatible'
     this.retrievalMaxDistance = config.retrievalMaxDistance
     this.rerankMinScore = config.rerankMinScore
+    if (config.rerank) this.rerank = (query, documents) => this.rerankWithModel(query, documents)
   }
 
   async complete(request: CompleteRequest): Promise<Completion> {
@@ -121,10 +130,20 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     const data: EmbeddingsResponse = await this.post(
       this.config.embedBaseUrl,
       '/embeddings',
-      { model: this.config.embedModel, input: texts.map((text) => `${prefix}${text}`) },
+      {
+        model: this.config.embedModel,
+        input: texts.map((text) => `${prefix}${text}`),
+        ...(this.config.embedDimensions ? { dimensions: this.config.embedDimensions } : {}),
+      },
       EmbeddingsResponse,
       this.config.timeoutMs,
     )
+    this.onUsage({
+      kind: 'embed',
+      inputTokens: data.usage?.prompt_tokens ?? 0,
+      outputTokens: 0,
+      costUsd: data.usage?.cost ?? null,
+    })
     const rows = [...(data.data ?? [])].sort((a, b) => a.index - b.index)
     if (rows.length !== texts.length)
       throw new UpstreamError('The embedding model returned the wrong number of vectors')
@@ -137,7 +156,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     return rows.map((row) => row.embedding)
   }
 
-  async rerank(query: string, documents: string[]): Promise<number[]> {
+  private async rerankWithModel(query: string, documents: string[]): Promise<number[]> {
     if (documents.length === 0) return []
     const data: RerankResponse = await this.post(
       this.config.rerankBaseUrl,
@@ -146,6 +165,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       RerankResponse,
       this.config.timeoutMs,
     )
+    this.onUsage({ kind: 'rerank', inputTokens: 0, outputTokens: 0, costUsd: null })
     const scores = documents.map(() => Number.NEGATIVE_INFINITY)
     for (const result of data.results)
       if (result.index < scores.length) scores[result.index] = result.relevance_score
@@ -163,8 +183,15 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       temperature: 0.2,
     }
     if (this.config.reasoningEffort !== 'none') {
-      body['reasoning_effort'] = this.config.reasoningEffort
-      body['chat_template_kwargs'] = { reasoning_effort: this.config.reasoningEffort }
+      if (this.config.routing) body['reasoning'] = { effort: this.config.reasoningEffort }
+      else {
+        body['reasoning_effort'] = this.config.reasoningEffort
+        body['chat_template_kwargs'] = { reasoning_effort: this.config.reasoningEffort }
+      }
+    }
+    if (this.config.routing) {
+      body['provider'] = this.config.routing
+      body['usage'] = { include: true }
     }
     if (request.json)
       body['response_format'] = {
@@ -184,6 +211,12 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       ChatResponse,
       request.timeoutMs ?? this.config.timeoutMs,
     )
+    this.onUsage({
+      kind: 'chat',
+      inputTokens: data.usage?.prompt_tokens ?? 0,
+      outputTokens: data.usage?.completion_tokens ?? 0,
+      costUsd: data.usage?.cost ?? null,
+    })
     const choice = data.choices?.[0]
     const text = (choice?.message?.content ?? '').trim()
     const toolCalls: ToolCall[] = (choice?.message?.tool_calls ?? []).map((call) => ({
@@ -199,6 +232,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       usage: {
         inputTokens: data.usage?.prompt_tokens ?? 0,
         outputTokens: data.usage?.completion_tokens ?? 0,
+        ...(data.usage?.cost === undefined ? {} : { costUsd: data.usage.cost }),
       },
     }
     if (toolCalls.length > 0) completion.toolCalls = toolCalls

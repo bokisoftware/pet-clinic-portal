@@ -8,6 +8,7 @@ import httpx
 logger = logging.getLogger(__name__)
 
 DEFAULT_MAX_TOKENS = 2000
+OPENROUTER_ROUTING: dict[str, Any] = {"data_collection": "deny", "zdr": True, "sort": "throughput"}
 
 
 class LlmError(Exception):
@@ -34,6 +35,7 @@ class LlmSettings:
     reasoning_effort: str
     timeout_seconds: float
     api_key: str
+    openrouter: bool = False
 
 
 class TruncatedAnswerError(Exception):
@@ -69,7 +71,12 @@ class OpenAiCompatibleClient:
                 "json_schema": {"name": request.schema_name, "schema": request.schema, "strict": False},
             },
         }
-        if self.settings.reasoning_effort != "none":
+        if self.settings.openrouter:
+            body["provider"] = OPENROUTER_ROUTING
+            body["usage"] = {"include": True}
+            if self.settings.reasoning_effort != "none":
+                body["reasoning"] = {"effort": self.settings.reasoning_effort}
+        elif self.settings.reasoning_effort != "none":
             body["reasoning_effort"] = self.settings.reasoning_effort
             body["chat_template_kwargs"] = {"reasoning_effort": self.settings.reasoning_effort}
         return body

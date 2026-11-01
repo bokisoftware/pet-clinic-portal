@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     ai_reasoning_effort: str = "low"
     ai_timeout_seconds: float = Field(default=60.0, gt=0)
     ai_api_key: SecretStr = SecretStr("local")
+    ai_openrouter: bool = False
     retrain_interval_seconds: float = Field(default=3600.0, gt=0)
     untrained_retry_seconds: float = Field(default=120.0, gt=0)
     database_connect_timeout_seconds: int = Field(default=10, ge=1)

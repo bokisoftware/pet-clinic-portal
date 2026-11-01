@@ -1,0 +1,15 @@
+services:
+  api:
+    environment:
+      AI_PROVIDER: openrouter
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY in the root .env}
+  seed:
+    environment:
+      AI_PROVIDER: openrouter
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY in the root .env}
+  insights:
+    environment:
+      AI_BASE_URL: https://openrouter.ai/api/v1
+      AI_CHAT_MODEL: ${OPENROUTER_CHAT_MODEL:-openai/gpt-oss-120b}
+      AI_API_KEY: ${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY in the root .env}
+      AI_OPENROUTER: "true"

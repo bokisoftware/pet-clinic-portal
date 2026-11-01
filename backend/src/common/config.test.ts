@@ -43,4 +43,27 @@ describe('parseConfig', () => {
       expect(message).toContain('PORT')
     }
   })
+
+  it('switches every AI setting to OpenRouter and needs its key', () => {
+    expect(() => parseConfig({ ...base, AI_PROVIDER: 'openrouter' })).toThrow(/OPENROUTER_API_KEY/)
+    const c = parseConfig({ ...base, AI_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'sk-or-test' })
+    expect(c.ai).toMatchObject({
+      provider: 'openrouter',
+      apiKey: 'sk-or-test',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      embedBaseUrl: 'https://openrouter.ai/api/v1',
+      chatModel: 'openai/gpt-oss-120b',
+      embedModel: 'openai/text-embedding-3-small',
+      embedDimensions: 768,
+      embedQueryPrefix: '',
+      rerank: false,
+      routing: { data_collection: 'deny', zdr: true, sort: 'throughput' },
+    })
+    expect(parseConfig(base).ai).toMatchObject({
+      provider: 'fake',
+      rerank: true,
+      routing: null,
+      embedDimensions: null,
+    })
+  })
 })

@@ -13,7 +13,7 @@ export type Completion = {
   text: string
   toolCalls?: ToolCall[]
   json?: unknown
-  usage: { inputTokens: number; outputTokens: number }
+  usage: { inputTokens: number; outputTokens: number; costUsd?: number }
 }
 
 export type CompleteRequest = {
@@ -28,12 +28,16 @@ export type CompleteRequest = {
 export type EmbedPurpose = 'query' | 'document'
 
 export interface ModelProvider {
-  readonly name: 'fake' | 'openai-compatible'
+  readonly name: 'fake' | 'openai-compatible' | 'openrouter'
   readonly retrievalMaxDistance: number
   readonly rerankMinScore?: number
   complete(request: CompleteRequest): Promise<Completion>
   embed(texts: string[], purpose: EmbedPurpose): Promise<number[][]>
   rerank?(query: string, documents: string[]): Promise<number[]>
 }
+
+export type UsageKind = 'chat' | 'embed' | 'rerank'
+export type Usage = { kind: UsageKind; inputTokens: number; outputTokens: number; costUsd: number | null }
+export type UsageListener = (usage: Usage) => void
 
 export const EMBEDDING_DIMENSIONS = 768

@@ -1,3 +1,4 @@
+import { EMBEDDING_DIMENSIONS } from './ai/provider.js'
 import { Type, type Static } from '@sinclair/typebox'
 import { Value } from '@sinclair/typebox/value'
 
@@ -23,7 +24,17 @@ const EnvSchema = Type.Object({
   JWT_ACCESS_TTL: Type.String({ default: '1h' }),
   JWT_REFRESH_TTL: Type.String({ default: '7d' }),
   COOKIE_SECURE: Type.Optional(Type.Boolean()),
-  AI_PROVIDER: Type.Union([Type.Literal('fake'), Type.Literal('openai-compatible')], { default: 'fake' }),
+  AI_PROVIDER: Type.Union(
+    [Type.Literal('fake'), Type.Literal('openai-compatible'), Type.Literal('openrouter')],
+    {
+      default: 'fake',
+    },
+  ),
+  OPENROUTER_API_KEY: Type.String({ default: '' }),
+  OPENROUTER_BASE_URL: Type.String({ default: 'https://openrouter.ai/api/v1' }),
+  OPENROUTER_CHAT_MODEL: Type.String({ default: 'openai/gpt-oss-120b' }),
+  OPENROUTER_EMBED_MODEL: Type.String({ default: 'openai/text-embedding-3-small' }),
+  OPENROUTER_RETRIEVAL_MAX_DISTANCE: Type.Number({ minimum: 0, maximum: 2, default: 0.65 }),
   AI_BASE_URL: Type.String({ default: 'http://llm:8080/v1' }),
   AI_API_KEY: Type.String({ default: '' }),
   AI_CHAT_MODEL: Type.String({ default: 'chat' }),
@@ -56,7 +67,10 @@ type Env = Static<typeof EnvSchema>
 
 export type JwtConfig = { secret: string; accessTtl: string; refreshTtl: string }
 export type AiConfig = {
-  provider: 'fake' | 'openai-compatible'
+  provider: 'fake' | 'openai-compatible' | 'openrouter'
+  rerank: boolean
+  embedDimensions: number | null
+  routing: Record<string, unknown> | null
   baseUrl: string
   apiKey: string
   chatModel: string
@@ -116,6 +130,11 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     throw new ConfigError(`Invalid configuration:\n${lines.join('\n')}`)
   }
   const env = Value.Cast(EnvSchema, converted)
+  if (env.AI_PROVIDER === 'openrouter' && !env.OPENROUTER_API_KEY)
+    throw new ConfigError(
+      'Invalid configuration:\n  OPENROUTER_API_KEY: required when AI_PROVIDER=openrouter',
+    )
+  const openRouter = env.AI_PROVIDER === 'openrouter'
   return {
     env: env.NODE_ENV,
     port: env.PORT,
@@ -123,22 +142,45 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     databaseUrl: env.DATABASE_URL,
     jwt: { secret: env.JWT_SECRET, accessTtl: env.JWT_ACCESS_TTL, refreshTtl: env.JWT_REFRESH_TTL },
     cookieSecure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
-    ai: {
-      provider: env.AI_PROVIDER,
-      baseUrl: env.AI_BASE_URL,
-      apiKey: env.AI_API_KEY,
-      chatModel: env.AI_CHAT_MODEL,
-      reasoningEffort: env.AI_REASONING_EFFORT,
-      timeoutMs: env.AI_TIMEOUT_MS,
-      embedBaseUrl: env.AI_EMBED_BASE_URL,
-      embedModel: env.AI_EMBED_MODEL,
-      embedQueryPrefix: env.AI_EMBED_QUERY_PREFIX,
-      embedDocumentPrefix: env.AI_EMBED_DOCUMENT_PREFIX,
-      retrievalMaxDistance: env.AI_RETRIEVAL_MAX_DISTANCE,
-      rerankBaseUrl: env.AI_RERANK_BASE_URL,
-      rerankModel: env.AI_RERANK_MODEL,
-      rerankMinScore: env.AI_RERANK_MIN_SCORE,
-    },
+    ai: openRouter
+      ? {
+          provider: 'openrouter',
+          rerank: false,
+          embedDimensions: EMBEDDING_DIMENSIONS,
+          routing: { data_collection: 'deny', zdr: true, sort: 'throughput' },
+          baseUrl: env.OPENROUTER_BASE_URL,
+          apiKey: env.OPENROUTER_API_KEY,
+          chatModel: env.OPENROUTER_CHAT_MODEL,
+          reasoningEffort: env.AI_REASONING_EFFORT,
+          timeoutMs: env.AI_TIMEOUT_MS,
+          embedBaseUrl: env.OPENROUTER_BASE_URL,
+          embedModel: env.OPENROUTER_EMBED_MODEL,
+          embedQueryPrefix: '',
+          embedDocumentPrefix: '',
+          retrievalMaxDistance: env.OPENROUTER_RETRIEVAL_MAX_DISTANCE,
+          rerankBaseUrl: '',
+          rerankModel: '',
+          rerankMinScore: env.AI_RERANK_MIN_SCORE,
+        }
+      : {
+          provider: env.AI_PROVIDER,
+          rerank: true,
+          embedDimensions: null,
+          routing: null,
+          baseUrl: env.AI_BASE_URL,
+          apiKey: env.AI_API_KEY,
+          chatModel: env.AI_CHAT_MODEL,
+          reasoningEffort: env.AI_REASONING_EFFORT,
+          timeoutMs: env.AI_TIMEOUT_MS,
+          embedBaseUrl: env.AI_EMBED_BASE_URL,
+          embedModel: env.AI_EMBED_MODEL,
+          embedQueryPrefix: env.AI_EMBED_QUERY_PREFIX,
+          embedDocumentPrefix: env.AI_EMBED_DOCUMENT_PREFIX,
+          retrievalMaxDistance: env.AI_RETRIEVAL_MAX_DISTANCE,
+          rerankBaseUrl: env.AI_RERANK_BASE_URL,
+          rerankModel: env.AI_RERANK_MODEL,
+          rerankMinScore: env.AI_RERANK_MIN_SCORE,
+        },
     assistantDailyLimit: env.ASSISTANT_DAILY_LIMIT,
     jobsEnabled: env.JOBS_ENABLED,
     events: {

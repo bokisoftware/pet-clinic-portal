@@ -62,6 +62,7 @@ class Runtime:
                 reasoning_effort=settings.ai_reasoning_effort,
                 timeout_seconds=settings.ai_timeout_seconds,
                 api_key=settings.ai_api_key.get_secret_value(),
+                openrouter=settings.ai_openrouter,
             )
         )
         self.database_ready = asyncio.Event()
