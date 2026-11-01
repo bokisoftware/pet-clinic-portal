@@ -104,3 +104,19 @@ embeddings, no reranker and usage recorded per day in `ai_usage`. ADR 0022.
 Publishing (organisation, branch protection, CODEOWNERS, project board), the Turnstile keys,
 Cloudflare Access for the admin console, a separate OpenRouter key with a credit limit for records
 import, the video, and the legal-notice question.
+
+## Status
+
+Done: phases 1 to 7, 9 and 10, and the api part of phase 8 (OpenTelemetry in the api, trace
+context through the outbox and Kafka headers, collector, Tempo, Loki, Prometheus, a provisioned
+Grafana dashboard).
+
+Still open:
+
+- Telemetry in billing (.NET), insights and documents (Python), their outboxes carrying
+  `traceparent` back, GlitchTip error tracking, alerts on the global AI budget.
+- The "under the hood" events panel.
+- The documents service in the end-to-end stack, and isolation tests through billing and
+  documents.
+- Axe and visual regression suites in Playwright.
+- Owner-approved estimates (left over from round 5 features).

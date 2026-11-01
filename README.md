@@ -1,12 +1,55 @@
 # Pet Portal
 
-A veterinary practice platform: an owner portal, a clinic portal for vets and an admin console in
-one React app, backed by four services that talk over Kafka. Everything runs in containers; the
-host needs `docker`, `docker compose`, `make` and `git` (plus the .NET 10 SDK and `uv` only to run
-the billing and insights test suites outside their images).
+A veterinary practice management platform: an owner portal, a clinic portal and an admin console
+over five services in three languages, joined by Kafka.
 
-The original build specification is `PET_PORTAL_ARCHITECTURE.md`; decisions that changed it live
-in `docs/adr/`. The plan for the current round is `docs/plans/round-4-platform.md`.
+> **A non-commercial portfolio project and demo.** Every clinic, person and pet is fictional. The
+> public demo has no sign-up, sends no email and only simulates payments. Please don't enter real
+> personal or medical information.
+
+[![ci](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml)
+[![e2e](https://github.com/bojandevelops/petportal/actions/workflows/e2e.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/e2e.yml)
+[![security](https://github.com/bojandevelops/petportal/actions/workflows/security.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/security.yml)
+
+- Latest end-to-end report: https://bojandevelops.github.io/petportal/
+- Video walkthrough: coming with the live demo
+- License: MIT
+
+| Clinic portal | Owner portal on a phone | Tour | Telemetry |
+|---|---|---|---|
+| ![Today in the clinic portal](docs/images/clinic-today.png) | ![Owner home on a phone](docs/images/owner-home-phone.png) | ![Portal tour](docs/images/tour.png) | ![Grafana dashboard](docs/images/grafana.png) |
+
+## Why this project exists
+
+It is a portfolio and a playground for walking through real code and a running system in an
+interview. It deliberately carries more architecture than a clinic needs: a transactional outbox,
+Kafka, CloudEvents with shared contracts, three languages, local and hosted models, telemetry. A
+real clinic would be better served by the api alone as a modular monolith; the services are here to
+show how the seams are cut and tested, not because the load demands them.
+
+## Where to look
+
+| Area | Start with |
+|---|---|
+| TypeScript api | `backend/src/app.ts` (wiring), `backend/src/services/appointments.service.ts`, `backend/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
+| React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
+| .NET billing | `services/billing/src/Billing.Api/Application/Handlers/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs` |
+| Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
+| Python documents | `services/documents/README.md` and its PDF rendering |
+| AI | `backend/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
+| Demo sandbox | `backend/src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing), `backend/src/common/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py`, ADR 0023 |
+| Platform and CI | `docker-compose*.yml`, `Makefile`, `.github/workflows/`, `deploy/` |
+| Security | `SECURITY.md`, `docs/threat-model.md` |
+| Design questions | `docs/design-questions.md`: outbox, delivery, ordering, failures, contracts, the monolith trade-off |
+
+## Team
+
+| Area | Owner | Supported by |
+|---|---|---|
+| Architecture, api, AI, sandbox, telemetry, docs | Lead developer | Everyone for their areas |
+| AI budgets, guard rails, privacy, threat model, security scanning | Security developer | Lead developer |
+| CI, end-to-end, accessibility and visual tests, tutorials | QA engineer | Lead developer |
+| Messaging | Security developer and QA engineer | Lead developer (review) |
 
 ## Architecture
 
@@ -97,6 +140,15 @@ portal. A client the clinic added has no password until they open the invite lin
 the patient page (`/portal/<clinic>/activate`, valid 7 days, one use); signing up with that email
 instead is refused, so knowing someone's email is not enough to see their pet's records. `make seedgen` regenerates `backend/src/domain/seed/generated.json` after a generator
 change.
+
+## Demo mode
+
+`DEMO=1` in the root `.env` turns on the public demo (ADR 0023): the login and sign-up pages become
+"Try the demo", each visitor leases one of 25 private sandbox clinics for two hours and plays both
+the vet and the pet owner, a banner shows the nightly reset and the AI requests left, tours and
+guided scenarios explain each screen, and AI calls are budgeted per session, per network and per
+day. Password login then works only for the admin. How to run it, the budgets and the telemetry
+stack: [`docs/demo-mode.md`](docs/demo-mode.md).
 
 ## What each portal does
 
