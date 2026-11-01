@@ -84,7 +84,7 @@ export function InvoiceDetailPage() {
                     onClick={() => setPaying(true)}
                     data-testid="pay-invoice-button"
                   >
-                    Pay {money(invoice.data.totalCents, invoice.data.currency)}
+                    Simulate payment
                   </Button>
                 )}
               </>

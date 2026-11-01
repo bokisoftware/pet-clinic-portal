@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import type { RouteObject } from 'react-router'
+import { DemoEntryRoute } from '../../app/Router/DemoEntryRoute'
 import { RoleGate } from '../../app/Router/RoleGate'
 import { ActivatePage } from '../../pages/ActivatePage'
 import { OwnerLoginPage } from '../../pages/OwnerLoginPage'
@@ -17,9 +18,16 @@ import { PetDetailPage } from './pages/PetDetailPage'
 import { PetListPage } from './pages/PetListPage'
 
 export const ownerRoutes: RouteObject[] = [
-  { index: true, Component: OwnerLoginPage },
-  { path: 'register', Component: RegisterPage },
-  { path: 'activate', Component: ActivatePage },
+  { index: true, element: createElement(DemoEntryRoute, { page: OwnerLoginPage }) },
+  {
+    path: 'register',
+    element: createElement(DemoEntryRoute, {
+      page: RegisterPage,
+      reason:
+        'Owner sign-up is switched off in the public demo. The sandbox clinic has a pet owner you can play.',
+    }),
+  },
+  { path: 'activate', element: createElement(DemoEntryRoute, { page: ActivatePage }) },
   {
     element: createElement(RoleGate, { role: 'owner' }),
     children: [

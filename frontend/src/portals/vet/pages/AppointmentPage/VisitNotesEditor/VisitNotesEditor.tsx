@@ -14,6 +14,7 @@ import { refineNoteRequest, useCreateRecord, type NoteFormat } from '../../../..
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel'
 import { useStructureVisitNotes } from '../../../../../api/hooks/useVisitNotes'
 import type { Appointment, RecordItem, VisitDraft } from '../../../../../api/types'
+import { DemoWarning } from '../../../../../components/DemoWarning'
 
 type Medication = { name: string; dosage: string; durationDays: string }
 type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string }
@@ -129,6 +130,7 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       className="visit-notes-editor"
       data-testid="visit-notes-editor"
     >
+      <DemoWarning what="notes can be sent to an AI model" />
       <TextField
         label="Raw notes"
         value={notes}

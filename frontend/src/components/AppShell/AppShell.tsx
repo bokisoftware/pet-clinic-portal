@@ -20,6 +20,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import clsx from 'clsx'
 import { useAuth } from '../../auth/useAuth'
 import { homeFor, loginFor } from '../../auth/store'
+import { DemoBanner } from '../DemoBanner'
 import { NotificationBell } from '../NotificationBell'
 import type { Clinic } from '../../api/types'
 import { describeTodayHours } from '../../lib/clinic'
@@ -156,6 +157,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
             <NotificationBell />
           </Stack>
         )}
+        <DemoBanner />
         <Box component="main" className="shell-content">
           <Outlet key={regionalKey()} />
         </Box>

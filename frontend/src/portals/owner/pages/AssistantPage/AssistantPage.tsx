@@ -17,6 +17,7 @@ import { PageHeader } from '../../../../components/PageHeader'
 import { PetAvatar } from '../../../../components/PetAvatar'
 import { ChatPanel } from './ChatPanel'
 import { toShortId, toUuid } from '../../../../lib/ids'
+import { DemoWarning } from '../../../../components/DemoWarning'
 
 type Conversations = Record<string, ChatMessage[]>
 
@@ -87,6 +88,7 @@ export function AssistantPage() {
           </ToggleButtonGroup>
         )}
       </PageHeader>
+      <DemoWarning what="questions are answered by an AI model" />
       {pets.isPending && <LoadingState label="Loading pets" />}
       {pets.isError && (
         <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />

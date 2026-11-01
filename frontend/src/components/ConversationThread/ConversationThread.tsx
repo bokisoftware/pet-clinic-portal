@@ -17,6 +17,7 @@ import { ApiError } from '../../api/client'
 import { formatDateTime } from '../../api/format'
 import type { ConversationDetail } from '../../api/types'
 import { StatusDot } from '../StatusDot'
+import { DemoWarning } from '../DemoWarning'
 
 type Props = {
   detail: ConversationDetail
@@ -139,6 +140,7 @@ export function ConversationThread({
         <Box ref={end} className="end" />
       </Stack>
       <Stack className="composer">
+        <DemoWarning what="messages stay in your sandbox clinic" />
         {error && (
           <Alert severity="error" onClose={() => setError(null)} data-testid="composer-error">
             {error}

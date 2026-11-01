@@ -140,4 +140,42 @@ describe('AppShell', () => {
       expect(screen.queryByRole('navigation', { name: 'Portal navigation' })).not.toBeInTheDocument(),
     )
   })
+
+  it('shows the demo banner with AI requests left and switches to the pet owner in one click', async () => {
+    let switched: unknown = null
+    setSession('tok', { ...vetUser, demo: true })
+    server.use(
+      http.get('/api/v1/demo/session', () =>
+        HttpResponse.json({
+          clinicName: 'Riverside Vets sandbox 01',
+          clinicSlug: 'demo-01',
+          expiresAt: '2026-06-15T12:00:00.000Z',
+          resetsAt: '2026-06-16T03:00:00.000Z',
+          aiCallsLeft: 37,
+          aiExhausted: false,
+          tutorial: {},
+        }),
+      ),
+      http.post('/api/v1/demo/switch', async ({ request }) => {
+        switched = await request.json()
+        return HttpResponse.json({
+          accessToken: 'owner-tok',
+          user: { ...ownerUser, clinicSlug: 'demo-01', demo: true },
+        })
+      }),
+    )
+    const { user } = renderShell()
+    const banner = await screen.findByTestId('demo-banner')
+    expect(banner).toHaveTextContent('Private demo clinic')
+    expect(banner).toHaveTextContent('resets nightly at 03:00 UTC')
+    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('AI requests left: 37')
+    await user.click(within(banner).getByTestId('demo-switch-button'))
+    await waitFor(() => expect(switched).toEqual({ role: 'owner' }))
+    await waitFor(() => expect(getAuthState().user?.role).toBe('owner'))
+  })
+
+  it('shows no demo banner outside demo sessions', () => {
+    renderShell()
+    expect(screen.queryByTestId('demo-banner')).not.toBeInTheDocument()
+  })
 })

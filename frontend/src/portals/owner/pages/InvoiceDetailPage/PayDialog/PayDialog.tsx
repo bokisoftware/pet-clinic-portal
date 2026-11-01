@@ -6,6 +6,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import Typography from '@mui/material/Typography'
 import { ApiError } from '../../../../../api/client'
 
 type Props = { open: boolean; amount: string; busy: boolean; onPay: () => Promise<void>; onClose: () => void }
@@ -35,14 +36,17 @@ export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
       fullWidth
       data-testid="pay-dialog"
     >
-      <DialogTitle>Pay {amount} by card?</DialogTitle>
-      {error && (
-        <DialogContent>
+      <DialogTitle>Simulate paying {amount}?</DialogTitle>
+      <DialogContent className="content">
+        <Typography variant="body2" className="note" data-testid="pay-simulated-note">
+          Payments are simulated. No card is asked for or charged; the invoice is only marked as paid.
+        </Typography>
+        {error && (
           <Alert severity="error" data-testid="pay-error">
             {error}
           </Alert>
-        </DialogContent>
-      )}
+        )}
+      </DialogContent>
       <DialogActions className="actions">
         <Button onClick={onClose} disabled={busy} data-testid="cancel-button">
           Cancel
@@ -53,7 +57,7 @@ export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
           disabled={busy}
           data-testid="confirm-pay-button"
         >
-          {busy ? 'Paying' : `Pay ${amount}`}
+          {busy ? 'Paying' : `Simulate payment of ${amount}`}
         </Button>
       </DialogActions>
     </Dialog>

@@ -1,4 +1,14 @@
 .pay-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .note {
+    color: var(--mui-palette-text-secondary);
+  }
+
   .actions {
     padding: 8px 24px 20px;
   }

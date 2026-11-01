@@ -320,7 +320,8 @@ const filePlugin: AjvPlugin = (ajv) => {
 
 export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: buildLoggerOptions(opts.config),
+    logger: buildLoggerOptions(opts.config, opts.config.demo.ipSalt),
+    trustProxy: opts.config.trustProxy,
     ajv: {
       customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true },
       plugins: [filePlugin],

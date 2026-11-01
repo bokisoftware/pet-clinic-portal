@@ -12,12 +12,15 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
 import { ApiError } from '../../../../../api/client'
+import { fetchSampleLetter } from '../../../../../api/demoAssets'
 import { formatDate } from '../../../../../api/format'
 import { useCreateRecord } from '../../../../../api/hooks/useRecords'
 import { useVetPatientRecordImport } from '../../../../../api/hooks/useVetPatientRecordImport'
 import { FormSheet } from '../../../../../components/FormSheet'
 import { RECORD_KIND_LABEL } from '../../../../../lib/records'
 import { describeData, toCandidate, type RecordCandidate } from '../../../lib/patientRecords'
+import { DemoWarning } from '../../../../../components/DemoWarning'
+import { useAuth } from '../../../../../auth/useAuth'
 
 type Props = { open: boolean; petId: string; onClose: () => void; onImported: (count: number) => void }
 
@@ -27,6 +30,7 @@ const ACCEPT = 'application/pdf,text/plain'
 const MAX_BYTES = 5 * 1024 * 1024
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
+  const { user } = useAuth()
   const extract = useVetPatientRecordImport()
   const createRecord = useCreateRecord(petId)
   const input = useRef<HTMLInputElement>(null)
@@ -61,6 +65,15 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       return
     }
     setFile(next)
+  }
+
+  async function loadSample() {
+    setError(null)
+    try {
+      pick(await fetchSampleLetter())
+    } catch {
+      setError('The sample letter could not be loaded')
+    }
   }
 
   function toggle(index: number) {
@@ -139,6 +152,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       testId="record-import-sheet"
     >
       <Stack className="body">
+        <DemoWarning what="documents are read by an AI model" />
         <input
           ref={input}
           className="file"
@@ -158,6 +172,15 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
           >
             {file ? 'Choose another file' : 'Choose file'}
           </Button>
+          {user?.demo && !file && (
+            <Button
+              disabled={extract.isPending || saving}
+              onClick={() => void loadSample()}
+              data-testid="use-sample-letter-button"
+            >
+              Use the sample referral letter
+            </Button>
+          )}
           {file && (
             <Typography variant="body2" className="file-name" noWrap data-testid="import-file-name">
               {file.name}

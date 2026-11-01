@@ -1,6 +1,7 @@
 import createClient, { type Middleware } from 'openapi-fetch'
 import type { paths } from './client.generated'
 import { clearSession, getAccessToken, sessionGeneration, setSession } from '../auth/store'
+import { AI_FALLBACK_HEADER, markAiFallback } from '../lib/aiFallback'
 
 export type ApiErrorBody = { error: { code: string; message: string; details?: unknown } }
 
@@ -109,6 +110,7 @@ export const authMiddleware: Middleware = {
     return request
   },
   async onResponse({ response, id, request }) {
+    if (response.headers.get(AI_FALLBACK_HEADER)) markAiFallback()
     const clone = pendingClones.get(id)
     pendingClones.delete(id)
     if (response.status !== 401 || !clone || request.url.includes(AUTH_PREFIX)) return response

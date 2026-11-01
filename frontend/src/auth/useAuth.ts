@@ -14,6 +14,8 @@ import {
   type RegisterInput,
   type SignupInput,
 } from '../api/hooks/useAuthApi'
+import { startDemoRequest, switchDemoRequest, type DemoRole } from '../api/hooks/useDemo'
+import { resetAiFallback } from '../lib/aiFallback'
 import { endSession, getAuthState, setSession, subscribeAuth } from './store'
 
 let bootstrapped = false
@@ -56,11 +58,20 @@ export function useAuth() {
     return start(await switchRoleRequest(role))
   }
 
+  async function startDemo(turnstileToken?: string) {
+    resetAiFallback()
+    return start(await startDemoRequest(turnstileToken))
+  }
+
+  async function switchDemo(role: DemoRole) {
+    return start(await switchDemoRequest(role))
+  }
+
   async function logout() {
     endSession()
     queryClient.clear()
     await logoutRequest().catch(() => undefined)
   }
 
-  return { ...state, login, register, signup, activate, switchRole, logout }
+  return { ...state, login, register, signup, activate, switchRole, startDemo, switchDemo, logout }
 }

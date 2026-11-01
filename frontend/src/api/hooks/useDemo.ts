@@ -1,0 +1,49 @@
+import { useEffect, useSyncExternalStore } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { aiFallbackUsed, subscribeAiFallback } from '../../lib/aiFallback'
+import { api, unwrap } from '../client'
+import type { AuthResult } from './useAuthApi'
+
+export type DemoRole = 'vet' | 'owner'
+export type TutorialPortal = 'owner' | 'vet' | 'admin'
+export type TutorialState = 'finished' | 'skipped'
+
+const SESSION_REFRESH_MS = 60 * 1000
+
+export function useDemoConfig() {
+  return useQuery({
+    queryKey: ['demo', 'config'],
+    staleTime: Infinity,
+    retry: 1,
+    queryFn: async () => unwrap(await api.GET('/api/v1/demo/config')),
+  })
+}
+
+export function useDemoSession(enabled: boolean) {
+  const queryClient = useQueryClient()
+  const fellBack = useSyncExternalStore(subscribeAiFallback, aiFallbackUsed, aiFallbackUsed)
+  useEffect(() => {
+    if (fellBack) void queryClient.invalidateQueries({ queryKey: ['demo', 'session'] })
+  }, [fellBack, queryClient])
+  return useQuery({
+    queryKey: ['demo', 'session'],
+    enabled,
+    refetchInterval: SESSION_REFRESH_MS,
+    queryFn: async () => unwrap(await api.GET('/api/v1/demo/session')),
+  })
+}
+
+export async function startDemoRequest(turnstileToken: string | undefined): Promise<AuthResult> {
+  const body = turnstileToken === undefined ? {} : { turnstileToken }
+  return unwrap(await api.POST('/api/v1/demo/start', { body }))
+}
+
+export async function switchDemoRequest(role: DemoRole): Promise<AuthResult> {
+  return unwrap(await api.POST('/api/v1/demo/switch', { body: { role } }))
+}
+
+export async function saveTutorialRequest(portal: TutorialPortal, state: TutorialState | null) {
+  return unwrap(
+    await api.PUT('/api/v1/demo/tutorial/{portal}', { params: { path: { portal } }, body: { state } }),
+  )
+}

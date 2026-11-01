@@ -25,6 +25,7 @@ const EnvSchema = Type.Object({
   JWT_ACCESS_TTL: Type.String({ default: '1h' }),
   JWT_REFRESH_TTL: Type.String({ default: '7d' }),
   COOKIE_SECURE: Type.Optional(Type.Boolean()),
+  TRUST_PROXY: Type.Boolean({ default: false }),
   AI_PROVIDER: Type.Union(
     [Type.Literal('fake'), Type.Literal('openai-compatible'), Type.Literal('openrouter')],
     {
@@ -132,6 +133,7 @@ export type Config = {
   databaseUrl: string
   jwt: JwtConfig
   cookieSecure: boolean
+  trustProxy: boolean
   ai: AiConfig
   assistantDailyLimit: number
   jobsEnabled: boolean
@@ -180,6 +182,7 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     databaseUrl: env.DATABASE_URL,
     jwt: { secret: env.JWT_SECRET, accessTtl: env.JWT_ACCESS_TTL, refreshTtl: env.JWT_REFRESH_TTL },
     cookieSecure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
+    trustProxy: env.TRUST_PROXY,
     ai: openRouter
       ? {
           provider: 'openrouter',

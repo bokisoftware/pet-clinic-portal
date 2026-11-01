@@ -71,11 +71,11 @@ describe('owner InvoiceDetailPage', () => {
     expect(screen.getByTestId('back-to-invoices-link')).toHaveAttribute('href', '/portal/north-paws/invoices')
   })
 
-  it('pays an issued invoice by card and shows it as paid', async () => {
+  it('simulates paying an issued invoice and shows it as paid', async () => {
     const { user } = renderInvoice(issuedInvoice.id)
     await user.click(await screen.findByTestId('pay-invoice-button'))
     const dialog = await screen.findByTestId('pay-dialog')
-    expect(within(dialog).getByText(/Pay .*85\.00 by card\?/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/Simulate paying .*85\.00\?/)).toBeInTheDocument()
     await user.click(within(dialog).getByTestId('confirm-pay-button'))
     await waitFor(() => expect(screen.getByTestId('invoice-status')).toHaveTextContent('Paid'))
     expect(payBodies).toEqual([{ method: 'card' }])

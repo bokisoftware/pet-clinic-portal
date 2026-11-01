@@ -22,7 +22,7 @@ SANDBOX_HISTORY_DAYS = 365
 SANDBOX_RANDOM_OWNERS = 3
 SANDBOX_TIMEZONE = "Europe/London"
 DAILY_HOURS: Hours = {day: ("08:00", "18:00") for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun")}
-PEPPER_OUTCOMES = ("completed", "no_show", "completed", "no_show", "no_show", "completed", "no_show")
+PEPPER_OUTCOMES = ("no_show", "completed", "no_show", "no_show", "completed", "no_show", "no_show")
 BISCUIT_WEIGHTS = (12.3, 12.5, 12.4, 12.6, 12.4, 12.5)
 BISCUIT_ANOMALY_KG = 13.8
 
@@ -240,7 +240,7 @@ class SandboxBuilder:
             "08:00",
             status="confirmed",
             reason="Annual check-up",
-            lead=40,
+            lead=60,
         )
 
     def random_owners(self, vets: list[Vet]) -> None:

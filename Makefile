@@ -9,9 +9,10 @@ export COMPOSE_IGNORE_ORPHANS := 1
 export
 
 AI_COMPOSE   := $(if $(filter openrouter,$(AI)),-f docker-compose.openrouter.yml,)
+DEMO_COMPOSE := $(if $(filter 1 true,$(DEMO)),-f docker-compose.demo.yml,)
 COMPOSE_BASE := docker compose -f docker-compose.yml
-COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE)
-COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE)
+COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE)
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE)
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
@@ -19,7 +20,7 @@ PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 .PHONY: help up serve down reset logs shell-api shell-web migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders test test-int test-web test-e2e test-all \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps build \
-        serve coverage seedgen meddata meddata-check kube-images kube-check kube-up kube-down podman-images podman-up podman-down
+        serve coverage demo-reset demo-assets seedgen meddata meddata-check kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
@@ -122,6 +123,13 @@ coverage: ## coverage with enforced minimums for every package (billing needs th
 	$(MAKE) -C services/insights check
 	$(MAKE) -C services/documents check
 	docker run --rm -v $(CURDIR):/repo -w /repo/tools/seedgen python:3.12-slim sh -c "./check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"
+
+demo-reset: ## nightly demo reset: rebuild every sandbox from the seed and serve again (cron: 0 3 * * * UTC)
+	$(MAKE) reset
+	$(MAKE) serve
+
+demo-assets: ## render the sample referral letter the demo offers for records import
+	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/demo:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
 
 seedgen: ## regenerate backend/src/domain/seed/generated.json from tools/seedgen
 	cd tools/seedgen && PYTHONPATH=src python3 -m seedgen --manifest ../../backend/src/domain/seed/manifest.json --out ../../backend/src/domain/seed/generated.json
