@@ -20,6 +20,7 @@ export const outboxEvents = pgTable(
     topic: text('topic').notNull(),
     messageKey: text('message_key').notNull(),
     envelope: jsonb('envelope').$type<CloudEvent>().notNull(),
+    traceparent: text('traceparent'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     attempts: integer('attempts').notNull().default(0),

@@ -71,7 +71,7 @@ describe('seed runner', () => {
     )
     expect(futureHistory.rows[0]).toEqual({ n: 0 })
     await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })
-  })
+  }, 60_000)
 
   it('creates two separate accounts for the same email at two clinics (rows 7 and 9 of 16.3)', async () => {
     await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false })

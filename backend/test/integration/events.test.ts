@@ -11,7 +11,7 @@ import type { CloudEvent } from '../../src/domain/schema/outbox.js'
 import { OutboxRelay } from '../../src/jobs/outbox-relay.job.js'
 import { buildTestApp } from '../helpers/app.js'
 import { authHeader } from '../helpers/auth.js'
-import { manifest, seedAll } from '../helpers/seed.js'
+import { manifest, seedAll, seedPet } from '../helpers/seed.js'
 
 const CONTRACTS = new URL('../../../contracts/events/', import.meta.url)
 
@@ -234,5 +234,17 @@ describe('domain events through the transactional outbox', () => {
       const parsed: unknown = JSON.parse(readFileSync(new URL(`examples/${file}`, CONTRACTS), 'utf8'))
       expect(validateEnvelope(parsed), `${file}: ${JSON.stringify(validateEnvelope.errors)}`).toBe(true)
     }
+  })
+
+  it('copies the traceparent the SQL commenter adds to a statement into the outbox row', async () => {
+    const traceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
+    const pet = seedPet('max').id
+    await app.deps.db.execute(
+      sql.raw(`update pets set name = 'Maximus' where id = '${pet}' /*traceparent='${traceparent}'*/`),
+    )
+    const events = await outbox()
+    expect(events.at(-1)).toMatchObject({ topic: 'petportal.pets', traceparent })
+    await app.deps.db.execute(sql.raw(`update pets set name = 'Max' where id = '${pet}'`))
+    expect((await outbox()).at(-1)?.traceparent).toBeNull()
   })
 })

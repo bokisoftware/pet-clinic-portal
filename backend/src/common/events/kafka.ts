@@ -1,12 +1,13 @@
 import { CompressionTypes, Kafka, logLevel, Partitioners, type Consumer, type Producer } from 'kafkajs'
 
-export type OutgoingMessage = { topic: string; key: string; value: string }
+export type OutgoingMessage = { topic: string; key: string; value: string; traceparent?: string | null }
 export type IncomingMessage = {
   topic: string
   partition: number
   offset: string
   key: string | null
   value: string
+  traceparent: string | undefined
 }
 export type MessageHandler = (message: IncomingMessage) => Promise<void>
 
@@ -60,10 +61,14 @@ export class KafkaEventBus implements EventPublisher {
   async publish(messages: OutgoingMessage[]): Promise<void> {
     if (messages.length === 0) return
     const producer = await this.connectedProducer()
-    const byTopic = new Map<string, { key: string; value: string }[]>()
+    const byTopic = new Map<string, { key: string; value: string; headers?: Record<string, string> }[]>()
     for (const m of messages) {
       const list = byTopic.get(m.topic) ?? []
-      list.push({ key: m.key, value: m.value })
+      list.push(
+        m.traceparent
+          ? { key: m.key, value: m.value, headers: { traceparent: m.traceparent } }
+          : { key: m.key, value: m.value },
+      )
       byTopic.set(m.topic, list)
     }
     await producer.sendBatch({
@@ -87,6 +92,7 @@ export class KafkaEventBus implements EventPublisher {
             offset: message.offset,
             key: message.key?.toString() ?? null,
             value: message.value.toString(),
+            traceparent: message.headers?.['traceparent']?.toString(),
           })
         },
       })

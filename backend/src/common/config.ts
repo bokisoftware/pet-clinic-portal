@@ -255,6 +255,15 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
   }
 }
 
+export type TelemetryConfig = { endpoint: string | null; serviceName: string }
+
+export function loadTelemetryConfig(): TelemetryConfig {
+  return {
+    endpoint: process.env['OTEL_EXPORTER_OTLP_ENDPOINT'] || null,
+    serviceName: process.env['OTEL_SERVICE_NAME'] || 'api',
+  }
+}
+
 export function loadConfig(): Config {
   return parseConfig(process.env)
 }

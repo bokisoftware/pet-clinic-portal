@@ -1,0 +1,54 @@
+services:
+  api:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: api
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=local
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.138.0
+    profiles: [telemetry]
+    command: ['--config=/etc/otelcol/config.yaml']
+    volumes:
+      - ./deploy/telemetry/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+
+  tempo:
+    image: grafana/tempo:2.9.0
+    profiles: [telemetry]
+    command: ['-config.file=/etc/tempo.yaml']
+    volumes:
+      - ./deploy/telemetry/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+
+  loki:
+    image: grafana/loki:3.5.7
+    profiles: [telemetry]
+    command: ['-config.file=/etc/loki/config.yaml']
+    volumes:
+      - ./deploy/telemetry/loki.yaml:/etc/loki/config.yaml:ro
+      - loki_data:/loki
+
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    profiles: [telemetry]
+    command: ['--config.file=/etc/prometheus/prometheus.yml', '--storage.tsdb.retention.time=3d']
+    volumes:
+      - ./deploy/telemetry/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:12.2.1
+    profiles: [telemetry]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./deploy/telemetry/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/telemetry/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  tempo_data:
+  loki_data:

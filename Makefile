@@ -10,9 +10,10 @@ export
 
 AI_COMPOSE   := $(if $(filter openrouter,$(AI)),-f docker-compose.openrouter.yml,)
 DEMO_COMPOSE := $(if $(filter 1 true,$(DEMO)),-f docker-compose.demo.yml,)
+TELEMETRY_COMPOSE := $(if $(filter 1 true,$(TELEMETRY)),-f docker-compose.telemetry.yml,)
 COMPOSE_BASE := docker compose -f docker-compose.yml
-COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE)
-COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE)
+COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE)
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE)
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
@@ -33,6 +34,7 @@ up: backend/.env ## db + kafka + local models + api (watch) + web (vite)
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
+	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d otel-collector tempo loki prometheus grafana)
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing insights documents llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web

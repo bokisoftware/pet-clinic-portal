@@ -20,6 +20,7 @@ function event(n: number): OutboxEvent {
       datacontenttype: 'application/json',
       data: { n },
     },
+    traceparent: n === 1 ? '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' : null,
     createdAt: new Date(),
     publishedAt: null,
     attempts: 0,
@@ -76,7 +77,12 @@ describe('OutboxRelay', () => {
     expect(await relay.drainOnce()).toBe(5)
     expect(publisher.sent.map((batch) => batch.length)).toEqual([2, 2, 1])
     const first = publisher.sent[0]?.[0]
-    expect(first).toMatchObject({ topic: 'petportal.appointments', key: 'key-1' })
+    expect(first).toMatchObject({
+      topic: 'petportal.appointments',
+      key: 'key-1',
+      traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
+    })
+    expect(publisher.sent[0]?.[1]?.traceparent).toBeNull()
     expect(JSON.parse(first?.value ?? '{}')).toMatchObject({ id: 'e-1', data: { n: 1 } })
     expect(await outbox.countPending()).toBe(0)
   })

@@ -35,6 +35,7 @@ export class OutboxRelay {
             topic: event.topic,
             key: event.messageKey,
             value: JSON.stringify(event.envelope),
+            traceparent: event.traceparent,
           })),
         )
       })

@@ -1,4 +1,5 @@
 import type { EventsConfig } from '../common/config.js'
+import { consumeWithTrace } from '../common/tracing.js'
 import {
   KafkaEventBus,
   reconnectDelay,
@@ -69,11 +70,18 @@ export function startEventPlatform(
         ...CONSUMED_TOPICS.map((topic) => ({ topic, partitions: 3 })),
       ])
       relay.start()
-      await bus.subscribe(CONSUMER_GROUP, CONSUMED_TOPICS, async (message) => {
-        const outcome = await deps.platformEvents.handle(message.value)
-        if (outcome === 'invalid')
-          log.warn({ topic: message.topic, key: message.key }, 'invalid platform event')
-      })
+      await bus.subscribe(CONSUMER_GROUP, CONSUMED_TOPICS, async (message) =>
+        consumeWithTrace(
+          `${message.topic} process`,
+          message.traceparent,
+          { 'messaging.system': 'kafka', 'messaging.destination.name': message.topic },
+          async () => {
+            const outcome = await deps.platformEvents.handle(message.value)
+            if (outcome === 'invalid')
+              log.warn({ topic: message.topic, key: message.key }, 'invalid platform event')
+          },
+        ),
+      )
       log.info({ brokers: config.brokers }, 'event platform started')
     } catch (error) {
       const delay = reconnectDelay(attempt)

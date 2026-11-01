@@ -46,6 +46,7 @@ import { DemoRepository, type DemoRepo } from './domain/repositories/demo.reposi
 import { BudgetedProvider } from './common/ai/budgeted.provider.js'
 import { FakeProvider } from './common/ai/providers/fake.provider.js'
 import { registerDemoGuard } from './common/demo-guard.js'
+import { registerMetrics } from './common/metrics.js'
 import { currentContext } from './common/request-context.js'
 import { NoHumanCheck, TurnstileCheck } from './common/turnstile.js'
 import { demoController } from './controllers/demo.controller.js'
@@ -363,6 +364,10 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     publisher: opts.overrides?.publisher ?? new SocketIoPublisher(app.io),
   })
   app.decorate('deps', deps)
+  registerMetrics({
+    outboxPending: () => deps.repos.outbox.countPending(),
+    aiToday: () => deps.repos.demo.dailySpend(deps.clock.now().toISOString().slice(0, 10)),
+  })
   app.decorate(
     'activeUsers',
     new ActiveUsers(async (userId) => {
