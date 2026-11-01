@@ -1,11 +1,11 @@
 from collections import Counter
 from collections.abc import Sequence
-from typing import Annotated
+from typing import Annotated, Final
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
-from insights.analytics.demand_forecast import METHOD, WEEKDAY_LABELS, forecast_demand
+from insights.analytics.demand_forecast import INTERVAL_COVERAGE, METHOD, WEEKDAY_LABELS, forecast_demand
 from insights.analytics.local_time import local_date
 from insights.analytics.no_show_stats import RateBucket, no_show_stats
 from insights.analytics.retention import retention
@@ -32,7 +32,7 @@ from insights.projection.records import AppointmentRecord
 
 router = APIRouter(prefix="/clinics", tags=["clinics"])
 
-CLINIC_ERRORS = error_responses(400, 401, 403, 404, 503)
+CLINIC_ERRORS: Final = error_responses(400, 401, 403, 404, 503)
 
 
 async def load_clinic(
@@ -82,7 +82,7 @@ async def clinic_forecast(
         timezone=timezone,
         today=today,
         method=METHOD,
-        interval=0.8,
+        interval=INTERVAL_COVERAGE,
         days=[
             ForecastDayOut(
                 date=day.day,

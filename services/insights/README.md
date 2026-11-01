@@ -82,7 +82,8 @@ make check
 
 `make check` runs `ruff check`, `ruff format --check`, `mypy --strict` and pytest with coverage
 (at least 85%). `make test-unit` skips the tests marked `integration`. Contract tests read the JSON
-Schemas from `../../contracts/events`.
+Schemas from `../../contracts/events`. After changing a route or a response model, run `make openapi`
+to rewrite `openapi.json` (a test fails while it is stale), then regenerate the frontend client.
 
 ## Retrieval evaluation
 

@@ -1,7 +1,8 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any, Final, Literal
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from markupsafe import Markup
 
@@ -25,6 +26,16 @@ SECTIONS: Final[dict[TemplateKind, tuple[str, ...]]] = {
     ),
     "invoice": ("lines", "payment"),
 }
+
+TEMPLATE_FILES: Final[dict[TemplateKind, str]] = {
+    "visit_report": "report.html.j2",
+    "invoice": "invoice.html.j2",
+}
+PLACEHOLDER_CLINIC_NAME: Final = "Your clinic"
+DEFAULT_CURRENCY: Final = "EUR"
+DEFAULT_PAYMENT_METHOD: Final = "card"
+FALLBACK_TIMEZONE: Final = "UTC"
+MAX_ADDRESS_LINES: Final = 4
 
 MODALITY: Final = {"xray": "X-ray", "ultrasound": "Ultrasound", "ct": "CT", "mri": "MRI", "other": "Imaging"}
 
@@ -102,7 +113,7 @@ def text(value: Any) -> str:
 def letterhead_with_defaults(saved: Letterhead | None, clinic_name: str, address: str) -> Letterhead:
     if saved is not None:
         return saved
-    lines = [line.strip() for line in address.split(",") if line.strip()][:4]
+    lines = [line.strip() for line in address.split(",") if line.strip()][:MAX_ADDRESS_LINES]
     return Letterhead(clinic_name=clinic_name, address_lines=lines)
 
 
@@ -120,79 +131,114 @@ def snippets(spec: TemplateSpec, context: dict[str, Any]) -> tuple[Markup, Marku
     return render_snippet(spec.intro, context), render_snippet(spec.closing, context)
 
 
-def report_records(records: list[dict[str, Any]]) -> dict[str, list[Any]]:
-    grouped: dict[str, list[Any]] = {
-        key: []
-        for key in (
-            "visits",
-            "summaries",
-            "medications",
-            "vaccinations",
-            "labs",
-            "imaging",
-            "procedures",
-            "weights",
-            "notes",
-        )
+type RecordGroups = dict[str, list[Any]]
+type RecordCollector = Callable[[RecordGroups, dict[str, Any], dict[str, Any]], None]
+
+RECORD_GROUPS: Final = (
+    "visits",
+    "summaries",
+    "medications",
+    "vaccinations",
+    "labs",
+    "imaging",
+    "procedures",
+    "weights",
+    "notes",
+)
+LAB_FLAGS: Final = {"high": "High", "low": "Low"}
+
+
+def medication_line(data: Any) -> dict[str, Any]:
+    fields: dict[str, Any] = data if isinstance(data, dict) else {}
+    return {
+        "name": text(fields.get("name")),
+        "dosage": text(fields.get("dosage")),
+        "days": fields.get("durationDays"),
     }
+
+
+def collect_visit(groups: RecordGroups, record: dict[str, Any], data: dict[str, Any]) -> None:
+    groups["visits"].append(
+        {"diagnosis": text(data.get("diagnosis")), "follow_up": date_text(data.get("followUpAt"))}
+    )
+    groups["medications"].extend(medication_line(item) for item in data.get("medications") or [])
+    if text(record.get("summary")):
+        groups["summaries"].append(text(record.get("summary")))
+
+
+def collect_medication(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    groups["medications"].append(medication_line(data))
+
+
+def collect_vaccination(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    groups["vaccinations"].append(
+        {"vaccine": text(data.get("vaccine")), "next_due": date_text(data.get("nextDueAt"))}
+    )
+
+
+def collect_lab(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    groups["labs"].append(
+        {
+            "test": text(data.get("test")),
+            "result": f"{text(data.get('result'))} {text(data.get('unit'))}".strip(),
+            "range": text(data.get("referenceRange")),
+            "flag": LAB_FLAGS.get(str(data.get("flag")), ""),
+        }
+    )
+
+
+def collect_imaging(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    title = f"{MODALITY.get(str(data.get('modality')), 'Imaging')}, {text(data.get('region'))}"
+    groups["imaging"].append({"title": title, "findings": text(data.get("findings"))})
+
+
+def collect_procedure(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    groups["procedures"].append({"procedure": text(data.get("procedure")), "notes": text(data.get("notes"))})
+
+
+def collect_weight(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    groups["weights"].append(f"{data.get('kg')} kg")
+
+
+def collect_note(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    groups["notes"].append(text(data.get("text")))
+
+
+def collect_allergy(groups: RecordGroups, _: dict[str, Any], data: dict[str, Any]) -> None:
+    reaction = text(data.get("reaction"))
+    groups["notes"].append(
+        f"Allergic to {text(data.get('substance'))}" + (f": {reaction}" if reaction else "")
+    )
+
+
+COLLECTORS: Final[dict[str, RecordCollector]] = {
+    "visit": collect_visit,
+    "medication": collect_medication,
+    "vaccination": collect_vaccination,
+    "lab": collect_lab,
+    "imaging": collect_imaging,
+    "procedure": collect_procedure,
+    "weight": collect_weight,
+    "note": collect_note,
+    "allergy": collect_allergy,
+}
+
+
+def report_records(records: list[dict[str, Any]]) -> RecordGroups:
+    groups: RecordGroups = {key: [] for key in RECORD_GROUPS}
     for record in records:
-        kind = record.get("kind")
+        collect = COLLECTORS.get(str(record.get("kind")))
         raw = record.get("data")
-        data: dict[str, Any] = raw if isinstance(raw, dict) else {}
-        if kind == "visit":
-            grouped["visits"].append(
-                {"diagnosis": text(data.get("diagnosis")), "follow_up": date_text(data.get("followUpAt"))}
-            )
-            for medication in data.get("medications") or []:
-                grouped["medications"].append(
-                    {
-                        "name": text(medication.get("name")),
-                        "dosage": text(medication.get("dosage")),
-                        "days": medication.get("durationDays"),
-                    }
-                )
-            if text(record.get("summary")):
-                grouped["summaries"].append(text(record.get("summary")))
-        elif kind == "medication":
-            grouped["medications"].append(
-                {
-                    "name": text(data.get("name")),
-                    "dosage": text(data.get("dosage")),
-                    "days": data.get("durationDays"),
-                }
-            )
-        elif kind == "vaccination":
-            grouped["vaccinations"].append(
-                {"vaccine": text(data.get("vaccine")), "next_due": date_text(data.get("nextDueAt"))}
-            )
-        elif kind == "lab":
-            unit = text(data.get("unit"))
-            flag = data.get("flag")
-            grouped["labs"].append(
-                {
-                    "test": text(data.get("test")),
-                    "result": f"{text(data.get('result'))} {unit}".strip(),
-                    "range": text(data.get("referenceRange")),
-                    "flag": {"high": "High", "low": "Low"}.get(str(flag), ""),
-                }
-            )
-        elif kind == "imaging":
-            title = f"{MODALITY.get(str(data.get('modality')), 'Imaging')}, {text(data.get('region'))}"
-            grouped["imaging"].append({"title": title, "findings": text(data.get("findings"))})
-        elif kind == "procedure":
-            grouped["procedures"].append(
-                {"procedure": text(data.get("procedure")), "notes": text(data.get("notes"))}
-            )
-        elif kind == "weight":
-            grouped["weights"].append(f"{data.get('kg')} kg")
-        elif kind == "note":
-            grouped["notes"].append(text(data.get("text")))
-        elif kind == "allergy":
-            reaction = text(data.get("reaction"))
-            grouped["notes"].append(
-                f"Allergic to {text(data.get('substance'))}" + (f": {reaction}" if reaction else "")
-            )
-    return grouped
+        if collect is not None:
+            collect(groups, record, raw if isinstance(raw, dict) else {})
+    return groups
+
+
+def clinic_zone(name: str) -> ZoneInfo:
+    try:
+        return ZoneInfo(name or FALLBACK_TIMEZONE)
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo(FALLBACK_TIMEZONE)
 
 
 def report_context(data: dict[str, Any], spec: TemplateSpec, today: date) -> dict[str, Any]:
@@ -201,7 +247,7 @@ def report_context(data: dict[str, Any], spec: TemplateSpec, today: date) -> dic
     pet = data.get("pet", {})
     owner = data.get("owner", {})
     vet = data.get("vet", {})
-    zone = ZoneInfo(text(clinic.get("timezone")) or "UTC")
+    zone = clinic_zone(text(clinic.get("timezone")))
     starts = parse_instant(appointment.get("startsAt"))
     when = starts.astimezone(zone) if starts else None
     species = text(pet.get("species"))
@@ -236,10 +282,30 @@ def report_context(data: dict[str, Any], spec: TemplateSpec, today: date) -> dic
     }
 
 
+def invoice_line(line: dict[str, Any], currency: str) -> dict[str, Any]:
+    return {
+        "description": text(line.get("description")),
+        "quantity": line.get("quantity", 1),
+        "unit_price": money(line.get("unitPriceCents"), currency),
+        "total": money(line.get("totalCents"), currency),
+    }
+
+
+def payment_context(payment: Any, currency: str) -> dict[str, Any] | None:
+    if not isinstance(payment, dict):
+        return None
+    return {
+        "amount": money(payment.get("amountCents"), text(payment.get("currency")) or currency),
+        "method": text(payment.get("method")) or DEFAULT_PAYMENT_METHOD,
+        "reference": text(payment.get("reference")),
+        "paid_at": date_text(payment.get("paidAt")) or "",
+    }
+
+
 def invoice_context(
     invoice: dict[str, Any], visit: dict[str, Any] | None, spec: TemplateSpec, today: date
 ) -> dict[str, Any]:
-    currency = text(invoice.get("currency")) or "EUR"
+    currency = text(invoice.get("currency")) or DEFAULT_CURRENCY
     owner_name = text((visit or {}).get("owner", {}).get("displayName"))
     vet_name = text((visit or {}).get("vet", {}).get("displayName"))
     clinic_name = text(invoice.get("clinicName")) or text((visit or {}).get("clinic", {}).get("name"))
@@ -248,7 +314,6 @@ def invoice_context(
         pet_name, text((visit or {}).get("pet", {}).get("species")), owner_name, vet_name, clinic_name, today
     )
     intro, closing = snippets(spec, context)
-    payment = invoice.get("payment")
     status = text(invoice.get("status")).replace("_", " ").capitalize()
     return {
         "title": f"Invoice {text(invoice.get('number'))}",
@@ -258,23 +323,8 @@ def invoice_context(
             "service_date": date_text(invoice.get("serviceDate")) or "",
             "issued_at": date_text(invoice.get("issuedAt")),
             "total": money(invoice.get("totalCents"), currency),
-            "lines": [
-                {
-                    "description": text(line.get("description")),
-                    "quantity": line.get("quantity", 1),
-                    "unit_price": money(line.get("unitPriceCents"), currency),
-                    "total": money(line.get("totalCents"), currency),
-                }
-                for line in invoice.get("lines") or []
-            ],
-            "payment": {
-                "amount": money(payment.get("amountCents"), text(payment.get("currency")) or currency),
-                "method": text(payment.get("method")) or "card",
-                "reference": text(payment.get("reference")),
-                "paid_at": date_text(payment.get("paidAt")) or "",
-            }
-            if isinstance(payment, dict)
-            else None,
+            "lines": [invoice_line(line, currency) for line in invoice.get("lines") or []],
+            "payment": payment_context(invoice.get("payment"), currency),
         },
         "owner": {"name": owner_name or "Pet owner"},
         "pet": {"name": pet_name},
@@ -290,7 +340,7 @@ SAMPLE_REPORT: Final[dict[str, Any]] = {
         "reason": "Limping on the front leg since the weekend",
         "triageNote": "No red flags in the description.",
     },
-    "clinic": {"name": "Your clinic", "timezone": "UTC"},
+    "clinic": {"name": PLACEHOLDER_CLINIC_NAME, "timezone": FALLBACK_TIMEZONE},
     "pet": {"name": "Max", "species": "dog", "breed": "Labrador Retriever", "microchip": "985112010000001"},
     "owner": {"displayName": "Mia Walker"},
     "vet": {"displayName": "Dr. Ana Novak"},
@@ -326,7 +376,7 @@ SAMPLE_INVOICE: Final[dict[str, Any]] = {
     "number": "INV-2026-0001",
     "status": "issued",
     "petName": "Max",
-    "clinicName": "Your clinic",
+    "clinicName": PLACEHOLDER_CLINIC_NAME,
     "serviceDate": "2026-11-02",
     "issuedAt": "2026-11-02T12:00:00Z",
     "currency": "EUR",

@@ -3,7 +3,7 @@ from typing import Any
 
 from starlette.types import Message, Receive, Scope, Send
 
-from insights.api.upload_limit import UploadSizeLimitMiddleware
+from insights.api.upload_limit import UploadLimit, UploadSizeLimitMiddleware, size_label, too_large_message
 
 PATH = "/api/insights/records/extract"
 
@@ -44,7 +44,8 @@ async def call(scope: Scope, receive: Receive) -> tuple[InnerApp, list[Message]]
     async def send(message: Message) -> None:
         sent.append(message)
 
-    await UploadSizeLimitMiddleware(inner, path=PATH, max_body_bytes=100)(scope, receive, send)
+    limit = UploadLimit(pattern=PATH, methods=frozenset({"POST"}), max_file_bytes=100, overhead_bytes=0)
+    await UploadSizeLimitMiddleware(inner, limit)(scope, receive, send)
     return inner, sent
 
 
@@ -100,3 +101,14 @@ async def test_other_paths_and_methods_pass_through() -> None:
         inner, sent = await call(scope, chunks(b""))
         assert inner.calls == 1
         assert sent[0]["status"] == 200
+
+
+async def test_rejection_names_the_limit() -> None:
+    _, sent = await call(http_scope([(b"content-length", b"500")]), chunks(b""))
+    assert json.loads(sent[1]["body"])["error"]["message"] == "The file is larger than 100 bytes"
+
+
+def test_size_labels() -> None:
+    assert size_label(5 * 1024 * 1024) == "5 MB"
+    assert size_label(512) == "512 bytes"
+    assert too_large_message(2 * 1024 * 1024, "logo") == "The logo is larger than 2 MB"

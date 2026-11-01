@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from insights.api.access import can_see_appointment
 from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import ConnectionDep, RuntimeDep
-from insights.api.errors import ApiError, error_responses
+from insights.api.errors import bad_request, error_responses
 from insights.api.schemas import AppointmentRisk, Factor
 from insights.services.risk import assess_appointments
 
@@ -18,13 +18,13 @@ router = APIRouter(prefix="/appointments", tags=["appointments"])
 def parse_ids(raw: str) -> list[UUID]:
     parts = [part.strip() for part in raw.split(",") if part.strip()]
     if not parts:
-        raise ApiError(400, "ids: at least one appointment id is required")
+        raise bad_request("ids: at least one appointment id is required")
     if len(parts) > MAX_IDS:
-        raise ApiError(400, f"ids: at most {MAX_IDS} appointment ids per request")
+        raise bad_request(f"ids: at most {MAX_IDS} appointment ids per request")
     try:
         parsed = [UUID(part) for part in parts]
     except ValueError as error:
-        raise ApiError(400, "ids: every id must be a UUID") from error
+        raise bad_request("ids: every id must be a UUID") from error
     return list(dict.fromkeys(parsed))
 
 

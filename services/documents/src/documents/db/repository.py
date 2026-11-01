@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 import sqlalchemy as sa
@@ -8,6 +8,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.db.tables import appointments, files, letterheads, pets, templates
+from documents.pdf.render import Letterhead
+
+type FileBlob = Literal["data", "preview", "thumbnail"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,7 +181,7 @@ async def files_for_appointment(connection: AsyncConnection, appointment_id: UUI
     return [file_row(row) for row in rows]
 
 
-async def file_bytes(connection: AsyncConnection, file_id: UUID, column: str) -> bytes | None:
+async def file_bytes(connection: AsyncConnection, file_id: UUID, column: FileBlob) -> bytes | None:
     value = await connection.scalar(sa.select(files.c[column]).where(files.c.id == file_id))
     return bytes(value) if value is not None else None
 
@@ -192,6 +195,25 @@ async def letterhead_row(connection: AsyncConnection, clinic_id: UUID) -> dict[s
         await connection.execute(sa.select(letterheads).where(letterheads.c.clinic_id == clinic_id))
     ).first()
     return dict(row._mapping) if row is not None else None
+
+
+def to_letterhead(row: dict[str, Any]) -> Letterhead:
+    return Letterhead(
+        clinic_name=str(row["clinic_name"]),
+        address_lines=[str(line) for line in row["address_lines"]],
+        phone=str(row["phone"]),
+        email=str(row["email"]),
+        website=str(row["website"]),
+        accent_color=str(row["accent_color"]),
+        footer=str(row["footer"]),
+        logo=bytes(row["logo"]) if row["logo"] is not None else None,
+        logo_content_type=row["logo_content_type"],
+    )
+
+
+async def saved_letterhead(connection: AsyncConnection, clinic_id: UUID) -> Letterhead | None:
+    row = await letterhead_row(connection, clinic_id)
+    return to_letterhead(row) if row is not None else None
 
 
 async def save_letterhead(connection: AsyncConnection, clinic_id: UUID, values: dict[str, Any]) -> None:

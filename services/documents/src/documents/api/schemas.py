@@ -5,7 +5,9 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-type TemplateKind = Literal["visit_report", "invoice"]
+from documents.pdf.builders import TemplateKind
+from documents.pdf.render import DEFAULT_ACCENT
+from documents.pdf.snippets import MAX_SNIPPET_CHARS
 
 
 class CamelModel(BaseModel):
@@ -50,14 +52,14 @@ class FileResponse(CamelModel):
 
 
 class LetterheadBody(CamelModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     clinic_name: str = Field(min_length=1, max_length=120)
     address_lines: list[str] = Field(default_factory=list, max_length=4)
     phone: str = Field(default="", max_length=60)
     email: str = Field(default="", max_length=120)
     website: str = Field(default="", max_length=120)
-    accent_color: str = Field(default="#1f6b62", pattern=r"^#[0-9a-fA-F]{6}$")
+    accent_color: str = Field(default=DEFAULT_ACCENT, pattern=r"^#[0-9a-fA-F]{6}$")
     footer: str = Field(default="", max_length=200)
 
 
@@ -66,23 +68,23 @@ class LetterheadResponse(LetterheadBody):
 
 
 class TemplateBody(CamelModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     kind: TemplateKind
     name: str = Field(min_length=1, max_length=80)
     is_default: bool = False
-    intro: str = Field(default="", max_length=2000)
-    closing: str = Field(default="", max_length=2000)
+    intro: str = Field(default="", max_length=MAX_SNIPPET_CHARS)
+    closing: str = Field(default="", max_length=MAX_SNIPPET_CHARS)
     sections: list[str] = Field(min_length=1, max_length=12)
 
 
 class TemplatePatch(CamelModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str | None = Field(default=None, min_length=1, max_length=80)
     is_default: bool | None = None
-    intro: str | None = Field(default=None, max_length=2000)
-    closing: str | None = Field(default=None, max_length=2000)
+    intro: str | None = Field(default=None, max_length=MAX_SNIPPET_CHARS)
+    closing: str | None = Field(default=None, max_length=MAX_SNIPPET_CHARS)
     sections: list[str] | None = Field(default=None, min_length=1, max_length=12)
 
 

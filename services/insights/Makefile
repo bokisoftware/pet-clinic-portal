@@ -1,7 +1,7 @@
 UV ?= uv
 RUN = $(UV) run --frozen
 
-.PHONY: install lint format typecheck test test-unit check eval-retrieval image
+.PHONY: install lint format typecheck test test-unit check openapi eval-retrieval image
 
 install:
 	$(UV) sync --frozen
@@ -24,6 +24,9 @@ test-unit:
 	$(RUN) pytest -m "not integration"
 
 check: lint typecheck test
+
+openapi:
+	$(RUN) python -m insights.openapi_export openapi.json
 
 eval-retrieval:
 	$(RUN) python -m insights.eval retrieval --base-url $(or $(BASE_URL),http://localhost:3000) --cases evals/retrieval_cases.yaml --out evals/results/retrieval.json

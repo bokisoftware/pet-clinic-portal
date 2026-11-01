@@ -9,11 +9,11 @@ from insights.analytics.no_show_model import RiskLevel
 from insights.analytics.weight_trend import WeightVerdict
 
 
-class ApiModel(BaseModel):
+class CamelModel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
-class KafkaHealth(ApiModel):
+class KafkaHealth(CamelModel):
     state: str
     last_error: str | None
     processed: int
@@ -21,7 +21,7 @@ class KafkaHealth(ApiModel):
     duplicates: int
 
 
-class HealthResponse(ApiModel):
+class HealthResponse(CamelModel):
     status: Literal["ok", "degraded", "down"]
     database: Literal["up", "down"]
     kafka: KafkaHealth
@@ -29,24 +29,24 @@ class HealthResponse(ApiModel):
     outbox_pending: int | None
 
 
-class Factor(ApiModel):
+class Factor(CamelModel):
     feature: str
     contribution: float
 
 
-class AppointmentRisk(ApiModel):
+class AppointmentRisk(CamelModel):
     appointment_id: UUID
     probability: float
     level: RiskLevel
     top_factors: list[Factor]
 
 
-class WeightPointOut(ApiModel):
+class WeightPointOut(CamelModel):
     measured_at: datetime
     kg: float
 
 
-class WeightTrendResponse(ApiModel):
+class WeightTrendResponse(CamelModel):
     pet_id: UUID
     points: int
     history: list[WeightPointOut]
@@ -61,7 +61,7 @@ class WeightTrendResponse(ApiModel):
     verdict: WeightVerdict | None
 
 
-class ForecastDayOut(ApiModel):
+class ForecastDayOut(CamelModel):
     date: date
     weekday: str
     expected: float
@@ -70,17 +70,17 @@ class ForecastDayOut(ApiModel):
     booked: int
 
 
-class WeekdayAverageOut(ApiModel):
+class WeekdayAverageOut(CamelModel):
     weekday: str
     average: float
 
 
-class DailyCountOut(ApiModel):
+class DailyCountOut(CamelModel):
     date: date
     count: int
 
 
-class ForecastResponse(ApiModel):
+class ForecastResponse(CamelModel):
     clinic_id: UUID
     clinic_name: str | None
     timezone: str
@@ -92,14 +92,14 @@ class ForecastResponse(ApiModel):
     actuals: list[DailyCountOut]
 
 
-class RateBucketOut(ApiModel):
+class RateBucketOut(CamelModel):
     label: str
     finished: int
     no_shows: int
     rate: float | None
 
 
-class NoShowStatsResponse(ApiModel):
+class NoShowStatsResponse(CamelModel):
     clinic_id: UUID
     clinic_name: str | None
     timezone: str
@@ -109,7 +109,7 @@ class NoShowStatsResponse(ApiModel):
     by_month: list[RateBucketOut]
 
 
-class ModelResponse(ApiModel):
+class ModelResponse(CamelModel):
     trained: bool
     trained_at: datetime | None
     rows: int | None
@@ -122,21 +122,21 @@ class ModelResponse(ApiModel):
     untrained_reason: str | None
 
 
-class ExtractResponse(ApiModel):
+class ExtractResponse(CamelModel):
     records: list[dict[str, object]]
     dropped: int
     source_chars: int
     truncated: bool
 
 
-class LapsedClientOut(ApiModel):
+class LapsedClientOut(CamelModel):
     owner_user_id: UUID
     pet_ids: list[UUID]
     last_visit_at: datetime
     visits: int
 
 
-class RetentionResponse(ApiModel):
+class RetentionResponse(CamelModel):
     clinic_id: UUID
     active_clients: int
     lapsed_clients: int
@@ -144,7 +144,7 @@ class RetentionResponse(ApiModel):
     lapsed: list[LapsedClientOut]
 
 
-class WeekCountsOut(ApiModel):
+class WeekCountsOut(CamelModel):
     week_start: date
     bookings: int
     visits: int
@@ -152,7 +152,7 @@ class WeekCountsOut(ApiModel):
     cancellations: int
 
 
-class WeeklyFindingOut(ApiModel):
+class WeeklyFindingOut(CamelModel):
     metric: Literal["bookings", "visits", "no_shows", "cancellations"]
     week_start: date
     value: int
@@ -161,7 +161,7 @@ class WeeklyFindingOut(ApiModel):
     direction: Literal["up", "down"]
 
 
-class WeeklyAnomaliesResponse(ApiModel):
+class WeeklyAnomaliesResponse(CamelModel):
     clinic_id: UUID
     timezone: str
     weeks: list[WeekCountsOut]

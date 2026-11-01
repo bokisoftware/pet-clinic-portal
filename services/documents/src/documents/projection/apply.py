@@ -96,7 +96,10 @@ async def apply_event(connection: AsyncConnection, event: CloudEvent, now: datet
             appointment = AppointmentData.model_validate(event.data)
             subject = appointment.appointment_id
     except ValidationError as error:
-        logger.warning("event data does not match its type", extra={"type": event.type, "error": str(error)})
+        logger.warning(
+            "event data rejected",
+            extra={"eventId": str(event.id), "type": event.type, "errors": error.errors(include_url=False)},
+        )
         return Skipped(reason="invalid data")
     if not await mark_processed(connection, event, now):
         return Duplicate(event_id=event.id)

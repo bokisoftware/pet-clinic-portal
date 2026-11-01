@@ -6,12 +6,24 @@ from fastapi import APIRouter, FastAPI
 
 from documents.api import routes_files, routes_health, routes_letterhead, routes_pdfs, routes_templates
 from documents.api.errors import install_error_handlers
-from documents.api.upload_limit import MULTIPART_OVERHEAD_BYTES, UploadSizeLimitMiddleware
+from documents.api.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 from documents.logging_setup import configure_logging
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
 
 API_PREFIX: Final = "/api/documents"
+UPLOAD_LIMITS: Final = (
+    UploadLimit(
+        pattern=routes_files.FILE_UPLOAD_PATH,
+        methods=frozenset({"POST"}),
+        max_file_bytes=routes_files.MAX_FILE_BYTES,
+    ),
+    UploadLimit(
+        pattern=routes_letterhead.LOGO_UPLOAD_PATH,
+        methods=frozenset({"PUT"}),
+        max_file_bytes=routes_letterhead.MAX_LOGO_BYTES,
+    ),
+)
 
 
 def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | None = None) -> FastAPI:
@@ -37,18 +49,8 @@ def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | N
         redoc_url=None,
     )
     install_error_handlers(app)
-    app.add_middleware(
-        UploadSizeLimitMiddleware,
-        pattern=routes_files.FILE_UPLOAD_PATH,
-        methods=frozenset({"POST"}),
-        limits=(routes_files.MAX_FILE_BYTES + MULTIPART_OVERHEAD_BYTES, "25 MB"),
-    )
-    app.add_middleware(
-        UploadSizeLimitMiddleware,
-        pattern=routes_letterhead.LOGO_UPLOAD_PATH,
-        methods=frozenset({"PUT"}),
-        limits=(routes_letterhead.MAX_LOGO_BYTES + MULTIPART_OVERHEAD_BYTES, "2 MB"),
-    )
+    for limit in UPLOAD_LIMITS:
+        app.add_middleware(UploadSizeLimitMiddleware, limit=limit)
     api = APIRouter(prefix=API_PREFIX)
     for module in (routes_files, routes_letterhead, routes_templates, routes_pdfs):
         api.include_router(module.router)

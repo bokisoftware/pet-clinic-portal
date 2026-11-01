@@ -14,6 +14,7 @@ type Role = Literal["owner", "vet", "admin", "service"]
 
 LEEWAY_SECONDS: Final = 30
 SERVICE_SUBJECT: Final = "00000000-0000-4000-8000-00000000a002"
+SERVICE_TOKEN_LIFETIME_SECONDS: Final = 300
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -59,7 +60,9 @@ def decode_token(token: str, secret: str) -> Principal:
     return Principal(sub=claims.sub, role=claims.role, clinic_id=claims.clinic_id)
 
 
-def service_token(secret: str, now: int, subject: str = SERVICE_SUBJECT, lifetime: int = 300) -> str:
+def service_token(
+    secret: str, now: int, subject: str = SERVICE_SUBJECT, lifetime: int = SERVICE_TOKEN_LIFETIME_SECONDS
+) -> str:
     claims = {"sub": subject, "role": "service", "iat": now, "exp": now + lifetime}
     return jwt.encode(claims, secret.encode("utf-8"), algorithm="HS256")
 

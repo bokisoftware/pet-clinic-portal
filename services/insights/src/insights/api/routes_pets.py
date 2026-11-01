@@ -4,7 +4,6 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from insights.analytics.weight_trend import WeightPoint, weight_trend
-from insights.api.access import can_see_pet
 from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import ConnectionDep
 from insights.api.errors import error_responses, not_found
@@ -37,7 +36,7 @@ async def pet_weight_trend(
         if appointment is None:
             raise not_found("Pet not found")
         clinic_id, owner_user_id = appointment.clinic_id, appointment.owner_user_id
-    if not can_see_pet(principal, clinic_id, owner_user_id):
+    if not principal.can_see(clinic_id, owner_user_id):
         raise not_found("Pet not found")
     trend = weight_trend([WeightPoint(measured_at=row.measured_at, kg=row.kg) for row in rows])
     expectation = trend.expectation

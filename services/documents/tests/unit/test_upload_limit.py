@@ -3,7 +3,7 @@ from typing import Any
 
 from starlette.types import Message, Receive, Scope, Send
 
-from documents.api.upload_limit import UploadSizeLimitMiddleware
+from documents.api.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 
 PATH = "/api/documents/pets/abc/files"
 
@@ -44,12 +44,13 @@ async def call(scope: Scope, receive: Receive) -> tuple[InnerApp, list[Message]]
     async def send(message: Message) -> None:
         sent.append(message)
 
-    await UploadSizeLimitMiddleware(
-        inner,
+    limit = UploadLimit(
         pattern=r"/api/documents/pets/[^/]+/files",
         methods=frozenset({"POST"}),
-        limits=(100, "100 bytes"),
-    )(scope, receive, send)
+        max_file_bytes=100,
+        overhead_bytes=0,
+    )
+    await UploadSizeLimitMiddleware(inner, limit)(scope, receive, send)
     return inner, sent
 
 
@@ -105,3 +106,8 @@ async def test_other_paths_and_methods_pass_through() -> None:
         inner, sent = await call(scope, chunks(b""))
         assert inner.calls == 1
         assert sent[0]["status"] == 200
+
+
+async def test_rejection_names_the_limit() -> None:
+    _, sent = await call(http_scope([(b"content-length", b"500")]), chunks(b""))
+    assert json.loads(sent[1]["body"])["error"]["message"] == "The file is larger than 100 bytes"

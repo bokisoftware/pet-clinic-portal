@@ -1,17 +1,60 @@
 import json
+import re
+from dataclasses import dataclass, field
 from typing import Final
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 MULTIPART_OVERHEAD_BYTES: Final = 64 * 1024
+BYTES_PER_MB: Final = 1024 * 1024
 
 
-async def send_error(send: Send, status: int, code: str, message: str) -> None:
-    body = json.dumps({"error": {"code": code, "message": message}}).encode()
+def size_label(size_bytes: int) -> str:
+    if size_bytes >= BYTES_PER_MB:
+        return f"{size_bytes // BYTES_PER_MB} MB"
+    return f"{size_bytes} bytes"
+
+
+def too_large_message(max_file_bytes: int, what: str = "file") -> str:
+    return f"The {what} is larger than {size_label(max_file_bytes)}"
+
+
+@dataclass(frozen=True, slots=True)
+class UploadLimit:
+    pattern: str
+    methods: frozenset[str]
+    max_file_bytes: int
+    overhead_bytes: int = MULTIPART_OVERHEAD_BYTES
+    compiled: re.Pattern[str] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "compiled", re.compile(self.pattern))
+
+    @property
+    def max_body_bytes(self) -> int:
+        return self.max_file_bytes + self.overhead_bytes
+
+    def applies_to(self, scope: Scope) -> bool:
+        return (
+            scope["type"] == "http"
+            and scope["method"] in self.methods
+            and self.compiled.fullmatch(scope["path"]) is not None
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Rejection:
+    status: int
+    code: str
+    message: str
+
+
+async def send_error(send: Send, rejection: Rejection) -> None:
+    body = json.dumps({"error": {"code": rejection.code, "message": rejection.message}}).encode()
     await send(
         {
             "type": "http.response.start",
-            "status": status,
+            "status": rejection.status,
             "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
         }
     )
@@ -28,41 +71,56 @@ def declared_length(scope: Scope) -> int | None:
     return None
 
 
-class UploadSizeLimitMiddleware:
-    def __init__(self, app: ASGIApp, path: str, max_body_bytes: int) -> None:
-        self.app = app
-        self.path = path
-        self.max_body_bytes = max_body_bytes
+LENGTH_REQUIRED: Final = Rejection(411, "LENGTH_REQUIRED", "Send the upload with a Content-Length header")
+LENGTH_NOT_A_NUMBER: Final = Rejection(400, "VALIDATION_ERROR", "Content-Length is not a number")
 
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"] != self.path:
-            await self.app(scope, receive, send)
-            return
-        length = declared_length(scope)
-        if length is None:
-            await send_error(send, 411, "LENGTH_REQUIRED", "Send the upload with a Content-Length header")
-            return
+
+class UploadSizeLimitMiddleware:
+    def __init__(self, app: ASGIApp, limit: UploadLimit) -> None:
+        self.app = app
+        self.limit = limit
+        self.too_large = Rejection(413, "PAYLOAD_TOO_LARGE", too_large_message(limit.max_file_bytes))
+
+    def length_rejection(self, length: int) -> Rejection | None:
         if length < 0:
-            await send_error(send, 400, "VALIDATION_ERROR", "Content-Length is not a number")
-            return
-        if length > self.max_body_bytes:
-            await send_error(send, 413, "PAYLOAD_TOO_LARGE", "The file is larger than 5 MB")
-            return
+            return LENGTH_NOT_A_NUMBER
+        if length > self.limit.max_body_bytes:
+            return self.too_large
+        return None
+
+    async def read_body(self, receive: Receive, send: Send, length: int) -> bytes | None:
+        allowed = min(length, self.limit.max_body_bytes)
         chunks: list[bytes] = []
         received = 0
         more_body = True
         while more_body:
             message = await receive()
             if message["type"] == "http.disconnect":
-                return
+                return None
             chunk = message.get("body", b"")
             received += len(chunk)
-            if received > min(length, self.max_body_bytes):
-                await send_error(send, 413, "PAYLOAD_TOO_LARGE", "The file is larger than 5 MB")
-                return
+            if received > allowed:
+                await send_error(send, self.too_large)
+                return None
             chunks.append(chunk)
             more_body = message.get("more_body", False)
-        await self.app(scope, replay(b"".join(chunks), receive), send)
+        return b"".join(chunks)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if not self.limit.applies_to(scope):
+            await self.app(scope, receive, send)
+            return
+        length = declared_length(scope)
+        if length is None:
+            await send_error(send, LENGTH_REQUIRED)
+            return
+        rejection = self.length_rejection(length)
+        if rejection is not None:
+            await send_error(send, rejection)
+            return
+        body = await self.read_body(receive, send, length)
+        if body is not None:
+            await self.app(scope, replay(body, receive), send)
 
 
 def replay(body: bytes, receive: Receive) -> Receive:

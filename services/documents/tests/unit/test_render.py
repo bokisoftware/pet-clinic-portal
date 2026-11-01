@@ -1,10 +1,18 @@
 import io
 from datetime import date
 
+import pytest
 from pypdf import PdfReader
 
 from documents.pdf.builders import BUILT_IN, SAMPLE_INVOICE, SAMPLE_REPORT, invoice_context, report_context
-from documents.pdf.render import Letterhead, logo_uri, render_html, render_pdf
+from documents.pdf.render import (
+    BlockedResourceError,
+    Letterhead,
+    inline_only_fetcher,
+    logo_uri,
+    render_html,
+    render_pdf,
+)
 from tests.factories import image_bytes
 
 TODAY = date(2026, 11, 2)
@@ -56,3 +64,11 @@ def test_logo_is_embedded_as_a_data_uri() -> None:
         "invoice.html.j2", letterhead, invoice_context(SAMPLE_INVOICE, None, BUILT_IN["invoice"], TODAY)
     )
     assert '<img class="logo" src="data:image/png;base64,' in html
+
+
+def test_pdfs_load_inline_data_but_never_fetch_from_the_network() -> None:
+    fetched = inline_only_fetcher("data:text/plain;base64,aGk=")
+    assert fetched.get("string") == b"hi" or fetched.get("file_obj") is not None
+    for url in ("http://169.254.169.254/latest/meta-data", "file:///etc/passwd"):
+        with pytest.raises(BlockedResourceError):
+            inline_only_fetcher(url)

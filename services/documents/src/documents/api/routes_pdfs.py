@@ -1,19 +1,19 @@
-import asyncio
-from typing import Annotated, Any
+import logging
+from typing import Annotated, Any, Final
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
-from fastapi.responses import Response as RawResponse
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.api.auth import Principal, require_roles
 from documents.api.dependencies import ConnectionDep, RuntimeDep
 from documents.api.errors import ApiError, error_responses, not_found
-from documents.api.routes_letterhead import saved_letterhead
-from documents.api.routes_templates import pdf_response
-from documents.db.repository import default_template, template_by_id
+from documents.api.responses import PDF_MEDIA_TYPE, pdf_response
+from documents.clients.upstream import Upstream
+from documents.db.repository import default_template, saved_letterhead, template_by_id
 from documents.pdf.builders import (
     BUILT_IN,
+    TEMPLATE_FILES,
     TemplateKind,
     TemplateSpec,
     invoice_context,
@@ -21,10 +21,17 @@ from documents.pdf.builders import (
     report_context,
     spec_from_row,
 )
-from documents.pdf.render import render_pdf
+from documents.pdf.render import render_pdf_async
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["pdfs"])
 Reader = Annotated[Principal, Depends(require_roles("owner", "vet", "admin"))]
+TemplateChoice = Annotated[UUID | None, Query(alias="templateId")]
+PDF_ERRORS: Final[dict[int | str, dict[str, Any]]] = {
+    200: {"content": {PDF_MEDIA_TYPE: {}}},
+    **error_responses(400, 401, 403, 404, 502, 503),
+}
 
 
 async def chosen_spec(
@@ -46,29 +53,37 @@ def uuid_of(value: Any) -> UUID:
         raise ApiError(502, "The upstream answer had no valid id") from error
 
 
+async def visit_of_invoice(upstream: Upstream, invoice: dict[str, Any]) -> dict[str, Any] | None:
+    if not invoice.get("appointmentId"):
+        return None
+    try:
+        return await upstream.report_data(uuid_of(invoice.get("appointmentId")))
+    except ApiError as error:
+        logger.warning(
+            "invoice visit unavailable, rendering without it",
+            extra={"invoiceId": str(invoice.get("id")), "status": error.status, "error": error.message},
+        )
+        return None
+
+
 @router.get(
     "/invoices/{invoice_id}.pdf",
-    response_class=RawResponse,
+    response_class=Response,
     summary="An invoice as PDF (its owner, vets of its clinic)",
-    responses={200: {"content": {"application/pdf": {}}}, **error_responses(401, 403, 404, 502)},
+    responses=PDF_ERRORS,
 )
 async def invoice_pdf(
     invoice_id: UUID,
     principal: Reader,
     connection: ConnectionDep,
     runtime: RuntimeDep,
-    template_id: Annotated[UUID | None, Query(alias="templateId")] = None,
+    template_id: TemplateChoice = None,
 ) -> Response:
     invoice = await runtime.upstream.invoice(invoice_id)
     clinic_id = uuid_of(invoice.get("clinicId"))
     if not principal.can_see(clinic_id, uuid_of(invoice.get("ownerUserId"))):
         raise not_found("Invoice not found")
-    visit: dict[str, Any] | None = None
-    if invoice.get("appointmentId"):
-        try:
-            visit = await runtime.upstream.report_data(uuid_of(invoice.get("appointmentId")))
-        except ApiError:
-            visit = None
+    visit = await visit_of_invoice(runtime.upstream, invoice)
     spec = await chosen_spec(connection, clinic_id, "invoice", template_id)
     clinic = (visit or {}).get("clinic", {})
     letterhead = letterhead_with_defaults(
@@ -77,22 +92,22 @@ async def invoice_pdf(
         str(clinic.get("address") or ""),
     )
     context = invoice_context(invoice, visit, spec, runtime.clock().date())
-    pdf = await asyncio.to_thread(render_pdf, "invoice.html.j2", letterhead, context)
+    pdf = await render_pdf_async(TEMPLATE_FILES["invoice"], letterhead, context)
     return pdf_response(pdf, f"{invoice.get('number') or 'invoice'}.pdf")
 
 
 @router.get(
     "/appointments/{appointment_id}/report.pdf",
-    response_class=RawResponse,
+    response_class=Response,
     summary="A visit report as PDF (the pet's owner, vets of the clinic)",
-    responses={200: {"content": {"application/pdf": {}}}, **error_responses(401, 403, 404, 502)},
+    responses=PDF_ERRORS,
 )
 async def report_pdf(
     appointment_id: UUID,
     principal: Reader,
     connection: ConnectionDep,
     runtime: RuntimeDep,
-    template_id: Annotated[UUID | None, Query(alias="templateId")] = None,
+    template_id: TemplateChoice = None,
 ) -> Response:
     data = await runtime.upstream.report_data(appointment_id)
     clinic = data.get("clinic", {})
@@ -106,7 +121,7 @@ async def report_pdf(
         str(clinic.get("address") or ""),
     )
     context = report_context(data, spec, runtime.clock().date())
-    pdf = await asyncio.to_thread(render_pdf, "report.html.j2", letterhead, context)
+    pdf = await render_pdf_async(TEMPLATE_FILES["visit_report"], letterhead, context)
     pet = str(data.get("pet", {}).get("name") or "visit")
     starts = str(data.get("appointment", {}).get("startsAt") or "")[:10]
     return pdf_response(pdf, f"Visit report {pet} {starts}.pdf".strip())

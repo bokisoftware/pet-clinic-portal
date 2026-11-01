@@ -3,7 +3,7 @@ import contextlib
 import logging
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Final
 
 import httpx
 import sqlalchemy as sa
@@ -24,8 +24,9 @@ from documents.settings import Settings
 
 logger = logging.getLogger(__name__)
 
-DATABASE_CHECK_TIMEOUT_SECONDS = 3.0
-MAX_BOOTSTRAP_BACKOFF_SECONDS = 30.0
+DATABASE_CHECK_TIMEOUT_SECONDS: Final = 3.0
+INITIAL_BOOTSTRAP_BACKOFF_SECONDS: Final = 1.0
+MAX_BOOTSTRAP_BACKOFF_SECONDS: Final = 30.0
 
 
 @dataclass
@@ -74,7 +75,7 @@ class Runtime:
             self.spawn("consumer", self.consumer.run(self.database_ready))
 
     async def bootstrap(self) -> None:
-        backoff = 1.0
+        backoff = INITIAL_BOOTSTRAP_BACKOFF_SECONDS
         while True:
             try:
                 await asyncio.to_thread(
@@ -101,6 +102,7 @@ class Runtime:
             async with asyncio.timeout(DATABASE_CHECK_TIMEOUT_SECONDS), self.engine.connect() as connection:
                 await connection.execute(sa.text("SELECT 1"))
         except Exception:
+            logger.debug("database check failed", exc_info=True)
             return False
         return True
 

@@ -1,9 +1,10 @@
+import asyncio
 import base64
 from dataclasses import dataclass, field
 from typing import Any, Final
 
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
-from weasyprint import HTML
+from weasyprint import HTML, default_url_fetcher
 
 DEFAULT_ACCENT: Final = "#1f6b62"
 
@@ -40,6 +41,22 @@ def render_html(template: str, letterhead: Letterhead, context: dict[str, Any]) 
     )
 
 
+class BlockedResourceError(ValueError):
+    pass
+
+
+def inline_only_fetcher(url: str) -> dict[str, Any]:
+    if not url.startswith("data:"):
+        raise BlockedResourceError(f"PDFs load no external resources: {url[:80]}")
+    fetched: dict[str, Any] = default_url_fetcher(url)
+    return fetched
+
+
 def render_pdf(template: str, letterhead: Letterhead, context: dict[str, Any]) -> bytes:
-    pdf: bytes = HTML(string=render_html(template, letterhead, context)).write_pdf()
+    html = HTML(string=render_html(template, letterhead, context), url_fetcher=inline_only_fetcher)
+    pdf: bytes = html.write_pdf()
     return pdf
+
+
+async def render_pdf_async(template: str, letterhead: Letterhead, context: dict[str, Any]) -> bytes:
+    return await asyncio.to_thread(render_pdf, template, letterhead, context)

@@ -1,3 +1,4 @@
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Final
@@ -13,7 +14,7 @@ from insights.api import (
     routes_records,
 )
 from insights.api.errors import install_error_handlers
-from insights.api.upload_limit import MULTIPART_OVERHEAD_BYTES, UploadSizeLimitMiddleware
+from insights.api.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 from insights.logging_setup import configure_logging
 from insights.records_import.source_text import MAX_UPLOAD_BYTES
 from insights.runtime import Runtime, RuntimeOverrides
@@ -47,8 +48,11 @@ def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | N
     install_error_handlers(app)
     app.add_middleware(
         UploadSizeLimitMiddleware,
-        path=f"{API_PREFIX}/records/extract",
-        max_body_bytes=MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES,
+        limit=UploadLimit(
+            pattern=re.escape(f"{API_PREFIX}{routes_records.EXTRACT_PATH}"),
+            methods=frozenset({"POST"}),
+            max_file_bytes=MAX_UPLOAD_BYTES,
+        ),
     )
     api = APIRouter(prefix=API_PREFIX)
     for module in (routes_appointments, routes_pets, routes_clinics, routes_model, routes_records):

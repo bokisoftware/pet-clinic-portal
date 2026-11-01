@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 from datetime import date, datetime
+from typing import Final
 from uuid import UUID
 
 from sqlalchemy import RowMapping
 
 from insights.events.types import AppointmentStatus, Species, Urgency
 
-FINISHED_STATUSES: frozenset[AppointmentStatus] = frozenset({"completed", "no_show"})
-UPCOMING_STATUSES: frozenset[AppointmentStatus] = frozenset({"requested", "confirmed"})
+FINISHED_STATUSES: Final[frozenset[AppointmentStatus]] = frozenset({"completed", "no_show"})
+UPCOMING_STATUSES: Final[frozenset[AppointmentStatus]] = frozenset({"requested", "confirmed"})
 
 
 @dataclass(frozen=True, slots=True)

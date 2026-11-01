@@ -5,6 +5,8 @@ from markupsafe import Markup
 
 from documents.pdf.builders import (
     BUILT_IN,
+    FALLBACK_TIMEZONE,
+    clinic_zone,
     date_text,
     invoice_context,
     letterhead_with_defaults,
@@ -93,3 +95,25 @@ def test_small_helpers() -> None:
     assert letterhead_with_defaults(saved, "x", "y") is saved
     derived = letterhead_with_defaults(None, "North Paws", "12 Birch Street, Berlin, , DE")
     assert derived.address_lines == ["12 Birch Street", "Berlin", "DE"]
+
+
+def test_unknown_clinic_timezones_fall_back_to_utc() -> None:
+    assert str(clinic_zone("Mars/Olympus")) == FALLBACK_TIMEZONE
+    assert str(clinic_zone("")) == FALLBACK_TIMEZONE
+    assert str(clinic_zone("Europe/Belgrade")) == "Europe/Belgrade"
+    data = report_data()
+    data["clinic"] = {**data["clinic"], "timezone": "Mars/Olympus"}
+    assert report_context(data, BUILT_IN["visit_report"], TODAY)["visit"]["when"].endswith("09:30")
+
+
+def test_records_of_unknown_kinds_or_shapes_are_skipped() -> None:
+    grouped = report_records(
+        [
+            {"kind": "visit", "data": {"diagnosis": "Sprain", "medications": ["not a dict"]}},
+            {"kind": "telepathy", "data": {"text": "x"}},
+            {"kind": "note", "data": "not a dict"},
+        ]
+    )
+    assert grouped["medications"] == [{"name": "", "dosage": "", "days": None}]
+    assert grouped["notes"] == [""]
+    assert all(key in grouped for key in ("visits", "labs", "imaging", "weights"))

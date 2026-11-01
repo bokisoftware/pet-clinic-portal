@@ -11,6 +11,7 @@ HORIZON_DAYS: Final = 28
 HISTORY_WEEKS: Final = 8
 SEASONAL_NAIVE_WEIGHT: Final = 0.5
 INTERVAL_QUANTILES: Final = (0.1, 0.9)
+INTERVAL_COVERAGE: Final = round(INTERVAL_QUANTILES[1] - INTERVAL_QUANTILES[0], 2)
 METHOD: Final = (
     "Each day is 0.5 x the same weekday last week plus 0.5 x the mean of that weekday over the trailing "
     "8 weeks; the 80% interval adds the 10th and 90th percentile of the errors this method made over "

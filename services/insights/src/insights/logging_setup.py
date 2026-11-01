@@ -2,10 +2,10 @@ import json
 import logging
 import sys
 from datetime import UTC, datetime
-from typing import Any, override
+from typing import Any, Final, override
 
-IGNORED_RECORD_ATTRIBUTES = frozenset({"message", "asctime", "taskName", "color_message"})
-STANDARD_RECORD_ATTRIBUTES = (
+IGNORED_RECORD_ATTRIBUTES: Final = frozenset({"message", "asctime", "taskName", "color_message"})
+STANDARD_RECORD_ATTRIBUTES: Final = (
     frozenset(logging.LogRecord("", 0, "", 0, "", None, None).__dict__.keys()) | IGNORED_RECORD_ATTRIBUTES
 )
 

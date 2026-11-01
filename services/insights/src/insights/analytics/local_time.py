@@ -1,8 +1,9 @@
 from datetime import date, datetime
 from functools import cache
+from typing import Final
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-FALLBACK_TIMEZONE = "UTC"
+FALLBACK_TIMEZONE: Final = "UTC"
 
 
 @cache

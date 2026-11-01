@@ -1,5 +1,6 @@
 import logging
 from importlib.resources import files
+from typing import Final
 
 import psycopg
 from alembic import command
@@ -10,14 +11,17 @@ from sqlalchemy.engine import URL, make_url
 
 logger = logging.getLogger(__name__)
 
-MAINTENANCE_DATABASE = "postgres"
+MAINTENANCE_DATABASE: Final = "postgres"
+DEFAULT_CONNECT_TIMEOUT_SECONDS: Final = 10
 
 
 def libpq_dsn(url: URL) -> str:
     return url.set(drivername="postgresql").render_as_string(hide_password=False)
 
 
-def ensure_database(database_url: str, connect_timeout_seconds: int = 10) -> bool:
+def ensure_database(
+    database_url: str, connect_timeout_seconds: int = DEFAULT_CONNECT_TIMEOUT_SECONDS
+) -> bool:
     url = make_url(database_url)
     name = url.database
     if not name:
@@ -38,7 +42,7 @@ def migrations_config() -> Config:
     return config
 
 
-def run_migrations(database_url: str, connect_timeout_seconds: int = 10) -> None:
+def run_migrations(database_url: str, connect_timeout_seconds: int = DEFAULT_CONNECT_TIMEOUT_SECONDS) -> None:
     engine = create_engine(database_url, connect_args={"connect_timeout": connect_timeout_seconds})
     try:
         with engine.begin() as connection:

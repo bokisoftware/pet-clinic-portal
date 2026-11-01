@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Final
 
 from fastapi import APIRouter, Depends, File, UploadFile
 
@@ -6,6 +6,7 @@ from insights.api.auth import Principal, require_roles
 from insights.api.dependencies import RuntimeDep
 from insights.api.errors import ApiError, error_responses
 from insights.api.schemas import ExtractResponse
+from insights.api.upload_limit import size_label, too_large_message
 from insights.llm.client import LlmError
 from insights.records_import.extraction import extract_records
 from insights.records_import.source_text import (
@@ -19,7 +20,9 @@ from insights.records_import.source_text import (
     plain_text,
 )
 
-router = APIRouter(prefix="/records", tags=["records"])
+EXTRACT_PATH: Final = "/records/extract"
+
+router = APIRouter(tags=["records"])
 
 
 def media_type(upload: UploadFile) -> str:
@@ -35,13 +38,15 @@ async def document_text(kind: str, content: bytes, pdf_timeout_seconds: float) -
 
 
 @router.post(
-    "/extract",
+    EXTRACT_PATH,
     response_model=ExtractResponse,
     summary="Turn a PDF or text document into candidate records for the vet to confirm",
     responses=error_responses(400, 401, 403, 411, 413, 415, 422, 502),
 )
 async def extract(
-    file: Annotated[UploadFile, File(description="application/pdf or text/plain, at most 5 MB")],
+    file: Annotated[
+        UploadFile, File(description=f"application/pdf or text/plain, at most {size_label(MAX_UPLOAD_BYTES)}")
+    ],
     _: Annotated[Principal, Depends(require_roles("vet"))],
     runtime: RuntimeDep,
 ) -> ExtractResponse:
@@ -50,7 +55,7 @@ async def extract(
         raise ApiError(415, "Upload a PDF or a plain text file")
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
-        raise ApiError(413, "The file is larger than 5 MB")
+        raise ApiError(413, too_large_message(MAX_UPLOAD_BYTES))
     try:
         text = normalise_whitespace(
             await document_text(kind, content, runtime.settings.pdf_extract_timeout_seconds)

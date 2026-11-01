@@ -3,7 +3,7 @@ import contextlib
 import logging
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Final
 
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
@@ -22,13 +22,14 @@ from insights.llm.client import JsonChatClient, LlmSettings, OpenAiCompatibleCli
 from insights.services.detector import InsightDetector
 from insights.services.model_registry import ModelRegistry
 from insights.services.outbox import OutboxRelay, pending_count
-from insights.services.trainer import ModelTrainer
+from insights.services.trainer import ModelTrainer, TrainingSchedule
 from insights.settings import Settings
 
 logger = logging.getLogger(__name__)
 
-DATABASE_CHECK_TIMEOUT_SECONDS = 3.0
-MAX_BOOTSTRAP_BACKOFF_SECONDS = 30.0
+DATABASE_CHECK_TIMEOUT_SECONDS: Final = 3.0
+INITIAL_BOOTSTRAP_BACKOFF_SECONDS: Final = 1.0
+MAX_BOOTSTRAP_BACKOFF_SECONDS: Final = 30.0
 
 
 @dataclass
@@ -77,8 +78,7 @@ class Runtime:
             self.detector,
             self.relay,
             self.clock,
-            settings.retrain_interval_seconds,
-            settings.untrained_retry_seconds,
+            TrainingSchedule(settings.retrain_interval_seconds, settings.untrained_retry_seconds),
         )
         self.consumer = KafkaProjectionConsumer(
             EventProcessor(self.engine, self.detector, self.relay, self.clock, self.consumer_status),
@@ -100,7 +100,7 @@ class Runtime:
             self.spawn("consumer", self.consumer.run(self.database_ready))
 
     async def bootstrap(self) -> None:
-        backoff = 1.0
+        backoff = INITIAL_BOOTSTRAP_BACKOFF_SECONDS
         while True:
             try:
                 await asyncio.to_thread(
@@ -127,6 +127,7 @@ class Runtime:
             async with asyncio.timeout(DATABASE_CHECK_TIMEOUT_SECONDS), self.engine.connect() as connection:
                 await connection.execute(sa.text("SELECT 1"))
         except Exception:
+            logger.debug("database check failed", exc_info=True)
             return False
         return True
 
@@ -135,6 +136,7 @@ class Runtime:
             async with asyncio.timeout(DATABASE_CHECK_TIMEOUT_SECONDS), self.engine.connect() as connection:
                 return await pending_count(connection)
         except Exception:
+            logger.debug("outbox count failed", exc_info=True)
             return None
 
     async def stop(self) -> None:

@@ -118,3 +118,23 @@ async def test_upstream_failures_surface_as_404_or_502(api: ApiHarness) -> None:
     api.upstreams.json("/api/billing/invoices/", billing_invoice(appointmentId=None))
     assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet())).status_code == 200
     assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf")).status_code == 401
+
+
+async def test_report_pdf_for_a_pet_with_a_non_latin_name(api: ApiHarness) -> None:
+    data = report_data()
+    data["pet"] = {**data["pet"], "name": "Čupko"}
+    api.upstreams.json("/api/v1/internal/appointments/", data)
+    response = await api.client.get(f"{BASE}/appointments/{APPOINTMENT_ID}/report.pdf", headers=owner())
+    assert response.status_code == 200, response.text
+    assert response.headers["content-disposition"] == (
+        'inline; filename="Visit report Cupko 2026-11-02.pdf"; '
+        "filename*=UTF-8''Visit%20report%20%C4%8Cupko%202026-11-02.pdf"
+    )
+
+
+async def test_invoice_pdf_renders_when_the_visit_cannot_be_loaded(api: ApiHarness) -> None:
+    api.upstreams.json("/api/billing/invoices/", billing_invoice())
+    api.upstreams.routes["/api/v1/internal/"] = lambda _: httpx.Response(500)
+    response = await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=owner())
+    assert response.status_code == 200
+    assert "invoice inv-2026-0042" in text_of(response.content)

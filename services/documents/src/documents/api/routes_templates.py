@@ -4,34 +4,38 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
-from fastapi.responses import Response as RawResponse
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from documents.api.access import ensure_editor, ensure_reader
 from documents.api.auth import Principal, require_roles
-from documents.api.clinic_access import ensure_editor, ensure_reader
 from documents.api.dependencies import ConnectionDep, RuntimeDep
 from documents.api.errors import bad_request, error_responses, not_found
-from documents.api.routes_letterhead import saved_letterhead
-from documents.api.schemas import TemplateBody, TemplateKind, TemplatePatch, TemplateResponse
+from documents.api.responses import PDF_MEDIA_TYPE, no_content, pdf_response
+from documents.api.schemas import TemplateBody, TemplatePatch, TemplateResponse
 from documents.db.repository import (
     clear_default,
     delete_template,
     insert_template,
     latest_clinic_name,
+    saved_letterhead,
     template_by_id,
     templates_for,
     update_template,
 )
 from documents.pdf.builders import (
+    PLACEHOLDER_CLINIC_NAME,
     SAMPLE_INVOICE,
     SAMPLE_REPORT,
     SECTIONS,
+    TEMPLATE_FILES,
+    TemplateKind,
+    TemplateSpec,
     invoice_context,
     letterhead_with_defaults,
     report_context,
     spec_from_row,
 )
-from documents.pdf.render import render_pdf
+from documents.pdf.render import Letterhead, render_pdf_async
 from documents.pdf.snippets import SnippetError, validate_snippet
 
 router = APIRouter(tags=["templates"])
@@ -81,7 +85,7 @@ async def editable(connection: AsyncConnection, principal: Principal, template_i
     "/clinics/{clinic_id}/templates",
     response_model=list[TemplateResponse],
     summary="The clinic's PDF templates",
-    responses=error_responses(401, 403),
+    responses=error_responses(400, 401, 403, 503),
 )
 async def list_templates(
     clinic_id: UUID, principal: Staff, connection: ConnectionDep
@@ -95,7 +99,7 @@ async def list_templates(
     status_code=201,
     response_model=TemplateResponse,
     summary="Add a template; a new default replaces the old one of its kind",
-    responses=error_responses(400, 401, 403),
+    responses=error_responses(400, 401, 403, 503),
 )
 async def create_template(
     clinic_id: UUID, body: TemplateBody, principal: Vet, connection: ConnectionDep, runtime: RuntimeDep
@@ -125,7 +129,7 @@ async def create_template(
     "/templates/{template_id}",
     response_model=TemplateResponse,
     summary="Change a template",
-    responses=error_responses(400, 401, 403, 404),
+    responses=error_responses(400, 401, 403, 404, 503),
 )
 async def patch_template(
     template_id: UUID, body: TemplatePatch, principal: Vet, connection: ConnectionDep, runtime: RuntimeDep
@@ -146,45 +150,41 @@ async def patch_template(
 @router.delete(
     "/templates/{template_id}",
     status_code=204,
-    response_class=RawResponse,
+    response_class=Response,
     summary="Delete a template",
-    responses=error_responses(401, 403, 404),
+    responses=error_responses(400, 401, 403, 404, 503),
 )
 async def remove_template(template_id: UUID, principal: Vet, connection: ConnectionDep) -> Response:
     row = await editable(connection, principal, template_id)
     ensure_editor(principal, row["clinic_id"])
     await delete_template(connection, template_id)
-    return Response(status_code=204)
+    return no_content()
 
 
-def pdf_response(pdf: bytes, filename: str) -> Response:
-    return Response(
-        content=pdf,
-        media_type="application/pdf",
-        headers={"content-disposition": f'inline; filename="{filename}"', "cache-control": "no-store"},
-    )
+def sample_context(
+    kind: TemplateKind, letterhead: Letterhead, spec: TemplateSpec, today: date
+) -> dict[str, Any]:
+    if kind == "invoice":
+        return invoice_context({**SAMPLE_INVOICE, "clinicName": letterhead.clinic_name}, None, spec, today)
+    sample = {**SAMPLE_REPORT, "clinic": {**SAMPLE_REPORT["clinic"], "name": letterhead.clinic_name}}
+    return report_context(sample, spec, today)
 
 
 @router.get(
     "/templates/{template_id}/preview.pdf",
-    response_class=RawResponse,
+    response_class=Response,
     summary="The template rendered with sample data and the clinic's letterhead",
-    responses={200: {"content": {"application/pdf": {}}}, **error_responses(401, 403, 404)},
+    responses={200: {"content": {PDF_MEDIA_TYPE: {}}}, **error_responses(400, 401, 403, 404, 503)},
 )
 async def preview_template(
     template_id: UUID, principal: Staff, connection: ConnectionDep, runtime: RuntimeDep
 ) -> Response:
     row = await editable(connection, principal, template_id)
-    clinic_name = await latest_clinic_name(connection, row["clinic_id"]) or "Your clinic"
+    clinic_name = await latest_clinic_name(connection, row["clinic_id"]) or PLACEHOLDER_CLINIC_NAME
     letterhead = letterhead_with_defaults(
         await saved_letterhead(connection, row["clinic_id"]), clinic_name, ""
     )
-    today: date = runtime.clock().date()
-    spec = spec_from_row(row)
-    if row["kind"] == "invoice":
-        context = invoice_context({**SAMPLE_INVOICE, "clinicName": letterhead.clinic_name}, None, spec, today)
-        pdf = render_pdf("invoice.html.j2", letterhead, context)
-    else:
-        sample = {**SAMPLE_REPORT, "clinic": {**SAMPLE_REPORT["clinic"], "name": letterhead.clinic_name}}
-        pdf = render_pdf("report.html.j2", letterhead, report_context(sample, spec, today))
-    return pdf_response(pdf, f"{row['name']}.pdf".replace('"', ""))
+    kind: TemplateKind = row["kind"]
+    context = sample_context(kind, letterhead, spec_from_row(row), runtime.clock().date())
+    pdf = await render_pdf_async(TEMPLATE_FILES[kind], letterhead, context)
+    return pdf_response(pdf, f"{row['name']}.pdf")

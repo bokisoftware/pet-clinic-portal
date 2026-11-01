@@ -1,6 +1,6 @@
 import pytest
 
-from insights.api.access import can_see_appointment, can_see_pet, ensure_clinic_access
+from insights.api.access import can_see_appointment, ensure_clinic_access
 from insights.api.auth import Principal, decode_token
 from insights.api.errors import ApiError
 from tests.factories import CLINIC_ID, JWT_SECRET, OTHER_CLINIC_ID, OWNER_USER_ID, VET_USER_ID, token
@@ -47,9 +47,9 @@ def test_clinic_and_pet_access_rules() -> None:
     with pytest.raises(ApiError) as caught:
         ensure_clinic_access(vet, OTHER_CLINIC_ID)
     assert caught.value.status == 403
-    assert can_see_pet(owner, OTHER_CLINIC_ID, OWNER_USER_ID)
-    assert not can_see_pet(owner, CLINIC_ID, VET_USER_ID)
-    assert can_see_pet(vet, CLINIC_ID, OWNER_USER_ID)
-    assert not can_see_pet(vet, OTHER_CLINIC_ID, OWNER_USER_ID)
+    assert owner.can_see(OTHER_CLINIC_ID, OWNER_USER_ID)
+    assert not owner.can_see(CLINIC_ID, VET_USER_ID)
+    assert vet.can_see(CLINIC_ID, OWNER_USER_ID)
+    assert not vet.can_see(OTHER_CLINIC_ID, OWNER_USER_ID)
     assert can_see_appointment(service, OTHER_CLINIC_ID)
     assert not can_see_appointment(owner, CLINIC_ID)

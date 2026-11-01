@@ -34,6 +34,12 @@ class Principal:
     def owns(self, owner_user_id: UUID) -> bool:
         return self.role == "owner" and self.sub == str(owner_user_id)
 
+    def can_read_clinic(self, clinic_id: UUID) -> bool:
+        return self.role == "admin" or self.is_vet_of(clinic_id)
+
+    def can_see(self, clinic_id: UUID, owner_user_id: UUID) -> bool:
+        return self.can_read_clinic(clinic_id) or self.owns(owner_user_id)
+
 
 def decode_token(token: str, secret: str) -> Principal:
     try:

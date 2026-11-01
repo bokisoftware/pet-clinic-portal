@@ -1,5 +1,6 @@
 import logging
 from collections.abc import Callable
+from http import HTTPStatus
 from typing import Any
 from uuid import UUID
 
@@ -30,12 +31,16 @@ class Upstream:
         except httpx.HTTPError as error:
             logger.warning("upstream unreachable", extra={"url": url, "error": str(error)})
             raise ApiError(502, f"The {what} could not be loaded") from error
-        if response.status_code == 404:
+        if response.status_code == HTTPStatus.NOT_FOUND:
             raise not_found(f"{what.capitalize()} not found")
-        if response.status_code != 200:
+        if response.status_code != HTTPStatus.OK:
             logger.warning("upstream error", extra={"url": url, "status": response.status_code})
             raise ApiError(502, f"The {what} could not be loaded")
-        body = response.json()
+        try:
+            body = response.json()
+        except ValueError as error:
+            logger.warning("upstream answered with invalid JSON", extra={"url": url})
+            raise ApiError(502, f"The {what} came back in an unexpected shape") from error
         if not isinstance(body, dict):
             raise ApiError(502, f"The {what} came back in an unexpected shape")
         return body

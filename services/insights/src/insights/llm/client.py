@@ -1,14 +1,17 @@
 import json
 import logging
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Final, Protocol
 
 import httpx
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MAX_TOKENS = 2000
-OPENROUTER_ROUTING: dict[str, Any] = {"data_collection": "deny", "zdr": True, "sort": "throughput"}
+DEFAULT_MAX_TOKENS: Final = 2000
+TRUNCATION_RETRY_FACTOR: Final = 2
+TEMPERATURE: Final = 0.1
+REASONING_OFF: Final = "none"
+OPENROUTER_ROUTING: Final[dict[str, Any]] = {"data_collection": "deny", "zdr": True, "sort": "throughput"}
 
 
 class LlmError(Exception):
@@ -65,7 +68,7 @@ class OpenAiCompatibleClient:
                 {"role": "user", "content": request.user},
             ],
             "max_tokens": max_tokens,
-            "temperature": 0.1,
+            "temperature": TEMPERATURE,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {"name": request.schema_name, "schema": request.schema, "strict": False},
@@ -74,9 +77,9 @@ class OpenAiCompatibleClient:
         if self.settings.openrouter:
             body["provider"] = OPENROUTER_ROUTING
             body["usage"] = {"include": True}
-            if self.settings.reasoning_effort != "none":
+            if self.settings.reasoning_effort != REASONING_OFF:
                 body["reasoning"] = {"effort": self.settings.reasoning_effort}
-        elif self.settings.reasoning_effort != "none":
+        elif self.settings.reasoning_effort != REASONING_OFF:
             body["reasoning_effort"] = self.settings.reasoning_effort
             body["chat_template_kwargs"] = {"reasoning_effort": self.settings.reasoning_effort}
         return body
@@ -85,9 +88,10 @@ class OpenAiCompatibleClient:
         try:
             return await self.complete_once(request, request.max_tokens)
         except TruncatedAnswerError:
-            logger.info("model answer truncated, retrying", extra={"maxTokens": request.max_tokens * 2})
+            retry_tokens = request.max_tokens * TRUNCATION_RETRY_FACTOR
+            logger.info("model answer truncated, retrying", extra={"maxTokens": retry_tokens})
         try:
-            return await self.complete_once(request, request.max_tokens * 2)
+            return await self.complete_once(request, retry_tokens)
         except TruncatedAnswerError as error:
             raise LlmError("The model ran out of room before it finished answering") from error
 

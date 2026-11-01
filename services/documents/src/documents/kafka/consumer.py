@@ -3,7 +3,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
+from typing import Any, Final
 
 from aiokafka import AIOKafkaConsumer
 from pydantic import ValidationError
@@ -15,6 +15,12 @@ from documents.events.types import CONSUMED_TOPICS
 from documents.projection.apply import Duplicate, ProjectionOutcome, Skipped, apply_event
 
 logger = logging.getLogger(__name__)
+
+POLL_TIMEOUT_MS: Final = 1000
+MAX_RECORDS_PER_POLL: Final = 200
+METADATA_MAX_AGE_MS: Final = 30_000
+INITIAL_BACKOFF_SECONDS: Final = 1.0
+MAX_BACKOFF_SECONDS: Final = 30.0
 
 
 class ConsumerState(StrEnum):
@@ -43,7 +49,7 @@ def default_consumer_factory(bootstrap_servers: str, group_id: str) -> Callable[
             group_id=group_id,
             enable_auto_commit=False,
             auto_offset_reset="earliest",
-            metadata_max_age_ms=30000,
+            metadata_max_age_ms=METADATA_MAX_AGE_MS,
         )
 
     return build
@@ -82,7 +88,7 @@ class KafkaProjectionConsumer:
         processor: EventProcessor,
         consumer_factory: Callable[[], Any],
         status: ConsumerStatus,
-        max_backoff_seconds: float = 30.0,
+        max_backoff_seconds: float = MAX_BACKOFF_SECONDS,
     ) -> None:
         self.processor = processor
         self.consumer_factory = consumer_factory
@@ -91,7 +97,7 @@ class KafkaProjectionConsumer:
 
     async def consume(self, consumer: Any) -> None:
         while True:
-            batches = await consumer.getmany(timeout_ms=1000, max_records=200)
+            batches = await consumer.getmany(timeout_ms=POLL_TIMEOUT_MS, max_records=MAX_RECORDS_PER_POLL)
             for messages in batches.values():
                 for message in messages:
                     await self.processor.process(message.value)
@@ -101,7 +107,7 @@ class KafkaProjectionConsumer:
     async def run(self, database_ready: asyncio.Event) -> None:
         self.status.state = ConsumerState.WAITING_FOR_DATABASE
         await database_ready.wait()
-        backoff = 1.0
+        backoff = INITIAL_BACKOFF_SECONDS
         while True:
             self.status.state = ConsumerState.CONNECTING
             consumer = self.consumer_factory()
@@ -109,7 +115,7 @@ class KafkaProjectionConsumer:
                 await consumer.start()
                 self.status.state = ConsumerState.CONNECTED
                 self.status.last_error = None
-                backoff = 1.0
+                backoff = INITIAL_BACKOFF_SECONDS
                 await self.consume(consumer)
             except asyncio.CancelledError:
                 self.status.state = ConsumerState.STOPPED

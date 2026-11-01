@@ -1,11 +1,12 @@
 import asyncio
 import contextlib
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Final
 from uuid import UUID, uuid5
 
 import sqlalchemy as sa
+from sqlalchemy import RowMapping
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
@@ -78,6 +79,27 @@ class OutboxRelay:
     def notify(self) -> None:
         self.wake.set()
 
+    async def publish_row(self, connection: AsyncConnection, row: RowMapping, now: datetime) -> bool:
+        key = insight_outbox.c.insight_key == row["insight_key"]
+        try:
+            await self.publisher.publish(row["topic"], CloudEvent.model_validate(row["envelope"]))
+        except PublishError as error:
+            attempts = row["attempts"] + 1
+            await connection.execute(
+                sa.update(insight_outbox)
+                .where(key)
+                .values(attempts=attempts, last_error=str(error), next_attempt_at=now + retry_delay(attempts))
+            )
+            logger.warning(
+                "insight publish failed", extra={"insightKey": row["insight_key"], "attempts": attempts}
+            )
+            return False
+        await connection.execute(
+            sa.update(insight_outbox).where(key).values(published_at=self.clock(), last_error=None)
+        )
+        logger.info("insight published", extra={"insightKey": row["insight_key"], "type": row["event_type"]})
+        return True
+
     async def relay_once(self) -> int:
         now = self.clock()
         published = 0
@@ -92,32 +114,9 @@ class OutboxRelay:
                 )
             ).mappings()
             for row in list(rows):
-                key = insight_outbox.c.insight_key == row["insight_key"]
-                try:
-                    await self.publisher.publish(row["topic"], CloudEvent.model_validate(row["envelope"]))
-                except PublishError as error:
-                    attempts = row["attempts"] + 1
-                    await connection.execute(
-                        sa.update(insight_outbox)
-                        .where(key)
-                        .values(
-                            attempts=attempts,
-                            last_error=str(error),
-                            next_attempt_at=now + retry_delay(attempts),
-                        )
-                    )
-                    logger.warning(
-                        "insight publish failed",
-                        extra={"insightKey": row["insight_key"], "attempts": attempts},
-                    )
+                if not await self.publish_row(connection, row, now):
                     break
-                await connection.execute(
-                    sa.update(insight_outbox).where(key).values(published_at=self.clock(), last_error=None)
-                )
                 published += 1
-                logger.info(
-                    "insight published", extra={"insightKey": row["insight_key"], "type": row["event_type"]}
-                )
         return published
 
     async def run(self, ready: asyncio.Event) -> None:

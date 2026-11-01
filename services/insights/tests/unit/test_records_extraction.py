@@ -1,7 +1,6 @@
 import asyncio
 import io
 import json
-import subprocess
 import time
 from datetime import date
 from pathlib import Path
@@ -177,7 +176,18 @@ async def test_isolated_extraction_runs_in_a_subprocess() -> None:
         await pdf_text_isolated(b"%PDF-1.4 garbage", timeout_seconds=30)
 
 
-async def test_pathological_pdf_is_killed_at_the_timeout_without_blocking_the_loop() -> None:
+async def test_pathological_pdf_is_killed_at_the_timeout_without_blocking_the_loop(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spawned: list[asyncio.subprocess.Process] = []
+    original = asyncio.create_subprocess_exec
+
+    async def tracking(*args: Any, **kwargs: Any) -> asyncio.subprocess.Process:
+        process = await original(*args, **kwargs)
+        spawned.append(process)
+        return process
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", tracking)
     content = slow_pdf()
     assert len(content) < 100_000
     ticks = 0
@@ -196,8 +206,8 @@ async def test_pathological_pdf_is_killed_at_the_timeout_without_blocking_the_lo
     beating.cancel()
     assert elapsed < 5
     assert ticks >= 15
-    processes = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, check=True).stdout
-    assert "insights.records_import.pdf_worker" not in processes
+    assert len(spawned) == 1
+    assert spawned[0].returncode is not None
 
 
 def test_text_decoding() -> None:

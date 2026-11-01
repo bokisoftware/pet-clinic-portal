@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError
 
@@ -150,7 +150,7 @@ def candidate_to_wire(candidate: RecordCandidate) -> dict[str, Any]:
     return candidate.model_dump(mode="json", by_alias=True, exclude_none=True)
 
 
-CANDIDATE_RESPONSE_SCHEMA: dict[str, Any] = {
+CANDIDATE_RESPONSE_SCHEMA: Final[dict[str, Any]] = {
     "type": "object",
     "additionalProperties": False,
     "required": ["records"],

@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -18,6 +19,12 @@ from insights.services.outbox import OutboxRelay
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True, slots=True)
+class TrainingSchedule:
+    retrain_interval_seconds: float
+    untrained_retry_seconds: float
+
+
 class ModelTrainer:
     def __init__(
         self,
@@ -26,16 +33,14 @@ class ModelTrainer:
         detector: InsightDetector,
         relay: OutboxRelay,
         clock: Clock,
-        retrain_interval_seconds: float,
-        untrained_retry_seconds: float,
+        schedule: TrainingSchedule,
     ) -> None:
         self.engine = engine
         self.registry = registry
         self.detector = detector
         self.relay = relay
         self.clock = clock
-        self.retrain_interval_seconds = retrain_interval_seconds
-        self.untrained_retry_seconds = untrained_retry_seconds
+        self.schedule = schedule
         self.first_attempt_done = asyncio.Event()
 
     async def train_once(self) -> TrainedModel | InsufficientData:
@@ -64,8 +69,8 @@ class ModelTrainer:
 
     def next_delay(self) -> float:
         if self.registry.model is None:
-            return self.untrained_retry_seconds
-        return self.retrain_interval_seconds
+            return self.schedule.untrained_retry_seconds
+        return self.schedule.retrain_interval_seconds
 
     async def run(self, ready: asyncio.Event) -> None:
         await ready.wait()
