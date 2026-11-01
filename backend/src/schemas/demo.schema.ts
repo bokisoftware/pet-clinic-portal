@@ -35,3 +35,5 @@ export const TutorialParams = Type.Object({
 })
 
 export const SaveTutorialBody = Type.Object({ state: Nullable(TutorialState) })
+
+export const ScenarioProgressResponse = Type.Record(Type.String(), Type.Boolean())

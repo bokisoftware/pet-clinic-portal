@@ -52,6 +52,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
   const phone = useMediaQuery(PHONE_QUERY, { noSsr: true })
   const rail = useMediaQuery(RAIL_QUERY, { noSsr: true })
   const [menuOpen, setMenuOpen] = useState(false)
+  const [touring, setTouring] = useState(false)
 
   useEffect(() => {
     setMenuOpen(false)
@@ -177,13 +178,15 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         )}
       </Stack>
 
-      <PortalTour portal={portal} phone={phone} onMenu={setMenuOpen} />
+      <PortalTour portal={portal} phone={phone} onMenu={setMenuOpen} onActive={setTouring} />
 
       {phone && (
         <Drawer
           anchor="left"
           open={menuOpen}
           onClose={() => setMenuOpen(false)}
+          disableEnforceFocus={touring}
+          disableEscapeKeyDown={touring}
           classes={{ paper: clsx('app-shell-drawer', portal) }}
         >
           <Stack direction="row" className="shell-sidebar-head">

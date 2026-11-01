@@ -47,3 +47,12 @@ export async function saveTutorialRequest(portal: TutorialPortal, state: Tutoria
     await api.PUT('/api/v1/demo/tutorial/{portal}', { params: { path: { portal } }, body: { state } }),
   )
 }
+
+export function useScenarioProgress(enabled: boolean) {
+  return useQuery({
+    queryKey: ['demo', 'scenarios'],
+    enabled,
+    refetchInterval: 15_000,
+    queryFn: async () => unwrap(await api.GET('/api/v1/demo/scenarios')),
+  })
+}

@@ -19,6 +19,14 @@ export type DemoSessionView = {
   clinicSlug: string
 }
 export type DailySpend = { calls: number; costUsd: number }
+export type SandboxActivity = {
+  bookedPetId: string | null
+  confirmed: boolean
+  completed: boolean
+  imported: boolean
+  ownerWrote: boolean
+  vetReplied: boolean
+}
 
 export interface DemoRepo {
   lease(ipGroup: string, now: Date, leaseMs: number): Promise<LeasedSandbox | null>
@@ -30,6 +38,7 @@ export interface DemoRepo {
   addAiCall(sessionId: string, ipGroup: string, day: string): Promise<void>
   ipCalls(ipGroup: string, day: string): Promise<number>
   dailySpend(day: string): Promise<DailySpend>
+  activity(clinicId: string, ownerUserId: string, since: Date): Promise<SandboxActivity>
 }
 
 export class DemoRepository implements DemoRepo {
@@ -137,5 +146,48 @@ export class DemoRepository implements DemoRepo {
       .from(aiUsage)
       .where(and(eq(aiUsage.day, day), sql`${aiUsage.provider} <> 'fake'`))
     return { calls: Number(row?.calls ?? 0), costUsd: Number(row?.costUsd ?? 0) }
+  }
+
+  async activity(clinicId: string, ownerUserId: string, since: Date): Promise<SandboxActivity> {
+    const imported = new Date(since.getTime() - 30 * 24 * 60 * 60 * 1000)
+    const result = await this.db.execute<{
+      booked_pet_id: string | null
+      confirmed: boolean
+      completed: boolean
+      imported: boolean
+      owner_wrote: boolean
+      vet_replied: boolean
+    }>(sql`
+      with booked as (
+        select a.pet_id, a.status from appointments a
+        join pets p on p.id = a.pet_id
+        join owners o on o.id = p.owner_id
+        where a.clinic_id = ${clinicId} and o.user_id = ${ownerUserId} and a.created_at >= ${since}
+      )
+      select
+        (select pet_id from booked limit 1) as booked_pet_id,
+        exists (select 1 from booked where status in ('confirmed', 'completed')) as confirmed,
+        exists (select 1 from booked where status = 'completed') as completed,
+        exists (
+          select 1 from records r
+          where r.clinic_id = ${clinicId} and r.created_at >= ${since} and r.occurred_at < ${imported}
+        ) as imported,
+        exists (
+          select 1 from messages m
+          where m.clinic_id = ${clinicId} and m.author_user_id = ${ownerUserId} and m.created_at >= ${since}
+        ) as owner_wrote,
+        exists (
+          select 1 from messages m join users u on u.id = m.author_user_id
+          where m.clinic_id = ${clinicId} and u.role = 'vet' and m.created_at >= ${since}
+        ) as vet_replied`)
+    const row = result.rows[0]
+    return {
+      bookedPetId: row?.booked_pet_id ?? null,
+      confirmed: row?.confirmed === true,
+      completed: row?.completed === true,
+      imported: row?.imported === true,
+      ownerWrote: row?.owner_wrote === true,
+      vetReplied: row?.vet_replied === true,
+    }
   }
 }

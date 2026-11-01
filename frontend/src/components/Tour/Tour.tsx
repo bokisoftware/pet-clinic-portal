@@ -16,6 +16,7 @@ type Props = {
   onIndex: (index: number) => void
   onFinish: () => void
   onSkip: () => void
+  placement?: 'right' | 'bottom'
 }
 
 type Box = { top: number; left: number; width: number; height: number }
@@ -29,7 +30,7 @@ function boxOf(element: Element | null): Box | null {
   return { top: rect.top, left: rect.left, width: rect.width, height: rect.height }
 }
 
-export function Tour({ steps, index, onIndex, onFinish, onSkip }: Props) {
+export function Tour({ steps, index, onIndex, onFinish, onSkip, placement = 'right' }: Props) {
   const step = steps[index]
   const titleId = useId()
   const bodyId = useId()
@@ -63,13 +64,20 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip }: Props) {
     card.current?.focus()
   }, [index, anchor])
 
+  useEffect(() => {
+    function onEscape(event: globalThis.KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      onSkip()
+    }
+    document.addEventListener('keydown', onEscape)
+    return () => document.removeEventListener('keydown', onEscape)
+  }, [onSkip])
+
   if (!step) return null
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      onSkip()
-    } else if (event.key === 'ArrowRight' && !last) onIndex(index + 1)
+    if (event.key === 'ArrowRight' && !last) onIndex(index + 1)
     else if (event.key === 'ArrowLeft' && index > 0) onIndex(index - 1)
   }
 
@@ -147,7 +155,7 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip }: Props) {
         <Popper
           open
           anchorEl={anchor}
-          placement="right"
+          placement={placement}
           className="tour-popper"
           modifiers={[{ name: 'flip', enabled: true }]}
         >

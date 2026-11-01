@@ -239,4 +239,30 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     }
     expect(fromClinic).toBe(1)
   })
+
+  it('ticks scenario steps off from the sandbox data', async () => {
+    const { auth } = await start()
+    const before = await app.inject({ method: 'GET', url: '/api/v1/demo/scenarios', headers: bearer(auth) })
+    expect(before.json()).toMatchObject({
+      'messages.owner': false,
+      'messages.vet': false,
+      'visit.booked': false,
+    })
+    const owner = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/v1/demo/switch',
+        headers: bearer(auth),
+        payload: { role: 'owner' },
+      })
+    ).json<Auth>()
+    await app.inject({
+      method: 'POST',
+      url: '/api/v1/conversations/00000000-0000-4000-8000-000900000001/messages',
+      headers: bearer(owner),
+      payload: { body: 'Quick question about the drops' },
+    })
+    const after = await app.inject({ method: 'GET', url: '/api/v1/demo/scenarios', headers: bearer(owner) })
+    expect(after.json()).toMatchObject({ 'messages.owner': true })
+  })
 })

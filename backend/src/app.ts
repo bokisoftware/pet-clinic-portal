@@ -165,14 +165,6 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const provider = config.demo.enabled
     ? new BudgetedProvider(baseProvider, new FakeProvider(), aiBudget, currentContext)
     : baseProvider
-  const demo = new DemoService(
-    demoRepo,
-    config.demo,
-    config.demo.turnstileSecret
-      ? new TurnstileCheck(config.demo.turnstileSecret, createLogger(config, 'turnstile'))
-      : new NoHumanCheck(),
-    clock,
-  )
 
   const repos: Repos = {
     users: overrides.repos?.users ?? new UsersRepository(db),
@@ -210,6 +202,15 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       () => tokens.signService(),
       createLogger(config, 'insights-client'),
     )
+  const demo = new DemoService(
+    demoRepo,
+    config.demo,
+    config.demo.turnstileSecret
+      ? new TurnstileCheck(config.demo.turnstileSecret, createLogger(config, 'turnstile'))
+      : new NoHumanCheck(),
+    clock,
+    invoices,
+  )
   const services: Services = {
     demo,
     aiBudget,

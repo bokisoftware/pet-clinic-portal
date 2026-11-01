@@ -18,6 +18,7 @@ import { PetAvatar } from '../../../../components/PetAvatar'
 import { ChatPanel } from './ChatPanel'
 import { toShortId, toUuid } from '../../../../lib/ids'
 import { DemoWarning } from '../../../../components/DemoWarning'
+import { markScenarioStep } from '../../../../lib/scenarios'
 
 type Conversations = Record<string, ChatMessage[]>
 
@@ -46,6 +47,7 @@ export function AssistantPage() {
     setPending((current) => ({ ...current, [forPet]: true }))
     try {
       const reply = await ask.mutateAsync({ petId: forPet, question, history })
+      markScenarioStep('assistant.asked')
       append(forPet, { id: `${Date.now()}-a`, role: 'assistant', reply, question })
     } catch (error) {
       const message = error instanceof ApiError ? error.message : 'The assistant is unavailable. Try again.'

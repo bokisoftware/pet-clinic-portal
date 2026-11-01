@@ -10,6 +10,7 @@ import {
   DemoConfigResponse,
   DemoSessionResponse,
   SaveTutorialBody,
+  ScenarioProgressResponse,
   StartDemoBody,
   SwitchDemoRoleBody,
   TutorialParams,
@@ -111,6 +112,20 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         const left = await deps.budget.left(sessionId, group)
         return { ...info, aiCallsLeft: left.calls, aiExhausted: left.exhausted }
       },
+    )
+
+    app.get(
+      '/scenarios',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['demo'],
+          summary: 'Which guided-scenario steps the sandbox data shows as done since the session started',
+          security: [{ bearerAuth: [] }],
+          response: { 200: ScenarioProgressResponse, ...errorResponses(401, 403) },
+        },
+      },
+      async (request) => deps.demo.scenarios(demoSession(request)),
     )
 
     app.put(

@@ -112,4 +112,42 @@ describe('DemoService', () => {
     expect(nextReset(new Date('2026-11-01T02:00:00Z')).toISOString()).toBe('2026-11-01T03:00:00.000Z')
     expect(nextReset(new Date('2026-11-01T03:00:00Z')).toISOString()).toBe('2026-11-02T03:00:00.000Z')
   })
+
+  it('ticks the invoice steps from billing for the pet the visitor booked', async () => {
+    const invoices = {
+      recentForPet: async (petId: string) =>
+        petId === 'pet-1'
+          ? [
+              {
+                number: 'A-1',
+                status: 'paid',
+                total: '45.00',
+                issuedAt: '2026-11-01T10:30:00Z',
+                paidAt: '2026-11-01T10:40:00Z',
+              },
+              {
+                number: 'A-0',
+                status: 'paid',
+                total: '45.00',
+                issuedAt: '2026-10-01T10:30:00Z',
+                paidAt: '2026-10-02T10:40:00Z',
+              },
+            ]
+          : [],
+      summary: async () => null,
+    }
+    const withBilling = new DemoService(repo, config, human, clock, invoices)
+    const { sessionId } = await withBilling.start('ip', 'g', 't')
+    expect(await withBilling.scenarios(sessionId)).toMatchObject({
+      'visit.booked': false,
+      'visit.paid': false,
+    })
+    repo.sandboxActivity = { ...repo.sandboxActivity, bookedPetId: 'pet-1', confirmed: true, completed: true }
+    expect(await withBilling.scenarios(sessionId)).toMatchObject({
+      'visit.booked': true,
+      'visit.completed': true,
+      'visit.invoiced': true,
+      'visit.paid': true,
+    })
+  })
 })

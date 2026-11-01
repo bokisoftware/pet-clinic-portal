@@ -3,6 +3,7 @@ import type {
   DemoRepo,
   DemoSessionView,
   LeasedSandbox,
+  SandboxActivity,
 } from '../../src/domain/repositories/demo.repository.js'
 import type { DemoSandbox, DemoSession, TutorialProgress } from '../../src/domain/schema/demo.js'
 
@@ -11,6 +12,14 @@ export class FakeDemoRepository implements DemoRepo {
   sessions: DemoSession[] = []
   ipUsage = new Map<string, number>()
   spend: DailySpend = { calls: 0, costUsd: 0 }
+  sandboxActivity: SandboxActivity = {
+    bookedPetId: null,
+    confirmed: false,
+    completed: false,
+    imported: false,
+    ownerWrote: false,
+    vetReplied: false,
+  }
   private counter = 0
 
   addSandbox(clinicId: string, vetUserId: string, ownerUserId: string): void {
@@ -86,5 +95,9 @@ export class FakeDemoRepository implements DemoRepo {
 
   async dailySpend(): Promise<DailySpend> {
     return this.spend
+  }
+
+  async activity(): Promise<SandboxActivity> {
+    return this.sandboxActivity
   }
 }

@@ -24,8 +24,9 @@
     text-decoration-color: currentcolor;
   }
 
-  .switch {
+  .actions {
     flex-shrink: 0;
+    gap: 8px;
   }
 
   @media (width <= 719px) {

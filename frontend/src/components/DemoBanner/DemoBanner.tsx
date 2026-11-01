@@ -1,14 +1,17 @@
 import './DemoBanner.css'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined'
-import { Link as RouterLink, useNavigate } from 'react-router'
+import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import { useDemoSession } from '../../api/hooks/useDemo'
 import { homeFor } from '../../auth/store'
 import { useAuth } from '../../auth/useAuth'
+import { markRoute } from '../../lib/scenarios'
+import { ScenariosPanel } from '../ScenariosPanel'
 
 function resetLabel(resetsAt: string | undefined): string {
   if (!resetsAt) return '03:00 UTC'
@@ -21,6 +24,12 @@ export function DemoBanner() {
   const navigate = useNavigate()
   const session = useDemoSession(user?.demo === true)
   const [switching, setSwitching] = useState(false)
+  const [scenarios, setScenarios] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    if (user?.demo) markRoute(pathname)
+  }, [pathname, user?.demo])
 
   if (!user?.demo) return null
 
@@ -66,17 +75,27 @@ export function DemoBanner() {
           </Link>
         </Typography>
       </Stack>
-      <Button
-        variant="outlined"
-        size="small"
-        startIcon={<SwapIcon />}
-        onClick={() => void onSwitch()}
-        disabled={switching}
-        className="switch"
-        data-testid="demo-switch-button"
-      >
-        {target === 'owner' ? 'View as pet owner' : 'View as vet'}
-      </Button>
+      <Stack direction="row" className="actions">
+        <Button
+          size="small"
+          startIcon={<ChecklistIcon />}
+          onClick={() => setScenarios(true)}
+          data-testid="scenarios-button"
+        >
+          Scenarios
+        </Button>
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<SwapIcon />}
+          onClick={() => void onSwitch()}
+          disabled={switching}
+          data-testid="demo-switch-button"
+        >
+          {target === 'owner' ? 'View as pet owner' : 'View as vet'}
+        </Button>
+      </Stack>
+      <ScenariosPanel open={scenarios} onClose={() => setScenarios(false)} />
     </Stack>
   )
 }

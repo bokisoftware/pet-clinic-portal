@@ -1,3 +1,4 @@
+import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js'
 import type { DemoConfig } from '../common/config.js'
 import { BusyError, ForbiddenError, RateLimitError, UnauthorizedError } from '../common/errors.js'
 import type { HumanCheck } from '../common/turnstile.js'
@@ -26,6 +27,8 @@ export type DemoSessionInfo = {
   tutorial: TutorialProgress
 }
 
+export type ScenarioProgress = Record<string, boolean>
+
 export function nextReset(now: Date): Date {
   const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RESET_HOUR_UTC))
   return reset > now ? reset : new Date(reset.getTime() + 24 * HOUR_MS)
@@ -39,7 +42,26 @@ export class DemoService {
     private readonly config: DemoConfig,
     private readonly human: HumanCheck,
     private readonly clock: Clock,
+    private readonly invoices: InvoiceSource = NO_INVOICES,
   ) {}
+
+  async scenarios(sessionId: string): Promise<ScenarioProgress> {
+    const view = await this.live(sessionId)
+    const since = view.session.createdAt
+    const activity = await this.repo.activity(view.sandbox.clinicId, view.sandbox.ownerUserId, since)
+    const invoices = activity.bookedPetId ? await this.invoices.recentForPet(activity.bookedPetId) : []
+    const after = (at: string | null) => at !== null && Date.parse(at) >= since.getTime()
+    return {
+      'visit.booked': activity.bookedPetId !== null,
+      'visit.confirmed': activity.confirmed,
+      'visit.completed': activity.completed,
+      'visit.invoiced': invoices.some((invoice) => after(invoice.issuedAt)),
+      'visit.paid': invoices.some((invoice) => after(invoice.paidAt)),
+      'import.added': activity.imported,
+      'messages.owner': activity.ownerWrote,
+      'messages.vet': activity.vetReplied,
+    }
+  }
 
   publicConfig(): DemoPublicConfig {
     return {

@@ -1,0 +1,37 @@
+.scenarios-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(400px, 100vw);
+  padding: 16px 20px 24px;
+
+  .head {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .intro,
+  .summary {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .scenario {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--mui-palette-divider);
+  }
+
+  .title {
+    font-weight: 600;
+  }
+
+  .finished {
+    color: var(--mui-palette-success-main);
+  }
+
+  .icon {
+    min-width: 32px;
+  }
+}

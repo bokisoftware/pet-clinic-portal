@@ -6,9 +6,14 @@ import { useAuth } from '../../auth/useAuth'
 import { onTourRequest, stepsFor, type TourPortal } from '../../lib/tours'
 import { Tour } from '../Tour'
 
-type Props = { portal: TourPortal; phone: boolean; onMenu: (open: boolean) => void }
+type Props = {
+  portal: TourPortal
+  phone: boolean
+  onMenu: (open: boolean) => void
+  onActive: (active: boolean) => void
+}
 
-export function PortalTour({ portal, phone, onMenu }: Props) {
+export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
   const { user } = useAuth()
   const demo = user?.demo === true
   const session = useDemoSession(demo)
@@ -27,6 +32,8 @@ export function PortalTour({ portal, phone, onMenu }: Props) {
     decided.current = key
     if (!session.data.tutorial[portal]) setIndex(0)
   }, [portal, userId, demo, session.data])
+
+  useEffect(() => onActive(index !== null), [index, onActive])
 
   const step = index === null ? undefined : steps[index]
   useEffect(() => {
@@ -50,6 +57,7 @@ export function PortalTour({ portal, phone, onMenu }: Props) {
         onIndex={setIndex}
         onFinish={() => void close('finished')}
         onSkip={() => void close('skipped')}
+        placement={phone ? 'bottom' : 'right'}
       />
     </div>
   )
