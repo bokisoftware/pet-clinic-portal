@@ -24,7 +24,7 @@ type Box = { top: number; left: number; width: number; height: number }
 
 const FIND_ATTEMPTS = 20
 const FIND_INTERVAL_MS = 50
-const SPOTLIGHT_PAD = 4
+const SPOTLIGHT_PAD = 6
 
 function boxOf(element: Element | null): Box | null {
   if (!element) return null
@@ -39,6 +39,7 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
   const card = useRef<HTMLDivElement | null>(null)
   const [anchor, setAnchor] = useState<Element | null>(null)
   const [box, setBox] = useState<Box | null>(null)
+  const [arrow, setArrow] = useState<HTMLSpanElement | null>(null)
   const last = index === steps.length - 1
 
   useEffect(() => {
@@ -61,6 +62,17 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
     }, FIND_INTERVAL_MS)
     return () => window.clearInterval(timer)
   }, [step?.target])
+
+  useEffect(() => {
+    if (!anchor) return
+    const follow = () => setBox(boxOf(anchor))
+    window.addEventListener('resize', follow)
+    window.addEventListener('scroll', follow, true)
+    return () => {
+      window.removeEventListener('resize', follow)
+      window.removeEventListener('scroll', follow, true)
+    }
+  }, [anchor])
 
   useEffect(() => {
     card.current?.focus({ preventScroll: true })
@@ -148,6 +160,7 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
 
   return (
     <div className="tour" data-testid="tour">
+      {!box && !docked && <div className="tour-backdrop" aria-hidden="true" />}
       {box && (
         <div
           className="tour-spotlight"
@@ -166,10 +179,16 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
         <Popper
           open
           anchorEl={anchor}
-          placement="right"
+          placement="right-start"
           className="tour-popper"
-          modifiers={[{ name: 'flip', enabled: true }]}
+          modifiers={[
+            { name: 'offset', options: { offset: [-8, 16] } },
+            { name: 'flip', options: { fallbackPlacements: ['bottom-start', 'left-start', 'top-start'] } },
+            { name: 'preventOverflow', options: { padding: 16 } },
+            { name: 'arrow', options: { element: arrow, padding: 14 } },
+          ]}
         >
+          <span className="tour-arrow" ref={setArrow} />
           {content}
         </Popper>
       ) : (
