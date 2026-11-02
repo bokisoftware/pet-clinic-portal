@@ -2,54 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { expectNoBlockingViolations, settle, type KnownViolation } from '../../fixtures/a11y.js'
 import { contextFor } from '../../fixtures/auth.js'
 import { sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
-import { clinic, pet } from '../../fixtures/seed.js'
+import { ADMIN, OWNER, PUBLIC, VET, northPaws, type PortalPage } from '../../fixtures/pages.js'
 
 const KNOWN: readonly KnownViolation[] = []
-
-type PortalPage = { key: string; path: string; ready: string }
-
-const northPaws = clinic('northPaws').slug
-
-const PUBLIC: PortalPage[] = [
-  { key: 'public/clinic-login', path: '/', ready: 'clinic-login-page' },
-  { key: 'public/owner-login', path: `/portal/${northPaws}`, ready: 'login-button' },
-  { key: 'public/owner-register', path: `/portal/${northPaws}/register`, ready: 'register-button' },
-  { key: 'public/admin-login', path: '/admin/login', ready: 'login-button' },
-  { key: 'public/signup', path: '/signup', ready: 'demo-callout' },
-  { key: 'public/privacy', path: '/privacy', ready: 'privacy-page' },
-  { key: 'demo/start', path: '/demo', ready: 'demo-start-page' },
-  { key: 'demo/how-it-works', path: '/demo/how-it-works', ready: 'how-demo-works-page' },
-]
-
-const OWNER: PortalPage[] = [
-  { key: 'owner/home', path: 'home', ready: 'home-page' },
-  { key: 'owner/pets', path: 'pets', ready: 'owner-shell' },
-  { key: 'owner/pet', path: `pets/${pet('max').id}`, ready: 'pet-detail-name' },
-  { key: 'owner/appointments', path: 'appointments', ready: 'appointments-page' },
-  { key: 'owner/book', path: 'appointments/new', ready: 'book-appointment-page' },
-  { key: 'owner/invoices', path: 'invoices', ready: 'invoices-page' },
-  { key: 'owner/messages', path: 'messages', ready: 'owner-shell' },
-  { key: 'owner/assistant', path: 'assistant', ready: 'owner-shell' },
-  { key: 'owner/account', path: 'account', ready: 'owner-shell' },
-]
-
-const VET: PortalPage[] = [
-  { key: 'vet/today', path: '/clinic/today', ready: 'today-page' },
-  { key: 'vet/schedule', path: '/clinic/schedule', ready: 'vet-shell' },
-  { key: 'vet/patients', path: '/clinic/patients', ready: 'patients-page' },
-  { key: 'vet/patient', path: `/clinic/patients/${pet('max').id}`, ready: 'patient-detail-page' },
-  { key: 'vet/inbox', path: '/clinic/inbox', ready: 'vet-shell' },
-  { key: 'vet/billing', path: '/clinic/billing', ready: 'billing-page' },
-  { key: 'vet/settings', path: '/clinic/settings', ready: 'vet-shell' },
-]
-
-const ADMIN: PortalPage[] = [
-  { key: 'admin/overview', path: '/admin/overview', ready: 'admin-shell' },
-  { key: 'admin/clinics', path: '/admin/clinics', ready: 'clinics-page' },
-  { key: 'admin/knowledge', path: '/admin/knowledge', ready: 'admin-shell' },
-  { key: 'admin/analytics', path: '/admin/analytics', ready: 'admin-shell' },
-  { key: 'admin/administrators', path: '/admin/administrators', ready: 'admin-shell' },
-]
 
 async function audit(page: Page, target: PortalPage): Promise<void> {
   await page.goto(target.path)

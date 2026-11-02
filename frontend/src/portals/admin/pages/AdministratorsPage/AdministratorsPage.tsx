@@ -54,6 +54,22 @@ export function AdministratorsPage() {
     }
   }
 
+  const removeButton = (row: Administrator) =>
+    row.clinicId && row.id !== user?.id ? (
+      <Tooltip title="Remove admin access">
+        <IconButton
+          aria-label={`Remove admin access from ${row.displayName}`}
+          onClick={(event) => {
+            event.stopPropagation()
+            setRemoving(row)
+          }}
+          data-testid="revoke-admin-button"
+        >
+          <RemoveIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    ) : null
+
   const columns: Column<Administrator>[] = [
     {
       key: 'name',
@@ -76,26 +92,7 @@ export function AdministratorsPage() {
       sortValue: (row) => (row.clinicId ? (clinicName.get(row.clinicId) ?? '') : ''),
       render: (row) => (row.clinicId ? (clinicName.get(row.clinicId) ?? '—') : '—'),
     },
-    {
-      key: 'actions',
-      header: '',
-      align: 'right',
-      render: (row) =>
-        row.clinicId && row.id !== user?.id ? (
-          <Tooltip title="Remove admin access">
-            <IconButton
-              aria-label={`Remove admin access from ${row.displayName}`}
-              onClick={(event) => {
-                event.stopPropagation()
-                setRemoving(row)
-              }}
-              data-testid="revoke-admin-button"
-            >
-              <RemoveIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        ) : null,
-    },
+    { key: 'actions', header: '', align: 'right', render: removeButton },
   ]
 
   return (
@@ -131,6 +128,22 @@ export function AdministratorsPage() {
           emptyMessage="No administrators match"
           testId="administrators-table"
           rowTestId="administrator-item"
+          phoneCard={(row) => (
+            <Stack direction="row" className="administrator-card">
+              <Stack className="who">
+                <Typography variant="body2" className="name">
+                  {row.displayName}
+                </Typography>
+                <Typography variant="caption" className="muted">
+                  {row.email}
+                </Typography>
+                <Typography variant="caption" className="muted">
+                  {row.clinicId ? (clinicName.get(row.clinicId) ?? 'No clinic') : 'Platform'}
+                </Typography>
+              </Stack>
+              {removeButton(row)}
+            </Stack>
+          )}
         />
       )}
       <FormSheet

@@ -3,14 +3,16 @@
 ## Workflow
 
 1. Branch from `main` (`feature/…`, `fix/…`). Small pull requests, one concern each.
-2. Run the gates locally before pushing: `make check`, and `make test-int` when you touched the
+2. Once per clone run `make hooks`; the pre-push hook then runs `make check` and
+   `make test-e2e-layout` (the geometry gate) before every push.
+3. Run the gates locally before pushing: `make check`, and `make test-int` when you touched the
    api's data access, `make test-e2e` when you touched a page. Services and tools have their own:
    `make -C services/insights check`, `make -C services/documents check`,
    `cd services/billing && ./coverage.sh`, `make seedgen-check`, `make meddata-check`.
-3. Open a pull request. CI runs the same gates plus end to end, coverage and security scans (the
+4. Open a pull request. CI runs the same gates plus end to end, coverage and security scans (the
    three workflows in `.github/workflows/`); ask the area's owner (see the team table in the
    README) for a review.
-4. A decision that changes the architecture, a contract or a security property gets an ADR in
+5. A decision that changes the architecture, a contract or a security property gets an ADR in
    `docs/adr/` in the same pull request (copy the format of the latest one).
 
 ## Conventions CI enforces

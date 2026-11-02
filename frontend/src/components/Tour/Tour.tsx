@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import CloseIcon from '@mui/icons-material/Close'
 import clsx from 'clsx'
-import { cssVars } from '../../lib/cssVars'
+import { cssVars, type CssVars } from '../../lib/cssVars'
 import type { TourStep } from '../../lib/tours'
 
 type Props = {
@@ -25,6 +25,48 @@ type Box = { top: number; left: number; width: number; height: number }
 const FIND_ATTEMPTS = 20
 const FIND_INTERVAL_MS = 50
 const SPOTLIGHT_PAD = 6
+
+type Band = { side: 'top' | 'left' | 'right' | 'bottom'; vars: CssVars }
+
+function dimBands(box: Box | null): Band[] {
+  const top = box ? Math.max(0, box.top - SPOTLIGHT_PAD) : 0
+  const left = box ? Math.max(0, box.left - SPOTLIGHT_PAD) : 0
+  const right = box ? box.left + box.width + SPOTLIGHT_PAD : 0
+  const bottom = box ? box.top + box.height + SPOTLIGHT_PAD : 0
+  return [
+    {
+      side: 'top',
+      vars: { '--band-top': '0px', '--band-left': '0px', '--band-right': '0px', '--band-height': `${top}px` },
+    },
+    {
+      side: 'bottom',
+      vars: {
+        '--band-top': `${bottom}px`,
+        '--band-left': '0px',
+        '--band-right': '0px',
+        '--band-height': 'auto',
+      },
+    },
+    {
+      side: 'left',
+      vars: {
+        '--band-top': `${top}px`,
+        '--band-left': '0px',
+        '--band-width': `${left}px`,
+        '--band-height': `${bottom - top}px`,
+      },
+    },
+    {
+      side: 'right',
+      vars: {
+        '--band-top': `${top}px`,
+        '--band-left': `${right}px`,
+        '--band-right': '0px',
+        '--band-height': `${bottom - top}px`,
+      },
+    },
+  ]
+}
 
 function boxOf(element: Element | null): Box | null {
   if (!element) return null
@@ -138,38 +180,38 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
             />
           ))}
         </Stack>
-        <Button size="small" onClick={onSkip} data-testid="tour-skip">
-          Skip
-        </Button>
-        {index > 0 && (
-          <Button size="small" onClick={() => onIndex(index - 1)} data-testid="tour-back">
-            Back
+        <Stack direction="row" className="tour-buttons">
+          <Button size="small" onClick={onSkip} data-testid="tour-skip">
+            Skip
           </Button>
-        )}
-        <Button
-          size="small"
-          variant="contained"
-          onClick={() => (last ? onFinish() : onIndex(index + 1))}
-          data-testid="tour-next"
-        >
-          {last ? 'Done' : 'Next'}
-        </Button>
+          {index > 0 && (
+            <Button size="small" onClick={() => onIndex(index - 1)} data-testid="tour-back">
+              Back
+            </Button>
+          )}
+          <Button
+            size="small"
+            variant="contained"
+            onClick={() => (last ? onFinish() : onIndex(index + 1))}
+            data-testid="tour-next"
+          >
+            {last ? 'Done' : 'Next'}
+          </Button>
+        </Stack>
       </Stack>
     </Paper>
   )
 
   return (
     <div className="tour" data-testid="tour">
-      <div
-        className="tour-backdrop"
-        aria-hidden="true"
-        ref={cssVars({
-          '--hole-top': `${box ? box.top - SPOTLIGHT_PAD : 0}px`,
-          '--hole-left': `${box ? box.left - SPOTLIGHT_PAD : 0}px`,
-          '--hole-right': `${box ? box.left + box.width + SPOTLIGHT_PAD : 0}px`,
-          '--hole-bottom': `${box ? box.top + box.height + SPOTLIGHT_PAD : 0}px`,
-        })}
-      />
+      {dimBands(box).map((band) => (
+        <div
+          key={band.side}
+          className={`tour-dim tour-dim-${band.side}`}
+          aria-hidden="true"
+          ref={cssVars(band.vars)}
+        />
+      ))}
       {box && (
         <div
           className="tour-spotlight"

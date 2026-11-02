@@ -46,10 +46,11 @@ page at 1440 and 390 px into `report/tour` (`TOUR_AI=1` also asks the models).
 | Project                  | Stack    | Runs                                                                            | Device                                      |
 | ------------------------ | -------- | ------------------------------------------------------------------------------- | ------------------------------------------- |
 | `smoke`                  | fast     | `tests/auth/login.spec.ts`                                                      | Desktop Chrome                              |
-| `chromium`               | fast     | everything else except `phone/`, `a11y/`, `visual/`, `platform/`, after `smoke` | Desktop Chrome                              |
+| `chromium`               | fast     | everything else except `phone/`, `a11y/`, `visual/`, `layout/`, `platform/`, after `smoke` | Desktop Chrome                              |
 | `phone`                  | fast     | `tests/phone/`, after `smoke`                                                   | Pixel 7                                     |
 | `a11y`, `a11y-phone`     | fast     | `tests/a11y/`, after `smoke`                                                    | Desktop Chrome, Pixel 7                     |
 | `visual`, `visual-phone` | fast     | `tests/visual/`, after `smoke`                                                  | 1440 × 900, 390 × 844 (Pixel 7), UTC, en-GB |
+| `layout`, `layout-wide`, `layout-phone`, `layout-phone-wide` | fast | `tests/layout/`, after `smoke`; `-wide` sets the root font size to 110% | Desktop Chrome, Pixel 7 |
 | `platform`               | platform | `tests/platform/`                                                               | Desktop Chrome                              |
 
 Two workers, fully parallel, no retries.
@@ -63,6 +64,23 @@ violations. Known ones are listed in `KNOWN` in the spec by rule and page (and p
 one size shows it), with the reason; they and every minor or moderate finding are added to the
 test as annotations, and each page's full axe result is attached as JSON in the HTML report. Remove
 an entry when the app is fixed.
+
+## Layout
+
+`tests/layout/pages.spec.ts` opens every page in `fixtures/pages.ts` (public, owner, vet, admin, a
+demo sandbox as vet and as owner) and `tests/layout/overlays.spec.ts` opens every step of the
+clinic and owner tours, the help menu, the scenarios panel and the events panel;
+`tests/layout/phone.spec.ts` (phone projects only) opens the menu drawer.
+After each view `expectLayoutSound` (`fixtures/layout.ts`) walks every visible element and fails
+when one sticks out of its nearest card, dialog, menu, listbox or tooltip by more than a pixel,
+when one sticks out of the screen (sideways for everything, in both directions for fixed
+elements), or when text is cut off with an ellipsis while its row still has more than 24 px free.
+Elements that are absolutely positioned or clipped by a scrolling or hidden ancestor are left to
+the ellipsis check. The `-wide` projects run the same specs with the root font size at 110%, since
+Windows font metrics are wider than the Linux ones in the image and tight rows only break there.
+Known defects go in `KNOWN` in the spec by page and element with the reason; every page's findings
+are attached as JSON, and a failing page attaches its screenshot. `make test-e2e-layout` runs only
+these projects; the pre-push hook (`make hooks`) runs them with `make check`.
 
 ## Screenshots
 
@@ -90,6 +108,8 @@ look at the new PNGs and commit them.
   overflow, element in the viewport).
 - `fixtures/billing.ts`: route mocks for the billing endpoints (fast stack only).
 - `fixtures/a11y.ts`: settle a page and run axe with the allow-list.
+- `fixtures/layout.ts`: the geometry check and the wide-font switch.
+- `fixtures/pages.ts`: every portal page with its ready marker, shared by the axe and layout specs.
 - `fixtures/platform.ts`: the page's own access token (from the refresh cookie) for calls to the
   api, billing, documents and the demo scenarios, and a PDF check (status, content type, size,
   `%PDF-` header).

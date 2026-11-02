@@ -120,7 +120,7 @@ test-web: ## frontend unit tests
 E2E_COMPOSE          := $(COMPOSE_TEST) -p pet-portal-e2e --profile e2e
 E2E_PLATFORM_COMPOSE := $(COMPOSE_TEST) -p pet-portal-e2e-platform --profile e2e-platform
 
-.PHONY: test-e2e-platform test-e2e-snapshots
+.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout hooks
 
 test-e2e: ## playwright against the production images (api + web, fake AI, demo mode), with axe and screenshots
 	mkdir -p e2e/report
@@ -134,9 +134,18 @@ test-e2e-platform: ## playwright against api + web + Kafka, billing, insights an
 
 test-e2e-snapshots: ## regenerate the screenshot baselines in tests/visual inside the Playwright image
 	mkdir -p e2e/report
-	$(E2E_COMPOSE) build e2e
+	$(E2E_COMPOSE) build api-e2e web-e2e e2e
 	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=visual --project=visual-phone --update-snapshots; \
 	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
+
+test-e2e-layout: ## the geometry gate alone: every page and overlay at desktop and phone size, normal and 10% larger fonts
+	mkdir -p e2e/report
+	$(E2E_COMPOSE) build api-e2e web-e2e e2e
+	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=smoke --project=layout --project=layout-wide --project=layout-phone --project=layout-phone-wide; \
+	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
+
+hooks: ## point git at .githooks (pre-push runs the static gate and the geometry gate)
+	git config core.hooksPath .githooks
 
 ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px into e2e/report/tour (TOUR_AI=1 also asks the models)
 	$(COMPOSE_TEST) build e2e

@@ -1,4 +1,7 @@
 .tour {
+  --tour-dim: rgb(15 23 42 / 45%);
+  --tour-corner: 12px;
+
   .tour-spotlight {
     position: fixed;
     z-index: 1400;
@@ -14,28 +17,66 @@
       left 220ms ease,
       width 220ms ease,
       height 220ms ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(
+            circle at 100% 100%,
+            transparent calc(var(--tour-corner) - 0.5px),
+            var(--tour-dim) calc(var(--tour-corner) + 0.5px)
+          )
+          left top / var(--tour-corner) var(--tour-corner) no-repeat,
+        radial-gradient(
+            circle at 0 100%,
+            transparent calc(var(--tour-corner) - 0.5px),
+            var(--tour-dim) calc(var(--tour-corner) + 0.5px)
+          )
+          right top / var(--tour-corner) var(--tour-corner) no-repeat,
+        radial-gradient(
+            circle at 100% 0,
+            transparent calc(var(--tour-corner) - 0.5px),
+            var(--tour-dim) calc(var(--tour-corner) + 0.5px)
+          )
+          left bottom / var(--tour-corner) var(--tour-corner) no-repeat,
+        radial-gradient(
+            circle at 0 0,
+            transparent calc(var(--tour-corner) - 0.5px),
+            var(--tour-dim) calc(var(--tour-corner) + 0.5px)
+          )
+          right bottom / var(--tour-corner) var(--tour-corner) no-repeat;
+    }
   }
 
-  .tour-backdrop {
+  .tour-dim {
     position: fixed;
     z-index: 1399;
-    inset: 0;
-    background: rgb(15 23 42 / 45%);
+    top: var(--band-top);
+    left: var(--band-left);
+    background: var(--tour-dim);
     pointer-events: none;
-    clip-path: polygon(
-      evenodd,
-      0 0,
-      100% 0,
-      100% 100%,
-      0 100%,
-      0 0,
-      var(--hole-left) var(--hole-top),
-      var(--hole-left) var(--hole-bottom),
-      var(--hole-right) var(--hole-bottom),
-      var(--hole-right) var(--hole-top),
-      var(--hole-left) var(--hole-top)
-    );
-    transition: clip-path 220ms ease;
+  }
+
+  .tour-dim-top,
+  .tour-dim-bottom,
+  .tour-dim-right {
+    right: var(--band-right);
+  }
+
+  .tour-dim-top,
+  .tour-dim-left,
+  .tour-dim-right {
+    height: var(--band-height);
+  }
+
+  .tour-dim-bottom {
+    bottom: 0;
+  }
+
+  .tour-dim-left {
+    width: var(--band-width);
   }
 
   .tour-dock {
@@ -117,13 +158,20 @@
   }
 
   .tour-foot {
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    justify-content: flex-end;
+    gap: 8px 4px;
   }
 
   .tour-dots {
-    flex: 1;
+    flex: 1 1 auto;
     gap: 2px;
+  }
+
+  .tour-buttons {
+    gap: 4px;
+    margin-left: auto;
   }
 
   .tour-dot {
