@@ -1,15 +1,15 @@
-import { expect, test, type APIRequestContext } from '@playwright/test'
-import { apiAs, API_URL } from '../../fixtures/api.js'
-import { clinic, manifest, pet } from '../../fixtures/seed.js'
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import { apiAs, API_URL } from '../../fixtures/api.js';
+import { clinic, manifest, pet } from '../../fixtures/seed.js';
 
 type Row = {
-  actor: string
-  method: 'get' | 'post'
-  path: string
-  expect: number
-  note: string
-  data?: unknown
-}
+  actor: string;
+  method: 'get' | 'post';
+  path: string;
+  expect: number;
+  note: string;
+  data?: unknown;
+};
 
 const CLINIC_BODY = {
   slug: 'matrix-clinic',
@@ -17,14 +17,14 @@ const CLINIC_BODY = {
   address: '1 Test St',
   timezone: 'UTC',
   openingHours: { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null },
-}
-const STAFF_BODY = { email: 'matrix.vet@example.com', password: 'Passw0rd!', displayName: 'Dr Matrix' }
+};
+const STAFF_BODY = { email: 'matrix.vet@example.com', password: 'Passw0rd!', displayName: 'Dr Matrix' };
 
 test.describe('api: authorization matrix', () => {
   test('role gating per route', async ({ request }) => {
-    const north = clinic('northPaws')
-    const max = pet('max').id
-    const appt = manifest().appointments['maxFollowUpRequested']!
+    const north = clinic('northPaws');
+    const max = pet('max').id;
+    const appt = manifest().appointments['maxFollowUpRequested']!;
     const rows: Row[] = [
       { actor: 'anonymous', method: 'get', path: '/api/v1/me', expect: 401, note: 'no token' },
       {
@@ -132,22 +132,22 @@ test.describe('api: authorization matrix', () => {
         note: 'a vet who is not a manager cannot create staff',
         data: STAFF_BODY,
       },
-    ]
-    const contexts = new Map<string, APIRequestContext>()
+    ];
+    const contexts = new Map<string, APIRequestContext>();
     for (const row of rows) {
-      let ctx = contexts.get(row.actor)
+      let ctx = contexts.get(row.actor);
       if (!ctx) {
-        ctx = row.actor === 'anonymous' ? request : await apiAs(row.actor)
-        contexts.set(row.actor, ctx)
+        ctx = row.actor === 'anonymous' ? request : await apiAs(row.actor);
+        contexts.set(row.actor, ctx);
       }
       const res =
         row.method === 'get'
           ? await ctx.get(`${API_URL}${row.path}`)
-          : await ctx.post(`${API_URL}${row.path}`, { data: row.data ?? {} })
+          : await ctx.post(`${API_URL}${row.path}`, { data: row.data ?? {} });
       expect(res.status(), `${row.actor} ${row.method.toUpperCase()} ${row.path} (${row.note})`).toBe(
         row.expect,
-      )
+      );
     }
-    for (const [name, ctx] of contexts) if (name !== 'anonymous') await ctx.dispose()
-  })
-})
+    for (const [name, ctx] of contexts) if (name !== 'anonymous') await ctx.dispose();
+  });
+});

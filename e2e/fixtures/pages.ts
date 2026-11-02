@@ -1,8 +1,8 @@
-import { clinic, pet } from './seed.js'
+import { clinic, pet } from './seed.js';
 
-export type PortalPage = { key: string; path: string; ready: string }
+export type PortalPage = { key: string; path: string; ready: string };
 
-export const northPaws = clinic('northPaws').slug
+export const northPaws = clinic('northPaws').slug;
 
 export const PUBLIC: PortalPage[] = [
   { key: 'public/clinic-login', path: '/', ready: 'clinic-login-page' },
@@ -13,7 +13,7 @@ export const PUBLIC: PortalPage[] = [
   { key: 'public/privacy', path: '/privacy', ready: 'privacy-page' },
   { key: 'demo/start', path: '/demo', ready: 'demo-start-page' },
   { key: 'demo/how-it-works', path: '/demo/how-it-works', ready: 'how-demo-works-page' },
-]
+];
 
 export const OWNER: PortalPage[] = [
   { key: 'owner/home', path: 'home', ready: 'home-page' },
@@ -25,7 +25,7 @@ export const OWNER: PortalPage[] = [
   { key: 'owner/messages', path: 'messages', ready: 'owner-shell' },
   { key: 'owner/assistant', path: 'assistant', ready: 'owner-shell' },
   { key: 'owner/account', path: 'account', ready: 'owner-shell' },
-]
+];
 
 export const VET: PortalPage[] = [
   { key: 'vet/today', path: '/clinic/today', ready: 'today-page' },
@@ -35,7 +35,7 @@ export const VET: PortalPage[] = [
   { key: 'vet/inbox', path: '/clinic/inbox', ready: 'vet-shell' },
   { key: 'vet/billing', path: '/clinic/billing', ready: 'billing-page' },
   { key: 'vet/settings', path: '/clinic/settings', ready: 'vet-shell' },
-]
+];
 
 export const ADMIN: PortalPage[] = [
   { key: 'admin/overview', path: '/admin/overview', ready: 'admin-shell' },
@@ -43,4 +43,4 @@ export const ADMIN: PortalPage[] = [
   { key: 'admin/knowledge', path: '/admin/knowledge', ready: 'admin-shell' },
   { key: 'admin/analytics', path: '/admin/analytics', ready: 'analytics-kpis' },
   { key: 'admin/administrators', path: '/admin/administrators', ready: 'admin-shell' },
-]
+];

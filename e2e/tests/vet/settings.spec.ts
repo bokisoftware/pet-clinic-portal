@@ -1,12 +1,12 @@
-import { expect, test } from '@playwright/test'
-import { apiAs } from '../../fixtures/api.js'
-import { NEW_ACCOUNT_PASSWORD, submitLogin } from '../../fixtures/auth.js'
-import { clinic } from '../../fixtures/seed.js'
+import { expect, test } from '@playwright/test';
+import { apiAs } from '../../fixtures/api.js';
+import { NEW_ACCOUNT_PASSWORD, submitLogin } from '../../fixtures/auth.js';
+import { clinic } from '../../fixtures/seed.js';
 
 test.describe('clinic settings', () => {
   test('shows the portal link and renames the portal', async ({ page }) => {
-    const stamp = Date.now()
-    const admin = await apiAs('admin')
+    const stamp = Date.now();
+    const admin = await apiAs('admin');
     const created = await admin.post('/api/v1/clinics', {
       data: {
         slug: `settings-${stamp}`,
@@ -23,10 +23,10 @@ test.describe('clinic settings', () => {
           sun: null,
         },
       },
-    })
-    expect(created.status()).toBe(201)
-    const { id } = (await created.json()) as { id: string }
-    const vetEmail = `settings.vet.${stamp}@example.com`
+    });
+    expect(created.status()).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    const vetEmail = `settings.vet.${stamp}@example.com`;
     expect(
       (
         await admin.post(`/api/v1/clinics/${id}/staff`, {
@@ -38,43 +38,43 @@ test.describe('clinic settings', () => {
           },
         })
       ).status(),
-    ).toBe(201)
-    await admin.dispose()
+    ).toBe(201);
+    await admin.dispose();
 
-    await page.goto('/')
-    await submitLogin(page, vetEmail, NEW_ACCOUNT_PASSWORD)
-    await expect(page.getByTestId('vet-shell')).toBeVisible()
-    await page.getByTestId('nav-settings').click()
-    await expect(page.getByTestId('clinic-settings-page')).toBeVisible()
-    await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`settings-${stamp}`)
-    await expect(page.getByTestId('clinic-name-input')).toHaveValue('Settings Clinic')
-    await expect(page.getByTestId('save-bar')).toHaveCount(0)
+    await page.goto('/');
+    await submitLogin(page, vetEmail, NEW_ACCOUNT_PASSWORD);
+    await expect(page.getByTestId('vet-shell')).toBeVisible();
+    await page.getByTestId('nav-settings').click();
+    await expect(page.getByTestId('clinic-settings-page')).toBeVisible();
+    await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`settings-${stamp}`);
+    await expect(page.getByTestId('clinic-name-input')).toHaveValue('Settings Clinic');
+    await expect(page.getByTestId('save-bar')).toHaveCount(0);
 
-    await page.getByTestId('clinic-slug-input').fill(`configured-${stamp}`)
-    await page.getByTestId('clinic-address-input').fill('2 Config Lane')
-    await expect(page.getByTestId('save-bar')).toBeVisible()
-    await page.getByTestId('save-bar-save').click()
-    await expect(page.getByTestId('save-bar')).toHaveCount(0)
-    await page.reload()
-    await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`configured-${stamp}`)
-    await expect(page.getByTestId('clinic-address-input')).toHaveValue('2 Config Lane')
+    await page.getByTestId('clinic-slug-input').fill(`configured-${stamp}`);
+    await page.getByTestId('clinic-address-input').fill('2 Config Lane');
+    await expect(page.getByTestId('save-bar')).toBeVisible();
+    await page.getByTestId('save-bar-save').click();
+    await expect(page.getByTestId('save-bar')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`configured-${stamp}`);
+    await expect(page.getByTestId('clinic-address-input')).toHaveValue('2 Config Lane');
 
-    await page.goto(`/portal/configured-${stamp}`)
-    await expect(page.getByTestId('login-clinic-name')).toHaveText('Settings Clinic')
-  })
+    await page.goto(`/portal/configured-${stamp}`);
+    await expect(page.getByTestId('login-clinic-name')).toHaveText('Settings Clinic');
+  });
 
   test('a vet cannot edit another clinic; the portal name must be unique', async () => {
-    const ana = await apiAs('anaNovak')
+    const ana = await apiAs('anaNovak');
     expect(
       (await ana.patch(`/api/v1/clinics/${clinic('southTails').id}`, { data: { name: 'x' } })).status(),
-    ).toBe(403)
+    ).toBe(403);
     expect(
       (
         await ana.patch(`/api/v1/clinics/${clinic('northPaws').id}`, {
           data: { slug: clinic('southTails').slug },
         })
       ).status(),
-    ).toBe(409)
-    await ana.dispose()
-  })
-})
+    ).toBe(409);
+    await ana.dispose();
+  });
+});

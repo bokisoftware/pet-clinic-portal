@@ -1,11 +1,11 @@
-import { defineConfig, devices, type Project } from '@playwright/test'
+import { defineConfig, devices, type Project } from '@playwright/test';
 
-const platform = process.env['E2E_STACK'] === 'platform'
-const report = platform ? 'report/platform' : 'report'
+const platform = process.env['E2E_STACK'] === 'platform';
+const report = platform ? 'report/platform' : 'report';
 
-const desktop = devices['Desktop Chrome']
-const phone = devices['Pixel 7']
-const visualBase = { locale: 'en-GB', timezoneId: 'UTC', colorScheme: 'light' as const }
+const desktop = devices['Desktop Chrome'];
+const phone = devices['Pixel 7'];
+const visualBase = { locale: 'en-GB', timezoneId: 'UTC', colorScheme: 'light' as const };
 
 const fastStack: Project[] = [
   { name: 'smoke', testMatch: /auth\/login\.spec\.ts/, use: { ...desktop } },
@@ -51,11 +51,11 @@ const fastStack: Project[] = [
     dependencies: ['smoke'],
     use: { ...phone, ...visualBase, viewport: { width: 390, height: 844 } },
   },
-]
+];
 
 const platformStack: Project[] = [
   { name: 'platform', testMatch: /platform\/.*\.spec\.ts/, use: { ...desktop } },
-]
+];
 
 export default defineConfig({
   testDir: './tests',
@@ -76,4 +76,4 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: platform ? platformStack : fastStack,
-})
+});

@@ -84,6 +84,8 @@ services:
       - ./e2e/tour:/app/tour
       - ./e2e/playwright.config.ts:/app/playwright.config.ts
       - ./e2e/eslint.config.js:/app/eslint.config.js
+      - ./e2e/.prettierrc:/app/.prettierrc
+      - ./e2e/.prettierignore:/app/.prettierignore
       - ./e2e/report:/app/report
       - ./backend/src/domain/seed/manifest.json:/app/seed-manifest.json:ro
     environment:

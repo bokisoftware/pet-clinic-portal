@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test'
+import type { Page } from '@playwright/test';
 
-const INVOICE_ID = '0a000000-0000-4000-8000-0000000000b1'
-const UUID = '0a000000-0000-4000-8000-0000000000c1'
+const INVOICE_ID = '0a000000-0000-4000-8000-0000000000b1';
+const UUID = '0a000000-0000-4000-8000-0000000000c1';
 
 const summary = {
   number: 'RS1-2026-000015',
@@ -17,7 +17,7 @@ const summary = {
   issuedAt: '2026-10-30T10:00:00Z',
   paidAt: null,
   createdAt: '2026-10-29T10:00:00Z',
-}
+};
 
 const months = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'].map((month, index) => ({
   month,
@@ -25,7 +25,7 @@ const months = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'
   issuedCents: [20_000, 30_000, 25_000, 10_000, 30_000, 1_000][index],
   paidCents: [90_000, 28_000, 24_000, 30_000, 500, 0][index],
   issuedCount: 3,
-}))
+}));
 
 export async function mockBilling(page: Page): Promise<void> {
   await page.route('**/api/billing/summary**', (route) =>
@@ -38,7 +38,7 @@ export async function mockBilling(page: Page): Promise<void> {
         months,
       },
     }),
-  )
+  );
   await page.route(/\/api\/billing\/invoices\?/, (route) =>
     route.fulfill({
       json: {
@@ -52,7 +52,7 @@ export async function mockBilling(page: Page): Promise<void> {
         pageSize: 20,
       },
     }),
-  )
+  );
   await page.route(/\/api\/billing\/invoices\/[0-9a-f-]{36}$/, (route) =>
     route.fulfill({
       json: {
@@ -82,5 +82,5 @@ export async function mockBilling(page: Page): Promise<void> {
         ],
       },
     }),
-  )
+  );
 }
