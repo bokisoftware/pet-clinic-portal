@@ -22,6 +22,14 @@
     background: var(--mui-palette-text-disabled);
   }
 
+  .swatch.accent {
+    background: var(--mui-palette-secondary-main);
+  }
+
+  .swatch.faint {
+    background: rgb(var(--mui-palette-text-primaryChannel) / 24%);
+  }
+
   .swatch.line {
     height: 2px;
     border-radius: 1px;

@@ -1,0 +1,5 @@
+.period-toggle {
+  .MuiToggleButton-root {
+    white-space: nowrap;
+  }
+}

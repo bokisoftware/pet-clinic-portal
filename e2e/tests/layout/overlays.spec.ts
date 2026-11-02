@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { settle } from '../../fixtures/a11y.js'
-import { endDemo, startDemo } from '../../fixtures/demo.js'
+import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js'
 
 test.afterEach(({ page }) => endDemo(page))
@@ -54,5 +54,31 @@ test.describe('layout: overlays', () => {
     await settle(page)
     await expectLayoutSound(page, 'events-panel', KNOWN, test.info())
     await page.getByTestId('events-close').click()
+  })
+
+  test('the assistant chat list drawer, its row menu and the delete dialog', async ({ page }) => {
+    await startDemo(page)
+    await switchTo(page, 'owner')
+    await page.goto(`/portal/${sandboxSlug(page)}/assistant`)
+    await page.getByTestId('assistant-question-input').fill('How much should my pet eat?')
+    await page.getByTestId('assistant-send-button').click()
+    await expect(page.getByTestId('assistant-answer').first()).toBeVisible()
+    await expect(page).toHaveURL(/\/assistant\/[^/?]+$/)
+    const chats = page.getByTestId('assistant-history-button')
+    if (await chats.isVisible()) {
+      await chats.click()
+      await expect(page.getByTestId('assistant-history-item').first()).toBeVisible()
+      await settle(page)
+      await expectLayoutSound(page, 'assistant-history-drawer', KNOWN, test.info())
+    }
+    await page.getByTestId('assistant-history-menu').first().click()
+    await expect(page.getByTestId('assistant-delete-chat')).toBeVisible()
+    await settle(page)
+    await expectLayoutSound(page, 'assistant-history-menu', KNOWN, test.info())
+    await page.getByTestId('assistant-delete-chat').click()
+    await expect(page.getByTestId('confirm-dialog')).toBeVisible()
+    await settle(page)
+    await expectLayoutSound(page, 'assistant-delete-dialog', KNOWN, test.info())
+    await page.getByTestId('cancel-button').click()
   })
 })

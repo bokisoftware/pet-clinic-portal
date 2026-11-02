@@ -142,21 +142,31 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     });
   });
 
-  it('explains a visit record in plain words from the records tab, and only for explainable kinds', async () => {
+  it('explains a lab result in plain words, and offers it only where there is medical wording and no summary yet', async () => {
+    const lab = {
+      ...maxRecords[0]!,
+      id: '99999999-9999-4999-8999-9999999999a1',
+      kind: 'lab' as const,
+      occurredAt: '2026-05-10T08:00:00.000Z',
+      data: { test: 'ALT', result: '140', unit: 'U/L', referenceRange: '10-100', flag: 'high' as const },
+      summary: null,
+    };
+    const records = [...maxRecords, lab];
     server.use(
+      http.get('/api/v1/pets/:id/records', () => HttpResponse.json(records)),
       http.get('/api/v1/pets/:id/records/:recordId/explanation', ({ params }) =>
         HttpResponse.json({ text: `Explained ${String(params['recordId'])}` }),
       ),
     );
     const { user } = renderPet(maxPet.id, '?tab=records');
     const buttons = await screen.findAllByTestId('explain-record-button');
-    const explainable = maxRecords.filter((r) => EXPLAINABLE_KINDS.has(r.kind));
-    expect(buttons).toHaveLength(explainable.length);
-    expect(maxRecords.length).toBeGreaterThan(explainable.length);
-    const visit = maxRecords.find((r) => r.kind === 'visit')!;
-    const visitItem = screen.getAllByTestId('record-item').find((item) => item.dataset['kind'] === 'visit')!;
-    await user.click(within(visitItem).getByTestId('explain-record-button'));
-    expect(await screen.findByTestId('explain-text')).toHaveTextContent(`Explained ${visit.id}`);
+    expect(buttons).toHaveLength(records.filter((r) => EXPLAINABLE_KINDS.has(r.kind) && !r.summary).length);
+    const items = screen.getAllByTestId('record-item');
+    const visitItem = items.find((item) => item.dataset['kind'] === 'visit')!;
+    expect(within(visitItem).queryByTestId('explain-record-button')).not.toBeInTheDocument();
+    const labItem = items.find((item) => item.dataset['kind'] === 'lab')!;
+    await user.click(within(labItem).getByTestId('explain-record-button'));
+    expect(await screen.findByTestId('explain-text')).toHaveTextContent(`Explained ${lab.id}`);
     expect(screen.getByTestId('explain-note')).toHaveTextContent('Your vet is the one to ask');
     await user.click(screen.getByTestId('explain-close'));
     expect(screen.queryByTestId('record-explain-panel')).not.toBeInTheDocument();

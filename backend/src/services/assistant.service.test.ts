@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { FakeAssistantConversationsRepository } from '../../test/fakes/assistant-conversations.repository.js';
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js';
 import { FakeClock } from '../../test/fakes/clock.js';
 import { FakeKnowledgeRepository } from '../../test/fakes/knowledge.repository.js';
@@ -10,7 +11,7 @@ import type { Actor } from '../common/actor.js';
 import { fakeEmbedding, FakeProvider } from '../common/ai/providers/fake.provider.js';
 import { ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js';
 import { DAY_MS } from '../common/time.js';
-import { AssistantService } from './assistant.service.js';
+import { AssistantService, turnsOf } from './assistant.service.js';
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
 
@@ -22,6 +23,7 @@ describe('AssistantService', () => {
   let knowledge: FakeKnowledgeRepository;
   let clinics: FakeClinicsRepository;
   let provider: FakeProvider;
+  let conversations: FakeAssistantConversationsRepository;
   let clock: FakeClock;
   let service: AssistantService;
   let clinicA: string;
@@ -30,6 +32,7 @@ describe('AssistantService', () => {
   let sam: Actor;
   let maxId: string;
   let lunaId: string;
+  let rexId: string;
 
   beforeEach(async () => {
     users = new FakeUsersRepository();
@@ -40,7 +43,18 @@ describe('AssistantService', () => {
     clinics = new FakeClinicsRepository();
     provider = new FakeProvider();
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'));
-    service = new AssistantService(pets, owners, records, knowledge, clinics, provider, clock, 3);
+    conversations = new FakeAssistantConversationsRepository();
+    service = new AssistantService(
+      pets,
+      owners,
+      conversations,
+      records,
+      knowledge,
+      clinics,
+      provider,
+      clock,
+      3,
+    );
     clinicA = (
       await clinics.create({
         slug: 'a',
@@ -71,6 +85,9 @@ describe('AssistantService', () => {
     sam = { sub: s.user.id, role: 'owner', clinicId: clinicA };
     maxId = (
       await pets.create({ ownerId: m.owner.id, clinicId: clinicA, name: 'Max', species: 'dog', sex: 'male' })
+    ).id;
+    rexId = (
+      await pets.create({ ownerId: m.owner.id, clinicId: clinicA, name: 'Rex', species: 'dog', sex: 'male' })
     ).id;
     lunaId = (
       await pets.create({
@@ -187,5 +204,129 @@ describe('AssistantService', () => {
     });
     const reply = await service.ask(mia, maxId, 'q');
     expect(reply.citations).toEqual([]);
+  });
+
+  it('a question without a conversation id starts one titled with the question (80 characters) and stores both turns with the citations', async () => {
+    const question = `  How do I care for his ears?   ${'x'.repeat(100)}`;
+    const reply = await service.ask(mia, maxId, question);
+    expect(reply.title).toBe(`How do I care for his ears? ${'x'.repeat(52)}`);
+    expect(reply.title).toHaveLength(80);
+    expect(conversations.rows).toEqual([
+      expect.objectContaining({
+        id: reply.conversationId,
+        petId: maxId,
+        clinicId: clinicA,
+        title: reply.title,
+      }),
+    ]);
+    const stored = await conversations.messages(reply.conversationId);
+    expect(stored.map((m) => [m.role, m.content])).toEqual([
+      ['user', question],
+      ['assistant', reply.answer],
+    ]);
+    expect(stored[1]!.citations).toEqual([{ articleId: expect.any(String), label: 'Dog ears' }]);
+    expect(stored[1]!.createdAt.getTime()).toBeGreaterThan(stored[0]!.createdAt.getTime());
+  });
+
+  it('a follow-up reads the history from the store, keeps the title, bumps updatedAt and stores the suggested visit', async () => {
+    const first = await service.ask(mia, maxId, 'Why does he scratch?');
+    clock.advance(60_000);
+    const other = await service.ask(mia, rexId, 'Is Rex due for shots?');
+    clock.advance(60_000);
+    const second = await service.ask(mia, maxId, 'Should I book a visit?', first.conversationId);
+    expect(second.conversationId).toBe(first.conversationId);
+    expect(second.title).toBe('Why does he scratch?');
+    const sent = provider.requests.at(-1)!.messages;
+    expect(sent.slice(0, 2)).toEqual([
+      { role: 'user', content: 'Why does he scratch?' },
+      { role: 'assistant', content: first.answer },
+    ]);
+    expect(sent).toHaveLength(3);
+    const thread = await service.conversation(mia, first.conversationId);
+    expect(thread.messages).toHaveLength(4);
+    expect(thread.messages[3]!.suggestedAppointment).toEqual({ urgency: 'routine', durationMinutes: 30 });
+    expect(thread.conversation.updatedAt.getTime()).toBeGreaterThanOrEqual(clock.now().getTime());
+    const listed = await service.list(mia);
+    expect(listed.map((c) => [c.id, c.messageCount])).toEqual([
+      [first.conversationId, 4],
+      [other.conversationId, 2],
+    ]);
+    expect((await service.list(mia, rexId)).map((c) => c.id)).toEqual([other.conversationId]);
+  });
+
+  it('owners only reach their own conversations: another owner or clinic gets 404, a vet 403; a conversation stays with its pet', async () => {
+    const mine = await service.ask(mia, maxId, 'q');
+    expect(await service.list(sam)).toEqual([]);
+    await expect(service.conversation(sam, mine.conversationId)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(service.remove(sam, mine.conversationId)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      service.conversation({ ...mia, clinicId: clinicB }, mine.conversationId),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    const vet: Actor = { sub: 'v', role: 'vet', clinicId: clinicA };
+    await expect(service.list(vet)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(service.conversation(vet, mine.conversationId)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(service.ask(sam, lunaId, 'q', mine.conversationId)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(service.ask(mia, rexId, 'q', mine.conversationId)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(service.ask(mia, maxId, 'q', '00000000-0000-4000-8000-000000000000')).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    expect(await conversations.messages(mine.conversationId)).toHaveLength(2);
+  });
+
+  it('delete removes the conversation and its messages; a second delete is 404', async () => {
+    const mine = await service.ask(mia, maxId, 'q');
+    await service.remove(mia, mine.conversationId);
+    expect(conversations.rows).toEqual([]);
+    expect(conversations.messageRows).toEqual([]);
+    await expect(service.remove(mia, mine.conversationId)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('a conversation deleted while its answer was on the way is 404 and stores nothing', async () => {
+    const mine = await service.ask(mia, maxId, 'q');
+    const complete = provider.complete.bind(provider);
+    provider.complete = async (request) => {
+      await service.remove(mia, mine.conversationId);
+      return complete(request);
+    };
+    await expect(service.ask(mia, maxId, 'follow-up', mine.conversationId)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    expect(conversations.messageRows).toEqual([]);
+    provider.complete = complete;
+  });
+
+  it('a failed answer stores nothing and gives the question back to the daily limit', async () => {
+    const complete = provider.complete.bind(provider);
+    provider.complete = async () => {
+      throw new Error('model down');
+    };
+    await expect(service.ask(mia, maxId, 'one')).rejects.toThrow('model down');
+    expect(conversations.rows).toEqual([]);
+    provider.complete = complete;
+    await service.ask(mia, maxId, 'one');
+    await service.ask(mia, maxId, 'two');
+    await service.ask(mia, maxId, 'three');
+    await expect(service.ask(mia, maxId, 'four')).rejects.toBeInstanceOf(RateLimitError);
+  });
+
+  it('turnsOf pairs each answer with the question before it and skips an unanswered question', () => {
+    const at = new Date();
+    const message = (role: 'user' | 'assistant', content: string) => ({
+      id: content,
+      conversationId: 'c',
+      role,
+      content,
+      citations: [],
+      suggestedAppointment: null,
+      createdAt: at,
+    });
+    expect(
+      turnsOf([
+        message('assistant', 'orphan'),
+        message('user', 'q1'),
+        message('user', 'q2'),
+        message('assistant', 'a2'),
+      ]),
+    ).toEqual([{ question: 'q2', answer: 'a2' }]);
   });
 });

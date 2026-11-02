@@ -38,6 +38,36 @@ omits the field. `POST /conversations/{id}/quick-replies` (`quick-replies` agent
 suggestions of at most 80 characters for whoever asks, professional and record-bound for the vet,
 simple follow-ups for the owner; nothing is sent until the person edits and presses Send.
 
+**Assistant conversations:** the owner's assistant keeps its chats in `assistant_conversations` (one
+owner, one pet, one clinic; titled with the first question, cut to 80 characters) and
+`assistant_messages` (role, text, the answer's citations and suggested visit). `POST
+/pets/{id}/assistant` takes the question and an optional `conversationId`; without one it starts a
+conversation. The api reads the history from the database (the last four turns go to the
+`assistant` agent), stores the question and the answer only once the answer is in, bumps
+`updated_at` and returns the answer with the conversation's id and title; a failed answer stores
+nothing and does not count towards the daily limit. `GET /assistant/conversations` (newest first,
+with message counts, `?petId=`), `GET /assistant/conversations/{id}` and `DELETE
+/assistant/conversations/{id}` serve only the asking owner's chats: anyone else's is a 404, vets
+and admins get 403.
+
+**Admin analytics:** `GET /api/v1/admin/analytics/dashboard?clinicId=&period=30d|90d|12m` returns the
+dashboard for one clinic or for every clinic except the demo sandboxes. Periods end yesterday (UTC)
+and are compared with the same span before. KPIs: appointments, completion rate (completed of
+completed, cancelled and no-shows), no-show rate (no-shows of completed and no-shows), new patients
+(pets whose first completed visit falls in the period), active owners (owners with a completed
+visit), revenue invoiced (billing's summary per clinic, left out when billing does not answer for
+every clinic or the currencies differ) and AI requests (chat calls in `ai_usage`, always platform
+wide). Charts: appointments per full week by outcome, the weekly no-show rate, new patients per
+full week (per full calendar month for 12 months), the top visit reasons, the species mix and
+visits by weekday and hour in each clinic's own time. `AnalyticsRepository.dashboardForAdmin` runs
+eight grouped queries in parallel; `AnalyticsService` shapes them (weeks, months, shares, changes).
+`GET /api/v1/admin/analytics/insights` (same filters, `refresh=true` to regenerate) hands the
+figures, not rows, to the `dashboard-insights` agent: three to six findings, each citing one
+figure id, plus up to two follow-up questions for the question console. Findings that cite an
+unknown figure, or contain a number that is not in their figure's facts, are dropped; fewer than
+three are topped up from rules, and a model failure falls back to rule findings. The analysis is
+cached per clinic, period and day, except when it came from the budget fallback or the rules.
+
 **Run alone:** `make up` starts the dev stack with the api in watch mode on port 3000
 (`API_DEV_PORT`); it needs `backend/.env` (copy `backend/.env.example`). `make test` runs the unit
 tests (`src/**/*.test.ts`), `make test-int` the integration tests in `test/integration/` against a

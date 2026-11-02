@@ -103,6 +103,12 @@ export const AI_FEATURES: readonly AiFeature[] = [
     role: 'admin',
     body: 'Questions in plain words answered from the clinic’s data through a read-only query tool.',
   },
+  {
+    title: 'Dashboard analysis',
+    where: 'Admin › Analytics',
+    role: 'admin',
+    body: 'The dashboard’s figures read for what stands out; each point lights up the tile or chart it rests on and suggests questions to ask next.',
+  },
 ];
 
 const MODEL_NOTES: string[] = [

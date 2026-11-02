@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../../../../test-utils/render';
-import { conversationHistory, type ChatMessage } from '../../../../../api/hooks/useAssistant';
+import type { ChatMessage } from '../../../../../api/hooks/useAssistant';
 import { ChatPanel } from './ChatPanel';
 
 describe('ChatPanel', () => {
@@ -25,14 +25,13 @@ describe('ChatPanel', () => {
       {
         id: '2',
         role: 'assistant',
-        question: 'Should I book?',
         reply: {
           answer: 'Yes.',
           citations: [{ articleId: 'a1', label: 'Dog ears' }],
           suggestedAppointment: { urgency: 'soon', durationMinutes: 30 },
         },
       },
-      { id: '3', role: 'assistant', question: 'And now?', reply: { answer: 'No.', citations: [] } },
+      { id: '3', role: 'assistant', reply: { answer: 'No.', citations: [] } },
     ];
     renderWithProviders(
       <ChatPanel
@@ -62,24 +61,20 @@ describe('ChatPanel', () => {
     await userEvent.click(screen.getAllByTestId('assistant-suggestion')[0]!);
     expect(onAsk).toHaveBeenLastCalledWith('Is Max due for any vaccinations?');
   });
-});
 
-describe('conversationHistory', () => {
-  it('pairs each answer with its question and keeps the last four turns', () => {
-    const messages: ChatMessage[] = Array.from({ length: 6 }, (_, turn): ChatMessage[] => [
-      { id: `q${turn}`, role: 'user', text: `q${turn}` },
-      {
-        id: `a${turn}`,
-        role: 'assistant',
-        question: `q${turn}`,
-        reply: { answer: `a${turn}`, citations: [] },
-      },
-    ]).flat();
-    expect(conversationHistory(messages)).toEqual([
-      { question: 'q2', answer: 'a2' },
-      { question: 'q3', answer: 'a3' },
-      { question: 'q4', answer: 'a4' },
-      { question: 'q5', answer: 'a5' },
-    ]);
+  it('shows a loading state instead of the suggestions while a chat opens', () => {
+    renderWithProviders(
+      <ChatPanel
+        petName="Max"
+        messages={[]}
+        busy={false}
+        loading
+        error={null}
+        onAsk={vi.fn()}
+        onBook={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('loading-state')).toBeInTheDocument();
+    expect(screen.queryByTestId('assistant-suggestion')).not.toBeInTheDocument();
   });
 });

@@ -33,7 +33,13 @@ import {
   useCreateAppointment,
   useNoShowAppointment,
 } from './useAppointments';
-import { conversationHistory, useAskAssistant, type ChatMessage } from './useAssistant';
+import {
+  toChatMessage,
+  useAskAssistant,
+  useAssistantConversation,
+  useAssistantConversations,
+  useDeleteAssistantConversation,
+} from './useAssistant';
 import { loginRequest, logoutRequest, registerRequest } from './useAuthApi';
 import { useAppointmentBrief, useAppointmentSynopsis } from './useBrief';
 import { BILLING_PAGE_SIZE, useClinicInvoices, useRevenueSummary } from './useClinicBilling';
@@ -410,32 +416,117 @@ describe('API hooks', () => {
   });
 
   describe('assistant and visit notes', () => {
-    it('keeps only the last four question and answer turns as history', () => {
-      const messages: ChatMessage[] = Array.from({ length: 6 }, (_, i) => [
-        { id: `u${i}`, role: 'user' as const, text: `q${i}` },
-        {
-          id: `a${i}`,
-          role: 'assistant' as const,
-          question: `q${i}`,
-          reply: { answer: `a${i}`, citations: [] } as never,
+    it('maps stored messages to chat messages, keeping a suggested visit', () => {
+      const at = '2026-06-01T10:00:00.000Z';
+      expect(
+        toChatMessage({ id: 'q', role: 'user', content: 'Food?', citations: [], createdAt: at }),
+      ).toEqual({
+        id: 'q',
+        role: 'user',
+        text: 'Food?',
+      });
+      expect(
+        toChatMessage({
+          id: 'a',
+          role: 'assistant',
+          content: 'Kibble',
+          citations: [{ label: 'Diet' }],
+          suggestedAppointment: { urgency: 'soon', durationMinutes: 30 },
+          createdAt: at,
+        }),
+      ).toEqual({
+        id: 'a',
+        role: 'assistant',
+        reply: {
+          answer: 'Kibble',
+          citations: [{ label: 'Diet' }],
+          suggestedAppointment: { urgency: 'soon', durationMinutes: 30 },
         },
-      ]).flat();
-      expect(conversationHistory(messages)).toEqual([
-        { question: 'q2', answer: 'a2' },
-        { question: 'q3', answer: 'a3' },
-        { question: 'q4', answer: 'a4' },
-        { question: 'q5', answer: 'a5' },
+      });
+    });
+
+    it('lists, opens and deletes assistant conversations; asking stores the turn in the thread cache', async () => {
+      const thread = {
+        conversation: {
+          id: 'c1',
+          petId: 'p1',
+          title: 'Food?',
+          messageCount: 0,
+          createdAt: '2026-06-01T10:00:00.000Z',
+          updatedAt: '2026-06-01T10:00:00.000Z',
+        },
+        messages: [],
+      };
+      const requests = recordRequests((r) =>
+        r.method === 'DELETE'
+          ? new Response(null, { status: 204 })
+          : r.path.endsWith('/assistant')
+            ? {
+                conversationId: 'c1',
+                title: 'Food?',
+                answer: 'Kibble',
+                citations: [],
+                suggestedAppointment: { urgency: 'routine', durationMinutes: 30 },
+              }
+            : r.path.endsWith('/c1')
+              ? thread
+              : [],
+      );
+      const list = hook(() => useAssistantConversations('p1'));
+      await settle(() => list.result.current);
+      const none = hook(() => useAssistantConversations(undefined));
+      expect(none.result.current.fetchStatus).toBe('idle');
+      const opened = hook(() => useAssistantConversation('c1'));
+      await settle(() => opened.result.current);
+      const ask = hook(() => useAskAssistant());
+      await act(() =>
+        ask.result.current.mutateAsync({ petId: 'p1', question: 'Food?', conversationId: 'c1' }),
+      );
+      const cached = ask.queryClient.getQueryData<{ messages: { role: string; content: string }[] }>([
+        'assistant',
+        'thread',
+        'c1',
+      ]);
+      expect(cached?.messages.map((m) => [m.role, m.content])).toEqual([
+        ['user', 'Food?'],
+        ['assistant', 'Kibble'],
+      ]);
+      expect(ask.invalidated()).toEqual([['assistant', 'list']]);
+      const remove = hook(() => useDeleteAssistantConversation());
+      await act(() => remove.result.current.mutateAsync('c1'));
+      expect(remove.invalidated()).toEqual([['assistant', 'list']]);
+      expect(requests.map((r) => [r.method, r.path, r.query, r.body])).toEqual([
+        ['GET', '/api/v1/assistant/conversations', { petId: 'p1' }, null],
+        ['GET', '/api/v1/assistant/conversations/c1', {}, null],
+        ['POST', '/api/v1/pets/p1/assistant', {}, { question: 'Food?', conversationId: 'c1' }],
+        ['DELETE', '/api/v1/assistant/conversations/c1', {}, null],
       ]);
     });
 
+    it('a failed delete throws the API message', async () => {
+      recordRequests(() =>
+        HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'Conversation not found' } },
+          { status: 404 },
+        ),
+      );
+      const remove = hook(() => useDeleteAssistantConversation());
+      await expect(remove.result.current.mutateAsync('c1')).rejects.toThrow('Conversation not found');
+    });
+
     it('posts assistant questions and visit notes for a pet', async () => {
-      const requests = recordRequests(() => ({ answer: 'Hi', citations: [] }));
+      const requests = recordRequests(() => ({
+        conversationId: 'c1',
+        title: 'Food?',
+        answer: 'Hi',
+        citations: [],
+      }));
       const ask = hook(() => useAskAssistant());
-      await act(() => ask.result.current.mutateAsync({ petId: 'p1', question: 'Food?', history: [] }));
+      await act(() => ask.result.current.mutateAsync({ petId: 'p1', question: 'Food?' }));
       const notes = hook(() => useStructureVisitNotes('p1'));
       await act(() => notes.result.current.mutateAsync('ear infection'));
       expect(requests.map((r) => [r.path, r.body])).toEqual([
-        ['/api/v1/pets/p1/assistant', { question: 'Food?', history: [] }],
+        ['/api/v1/pets/p1/assistant', { question: 'Food?' }],
         ['/api/v1/pets/p1/visit-notes/structure', { rawNotes: 'ear infection' }],
       ]);
     });

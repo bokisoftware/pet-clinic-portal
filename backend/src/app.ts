@@ -26,6 +26,7 @@ import { systemClock, utcDateIso, type Clock } from './common/time.js';
 import { NoHumanCheck, TurnstileCheck } from './common/turnstile.js';
 import { MAX_UPLOAD_BYTES } from './common/upload.js';
 import { adminController } from './controllers/admin.controller.js';
+import { analyticsController } from './controllers/analytics.controller.js';
 import { administratorsController } from './controllers/administrators.controller.js';
 import { appointmentsController } from './controllers/appointments.controller.js';
 import { assistantController } from './controllers/assistant.controller.js';
@@ -43,6 +44,7 @@ import { petsController } from './controllers/pets.controller.js';
 import { recordsController } from './controllers/records.controller.js';
 import { createDb, type Db } from './domain/db.js';
 import { AiUsageRepository } from './domain/repositories/ai-usage.repository.js';
+import { AnalyticsRepository, type AnalyticsRepo } from './domain/repositories/analytics.repository.js';
 import {
   AppointmentsRepository,
   type AppointmentsRepo,
@@ -65,6 +67,10 @@ import { PetPhotosRepository, type PetPhotosRepo } from './domain/repositories/p
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js';
 import { RateLimitsRepository, type RateLimitsRepo } from './domain/repositories/rate-limits.repository.js';
 import {
+  AssistantConversationsRepository,
+  type AssistantConversationsRepo,
+} from './domain/repositories/assistant-conversations.repository.js';
+import {
   RecordExplanationsRepository,
   type RecordExplanationsRepo,
 } from './domain/repositories/record-explanations.repository.js';
@@ -74,6 +80,7 @@ import { startEventPlatform } from './jobs/event-platform.js';
 import { startScheduler, type SchedulerDeps } from './jobs/scheduler.js';
 import { HealthResponse } from './schemas/common.schema.js';
 import { AdminService } from './services/admin.service.js';
+import { AnalyticsService } from './services/analytics.service.js';
 import { AdministratorsService } from './services/administrators.service.js';
 import { AiBudgetService } from './services/ai-budget.service.js';
 import { AppointmentsService } from './services/appointments.service.js';
@@ -101,6 +108,7 @@ export type Repos = {
   petPhotos: PetPhotosRepo;
   records: RecordsRepo;
   recordExplanations: RecordExplanationsRepo;
+  assistantConversations: AssistantConversationsRepo;
   notifications: NotificationsRepo;
   knowledge: KnowledgeRepo;
   outbox: OutboxRepository;
@@ -108,6 +116,7 @@ export type Repos = {
   medications: MedicationsRepo;
   demo: DemoRepo;
   rateLimits: RateLimitsRepo;
+  analytics: AnalyticsRepo;
 };
 
 export type Services = {
@@ -125,6 +134,7 @@ export type Services = {
   appointments: AppointmentsService;
   notifications: NotificationsService;
   admin: AdminService;
+  analytics: AnalyticsService;
   administrators: AdministratorsService;
   briefing: BriefingService;
   assistant: AssistantService;
@@ -186,6 +196,8 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     petPhotos: overrides.repos?.petPhotos ?? new PetPhotosRepository(db),
     records: overrides.repos?.records ?? new RecordsRepository(db),
     recordExplanations: overrides.repos?.recordExplanations ?? new RecordExplanationsRepository(db),
+    assistantConversations:
+      overrides.repos?.assistantConversations ?? new AssistantConversationsRepository(db),
     notifications: overrides.repos?.notifications ?? new NotificationsRepository(db),
     knowledge: overrides.repos?.knowledge ?? new KnowledgeRepository(db),
     outbox: overrides.repos?.outbox ?? new OutboxRepository(db),
@@ -193,6 +205,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     medications: overrides.repos?.medications ?? new MedicationsRepository(db),
     demo: demoRepo,
     rateLimits: overrides.repos?.rateLimits ?? new RateLimitsRepository(db),
+    analytics: overrides.repos?.analytics ?? new AnalyticsRepository(db),
   };
 
   const notifications = new NotificationsService(
@@ -309,6 +322,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     assistant: new AssistantService(
       repos.pets,
       repos.owners,
+      repos.assistantConversations,
       repos.records,
       repos.knowledge,
       repos.clinics,
@@ -317,6 +331,14 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       config.assistantDailyLimit,
       invoices,
       createLogger(config, 'assistant'),
+    ),
+    analytics: new AnalyticsService(
+      repos.analytics,
+      repos.clinics,
+      invoices,
+      provider,
+      clock,
+      createLogger(config, 'analytics'),
     ),
     briefing: new BriefingService(
       repos.clinics,
@@ -487,6 +509,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   });
   await app.register(briefingController(deps.services.briefing), { prefix: '/api/v1/admin' });
   await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' });
+  await app.register(analyticsController(deps.services.analytics), { prefix: '/api/v1/admin/analytics' });
   await app.register(assistantController(deps.services.assistant), { prefix: '/api/v1' });
 
   if (opts.config.events.enabled) {

@@ -9,7 +9,7 @@ describe('AiFeaturesPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'AI in this app' })).toBeInTheDocument();
     const items = screen.getAllByTestId('ai-feature');
     expect(items).toHaveLength(AI_FEATURES.length);
-    expect(AI_FEATURES.length).toBeGreaterThanOrEqual(14);
+    expect(AI_FEATURES.length).toBeGreaterThanOrEqual(15);
     for (const feature of AI_FEATURES) {
       const item = items.find((element) => within(element).queryByText(feature.title) !== null);
       expect(item, feature.title).toBeDefined();

@@ -21,6 +21,7 @@ export function materializeClinic(row: NewClinic): Clinic {
 
 export class FakeClinicsRepository implements ClinicsRepo {
   rows: Clinic[] = [];
+  sandboxIds = new Set<string>();
   users: FakeUsersRepository | undefined;
 
   async createWithManager(
@@ -38,7 +39,7 @@ export class FakeClinicsRepository implements ClinicsRepo {
   async listAll(): Promise<ClinicListRow[]> {
     return [...this.rows]
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((clinic) => ({ ...clinic, demoSandbox: false }));
+      .map((clinic) => ({ ...clinic, demoSandbox: this.sandboxIds.has(clinic.id) }));
   }
   async findBySlug(slug: string): Promise<Clinic | undefined> {
     return this.rows.find((c) => c.slug === slug);

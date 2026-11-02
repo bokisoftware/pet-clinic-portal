@@ -1,10 +1,11 @@
 export const CHART_HEIGHT = 180;
 export const MARGIN = { top: 8, right: 8, bottom: 24, left: 44 } as const;
 
-export function niceMax(value: number): number {
+export function niceMax(value: number, integer = false): number {
   if (!Number.isFinite(value) || value <= 0) return 1;
   const magnitude = 10 ** Math.floor(Math.log10(value));
-  const step = [1, 2, 2.5, 5, 10].find((s) => s * magnitude >= value) ?? 10;
+  const steps = integer && magnitude === 1 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10];
+  const step = steps.find((s) => s * magnitude >= value) ?? 10;
   return step * magnitude;
 }
 
@@ -13,9 +14,10 @@ function isRoundStep(step: number): boolean {
   return [1, 2, 2.5, 5, 10].some((nice) => Math.abs(mantissa - nice) < 1e-9);
 }
 
-export function ticks(max: number): number[] {
+export function ticks(max: number, integer = false): number[] {
   const count = [5, 4, 2].find((n) => isRoundStep(max / n)) ?? 4;
-  return Array.from({ length: count + 1 }, (_, index) => (max / count) * index);
+  const all = Array.from({ length: count + 1 }, (_, index) => (max / count) * index);
+  return integer ? all.filter((tick) => Number.isInteger(tick)) : all;
 }
 
 export function labelEvery(count: number, width: number, minGap = 44): number {

@@ -41,6 +41,6 @@ export const ADMIN: PortalPage[] = [
   { key: 'admin/overview', path: '/admin/overview', ready: 'admin-shell' },
   { key: 'admin/clinics', path: '/admin/clinics', ready: 'clinics-page' },
   { key: 'admin/knowledge', path: '/admin/knowledge', ready: 'admin-shell' },
-  { key: 'admin/analytics', path: '/admin/analytics', ready: 'admin-shell' },
+  { key: 'admin/analytics', path: '/admin/analytics', ready: 'analytics-kpis' },
   { key: 'admin/administrators', path: '/admin/administrators', ready: 'admin-shell' },
 ]

@@ -1,0 +1,58 @@
+.assistant-history {
+  flex: 1 1 auto;
+  gap: 12px;
+  min-height: 0;
+
+  .new-chat {
+    align-self: stretch;
+  }
+
+  .groups {
+    flex: 1 1 auto;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .label {
+    padding: 0 8px;
+    background: transparent;
+    color: var(--mui-palette-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+
+  .item .item-button {
+    padding-right: 40px;
+    border-radius: 8px;
+  }
+
+  .item .MuiListItemSecondaryAction-root {
+    right: 4px;
+  }
+
+  .item-menu {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .title {
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .empty {
+    padding: 4px 8px;
+    color: var(--mui-palette-text-secondary);
+  }
+}
+
+.assistant-history-menu {
+  min-width: 180px;
+
+  .danger {
+    color: var(--mui-palette-error-main);
+  }
+}

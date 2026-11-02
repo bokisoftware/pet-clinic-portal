@@ -1,0 +1,39 @@
+.dashboard-view {
+  gap: 16px;
+  transition: opacity 160ms ease;
+
+  &.stale {
+    opacity: 0.6;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+  }
+
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .skeleton-tile,
+  .skeleton-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+  }
+
+  @media (width <= 899px) {
+    .charts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &.phone .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}

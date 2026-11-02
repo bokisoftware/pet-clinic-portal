@@ -88,6 +88,33 @@ describe('FakeProvider', () => {
     expect(summary.text).toContain('Max was seen today');
   });
 
+  it('scripts the dashboard analysis: the first three figures as findings that quote their facts', async () => {
+    const p = new FakeProvider();
+    const figures = [
+      { id: 'appointments', label: 'Appointments', facts: '12 in the last 30 days.' },
+      { id: 'no_show_rate', label: 'No-show rate', facts: '8.0% in the last 30 days.' },
+      { id: 'new_patients', label: 'New patients', facts: '3 in the last 30 days.' },
+      { id: 'species_mix', label: 'Species mix', facts: 'Dogs 9 (75.0%).' },
+    ];
+    const request = {
+      system: '# agent: dashboard-insights',
+      messages: [{ role: 'user' as const, content: JSON.stringify({ period: '30 days', figures }) }],
+    };
+    const first = await p.complete(request);
+    expect(first.json).toEqual({
+      findings: figures.slice(0, 3).map((f) => ({
+        headline: f.label,
+        text: `${f.label}: ${f.facts}`,
+        figure: f.id,
+        tone: 'watch',
+      })),
+      followUps: ['Which vet saw the most appointments in the last 30 days?'],
+    });
+    expect((await p.complete(request)).json).toEqual(first.json);
+    const empty = await p.complete({ system: '# agent: dashboard-insights', messages: [] });
+    expect(empty.json).toMatchObject({ findings: [] });
+  });
+
   it('scripts analytics: one tool call, then an answer quoting the tool result', async () => {
     const p = new FakeProvider();
     const tools = [{ name: 'countAppointments', description: 'd', parameters: { type: 'object' } as never }];

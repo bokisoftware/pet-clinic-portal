@@ -1,0 +1,65 @@
+.heatmap {
+  gap: 10px;
+  min-width: 0;
+
+  .scroll {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 40px repeat(var(--columns, 1), minmax(22px, 1fr));
+    gap: 2px;
+    min-width: calc(40px + var(--columns, 1) * 24px);
+  }
+
+  .row {
+    display: contents;
+  }
+
+  .row-label,
+  .column-label,
+  .legend-label {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .row-label {
+    align-self: center;
+  }
+
+  .column-label {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cell,
+  .swatch {
+    border-radius: 3px;
+    background: rgb(var(--mui-palette-primary-mainChannel) / var(--level, 0));
+  }
+
+  .cell {
+    height: 24px;
+  }
+
+  .cell[data-count='0'] {
+    background: var(--mui-palette-action-hover);
+  }
+
+  .cell:hover,
+  .cell:focus-visible {
+    outline: 2px solid var(--mui-palette-text-primary);
+    outline-offset: 1px;
+  }
+
+  .legend {
+    align-items: center;
+    gap: 4px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 10px;
+  }
+}

@@ -176,6 +176,13 @@
       "when": 1793629723502,
       "tag": "0024_record_explanations",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1793645583846,
+      "tag": "0025_assistant_conversations",
+      "breakpoints": true
     }
   ]
 }

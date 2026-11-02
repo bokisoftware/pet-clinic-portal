@@ -30,7 +30,8 @@ that tick themselves off from the sandbox's data), how the demo works and the AI
 `/demo/ai` (`frontend/src/pages/AiFeaturesPage`, also linked from `/demo/how-it-works` and the
 banner's Help menu) lists every AI feature, where it is and which role sees it:
 
-1. Assistant with sources: owner › Assistant.
+1. Assistant with sources: owner › Assistant. Chats are saved per pet (`assistant_conversations`)
+   and stay in the sandbox, like the rest of its data, until the nightly reset.
 2. Pre-visit preparation: owner › Appointments.
 3. Explain a record: owner › Pet › Records (lab, imaging and visit records;
    cached per
@@ -46,6 +47,8 @@ banner's Help menu) lists every AI feature, where it is and which role sees it:
 12. Article drafts: admin › Knowledge.
 13. Weekly briefing: admin › Overview.
 14. Analytics questions: admin › Analytics.
+15. Dashboard analysis: admin › Analytics, above the questions (three to six findings, each tied to
+    the tile or chart it rests on, cached per clinic, period and day).
 
 The page also says which model runs where: local llama.cpp in development, OpenRouter in the hosted
 demo, a per-session budget, canned answers as the fallback, and the prompts in

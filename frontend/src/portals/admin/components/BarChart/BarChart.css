@@ -34,6 +34,14 @@
     fill: var(--mui-palette-text-disabled);
   }
 
+  .bar.accent {
+    fill: var(--mui-palette-secondary-main);
+  }
+
+  .bar.faint {
+    fill: rgb(var(--mui-palette-text-primaryChannel) / 24%);
+  }
+
   .hit {
     fill: transparent;
   }

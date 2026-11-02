@@ -6,20 +6,32 @@ import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js';
 import { errorMessage, ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js';
 import { silentLogger, type WarnLogger } from '../common/logger.js';
 import { utcDateIso, zonedDateIso, type Clock } from '../common/time.js';
+import type {
+  AssistantConversationsRepo,
+  AssistantConversationSummary,
+} from '../domain/repositories/assistant-conversations.repository.js';
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js';
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js';
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js';
 import type { PetsRepo } from '../domain/repositories/pets.repository.js';
 import type { RecordsRepo } from '../domain/repositories/records.repository.js';
+import type { AssistantConversation, AssistantMessage } from '../domain/schema/assistant.js';
+import type { Owner } from '../domain/schema/owners.js';
 import type { Pet } from '../domain/schema/pets.js';
 import type { RecordKind } from '../domain/schema/records.js';
 
 export type Citation = { recordId?: string; articleId?: string; label: string };
-export type AssistantReply = {
+export type AssistantAnswer = {
   answer: string;
   citations: Citation[];
   suggestedAppointment?: { urgency: 'routine' | 'soon' | 'urgent'; durationMinutes: number };
 };
+export type AssistantReply = AssistantAnswer & { conversationId: string; title: string };
+export type AssistantConversationView = AssistantConversationSummary;
+export type AssistantMessageView = AssistantMessage;
+export type AssistantThread = { conversation: AssistantConversation; messages: AssistantMessage[] };
+
+export const TITLE_LENGTH = 80;
 
 const RETRIEVED_PASSAGES = 5;
 const SUGGESTED_VISIT_MINUTES = 30;
@@ -46,6 +58,7 @@ export class AssistantService {
   constructor(
     private readonly pets: PetsRepo,
     private readonly owners: OwnersRepo,
+    private readonly conversations: AssistantConversationsRepo,
     private readonly records: RecordsRepo,
     private readonly knowledge: KnowledgeRepo,
     private readonly clinics: ClinicsRepo,
@@ -58,23 +71,65 @@ export class AssistantService {
     this.agent = new AssistantAgent(provider);
   }
 
-  async ask(
-    actor: Actor,
-    petId: string,
-    question: string,
-    history: ConversationTurn[] = [],
-  ): Promise<AssistantReply> {
+  async ask(actor: Actor, petId: string, question: string, conversationId?: string): Promise<AssistantReply> {
     const owner = await requireOwner(this.owners, actor);
     const pet = await this.pets.findById(owner.clinicId, petId);
     if (!pet) throw new NotFoundError('Pet not found');
     if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner');
+    const existing = conversationId ? await this.ownConversation(owner, conversationId) : undefined;
+    if (existing && existing.petId !== pet.id) throw new NotFoundError('Conversation not found');
+    const history = existing ? turnsOf(await this.conversations.messages(existing.id)) : [];
+    const askedAt = existing ? after(existing.updatedAt, this.clock.now()) : this.clock.now();
     const quotaKey = this.reserveQuota(owner.id);
+    let answer: AssistantAnswer;
     try {
-      return await this.answer(pet, owner.clinicId, question, history);
+      answer = await this.answer(pet, owner.clinicId, question, history);
     } catch (error) {
       this.usage.set(quotaKey, Math.max(0, (this.usage.get(quotaKey) ?? 1) - 1));
       throw error;
     }
+    const saved = await this.conversations.addTurn(
+      existing
+        ? existing.id
+        : { clinicId: owner.clinicId, ownerId: owner.id, petId: pet.id, title: titleOf(question) },
+      {
+        question: { content: question, citations: [], createdAt: askedAt },
+        answer: {
+          content: answer.answer,
+          citations: answer.citations,
+          suggestedAppointment: answer.suggestedAppointment ?? null,
+          createdAt: after(askedAt, this.clock.now()),
+        },
+      },
+    );
+    if (!saved) {
+      this.usage.set(quotaKey, Math.max(0, (this.usage.get(quotaKey) ?? 1) - 1));
+      throw new NotFoundError('Conversation not found');
+    }
+    return { ...answer, conversationId: saved.conversation.id, title: saved.conversation.title };
+  }
+
+  async list(actor: Actor, petId?: string): Promise<AssistantConversationSummary[]> {
+    const owner = await requireOwner(this.owners, actor);
+    return this.conversations.list(owner.clinicId, owner.id, petId);
+  }
+
+  async conversation(actor: Actor, id: string): Promise<AssistantThread> {
+    const owner = await requireOwner(this.owners, actor);
+    const conversation = await this.ownConversation(owner, id);
+    return { conversation, messages: await this.conversations.messages(conversation.id) };
+  }
+
+  async remove(actor: Actor, id: string): Promise<void> {
+    const owner = await requireOwner(this.owners, actor);
+    if (!(await this.conversations.delete(owner.clinicId, owner.id, id)))
+      throw new NotFoundError('Conversation not found');
+  }
+
+  private async ownConversation(owner: Owner, id: string): Promise<AssistantConversation> {
+    const conversation = await this.conversations.find(owner.clinicId, owner.id, id);
+    if (!conversation) throw new NotFoundError('Conversation not found');
+    return conversation;
   }
 
   private async answer(
@@ -82,7 +137,7 @@ export class AssistantService {
     clinicId: string,
     question: string,
     history: ConversationTurn[],
-  ): Promise<AssistantReply> {
+  ): Promise<AssistantAnswer> {
     const clinic = await this.clinics.findById(clinicId);
     const timeZone = clinic?.timezone ?? 'UTC';
     const sources: RetrievalSources = {
@@ -139,7 +194,7 @@ export class AssistantService {
           });
       }
     }
-    const reply: AssistantReply = { answer: result.answer, citations };
+    const reply: AssistantAnswer = { answer: result.answer, citations };
     if (result.suggestBooking)
       reply.suggestedAppointment = {
         urgency: result.urgency ?? 'routine',
@@ -158,4 +213,25 @@ export class AssistantService {
     this.usage.set(key, used + 1);
     return key;
   }
+}
+
+function titleOf(question: string): string {
+  return question.trim().replace(/\s+/g, ' ').slice(0, TITLE_LENGTH).trimEnd();
+}
+
+function after(previous: Date, now: Date): Date {
+  return new Date(Math.max(now.getTime(), previous.getTime() + 1));
+}
+
+export function turnsOf(messages: AssistantMessage[]): ConversationTurn[] {
+  const turns: ConversationTurn[] = [];
+  let question: string | undefined;
+  for (const message of messages) {
+    if (message.role === 'user') question = message.content;
+    else if (question !== undefined) {
+      turns.push({ question, answer: message.content });
+      question = undefined;
+    }
+  }
+  return turns;
 }

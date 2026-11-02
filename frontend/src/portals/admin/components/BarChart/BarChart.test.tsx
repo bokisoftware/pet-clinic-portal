@@ -73,4 +73,32 @@ describe('BarChart', () => {
     const tooltip = await screen.findByRole('tooltip');
     expect(tooltip).toHaveTextContent('Mon20%');
   });
+
+  it('stacks series on one column with a gap, rounding only the top segment', () => {
+    renderRoute(
+      <BarChart
+        stacked
+        label="Outcomes"
+        testId="chart"
+        categories={['W1', 'W2']}
+        series={[
+          { key: 'done', label: 'Completed', tone: 'primary', values: [6, 0] },
+          { key: 'missed', label: 'No-show', tone: 'accent', values: [2, 3] },
+          { key: 'off', label: 'Cancelled', tone: 'faint', values: [0, 0] },
+        ]}
+        formatValue={String}
+      />,
+    );
+    const chart = screen.getByRole('img', { name: 'Outcomes' });
+    expect(chart.querySelectorAll('rect.bar.primary')).toHaveLength(1);
+    expect(chart.querySelectorAll('path.bar.accent')).toHaveLength(2);
+    expect(chart.querySelectorAll('.bar.faint')).toHaveLength(0);
+    const done = chart.querySelector('rect.bar.primary');
+    const missed = chart.querySelector('path.bar.accent');
+    expect(Number(done?.getAttribute('width'))).toBeLessThanOrEqual(24);
+    const top = Number(done?.getAttribute('y'));
+    const pathBottom = Number(/^M[\d.]+,([\d.]+)/.exec(missed?.getAttribute('d') ?? '')?.[1]);
+    expect(top - pathBottom).toBeCloseTo(2);
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+  });
 });

@@ -55,6 +55,21 @@ test.describe('layout: admin portal', () => {
       await check(page, target)
       await page.context().close()
     })
+
+  test('admin/analytics with a chart as a table and a finding selected', async ({ browser }) => {
+    const page = await pageAs(browser, 'admin')
+    await check(page, {
+      key: 'admin/analytics-90d',
+      path: '/admin/analytics?period=90d',
+      ready: 'analytics-kpis',
+    })
+    await page.getByTestId('analytics-finding').first().click()
+    await page.getByTestId('chart-appointments_by_week-table-toggle').click()
+    await expect(page.getByTestId('chart-appointments_by_week-table')).toBeVisible()
+    await settle(page)
+    await expectLayoutSound(page, 'admin/analytics-table', KNOWN, test.info())
+    await page.context().close()
+  })
 })
 
 test.describe('layout: demo sandbox', () => {

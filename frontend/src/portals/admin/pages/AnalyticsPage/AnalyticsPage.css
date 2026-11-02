@@ -1,5 +1,13 @@
 .analytics-page {
-  max-width: 920px;
+  max-width: 1200px;
+
+  .console-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 32px;
+    scroll-margin: 96px;
+  }
 
   .console {
     gap: 16px;

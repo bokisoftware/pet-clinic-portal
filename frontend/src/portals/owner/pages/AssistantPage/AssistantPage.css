@@ -3,7 +3,7 @@
   flex-direction: column;
   width: 100%;
   max-width: 880px;
-  height: calc(100dvh - 72px);
+  height: calc(100dvh - var(--demo-banner-height, 0px) - 48px);
   min-height: 480px;
   margin-inline: auto;
 
@@ -25,6 +25,31 @@
     padding: 3px 12px 3px 3px;
   }
 
+  .assistant-body {
+    flex: 1 1 auto;
+    align-items: stretch;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .history-pane {
+    display: flex;
+    flex: 0 0 260px;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .assistant-body > .chat-panel,
+  .thread-error {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .thread-error {
+    align-self: flex-start;
+  }
+
   .pet-option .pet-avatar.sm {
     width: 26px;
     height: 26px;
@@ -33,11 +58,21 @@
   }
 
   @media (width <= 719px) {
-    height: auto;
-    min-height: calc(100dvh - var(--topbar-height) - var(--demo-banner-height, 0px) - 24px);
+    height: calc(100dvh - var(--topbar-height) - var(--demo-banner-height, 0px) - 48px);
+    min-height: 400px;
+
+    .assistant-body {
+      flex-direction: column;
+    }
 
     .page-header {
       margin-bottom: 8px;
     }
   }
+}
+
+.assistant-history-drawer {
+  width: min(300px, 84vw);
+  padding: 12px 8px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
 }

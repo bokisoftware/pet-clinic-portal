@@ -43,7 +43,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
                 {record.summary}
               </Typography>
             )}
-            {EXPLAINABLE_KINDS.has(record.kind) && explaining !== record.id && (
+            {EXPLAINABLE_KINDS.has(record.kind) && !record.summary && explaining !== record.id && (
               <Button
                 size="small"
                 className="explain"

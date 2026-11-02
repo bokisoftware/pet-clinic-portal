@@ -5,6 +5,7 @@ export * from './pets.js';
 export * from './pet-photos.js';
 export * from './records.js';
 export * from './record-explanations.js';
+export * from './assistant.js';
 export * from './appointments.js';
 export * from './notifications.js';
 export * from './knowledge.js';

@@ -10452,6 +10452,298 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/admin/analytics/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard figures for one clinic or every clinic except the demo sandboxes (admin): KPIs against the period before, weekly outcomes, no-show trend, new patients, visit reasons, species and busiest times */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
+                    clinicId?: string;
+                    /** @description The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before */
+                    period?: "30d" | "90d" | "12m";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            clinicId: string | null;
+                            clinicName: string | null;
+                            /** @description The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before */
+                            period: "30d" | "90d" | "12m";
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            /** Format: date */
+                            previousFrom: string;
+                            /** Format: date */
+                            previousTo: string;
+                            /** Format: date-time */
+                            generatedAt: string;
+                            kpis: {
+                                id: "appointments" | "completion_rate" | "no_show_rate" | "new_patients" | "active_owners" | "revenue" | "ai_requests";
+                                label: string;
+                                unit: "count" | "rate" | "money";
+                                value: number | null;
+                                previous: number | null;
+                                change: number | null;
+                                currency: string | null;
+                                platformWide: boolean;
+                            }[];
+                            appointmentsByWeek: {
+                                /** Format: date */
+                                start: string;
+                                /** Format: date */
+                                end: string;
+                                completed: number;
+                                cancelled: number;
+                                noShow: number;
+                                open: number;
+                            }[];
+                            noShowTrend: {
+                                /** Format: date */
+                                start: string;
+                                /** Format: date */
+                                end: string;
+                                noShows: number;
+                                finished: number;
+                                rate: number | null;
+                            }[];
+                            newPatients: {
+                                unit: "week" | "month";
+                                buckets: {
+                                    /** Format: date */
+                                    start: string;
+                                    /** Format: date */
+                                    end: string;
+                                    count: number;
+                                }[];
+                            };
+                            visitReasons: {
+                                total: number;
+                                other: number;
+                                items: {
+                                    reason: string;
+                                    count: number;
+                                    share: number;
+                                }[];
+                            };
+                            speciesMix: {
+                                total: number;
+                                items: {
+                                    species: "dog" | "cat" | "rabbit" | "bird" | "reptile" | "other";
+                                    count: number;
+                                    share: number;
+                                }[];
+                            };
+                            busiestTimes: {
+                                cells: {
+                                    weekday: number;
+                                    hour: number;
+                                    count: number;
+                                }[];
+                                byWeekday: {
+                                    weekday: number;
+                                    count: number;
+                                }[];
+                                byHour: {
+                                    hour: number;
+                                    count: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An AI reading of the dashboard figures (admin): three to six findings, each citing the figure it rests on, and follow-up questions; cached per clinic, period and day */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Admins only: the clinic to act on. Ignored for vets and owners. */
+                    clinicId?: string;
+                    /** @description The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before */
+                    period?: "30d" | "90d" | "12m";
+                    refresh?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            clinicId: string | null;
+                            /** @description The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before */
+                            period: "30d" | "90d" | "12m";
+                            /** Format: date-time */
+                            generatedAt: string;
+                            writtenBy: "model" | "rules";
+                            findings: {
+                                headline: string;
+                                text: string;
+                                /** @description The KPI or chart id the finding rests on */
+                                figure: string;
+                                tone: "good" | "watch" | "bad";
+                            }[];
+                            followUps: string[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{id}/assistant": {
         parameters: {
             query?: never;
@@ -10461,7 +10753,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask the assistant about one of my pets (grounded in its records and the clinic's knowledge) */
+        /** Ask the assistant about one of my pets (grounded in its records and the clinic's knowledge); without a conversationId it starts a conversation */
         post: {
             parameters: {
                 query?: never;
@@ -10475,10 +10767,8 @@ export interface paths {
                 content: {
                     "application/json": {
                         question: string;
-                        history?: {
-                            question: string;
-                            answer: string;
-                        }[];
+                        /** Format: uuid */
+                        conversationId?: string;
                     };
                 };
             };
@@ -10490,6 +10780,9 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** Format: uuid */
+                            conversationId: string;
+                            title: string;
                             answer: string;
                             citations: {
                                 /** Format: uuid */
@@ -10616,6 +10909,343 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My assistant conversations, newest first, optionally for one pet */
+        get: {
+            parameters: {
+                query?: {
+                    petId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            petId: string;
+                            title: string;
+                            messageCount: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my assistant conversations with its messages, oldest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            conversation: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                petId: string;
+                                title: string;
+                                messageCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            messages: {
+                                /** Format: uuid */
+                                id: string;
+                                role: "user" | "assistant";
+                                content: string;
+                                citations: {
+                                    /** Format: uuid */
+                                    recordId?: string;
+                                    /** Format: uuid */
+                                    articleId?: string;
+                                    label: string;
+                                }[];
+                                suggestedAppointment?: {
+                                    urgency: "routine" | "soon" | "urgent";
+                                    durationMinutes: number;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete one of my assistant conversations and its messages */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;

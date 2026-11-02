@@ -1,0 +1,60 @@
+.kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  scroll-margin: 96px;
+  transition: box-shadow 160ms ease;
+
+  &.highlighted {
+    box-shadow: 0 0 0 2px var(--mui-palette-primary-main);
+  }
+
+  .head {
+    gap: 0;
+  }
+
+  .label,
+  .scope,
+  .previous {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .value {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .change {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-weight: 600;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .delta.good {
+    color: var(--mui-palette-success-main);
+  }
+
+  .delta.bad {
+    color: var(--mui-palette-error-main);
+  }
+
+  @media (width <= 719px) {
+    padding: 12px;
+
+    .value {
+      font-size: 22px;
+    }
+  }
+}

@@ -11,7 +11,8 @@ import Stack from '@mui/material/Stack';
 import SendIcon from '@mui/icons-material/ArrowUpward';
 import clsx from 'clsx';
 import type { ChatMessage } from '../../../../../api/hooks/useAssistant';
-import type { AssistantReply } from '../../../../../api/types';
+import type { AssistantAnswer } from '../../../../../api/types';
+import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { urgencyTone } from '../../../../../lib/status';
 import { CitationList } from '../CitationList';
@@ -23,9 +24,10 @@ type Props = {
   recordsHref?: string | undefined;
   messages: ChatMessage[];
   busy: boolean;
+  loading?: boolean | undefined;
   error: string | null;
   onAsk: (question: string) => void;
-  onBook: (reply: AssistantReply) => void;
+  onBook: (reply: AssistantAnswer) => void;
 };
 
 const URGENCY_LABEL = { routine: 'Routine visit', soon: 'See a vet soon', urgent: 'Urgent' } as const;
@@ -38,7 +40,16 @@ function suggestionsFor(petName: string): string[] {
   ];
 }
 
-export function ChatPanel({ petName, recordsHref, messages, busy, error, onAsk, onBook }: Props) {
+export function ChatPanel({
+  petName,
+  recordsHref,
+  messages,
+  busy,
+  loading = false,
+  error,
+  onAsk,
+  onBook,
+}: Props) {
   const [question, setQuestion] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +79,8 @@ export function ChatPanel({ petName, recordsHref, messages, busy, error, onAsk, 
   return (
     <Stack className="chat-panel" data-testid="chat-panel">
       <Stack className="messages" data-testid="assistant-messages">
-        {messages.length === 0 && !busy && (
+        {loading && <LoadingState label="Loading the chat" />}
+        {messages.length === 0 && !busy && !loading && (
           <Stack className="suggestions">
             {suggestionsFor(petName).map((suggestion) => (
               <Chip
@@ -82,9 +94,9 @@ export function ChatPanel({ petName, recordsHref, messages, busy, error, onAsk, 
             ))}
           </Stack>
         )}
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <Stack
-            key={message.id}
+            key={`${index}-${message.role}`}
             className={clsx('message', message.role)}
             data-testid="assistant-message"
             data-role={message.role}

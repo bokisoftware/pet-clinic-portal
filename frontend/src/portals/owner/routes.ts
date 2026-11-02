@@ -36,6 +36,7 @@ export const ownerRoutes: RouteObject[] = [
           { path: 'messages', Component: MessagesPage },
           { path: 'messages/:conversationId', Component: MessagesPage },
           { path: 'assistant', Component: AssistantPage },
+          { path: 'assistant/:conversationId', Component: AssistantPage },
           { path: 'account', Component: AccountPage },
         ],
       },

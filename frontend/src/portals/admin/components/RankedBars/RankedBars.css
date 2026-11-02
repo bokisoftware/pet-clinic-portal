@@ -1,0 +1,36 @@
+.ranked-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding: 0;
+  }
+
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .value {
+    color: var(--mui-palette-text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .track {
+    grid-column: 1 / -1;
+    height: 8px;
+  }
+
+  .fill {
+    width: var(--fill, 0%);
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--mui-palette-primary-main);
+  }
+}

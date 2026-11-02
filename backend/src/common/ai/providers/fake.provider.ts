@@ -229,6 +229,23 @@ export class FakeProvider implements ModelProvider {
       return { text: JSON.stringify(json), json, usage };
     }
 
+    if (agent === 'dashboard-insights') {
+      const figures: unknown[] = Array.isArray(context['figures']) ? context['figures'] : [];
+      const json = {
+        findings: figures
+          .filter(isRecord)
+          .slice(0, 3)
+          .map((figure) => ({
+            headline: str(figure['label']),
+            text: `${str(figure['label'])}: ${str(figure['facts'])}`,
+            figure: str(figure['id']),
+            tone: 'watch',
+          })),
+        followUps: [`Which vet saw the most appointments in the last ${str(context['period'], '30 days')}?`],
+      };
+      return { text: JSON.stringify(json), json, usage };
+    }
+
     if (agent === 'analytics') {
       const hasToolResult = req.messages.some((m) => m.role === 'tool');
       const tool = req.tools?.[0];

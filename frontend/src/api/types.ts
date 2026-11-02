@@ -65,12 +65,23 @@ export type CreateArticleInput = NonNullable<
 
 export type AssistantReply = Json<paths['/api/v1/pets/{id}/assistant']['post']['responses']['200']>;
 export type Citation = AssistantReply['citations'][number];
+export type AssistantAnswer = Pick<AssistantReply, 'answer' | 'citations' | 'suggestedAppointment'>;
+export type AssistantConversation = Json<
+  paths['/api/v1/assistant/conversations']['get']['responses']['200']
+>[number];
+export type AssistantThread = Json<paths['/api/v1/assistant/conversations/{id}']['get']['responses']['200']>;
+export type AssistantStoredMessage = AssistantThread['messages'][number];
 
 export type VisitDraft = Json<paths['/api/v1/pets/{id}/visit-notes/structure']['post']['responses']['200']>;
 
 export type Brief = Json<paths['/api/v1/appointments/{id}/brief']['get']['responses']['200']>;
 
 export type AdminAnswer = Json<paths['/api/v1/admin/ask']['post']['responses']['200']>;
+export type AnalyticsDashboard = Json<paths['/api/v1/admin/analytics/dashboard']['get']['responses']['200']>;
+export type AnalyticsKpi = AnalyticsDashboard['kpis'][number];
+export type AnalyticsPeriod = AnalyticsDashboard['period'];
+export type AnalyticsInsights = Json<paths['/api/v1/admin/analytics/insights']['get']['responses']['200']>;
+export type AnalyticsFinding = AnalyticsInsights['findings'][number];
 export type Administrator = Json<paths['/api/v1/admin/administrators']['get']['responses']['200']>[number];
 export type Conversation = Json<paths['/api/v1/conversations']['get']['responses']['200']>[number];
 export type ConversationDetail = Json<paths['/api/v1/conversations/{id}']['get']['responses']['200']>;

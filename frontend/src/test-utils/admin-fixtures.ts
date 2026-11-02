@@ -2,7 +2,13 @@ import type { RevenueSummary } from '../api/billing';
 import type { TeamMember } from '../api/hooks/useAdminClinicTeam';
 import type { DemandForecast, NoShowStats } from '../api/insights';
 import type { paths } from '../api/client.generated';
-import type { AdminAnswer, Clinic, KnowledgeArticle } from '../api/types';
+import type {
+  AdminAnswer,
+  AnalyticsDashboard,
+  AnalyticsInsights,
+  Clinic,
+  KnowledgeArticle,
+} from '../api/types';
 import { clinic } from './fixtures';
 
 type Json<T> = T extends { content: { 'application/json': infer B } } ? B : never;
@@ -228,4 +234,172 @@ export const answer: AdminAnswer = {
       result: { completed: 40, noShow: 5, rate: 0.125 },
     },
   ],
+};
+
+export const analyticsDashboard: AnalyticsDashboard = {
+  clinicId: null,
+  clinicName: null,
+  period: '30d',
+  from: '2026-10-03',
+  to: '2026-11-01',
+  previousFrom: '2026-09-03',
+  previousTo: '2026-10-02',
+  generatedAt: '2026-11-02T09:00:00.000Z',
+  kpis: [
+    {
+      id: 'appointments',
+      label: 'Appointments',
+      unit: 'count',
+      value: 412,
+      previous: 380,
+      change: 32 / 380,
+      currency: null,
+      platformWide: false,
+    },
+    {
+      id: 'completion_rate',
+      label: 'Completion rate',
+      unit: 'rate',
+      value: 0.812,
+      previous: 0.79,
+      change: 0.022,
+      currency: null,
+      platformWide: false,
+    },
+    {
+      id: 'no_show_rate',
+      label: 'No-show rate',
+      unit: 'rate',
+      value: 0.117,
+      previous: 0.101,
+      change: 0.016,
+      currency: null,
+      platformWide: false,
+    },
+    {
+      id: 'new_patients',
+      label: 'New patients',
+      unit: 'count',
+      value: 9,
+      previous: 12,
+      change: -0.25,
+      currency: null,
+      platformWide: false,
+    },
+    {
+      id: 'active_owners',
+      label: 'Active owners',
+      unit: 'count',
+      value: 210,
+      previous: 0,
+      change: null,
+      currency: null,
+      platformWide: false,
+    },
+    {
+      id: 'revenue',
+      label: 'Revenue invoiced',
+      unit: 'money',
+      value: 1_234_500,
+      previous: 1_100_000,
+      change: 0.1223,
+      currency: 'EUR',
+      platformWide: false,
+    },
+    {
+      id: 'ai_requests',
+      label: 'AI requests',
+      unit: 'count',
+      value: 40,
+      previous: 32,
+      change: 0.25,
+      currency: null,
+      platformWide: true,
+    },
+  ],
+  appointmentsByWeek: [
+    { start: '2026-10-05', end: '2026-10-11', completed: 80, cancelled: 6, noShow: 10, open: 0 },
+    { start: '2026-10-12', end: '2026-10-18', completed: 74, cancelled: 9, noShow: 12, open: 0 },
+    { start: '2026-10-19', end: '2026-10-25', completed: 0, cancelled: 0, noShow: 0, open: 0 },
+    { start: '2026-10-26', end: '2026-11-01', completed: 77, cancelled: 4, noShow: 8, open: 1 },
+  ],
+  noShowTrend: [
+    { start: '2026-10-05', end: '2026-10-11', noShows: 10, finished: 90, rate: 10 / 90 },
+    { start: '2026-10-12', end: '2026-10-18', noShows: 12, finished: 86, rate: 12 / 86 },
+    { start: '2026-10-19', end: '2026-10-25', noShows: 0, finished: 0, rate: null },
+    { start: '2026-10-26', end: '2026-11-01', noShows: 8, finished: 85, rate: 8 / 85 },
+  ],
+  newPatients: {
+    unit: 'week',
+    buckets: [
+      { start: '2026-10-05', end: '2026-10-11', count: 3 },
+      { start: '2026-10-12', end: '2026-10-18', count: 2 },
+      { start: '2026-10-19', end: '2026-10-25', count: 0 },
+      { start: '2026-10-26', end: '2026-11-01', count: 4 },
+    ],
+  },
+  visitReasons: {
+    total: 340,
+    other: 100,
+    items: [
+      { reason: 'Annual check-up', count: 140, share: 140 / 340 },
+      { reason: 'Vaccination', count: 100, share: 100 / 340 },
+    ],
+  },
+  speciesMix: {
+    total: 340,
+    items: [
+      { species: 'dog', count: 200, share: 200 / 340 },
+      { species: 'cat', count: 140, share: 140 / 340 },
+    ],
+  },
+  busiestTimes: {
+    cells: [
+      { weekday: 1, hour: 9, count: 30 },
+      { weekday: 1, hour: 10, count: 52 },
+      { weekday: 3, hour: 14, count: 12 },
+    ],
+    byWeekday: [
+      { weekday: 1, count: 82 },
+      { weekday: 2, count: 0 },
+      { weekday: 3, count: 12 },
+      { weekday: 4, count: 0 },
+      { weekday: 5, count: 0 },
+      { weekday: 6, count: 0 },
+      { weekday: 7, count: 0 },
+    ],
+    byHour: [
+      { hour: 9, count: 30 },
+      { hour: 10, count: 52 },
+      { hour: 14, count: 12 },
+    ],
+  },
+};
+
+export const analyticsInsights: AnalyticsInsights = {
+  clinicId: null,
+  period: '30d',
+  generatedAt: '2026-11-02T09:00:00.000Z',
+  writtenBy: 'model',
+  findings: [
+    {
+      headline: 'No-shows rose',
+      text: 'The no-show rate rose to 11.7% from 10.1%.',
+      figure: 'no_show_rate',
+      tone: 'bad',
+    },
+    {
+      headline: 'Mondays are busiest',
+      text: 'Monday at 10:00 is the busiest slot.',
+      figure: 'busiest_times',
+      tone: 'watch',
+    },
+    {
+      headline: 'More appointments',
+      text: 'Appointments rose to 412 from 380.',
+      figure: 'appointments',
+      tone: 'good',
+    },
+  ],
+  followUps: ['Which vet had the most no-shows in the last 30 days?'],
 };

@@ -24,6 +24,21 @@ recognition through `src/lib/useDictation.ts` (feature-detected, continuous, int
 when the tab is hidden); the button only renders when the api exists. Owners get an "Explain"
 link on lab, imaging and visit rows (`src/components/RecordExplainPanel`).
 
+**Assistant:** owner › Assistant (`src/portals/owner/pages/AssistantPage`) keeps its chats on the
+server. The open chat is in the address (`assistant/<id>`), so a reload brings it back; past chats
+of the chosen pet sit in a side list grouped Today, Yesterday, Previous 7 days, Previous 30 days and
+then by month (a drawer from the Chats button on a phone), each with a ⋮ menu whose Delete chat
+asks first. The page sends only the new question and the chat's id; choosing another pet starts a
+new chat for it.
+
+**Admin analytics:** `/admin/analytics` (`src/portals/admin/pages/AnalyticsPage`) opens with a
+dashboard filtered by clinic and period (both in the URL): KPI tiles with the change against the
+period before, an AI analysis card whose findings highlight the tile or chart they rest on and
+whose follow-up questions go to the question console below, and hand-drawn SVG charts
+(`src/portals/admin/components`: `BarChart` grouped or stacked, `LineChart`, `RankedBars`,
+`Heatmap`). Every chart card switches to a table of its numbers; a refetch keeps the previous
+figures dimmed instead of flashing skeletons.
+
 **Run alone:** `make up` serves it with Vite on port 5173 (`WEB_DEV_PORT`); `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,
 90% branches and 86% functions. `make client` regenerates the API clients after a service's
