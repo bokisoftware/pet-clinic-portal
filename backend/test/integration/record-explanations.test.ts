@@ -53,7 +53,6 @@ describe('record explanations API', () => {
     expect(first.statusCode).toBe(200);
     const { text } = first.json() as { text: string };
     expect(text).toContain('ALT');
-    expect(text).toContain('vet');
     expect(explainRequests()).toHaveLength(1);
 
     const cached = await app.deps.db

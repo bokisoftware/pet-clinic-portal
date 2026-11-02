@@ -302,7 +302,7 @@ describe('RecordsService', () => {
       const r = await svc.create(vetA, maxId, lab);
       const first = await svc.explain(mia, maxId, r.id, undefined);
       expect(first).toContain('ALT');
-      expect(first).toContain('Your vet is the person to ask');
+      expect(first).not.toContain('ask');
       expect(explanations.rows).toEqual([
         expect.objectContaining({ recordId: r.id, text: first, model: 'fake' }),
       ]);

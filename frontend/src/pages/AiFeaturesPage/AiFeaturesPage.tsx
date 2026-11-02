@@ -35,7 +35,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     title: 'Explain a record',
     where: 'Owner › Pet › Records',
     role: 'owner',
-    body: 'Lab results, imaging, visits, medications, allergies and vaccinations get an "Explain this to me" panel in plain words. The vet stays the one to ask.',
+    body: 'Lab results, imaging and visit notes get an "Explain" link that puts the medical wording into plain words.',
   },
   {
     title: 'Booking triage',

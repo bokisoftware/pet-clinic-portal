@@ -15,7 +15,7 @@ describe('RecordExplainAgent', () => {
     const provider = new FakeProvider();
     const text = await new RecordExplainAgent(provider).explain(lab, pet);
     expect(text).toContain('ALT');
-    expect(text).toContain('vet');
+    expect(text).not.toContain('ask your vet');
     const request = provider.requests[0]!;
     expect(request.system).toContain('Max, a dog, 7 years old');
     expect(request.json).toBeDefined();

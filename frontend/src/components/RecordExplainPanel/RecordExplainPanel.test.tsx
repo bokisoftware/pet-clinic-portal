@@ -42,7 +42,7 @@ describe('RecordExplainPanel', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('shows the api error with a retry and the demo line in a demo session', async () => {
+  it('shows the api error with a retry and no extra demo line in a demo session', async () => {
     setSession('tok', { ...ownerUser, demo: true });
     let calls = 0;
     server.use(
@@ -55,7 +55,7 @@ describe('RecordExplainPanel', () => {
     );
     renderWithProviders(<RecordExplainPanel record={visit} onClose={vi.fn()} />);
     expect(await screen.findByTestId('explain-error')).toHaveTextContent('The model is busy');
-    expect(screen.getByTestId('demo-warning')).toHaveTextContent('the record goes to AI');
+    expect(screen.queryByTestId('demo-warning')).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('explain-text')).toHaveTextContent('Fine now.');
   });

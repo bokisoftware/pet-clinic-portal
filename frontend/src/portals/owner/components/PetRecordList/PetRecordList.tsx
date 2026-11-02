@@ -51,7 +51,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
                 onClick={() => setExplaining(record.id)}
                 data-testid="explain-record-button"
               >
-                Explain this to me
+                Explain
               </Button>
             )}
             {explaining === record.id && (

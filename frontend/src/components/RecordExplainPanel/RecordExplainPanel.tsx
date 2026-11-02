@@ -12,7 +12,6 @@ import { errorMessage } from '../../api/client';
 import { useRecordExplanation } from '../../api/hooks/useRecords';
 import type { RecordItem } from '../../api/types';
 import { RECORD_KIND_LABEL } from '../../lib/records';
-import { DemoWarning } from '../DemoWarning';
 
 type Props = { record: RecordItem; onClose: () => void };
 
@@ -29,13 +28,12 @@ export function RecordExplainPanel({ record, onClose }: Props) {
       <Stack direction="row" className="head">
         <Typography variant="subtitle2" className="title">
           <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
-          Explained with AI
+          In plain words
         </Typography>
         <IconButton size="small" aria-label="Close explanation" onClick={onClose} data-testid="explain-close">
           <CloseIcon fontSize="small" />
         </IconButton>
       </Stack>
-      <DemoWarning what="the record goes to AI" />
       {explanation.isPending && (
         <Stack className="loading" data-testid="explain-loading">
           <Skeleton variant="text" />
@@ -61,9 +59,8 @@ export function RecordExplainPanel({ record, onClose }: Props) {
           {explanation.data.text}
         </Typography>
       )}
-      <Typography variant="body2" className="note" data-testid="explain-note">
-        General information, not advice for your pet. Your vet is the one to ask about what this means, and
-        about any change to a medicine.
+      <Typography variant="caption" className="note" data-testid="explain-note">
+        Written by AI as general information. Your vet is the one to ask about your pet.
       </Typography>
     </Paper>
   );

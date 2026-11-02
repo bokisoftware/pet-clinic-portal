@@ -32,7 +32,7 @@ banner's Help menu) lists every AI feature, where it is and which role sees it:
 
 1. Assistant with sources: owner › Assistant.
 2. Pre-visit preparation: owner › Appointments.
-3. Explain a record: owner › Pet › Records (lab, imaging, visit, medication, allergy, vaccination;
+3. Explain a record: owner › Pet › Records (lab, imaging and visit records;
    cached per
    record in `record_explanations`).
 4. Booking triage: the api, on every booking.

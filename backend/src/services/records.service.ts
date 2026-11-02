@@ -25,14 +25,7 @@ import type { NotificationsService } from './notifications.service.js';
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown };
 
 export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(['weight', 'medication', 'note', 'allergy']);
-export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set([
-  'lab',
-  'imaging',
-  'visit',
-  'medication',
-  'allergy',
-  'vaccination',
-]);
+export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set(['lab', 'imaging', 'visit']);
 
 export class RecordsService {
   private readonly agent: RecordsAgent;

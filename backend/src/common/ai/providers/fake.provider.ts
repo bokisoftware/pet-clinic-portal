@@ -316,13 +316,9 @@ export class FakeProvider implements ModelProvider {
           : kind === 'imaging'
             ? `This is a ${str(data['modality'], 'scan')} image of the ${str(data['region'], 'body')}. The findings describe what the vet saw on the image: ${str(data['findings'], 'see the record')}.`
             : kind === 'visit'
-              ? `At this visit the vet noted ${str(data['diagnosis'], 'the findings').toLowerCase()}. Any medicines listed are the ones chosen for that finding, at the dose and for the time the vet set.`
-              : kind === 'medication'
-                ? `${str(data['name'], 'This medicine')} is a medicine your vet prescribed, given as ${str(data['dosage'], 'directed')}. The dose and the duration are the ones the vet chose for ${petName}.`
-                : kind === 'allergy'
-                  ? `${petName} reacts to ${str(data['substance'], 'this substance')}. Keeping it on file helps every vet avoid it in food, treatments and medicines.`
-                  : 'This record is part of the medical file.';
-      const json = { text: `${body} Your vet is the person to ask about what this means for ${petName}.` };
+              ? `${str(data['diagnosis'], 'The finding')} is what the vet found at this visit for ${petName}. Any medicines listed are the ones usually given for it, at the dose and for the time the vet set.`
+              : 'This record is part of the medical file.';
+      const json = { text: body };
       return { text: JSON.stringify(json), json, usage };
     }
 

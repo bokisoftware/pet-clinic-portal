@@ -21,8 +21,8 @@ also opens "Under the hood": the sandbox's latest outbox events, refreshed every
 
 **Browser-only features:** dictation into the vet's raw visit notes uses the browser's speech
 recognition through `src/lib/useDictation.ts` (feature-detected, continuous, interim results, stops
-when the tab is hidden); the button only renders when the api exists. Owners get "Explain this to
-me" on lab, imaging, visit, medication, allergy and vaccination rows (`src/components/RecordExplainPanel`).
+when the tab is hidden); the button only renders when the api exists. Owners get an "Explain"
+link on lab, imaging and visit rows (`src/components/RecordExplainPanel`).
 
 **Run alone:** `make up` serves it with Vite on port 5173 (`WEB_DEV_PORT`); `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,

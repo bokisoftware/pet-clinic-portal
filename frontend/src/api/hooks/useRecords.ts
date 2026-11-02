@@ -43,14 +43,7 @@ export async function refineNoteRequest(petId: string, notes: string, format: No
   return result.refined;
 }
 
-export const EXPLAINABLE_KINDS: ReadonlySet<string> = new Set([
-  'lab',
-  'imaging',
-  'visit',
-  'medication',
-  'allergy',
-  'vaccination',
-]);
+export const EXPLAINABLE_KINDS: ReadonlySet<string> = new Set(['lab', 'imaging', 'visit']);
 
 export function useRecordExplanation(petId: string, recordId: string | null) {
   return useQuery({

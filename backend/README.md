@@ -21,7 +21,7 @@ minutes. Errors go to Sentry or GlitchTip when `SENTRY_DSN` is set (`SENTRY_ENVI
 with method, route and request id, never request bodies, headers, query strings or IPs. Every AI
 fallback (triage, visit summary, briefing, article embeddings, assistant retrieval, demo replies)
 logs a warning with the reason. `GET /pets/:id/records/:recordId/explanation` explains one lab,
-imaging, visit, medication, allergy or vaccination record to the owner in plain words (`record-explain` agent);
+imaging or visit record to the owner in plain words (`record-explain` agent);
 the text is cached per record in `record_explanations` (records are immutable), except when it came
 from the budget fallback. A dropped database connection (Postgres restart) is logged and the
 pool reconnects on the next query; the outbox relay retries with backoff and a failed scheduled
