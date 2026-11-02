@@ -10,6 +10,7 @@ describe('HowDemoWorksPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'How the demo works' })).toBeInTheDocument()
     for (const scenario of SCENARIOS) expect(screen.getByText(`${scenario.title}.`)).toBeInTheDocument()
     expect(screen.getByTestId('how-start-demo')).toHaveAttribute('href', '/demo')
+    expect(screen.getByTestId('how-ai-features')).toHaveAttribute('href', '/demo/ai')
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
   })
 })

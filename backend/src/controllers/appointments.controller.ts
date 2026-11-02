@@ -8,6 +8,8 @@ import {
   BriefResponse,
   CancelAppointmentBody,
   CreateAppointmentBody,
+  HomeCareDraftResponse,
+  PrepResponse,
   SynopsisResponse,
 } from '../schemas/appointments.schema.js'
 import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
@@ -73,6 +75,38 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => ({ lines: await service.synopsis(request.user, request.params.id) }),
+    )
+
+    app.post(
+      '/:id/home-care/draft',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          tags: ['appointments'],
+          summary:
+            'Draft owner-facing home-care instructions from the records of a completed visit (vet of the clinic)',
+          ...secured,
+          params: IdParams,
+          response: { 200: HomeCareDraftResponse, ...errorResponses(401, 403, 404, 409, 502) },
+        },
+      },
+      async (request) => ({ text: await service.homeCareDraft(request.user, request.params.id) }),
+    )
+
+    app.get(
+      '/:id/prep',
+      {
+        preHandler: requireRole('owner', 'vet'),
+        schema: {
+          tags: ['appointments'],
+          summary:
+            'How to prepare for the visit, written by the model and cached for a day (owner: own pets; vet)',
+          ...secured,
+          params: IdParams,
+          response: { 200: PrepResponse, ...errorResponses(401, 403, 404, 502) },
+        },
+      },
+      async (request) => ({ lines: await service.prep(request.user, request.params.id) }),
     )
 
     app.get(

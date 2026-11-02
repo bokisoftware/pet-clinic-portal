@@ -2,6 +2,7 @@ import './Router.css'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { useAuthBootstrap } from '../../auth/useAuth'
 import { RouteError } from '../../components/RouteError'
+import { AiFeaturesPage } from '../../pages/AiFeaturesPage'
 import { AdminLoginPage } from '../../pages/AdminLoginPage'
 import { ClinicLoginPage } from '../../pages/ClinicLoginPage'
 import { NotFoundPage } from '../../pages/NotFoundPage'
@@ -20,6 +21,7 @@ const router = createBrowserRouter([
       { path: '/', Component: ClinicLoginPage },
       { path: '/demo', Component: DemoStartPage },
       { path: '/demo/how-it-works', Component: HowDemoWorksPage },
+      { path: '/demo/ai', Component: AiFeaturesPage },
       { path: '/admin/login', Component: AdminLoginPage },
       { path: '/signup', Component: SignupPage },
       { path: '/privacy', Component: PrivacyPage },

@@ -39,6 +39,26 @@
     gap: 8px;
   }
 
+  .triage {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 14px;
+  }
+
+  .ai-mark {
+    color: var(--mui-palette-secondary-main);
+  }
+
+  .reason {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .action {
+    color: var(--mui-palette-text-primary);
+    font-weight: 500;
+  }
+
   .messages {
     flex: 1 1 auto;
     gap: 14px;

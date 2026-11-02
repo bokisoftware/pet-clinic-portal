@@ -192,6 +192,7 @@ describe('AppShell', () => {
     expect(await screen.findByTestId('help-tour')).toBeInTheDocument()
     expect(screen.getByTestId('help-scenarios')).toBeInTheDocument()
     expect(screen.getByTestId('help-how')).toHaveAttribute('href', '/demo/how-it-works')
+    expect(screen.getByTestId('help-ai')).toHaveAttribute('href', '/demo/ai')
     await user.keyboard('{Escape}')
     await user.click(within(banner).getByTestId('demo-switch-button'))
     await waitFor(() => expect(switched).toEqual({ role: 'owner' }))

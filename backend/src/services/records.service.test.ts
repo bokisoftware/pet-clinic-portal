@@ -4,6 +4,7 @@ import { FakeClock } from '../../test/fakes/clock.js'
 import { fakeNotifications } from '../../test/fakes/notifications.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
+import { FakeRecordExplanationsRepository } from '../../test/fakes/record-explanations.repository.js'
 import { FakeRecordsRepository } from '../../test/fakes/records.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import type { Actor } from '../common/actor.js'
@@ -16,6 +17,7 @@ const B = 'clinic-b'
 
 describe('RecordsService', () => {
   let records: FakeRecordsRepository
+  let explanations: FakeRecordExplanationsRepository
   let pets: FakePetsRepository
   let owners: FakeOwnersRepository
   let users: FakeUsersRepository
@@ -34,9 +36,18 @@ describe('RecordsService', () => {
     owners = new FakeOwnersRepository(users)
     pets = new FakePetsRepository(owners, users)
     records = new FakeRecordsRepository()
+    explanations = new FakeRecordExplanationsRepository()
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'))
     notifications = fakeNotifications(clock)
-    service = new RecordsService(records, pets, owners, notifications.service, new FakeProvider(), clock)
+    service = new RecordsService(
+      records,
+      pets,
+      owners,
+      explanations,
+      notifications.service,
+      new FakeProvider(),
+      clock,
+    )
     const m = await owners.createWithUser(
       { clinicId: A, email: 'mia@x', passwordHash: 'h', role: 'owner', displayName: 'Mia' },
       { phone: '1' },
@@ -198,7 +209,16 @@ describe('RecordsService', () => {
         throw new Error('down')
       }
       const log = recordingLogger()
-      const svc = new RecordsService(records, pets, owners, notifications.service, failing, clock, log)
+      const svc = new RecordsService(
+        records,
+        pets,
+        owners,
+        explanations,
+        notifications.service,
+        failing,
+        clock,
+        log,
+      )
       const visit = await svc.create(vetA, maxId, {
         kind: 'visit',
         occurredAt: '2026-06-15T09:00:00.000Z',
@@ -258,6 +278,77 @@ describe('RecordsService', () => {
       await expect(service.getById(sam, r.id, undefined)).rejects.toBeInstanceOf(ForbiddenError)
       await expect(service.getById(vetB, r.id, undefined)).rejects.toBeInstanceOf(NotFoundError)
       await expect(service.getById(admin, r.id, B)).rejects.toBeInstanceOf(NotFoundError)
+    })
+  })
+
+  describe('explain', () => {
+    const lab = {
+      kind: 'lab' as const,
+      occurredAt: '2026-06-10T09:00:00.000Z',
+      data: { test: 'ALT', result: '140', unit: 'U/L', referenceRange: '10-100', flag: 'high' as const },
+    }
+
+    it('explains a lab record for the owner and a vet of the clinic, and caches the text per record', async () => {
+      const provider = new FakeProvider()
+      const svc = new RecordsService(
+        records,
+        pets,
+        owners,
+        explanations,
+        notifications.service,
+        provider,
+        clock,
+      )
+      const r = await svc.create(vetA, maxId, lab)
+      const first = await svc.explain(mia, maxId, r.id, undefined)
+      expect(first).toContain('ALT')
+      expect(first).toContain('Your vet is the person to ask')
+      expect(explanations.rows).toEqual([
+        expect.objectContaining({ recordId: r.id, text: first, model: 'fake' }),
+      ])
+      expect(await svc.explain(vetA, maxId, r.id, undefined)).toBe(first)
+      expect(await svc.explain(admin, maxId, r.id, A)).toBe(first)
+      expect(provider.requests).toHaveLength(1)
+    })
+
+    it('another owner gets 403, another clinic and a record of another pet get 404', async () => {
+      const r = await service.create(vetA, maxId, lab)
+      const samsPet = await pets.create({
+        ownerId: (await owners.findByUserId(A, sam.sub))!.id,
+        clinicId: A,
+        name: 'Rex',
+        species: 'dog',
+        sex: 'male',
+      })
+      await expect(service.explain(sam, maxId, r.id, undefined)).rejects.toBeInstanceOf(ForbiddenError)
+      await expect(service.explain(sam, samsPet.id, r.id, undefined)).rejects.toBeInstanceOf(NotFoundError)
+      await expect(service.explain(vetB, maxId, r.id, undefined)).rejects.toBeInstanceOf(NotFoundError)
+      await expect(service.explain(mia, maxId, 'missing', undefined)).rejects.toBeInstanceOf(NotFoundError)
+    })
+
+    it('refuses kinds that have nothing to explain', async () => {
+      const r = await service.create(mia, maxId, weight(30))
+      await expect(service.explain(mia, maxId, r.id, undefined)).rejects.toBeInstanceOf(ValidationError)
+      expect(explanations.rows).toHaveLength(0)
+    })
+
+    it('passes a model failure through and caches nothing', async () => {
+      const failing = new FakeProvider()
+      failing.complete = async () => {
+        throw new Error('down')
+      }
+      const svc = new RecordsService(
+        records,
+        pets,
+        owners,
+        explanations,
+        notifications.service,
+        failing,
+        clock,
+      )
+      const r = await svc.create(vetA, maxId, lab)
+      await expect(svc.explain(mia, maxId, r.id, undefined)).rejects.toThrow('down')
+      expect(explanations.rows).toHaveLength(0)
     })
   })
 })

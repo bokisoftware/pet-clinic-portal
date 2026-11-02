@@ -24,7 +24,13 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  .cancel {
+  .actions {
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .cancel,
+  .prepare {
     white-space: nowrap;
   }
 

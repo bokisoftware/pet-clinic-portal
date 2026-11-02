@@ -10,7 +10,9 @@ import { Link as RouterLink } from 'react-router'
 import { dateIsoIn, formatTime } from '../../api/format'
 import type { Conversation } from '../../api/types'
 import { dateTimeFormat, displayZone } from '../../lib/regional'
+import { urgencyTone } from '../../lib/status'
 import { EmptyState } from '../EmptyState'
+import { StatusDot } from '../StatusDot'
 
 type Props = {
   conversations: Conversation[]
@@ -67,9 +69,19 @@ export function ConversationList({ conversations, selectedId, hrefFor, counterpa
                   </Typography>
                 )}
               </Typography>
-              <Typography variant="body2" className="preview" noWrap>
-                {conversation.lastMessagePreview}
-              </Typography>
+              <Stack direction="row" className="bottom">
+                <Typography variant="body2" className="preview" noWrap>
+                  {conversation.lastMessagePreview}
+                </Typography>
+                {conversation.triage && (
+                  <StatusDot
+                    label={conversation.triage.urgency}
+                    tone={urgencyTone(conversation.triage.urgency)}
+                    className="urgency"
+                    testId="conversation-urgency"
+                  />
+                )}
+              </Stack>
             </Stack>
             {conversation.unread && <Box component="span" className="dot" aria-label="Unread" />}
           </ListItemButton>

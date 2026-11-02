@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
 import {
   EVENT_TIMEOUT,
   expectPdf,
@@ -12,6 +12,8 @@ import {
   session,
   type Invoice,
 } from '../../fixtures/platform.js'
+
+test.afterEach(({ page }) => endDemo(page))
 
 const VISIT_STEPS = ['visit.booked', 'visit.confirmed', 'visit.completed', 'visit.invoiced', 'visit.paid']
 

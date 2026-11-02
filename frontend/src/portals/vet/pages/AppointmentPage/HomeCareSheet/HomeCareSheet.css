@@ -1,0 +1,24 @@
+.home-care-sheet {
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .drafting {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 120px;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .text textarea {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}

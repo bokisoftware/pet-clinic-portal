@@ -5,6 +5,7 @@ import { FakeClock } from '../../test/fakes/clock.js'
 import { fakeNotifications } from '../../test/fakes/notifications.js'
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
+import { FakeRecordExplanationsRepository } from '../../test/fakes/record-explanations.repository.js'
 import { FakeRecordsRepository } from '../../test/fakes/records.repository.js'
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
 import { FakeProvider } from '../common/ai/providers/fake.provider.js'
@@ -59,6 +60,7 @@ describe('notification emission', () => {
       records,
       pets,
       owners,
+      new FakeRecordExplanationsRepository(),
       notifications.service,
       new FakeProvider(),
       clock,

@@ -76,6 +76,9 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
       http.post('/api/v1/conversations/:id/draft-reply', () =>
         HttpResponse.json({ draft: 'Head shaking can mean the ear is still sore. Book a recheck. Ana' }),
       ),
+      http.post('/api/v1/conversations/:id/quick-replies', () =>
+        HttpResponse.json({ suggestions: ['Could you send a photo of the ear?'] }),
+      ),
       http.patch('/api/v1/conversations/:id', async ({ request }) => {
         const body = (await request.json()) as {
           status?: 'open' | 'closed'
@@ -155,6 +158,51 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
     )
     expect(await screen.findByTestId('conversation-closed')).toBeInTheDocument()
     expect(screen.getByTestId('toggle-status-button')).toHaveTextContent('Reopen')
+  })
+
+  it('shows the urgency in the list, the AI read in the thread, quick replies, and sorts urgent first', async () => {
+    current = detail(
+      conversation(CONVERSATION_ID, {
+        triage: { urgency: 'soon', reason: 'Head shaking for a week.', suggestedAction: 'book' },
+      }),
+      [chatMessage('m1')],
+    )
+    server.use(
+      http.get('/api/v1/conversations', () =>
+        HttpResponse.json([
+          current.conversation,
+          conversation(OTHER_CONVERSATION_ID, {
+            subject: 'Vaccines',
+            triage: null,
+          }),
+          conversation('c0000000-0000-4000-8000-000000000003', {
+            subject: 'Collapsed',
+            triage: { urgency: 'urgent', reason: 'Collapse reported.', suggestedAction: 'call' },
+          }),
+        ]),
+      ),
+    )
+    const { user } = renderRoute(null, {
+      route: `/clinic/inbox/${toShortId(CONVERSATION_ID)}`,
+      routes: ROUTES,
+    })
+    const items = await screen.findAllByTestId('conversation-item')
+    expect(
+      items.map((item) => within(item).queryByTestId('conversation-urgency')?.textContent ?? ''),
+    ).toEqual(['soon', '', 'urgent'])
+    const triage = await screen.findByTestId('conversation-triage')
+    expect(triage).toHaveTextContent('Head shaking for a week.')
+    expect(within(triage).getByTestId('triage-action')).toHaveTextContent('Suggest a visit')
+    await user.click(await screen.findByTestId('quick-reply'))
+    expect(screen.getByTestId('reply-input')).toHaveValue('Could you send a photo of the ear?')
+    await user.click(screen.getByTestId('inbox-urgent-first'))
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByTestId('conversation-item')
+          .map((item) => within(item).queryByTestId('conversation-urgency')?.textContent ?? ''),
+      ).toEqual(['urgent', 'soon', '']),
+    )
   })
 
   it('shows the send and draft errors in the composer', async () => {

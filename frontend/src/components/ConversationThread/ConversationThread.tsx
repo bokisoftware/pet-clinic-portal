@@ -16,11 +16,19 @@ import clsx from 'clsx'
 import { Link as RouterLink } from 'react-router'
 import { errorMessage } from '../../api/client'
 import { formatDateTime } from '../../api/format'
-import type { ConversationDetail } from '../../api/types'
+import type { ConversationDetail, ConversationTriage } from '../../api/types'
 import { StatusDot } from '../StatusDot'
 import { DemoWarning } from '../DemoWarning'
 import { MessageImage } from '../MessageImage'
+import { QuickReplies } from '../QuickReplies'
 import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos'
+import { urgencyTone } from '../../lib/status'
+
+const TRIAGE_ACTION: Record<ConversationTriage['suggestedAction'], string> = {
+  reply: 'A reply should do',
+  book: 'Suggest a visit',
+  call: 'Call the owner',
+}
 
 type Props = {
   detail: ConversationDetail
@@ -114,6 +122,9 @@ export function ConversationThread({
   }
 
   const { conversation } = detail
+  const triage = viewerIsClinic ? (conversation.triage ?? null) : null
+  const last = detail.messages.at(-1)
+  const lastFromOther = last !== undefined && last.author.fromClinic !== viewerIsClinic
   const lastOwn = [...detail.messages].reverse().find((m) => m.author.fromClinic === viewerIsClinic)
   const seen =
     lastOwn !== undefined &&
@@ -144,6 +155,19 @@ export function ConversationThread({
             {actions}
           </Stack>
         </Stack>
+        {triage && (
+          <Stack direction="row" className="triage" data-testid="conversation-triage">
+            <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
+            <StatusDot label={triage.urgency} tone={urgencyTone(triage.urgency)} testId="triage-urgency" />
+            <Typography variant="body2" className="reason">
+              {triage.reason}
+              {' · '}
+              <Typography component="span" variant="body2" className="action" data-testid="triage-action">
+                {TRIAGE_ACTION[triage.suggestedAction]}
+              </Typography>
+            </Typography>
+          </Stack>
+        )}
       </Stack>
       <Stack className="messages" aria-live="polite">
         {detail.messages.map((message) => {
@@ -180,6 +204,9 @@ export function ConversationThread({
       </Stack>
       <Stack className="composer">
         <DemoWarning what="messages stay in this clinic" />
+        {lastFromOther && (
+          <QuickReplies conversationId={conversation.id} lastMessageId={last.id} onPick={setBody} />
+        )}
         {error && (
           <Alert severity="error" onClose={() => setError(null)} data-testid="composer-error">
             {error}

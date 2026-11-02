@@ -1,10 +1,16 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import { requireAuth, sendSession, type TokenService } from '../common/auth.js'
+import {
+  REFRESH_COOKIE,
+  refreshCookieOptions,
+  requireAuth,
+  sendSession,
+  type TokenService,
+} from '../common/auth.js'
 import { clientIp } from '../common/client-ip.js'
 import { ForbiddenError } from '../common/errors.js'
 import { ipGroup } from '../common/ip-group.js'
-import { AuthResponse } from '../schemas/auth.schema.js'
+import { AuthResponse, LogoutResponse } from '../schemas/auth.schema.js'
 import { errorResponses, secured } from '../schemas/common.schema.js'
 import {
   DemoConfigResponse,
@@ -88,6 +94,24 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         const sessionId = demoSession(request)
         const userId = await deps.demo.userFor(sessionId, request.body.role)
         return send(reply, 200, await deps.auth.issueDemo(userId, sessionId))
+      },
+    )
+
+    app.post(
+      '/end',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['demo'],
+          summary: 'End the visitor’s session now and hand the sandbox back to the pool',
+          ...secured,
+          response: { 200: LogoutResponse, ...errorResponses(401, 403) },
+        },
+      },
+      async (request, reply) => {
+        await deps.demo.end(demoSession(request))
+        reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(deps.cookieSecure))
+        return { ok: true as const }
       },
     )
 

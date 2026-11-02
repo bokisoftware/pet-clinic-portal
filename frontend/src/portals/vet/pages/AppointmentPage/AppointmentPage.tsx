@@ -9,6 +9,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import Link from '@mui/material/Link'
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import TextField from '@mui/material/TextField'
 import { Link as RouterLink, useParams } from 'react-router'
 import { errorMessage } from '../../../../api/client'
@@ -38,6 +39,7 @@ import { speciesLabel } from '../../../../lib/pets'
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status'
 import { AppointmentInvoice } from './AppointmentInvoice'
 import { BriefPanel } from './BriefPanel'
+import { HomeCareSheet } from './HomeCareSheet'
 import { VisitNotesEditor } from './VisitNotesEditor'
 
 type AppointmentTab = 'brief' | 'visit-notes' | 'invoice' | 'files'
@@ -75,6 +77,8 @@ export function AppointmentPage() {
   const cancel = useCancelAppointment()
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
+  const [homeCareOpen, setHomeCareOpen] = useState(false)
+  const [homeCareSent, setHomeCareSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const isAssigned = a !== undefined && user !== null && a.vetUserId === user.id
   const tabs = tabsFor(a, isAssigned)
@@ -200,6 +204,16 @@ export function AppointmentPage() {
                     testId="visit-report-button"
                   />
                 )}
+                {a.status === 'completed' && (
+                  <Button
+                    variant="outlined"
+                    startIcon={<AutoAwesomeIcon />}
+                    onClick={() => setHomeCareOpen(true)}
+                    data-testid="home-care-button"
+                  >
+                    Write home-care instructions
+                  </Button>
+                )}
                 {(a.status === 'requested' || a.status === 'confirmed') && (
                   <Button
                     variant="outlined"
@@ -256,6 +270,16 @@ export function AppointmentPage() {
               {error}
             </Alert>
           )}
+          {homeCareSent && (
+            <Alert
+              severity="success"
+              className="error"
+              onClose={() => setHomeCareSent(false)}
+              data-testid="home-care-sent"
+            >
+              Home-care instructions sent to {a.ownerDisplayName} and filed in {a.petName}'s records.
+            </Alert>
+          )}
 
           {tab === 'brief' && <BriefPanel appointment={a} />}
           {tab === 'visit-notes' && <VisitNotesEditor appointment={a} onSaved={() => undefined} />}
@@ -265,6 +289,18 @@ export function AppointmentPage() {
               scope={{ petId: a.petId, appointmentId: a.id }}
               title="Files from this visit"
               canDelete={() => true}
+            />
+          )}
+
+          {a.status === 'completed' && (
+            <HomeCareSheet
+              appointment={a}
+              open={homeCareOpen}
+              onClose={() => setHomeCareOpen(false)}
+              onSent={() => {
+                setHomeCareOpen(false)
+                setHomeCareSent(true)
+              }}
             />
           )}
 

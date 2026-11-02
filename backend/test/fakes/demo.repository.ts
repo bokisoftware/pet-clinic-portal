@@ -70,6 +70,15 @@ export class FakeDemoRepository implements DemoRepo {
     return true
   }
 
+  async release(sessionId: string, now: Date): Promise<boolean> {
+    const sandbox = this.sandboxes.find((s) => s.sessionId === sessionId)
+    const session = this.sessions.find((s) => s.id === sessionId)
+    if (!sandbox || !session || sandbox.leasedUntil === null || sandbox.leasedUntil <= now) return false
+    sandbox.leasedUntil = now
+    session.expiresAt = now
+    return true
+  }
+
   async sessionsSince(ipGroup: string, since: Date): Promise<number> {
     return this.sessions.filter((s) => s.ipGroup === ipGroup && s.createdAt > since).length
   }

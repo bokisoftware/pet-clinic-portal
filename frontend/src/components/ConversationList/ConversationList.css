@@ -33,9 +33,28 @@
     font-weight: 500;
   }
 
+  .bottom {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .preview {
+    min-width: 0;
+  }
+
   .pet,
   .preview {
     color: var(--mui-palette-text-secondary);
+  }
+
+  .urgency {
+    flex: none;
+    font-size: 12px;
+  }
+
+  .urgency .text {
+    font-size: inherit;
   }
 
   .unread .subject,

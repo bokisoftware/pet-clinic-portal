@@ -104,8 +104,9 @@ look at the new PNGs and commit them.
   a signed-in storage state per user.
 - `fixtures/api.ts`: `apiAs(userKey)` for an API request context with a bearer token, and
   `freeSlotStart` to find a bookable slot.
-- `fixtures/demo.ts`: start a demo sandbox, switch role, and layout checks (no horizontal
-  overflow, element in the viewport).
+- `fixtures/demo.ts`: start a demo sandbox, switch role, end the session (`endDemo`, which every
+  spec that starts a demo calls in `afterEach` so the pool of 40 sandboxes is not used up by one
+  run), and layout checks (no horizontal overflow, element in the viewport).
 - `fixtures/billing.ts`: route mocks for the billing endpoints (fast stack only).
 - `fixtures/a11y.ts`: settle a page and run axe with the allow-list.
 - `fixtures/layout.ts`: the geometry check and the wide-font switch.

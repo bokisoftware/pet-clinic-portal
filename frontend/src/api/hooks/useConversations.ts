@@ -80,6 +80,21 @@ export function useUpdateConversation(id: string) {
   )
 }
 
+export function useQuickReplies(conversationId: string, lastMessageId: string | undefined) {
+  return useQuery({
+    queryKey: ['quick-replies', conversationId, lastMessageId],
+    enabled: lastMessageId !== undefined,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.POST('/api/v1/conversations/{id}/quick-replies', {
+          params: { path: { id: conversationId } },
+        }),
+      ).suggestions,
+  })
+}
+
 export async function draftReplyRequest(id: string): Promise<string> {
   return unwrap(await api.POST('/api/v1/conversations/{id}/draft-reply', { params: { path: { id } } })).draft
 }

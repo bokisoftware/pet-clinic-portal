@@ -16,6 +16,7 @@ import { appointmentStatusLabel } from '../../../../lib/status'
 import { toShortId, toUuid } from '../../../../lib/ids'
 import { AppointmentTable } from '../../components/AppointmentTable'
 import { FilterSelect } from '../../components/FilterSelect'
+import { PrepDialog } from '../../components/PrepDialog'
 import { pastAppointments, upcomingAppointments } from '../../lib/appointments'
 
 type View = 'upcoming' | 'past'
@@ -39,6 +40,7 @@ export function AppointmentsPage() {
   const timeZone = useClinicTimeZone()
   const cancel = useCancelAppointment()
   const [cancelling, setCancelling] = useState<Appointment | null>(null)
+  const [preparing, setPreparing] = useState<Appointment | null>(null)
   const now = Date.now()
 
   async function onConfirmCancel() {
@@ -116,8 +118,10 @@ export function AppointmentsPage() {
           emptyMessage={view === 'upcoming' ? 'Nothing booked' : 'No past visits'}
           testId={view === 'upcoming' ? 'appointments-upcoming' : 'appointments-past'}
           onCancel={setCancelling}
+          {...(view === 'upcoming' ? { onPrepare: setPreparing } : {})}
         />
       )}
+      <PrepDialog appointment={preparing} timeZone={timeZone} onClose={() => setPreparing(null)} />
       <ConfirmDialog
         open={cancelling !== null}
         title="Cancel this appointment?"

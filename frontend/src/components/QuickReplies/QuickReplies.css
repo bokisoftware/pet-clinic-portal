@@ -1,0 +1,28 @@
+.quick-replies {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .ai-mark {
+    color: var(--mui-palette-secondary-main);
+  }
+
+  .suggestion {
+    max-width: 100%;
+    height: auto;
+    min-height: 26px;
+    padding-block: 3px;
+  }
+
+  .suggestion .MuiChip-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

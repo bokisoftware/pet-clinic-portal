@@ -1,4 +1,6 @@
 import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
+import { InboxTriageAgent } from '../common/ai/agents/inbox-triage.agent.js'
+import { QuickRepliesAgent } from '../common/ai/agents/quick-replies.agent.js'
 import { ReplyAgent } from '../common/ai/agents/reply.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import {
@@ -47,11 +49,21 @@ export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread
 
 const PREVIEW_CHARS = 140
 const DRAFT_RECORDS = 15
+const TRIAGE_RECORDS = 5
+const TRIAGE_MESSAGES = 6
+
+type ThreadContext = {
+  pet: { name: string; species: string; ageYears: number | null } | null
+  records: { kind: string; occurredAt: string; data: unknown }[]
+  messages: { from: 'owner' | 'clinic'; author: string; at: string; body: string }[]
+}
 
 type Scope = { clinicId: string; owner: Owner | null }
 
 export class MessagingService {
   private readonly agent: ReplyAgent
+  private readonly triageAgent: InboxTriageAgent
+  private readonly quickRepliesAgent: QuickRepliesAgent
 
   constructor(
     private readonly conversations: ConversationsRepo,
@@ -68,6 +80,8 @@ export class MessagingService {
     private readonly log: WarnLogger = silentLogger,
   ) {
     this.agent = new ReplyAgent(provider)
+    this.triageAgent = new InboxTriageAgent(provider)
+    this.quickRepliesAgent = new QuickRepliesAgent(provider)
   }
 
   async list(actor: Actor, filters: InboxFilters): Promise<ConversationView[]> {
@@ -128,6 +142,7 @@ export class MessagingService {
     await this.conversations.markRead(created.id, actor.sub, now)
     const detail = await this.get(actor, created.id)
     await this.announce(scope.clinicId, detail.conversation, actor, body)
+    this.scheduleTriage(actor, detail.conversation)
     return detail
   }
 
@@ -146,6 +161,7 @@ export class MessagingService {
     })
     await this.conversations.markRead(id, actor.sub, now)
     await this.announce(scope.clinicId, conversation, actor, text)
+    this.scheduleTriage(actor, conversation)
     this.scheduleDemoReply(actor, conversation)
     return this.conversations.messages(scope.clinicId, id)
   }
@@ -184,6 +200,29 @@ export class MessagingService {
     const file = await this.conversations.attachment(scope.clinicId, id, attachmentId)
     if (!file) throw new NotFoundError('Attachment not found')
     return { contentType: file.contentType, byteSize: file.byteSize, data: file.data }
+  }
+
+  private scheduleTriage(author: Actor, conversation: ConversationView): void {
+    if (author.role !== 'owner') return
+    void this.triage(conversation).catch((error: unknown) =>
+      this.log.warn({ err: errorMessage(error) }, 'inbox triage failed'),
+    )
+  }
+
+  private async triage(conversation: ConversationView): Promise<void> {
+    const { clinicId, id } = conversation.conversation
+    const messages = await this.conversations.messages(clinicId, id)
+    const context = await this.threadContext(conversation, messages.slice(-TRIAGE_MESSAGES), TRIAGE_RECORDS)
+    const triage = await this.triageAgent.run(context)
+    await this.conversations.update(clinicId, id, { triage })
+    for (const vet of await this.users.listActiveVets(clinicId))
+      this.publisher.publish(vet.id, 'message:new', { conversationId: id })
+  }
+
+  async quickReplies(actor: Actor, id: string): Promise<string[]> {
+    const { conversation, messages } = await this.get(actor, id)
+    const context = await this.threadContext(conversation, messages.slice(-TRIAGE_MESSAGES), TRIAGE_RECORDS)
+    return this.quickRepliesAgent.run({ viewer: actor.role === 'owner' ? 'owner' : 'vet', ...context })
   }
 
   private scheduleDemoReply(author: Actor, conversation: ConversationView): void {
@@ -245,12 +284,22 @@ export class MessagingService {
       this.clinics.findById(conversation.conversation.clinicId),
       this.users.findById(actor.sub),
     ])
-    const petId = conversation.conversation.petId
-    const pet = petId ? await this.pets.findById(conversation.conversation.clinicId, petId) : undefined
-    const records = pet ? await this.records.listByPet(pet.clinicId, pet.id, DRAFT_RECORDS) : []
     return this.agent.draft({
       clinicName: clinic?.name ?? 'the clinic',
       vetName: vet?.displayName ?? 'the vet',
+      ...(await this.threadContext(conversation, messages, DRAFT_RECORDS)),
+    })
+  }
+
+  private async threadContext(
+    conversation: ConversationView,
+    messages: MessageView[],
+    recordLimit: number,
+  ): Promise<ThreadContext> {
+    const { clinicId, petId } = conversation.conversation
+    const pet = petId ? await this.pets.findById(clinicId, petId) : undefined
+    const records = pet ? await this.records.listByPet(pet.clinicId, pet.id, recordLimit) : []
+    return {
       pet: pet
         ? { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.clock.now()) }
         : null,
@@ -265,7 +314,7 @@ export class MessagingService {
         at: m.message.createdAt.toISOString(),
         body: m.message.body,
       })),
-    })
+    }
   }
 
   private async scope(actor: Actor): Promise<Scope> {

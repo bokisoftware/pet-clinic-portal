@@ -23,7 +23,33 @@ to it. `make up` works too, on the dev port.
 
 Inside the demo, the banner shows the AI requests left, a button to view the sandbox as the vet or
 as the pet owner, and a Help menu: a tour of the current portal, the guided scenarios (checklists
-that tick themselves off from the sandbox's data) and how the demo works.
+that tick themselves off from the sandbox's data), how the demo works and the AI features map.
+
+## AI features map
+
+`/demo/ai` (`frontend/src/pages/AiFeaturesPage`, also linked from `/demo/how-it-works` and the
+banner's Help menu) lists every AI feature, where it is and which role sees it:
+
+1. Assistant with sources: owner › Assistant.
+2. Pre-visit preparation: owner › Appointments.
+3. Explain a record: owner › Pet › Records (lab, imaging, visit, medication, allergy, vaccination;
+   cached per
+   record in `record_explanations`).
+4. Booking triage: the api, on every booking.
+5. Patient history summary: vet › Patient and the appointment brief.
+6. Refine and draft visit notes: vet › Appointment › Visit notes.
+7. Dictation: vet › Appointment › Visit notes (browser speech recognition, no model).
+8. Home-care instructions: vet › completed visit.
+9. Records import from a PDF: vet › Patient › ⋮ › Import.
+10. Inbox triage and quick replies: vet › Inbox, both thread views.
+11. Draft a reply: vet › Inbox.
+12. Article drafts: admin › Knowledge.
+13. Weekly briefing: admin › Overview.
+14. Analytics questions: admin › Analytics.
+
+The page also says which model runs where: local llama.cpp in development, OpenRouter in the hosted
+demo, a per-session budget, canned answers as the fallback, and the prompts in
+`backend/src/common/ai/prompts`.
 
 Grafana is on http://127.0.0.1:3001 (localhost only); the dashboard is under Dashboards → Pet
 Portal. Only the api sends telemetry so far, and only from the production image that `make serve`
@@ -43,7 +69,8 @@ runs.
   few minutes after a reset.
 - `demo_sandboxes` holds the pool and each lease; `demo_sessions` holds the visitor's session, AI
   call count and tour progress. Leases slide while the visitor is active and end after two idle
-  hours; a new visitor gets the least recently used free sandbox.
+  hours, or at once with `POST /demo/end`, which the end-to-end suite calls after every test so one
+  run does not use up the pool; a new visitor gets the least recently used free sandbox.
 - `make demo-reset` is the nightly reset (cron `0 3 * * *` in UTC on the host).
 
 ## Limits and budgets

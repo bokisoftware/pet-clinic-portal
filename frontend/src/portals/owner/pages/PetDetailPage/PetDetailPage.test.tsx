@@ -141,6 +141,23 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     })
   })
 
+  it('explains a visit record in plain words from the records tab, and only for explainable kinds', async () => {
+    server.use(
+      http.get('/api/v1/pets/:id/records/:recordId/explanation', ({ params }) =>
+        HttpResponse.json({ text: `Explained ${String(params['recordId'])}` }),
+      ),
+    )
+    const { user } = renderPet(maxPet.id, '?tab=records')
+    const buttons = await screen.findAllByTestId('explain-record-button')
+    expect(buttons).toHaveLength(1)
+    const visit = maxRecords.find((r) => r.kind === 'visit')!
+    await user.click(buttons[0]!)
+    expect(await screen.findByTestId('explain-text')).toHaveTextContent(`Explained ${visit.id}`)
+    expect(screen.getByTestId('explain-note')).toHaveTextContent('Your vet is the one to ask')
+    await user.click(screen.getByTestId('explain-close'))
+    expect(screen.queryByTestId('record-explain-panel')).not.toBeInTheDocument()
+  })
+
   it("lists only this pet's appointments and its invoices on their tabs", async () => {
     const { user } = renderPet(maxPet.id)
     await screen.findByTestId('pet-detail-name')

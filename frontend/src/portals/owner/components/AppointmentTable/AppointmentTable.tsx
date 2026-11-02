@@ -25,6 +25,7 @@ type Props = {
   toolbar?: ReactNode
   searchable?: boolean
   onCancel: (appointment: Appointment) => void
+  onPrepare?: (appointment: Appointment) => void
 }
 
 export function AppointmentTable({
@@ -39,6 +40,7 @@ export function AppointmentTable({
   toolbar,
   searchable = true,
   onCancel,
+  onPrepare,
 }: Props) {
   const petsById = new Map(pets.map((pet) => [pet.id, pet]))
 
@@ -52,18 +54,37 @@ export function AppointmentTable({
     )
   }
 
-  function cancelButton(appointment: Appointment) {
-    if (!canOwnerCancel(appointment, now)) return null
+  function actions(appointment: Appointment) {
+    const upcoming =
+      (appointment.status === 'requested' || appointment.status === 'confirmed') &&
+      Date.parse(appointment.startsAt) > now
+    const prepare = onPrepare && upcoming
+    const cancel = canOwnerCancel(appointment, now)
+    if (!prepare && !cancel) return null
     return (
-      <Button
-        size="small"
-        color="error"
-        className="cancel"
-        onClick={() => onCancel(appointment)}
-        data-testid="cancel-appointment-button"
-      >
-        Cancel
-      </Button>
+      <Stack direction="row" className="actions">
+        {prepare && (
+          <Button
+            size="small"
+            className="prepare"
+            onClick={() => onPrepare(appointment)}
+            data-testid="prepare-button"
+          >
+            How to prepare
+          </Button>
+        )}
+        {cancel && (
+          <Button
+            size="small"
+            color="error"
+            className="cancel"
+            onClick={() => onCancel(appointment)}
+            data-testid="cancel-appointment-button"
+          >
+            Cancel
+          </Button>
+        )}
+      </Stack>
     )
   }
 
@@ -107,7 +128,7 @@ export function AppointmentTable({
       hideOnNarrow: true,
     },
     { key: 'status', header: 'Status', sortValue: (a) => a.status, render: status },
-    { key: 'actions', header: '', align: 'right', render: cancelButton },
+    { key: 'actions', header: '', align: 'right', render: actions },
   ]
 
   return (
@@ -144,7 +165,7 @@ export function AppointmentTable({
                 {showPet && ' · '}
                 {a.vetDisplayName}
               </Typography>
-              {cancelButton(a)}
+              {actions(a)}
             </Stack>
           </Stack>
         )}

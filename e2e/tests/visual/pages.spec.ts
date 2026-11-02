@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { settle } from '../../fixtures/a11y.js'
-import { sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+
+test.afterEach(({ page }) => endDemo(page))
 
 const FIXED_NOW = new Date('2026-06-15T10:00:00Z')
 

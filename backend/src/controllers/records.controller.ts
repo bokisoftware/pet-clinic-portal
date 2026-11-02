@@ -3,6 +3,8 @@ import { requireAuth, requireRole } from '../common/auth.js'
 import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
 import {
   CreateRecordBody,
+  RecordExplanationParams,
+  RecordExplanationResponse,
   RecordListResponse,
   RecordResponse,
   RecordsQuery,
@@ -84,6 +86,30 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
           request.params.id,
           request.body.notes,
           request.body.format,
+        ),
+      }),
+    )
+
+    app.get(
+      '/pets/:id/records/:recordId/explanation',
+      {
+        preHandler: requireAuth,
+        schema: {
+          tags: ['records'],
+          summary:
+            'A plain-language explanation of one lab, imaging, visit, medication or allergy record (same readers as the pet; cached per record)',
+          ...secured,
+          params: RecordExplanationParams,
+          querystring: RecordsQuery,
+          response: { 200: RecordExplanationResponse, ...errorResponses(400, 401, 403, 404, 502) },
+        },
+      },
+      async (request) => ({
+        text: await service.explain(
+          request.user,
+          request.params.id,
+          request.params.recordId,
+          request.query.clinicId,
         ),
       }),
     )

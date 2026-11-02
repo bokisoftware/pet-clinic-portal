@@ -86,6 +86,76 @@ describe('ConversationThread', () => {
     await waitFor(() => expect(onSendPhoto).toHaveBeenCalledWith(file))
   })
 
+  it('offers quick replies after the other side wrote and puts the tapped one in the composer', async () => {
+    let asked = 0
+    server.use(
+      http.post('*/api/v1/conversations/:id/quick-replies', () => {
+        asked++
+        return HttpResponse.json({ suggestions: ['Thank you, that helps.', 'Should I book a visit?'] })
+      }),
+    )
+    renderWithProviders(
+      <ConversationThread
+        detail={detail(base, [ownerMessage, clinicReply], null)}
+        viewerIsClinic={false}
+        subtitle="North Paws"
+        onSend={async () => undefined}
+      />,
+    )
+    const chips = await screen.findAllByTestId('quick-reply')
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      'Thank you, that helps.',
+      'Should I book a visit?',
+    ])
+    await userEvent.click(chips[1]!)
+    expect(screen.getByTestId('reply-input')).toHaveValue('Should I book a visit?')
+    expect(asked).toBe(1)
+  })
+
+  it('asks for no suggestions when the last message is mine and hides the triage from owners', async () => {
+    let asked = 0
+    server.use(
+      http.post('*/api/v1/conversations/:id/quick-replies', () => {
+        asked++
+        return HttpResponse.json({ suggestions: ['x'] })
+      }),
+    )
+    const triaged = conversation(CONVERSATION_ID, {
+      triage: { urgency: 'soon', reason: 'Head shaking for a week.', suggestedAction: 'book' },
+    })
+    renderWithProviders(
+      <ConversationThread
+        detail={detail(triaged, [clinicReply, ownerMessage], null)}
+        viewerIsClinic={false}
+        subtitle="North Paws"
+        onSend={async () => undefined}
+      />,
+    )
+    expect(screen.getByTestId('reply-input')).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(screen.queryByTestId('quick-replies')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('conversation-triage')).not.toBeInTheDocument()
+    expect(asked).toBe(0)
+  })
+
+  it('shows the AI urgency read with the suggested action to the clinic', () => {
+    const triaged = conversation(CONVERSATION_ID, {
+      triage: { urgency: 'urgent', reason: 'Laboured breathing reported.', suggestedAction: 'call' },
+    })
+    renderWithProviders(
+      <ConversationThread
+        detail={detail(triaged, [clinicReply], null)}
+        viewerIsClinic
+        subtitle="Mia Owner"
+        onSend={async () => undefined}
+      />,
+    )
+    const triage = screen.getByTestId('conversation-triage')
+    expect(triage).toHaveTextContent('Laboured breathing reported.')
+    expect(screen.getByTestId('triage-urgency')).toHaveTextContent('urgent')
+    expect(screen.getByTestId('triage-action')).toHaveTextContent('Call the owner')
+  })
+
   it('refuses photos over 5 MB before sending', async () => {
     const onSendPhoto = vi.fn(async () => undefined)
     renderWithProviders(

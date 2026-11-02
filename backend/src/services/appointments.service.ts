@@ -1,6 +1,8 @@
 import { type Actor, clinicFor, requireOwner } from '../common/actor.js'
+import { HomeCareAgent } from '../common/ai/agents/home-care.agent.js'
 import { SynopsisAgent } from '../common/ai/agents/synopsis.agent.js'
 import { TriageAgent } from '../common/ai/agents/triage.agent.js'
+import { VisitPrepAgent } from '../common/ai/agents/visit-prep.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import {
   insideOpeningHours,
@@ -18,7 +20,15 @@ import {
 } from '../common/errors.js'
 import { silentLogger, type WarnLogger } from '../common/logger.js'
 import { formatWhen } from '../common/notify-text.js'
-import { addDaysIso, ageInYears, MINUTE_MS, utcDateIso, zonedDateIso, type Clock } from '../common/time.js'
+import {
+  addDaysIso,
+  ageInYears,
+  DAY_MS,
+  MINUTE_MS,
+  utcDateIso,
+  zonedDateIso,
+  type Clock,
+} from '../common/time.js'
 import type {
   AppointmentFilters,
   AppointmentsRepo,
@@ -72,6 +82,39 @@ const HISTORY_RECORDS = 200
 const SYNOPSIS_RECENT_RECORDS = 30
 const SYNOPSIS_SUMMARY_CHARS = 300
 const DUE_WINDOW_DAYS = 30
+const PREP_RECENT_RECORDS = 10
+const PREP_CACHE_TTL_MS = DAY_MS
+const PREP_CACHE_MAX = 500
+const HOME_CARE_KINDS = new Set([
+  'visit',
+  'medication',
+  'vaccination',
+  'lab',
+  'imaging',
+  'procedure',
+  'weight',
+  'note',
+])
+
+type PrepEntry = { lines: Promise<string[]>; expiresAt: number }
+
+export function formatVisitDate(at: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone,
+  }).format(at)
+}
+
+export function recordsOfVisit(records: RecordRow[], startsAt: Date, timeZone: string): RecordRow[] {
+  const visitDay = zonedDateIso(startsAt, timeZone)
+  return records
+    .filter(
+      (record) => HOME_CARE_KINDS.has(record.kind) && zonedDateIso(record.occurredAt, timeZone) === visitDay,
+    )
+    .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())
+}
 
 type Booking = { clinic: Clinic; pet: Pet; vet: User; startsAt: Date; endsAt: Date; reason: string }
 
@@ -101,7 +144,10 @@ const TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
 export class AppointmentsService {
   private readonly triage: TriageAgent
   private readonly synopsisAgent: SynopsisAgent
+  private readonly homeCareAgent: HomeCareAgent
+  private readonly prepAgent: VisitPrepAgent
   private readonly synopsisCache = new Map<string, Promise<string[]>>()
+  private readonly prepCache = new Map<string, PrepEntry>()
 
   constructor(
     private readonly appointments: AppointmentsRepo,
@@ -117,6 +163,8 @@ export class AppointmentsService {
   ) {
     this.triage = new TriageAgent(provider)
     this.synopsisAgent = new SynopsisAgent(provider)
+    this.homeCareAgent = new HomeCareAgent(provider)
+    this.prepAgent = new VisitPrepAgent(provider)
   }
 
   async create(actor: Actor, input: CreateAppointmentInput): Promise<AppointmentView> {
@@ -399,6 +447,84 @@ export class AppointmentsService {
   async patientSynopsis(actor: Actor, petId: string): Promise<string[]> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only vets see the history summary')
     return this.synopsisForPet(clinicFor(actor, undefined), petId)
+  }
+
+  async homeCareDraft(actor: Actor, id: string): Promise<string> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only vets write home-care instructions')
+    const clinicId = clinicFor(actor, undefined)
+    const view = await this.appointments.findView(clinicId, id)
+    if (!view) throw new NotFoundError('Appointment not found')
+    if (view.appointment.status !== 'completed')
+      throw new ConflictError('Home-care instructions are written once the visit is completed')
+    const pet = await this.pets.findById(clinicId, view.appointment.petId)
+    if (!pet) throw new NotFoundError('Patient not found')
+    const timeZone = (await this.clinics.findById(clinicId))?.timezone ?? 'UTC'
+    const now = this.clock.now()
+    const records = await this.records.listByPet(clinicId, pet.id, HISTORY_RECORDS)
+    return this.homeCareAgent.draft({
+      petName: pet.name,
+      species: pet.species,
+      ageYears: ageInYears(pet.birthDate, now),
+      visitDate: formatVisitDate(view.appointment.startsAt, timeZone),
+      reason: view.appointment.reason,
+      today: zonedDateIso(now, timeZone),
+      records: recordsOfVisit(records, view.appointment.startsAt, timeZone).map((record) => ({
+        kind: record.kind,
+        occurredAt: utcDateIso(record.occurredAt),
+        data: record.data,
+        summary: record.summary ? record.summary.slice(0, SYNOPSIS_SUMMARY_CHARS) : null,
+      })),
+    })
+  }
+
+  async prep(actor: Actor, id: string): Promise<string[]> {
+    if (actor.role === 'admin') throw new ForbiddenError('Preparation notes are for owners and vets')
+    const clinicId = clinicFor(actor, undefined)
+    const view = await this.appointments.findView(clinicId, id)
+    if (!view) throw new NotFoundError('Appointment not found')
+    if (actor.role === 'owner') {
+      const owner = await requireOwner(this.owners, actor)
+      if (view.ownerId !== owner.id) throw new NotFoundError('Appointment not found')
+    }
+    const now = this.clock.now().getTime()
+    const cacheKey = `${view.appointment.id}:${view.appointment.reason}`
+    const known = this.prepCache.get(cacheKey)
+    if (known && known.expiresAt > now) return known.lines
+    const lines = this.prepForView(clinicId, view).catch((error: unknown) => {
+      this.prepCache.delete(cacheKey)
+      throw error
+    })
+    this.prepCache.delete(cacheKey)
+    this.prepCache.set(cacheKey, { lines, expiresAt: now + PREP_CACHE_TTL_MS })
+    for (const key of this.prepCache.keys()) {
+      if (this.prepCache.size <= PREP_CACHE_MAX) break
+      this.prepCache.delete(key)
+    }
+    return lines
+  }
+
+  private async prepForView(clinicId: string, view: AppointmentView): Promise<string[]> {
+    const pet = await this.pets.findById(clinicId, view.appointment.petId)
+    if (!pet) throw new NotFoundError('Patient not found')
+    const timeZone = (await this.clinics.findById(clinicId))?.timezone ?? 'UTC'
+    const now = this.clock.now()
+    const records = await this.records.listByPet(clinicId, pet.id, HISTORY_RECORDS)
+    const past = await this.appointments.listForClinic(clinicId, { petId: pet.id, status: 'completed' })
+    return this.prepAgent.run({
+      petName: pet.name,
+      species: pet.species,
+      ageYears: ageInYears(pet.birthDate, now),
+      reason: view.appointment.reason,
+      today: zonedDateIso(now, timeZone),
+      firstVisit: records.length === 0 && past.length === 0,
+      records: recordsForSynopsis(records)
+        .slice(0, PREP_RECENT_RECORDS)
+        .map((record) => ({
+          kind: record.kind,
+          occurredAt: utcDateIso(record.occurredAt),
+          data: record.data,
+        })),
+    })
   }
 
   private async synopsisForPet(clinicId: string, petId: string): Promise<string[]> {

@@ -1,5 +1,5 @@
 import './VisitNotesEditor.css'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
@@ -9,6 +9,9 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import Alert from '@mui/material/Alert'
 import IconButton from '@mui/material/IconButton'
 import DeleteIcon from '@mui/icons-material/Delete'
+import MicIcon from '@mui/icons-material/Mic'
+import StopIcon from '@mui/icons-material/Stop'
+import clsx from 'clsx'
 import { errorMessage, SAVE_FAILED } from '../../../../../api/client'
 import { APPOINTMENTS_KEY } from '../../../../../api/hooks/useAppointments'
 import { refineNoteRequest, useCreateRecord, type NoteFormat } from '../../../../../api/hooks/useRecords'
@@ -16,6 +19,7 @@ import { RefineNotePanel } from '../../../../../components/RefineNotePanel'
 import { useStructureVisitNotes } from '../../../../../api/hooks/useVisitNotes'
 import type { Appointment, RecordItem, VisitDraft } from '../../../../../api/types'
 import { DemoWarning } from '../../../../../components/DemoWarning'
+import { appendSpeech, useDictation, type Transcript } from '../../../../../lib/useDictation'
 
 type Medication = { name: string; dosage: string; durationDays: string }
 type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string }
@@ -49,6 +53,19 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
     (text: string, format: NoteFormat) => refineNoteRequest(appointment.petId, text, format),
     [appointment.petId],
   )
+  const dictationBase = useRef('')
+  const dictation = useDictation(
+    useCallback((transcript: Transcript) => setNotes(appendSpeech(dictationBase.current, transcript)), []),
+  )
+
+  function toggleDictation() {
+    if (dictation.listening) {
+      dictation.stop()
+      return
+    }
+    dictationBase.current = notes
+    dictation.start()
+  }
 
   async function saveAsNote() {
     setError(null)
@@ -152,7 +169,23 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
           onClose={() => setRefining(false)}
         />
       )}
+      {dictation.error && (
+        <Alert severity="warning" data-testid="dictation-error">
+          {dictation.error}
+        </Alert>
+      )}
       <div className="row">
+        {dictation.supported && (
+          <Button
+            className={clsx('dictate', { listening: dictation.listening })}
+            startIcon={dictation.listening ? <StopIcon /> : <MicIcon className="mic" />}
+            onClick={toggleDictation}
+            aria-pressed={dictation.listening}
+            data-testid="dictate-button"
+          >
+            {dictation.listening ? 'Listening' : 'Dictate'}
+          </Button>
+        )}
         <Button
           startIcon={<AutoAwesomeIcon />}
           disabled={!notes.trim() || refining}

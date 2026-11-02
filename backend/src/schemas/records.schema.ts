@@ -164,3 +164,7 @@ export const RefineNotesBody = Type.Object({
 export const RefinedNotesResponse = Type.Object({ refined: Type.String() })
 
 export const StructureNotesBody = Type.Object({ rawNotes: Type.String({ minLength: 1, maxLength: 10_000 }) })
+
+export const RecordExplanationParams = Type.Object({ id: Id, recordId: Id })
+
+export const RecordExplanationResponse = Type.Object({ text: Type.String() }, { $id: 'RecordExplanation' })

@@ -59,6 +59,9 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
       http.get('/api/v1/conversations', () => HttpResponse.json([current.conversation])),
       http.get('/api/v1/conversations/:id', () => HttpResponse.json(current)),
       http.post('/api/v1/conversations/:id/read', () => HttpResponse.json({ count: 0 })),
+      http.post('/api/v1/conversations/:id/quick-replies', () =>
+        HttpResponse.json({ suggestions: ['Thank you, that helps.', 'Should I book a visit?'] }),
+      ),
       http.post('/api/v1/conversations', async ({ request }) => {
         const body = (await request.json()) as StartConversationInput
         started.push(body)
@@ -81,6 +84,12 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
     const messages = within(thread).getAllByTestId('chat-message')
     expect(messages.map((m) => m.dataset['own'])).toEqual(['true', 'false'])
     expect(within(thread).queryByTestId('draft-reply-button')).not.toBeInTheDocument()
+    const chips = await within(thread).findAllByTestId('quick-reply')
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      'Thank you, that helps.',
+      'Should I book a visit?',
+    ])
+    expect(within(thread).queryByTestId('conversation-triage')).not.toBeInTheDocument()
   })
 
   it('starts a new conversation about a pet and opens it', async () => {

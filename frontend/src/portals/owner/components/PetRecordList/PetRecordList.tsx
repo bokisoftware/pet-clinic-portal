@@ -1,10 +1,15 @@
 import './PetRecordList.css'
+import { useState } from 'react'
+import Button from '@mui/material/Button'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import { formatDate } from '../../../../api/format'
+import { EXPLAINABLE_KINDS } from '../../../../api/hooks/useRecords'
 import type { RecordItem } from '../../../../api/types'
+import { RecordExplainPanel } from '../../../../components/RecordExplainPanel'
 import { RecordKindIcon } from '../../../../components/RecordKindIcon'
 import { describeRecord, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records'
 import { EmptyState } from '../../../../components/EmptyState'
@@ -12,6 +17,7 @@ import { EmptyState } from '../../../../components/EmptyState'
 type Props = { records: RecordItem[]; emptyMessage: string }
 
 export function PetRecordList({ records, emptyMessage }: Props) {
+  const [explaining, setExplaining] = useState<string | null>(null)
   if (records.length === 0) {
     return <EmptyState message={emptyMessage} testId="record-timeline-empty" />
   }
@@ -36,6 +42,20 @@ export function PetRecordList({ records, emptyMessage }: Props) {
               <Typography variant="body2" className="summary" data-testid="record-summary">
                 {record.summary}
               </Typography>
+            )}
+            {EXPLAINABLE_KINDS.has(record.kind) && explaining !== record.id && (
+              <Button
+                size="small"
+                className="explain"
+                startIcon={<AutoAwesomeIcon />}
+                onClick={() => setExplaining(record.id)}
+                data-testid="explain-record-button"
+              >
+                Explain this to me
+              </Button>
+            )}
+            {explaining === record.id && (
+              <RecordExplainPanel record={record} onClose={() => setExplaining(null)} />
             )}
           </Stack>
         </ListItem>

@@ -35,6 +35,7 @@ export interface DemoRepo {
   lease(ipGroup: string, now: Date, leaseMs: number): Promise<LeasedSandbox | null>
   find(sessionId: string): Promise<DemoSessionView | undefined>
   touch(sessionId: string, now: Date, leaseMs: number): Promise<boolean>
+  release(sessionId: string, now: Date): Promise<boolean>
   sessionsSince(ipGroup: string, since: Date): Promise<number>
   poolSize(): Promise<number>
   setTutorial(sessionId: string, progress: TutorialProgress): Promise<void>
@@ -85,6 +86,19 @@ export class DemoRepository implements DemoRepo {
       .innerJoin(clinics, eq(clinics.id, demoSessions.clinicId))
       .where(eq(demoSessions.id, sessionId))
     return row
+  }
+
+  async release(sessionId: string, now: Date): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const sandboxes = await tx
+        .update(demoSandboxes)
+        .set({ leasedUntil: now })
+        .where(and(eq(demoSandboxes.sessionId, sessionId), gt(demoSandboxes.leasedUntil, now)))
+        .returning({ clinicId: demoSandboxes.clinicId })
+      if (sandboxes.length === 0) return false
+      await tx.update(demoSessions).set({ expiresAt: now }).where(eq(demoSessions.id, sessionId))
+      return true
+    })
   }
 
   async touch(sessionId: string, now: Date, leaseMs: number): Promise<boolean> {

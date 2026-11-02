@@ -1,9 +1,11 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { settle } from '../../fixtures/a11y.js'
 import { contextFor } from '../../fixtures/auth.js'
-import { sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js'
 import { ADMIN, OWNER, PUBLIC, VET, northPaws, type PortalPage } from '../../fixtures/pages.js'
+
+test.afterEach(({ page }) => endDemo(page))
 
 const KNOWN: readonly KnownLayoutIssue[] = []
 

@@ -87,3 +87,7 @@ export const BriefResponse = Type.Object({
 })
 
 export const SynopsisResponse = Type.Object({ lines: Type.Array(Type.String()) })
+
+export const HomeCareDraftResponse = Type.Object({ text: Type.String() })
+
+export const PrepResponse = Type.Object({ lines: Type.Array(Type.String()) })

@@ -59,7 +59,7 @@ export interface ConversationsRepo {
   update(
     clinicId: string,
     id: string,
-    patch: Partial<Pick<Conversation, 'status' | 'assignedVetUserId'>>,
+    patch: Partial<Pick<Conversation, 'status' | 'assignedVetUserId' | 'triage'>>,
   ): Promise<Conversation | undefined>
   markRead(conversationId: string, userId: string, at: Date): Promise<void>
   unreadCount(clinicId: string, viewerUserId: string, ownerId?: string): Promise<number>
@@ -189,7 +189,7 @@ export class ConversationsRepository implements ConversationsRepo {
   async update(
     clinicId: string,
     id: string,
-    patch: Partial<Pick<Conversation, 'status' | 'assignedVetUserId'>>,
+    patch: Partial<Pick<Conversation, 'status' | 'assignedVetUserId' | 'triage'>>,
   ): Promise<Conversation | undefined> {
     const [updated] = await this.db
       .update(conversations)

@@ -36,6 +36,7 @@
   }
 
   .text {
+    white-space: pre-line;
     min-width: 0;
     font-weight: 500;
     overflow-wrap: anywhere;

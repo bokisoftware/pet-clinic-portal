@@ -7,7 +7,7 @@ import { Link as RouterLink } from 'react-router'
 import { SCENARIOS } from '../../lib/scenarios'
 import { PublicPage } from '../../components/PublicPage'
 
-const SECTIONS: { title: string; body: string }[] = [
+const SECTIONS: { title: string; body: string; link?: { to: string; label: string } }[] = [
   {
     title: 'Your own clinic',
     body: 'You get a private clinic with two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
@@ -27,6 +27,7 @@ const SECTIONS: { title: string; body: string }[] = [
   {
     title: 'AI features',
     body: 'Each visitor has a number of AI requests. When they run out, AI features answer with canned text instead.',
+    link: { to: '/demo/ai', label: 'See every AI feature and where to find it' },
   },
   {
     title: 'Data',
@@ -48,6 +49,11 @@ export function HowDemoWorksPage() {
           <Typography variant="body1" className="body">
             {section.body}
           </Typography>
+          {section.link && (
+            <Link component={RouterLink} to={section.link.to} className="more" data-testid="how-ai-features">
+              {section.link.label}
+            </Link>
+          )}
         </section>
       ))}
       <section className="section">

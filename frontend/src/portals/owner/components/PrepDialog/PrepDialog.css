@@ -1,0 +1,31 @@
+.prep-dialog {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .when {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .loading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .retry {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}

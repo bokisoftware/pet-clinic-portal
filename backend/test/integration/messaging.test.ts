@@ -4,12 +4,14 @@ import { buildTestApp } from '../helpers/app.js'
 import { authHeader } from '../helpers/auth.js'
 import { seedAll, seedOwner, seedPet, seedUser } from '../helpers/seed.js'
 
+type Triage = { urgency: string; reason: string; suggestedAction: string }
 type Conversation = {
   id: string
   subject: string
   status: string
   unread: boolean
   lastMessageFromClinic: boolean
+  triage?: Triage | null
 }
 
 describe('messaging between owners and their clinic', () => {
@@ -143,5 +145,56 @@ describe('messaging between owners and their clinic', () => {
       ownerId: seedOwner('miaWalker').id,
     })
     expect(byVet.json()).toMatchObject({ conversation: { assignedVet: { displayName: 'Dr. Ana Novak' } } })
+  })
+
+  it('triages an owner message for the clinic only; the owner never sees it', async () => {
+    const started = await post('miaWalker', '/api/v1/conversations', {
+      subject: 'Max is limping',
+      body: 'Max has been limping on his left front leg since yesterday and it looks worse.',
+      petId: seedPet('max').id,
+    })
+    expect(started.statusCode).toBe(201)
+    const id = started.json<{ conversation: { id: string } }>().conversation.id
+    expect('triage' in started.json<{ conversation: Conversation }>().conversation).toBe(false)
+
+    await expect
+      .poll(
+        async () =>
+          (await get('anaNovak', `/api/v1/conversations/${id}`)).json<{ conversation: Conversation }>()
+            .conversation.triage,
+        { timeout: 5000 },
+      )
+      .toMatchObject({ urgency: 'soon', suggestedAction: 'book' })
+    const listed = (await get('anaNovak', '/api/v1/conversations'))
+      .json<Conversation[]>()
+      .find((c) => c.id === id)
+    expect(listed?.triage?.reason.length).toBeGreaterThan(0)
+    expect(listed?.triage?.reason.length).toBeLessThanOrEqual(120)
+
+    const forOwner = (await get('miaWalker', `/api/v1/conversations/${id}`)).json<{
+      conversation: Conversation
+    }>()
+    expect('triage' in forOwner.conversation).toBe(false)
+    const ownerList = (await get('miaWalker', '/api/v1/conversations')).json<Conversation[]>()
+    expect(ownerList.every((c) => !('triage' in c))).toBe(true)
+
+    const seeded = (await get('benCarter', '/api/v1/conversations')).json<Conversation[]>()
+    expect(seeded.find((c) => c.subject === "Luna's teeth")?.triage).toBeNull()
+  })
+
+  it('suggests quick replies for the viewer and hides threads of other clinics', async () => {
+    const id = '00000000-0000-4000-8000-000900000001'
+    const forVet = await post('anaNovak', `/api/v1/conversations/${id}/quick-replies`)
+    expect(forVet.statusCode).toBe(200)
+    const vetSuggestions = forVet.json<{ suggestions: string[] }>().suggestions
+    expect(vetSuggestions.length).toBeGreaterThan(0)
+    expect(vetSuggestions.length).toBeLessThanOrEqual(3)
+    for (const text of vetSuggestions) expect(text.length).toBeLessThanOrEqual(80)
+    const forOwner = await post('miaWalker', `/api/v1/conversations/${id}/quick-replies`)
+    expect(forOwner.statusCode).toBe(200)
+    expect(forOwner.json<{ suggestions: string[] }>().suggestions).not.toEqual(vetSuggestions)
+    expect((await post('weiChen', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404)
+    expect((await post('samRiversNorth', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404)
+    expect((await post('admin', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(403)
   })
 })

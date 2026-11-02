@@ -1,13 +1,16 @@
 import { Value } from '@sinclair/typebox/value'
 import { type Actor, clinicFor } from '../common/actor.js'
+import { RecordExplainAgent } from '../common/ai/agents/record-explain.agent.js'
 import { RecordsAgent, type NoteFormat } from '../common/ai/agents/records.agent.js'
 import type { ModelProvider } from '../common/ai/provider.js'
 import { errorMessage, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js'
 import { silentLogger, type WarnLogger } from '../common/logger.js'
+import { currentContext } from '../common/request-context.js'
 import { ageInYears, utcDateIso, type Clock } from '../common/time.js'
 import { parseOrThrow } from '../common/validation.js'
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
+import type { RecordExplanationsRepo } from '../domain/repositories/record-explanations.repository.js'
 import type { RecordsRepo } from '../domain/repositories/records.repository.js'
 import type { Pet } from '../domain/schema/pets.js'
 import type { RecordRow } from '../domain/schema/records.js'
@@ -22,20 +25,58 @@ import type { NotificationsService } from './notifications.service.js'
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown }
 
 export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(['weight', 'medication', 'note', 'allergy'])
+export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set([
+  'lab',
+  'imaging',
+  'visit',
+  'medication',
+  'allergy',
+  'vaccination',
+])
 
 export class RecordsService {
   private readonly agent: RecordsAgent
+  private readonly explainer: RecordExplainAgent
+  private readonly model: string
 
   constructor(
     private readonly records: RecordsRepo,
     private readonly pets: PetsRepo,
     private readonly owners: OwnersRepo,
+    private readonly explanations: RecordExplanationsRepo,
     private readonly notifications: NotificationsService,
     provider: ModelProvider,
     private readonly clock: Clock,
     private readonly log: WarnLogger = silentLogger,
   ) {
     this.agent = new RecordsAgent(provider)
+    this.explainer = new RecordExplainAgent(provider)
+    this.model = provider.name
+  }
+
+  async explain(
+    actor: Actor,
+    petId: string,
+    recordId: string,
+    clinicIdForAdmin: string | undefined,
+  ): Promise<string> {
+    const pet = await this.readablePet(actor, petId, clinicIdForAdmin)
+    const record = await this.records.findById(pet.clinicId, recordId)
+    if (!record || record.petId !== pet.id) throw new NotFoundError('Record not found')
+    if (!EXPLAINABLE_KINDS.has(record.kind)) {
+      throw new ValidationError(`A ${record.kind} record has no explanation`, [
+        { path: 'recordId', message: 'Only lab, imaging, visit, medication and allergy records' },
+      ])
+    }
+    const cached = await this.explanations.findByRecord(record.id)
+    if (cached) return cached.text
+    const text = await this.explainer.explain(
+      { kind: record.kind, occurredAt: record.occurredAt.toISOString(), data: record.data },
+      { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.clock.now()) },
+    )
+    if (currentContext()?.aiFallback) return text
+    await this.explanations.save({ recordId: record.id, text, model: this.model })
+    return text
   }
 
   async structureVisitNotes(actor: Actor, petId: string, rawNotes: string): Promise<VisitDataT> {

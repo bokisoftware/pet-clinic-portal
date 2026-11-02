@@ -105,6 +105,20 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     expect(third.res.json()).toMatchObject({ error: { code: 'BUSY' } })
   })
 
+  it('ends a session on request, signs the visitor out and frees the sandbox', async () => {
+    const first = await start()
+    await start()
+    expect((await start()).res.statusCode).toBe(503)
+    const ended = await app.inject({ method: 'POST', url: '/api/v1/demo/end', headers: bearer(first.auth) })
+    expect(ended.statusCode).toBe(200)
+    expect(ended.cookies.find((c) => c.name === REFRESH_COOKIE)?.value).toBe('')
+    const me = await app.inject({ method: 'GET', url: '/api/v1/me', headers: bearer(first.auth) })
+    expect(me.statusCode).toBe(401)
+    const again = await start()
+    expect(again.res.statusCode).toBe(201)
+    expect(again.auth.user.clinicSlug).toBe(first.auth.user.clinicSlug)
+  })
+
   it('ends a session whose lease ran out and gives the sandbox to the next visitor', async () => {
     const first = await start()
     await start()

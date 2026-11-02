@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { startDemo } from '../../fixtures/demo.js'
+import { endDemo, startDemo } from '../../fixtures/demo.js'
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js'
+
+test.afterEach(({ page }) => endDemo(page))
 
 const KNOWN: readonly KnownLayoutIssue[] = []
 

@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { mockBilling } from '../../fixtures/billing.js'
 import {
+  endDemo,
   expectInViewport,
   expectNoHorizontalOverflow,
   sandboxSlug,
   startDemo,
   switchTo,
 } from '../../fixtures/demo.js'
+
+test.afterEach(({ page }) => endDemo(page))
 
 const VET_PAGES = ['today', 'schedule', 'patients', 'inbox', 'billing', 'settings']
 const OWNER_PAGES = [

@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
+import type { Actor } from '../common/actor.js'
 import { requireRole } from '../common/auth.js'
 import { readUpload } from '../common/upload.js'
 import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
@@ -12,6 +13,7 @@ import {
   DraftReplyResponse,
   ImageUploadBody,
   MessageListResponse,
+  QuickRepliesResponse,
   ReplyBody,
   StartConversationBody,
   UnreadCountResponse,
@@ -21,7 +23,7 @@ import type { ConversationView, MessageView, MessagingService } from '../service
 
 const LIST_PREVIEW_CHARS = 200
 
-function toConversation(row: ConversationView) {
+function toConversation(row: ConversationView, viewer: Actor) {
   const c = row.conversation
   return {
     id: c.id,
@@ -38,6 +40,7 @@ function toConversation(row: ConversationView) {
     lastMessageFromClinic:
       row.lastMessageAuthorUserId !== null && row.lastMessageAuthorUserId !== row.ownerUserId,
     unread: row.unread,
+    ...(viewer.role === 'vet' ? { triage: c.triage ?? null } : {}),
   }
 }
 
@@ -69,7 +72,8 @@ export function conversationsController(service: MessagingService): FastifyPlugi
           response: { 200: ConversationListResponse, ...errorResponses(401, 403) },
         },
       },
-      async (request) => (await service.list(request.user, request.query)).map(toConversation),
+      async (request) =>
+        (await service.list(request.user, request.query)).map((row) => toConversation(row, request.user)),
     )
 
     app.get(
@@ -101,7 +105,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       async (request, reply) => {
         const detail = await service.start(request.user, request.body)
         return reply.status(201).send({
-          conversation: toConversation(detail.conversation),
+          conversation: toConversation(detail.conversation, request.user),
           messages: detail.messages.map(toMessage),
           otherReadAt: detail.otherReadAt,
         })
@@ -123,7 +127,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       async (request) => {
         const detail = await service.get(request.user, request.params.id)
         return {
-          conversation: toConversation(detail.conversation),
+          conversation: toConversation(detail.conversation, request.user),
           messages: detail.messages.map(toMessage),
           otherReadAt: detail.otherReadAt,
         }
@@ -224,7 +228,8 @@ export function conversationsController(service: MessagingService): FastifyPlugi
           response: { 200: ConversationResponse, ...errorResponses(400, 401, 403, 404) },
         },
       },
-      async (request) => toConversation(await service.update(request.user, request.params.id, request.body)),
+      async (request) =>
+        toConversation(await service.update(request.user, request.params.id, request.body), request.user),
     )
 
     app.post(
@@ -241,6 +246,22 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request) => ({ draft: await service.draftReply(request.user, request.params.id) }),
+    )
+
+    app.post(
+      '/:id/quick-replies',
+      {
+        preHandler: requireRole('owner', 'vet'),
+        schema: {
+          tags: ['messages'],
+          summary:
+            'Up to three short replies the local model suggests for whoever is viewing the thread; nothing is sent',
+          ...secured,
+          params: IdParams,
+          response: { 200: QuickRepliesResponse, ...errorResponses(401, 403, 404, 502) },
+        },
+      },
+      async (request) => ({ suggestions: await service.quickReplies(request.user, request.params.id) }),
     )
   }
 }

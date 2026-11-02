@@ -2,6 +2,7 @@ import {
   customType,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -18,6 +19,10 @@ import { users } from './users.js'
 export const conversationStatus = pgEnum('conversation_status', ['open', 'closed'])
 export type ConversationStatus = (typeof conversationStatus.enumValues)[number]
 
+export type TriageUrgency = 'routine' | 'soon' | 'urgent'
+export type TriageAction = 'reply' | 'book' | 'call'
+export type ConversationTriage = { urgency: TriageUrgency; reason: string; suggestedAction: TriageAction }
+
 export const conversations = pgTable(
   'conversations',
   {
@@ -33,6 +38,7 @@ export const conversations = pgTable(
     status: conversationStatus('status').notNull().default('open'),
     assignedVetUserId: uuid('assigned_vet_user_id').references(() => users.id),
     lastMessageAt: timestamp('last_message_at', { withTimezone: true }).notNull().defaultNow(),
+    triage: jsonb('triage').$type<ConversationTriage>(),
     ...timestamps,
   },
   (t) => [

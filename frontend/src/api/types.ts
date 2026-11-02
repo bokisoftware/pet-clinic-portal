@@ -75,6 +75,7 @@ export type Administrator = Json<paths['/api/v1/admin/administrators']['get']['r
 export type Conversation = Json<paths['/api/v1/conversations']['get']['responses']['200']>[number]
 export type ConversationDetail = Json<paths['/api/v1/conversations/{id}']['get']['responses']['200']>
 export type ChatMessage = ConversationDetail['messages'][number]
+export type ConversationTriage = NonNullable<Conversation['triage']>
 export type StartConversationInput = NonNullable<
   paths['/api/v1/conversations']['post']['requestBody']
 >['content']['application/json']

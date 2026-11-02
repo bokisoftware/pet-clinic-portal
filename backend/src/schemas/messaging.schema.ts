@@ -4,6 +4,18 @@ import { DateTimeOut, Id, Nullable } from './common.schema.js'
 
 const ConversationStatusSchema = Type.Union([Type.Literal('open'), Type.Literal('closed')])
 
+export const ConversationTriageSchema = Type.Object(
+  {
+    urgency: Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')]),
+    reason: Type.String(),
+    suggestedAction: Type.Union([Type.Literal('reply'), Type.Literal('book'), Type.Literal('call')]),
+  },
+  {
+    $id: 'ConversationTriage',
+    description: "Clinic staff only: the model's urgency read of the latest owner message",
+  },
+)
+
 export const ConversationResponse = Type.Object(
   {
     id: Id,
@@ -16,6 +28,7 @@ export const ConversationResponse = Type.Object(
     lastMessagePreview: Type.String(),
     lastMessageFromClinic: Type.Boolean(),
     unread: Type.Boolean(),
+    triage: Type.Optional(Nullable(ConversationTriageSchema)),
   },
   { $id: 'Conversation' },
 )
@@ -75,3 +88,6 @@ export const UpdateConversationBody = Type.Object(
 
 export const UnreadCountResponse = Type.Object({ count: Type.Integer() })
 export const DraftReplyResponse = Type.Object({ draft: Type.String() })
+export const QuickRepliesResponse = Type.Object({
+  suggestions: Type.Array(Type.String({ maxLength: 80 }), { maxItems: 3 }),
+})

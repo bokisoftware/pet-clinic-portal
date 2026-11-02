@@ -22,6 +22,13 @@ import { ThreadActions } from './ThreadActions'
 import { usePhone } from '../../../../lib/usePhone'
 
 const BASE = '/clinic/inbox'
+const URGENCY_RANK = { urgent: 0, soon: 1, routine: 2 }
+
+function urgentFirst(conversations: Conversation[]): Conversation[] {
+  const rank = (conversation: Conversation) =>
+    conversation.triage ? URGENCY_RANK[conversation.triage.urgency] : URGENCY_RANK.routine
+  return [...conversations].sort((a, b) => rank(a) - rank(b))
+}
 
 function counterpartOf(conversation: Conversation): string {
   return conversation.assignedVet
@@ -37,6 +44,7 @@ export function InboxPage() {
   const status = params.get('status') === 'closed' ? 'closed' : 'open'
   const mine = params.get('mine') === '1'
   const unreadOnly = params.get('unread') === '1'
+  const urgent = params.get('urgent') === '1'
   const filters: InboxFilters = { status, ...(mine ? { mine } : {}), ...(unreadOnly ? { unread: true } : {}) }
   const conversations = useConversations(filters)
   const { detail, send, sendPhoto } = useOpenConversation(selectedId)
@@ -120,6 +128,15 @@ export function InboxPage() {
       >
         Unread
       </ToggleButton>
+      <ToggleButton
+        size="small"
+        value="urgent"
+        selected={urgent}
+        onChange={() => set('urgent', urgent ? null : '1')}
+        data-testid="inbox-urgent-first"
+      >
+        Urgent first
+      </ToggleButton>
     </>
   )
 
@@ -135,7 +152,7 @@ export function InboxPage() {
           toolbar={toolbar}
           list={
             <ConversationList
-              conversations={conversations.data}
+              conversations={urgent ? urgentFirst(conversations.data) : conversations.data}
               selectedId={selectedId}
               hrefFor={hrefFor}
               counterpartOf={counterpartOf}

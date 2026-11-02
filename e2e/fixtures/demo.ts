@@ -9,6 +9,15 @@ export async function startDemo(page: Page): Promise<void> {
   await expect(page.getByTestId('tour-card')).toHaveCount(0)
 }
 
+export async function endDemo(page: Page): Promise<void> {
+  const refresh = await page.request.post('/api/v1/auth/refresh').catch(() => null)
+  if (!refresh || refresh.status() !== 200) return
+  const { accessToken } = (await refresh.json()) as { accessToken: string }
+  await page.request
+    .post('/api/v1/demo/end', { headers: { authorization: `Bearer ${accessToken}` } })
+    .catch(() => undefined)
+}
+
 export async function switchTo(page: Page, role: 'owner' | 'vet'): Promise<void> {
   await page.getByTestId('demo-switch-button').click()
   await expect(page).toHaveURL(role === 'owner' ? /\/portal\/demo-\d+\/home/ : /\/clinic\/today/)

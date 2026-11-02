@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoBlockingViolations, settle, type KnownViolation } from '../../fixtures/a11y.js'
 import { contextFor } from '../../fixtures/auth.js'
-import { sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
 import { ADMIN, OWNER, PUBLIC, VET, northPaws, type PortalPage } from '../../fixtures/pages.js'
+
+test.afterEach(({ page }) => endDemo(page))
 
 const KNOWN: readonly KnownViolation[] = []
 

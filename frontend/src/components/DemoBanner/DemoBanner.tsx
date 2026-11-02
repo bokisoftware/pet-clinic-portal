@@ -12,6 +12,7 @@ import HelpIcon from '@mui/icons-material/HelpOutlineOutlined'
 import TourIcon from '@mui/icons-material/TourOutlined'
 import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
 import InfoIcon from '@mui/icons-material/InfoOutlined'
+import AiIcon from '@mui/icons-material/AutoAwesomeOutlined'
 import EventsIcon from '@mui/icons-material/StreamOutlined'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
 import { useDemoSession, type DemoRole } from '../../api/hooks/useDemo'
@@ -164,6 +165,12 @@ export function DemoBanner() {
             <InfoIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>How the demo works</ListItemText>
+        </MenuItem>
+        <MenuItem component={RouterLink} to="/demo/ai" onClick={() => setHelp(null)} data-testid="help-ai">
+          <ListItemIcon>
+            <AiIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>AI features</ListItemText>
         </MenuItem>
       </Menu>
       <ScenariosPanel open={scenarios} onClose={() => setScenarios(false)} />

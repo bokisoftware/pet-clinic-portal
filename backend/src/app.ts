@@ -64,6 +64,10 @@ import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.
 import { PetPhotosRepository, type PetPhotosRepo } from './domain/repositories/pet-photos.repository.js'
 import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js'
 import { RateLimitsRepository, type RateLimitsRepo } from './domain/repositories/rate-limits.repository.js'
+import {
+  RecordExplanationsRepository,
+  type RecordExplanationsRepo,
+} from './domain/repositories/record-explanations.repository.js'
 import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js'
 import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js'
 import { startEventPlatform } from './jobs/event-platform.js'
@@ -96,6 +100,7 @@ export type Repos = {
   pets: PetsRepo
   petPhotos: PetPhotosRepo
   records: RecordsRepo
+  recordExplanations: RecordExplanationsRepo
   notifications: NotificationsRepo
   knowledge: KnowledgeRepo
   outbox: OutboxRepository
@@ -180,6 +185,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     pets: overrides.repos?.pets ?? new PetsRepository(db),
     petPhotos: overrides.repos?.petPhotos ?? new PetPhotosRepository(db),
     records: overrides.repos?.records ?? new RecordsRepository(db),
+    recordExplanations: overrides.repos?.recordExplanations ?? new RecordExplanationsRepository(db),
     notifications: overrides.repos?.notifications ?? new NotificationsRepository(db),
     knowledge: overrides.repos?.knowledge ?? new KnowledgeRepository(db),
     outbox: overrides.repos?.outbox ?? new OutboxRepository(db),
@@ -271,6 +277,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       repos.records,
       repos.pets,
       repos.owners,
+      repos.recordExplanations,
       notifications,
       provider,
       clock,

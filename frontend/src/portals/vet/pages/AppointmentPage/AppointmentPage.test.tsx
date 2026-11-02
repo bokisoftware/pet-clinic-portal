@@ -253,6 +253,55 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
     expect(await screen.findByTestId('appointment-no-invoice')).toBeInTheDocument()
   })
 
+  it('drafts home-care instructions from the visit, lets the vet edit them and sends them as a note', async () => {
+    current = { ...current, status: 'completed' }
+    server.use(
+      http.post('/api/v1/appointments/:id/home-care/draft', () =>
+        HttpResponse.json({
+          text: 'Home care after the visit on 17 June 2026:\n\nWhat we found\nA sore left ear.\n\nMedicines and how to give them\nSurolan: 3 drops twice daily for 7 days.',
+        }),
+      ),
+    )
+    const { user } = renderAs(vetUser)
+    await user.click(await screen.findByTestId('home-care-button'))
+    const sheet = await screen.findByTestId('home-care-sheet')
+    const input = await within(sheet).findByTestId('home-care-text-input')
+    expect((input as HTMLTextAreaElement).value).toContain('Surolan: 3 drops twice daily')
+    await user.type(input, '\n\nCall us any time.')
+    await user.click(within(sheet).getByTestId('send-home-care-button'))
+    expect(await screen.findByTestId('home-care-sent')).toHaveTextContent('sent to Mia Owner')
+    const record = posted.find((p) => p.action === 'record')?.body as { kind: string; data: { text: string } }
+    expect(record.kind).toBe('note')
+    expect(record.data.text.startsWith('Home care after the visit on 17 June 2026:')).toBe(true)
+    expect(record.data.text.endsWith('Call us any time.')).toBe(true)
+    await waitFor(() => expect(screen.queryByTestId('home-care-sheet')).not.toBeInTheDocument())
+  })
+
+  it('lets the vet write the home-care note by hand when the draft fails, and hides the button before completion', async () => {
+    current = { ...current, status: 'completed' }
+    server.use(
+      http.post('/api/v1/appointments/:id/home-care/draft', () =>
+        HttpResponse.json(
+          { error: { code: 'UPSTREAM', message: 'The model is unavailable' } },
+          { status: 502 },
+        ),
+      ),
+    )
+    const { user } = renderAs(vetUser)
+    await user.click(await screen.findByTestId('home-care-button'))
+    expect(await screen.findByTestId('home-care-draft-error')).toHaveTextContent('The model is unavailable')
+    expect(screen.getByTestId('send-home-care-button')).toBeDisabled()
+    await user.type(screen.getByTestId('home-care-text-input'), 'Rest and a quiet week.')
+    await user.click(screen.getByTestId('send-home-care-button'))
+    expect(await screen.findByTestId('home-care-sent')).toBeInTheDocument()
+    expect((posted.at(-1)?.body as { data: { text: string } }).data.text).toBe('Rest and a quiet week.')
+    cleanup()
+    current = { ...current, status: 'confirmed' }
+    renderAs(vetUser)
+    await screen.findByTestId('appointment-pet-name')
+    expect(screen.queryByTestId('home-care-button')).not.toBeInTheDocument()
+  })
+
   it('shows the cancellation reason of a cancelled appointment', async () => {
     current = { ...current, status: 'cancelled', cancelReason: 'Owner travelling' }
     renderAs(vetUser)

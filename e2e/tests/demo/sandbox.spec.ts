@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { loginViaUi } from '../../fixtures/auth.js'
-import { sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js'
+
+test.afterEach(({ page }) => endDemo(page))
 
 test.describe('the optional demo', () => {
   test('login, sign-up and the demo live side by side', async ({ page }) => {

@@ -139,6 +139,52 @@ export class FakeProvider implements ModelProvider {
       return { text: JSON.stringify(json), json, usage }
     }
 
+    if (agent === 'inbox-triage') {
+      const conversation: unknown[] = Array.isArray(context['conversation']) ? context['conversation'] : []
+      const last = [...conversation].reverse().find((m) => isRecord(m) && m['from'] === 'owner')
+      const body = isRecord(last) ? str(last['body']) : ''
+      const urgent = /blood|bleed|breath|collaps|seizure|poison/i.test(body)
+      const soon = /vomit|diarrh|limp|lump|worse|swollen|infect/i.test(body)
+      const json = urgent
+        ? {
+            urgency: 'urgent',
+            reason: 'Owner reports a red-flag sign; needs to be seen today.',
+            suggestedAction: 'call',
+          }
+        : soon
+          ? {
+              urgency: 'soon',
+              reason: 'Symptoms described could worsen over days; examination advised.',
+              suggestedAction: 'book',
+            }
+          : {
+              urgency: 'routine',
+              reason: 'Follow-up question with no red flags in the message.',
+              suggestedAction: 'reply',
+            }
+      return { text: JSON.stringify(json), json, usage }
+    }
+
+    if (agent === 'quick-replies') {
+      const json =
+        context['replyingAs'] === 'vet'
+          ? {
+              suggestions: [
+                'Thanks for letting us know; I have added a note to the record.',
+                'Could you send a photo so I can take a look?',
+                'Please book a visit through the portal so we can examine this.',
+              ],
+            }
+          : {
+              suggestions: [
+                'Thank you, that helps.',
+                'Should I book a visit?',
+                'I can send a photo if that helps.',
+              ],
+            }
+      return { text: JSON.stringify(json), json, usage }
+    }
+
     if (agent === 'records-structure') {
       const notes = str(context['rawNotes'], lastUser(req))
       const firstLine =
@@ -195,6 +241,59 @@ export class FakeProvider implements ModelProvider {
       return { text: `Based on the data: ${result}`, usage }
     }
 
+    if (agent === 'home-care') {
+      const pet = str(context['petName'], 'your pet')
+      const records: unknown[] = Array.isArray(context['records']) ? context['records'] : []
+      const medicines: string[] = []
+      let found = `${pet} was checked over during the visit.`
+      let comeBack = 'Come back if any of the signs above appear, or whenever you are worried.'
+      for (const record of records.filter(isRecord)) {
+        const data = isRecord(record['data']) ? record['data'] : {}
+        if (record['kind'] === 'medication' && typeof data['medicine'] === 'string')
+          medicines.push(`${data['medicine']}: ${str(data['dose'])}. Give it with a little food.`)
+        if (record['kind'] === 'visit') {
+          if (typeof data['diagnosis'] === 'string')
+            found = `The vet found ${data['diagnosis'].toLowerCase()}.`
+          if (typeof data['follow-up'] === 'string')
+            comeBack = `Please come back on ${data['follow-up']} for a check.`
+          const prescribed: unknown[] = Array.isArray(data['medicines']) ? data['medicines'] : []
+          for (const m of prescribed.filter(isRecord))
+            if (typeof m['medicine'] === 'string')
+              medicines.push(`${m['medicine']}: ${str(m['dose'])}. Give it with a little food.`)
+        }
+      }
+      const json = {
+        found,
+        medicines,
+        watchFor: ['Less appetite or no interest in food', 'Vomiting, or being much quieter than usual'],
+        comeBack,
+      }
+      return { text: JSON.stringify(json), json, usage }
+    }
+
+    if (agent === 'visit-prep') {
+      const reason = str(context['reason'])
+      const species = str(context['species'], 'pet')
+      const records: unknown[] = Array.isArray(context['records']) ? context['records'] : []
+      const lines: string[] = []
+      if (/blood|surgery|dental|sedat|neuter|spay/i.test(reason))
+        lines.push('No food from midnight before the visit; water is fine.')
+      if (records.some((r) => isRecord(r) && (r['kind'] === 'medication' || r['kind'] === 'visit')))
+        lines.push('Bring the medicines your pet is on, or a list with the doses.')
+      if (/vaccin|booster/i.test(reason) || records.some((r) => isRecord(r) && r['kind'] === 'vaccination'))
+        lines.push('Bring the vaccination record if you have it at home.')
+      lines.push(
+        species === 'cat' || species === 'rabbit' || species === 'other'
+          ? 'Use a carrier with a towel inside and keep it covered on the way.'
+          : 'Bring your dog on a short lead and skip a long walk just before.',
+      )
+      if (context['firstVisit'] === true)
+        lines.push('Arrive ten minutes early for the first visit so we can set up the file.')
+      lines.push('Write down anything you noticed at home so nothing is forgotten.')
+      const json = { lines: lines.slice(0, 5) }
+      return { text: JSON.stringify(json), json, usage }
+    }
+
     if (agent === 'patient-synopsis') {
       const records: unknown[] = parseJsonArray(lastUser(req))
       return { text: `${records.length} records on file.\nNo red flags in the scripted history.`, usage }
@@ -203,6 +302,28 @@ export class FakeProvider implements ModelProvider {
     if (agent === 'article-draft') {
       const title = lastUser(req)
       return { text: `What ${title.toLowerCase()} means for your pet.\n\nWhen to call the clinic.`, usage }
+    }
+
+    if (agent === 'record-explain') {
+      const pet = isRecord(context['pet']) ? context['pet'] : {}
+      const record = isRecord(context['record']) ? context['record'] : {}
+      const data = isRecord(record['data']) ? record['data'] : {}
+      const petName = str(pet['name'], 'your pet')
+      const kind = str(record['kind'])
+      const body =
+        kind === 'lab'
+          ? `${str(data['test'], 'This test')} is a laboratory test. The result ${str(data['result'])}${data['unit'] ? ` ${str(data['unit'])}` : ''} is compared with the usual range${data['referenceRange'] ? ` of ${str(data['referenceRange'])}` : ''}${data['flag'] === 'high' || data['flag'] === 'low' ? `, and this one is marked ${str(data['flag'])}, which means it sits outside that range` : ''}.`
+          : kind === 'imaging'
+            ? `This is a ${str(data['modality'], 'scan')} image of the ${str(data['region'], 'body')}. The findings describe what the vet saw on the image: ${str(data['findings'], 'see the record')}.`
+            : kind === 'visit'
+              ? `At this visit the vet noted ${str(data['diagnosis'], 'the findings').toLowerCase()}. Any medicines listed are the ones chosen for that finding, at the dose and for the time the vet set.`
+              : kind === 'medication'
+                ? `${str(data['name'], 'This medicine')} is a medicine your vet prescribed, given as ${str(data['dosage'], 'directed')}. The dose and the duration are the ones the vet chose for ${petName}.`
+                : kind === 'allergy'
+                  ? `${petName} reacts to ${str(data['substance'], 'this substance')}. Keeping it on file helps every vet avoid it in food, treatments and medicines.`
+                  : 'This record is part of the medical file.'
+      const json = { text: `${body} Your vet is the person to ask about what this means for ${petName}.` }
+      return { text: JSON.stringify(json), json, usage }
     }
 
     return { text: `Scripted response (${agent})`, usage }

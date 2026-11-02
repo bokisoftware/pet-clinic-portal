@@ -20,10 +20,23 @@ minutes. Errors go to Sentry or GlitchTip when `SENTRY_DSN` is set (`SENTRY_ENVI
 `SENTRY_RELEASE`, which defaults to `pet-portal-api@<package version>`): only 5xx responses, tagged
 with method, route and request id, never request bodies, headers, query strings or IPs. Every AI
 fallback (triage, visit summary, briefing, article embeddings, assistant retrieval, demo replies)
-logs a warning with the reason. A dropped database connection (Postgres restart) is logged and the
+logs a warning with the reason. `GET /pets/:id/records/:recordId/explanation` explains one lab,
+imaging, visit, medication, allergy or vaccination record to the owner in plain words (`record-explain` agent);
+the text is cached per record in `record_explanations` (records are immutable), except when it came
+from the budget fallback. A dropped database connection (Postgres restart) is logged and the
 pool reconnects on the next query; the outbox relay retries with backoff and a failed scheduled
 job runs again at its next slot. In demo sessions `GET /api/v1/demo/events` lists the sandbox
 clinic's 30 latest outbox events (type, topic, time, delivery state, trace id; never the payload).
+
+**Inbox triage and quick replies:** when an owner starts a thread or replies, the api asks the model
+(`inbox-triage` agent) for an urgency (`routine`, `soon`, `urgent`), a one-line reason and a suggested
+action (`reply`, `book`, `call`) from the last six messages, the pet's species and its five latest
+records. It runs after the message is saved without delaying the response, is stored in
+`conversations.triage`, and a `message:new` push tells the clinic's inbox to refresh; a failure is
+logged and the thread simply has no triage. Owners never receive it: the owner-facing conversation
+omits the field. `POST /conversations/{id}/quick-replies` (`quick-replies` agent) returns up to three
+suggestions of at most 80 characters for whoever asks, professional and record-bound for the vet,
+simple follow-ups for the owner; nothing is sent until the person edits and presses Send.
 
 **Run alone:** `make up` starts the dev stack with the api in watch mode on port 3000
 (`API_DEV_PORT`); it needs `backend/.env` (copy `backend/.env.example`). `make test` runs the unit
@@ -36,4 +49,4 @@ dev database. OpenAPI docs are at `/api/docs`; `make openapi` exports `openapi.j
 **Worth reading:** `src/domain/migrations/0006_event_triggers.sql` (outbox triggers),
 `src/jobs/outbox-relay.job.ts`, `src/jobs/event-platform.ts` (topics and the `api` consumer
 group), `src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing),
-`src/common/ai/budgeted.provider.ts`, `src/services/appointments.service.ts`.
+`src/common/ai/budgeted.provider.ts`, `src/services/appointments.service.ts` (booking rules, the pre-visit brief, home-care instructions drafted from the visit's records and the owner's preparation notes cached for a day).

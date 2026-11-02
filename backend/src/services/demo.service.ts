@@ -123,6 +123,11 @@ export class DemoService {
     return { sessionId: leased.session.id, userId: leased.sandbox.vetUserId }
   }
 
+  async end(sessionId: string): Promise<void> {
+    await this.repo.release(sessionId, this.clock.now())
+    this.liveChecks.delete(sessionId)
+  }
+
   async isLive(sessionId: string): Promise<boolean> {
     const now = this.clock.now()
     const cached = this.liveChecks.get(sessionId)

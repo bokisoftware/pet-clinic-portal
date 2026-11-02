@@ -107,4 +107,78 @@ describe('FakeProvider', () => {
     })
     expect(second.text).toBe('Based on the data: {"count":8}')
   })
+
+  it('scripts home care from the recorded medicines, diagnosis and follow-up', async () => {
+    const p = new FakeProvider()
+    const c = await p.complete({
+      system: '# agent: home-care',
+      messages: [
+        {
+          role: 'user',
+          content: JSON.stringify({
+            petName: 'Max',
+            records: [
+              {
+                kind: 'visit',
+                data: {
+                  diagnosis: 'Otitis externa',
+                  medicines: [{ medicine: 'Surolan', dose: '3 drops twice daily' }],
+                  'follow-up': '2026-11-12',
+                },
+              },
+              { kind: 'medication', data: { medicine: 'Meloxicam', dose: '1 ml daily' } },
+            ],
+          }),
+        },
+      ],
+    })
+    expect(c.json).toMatchObject({
+      found: 'The vet found otitis externa.',
+      medicines: [
+        'Surolan: 3 drops twice daily. Give it with a little food.',
+        'Meloxicam: 1 ml daily. Give it with a little food.',
+      ],
+      comeBack: 'Please come back on 2026-11-12 for a check.',
+    })
+    const bare = await p.complete({
+      system: '# agent: home-care',
+      messages: [{ role: 'user', content: JSON.stringify({ petName: 'Max', records: [] }) }],
+    })
+    expect(bare.json).toMatchObject({ found: 'Max was checked over during the visit.', medicines: [] })
+  })
+
+  it('scripts visit prep: fasting for bloods, carrier for a cat, early arrival for a first visit, at most five lines', async () => {
+    const p = new FakeProvider()
+    const c = await p.complete({
+      system: '# agent: visit-prep',
+      messages: [
+        {
+          role: 'user',
+          content: JSON.stringify({ reason: 'Blood test', species: 'cat', firstVisit: true, records: [] }),
+        },
+      ],
+    })
+    const lines = (c.json as { lines: string[] }).lines
+    expect(lines[0]).toMatch(/No food from midnight/)
+    expect(lines.some((line) => /carrier/.test(line))).toBe(true)
+    expect(lines.some((line) => /ten minutes early/.test(line))).toBe(true)
+    expect(lines.length).toBeLessThanOrEqual(5)
+    const dog = await p.complete({
+      system: '# agent: visit-prep',
+      messages: [
+        {
+          role: 'user',
+          content: JSON.stringify({
+            reason: 'Limping',
+            species: 'dog',
+            firstVisit: false,
+            records: [{ kind: 'medication' }],
+          }),
+        },
+      ],
+    })
+    const dogLines = (dog.json as { lines: string[] }).lines
+    expect(dogLines[0]).toMatch(/Bring the medicines/)
+    expect(dogLines.some((line) => /short lead/.test(line))).toBe(true)
+  })
 })
