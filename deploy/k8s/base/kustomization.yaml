@@ -17,6 +17,8 @@ resources:
   - api.yaml
   - migrate-job.yaml
   - billing.yaml
+  - mailpit.yaml
+  - campaigns.yaml
   - insights.yaml
   - documents.yaml
   - web.yaml
@@ -29,6 +31,8 @@ configMapGenerator:
     envs: [api.env]
   - name: billing-config
     envs: [billing.env]
+  - name: campaigns-config
+    envs: [campaigns.env]
   - name: insights-config
     envs: [insights.env]
   - name: documents-config
@@ -44,5 +48,6 @@ images:
   - name: petportal/api
   - name: petportal/web
   - name: petportal/billing
+  - name: petportal/campaigns
   - name: petportal/insights
   - name: petportal/documents

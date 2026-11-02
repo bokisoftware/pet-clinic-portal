@@ -32,6 +32,7 @@ import { appointmentsController } from './controllers/appointments.controller.js
 import { assistantController } from './controllers/assistant.controller.js';
 import { authController } from './controllers/auth.controller.js';
 import { briefingController } from './controllers/briefing.controller.js';
+import { campaignsController } from './controllers/campaigns.controller.js';
 import { clientsController } from './controllers/clients.controller.js';
 import { clinicsController } from './controllers/clinics.controller.js';
 import { conversationsController } from './controllers/conversations.controller.js';
@@ -49,6 +50,10 @@ import {
   AppointmentsRepository,
   type AppointmentsRepo,
 } from './domain/repositories/appointments.repository.js';
+import {
+  CampaignAudienceRepository,
+  type CampaignAudienceRepo,
+} from './domain/repositories/campaign-audience.repository.js';
 import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js';
 import {
   ConversationsRepository,
@@ -87,6 +92,7 @@ import { AppointmentsService } from './services/appointments.service.js';
 import { AssistantService } from './services/assistant.service.js';
 import { AuthService } from './services/auth.service.js';
 import { BriefingService } from './services/briefing.service.js';
+import { CampaignsService } from './services/campaigns.service.js';
 import { ClientsService } from './services/clients.service.js';
 import { ClinicsService } from './services/clinics.service.js';
 import { DemoService } from './services/demo.service.js';
@@ -117,6 +123,7 @@ export type Repos = {
   demo: DemoRepo;
   rateLimits: RateLimitsRepo;
   analytics: AnalyticsRepo;
+  campaignAudience: CampaignAudienceRepo;
 };
 
 export type Services = {
@@ -139,6 +146,7 @@ export type Services = {
   briefing: BriefingService;
   assistant: AssistantService;
   platformEvents: PlatformEventsService;
+  campaigns: CampaignsService;
 };
 
 export type Deps = {
@@ -206,6 +214,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     demo: demoRepo,
     rateLimits: overrides.repos?.rateLimits ?? new RateLimitsRepository(db),
     analytics: overrides.repos?.analytics ?? new AnalyticsRepository(db),
+    campaignAudience: overrides.repos?.campaignAudience ?? new CampaignAudienceRepository(db),
   };
 
   const notifications = new NotificationsService(
@@ -357,7 +366,9 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       repos.appointments,
       repos.clinics,
       clock,
+      repos.users,
     ),
+    campaigns: new CampaignsService(repos.clinics, repos.users, repos.campaignAudience, provider, clock),
   };
 
   return { db, closeDb: close, clock, publisher, provider, tokens, repos, services };
@@ -491,7 +502,9 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(clientsController(deps.services.clients), { prefix: '/api/v1/clients' });
   await app.register(medicationsController(deps.services.medications), { prefix: '/api/v1/medications' });
   await app.register(conversationsController(deps.services.messaging), { prefix: '/api/v1/conversations' });
-  await app.register(internalController(deps.services.reports), { prefix: '/api/v1/internal' });
+  await app.register(internalController(deps.services.reports, deps.services.campaigns), {
+    prefix: '/api/v1/internal',
+  });
   await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' });
   await app.register(
     patientsController(deps.services.pets, deps.services.petPhotos, deps.services.appointments),
@@ -511,6 +524,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' });
   await app.register(analyticsController(deps.services.analytics), { prefix: '/api/v1/admin/analytics' });
   await app.register(assistantController(deps.services.assistant), { prefix: '/api/v1' });
+  await app.register(campaignsController(deps.services.campaigns), { prefix: '/api/v1/campaigns' });
 
   if (opts.config.events.enabled) {
     const stop = startEventPlatform(

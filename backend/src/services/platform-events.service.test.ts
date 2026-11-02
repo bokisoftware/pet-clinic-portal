@@ -31,6 +31,7 @@ describe('PlatformEventsService', () => {
   let clinicId: string;
   let petId: string;
   let counter = 0;
+  let users: FakeUsersRepository;
 
   const envelope = (type: string, data: Record<string, unknown>, time = NOW.toISOString()) => {
     counter += 1;
@@ -50,7 +51,7 @@ describe('PlatformEventsService', () => {
     clock = new FakeClock(NOW);
     notifications = fakeNotifications(clock);
     consumed = new MemoryConsumed();
-    const users = new FakeUsersRepository();
+    users = new FakeUsersRepository();
     const owners = new FakeOwnersRepository(users);
     const pets = new FakePetsRepository(owners, users);
     const clinics = new FakeClinicsRepository();
@@ -63,6 +64,7 @@ describe('PlatformEventsService', () => {
       appointments,
       clinics,
       clock,
+      users,
     );
     clinicId = (
       await clinics.create({
@@ -238,5 +240,76 @@ describe('PlatformEventsService', () => {
         }),
       ),
     ).toBe('invalid');
+  });
+
+  const campaignMessage = (overrides: Record<string, unknown> = {}) => ({
+    deliveryId: '00000000-0000-4000-8000-0000000000e1',
+    campaignId: '00000000-0000-4000-8000-0000000000e2',
+    clinicId,
+    userId: OWNER_USER,
+    title: 'Time for a vaccination check',
+    body: 'Our records show a vaccination is due.\n\nBook a visit.',
+    link: '/portal/n/appointments/new',
+    ...overrides,
+  });
+
+  it('turns an in-app campaign message into a campaign.message notification, once', async () => {
+    const raw = envelope('petportal.campaign.message.v1', campaignMessage());
+    expect(await service.handle(raw)).toBe('handled');
+    expect(await service.handle(raw)).toBe('duplicate');
+    expect(notifications.repo.rows).toHaveLength(1);
+    expect(notifications.repo.rows[0]).toMatchObject({
+      clinicId,
+      recipientUserId: OWNER_USER,
+      kind: 'campaign.message',
+      title: 'Time for a vaccination check',
+      body: 'Our records show a vaccination is due.\n\nBook a visit.',
+      data: {
+        deliveryId: '00000000-0000-4000-8000-0000000000e1',
+        campaignId: '00000000-0000-4000-8000-0000000000e2',
+        title: 'Time for a vaccination check',
+        link: '/portal/n/appointments/new',
+      },
+    });
+  });
+
+  it('keeps a campaign message without a link', async () => {
+    expect(
+      await service.handle(envelope('petportal.campaign.message.v1', campaignMessage({ link: null }))),
+    ).toBe('handled');
+    expect(notifications.repo.rows[0]?.data.link).toBeNull();
+  });
+
+  it('skips campaign messages for unknown or inactive users, stale or malformed ones, and sent summaries', async () => {
+    const old = new Date(NOW.getTime() - NOTIFY_WITHIN_MS - 1000).toISOString();
+    expect(
+      await service.handle(
+        envelope(
+          'petportal.campaign.message.v1',
+          campaignMessage({ userId: '00000000-0000-4000-8000-0000000000f9' }),
+        ),
+      ),
+    ).toBe('ignored');
+    await users.updateById(OWNER_USER, { isActive: false });
+    expect(await service.handle(envelope('petportal.campaign.message.v1', campaignMessage()))).toBe(
+      'ignored',
+    );
+    await users.updateById(OWNER_USER, { isActive: true });
+    expect(await service.handle(envelope('petportal.campaign.message.v1', campaignMessage(), old))).toBe(
+      'stale',
+    );
+    expect(
+      await service.handle(envelope('petportal.campaign.message.v1', campaignMessage({ title: '' }))),
+    ).toBe('invalid');
+    expect(
+      await service.handle(
+        envelope('petportal.campaign.sent.v1', {
+          campaignId: campaignMessage().campaignId,
+          clinicId,
+          recipients: 3,
+        }),
+      ),
+    ).toBe('ignored');
+    expect(notifications.repo.rows).toHaveLength(0);
   });
 });

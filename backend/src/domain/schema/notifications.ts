@@ -15,6 +15,7 @@ export const notificationKind = pgEnum('notification_kind', [
   'insight.weight_anomaly',
   'insight.no_show_risk',
   'message.received',
+  'campaign.message',
 ]);
 export type NotificationKind = (typeof notificationKind.enumValues)[number];
 
@@ -24,6 +25,11 @@ export type NotificationData = {
   recordId?: string;
   invoiceId?: string;
   conversationId?: string;
+  deliveryId?: string;
+  campaignId?: string;
+  title?: string;
+  body?: string;
+  link?: string | null;
 };
 
 export const notifications = pgTable(

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/notification.read.v1.schema.json",
+  "title": "petportal.notification.read.v1 data",
+  "description": "A campaign.message notification was marked read, alone or with read-all.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["notificationId", "userId", "deliveryId", "at"],
+  "properties": {
+    "notificationId": { "type": "string", "format": "uuid" },
+    "userId": { "type": "string", "format": "uuid" },
+    "deliveryId": { "type": "string", "format": "uuid" },
+    "at": { "type": "string", "format": "date-time" }
+  }
+}

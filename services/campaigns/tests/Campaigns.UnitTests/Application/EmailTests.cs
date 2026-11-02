@@ -1,0 +1,104 @@
+using Campaigns.Api.Application;
+using Campaigns.Api.Application.Campaigns;
+using Campaigns.Api.Application.Handlers;
+using Campaigns.Api.Application.Mail;
+using Campaigns.Api.Application.Tracking;
+using Campaigns.Api.Domain;
+using Campaigns.UnitTests.Support;
+
+namespace Campaigns.UnitTests.Application;
+
+public sealed class EmailTests
+{
+    private static readonly CampaignsOptions Options = new() { PublicBaseUrl = "https://portal.example/app", DemoMode = true };
+
+    private static TrackingLinks Links() => new(Microsoft.Extensions.Options.Options.Create(Options));
+
+    [Fact]
+    public void Body_paragraphs_are_split_on_blank_lines_and_links_found()
+    {
+        EmailTemplate.Paragraphs("One\nline two\n\n\n  Three  \r\n\r\n").ShouldBe(["One\nline two", "Three"]);
+        EmailTemplate.LinksIn("See https://a.example/x, and https://a.example/x. Also http://b.example/y)").ShouldBe(["https://a.example/x", "http://b.example/y"]);
+    }
+
+    [Fact]
+    public void Rendering_encodes_text_and_routes_every_link_through_the_tracker()
+    {
+        var content = new EmailContent(
+            "North <Paws>",
+            "Hello & welcome",
+            "Hi <b>there</b>\nsecond line\n\nVisit https://example.org/a today.",
+            "Book",
+            "https://portal.example/book",
+            new Uri("https://portal.example/pixel.gif"),
+            new Uri("https://portal.example/unsubscribe"),
+            DemoNotice: true);
+
+        var rendered = EmailTemplate.Render(content, link => "https://track.example/?u=" + Uri.EscapeDataString(link));
+
+        rendered.Html.ShouldContain("North &lt;Paws&gt;");
+        rendered.Html.ShouldContain("Hi &lt;b&gt;there&lt;/b&gt;<br>second line");
+        rendered.Html.ShouldContain("href=\"https://track.example/?u=https%3A%2F%2Fexample.org%2Fa\"");
+        rendered.Html.ShouldContain("href=\"https://track.example/?u=https%3A%2F%2Fportal.example%2Fbook\"");
+        rendered.Html.ShouldContain("https://portal.example/pixel.gif");
+        rendered.Html.ShouldContain("https://portal.example/unsubscribe");
+        rendered.Html.ShouldContain(EmailTemplate.DemoNotice);
+        rendered.Text.ShouldContain("Book: https://track.example/?u=https%3A%2F%2Fportal.example%2Fbook");
+        rendered.Text.ShouldContain("Visit https://track.example/?u=https%3A%2F%2Fexample.org%2Fa today.");
+        rendered.Text.ShouldContain("Unsubscribe from this clinic's campaign emails: https://portal.example/unsubscribe");
+    }
+
+    [Fact]
+    public void Campaign_mail_tracks_opens_clicks_and_unsubscribes_under_the_public_base()
+    {
+        var links = Links();
+        var campaign = TestCampaigns.Draft();
+        campaign.RecordClinicName("North Paws");
+        var delivery = Delivery.Create(campaign.Id, Guid.NewGuid(), "sam@example.test", "Sam Rivera", DeliveryChannel.Email, isTest: true);
+
+        var email = new CampaignMail(links, Microsoft.Extensions.Options.Options.Create(Options)).Compose(campaign, delivery);
+
+        email.Subject.ShouldBe("[Test] Time for a vaccination check");
+        email.FromName.ShouldBe("North Paws");
+        email.FromAddress.ShouldBe("no-reply@petportal.local");
+        email.ToAddress.ShouldBe("sam@example.test");
+        email.Html.ShouldContain($"https://portal.example/app/api/campaigns/t/o/{delivery.Token}.gif");
+        email.Html.ShouldContain($"https://portal.example/app/api/campaigns/t/c/{delivery.Token}?u=https%3A%2F%2Fportal.example%2Fapp%2Fportal%2Fnorth-paws%2Fappointments%2Fnew");
+        email.UnsubscribeUrl.ShouldBe(new Uri($"https://portal.example/app/api/campaigns/t/u/{delivery.Token}"));
+        links.LinksOf(campaign).ShouldBe(["https://portal.example/app/portal/north-paws/appointments/new", "https://example.org/vaccines"]);
+        links.Absolute("https://example.org/x").ShouldBe("https://example.org/x");
+    }
+
+    [Fact]
+    public void Transactional_mail_has_no_pixel_and_no_unsubscribe()
+    {
+        var mail = new CampaignMail(Links(), Microsoft.Extensions.Options.Options.Create(Options));
+
+        var email = mail.Transactional(null, "sam@example.test", "Sam", "Invoice NP-1", "Ready.");
+
+        email.FromName.ShouldBe(CampaignMail.FallbackClinicName);
+        email.UnsubscribeUrl.ShouldBeNull();
+        email.Html.ShouldNotContain("/t/o/");
+        email.Html.ShouldNotContain("Unsubscribe");
+        email.Html.ShouldContain("href=\"https://portal.example/app/\"");
+    }
+
+    [Fact]
+    public void Transactional_texts_use_the_clinic_time_zone_and_currency()
+    {
+        var at = new DateTimeOffset(2026, 11, 3, 9, 0, 0, TimeSpan.Zero);
+
+        TransactionalMail.LocalTime(at, "Europe/Berlin").ShouldBe("Tue 3 Nov at 10:00");
+        TransactionalMail.LocalTime(at, "Mars/Olympus").ShouldBe("Tue 3 Nov at 09:00");
+        TransactionalMail.LocalTime(at, null).ShouldBe("Tue 3 Nov at 09:00");
+        TransactionalMail.Amount(6050, "EUR").ShouldBe("60.50 EUR");
+    }
+
+    [Fact]
+    public void Public_base_keeps_a_trailing_slash()
+    {
+        new CampaignsOptions { PublicBaseUrl = "http://localhost:8080" }.PublicBase.ShouldBe(new Uri("http://localhost:8080/"));
+        CampaignsApplication.IsWebUrl("ftp://x").ShouldBeFalse();
+        CampaignsApplication.IsWebUrl(null).ShouldBeFalse();
+    }
+}

@@ -1,0 +1,18 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000030",
+  "source": "/petportal/campaigns",
+  "type": "petportal.campaign.message.v1",
+  "time": "2026-11-02T09:00:00Z",
+  "subject": "3d000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "deliveryId": "3d000000-0000-4000-8000-000000000001",
+    "campaignId": "3c000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "userId": "0e000000-0000-4000-8000-000000000001",
+    "title": "Time for Max's booster",
+    "body": "Our records show a vaccination is due.\n\nBook a visit in the portal.",
+    "link": "/portal/north-paws/appointments/new"
+  }
+}

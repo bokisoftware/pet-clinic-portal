@@ -11,7 +11,7 @@ import type { CloudEvent } from '../../src/domain/schema/outbox.js';
 import { OutboxRelay } from '../../src/jobs/outbox-relay.job.js';
 import { buildTestApp } from '../helpers/app.js';
 import { authHeader } from '../helpers/auth.js';
-import { manifest, seedAll, seedPet } from '../helpers/seed.js';
+import { manifest, seedAll, seedClinic, seedPet, seedUser } from '../helpers/seed.js';
 
 const CONTRACTS = new URL('../../../contracts/events/', import.meta.url);
 
@@ -28,16 +28,23 @@ const validateAppointment = ajv.compile(loadSchema('appointment.v1.schema.json')
 const validateRecord = ajv.compile(loadSchema('record.created.v1.schema.json'));
 const validatePet = ajv.compile(loadSchema('pet.v1.schema.json'));
 const validateMessage = ajv.compile(loadSchema('message.sent.v1.schema.json'));
+const validateReminder = ajv.compile(loadSchema('appointment.reminder.v1.schema.json'));
+const validateRead = ajv.compile(loadSchema('notification.read.v1.schema.json'));
 
 function assertMatchesContract(envelope: CloudEvent): void {
   expect(validateEnvelope(envelope), JSON.stringify(validateEnvelope.errors)).toBe(true);
-  const validateData = envelope.type.startsWith('petportal.appointment.')
-    ? validateAppointment
-    : envelope.type.startsWith('petportal.pet.')
-      ? validatePet
-      : envelope.type.startsWith('petportal.message.')
-        ? validateMessage
-        : validateRecord;
+  const validateData =
+    envelope.type === 'petportal.appointment.reminder.v1'
+      ? validateReminder
+      : envelope.type === 'petportal.notification.read.v1'
+        ? validateRead
+        : envelope.type.startsWith('petportal.appointment.')
+          ? validateAppointment
+          : envelope.type.startsWith('petportal.pet.')
+            ? validatePet
+            : envelope.type.startsWith('petportal.message.')
+              ? validateMessage
+              : validateRecord;
   expect(validateData(envelope.data), JSON.stringify(validateData.errors)).toBe(true);
 }
 
@@ -66,6 +73,12 @@ describe('domain events through the transactional outbox', () => {
     );
     expect(events.filter((e) => e.topic === 'petportal.records')).toHaveLength(Object.keys(m.records).length);
     expect(events.filter((e) => e.topic === 'petportal.pets')).toHaveLength(Object.keys(m.pets).length);
+    const reminders = await app.deps.db
+      .select()
+      .from(schema.notifications)
+      .where(eq(schema.notifications.kind, 'appointment.reminder'));
+    expect(reminders.length).toBeGreaterThan(0);
+    expect(events.filter((e) => e.topic === 'petportal.notifications')).toHaveLength(reminders.length);
     for (const event of events) {
       assertMatchesContract(event.envelope);
       expect(event.messageKey).toBe(event.envelope.subject);
@@ -264,5 +277,108 @@ describe('domain events through the transactional outbox', () => {
     const rows = await app.deps.db.select().from(schema.outboxEvents);
     expect(rows.some((row) => row.deadAt !== null)).toBe(false);
     expect(rows.some((row) => row.attempts >= DEAD_AFTER_ATTEMPTS)).toBe(true);
+  });
+
+  it('a new appointment reminder notification adds a reminder event with the clinic and the pet', async () => {
+    const appointmentId = manifest().appointments['lunaCheckupConfirmed'] ?? '';
+    await app.deps.db.insert(schema.notifications).values({
+      clinicId: seedClinic('northPaws').id,
+      recipientUserId: seedUser('samRiversNorth').id,
+      kind: 'appointment.reminder',
+      title: 'Reminder',
+      body: 'Soon',
+      data: { appointmentId, petId: seedPet('luna').id },
+    });
+    const last = (await outbox()).at(-1);
+    expect(last).toMatchObject({ topic: 'petportal.notifications', messageKey: appointmentId });
+    expect(last?.envelope.type).toBe('petportal.appointment.reminder.v1');
+    expect(last?.envelope.data).toMatchObject({
+      appointmentId,
+      clinicId: seedClinic('northPaws').id,
+      clinicName: seedClinic('northPaws').name,
+      clinicTimezone: 'Europe/Berlin',
+      petId: seedPet('luna').id,
+      petName: 'Luna',
+      ownerUserId: seedUser('samRiversNorth').id,
+    });
+    if (last) assertMatchesContract(last.envelope);
+
+    const before = (await outbox()).length;
+    await app.deps.db.insert(schema.notifications).values({
+      clinicId: seedClinic('northPaws').id,
+      recipientUserId: seedUser('samRiversNorth').id,
+      kind: 'appointment.reminder',
+      title: 'Reminder',
+      body: 'Unknown appointment',
+      data: { appointmentId: '00000000-0000-4000-8000-0000000000ff' },
+    });
+    expect(await outbox()).toHaveLength(before);
+  });
+
+  async function campaignNotification(deliveryId: string) {
+    const [row] = await app.deps.db
+      .insert(schema.notifications)
+      .values({
+        clinicId: seedClinic('northPaws').id,
+        recipientUserId: seedUser('miaWalker').id,
+        kind: 'campaign.message',
+        title: 'Time for a vaccination check',
+        body: 'Book a visit.',
+        data: {
+          deliveryId,
+          campaignId: '00000000-0000-4000-8000-00000000c001',
+          title: 'Time for a vaccination check',
+          body: 'Book a visit.',
+          link: null,
+        },
+      })
+      .returning();
+    if (!row) throw new Error('notification not inserted');
+    return row;
+  }
+
+  const readEvents = async () =>
+    (await outbox()).filter((e) => e.envelope.type === 'petportal.notification.read.v1');
+
+  it('marking a campaign message read adds one notification.read event; reading it again adds none', async () => {
+    const deliveryId = '00000000-0000-4000-8000-00000000d001';
+    const notification = await campaignNotification(deliveryId);
+    const read = () =>
+      app.inject({
+        method: 'POST',
+        url: `/api/v1/notifications/${notification.id}/read`,
+        headers: authHeader(app, 'miaWalker'),
+      });
+    expect((await read()).statusCode).toBe(200);
+    const events = await readEvents();
+    expect(events).toHaveLength(1);
+    const event = events[0];
+    expect(event).toMatchObject({ topic: 'petportal.notifications', messageKey: notification.id });
+    expect(event?.envelope.data).toMatchObject({
+      notificationId: notification.id,
+      userId: seedUser('miaWalker').id,
+      deliveryId,
+    });
+    if (event) assertMatchesContract(event.envelope);
+    await read();
+    expect(await readEvents()).toHaveLength(1);
+  });
+
+  it('read-all adds one event per unread campaign message and none for other kinds', async () => {
+    await campaignNotification('00000000-0000-4000-8000-00000000d002');
+    await campaignNotification('00000000-0000-4000-8000-00000000d003');
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/notifications/read-all',
+      headers: authHeader(app, 'miaWalker'),
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json<{ marked: number }>().marked).toBeGreaterThan(2);
+    const events = await readEvents();
+    expect(events.map((e) => e.envelope.data['deliveryId']).sort()).toEqual([
+      '00000000-0000-4000-8000-00000000d002',
+      '00000000-0000-4000-8000-00000000d003',
+    ]);
+    for (const event of events) assertMatchesContract(event.envelope);
   });
 });

@@ -23,7 +23,7 @@ jobs:
       - run: docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm --no-deps --entrypoint sh e2e -c "pnpm typecheck && pnpm lint"
 
   platform:
-    name: Playwright on the full platform (Kafka, billing, insights, documents)
+    name: Playwright on the full platform (Kafka, billing, campaigns, insights, documents)
     if: github.event_name != 'pull_request'
     needs: static
     runs-on: ubuntu-latest

@@ -1,0 +1,15 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000032",
+  "source": "/petportal/api",
+  "type": "petportal.notification.read.v1",
+  "time": "2026-11-02T10:15:00Z",
+  "subject": "3e000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "notificationId": "3e000000-0000-4000-8000-000000000001",
+    "userId": "0e000000-0000-4000-8000-000000000001",
+    "deliveryId": "3d000000-0000-4000-8000-000000000001",
+    "at": "2026-11-02T10:15:00Z"
+  }
+}

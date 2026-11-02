@@ -22,7 +22,7 @@ COPY --chown=node:node public ./public
 RUN pnpm build
 
 FROM nginx:alpine AS runtime
-ENV API_UPSTREAM=api BILLING_UPSTREAM=billing INSIGHTS_UPSTREAM=insights DOCUMENTS_UPSTREAM=documents DOCUMENTS_PORT=8000 DNS_RESOLVER=127.0.0.11
+ENV API_UPSTREAM=api BILLING_UPSTREAM=billing CAMPAIGNS_UPSTREAM=campaigns CAMPAIGNS_PORT=8080 INSIGHTS_UPSTREAM=insights DOCUMENTS_UPSTREAM=documents DOCUMENTS_PORT=8000 DNS_RESOLVER=127.0.0.11
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 EXPOSE 80

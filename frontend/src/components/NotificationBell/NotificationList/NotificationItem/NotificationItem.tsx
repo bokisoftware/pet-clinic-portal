@@ -18,6 +18,7 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   'insight.weight_anomaly': 'Weight change',
   'insight.no_show_risk': 'Likely no-show',
   'message.received': 'Message',
+  'campaign.message': 'From your clinic',
 };
 
 export function kindLabel(kind: NotificationKind): string {

@@ -8,6 +8,7 @@ import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js';
 import type { ConsumedEventsRepo } from '../domain/repositories/outbox.repository.js';
 import type { OwnersRepo } from '../domain/repositories/owners.repository.js';
 import type { PetsRepo } from '../domain/repositories/pets.repository.js';
+import type { UsersRepo } from '../domain/repositories/users.repository.js';
 import type { Pet } from '../domain/schema/pets.js';
 import type { NotificationsService, NotifyInput } from './notifications.service.js';
 
@@ -50,6 +51,16 @@ const NoShowRisk = Type.Object({
   probability: Type.Number(),
 });
 
+const CampaignMessage = Type.Object({
+  deliveryId: UUID,
+  campaignId: UUID,
+  clinicId: UUID,
+  userId: UUID,
+  title: Type.String({ minLength: 1, maxLength: 200 }),
+  body: Type.String({ maxLength: 5000 }),
+  link: Type.Union([Type.String({ maxLength: 2000 }), Type.Null()]),
+});
+
 export type PlatformEventOutcome = 'handled' | 'duplicate' | 'stale' | 'ignored' | 'invalid';
 
 export const NOTIFY_WITHIN_MS = 7 * DAY_MS;
@@ -63,6 +74,7 @@ export class PlatformEventsService {
     private readonly appointments: AppointmentsRepo,
     private readonly clinics: ClinicsRepo,
     private readonly clock: Clock,
+    private readonly users: Pick<UsersRepo, 'findById'>,
   ) {}
 
   async handle(raw: string): Promise<PlatformEventOutcome> {
@@ -77,7 +89,8 @@ export class PlatformEventsService {
     const known =
       event.type === 'petportal.invoice.issued.v1' ||
       event.type === 'petportal.insight.weight_anomaly.v1' ||
-      event.type === 'petportal.insight.no_show_risk.v1';
+      event.type === 'petportal.insight.no_show_risk.v1' ||
+      event.type === 'petportal.campaign.message.v1';
     if (!known) return 'ignored';
     const at = Date.parse(event.time);
     if (Number.isNaN(at) || this.clock.now().getTime() - at > NOTIFY_WITHIN_MS) return 'stale';
@@ -87,7 +100,9 @@ export class PlatformEventsService {
         ? await this.invoiceIssued(event.data)
         : event.type === 'petportal.insight.weight_anomaly.v1'
           ? await this.weightAnomaly(event.data)
-          : await this.noShowRisk(event.data);
+          : event.type === 'petportal.insight.no_show_risk.v1'
+            ? await this.noShowRisk(event.data)
+            : await this.campaignMessage(event.data);
     if (typeof notification === 'string') return notification;
     const created = await this.notifications.deliver({ ...notification, dedupeKey: `event:${event.id}` });
     await this.consumed.markConsumed(event.id, event.type);
@@ -143,6 +158,28 @@ export class PlatformEventsService {
       title: 'Likely no-show',
       body: `${formatWhen(appointment.startsAt, clinic.timezone)}: ${Math.round(data.probability * 100)}% chance the patient does not come. A reminder call helps.`,
       data: { appointmentId: data.appointmentId },
+    };
+  }
+
+  private async campaignMessage(
+    data: unknown,
+  ): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
+    if (!Value.Check(CampaignMessage, data)) return 'invalid';
+    const user = await this.users.findById(data.userId);
+    if (!user?.isActive) return 'ignored';
+    return {
+      clinicId: data.clinicId,
+      recipientUserId: data.userId,
+      kind: 'campaign.message',
+      title: data.title,
+      body: data.body,
+      data: {
+        deliveryId: data.deliveryId,
+        campaignId: data.campaignId,
+        title: data.title,
+        body: data.body,
+        link: data.link,
+      },
     };
   }
 }

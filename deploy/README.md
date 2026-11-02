@@ -9,15 +9,17 @@ uses:
   `docker-compose.telemetry.yml` (ADR 0025), the k8s `telemetry` component and the Podman
   telemetry pods. Its `kustomization.yaml` turns the files into ConfigMaps.
 
-Both run the same seven workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
-insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
+Both run the same nine workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
+campaigns, Mailpit (catches every email; reachable only inside the cluster), insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
 runs with `AI_PROVIDER=fake`, so nothing needs a GPU. Insights AI features (records import) and
 the api assistant need the local models, which are optional.
+Links in campaign emails use `PUBLIC_BASE_URL` from `base/campaigns.env`
+(`http://petportal.localtest.me:18080`); the cluster overlay sets `https://petportal.example.com`.
 
 ## Images
 
-The manifests use `petportal/api`, `petportal/web`, `petportal/billing`, `petportal/insights`
-and `petportal/documents`. `make kube-images` builds them through compose and tags
+The manifests use `petportal/api`, `petportal/web`, `petportal/billing`, `petportal/campaigns`,
+`petportal/insights` and `petportal/documents` (and `axllent/mailpit` from Docker Hub). `make kube-images` builds them through compose and tags
 `petportal-kube-<name>` as `petportal/<name>:local`.
 
 The host has no buildx, and the api and web Dockerfiles use `RUN --mount=type=cache`, which the
@@ -30,12 +32,12 @@ With Podman: `make podman-images`.
 
 | Path | What |
 |---|---|
-| `k8s/base` | Namespace `petportal`, Postgres and Kafka StatefulSets with PVCs, api, billing, insights, documents and web Deployments and Services, the `migrate` Job, an Ingress for `petportal.localtest.me`, a PodDisruptionBudget for web, ConfigMaps and the Secret |
+| `k8s/base` | Namespace `petportal`, Postgres and Kafka StatefulSets with PVCs, api, billing, campaigns, Mailpit, insights, documents and web Deployments and Services, the `migrate` Job, an Ingress for `petportal.localtest.me`, a PodDisruptionBudget for web, ConfigMaps and the Secret |
 | `k8s/components/seed` | The demo `seed` Job (runs the migrations in an init container first) |
 | `k8s/components/local-models` | llm, embed and rerank (llama.cpp, CUDA) and the api settings that point at them |
 | `k8s/components/api-scaling` | HorizontalPodAutoscaler (2 to 4) and PodDisruptionBudget for the api |
 | `k8s/components/demo` | Public demo mode for the api: `DEMO_MODE`, `TRUST_PROXY`, `JWT_ACCESS_TTL=15m` (shorter than the 120 minute lease), the `DEMO_*` limits, and Turnstile keys and the IP salt from the Secret `petportal-demo` |
-| `k8s/components/telemetry` | OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana (configs from `telemetry/`), and the `OTEL_*` settings for api, billing, insights and documents |
+| `k8s/components/telemetry` | OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana (configs from `telemetry/`), and the `OTEL_*` settings for api, billing, campaigns, insights and documents |
 | `k8s/overlays/local` | kind: images `:local`, seed, ingress-nginx, one web replica, `COOKIE_SECURE=false`, dev secrets |
 | `k8s/overlays/local-demo` | `local` plus the demo component and a dev `petportal-demo` Secret (no Turnstile) |
 | `k8s/overlays/local-telemetry` | `local` plus the telemetry component |
@@ -46,7 +48,7 @@ Every workload runs as a non-root user with a read-only root filesystem, no capa
 image filesystem. nginx runs as uid 101 on port 80 through the pod sysctl
 `net.ipv4.ip_unprivileged_port_start=0`.
 
-Probes: api `GET /health`; billing, insights and documents `GET /health` for readiness and a TCP check for
+Probes: api `GET /health`; billing, campaigns, insights and documents `GET /health` for readiness and a TCP check for
 liveness, because their `/health` fails while Postgres is down and a restart would not help;
 Postgres `pg_isready`; Kafka `kafka-broker-api-versions.sh` for readiness.
 
@@ -78,7 +80,7 @@ connections, which fails the Ingress. By hand:
 
 ```sh
 kind create cluster --name petportal --config deploy/k8s/overlays/local/kind-cluster.yaml
-kind load docker-image --name petportal petportal/api:local petportal/web:local petportal/billing:local petportal/insights:local petportal/documents:local
+kind load docker-image --name petportal petportal/api:local petportal/web:local petportal/billing:local petportal/campaigns:local petportal/insights:local petportal/documents:local
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
 kubectl -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s
 kubectl -n petportal delete job migrate seed --ignore-not-found
@@ -154,7 +156,7 @@ exists: `kubectl -n petportal delete job migrate --ignore-not-found`.
 ## Secrets
 
 The Secret `petportal-secrets` holds `POSTGRES_PASSWORD`, `JWT_SECRET` (at least 16 characters;
-the same value signs and verifies tokens in api, billing, insights and documents) and `AI_API_KEY` (optional).
+the same value signs and verifies tokens in api, billing, campaigns, insights and documents) and `AI_API_KEY` (optional).
 The base generates it from `k8s/base/secrets.env.example`, which holds placeholders. Each overlay
 replaces it with `secretGenerator` and `behavior: replace`: `overlays/local/secrets.dev.env` holds
 the dev values used by compose, `overlays/cluster/secrets.env` is created by hand and never
@@ -169,7 +171,7 @@ The api runs one replica. Socket.io has no cross-instance adapter and the browse
 with long polling, so more replicas need sticky sessions and an adapter before realtime
 notifications work everywhere. `components/api-scaling` adds the HPA, a PDB and
 `sessionAffinity: ClientIP` on the api Service for when that is in place; the HPA needs
-metrics-server. Billing and insights run one replica each: both run schedulers and insights trains
+metrics-server. Billing, campaigns and insights run one replica each: all three run schedulers (campaigns' dispatcher also holds an advisory lock, so a second replica would wait) and insights trains
 its model in process. Postgres and Kafka are single instances.
 
 ## Local models

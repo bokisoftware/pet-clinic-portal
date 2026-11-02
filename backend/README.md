@@ -68,6 +68,31 @@ unknown figure, or contain a number that is not in their figure's facts, are dro
 three are topped up from rules, and a model failure falls back to rule findings. The analysis is
 cached per clinic, period and day, except when it came from the budget fallback or the rules.
 
+**Campaigns (api side):** the campaigns service (`services/campaigns`) sends clinic campaigns and
+reads the people it needs from the api with a service token. `POST /api/v1/internal/campaign-audience`
+takes `{ clinicId, filter }` (`species`, `vaccinationDue`, `noVisitForMonths`, `upcomingAppointment`,
+all optional, all must hold) and returns the clinic name and its active owners the filter selects,
+sorted by name: `vaccinationDue` means the latest record of a vaccine for a pet that is not archived
+falls due within 30 days or is overdue, `noVisitForMonths` that none of the owner's pets had a
+completed visit in that many months, `upcomingAppointment` a requested or confirmed visit still
+ahead (`CampaignAudienceRepository`). `GET /api/v1/internal/users/{id}/contact` returns one user's
+email, name, role, clinic and clinic name, manager and active flags. Both refuse anything but a
+service token. Migration `0026_campaign_messages` adds the `campaign.message` notification kind and
+two triggers on `notifications`: marking a `campaign.message` read (alone or with read-all) writes
+`petportal.notification.read.v1` `{ notificationId, userId, deliveryId, at }`, and every new
+`appointment.reminder` writes `petportal.appointment.reminder.v1` (appointment, clinic and its name
+and time zone, pet, owner, start), both to the topic `petportal.notifications`. The `api` consumer
+group also reads `petportal.campaigns`: `petportal.campaign.message.v1` becomes a `campaign.message`
+notification for that user in that clinic (data `{ deliveryId, campaignId, title, body, link }`),
+pushed over the socket like the other kinds; messages older than seven days, for unknown or
+inactive users, and `petportal.campaign.sent.v1` are skipped. `POST /api/v1/campaigns/draft`
+(`{ clinicId, goal }`, goal up to 300 characters; administrators for any clinic, managers for their
+own) asks the `campaign-draft` agent for `{ name, subject, body, ctaLabel, ctaPath }`. The agent is
+given the clinic's owner-portal pages (book a visit, pets, appointments, invoices, messages,
+assistant); a path it was not given becomes the booking page, Markdown is stripped and every field
+is capped (80, 120, 2000 and 40 characters). In the demo it counts against the AI budget and falls
+back to the fake provider's fixed draft.
+
 **Run alone:** `make up` starts the dev stack with the api in watch mode on port 3000
 (`API_DEV_PORT`); it needs `backend/.env` (copy `backend/.env.example`). `make test` runs the unit
 tests (`src/**/*.test.ts`), `make test-int` the integration tests in `test/integration/` against a
@@ -76,7 +101,8 @@ disposable Postgres, `make coverage` both with minimums (92% lines and statement
 dev database. OpenAPI docs are at `/api/docs`; `make openapi` exports `openapi.json` and
 `make client` regenerates the typed web client.
 
-**Worth reading:** `src/domain/migrations/0006_event_triggers.sql` (outbox triggers),
+**Worth reading:** `src/domain/migrations/0006_event_triggers.sql` (outbox triggers; `0026` adds the
+notification triggers),
 `src/jobs/outbox-relay.job.ts`, `src/jobs/event-platform.ts` (topics and the `api` consumer
 group), `src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing),
 `src/common/ai/budgeted.provider.ts`, `src/services/appointments.service.ts` (booking rules, the pre-visit brief, home-care instructions drafted from the visit's records and the owner's preparation notes cached for a day).

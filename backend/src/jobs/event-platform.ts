@@ -20,8 +20,9 @@ export const PRODUCED_TOPICS: TopicSpec[] = [
   { topic: 'petportal.records', partitions: TOPIC_PARTITIONS },
   { topic: 'petportal.pets', partitions: TOPIC_PARTITIONS },
   { topic: 'petportal.messages', partitions: TOPIC_PARTITIONS },
+  { topic: 'petportal.notifications', partitions: TOPIC_PARTITIONS },
 ];
-export const CONSUMED_TOPICS = ['petportal.billing', 'petportal.insights'];
+export const CONSUMED_TOPICS = ['petportal.billing', 'petportal.insights', 'petportal.campaigns'];
 export const CONSUMER_GROUP = 'api';
 
 export type EventPlatformDeps = { outbox: OutboxRepo; platformEvents: PlatformEventsService };

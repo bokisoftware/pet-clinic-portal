@@ -54,6 +54,7 @@ services:
       - ./frontend/.prettierignore:/app/.prettierignore
       - ./backend/openapi.json:/backend/openapi.json:ro
       - ./services/billing/openapi.json:/services/billing/openapi.json:ro
+      - ./services/campaigns/openapi.json:/services/campaigns/openapi.json:ro
       - ./services/insights/openapi.json:/services/insights/openapi.json:ro
       - ./services/documents/openapi.json:/services/documents/openapi.json:ro
       - web_node_modules:/app/node_modules
@@ -67,12 +68,17 @@ services:
     environment:
       VITE_API_PROXY: "http://api:3000"
       VITE_BILLING_PROXY: "http://billing:8080"
+      VITE_CAMPAIGNS_PROXY: "http://campaigns:8080"
       VITE_INSIGHTS_PROXY: "http://insights:8000"
       VITE_DOCUMENTS_PROXY: "http://documents:8000"
       VITE_DEMO_ADMIN: "true"
       VITE_HMR_CLIENT_PORT: "${WEB_DEV_PORT:-5173}"
     depends_on:
       api: { condition: service_started }
+
+  campaigns:
+    environment:
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:${WEB_DEV_PORT:-5173}}
 
 volumes:
   api_node_modules:

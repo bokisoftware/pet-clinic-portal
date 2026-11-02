@@ -4609,6 +4609,240 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/internal/campaign-audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The active owners of a clinic that a campaign audience filter selects (service token only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        clinicId: string;
+                        /** CampaignAudienceFilter */
+                        filter: {
+                            species?: ("dog" | "cat" | "rabbit" | "bird" | "reptile" | "other")[];
+                            vaccinationDue?: boolean;
+                            noVisitForMonths?: number;
+                            upcomingAppointment?: boolean;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            clinicName: string;
+                            recipients: {
+                                /** Format: uuid */
+                                userId: string;
+                                /** Format: uuid */
+                                ownerId: string;
+                                email: string;
+                                displayName: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/internal/users/{id}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Email, name, role, clinic and manager flag of one user (service token only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            userId: string;
+                            email: string;
+                            displayName: string;
+                            role: "owner" | "vet" | "admin";
+                            clinicId: string | null;
+                            clinicName: string | null;
+                            isManager: boolean;
+                            isActive: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/internal/appointments/{id}/report-data": {
         parameters: {
             query?: never;
@@ -9007,7 +9241,7 @@ export interface paths {
                                 clinicId: string;
                                 /** Format: uuid */
                                 recipientUserId: string;
-                                kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created" | "invoice.issued" | "insight.weight_anomaly" | "insight.no_show_risk" | "message.received";
+                                kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created" | "invoice.issued" | "insight.weight_anomaly" | "insight.no_show_risk" | "message.received" | "campaign.message";
                                 title: string;
                                 body: string;
                                 data: {
@@ -9021,6 +9255,13 @@ export interface paths {
                                     invoiceId?: string;
                                     /** Format: uuid */
                                     conversationId?: string;
+                                    /** Format: uuid */
+                                    deliveryId?: string;
+                                    /** Format: uuid */
+                                    campaignId?: string;
+                                    title?: string;
+                                    body?: string;
+                                    link?: string | null;
                                 };
                                 readAt: string | null;
                                 /** Format: date-time */
@@ -9222,7 +9463,7 @@ export interface paths {
                             clinicId: string;
                             /** Format: uuid */
                             recipientUserId: string;
-                            kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created" | "invoice.issued" | "insight.weight_anomaly" | "insight.no_show_risk" | "message.received";
+                            kind: "appointment.requested" | "appointment.confirmed" | "appointment.cancelled" | "appointment.completed" | "appointment.reminder" | "vaccination.due" | "record.created" | "invoice.issued" | "insight.weight_anomaly" | "insight.no_show_risk" | "message.received" | "campaign.message";
                             title: string;
                             body: string;
                             data: {
@@ -9236,6 +9477,13 @@ export interface paths {
                                 invoiceId?: string;
                                 /** Format: uuid */
                                 conversationId?: string;
+                                /** Format: uuid */
+                                deliveryId?: string;
+                                /** Format: uuid */
+                                campaignId?: string;
+                                title?: string;
+                                body?: string;
+                                link?: string | null;
                             };
                             readAt: string | null;
                             /** Format: date-time */
@@ -11246,6 +11494,146 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft a campaign with AI from a one-line goal (administrators and clinic managers) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        clinicId: string;
+                        goal: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            name: string;
+                            subject: string;
+                            body: string;
+                            ctaLabel: string;
+                            ctaPath: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    path: string;
+                                    message: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;

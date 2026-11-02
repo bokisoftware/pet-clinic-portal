@@ -10,10 +10,10 @@ updates:
     directories: [/services/shared, /services/insights, /services/documents]
     schedule: { interval: weekly }
   - package-ecosystem: nuget
-    directory: /services/billing
+    directories: [/services/billing, /services/campaigns]
     schedule: { interval: weekly }
   - package-ecosystem: docker
-    directories: [/backend, /frontend, /services/billing/src/Billing.Api, /services/insights, /services/documents]
+    directories: [/backend, /frontend, /services/billing/src/Billing.Api, /services/campaigns/src/Campaigns.Api, /services/insights, /services/documents]
     schedule: { interval: monthly }
   - package-ecosystem: docker-compose
     directory: /

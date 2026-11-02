@@ -16,6 +16,8 @@ images:
     newTag: local
   - name: petportal/billing
     newTag: local
+  - name: petportal/campaigns
+    newTag: local
   - name: petportal/insights
     newTag: local
   - name: petportal/documents

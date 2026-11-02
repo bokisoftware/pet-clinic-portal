@@ -8,3 +8,7 @@ services:
       DEMO_TRUST_CF_IP: ${DEMO_TRUST_CF_IP:-false}
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+
+  campaigns:
+    environment:
+      DEMO_MODE: "true"

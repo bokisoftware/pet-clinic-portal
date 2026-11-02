@@ -27,7 +27,7 @@ ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
 .PHONY: help up serve down reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
-        coverage demo-reset demo-assets seedgen seedgen-check meddata meddata-check \
+        coverage demo-reset mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
         kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
@@ -39,13 +39,13 @@ backend/.env:
 up: backend/.env ## db + kafka + local models + api (watch) + web (vite); TELEMETRY=1 adds the telemetry stack, ERRORS=1 GlitchTip
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d $(ERRORS_SERVICES))
-	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui billing insights documents llm embed rerank api web
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank api web
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
-	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka billing insights documents llm embed rerank
+	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
 	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
@@ -53,7 +53,7 @@ serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0
 down: ## stop everything
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform down --remove-orphans
 
-reset: backend/.env ## drop the databases and Kafka, start db, migrate, seed (billing and insights rebuild from the replayed events)
+reset: backend/.env ## drop the databases, Kafka and the Mailpit mailbox, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events)
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans
 	$(COMPOSE_DEV) up -d db
 	$(MAKE) migrate
@@ -90,14 +90,14 @@ seed: backend/.env ## load seed data (idempotent)
 openapi: backend/.env ## export backend/openapi.json
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export
 
-client: ## generate the typed API clients from the backend, billing, insights and documents OpenAPI documents
+client: ## generate the typed API clients from the backend, billing, campaigns, insights and documents OpenAPI documents
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
 
 openapi-check: openapi ## fail if openapi.json is stale
 	git diff --exit-code backend/openapi.json
 
 client-check: client ## fail if the generated client is stale
-	git diff --exit-code frontend/src/api/client.generated.ts frontend/src/api/billing.generated.ts frontend/src/api/insights.generated.ts frontend/src/api/documents.generated.ts
+	git diff --exit-code frontend/src/api/client.generated.ts frontend/src/api/billing.generated.ts frontend/src/api/campaigns.generated.ts frontend/src/api/insights.generated.ts frontend/src/api/documents.generated.ts
 
 job-vaccination-reminders: ## run the vaccination reminder job once
 	$(COMPOSE_DEV) exec api pnpm job vaccination-reminders
@@ -127,7 +127,7 @@ test-e2e: ## playwright against the production images (api + web, fake AI, demo 
 	$(E2E_COMPOSE) up --build --abort-on-container-exit --exit-code-from e2e e2e; \
 	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
 
-test-e2e-platform: ## playwright against api + web + Kafka, billing, insights and documents (tests/platform)
+test-e2e-platform: ## playwright against api + web + Kafka, billing, campaigns, Mailpit, insights and documents (tests/platform)
 	mkdir -p e2e/report/platform
 	$(E2E_PLATFORM_COMPOSE) up --build --abort-on-container-exit --exit-code-from e2e-platform e2e-platform; \
 	status=$$?; $(E2E_PLATFORM_COMPOSE) down -v --remove-orphans; exit $$status
@@ -156,18 +156,26 @@ ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px in
 	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-5173} -e TOUR_AI=$${TOUR_AI:-0} \
 		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
 
-coverage: ## coverage with enforced minimums for every package (billing needs the .NET 10 SDK, insights and documents need uv)
+coverage: ## coverage with enforced minimums for every package (billing and campaigns need the .NET 10 SDK, insights and documents need uv)
 	$(COMPOSE_TEST) --profile test run --rm backend-test pnpm test:coverage
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm test:coverage
 	cd services/billing && MIN_LINE_COVERAGE=90 ./coverage.sh
+	cd services/campaigns && MIN_LINE_COVERAGE=90 ./coverage.sh
 	$(MAKE) -C services/insights check
 	$(MAKE) -C services/documents check
 	$(MAKE) seedgen-check
 	$(MAKE) meddata-check
 
-demo-reset: ## nightly demo reset: rebuild every sandbox from the seed and serve again (cron: 0 3 * * * UTC)
+demo-reset: ## nightly demo reset: empty the Mailpit mailbox, rebuild every sandbox from the seed and serve again (cron: 0 3 * * * UTC)
+	$(MAKE) mail-clear
 	$(MAKE) reset
 	$(MAKE) serve
+
+mail-clear: ## delete every message in the Mailpit mailbox (DELETE /api/v1/messages); a no-op when Mailpit is not running
+	-curl -fsS -X DELETE http://127.0.0.1:$${MAILPIT_PORT:-8025}/api/v1/messages && echo
+
+campaigns-openapi: ## write services/campaigns/openapi.json from the document the service serves in its integration test host (needs the .NET 10 SDK and Docker)
+	cd services/campaigns && UPDATE_OPENAPI=1 dotnet test tests/Campaigns.IntegrationTests --filter OpenApi_document
 
 demo-assets: ## render the sample referral letter the demo offers for records import
 	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
@@ -220,7 +228,7 @@ prod-build: ## build the runtime images (through compose, which uses BuildKit) a
 KIND         ?= kind
 KUBECTL      ?= kubectl
 KIND_CLUSTER ?= petportal
-KUBE_IMAGES  := api web billing insights documents
+KUBE_IMAGES  := api web billing campaigns insights documents
 INGRESS_NGINX := https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
 KUBECONFORM  := ghcr.io/yannh/kubeconform:v0.7.0
 KUBE_VERSION := 1.34.0
@@ -254,6 +262,7 @@ podman-images: ## build the runtime images with podman as petportal/<name>:local
 	podman build --target runtime -t petportal/api:local backend
 	podman build --target runtime -t petportal/web:local frontend
 	podman build -t petportal/billing:local -f services/billing/src/Billing.Api/Dockerfile services/billing
+	podman build -t petportal/campaigns:local -f services/campaigns/src/Campaigns.Api/Dockerfile services/campaigns
 	podman build -t petportal/insights:local -f services/insights/Dockerfile services
 	podman build -t petportal/documents:local -f services/documents/Dockerfile services
 

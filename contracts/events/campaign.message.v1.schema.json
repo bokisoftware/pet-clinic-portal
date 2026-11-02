@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/campaign.message.v1.schema.json",
+  "title": "petportal.campaign.message.v1 data",
+  "description": "An in-app campaign message for one recipient. The api turns it into a campaign.message notification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deliveryId", "campaignId", "clinicId", "userId", "title", "body", "link"],
+  "properties": {
+    "deliveryId": { "type": "string", "format": "uuid" },
+    "campaignId": { "type": "string", "format": "uuid" },
+    "clinicId": { "type": "string", "format": "uuid" },
+    "userId": { "type": "string", "format": "uuid" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "body": { "type": "string", "maxLength": 5000 },
+    "link": { "type": ["string", "null"], "maxLength": 2000 }
+  }
+}

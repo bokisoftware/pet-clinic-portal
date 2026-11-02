@@ -311,6 +311,31 @@ export class FakeProvider implements ModelProvider {
       return { text: JSON.stringify(json), json, usage };
     }
 
+    if (agent === 'campaign-draft') {
+      const goal = str(context['goal']);
+      const paths: unknown[] = Array.isArray(context['paths']) ? context['paths'] : [];
+      const pathOf = (index: number) => {
+        const entry = paths[index];
+        return isRecord(entry) ? str(entry['path']) : '';
+      };
+      const json = /vaccin|booster|check-?up|visit/i.test(goal)
+        ? {
+            name: 'Vaccination reminder',
+            subject: 'Time for a vaccination check',
+            body: 'Our records show that a vaccination for your pet is due or overdue. Keeping vaccinations up to date protects your pet and the animals around it.\n\nBook a visit in the portal and we will check what is needed.',
+            ctaLabel: 'Book a visit',
+            ctaPath: pathOf(0),
+          }
+        : {
+            name: 'Clinic news',
+            subject: 'News from your clinic',
+            body: 'We have a few updates for you and your pet this month.\n\nOpen the portal to see your pets and their records.',
+            ctaLabel: 'See your pets',
+            ctaPath: pathOf(1),
+          };
+      return { text: JSON.stringify(json), json, usage };
+    }
+
     if (agent === 'patient-synopsis') {
       const records: unknown[] = parseJsonArray(lastUser(req));
       return { text: `${records.length} records on file.\nNo red flags in the scripted history.`, usage };

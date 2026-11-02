@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 
 const apiProxy = process.env['VITE_API_PROXY'] ?? 'http://localhost:3000';
 const billingProxy = process.env['VITE_BILLING_PROXY'] ?? 'http://localhost:8080';
+const campaignsProxy = process.env['VITE_CAMPAIGNS_PROXY'] ?? 'http://localhost:8082';
 const insightsProxy = process.env['VITE_INSIGHTS_PROXY'] ?? 'http://localhost:8000';
 const documentsProxy = process.env['VITE_DOCUMENTS_PROXY'] ?? 'http://localhost:8001';
 process.env['VITE_APP_VERSION'] ??= process.env['npm_package_version'] ?? 'unknown';
@@ -20,6 +21,7 @@ export default defineConfig({
     hmr: { clientPort: hmrClientPort },
     proxy: {
       '/api/billing': { target: billingProxy, changeOrigin: false },
+      '/api/campaigns': { target: campaignsProxy, changeOrigin: false },
       '/api/insights': { target: insightsProxy, changeOrigin: false },
       '/api/documents': { target: documentsProxy, changeOrigin: false },
       '/api': { target: apiProxy, changeOrigin: false },

@@ -5,6 +5,10 @@ configMapGenerator:
   - name: api-config
     behavior: merge
     envs: [demo.env]
+  - name: campaigns-config
+    behavior: merge
+    literals:
+      - DEMO_MODE=true
 
 patches:
   - path: api-demo-secrets.yaml

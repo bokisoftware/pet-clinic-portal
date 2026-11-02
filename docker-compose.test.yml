@@ -180,6 +180,45 @@ services:
       kafka-e2e: { condition: service_healthy }
     profiles: [e2e-platform]
 
+  mailpit-e2e:
+    image: axllent/mailpit:v1.27
+    expose: ["1025", "8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    profiles: [e2e-platform]
+
+  campaigns-e2e:
+    build:
+      context: ./services/campaigns
+      dockerfile: src/Campaigns.Api/Dockerfile
+    environment:
+      JWT_SECRET: test-secret-test-secret-test-secret
+      ConnectionStrings__Campaigns: Host=db-test;Database=campaigns;Username=pet_portal;Password=pet_portal
+      Kafka__BootstrapServers: kafka-e2e:9092
+      Kafka__OutboxPollMilliseconds: "200"
+      Campaigns__ApiBaseUrl: http://api-platform-e2e:3000
+      Campaigns__DispatchIntervalSeconds: "2"
+      Mail__SmtpHost: mailpit-e2e
+      Mail__SmtpPort: "1025"
+      Mail__MailpitUrl: http://mailpit-e2e:8025
+      PUBLIC_BASE_URL: http://web-platform-e2e
+      DEMO_MODE: "true"
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "dotnet", "Campaigns.Api.dll", "--health"]
+      interval: 3s
+      timeout: 5s
+      start_period: 30s
+      retries: 40
+    depends_on:
+      db-test: { condition: service_healthy }
+      kafka-e2e: { condition: service_healthy }
+      mailpit-e2e: { condition: service_healthy }
+    profiles: [e2e-platform]
+
   insights-e2e:
     build: { context: ./services, dockerfile: insights/Dockerfile }
     environment:
@@ -228,11 +267,13 @@ services:
     environment:
       API_UPSTREAM: api-platform-e2e
       BILLING_UPSTREAM: billing-e2e
+      CAMPAIGNS_UPSTREAM: campaigns-e2e
       INSIGHTS_UPSTREAM: insights-e2e
       DOCUMENTS_UPSTREAM: documents-e2e
     depends_on:
       api-platform-e2e: { condition: service_healthy }
       billing-e2e: { condition: service_healthy }
+      campaigns-e2e: { condition: service_healthy }
       insights-e2e: { condition: service_healthy }
       documents-e2e: { condition: service_healthy }
     profiles: [e2e-platform]
@@ -261,7 +302,7 @@ services:
       - sh
       - -c
       - |
-        groups="--group api --group billing --group insights --group documents"
+        groups="--group api --group billing --group insights --group documents --group campaigns"
         state() {
           /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka-e2e:9092 --describe $$groups 2>/dev/null \
             | awk '$$3 ~ /^[0-9]+$$/ { rows++; if ($$4 == "-") { if ($$5 > 0) open++ } else lag += $$6 } END { print rows+0, open+0, lag+0 }'
@@ -272,10 +313,11 @@ services:
           if [ "$$1" -gt 0 ] && [ "$$2" = 0 ] && [ "$$3" = 0 ]; then quiet=$$((quiet + 1)); else quiet=0; echo "partitions $$1, uncommitted $$2, lag $$3"; fi
           sleep 3
         done
-        echo "billing, insights, documents and api consumers caught up"
+        echo "billing, insights, documents, campaigns and api consumers caught up"
     depends_on:
       outbox-drained-e2e: { condition: service_completed_successfully }
       billing-e2e: { condition: service_healthy }
+      campaigns-e2e: { condition: service_healthy }
       insights-e2e: { condition: service_healthy }
       documents-e2e: { condition: service_healthy }
     profiles: [e2e-platform]

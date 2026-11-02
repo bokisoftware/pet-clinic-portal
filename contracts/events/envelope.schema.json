@@ -27,7 +27,8 @@
       "enum": [
         "/petportal/api",
         "/petportal/billing",
-        "/petportal/insights"
+        "/petportal/insights",
+        "/petportal/campaigns"
       ]
     },
     "type": {

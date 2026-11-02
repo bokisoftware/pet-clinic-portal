@@ -1,0 +1,14 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000031",
+  "source": "/petportal/campaigns",
+  "type": "petportal.campaign.sent.v1",
+  "time": "2026-11-02T09:00:05Z",
+  "subject": "3c000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "campaignId": "3c000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "recipients": 12
+  }
+}

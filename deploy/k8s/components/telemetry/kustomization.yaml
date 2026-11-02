@@ -22,6 +22,11 @@ configMapGenerator:
     envs: [otel.env]
     literals:
       - OTEL_SERVICE_NAME=billing
+  - name: campaigns-config
+    behavior: merge
+    envs: [otel.env]
+    literals:
+      - OTEL_SERVICE_NAME=campaigns
   - name: insights-config
     behavior: merge
     envs: [otel.env]

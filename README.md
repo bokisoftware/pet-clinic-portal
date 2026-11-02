@@ -34,6 +34,7 @@ show how the seams are cut and tested, not because the load demands them.
 | TypeScript api | `backend/src/app.ts` (wiring), `backend/src/services/appointments.service.ts`, `backend/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
 | .NET billing | `services/billing/src/Billing.Api/Application/Handlers/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs` |
+| .NET campaigns | `services/campaigns/src/Campaigns.Api/Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
 | Python documents | `services/documents/README.md` and its PDF rendering |
 | AI | `backend/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
@@ -58,6 +59,7 @@ flowchart LR
   browser[Browser] --> web[web: nginx + React]
   web -->|/api/v1| api[api: Node 24, Fastify]
   web -->|/api/billing| billing[billing: .NET 10]
+  web -->|/api/campaigns| campaigns[campaigns: .NET 10]
   web -->|/api/insights| insights[insights: Python 3.12, FastAPI]
   web -->|/api/documents| documents[documents: Python 3.12, FastAPI]
   api --> pg[(Postgres + pgvector)]
@@ -67,9 +69,14 @@ flowchart LR
   kafka --> documents
   documents -->|service token| billing
   documents -->|service token| api
+  kafka --> campaigns
+  campaigns -->|service token| api
+  campaigns --> kafka
+  campaigns -->|SMTP, HTTP| mailpit[Mailpit]
+  campaigns --> campaignsdb[(campaigns db)]
   billing --> kafka
   insights --> kafka
-  kafka -->|invoices, insights| api
+  kafka -->|invoices, insights, campaign messages| api
   billing --> billingdb[(billing db)]
   insights --> insightsdb[(insights db)]
   documents --> documentsdb[(documents db)]
@@ -82,6 +89,7 @@ flowchart LR
 | `api` (`backend/`) | TypeScript, Fastify 5, Drizzle | clinics, users, pets, appointments, records, knowledge, notifications, the AI assistant and agents |
 | `web` (`frontend/`) | React 19, MUI 7, TanStack Query | the three portals |
 | `billing` (`services/billing/`) | C#, ASP.NET Core minimal API, EF Core | price lists, invoices, payments |
+| `campaigns` (`services/campaigns/`) | C#, ASP.NET Core minimal API, EF Core, MailKit | campaigns to pet owners (in-app and email), deliveries, opens and clicks, unsubscribes, transactional email, each user's mailbox in Mailpit |
 | `insights` (`services/insights/`) | Python, FastAPI, scikit-learn | no-show risk, weight trends, demand forecasts, records import from PDF |
 | `documents` (`services/documents/`) | Python, FastAPI, WeasyPrint, pydicom | uploaded photos, PDFs and DICOM scans with previews, clinic letterheads and PDF templates, PDF invoices and visit reports |
 
@@ -90,8 +98,10 @@ transaction as the change (Postgres triggers into an outbox table) and a relay p
 Kafka as CloudEvents. Billing turns completed visits into invoices; insights builds its own
 projection and trains its models from the same events; documents projects pets and appointments
 to decide who may see which file or PDF. Their events (`invoice.issued`,
-`insight.weight_anomaly`, `insight.no_show_risk`) come back to the api as notifications. The
-contract, with JSON Schemas that all three languages test against, is in `contracts/`.
+`insight.weight_anomaly`, `insight.no_show_risk`, `campaign.message`) come back to the api as
+notifications. Campaigns sends every email through Mailpit, so no mail leaves the machine, and
+each user reads their own mail in the app at `/mail`. The contract, with JSON Schemas that all
+three languages test against, is in `contracts/`.
 
 ## First run
 
@@ -107,10 +117,12 @@ make up                 # db, Kafka, the services, local models, api (watch) and
 | Web (dev) | http://localhost:5173 |
 | API docs | http://localhost:3000/api/docs |
 | Billing API docs | http://localhost:5173/api/billing/openapi.json |
+| Campaigns API docs | http://localhost:5173/api/campaigns/openapi.json |
+| Mailpit (every email, operator only) | http://127.0.0.1:8025 (SMTP on 127.0.0.1:1025) |
 | Insights API docs | http://localhost:5173/api/insights/docs |
 | Documents API docs | http://localhost:5173/api/documents/docs |
 | Kafka UI | http://localhost:8085 |
-| Postgres | localhost:5432, user/password `pet_portal`; databases `pet_portal`, `billing`, `insights`, `documents` |
+| Postgres | localhost:5432, user/password `pet_portal`; databases `pet_portal`, `billing`, `campaigns`, `insights`, `documents` |
 | Local models | chat 127.0.0.1:8180, embeddings :8181, reranker :8182 |
 | Grafana (`TELEMETRY=1`) | http://127.0.0.1:3001 |
 | api debugger | 127.0.0.1:9229 |
@@ -161,7 +173,7 @@ and the budgets: [`docs/demo-mode.md`](docs/demo-mode.md).
 
 `TELEMETRY=1` in the root `.env` makes `make up` and `make serve` also start an OpenTelemetry
 Collector, Tempo, Loki, Prometheus and Grafana (ADR 0025). Grafana is on http://127.0.0.1:3001
-with a provisioned Pet Portal dashboard. The api, billing, insights and documents export traces,
+with a provisioned Pet Portal dashboard. The api, billing, campaigns, insights and documents export traces,
 metrics and logs whenever `OTEL_EXPORTER_OTLP_ENDPOINT` is set, in development and production
 images. Trace context travels through each service's outbox and the Kafka `traceparent` header, so
 a booking is one trace from the api through billing and insights and back.
@@ -280,23 +292,24 @@ latest file. Contains public sector information licensed under the Open Governme
 |---|---|
 | `make check` | typecheck, lint (ESLint, Stylelint, Prettier), layer rules (dependency-cruiser), component structure, the audit script, api and web unit tests |
 | `make test-int` | api integration tests against a disposable Postgres, including the outbox triggers validated against the event schemas |
-| `make test-e2e` | Playwright against the production images of the api and web with demo mode on and the fake AI provider: desktop and phone specs, axe accessibility checks on every main page at both sizes (serious and critical findings fail), screenshot comparisons at 1440 and 390 px, and the geometry gate (`tests/layout/`) at desktop and phone size with normal and 10% larger fonts; Kafka, billing, insights and documents are not in that stack, so specs that need billing mock it |
-| `make test-e2e-platform` | Playwright against the whole platform (Kafka, billing, insights, documents, a stub model): a visit becomes an invoice the owner pays, uploads and PDFs, records import from the sample letter |
+| `make test-e2e` | Playwright against the production images of the api and web with demo mode on and the fake AI provider: desktop and phone specs, axe accessibility checks on every main page at both sizes (serious and critical findings fail), screenshot comparisons at 1440 and 390 px, and the geometry gate (`tests/layout/`) at desktop and phone size with normal and 10% larger fonts; Kafka, billing, campaigns, insights and documents are not in that stack, so specs that need billing mock it |
+| `make test-e2e-platform` | Playwright against the whole platform (Kafka, billing, campaigns with Mailpit, insights, documents, a stub model): a visit becomes an invoice the owner pays, uploads and PDFs, records import from the sample letter |
 | `make test-e2e-snapshots` | regenerate the screenshot baselines inside the Playwright container |
 | `make test-e2e-layout` | the geometry gate alone: every page and overlay at desktop and phone size with normal and 10% larger fonts; fails when anything sticks out of its card, dialog, menu or the screen, or text is cut off while its row has room |
 | `make serve-app` | rebuild and restart only the api and web of the serve stack with the same switches as `make serve` |
 | `make hooks` | point git at `.githooks`, whose pre-push runs `make check` and `make test-e2e-layout` |
-| `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, billing 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
+| `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, billing 90%, campaigns 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
 | `make seedgen-check` / `make meddata-check` | ruff, mypy and pytest for the two Python tools |
 | `make ui-tour` | screenshots of every page of the running dev stack at 1440 and 390 px; fails on console errors |
 
 Billing: `cd services/billing && ./coverage.sh` (xUnit, Testcontainers Postgres and Kafka).
+Campaigns: `cd services/campaigns && ./coverage.sh` (xUnit, Testcontainers Postgres, Kafka and Mailpit).
 Insights: `make -C services/insights check` (ruff, mypy --strict, pytest with Testcontainers).
 Documents: `make -C services/documents check` (same tools; PDF tests need Pango on the host, which
 the image ships).
 
 CI (`.github/workflows/`): `ci` runs `make check`, `make test-int`, api and web coverage, billing,
-insights, documents, the shared Python package, seedgen and meddata; `e2e` runs e2e typecheck and
+campaigns, insights, documents, the shared Python package, seedgen and meddata; `e2e` runs e2e typecheck and
 lint, `make test-e2e` (report published to GitHub Pages from `main`) and, on `main` and nightly,
 `make test-e2e-platform`; `security` runs CodeQL (TypeScript, Python, C#), gitleaks over the
 history, Trivy on the production images and an OWASP ZAP baseline against the end-to-end stack.
@@ -310,10 +323,12 @@ Run `make help` for the full list.
 | `make up` / `make down` / `make logs` | start, stop, follow the dev stack |
 | `make reset` | drop the databases and Kafka, migrate, seed |
 | `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration |
-| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, insights and documents (`make -C services/insights openapi` or `make -C services/documents openapi` first after changing that service) |
+| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, campaigns, insights and documents (`make -C services/insights openapi`, `make -C services/documents openapi` or `make campaigns-openapi` first after changing that service) |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
-| `make demo-reset` / `make demo-assets` | the nightly reset (`make reset`, then `make serve`); render the sample referral letter offered for records import |
+| `make demo-reset` / `make demo-assets` | the nightly reset (`make mail-clear`, `make reset`, then `make serve`); render the sample referral letter offered for records import |
+| `make mail-clear` | delete every message in Mailpit |
+| `make campaigns-openapi` | rewrite `services/campaigns/openapi.json` from the service (needs the .NET 10 SDK and Docker) |
 | `make seedgen` / `make meddata` | regenerate the seed data; rebuild the medication list |
 | `make lock` / `make clean-deps` | regenerate lockfiles; drop the `node_modules` volumes after a lockfile change |
 

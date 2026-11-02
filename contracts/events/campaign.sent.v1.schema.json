@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/campaign.sent.v1.schema.json",
+  "title": "petportal.campaign.sent.v1 data",
+  "description": "A campaign finished sending to its recipients.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["campaignId", "clinicId", "recipients"],
+  "properties": {
+    "campaignId": { "type": "string", "format": "uuid" },
+    "clinicId": { "type": "string", "format": "uuid" },
+    "recipients": { "type": "integer", "minimum": 0 }
+  }
+}

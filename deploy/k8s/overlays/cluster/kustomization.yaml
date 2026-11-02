@@ -16,12 +16,21 @@ images:
   - name: petportal/billing
     newName: registry.example.com/petportal/billing
     newTag: "1.0.0"
+  - name: petportal/campaigns
+    newName: registry.example.com/petportal/campaigns
+    newTag: "1.0.0"
   - name: petportal/insights
     newName: registry.example.com/petportal/insights
     newTag: "1.0.0"
   - name: petportal/documents
     newName: registry.example.com/petportal/documents
     newTag: "1.0.0"
+
+configMapGenerator:
+  - name: campaigns-config
+    behavior: merge
+    literals:
+      - PUBLIC_BASE_URL=https://petportal.example.com
 
 secretGenerator:
   - name: petportal-secrets

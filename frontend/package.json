@@ -15,7 +15,7 @@
     "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "generate:client": "openapi-typescript ../backend/openapi.json -o src/api/client.generated.ts && openapi-typescript ../services/billing/openapi.json -o src/api/billing.generated.ts && openapi-typescript ../services/insights/openapi.json -o src/api/insights.generated.ts && openapi-typescript ../services/documents/openapi.json -o src/api/documents.generated.ts",
+    "generate:client": "openapi-typescript ../backend/openapi.json -o src/api/client.generated.ts && openapi-typescript ../services/billing/openapi.json -o src/api/billing.generated.ts && openapi-typescript ../services/campaigns/openapi.json -o src/api/campaigns.generated.ts && openapi-typescript ../services/insights/openapi.json -o src/api/insights.generated.ts && openapi-typescript ../services/documents/openapi.json -o src/api/documents.generated.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

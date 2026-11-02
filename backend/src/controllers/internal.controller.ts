@@ -1,11 +1,51 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireService } from '../common/auth.js';
 import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
-import { ReportDataResponse } from '../schemas/internal.schema.js';
+import {
+  CampaignAudienceBody,
+  CampaignAudienceResponse,
+  ReportDataResponse,
+  UserContactResponse,
+} from '../schemas/internal.schema.js';
+import type { CampaignsService } from '../services/campaigns.service.js';
 import type { ReportsService } from '../services/reports.service.js';
 
-export function internalController(service: ReportsService): FastifyPluginAsyncTypebox {
+export function internalController(
+  service: ReportsService,
+  campaigns: CampaignsService,
+): FastifyPluginAsyncTypebox {
   return async (app) => {
+    app.post(
+      '/campaign-audience',
+      {
+        preHandler: requireService,
+        schema: {
+          tags: ['internal'],
+          summary:
+            'The active owners of a clinic that a campaign audience filter selects (service token only)',
+          ...secured,
+          body: CampaignAudienceBody,
+          response: { 200: CampaignAudienceResponse, ...errorResponses(400, 401, 403, 404) },
+        },
+      },
+      async (request) => campaigns.resolveAudience(request.body.clinicId, request.body.filter),
+    );
+
+    app.get(
+      '/users/:id/contact',
+      {
+        preHandler: requireService,
+        schema: {
+          tags: ['internal'],
+          summary: 'Email, name, role, clinic and manager flag of one user (service token only)',
+          ...secured,
+          params: IdParams,
+          response: { 200: UserContactResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => campaigns.contact(request.params.id),
+    );
+
     app.get(
       '/appointments/:id/report-data',
       {

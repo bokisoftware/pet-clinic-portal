@@ -14,6 +14,11 @@ services:
       <<: *otel
       OTEL_SERVICE_NAME: billing
 
+  campaigns:
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: campaigns
+
   insights:
     environment:
       <<: *otel

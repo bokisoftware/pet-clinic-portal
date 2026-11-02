@@ -20,6 +20,12 @@ services:
   billing:
     restart: unless-stopped
 
+  campaigns:
+    restart: unless-stopped
+
+  mailpit:
+    restart: unless-stopped
+
   insights:
     restart: unless-stopped
 

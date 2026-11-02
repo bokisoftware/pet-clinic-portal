@@ -8,6 +8,7 @@ stringData:
   JWT_SECRET: dev-only-jwt-secret-not-for-production-use
   DATABASE_URL: postgres://pet_portal:pet_portal@127.0.0.1:5432/pet_portal
   BILLING_CONNECTION: Host=127.0.0.1;Database=billing;Username=pet_portal;Password=pet_portal
+  CAMPAIGNS_CONNECTION: Host=127.0.0.1;Database=campaigns;Username=pet_portal;Password=pet_portal
   INSIGHTS_DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:5432/insights
   DOCUMENTS_DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@127.0.0.1:5432/documents
 ---
@@ -190,6 +191,47 @@ spec:
             secretKeyRef:
               name: petportal-secrets
               key: JWT_SECRET
+    - name: mailpit
+      image: docker.io/axllent/mailpit:v1.27
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: MP_MAX_MESSAGES
+          value: "5000"
+    - name: campaigns
+      image: petportal/campaigns:local
+      imagePullPolicy: IfNotPresent
+      envFrom:
+        - configMapRef:
+            name: petportal-telemetry
+            optional: true
+        - configMapRef:
+            name: petportal-demo
+            optional: true
+      env:
+        - name: OTEL_SERVICE_NAME
+          value: campaigns
+        - name: ASPNETCORE_HTTP_PORTS
+          value: "8082"
+        - name: Kafka__BootstrapServers
+          value: 127.0.0.1:9092
+        - name: Campaigns__ApiBaseUrl
+          value: http://127.0.0.1:3000
+        - name: Mail__SmtpHost
+          value: 127.0.0.1
+        - name: Mail__MailpitUrl
+          value: http://127.0.0.1:8025
+        - name: PUBLIC_BASE_URL
+          value: http://localhost:8088
+        - name: ConnectionStrings__Campaigns
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: CAMPAIGNS_CONNECTION
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: petportal-secrets
+              key: JWT_SECRET
     - name: insights
       image: petportal/insights:local
       imagePullPolicy: IfNotPresent
@@ -254,6 +296,10 @@ spec:
           value: 127.0.0.1
         - name: BILLING_UPSTREAM
           value: 127.0.0.1
+        - name: CAMPAIGNS_UPSTREAM
+          value: 127.0.0.1
+        - name: CAMPAIGNS_PORT
+          value: "8082"
         - name: INSIGHTS_UPSTREAM
           value: 127.0.0.1
         - name: DOCUMENTS_UPSTREAM

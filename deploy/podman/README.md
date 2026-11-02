@@ -1,6 +1,6 @@
 # Podman
 
-`petportal.yaml` is one pod for `podman kube play`: db, kafka, api, billing, insights, documents (on port 8001, since every container in the pod shares localhost) and web,
+`petportal.yaml` is one pod for `podman kube play`: db, kafka, api, billing, campaigns (on port 8082) with Mailpit, insights, documents (on port 8001, since every container in the pod shares localhost) and web,
 plus a Secret and two PersistentVolumeClaims (podman creates them as named volumes
 `petportal-pgdata` and `petportal-kafkadata`). The containers share the pod's network, so they
 reach each other on 127.0.0.1 and Kafka advertises `127.0.0.1:9092`. Only web is published, on

@@ -49,6 +49,9 @@ banner's Help menu) lists every AI feature, where it is and which role sees it:
 14. Analytics questions: admin › Analytics.
 15. Dashboard analysis: admin › Analytics, above the questions (three to six findings, each tied to
     the tile or chart it rests on, cached per clinic, period and day).
+16. Draft a campaign with AI: vet (the sandbox manager) › Campaigns › Draft with AI, and admin ›
+    Campaigns. The `campaign-draft` agent turns a goal such as "remind owners whose vaccination is
+    due" into a name, subject, body and call to action that links to a page of the owner portal.
 
 The page also says which model runs where: local llama.cpp in development, OpenRouter in the hosted
 demo, a per-session budget, canned answers as the fallback, and the prompts in
@@ -76,6 +79,20 @@ runs.
   run does not use up the pool; a new visitor gets the least recently used free sandbox.
 - `make demo-reset` is the nightly reset (cron `0 3 * * *` in UTC on the host).
 
+## Campaigns and mail
+
+Dr. Maya Lindqvist manages every sandbox, so the visitor can run campaigns for it: Campaigns →
+Draft with AI → the audience preview lists Sam Rivera and others → send. Switching to Sam shows
+the message in the bell and the email at `/mail`; opening it and clicking the button shows up as one
+open and one click on the campaign. Appointment confirmations, reminders and issued invoices also
+send email, so the sandbox users have mail from the start.
+
+All email goes to Mailpit (`make up` and `make serve` start it; its UI is on
+http://127.0.0.1:8025 for the operator only). Each user sees only mail addressed to their own
+email, through the campaigns service. `make demo-reset` empties Mailpit (`make mail-clear`) before
+it rebuilds the sandboxes. Links in the mail point at `PUBLIC_BASE_URL` (default
+`http://localhost:${WEB_PORT}`); set it to the public address of a hosted demo.
+
 ## Limits and budgets
 
 | Setting | Default | Meaning |
@@ -87,6 +104,7 @@ runs.
 | `DEMO_AI_DAILY_CALLS` | 3000 | model calls per day for everyone |
 | `DEMO_AI_DAILY_USD` | 2 | dollars per day for everyone, from `ai_usage` |
 | `DEMO_REPLY_DELAY_MS` | 4000 | delay before the sandbox vet answers an owner message |
+| `Campaigns__DemoCampaignLimit` | 5 | campaigns a demo session can schedule or send (campaigns service; the sixth send is a 429) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | empty | Cloudflare Turnstile on the start button; off when empty |
 | `DEMO_TRUST_CF_IP` | false | read the visitor's address from `CF-Connecting-IP` behind Cloudflare |
 | `DEMO_IP_SALT` | `JWT_SECRET` | salt for the hashed network |
@@ -100,5 +118,5 @@ deployment should give it its own key with a credit limit set on OpenRouter.
 
 For demo sessions: password and role changes, creating or deactivating a clinic, deactivating staff
 and manager changes. Sign-up and password login stay on for everyone else, and the seeded accounts
-keep the password the README publishes (see the threat model). No code path sends email. Payments
+keep the password the README publishes (see the threat model). No email leaves the machine: campaigns and transactional email go to Mailpit, and the footer of every email says it is a demo. Payments
 are simulated everywhere.

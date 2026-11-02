@@ -43,9 +43,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - run: cp backend/.env.example backend/.env
-      - run: docker compose -f docker-compose.yml -f docker-compose.serve.yml build api web billing insights documents
+      - run: docker compose -f docker-compose.yml -f docker-compose.serve.yml build api web billing campaigns insights documents
       - run: |
-          for image in pet-portal-api:serve pet-portal-web:serve pet-portal-billing pet-portal-insights pet-portal-documents; do
+          for image in pet-portal-api:serve pet-portal-web:serve pet-portal-billing pet-portal-campaigns pet-portal-insights pet-portal-documents; do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.67.2 image \
               --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image"
           done

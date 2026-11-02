@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/appointment.reminder.v1.schema.json",
+  "title": "petportal.appointment.reminder.v1 data",
+  "description": "The api reminded an owner of a confirmed appointment (an appointment.reminder notification was created).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["appointmentId", "clinicId", "clinicName", "clinicTimezone", "petId", "petName", "ownerUserId", "startsAt"],
+  "properties": {
+    "appointmentId": { "type": "string", "format": "uuid" },
+    "clinicId": { "type": "string", "format": "uuid" },
+    "clinicName": { "type": "string" },
+    "clinicTimezone": { "type": "string" },
+    "petId": { "type": "string", "format": "uuid" },
+    "petName": { "type": "string" },
+    "ownerUserId": { "type": "string", "format": "uuid" },
+    "startsAt": { "type": "string", "format": "date-time" }
+  }
+}

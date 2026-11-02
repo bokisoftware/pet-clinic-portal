@@ -1,0 +1,19 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-000000000033",
+  "source": "/petportal/api",
+  "type": "petportal.appointment.reminder.v1",
+  "time": "2026-11-02T08:00:00Z",
+  "subject": "0a000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "appointmentId": "0a000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "clinicName": "North Paws Veterinary Clinic",
+    "clinicTimezone": "Europe/Berlin",
+    "petId": "0b000000-0000-4000-8000-000000000001",
+    "petName": "Max",
+    "ownerUserId": "0e000000-0000-4000-8000-000000000001",
+    "startsAt": "2026-11-03T09:00:00Z"
+  }
+}

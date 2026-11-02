@@ -13,6 +13,7 @@ export const NotificationKindSchema = Type.Union([
   Type.Literal('insight.weight_anomaly'),
   Type.Literal('insight.no_show_risk'),
   Type.Literal('message.received'),
+  Type.Literal('campaign.message'),
 ]);
 
 export const NotificationResponse = Type.Object(
@@ -29,6 +30,11 @@ export const NotificationResponse = Type.Object(
       recordId: Type.Optional(Id),
       invoiceId: Type.Optional(Id),
       conversationId: Type.Optional(Id),
+      deliveryId: Type.Optional(Id),
+      campaignId: Type.Optional(Id),
+      title: Type.Optional(Type.String()),
+      body: Type.Optional(Type.String()),
+      link: Type.Optional(Nullable(Type.String())),
     }),
     readAt: Nullable(DateTimeOut),
     createdAt: DateTimeOut,
