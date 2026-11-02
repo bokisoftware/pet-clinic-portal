@@ -18,6 +18,7 @@ import {
 } from '../../../../test-utils/owner-fixtures'
 import { LocationProbe, renderRoute } from '../../../../test-utils/router'
 import { PetDetailPage } from './PetDetailPage'
+import { EXPLAINABLE_KINDS } from '../../../../api/hooks/useRecords'
 
 function renderPet(id: string, search = '') {
   return renderRoute(null, {
@@ -149,9 +150,12 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     )
     const { user } = renderPet(maxPet.id, '?tab=records')
     const buttons = await screen.findAllByTestId('explain-record-button')
-    expect(buttons).toHaveLength(1)
+    const explainable = maxRecords.filter((r) => EXPLAINABLE_KINDS.has(r.kind))
+    expect(buttons).toHaveLength(explainable.length)
+    expect(maxRecords.length).toBeGreaterThan(explainable.length)
     const visit = maxRecords.find((r) => r.kind === 'visit')!
-    await user.click(buttons[0]!)
+    const visitItem = screen.getAllByTestId('record-item').find((item) => item.dataset['kind'] === 'visit')!
+    await user.click(within(visitItem).getByTestId('explain-record-button'))
     expect(await screen.findByTestId('explain-text')).toHaveTextContent(`Explained ${visit.id}`)
     expect(screen.getByTestId('explain-note')).toHaveTextContent('Your vet is the one to ask')
     await user.click(screen.getByTestId('explain-close'))

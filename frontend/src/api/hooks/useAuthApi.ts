@@ -42,5 +42,5 @@ export async function switchRoleRequest(role: 'vet' | 'admin'): Promise<AuthResu
 }
 
 export async function logoutRequest(): Promise<void> {
-  await api.POST('/api/v1/auth/logout')
+  await api.POST('/api/v1/auth/logout', { keepalive: true })
 }

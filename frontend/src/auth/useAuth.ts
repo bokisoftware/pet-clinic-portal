@@ -68,9 +68,9 @@ export function useAuth() {
   }
 
   async function logout() {
+    await logoutRequest().catch(() => undefined)
     endSession()
     queryClient.clear()
-    await logoutRequest().catch(() => undefined)
   }
 
   return { ...state, login, register, signup, activate, switchRole, startDemo, switchDemo, logout }
