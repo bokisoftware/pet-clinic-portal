@@ -1,26 +1,26 @@
-import './TeamMemberMenu.css'
-import { useState } from 'react'
-import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam'
+import './TeamMemberMenu.css';
+import { useState } from 'react';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam';
 
 type Props = {
-  member: TeamMember
-  onEdit: () => void
-  onToggleManager: () => void
-  onDeactivate: () => void
-}
+  member: TeamMember;
+  onEdit: () => void;
+  onToggleManager: () => void;
+  onDeactivate: () => void;
+};
 
 export function TeamMemberMenu({ member, onEdit, onToggleManager, onDeactivate }: Props) {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  if (!member.isActive) return null
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  if (!member.isActive) return null;
 
   function run(action: () => void) {
-    setAnchor(null)
-    action()
+    setAnchor(null);
+    action();
   }
 
   return (
@@ -54,5 +54,5 @@ export function TeamMemberMenu({ member, onEdit, onToggleManager, onDeactivate }
         </MenuItem>
       </Menu>
     </>
-  )
+  );
 }

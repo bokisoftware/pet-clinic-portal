@@ -1,5 +1,5 @@
-import { Type } from '@sinclair/typebox'
-import { Id } from './common.schema.js'
+import { Type } from '@sinclair/typebox';
+import { Id } from './common.schema.js';
 
 export const AskBody = Type.Object({
   question: Type.String({ minLength: 1, maxLength: 1000 }),
@@ -12,12 +12,12 @@ export const AskBody = Type.Object({
       { maxItems: 8 },
     ),
   ),
-})
+});
 
 export const CitationSchema = Type.Object(
   { recordId: Type.Optional(Id), articleId: Type.Optional(Id), label: Type.String() },
   { $id: 'Citation' },
-)
+);
 
 export const AskResponse = Type.Object({
   answer: Type.String(),
@@ -28,4 +28,4 @@ export const AskResponse = Type.Object({
       durationMinutes: Type.Integer(),
     }),
   ),
-})
+});

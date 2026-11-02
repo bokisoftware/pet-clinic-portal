@@ -1,34 +1,34 @@
-import './BriefingPanel.css'
-import Button from '@mui/material/Button'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Paper from '@mui/material/Paper'
-import Skeleton from '@mui/material/Skeleton'
-import Stack from '@mui/material/Stack'
-import Tooltip from '@mui/material/Tooltip'
-import Typography from '@mui/material/Typography'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import RefreshIcon from '@mui/icons-material/Refresh'
-import { useClinicBriefing } from '../../../../../../api/hooks/useAdminInsights'
-import type { Briefing } from '../../../../../../api/types'
-import { ErrorState } from '../../../../../../components/ErrorState'
-import { StatusDot } from '../../../../../../components/StatusDot'
+import './BriefingPanel.css';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Paper from '@mui/material/Paper';
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import { useClinicBriefing } from '../../../../../../api/hooks/useAdminInsights';
+import type { Briefing } from '../../../../../../api/types';
+import { ErrorState } from '../../../../../../components/ErrorState';
+import { StatusDot } from '../../../../../../components/StatusDot';
 
-const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const
+const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
 
-type Props = { clinicId: string }
+type Props = { clinicId: string };
 
 function factLine(briefing: Briefing, ids: string[]): string {
   return ids
     .map((id) => briefing.facts.find((fact) => fact.id === id))
     .filter((fact) => fact !== undefined)
     .map((fact) => `${fact.label}: ${fact.value}`)
-    .join(' · ')
+    .join(' · ');
 }
 
 export function BriefingPanel({ clinicId }: Props) {
-  const { query, refresh } = useClinicBriefing(clinicId)
-  const briefing = query.data
+  const { query, refresh } = useClinicBriefing(clinicId);
+  const briefing = query.data;
   return (
     <Paper variant="outlined" component="section" className="briefing-panel" data-testid="briefing-panel">
       <Stack direction="row" className="head">
@@ -74,5 +74,5 @@ export function BriefingPanel({ clinicId }: Props) {
         </>
       )}
     </Paper>
-  )
+  );
 }

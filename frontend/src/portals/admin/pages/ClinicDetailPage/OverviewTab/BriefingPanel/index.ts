@@ -1,1 +1,1 @@
-export { BriefingPanel } from './BriefingPanel'
+export { BriefingPanel } from './BriefingPanel';

@@ -1,12 +1,12 @@
-import './ChartLegend.css'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
+import './ChartLegend.css';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
 
-export type LegendItem = { label: string; swatch: string }
+export type LegendItem = { label: string; swatch: string };
 
-type Props = { items: LegendItem[] }
+type Props = { items: LegendItem[] };
 
 export function ChartLegend({ items }: Props) {
   return (
@@ -20,5 +20,5 @@ export function ChartLegend({ items }: Props) {
         </Stack>
       ))}
     </Stack>
-  )
+  );
 }

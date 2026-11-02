@@ -1,17 +1,17 @@
-import './SettingsSection.css'
-import type { ReactNode } from 'react'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
+import './SettingsSection.css';
+import type { ReactNode } from 'react';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
 
 type Props = {
-  id: string
-  title: string
-  actions?: ReactNode | undefined
-  className?: string | undefined
-  children: ReactNode
-}
+  id: string;
+  title: string;
+  actions?: ReactNode | undefined;
+  className?: string | undefined;
+  children: ReactNode;
+};
 
 export function SettingsSection({ id, title, actions, className, children }: Props) {
   return (
@@ -30,5 +30,5 @@ export function SettingsSection({ id, title, actions, className, children }: Pro
       </Stack>
       <Stack className="body">{children}</Stack>
     </Paper>
-  )
+  );
 }

@@ -1,1 +1,1 @@
-export { VisitNotesEditor } from './VisitNotesEditor'
+export { VisitNotesEditor } from './VisitNotesEditor';

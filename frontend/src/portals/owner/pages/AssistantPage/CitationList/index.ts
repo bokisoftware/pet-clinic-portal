@@ -1,1 +1,1 @@
-export { CitationList } from './CitationList'
+export { CitationList } from './CitationList';

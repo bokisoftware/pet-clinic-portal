@@ -1,17 +1,17 @@
-import './HistorySummary.css'
-import Typography from '@mui/material/Typography'
-import Skeleton from '@mui/material/Skeleton'
-import Button from '@mui/material/Button'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import clsx from 'clsx'
+import './HistorySummary.css';
+import Typography from '@mui/material/Typography';
+import Skeleton from '@mui/material/Skeleton';
+import Button from '@mui/material/Button';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import clsx from 'clsx';
 
 type Props = {
-  lines: string[] | undefined
-  isPending: boolean
-  isError: boolean
-  onRetry: () => void
-  className?: string
-}
+  lines: string[] | undefined;
+  isPending: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  className?: string;
+};
 
 export function HistorySummary({ lines, isPending, isError, onRetry, className }: Props) {
   return (
@@ -47,5 +47,5 @@ export function HistorySummary({ lines, isPending, isError, onRetry, className }
         </ul>
       )}
     </div>
-  )
+  );
 }

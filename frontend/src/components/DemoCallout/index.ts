@@ -1,1 +1,1 @@
-export { DemoCallout } from './DemoCallout'
+export { DemoCallout } from './DemoCallout';

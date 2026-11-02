@@ -1,1 +1,1 @@
-export { ManagerDialog } from './ManagerDialog'
+export { ManagerDialog } from './ManagerDialog';

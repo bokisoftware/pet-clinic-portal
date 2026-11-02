@@ -1,29 +1,29 @@
-import './ClinicSettingsPage.css'
-import List from '@mui/material/List'
-import ListItemButton from '@mui/material/ListItemButton'
-import ListItemText from '@mui/material/ListItemText'
-import Stack from '@mui/material/Stack'
-import { useQueryClient } from '@tanstack/react-query'
-import { useUpdateClinic, useUpdateStaff } from '../../../../api/hooks/useAdmin'
-import { useClinicTeam } from '../../../../api/hooks/useClinicTeam'
-import { useClinic } from '../../../../api/hooks/useClinics'
-import { getAccessToken, setSession } from '../../../../auth/store'
-import { useAuth } from '../../../../auth/useAuth'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { SaveBar } from '../../../../components/SaveBar'
-import { GeneralSection } from './GeneralSection'
-import { HoursSection } from './HoursSection'
-import { PasswordSection } from './PasswordSection'
-import { TutorialSection } from '../../../../components/TutorialSection'
-import { RegionalSection } from '../../../../components/RegionalSection'
-import { PricesSection } from './PricesSection'
-import { LetterheadSection } from './LetterheadSection'
-import { TemplatesSection } from './TemplatesSection'
-import { useLetterhead } from '../../../../api/hooks/useDocuments'
-import { ProfileSection } from './ProfileSection'
-import { TeamSection } from './TeamSection'
+import './ClinicSettingsPage.css';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemText from '@mui/material/ListItemText';
+import Stack from '@mui/material/Stack';
+import { useQueryClient } from '@tanstack/react-query';
+import { useUpdateClinic, useUpdateStaff } from '../../../../api/hooks/useAdmin';
+import { useClinicTeam } from '../../../../api/hooks/useClinicTeam';
+import { useClinic } from '../../../../api/hooks/useClinics';
+import { getAccessToken, setSession } from '../../../../auth/store';
+import { useAuth } from '../../../../auth/useAuth';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { SaveBar } from '../../../../components/SaveBar';
+import { GeneralSection } from './GeneralSection';
+import { HoursSection } from './HoursSection';
+import { PasswordSection } from './PasswordSection';
+import { TutorialSection } from '../../../../components/TutorialSection';
+import { RegionalSection } from '../../../../components/RegionalSection';
+import { PricesSection } from './PricesSection';
+import { LetterheadSection } from './LetterheadSection';
+import { TemplatesSection } from './TemplatesSection';
+import { useLetterhead } from '../../../../api/hooks/useDocuments';
+import { ProfileSection } from './ProfileSection';
+import { TeamSection } from './TeamSection';
 
 const SECTIONS = [
   ['general', 'Clinic'],
@@ -35,26 +35,26 @@ const SECTIONS = [
   ['profile', 'Your profile'],
   ['regional', 'Date and time'],
   ['password', 'Password'],
-] as const
+] as const;
 
 export function ClinicSettingsPage() {
-  const { user } = useAuth()
-  const clinic = useClinic(user?.clinicSlug ?? undefined)
-  const team = useClinicTeam(user?.clinicId ?? undefined)
-  const updateClinic = useUpdateClinic()
-  const updateStaff = useUpdateStaff()
-  const queryClient = useQueryClient()
-  const isManager = user?.isManager === true
-  const letterhead = useLetterhead(clinic.data?.id)
-  const me = team.data?.find((member) => member.id === user?.id)
+  const { user } = useAuth();
+  const clinic = useClinic(user?.clinicSlug ?? undefined);
+  const team = useClinicTeam(user?.clinicId ?? undefined);
+  const updateClinic = useUpdateClinic();
+  const updateStaff = useUpdateStaff();
+  const queryClient = useQueryClient();
+  const isManager = user?.isManager === true;
+  const letterhead = useLetterhead(clinic.data?.id);
+  const me = team.data?.find((member) => member.id === user?.id);
 
   async function saveClinic(patch: Parameters<typeof updateClinic.mutateAsync>[0]['body']) {
-    if (!clinic.data) return
-    const updated = await updateClinic.mutateAsync({ id: clinic.data.id, body: patch })
-    queryClient.setQueryData(['clinics', updated.slug], updated)
+    if (!clinic.data) return;
+    const updated = await updateClinic.mutateAsync({ id: clinic.data.id, body: patch });
+    queryClient.setQueryData(['clinics', updated.slug], updated);
     if (updated.slug !== clinic.data.slug && user) {
-      const token = getAccessToken()
-      if (token) setSession(token, { ...user, clinicSlug: updated.slug })
+      const token = getAccessToken();
+      if (token) setSession(token, { ...user, clinicSlug: updated.slug });
     }
   }
 
@@ -96,9 +96,9 @@ export function ClinicSettingsPage() {
                       clinicId: clinic.data.id,
                       userId: me.id,
                       body,
-                    })
-                    const token = getAccessToken()
-                    if (token && user) setSession(token, { ...user, displayName: saved.displayName })
+                    });
+                    const token = getAccessToken();
+                    if (token && user) setSession(token, { ...user, displayName: saved.displayName });
                   }}
                 />
               )}
@@ -110,5 +110,5 @@ export function ClinicSettingsPage() {
         </SaveBar>
       )}
     </Stack>
-  )
+  );
 }

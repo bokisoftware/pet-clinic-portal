@@ -1,24 +1,24 @@
-import type { InvoiceStatus } from '../../../api/billing'
-import type { Tone } from '../../../lib/status'
+import type { InvoiceStatus } from '../../../api/billing';
+import type { Tone } from '../../../lib/status';
 
 const INVOICE_TONE: Record<InvoiceStatus, Tone> = {
   draft: 'neutral',
   issued: 'warning',
   paid: 'success',
   void: 'neutral',
-}
+};
 
 const INVOICE_LABEL: Record<InvoiceStatus, string> = {
   draft: 'Draft',
   issued: 'Issued',
   paid: 'Paid',
   void: 'Void',
-}
+};
 
 export function invoiceStatusTone(status: InvoiceStatus): Tone {
-  return INVOICE_TONE[status]
+  return INVOICE_TONE[status];
 }
 
 export function invoiceStatusLabel(status: InvoiceStatus): string {
-  return INVOICE_LABEL[status]
+  return INVOICE_LABEL[status];
 }

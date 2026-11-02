@@ -1,4 +1,4 @@
-import { bigserial, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { bigserial, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const rateLimitHits = pgTable(
   'rate_limit_hits',
@@ -12,6 +12,6 @@ export const rateLimitHits = pgTable(
     index('rate_limit_hits_bucket_key_at_idx').on(t.bucket, t.key, t.at),
     index('rate_limit_hits_at_idx').on(t.at),
   ],
-)
+);
 
-export type RateLimitHit = typeof rateLimitHits.$inferSelect
+export type RateLimitHit = typeof rateLimitHits.$inferSelect;

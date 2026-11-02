@@ -1,1 +1,1 @@
-export { RevenueChart } from './RevenueChart'
+export { RevenueChart } from './RevenueChart';

@@ -1,8 +1,8 @@
-import './ErrorState.css'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
+import './ErrorState.css';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 
-type Props = { message: string; onRetry?: () => void }
+type Props = { message: string; onRetry?: () => void };
 
 export function ErrorState({ message, onRetry }: Props) {
   return (
@@ -20,5 +20,5 @@ export function ErrorState({ message, onRetry }: Props) {
         {message}
       </Alert>
     </div>
-  )
+  );
 }

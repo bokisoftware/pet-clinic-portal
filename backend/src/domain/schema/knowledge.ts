@@ -1,8 +1,8 @@
-import { boolean, index, integer, pgTable, text, uuid, vector } from 'drizzle-orm/pg-core'
-import { idColumn, timestamps } from './_shared.js'
-import { clinics } from './clinics.js'
+import { boolean, index, integer, pgTable, text, uuid, vector } from 'drizzle-orm/pg-core';
+import { idColumn, timestamps } from './_shared.js';
+import { clinics } from './clinics.js';
 
-export const EMBEDDING_DIMENSIONS = 768
+export const EMBEDDING_DIMENSIONS = 768;
 
 export const knowledgeArticles = pgTable(
   'knowledge_articles',
@@ -16,7 +16,7 @@ export const knowledgeArticles = pgTable(
     ...timestamps,
   },
   (t) => [index('knowledge_articles_clinic_idx').on(t.clinicId)],
-)
+);
 
 export const knowledgeChunks = pgTable(
   'knowledge_chunks',
@@ -34,9 +34,9 @@ export const knowledgeChunks = pgTable(
     index('knowledge_chunks_embedding_idx').using('hnsw', t.embedding.op('vector_cosine_ops')),
     index('knowledge_chunks_article_idx').on(t.articleId, t.chunkIndex),
   ],
-)
+);
 
-export type KnowledgeArticle = typeof knowledgeArticles.$inferSelect
-export type NewKnowledgeArticle = typeof knowledgeArticles.$inferInsert
-export type KnowledgeChunk = typeof knowledgeChunks.$inferSelect
-export type NewKnowledgeChunk = typeof knowledgeChunks.$inferInsert
+export type KnowledgeArticle = typeof knowledgeArticles.$inferSelect;
+export type NewKnowledgeArticle = typeof knowledgeArticles.$inferInsert;
+export type KnowledgeChunk = typeof knowledgeChunks.$inferSelect;
+export type NewKnowledgeChunk = typeof knowledgeChunks.$inferInsert;

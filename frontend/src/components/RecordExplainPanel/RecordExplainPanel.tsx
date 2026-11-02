@@ -1,23 +1,23 @@
-import './RecordExplainPanel.css'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import Paper from '@mui/material/Paper'
-import Skeleton from '@mui/material/Skeleton'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import CloseIcon from '@mui/icons-material/Close'
-import { errorMessage } from '../../api/client'
-import { useRecordExplanation } from '../../api/hooks/useRecords'
-import type { RecordItem } from '../../api/types'
-import { RECORD_KIND_LABEL } from '../../lib/records'
-import { DemoWarning } from '../DemoWarning'
+import './RecordExplainPanel.css';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Paper from '@mui/material/Paper';
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import CloseIcon from '@mui/icons-material/Close';
+import { errorMessage } from '../../api/client';
+import { useRecordExplanation } from '../../api/hooks/useRecords';
+import type { RecordItem } from '../../api/types';
+import { RECORD_KIND_LABEL } from '../../lib/records';
+import { DemoWarning } from '../DemoWarning';
 
-type Props = { record: RecordItem; onClose: () => void }
+type Props = { record: RecordItem; onClose: () => void };
 
 export function RecordExplainPanel({ record, onClose }: Props) {
-  const explanation = useRecordExplanation(record.petId, record.id)
+  const explanation = useRecordExplanation(record.petId, record.id);
   return (
     <Paper
       variant="outlined"
@@ -66,5 +66,5 @@ export function RecordExplainPanel({ record, onClose }: Props) {
         about any change to a medicine.
       </Typography>
     </Paper>
-  )
+  );
 }

@@ -1,7 +1,7 @@
-import { Type } from '@sinclair/typebox'
-import { AppointmentStatusSchema } from './appointments.schema.js'
-import { DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
-import { RecordDataSchema, RecordKindSchema } from './records.schema.js'
+import { Type } from '@sinclair/typebox';
+import { AppointmentStatusSchema } from './appointments.schema.js';
+import { DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js';
+import { RecordDataSchema, RecordKindSchema } from './records.schema.js';
 
 export const ReportDataResponse = Type.Object(
   {
@@ -41,4 +41,4 @@ export const ReportDataResponse = Type.Object(
     ),
   },
   { $id: 'ReportData' },
-)
+);

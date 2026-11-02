@@ -1,12 +1,12 @@
-import type { NewUser } from '../../schema/users.js'
-import { must, type Manifest } from '../manifest.js'
+import type { NewUser } from '../../schema/users.js';
+import { must, type Manifest } from '../manifest.js';
 
 const SPECIALTIES: Record<string, string[]> = {
   anaNovak: ['general', 'surgery'],
   benCarter: ['dentistry'],
   weiChen: ['general'],
   luciaRomero: ['exotics'],
-}
+};
 
 export function userRows(
   m: Manifest,
@@ -14,7 +14,7 @@ export function userRows(
   managerIds: ReadonlySet<string> = new Set(),
 ): NewUser[] {
   return Object.entries(m.users).map(([key, u]) => {
-    const clinicId = u.clinic === null ? null : must(m.clinics, u.clinic, 'clinics').id
+    const clinicId = u.clinic === null ? null : must(m.clinics, u.clinic, 'clinics').id;
     return {
       id: u.id,
       clinicId,
@@ -26,6 +26,6 @@ export function userRows(
       isManager: managerIds.has(u.id),
       isAdmin: u.isAdmin ?? false,
       isActive: true,
-    }
-  })
+    };
+  });
 }

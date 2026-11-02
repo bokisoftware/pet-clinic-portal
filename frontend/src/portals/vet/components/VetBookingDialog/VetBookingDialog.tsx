@@ -1,71 +1,71 @@
-import './VetBookingDialog.css'
-import { useEffect, useState, type FormEvent } from 'react'
-import Alert from '@mui/material/Alert'
-import Autocomplete from '@mui/material/Autocomplete'
-import TextField from '@mui/material/TextField'
-import { errorMessage } from '../../../../api/client'
-import { dateIsoIn } from '../../../../api/format'
-import { useCreateAppointment } from '../../../../api/hooks/useAppointments'
-import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics'
-import { usePatients } from '../../../../api/hooks/usePatients'
-import type { Appointment, Patient } from '../../../../api/types'
-import { useAuth } from '../../../../auth/useAuth'
-import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker'
-import { FormSheet } from '../../../../components/FormSheet'
+import './VetBookingDialog.css';
+import { useEffect, useState, type FormEvent } from 'react';
+import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
+import { errorMessage } from '../../../../api/client';
+import { dateIsoIn } from '../../../../api/format';
+import { useCreateAppointment } from '../../../../api/hooks/useAppointments';
+import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics';
+import { usePatients } from '../../../../api/hooks/usePatients';
+import type { Appointment, Patient } from '../../../../api/types';
+import { useAuth } from '../../../../auth/useAuth';
+import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
+import { FormSheet } from '../../../../components/FormSheet';
 
 type Props = {
-  open: boolean
-  patient?: Patient | undefined
-  date?: string | undefined
-  onClose: () => void
-  onBooked: (appointment: Appointment) => void
-}
+  open: boolean;
+  patient?: Patient | undefined;
+  date?: string | undefined;
+  onClose: () => void;
+  onBooked: (appointment: Appointment) => void;
+};
 
-type Errors = Partial<Record<'patient' | 'slot' | 'reason' | 'root', string | undefined>>
+type Errors = Partial<Record<'patient' | 'slot' | 'reason' | 'root', string | undefined>>;
 
 function patientLabel(row: Patient): string {
-  return `${row.pet.name} · ${row.owner.displayName}`
+  return `${row.pet.name} · ${row.owner.displayName}`;
 }
 
 export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Props) {
-  const { user } = useAuth()
-  const slug = user?.clinicSlug ?? undefined
-  const clinic = useClinic(slug)
-  const staff = useClinicStaff(open ? slug : undefined)
-  const patients = usePatients(undefined, false, open && !patient)
-  const create = useCreateAppointment()
-  const timeZone = clinic.data?.timezone
-  const today = dateIsoIn(new Date().toISOString(), timeZone)
-  const [chosen, setChosen] = useState<Patient | null>(null)
-  const [vetUserId, setVetUserId] = useState('')
-  const [day, setDay] = useState('')
-  const [durationMinutes, setDurationMinutes] = useState(30)
-  const [startsAt, setStartsAt] = useState<string | undefined>()
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<Errors>({})
+  const { user } = useAuth();
+  const slug = user?.clinicSlug ?? undefined;
+  const clinic = useClinic(slug);
+  const staff = useClinicStaff(open ? slug : undefined);
+  const patients = usePatients(undefined, false, open && !patient);
+  const create = useCreateAppointment();
+  const timeZone = clinic.data?.timezone;
+  const today = dateIsoIn(new Date().toISOString(), timeZone);
+  const [chosen, setChosen] = useState<Patient | null>(null);
+  const [vetUserId, setVetUserId] = useState('');
+  const [day, setDay] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState(30);
+  const [startsAt, setStartsAt] = useState<string | undefined>();
+  const [reason, setReason] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
 
   useEffect(() => {
-    if (!open) return
-    setChosen(patient ?? null)
-    setVetUserId(user?.id ?? '')
-    setDay(date && date > today ? date : today)
-    setDurationMinutes(30)
-    setStartsAt(undefined)
-    setReason('')
-    setErrors({})
-  }, [open, patient, date, today, user?.id])
+    if (!open) return;
+    setChosen(patient ?? null);
+    setVetUserId(user?.id ?? '');
+    setDay(date && date > today ? date : today);
+    setDurationMinutes(30);
+    setStartsAt(undefined);
+    setReason('');
+    setErrors({});
+  }, [open, patient, date, today, user?.id]);
 
-  const selected = patient ?? chosen
-  const bookable = (patients.data ?? []).filter((row) => row.pet.archivedAt === null)
+  const selected = patient ?? chosen;
+  const bookable = (patients.data ?? []).filter((row) => row.pet.archivedAt === null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const next: Errors = {}
-    if (!selected) next.patient = 'Choose a patient'
-    if (!startsAt) next.slot = 'Choose a free time'
-    if (!reason.trim()) next.reason = 'Reason is required'
-    setErrors(next)
-    if (!selected || !startsAt || !reason.trim()) return
+    event.preventDefault();
+    const next: Errors = {};
+    if (!selected) next.patient = 'Choose a patient';
+    if (!startsAt) next.slot = 'Choose a free time';
+    if (!reason.trim()) next.reason = 'Reason is required';
+    setErrors(next);
+    if (!selected || !startsAt || !reason.trim()) return;
     try {
       const booked = await create.mutateAsync({
         petId: selected.pet.id,
@@ -73,11 +73,11 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
         startsAt,
         durationMinutes,
         reason: reason.trim(),
-      })
-      onBooked(booked)
+      });
+      onBooked(booked);
     } catch (err) {
-      setStartsAt(undefined)
-      setErrors({ root: errorMessage(err, 'Booking failed. Try again.') })
+      setStartsAt(undefined);
+      setErrors({ root: errorMessage(err, 'Booking failed. Try again.') });
     }
   }
 
@@ -103,8 +103,8 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
           getOptionKey={(row) => row.pet.id}
           isOptionEqualToValue={(a, b) => a.pet.id === b.pet.id}
           onChange={(_, value) => {
-            setChosen(value)
-            setErrors((current) => ({ ...current, patient: undefined }))
+            setChosen(value);
+            setErrors((current) => ({ ...current, patient: undefined }));
           }}
           renderInput={(params) => (
             <TextField
@@ -122,8 +122,8 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
         label="Vet"
         value={vetUserId}
         onChange={(event) => {
-          setVetUserId(event.target.value)
-          setStartsAt(undefined)
+          setVetUserId(event.target.value);
+          setStartsAt(undefined);
         }}
         slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'booking-vet-select' } }}
       >
@@ -142,16 +142,16 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
           startsAt={startsAt}
           timeZone={timeZone}
           onDate={(value) => {
-            setDay(value)
-            setStartsAt(undefined)
+            setDay(value);
+            setStartsAt(undefined);
           }}
           onDuration={(value) => {
-            setDurationMinutes(value)
-            setStartsAt(undefined)
+            setDurationMinutes(value);
+            setStartsAt(undefined);
           }}
           onSlot={(value) => {
-            setStartsAt(value)
-            setErrors((current) => ({ ...current, slot: undefined }))
+            setStartsAt(value);
+            setErrors((current) => ({ ...current, slot: undefined }));
           }}
         />
       )}
@@ -176,5 +176,5 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
         </Alert>
       )}
     </FormSheet>
-  )
+  );
 }

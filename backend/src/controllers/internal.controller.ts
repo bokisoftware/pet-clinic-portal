@@ -1,8 +1,8 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireService } from '../common/auth.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import { ReportDataResponse } from '../schemas/internal.schema.js'
-import type { ReportsService } from '../services/reports.service.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireService } from '../common/auth.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import { ReportDataResponse } from '../schemas/internal.schema.js';
+import type { ReportsService } from '../services/reports.service.js';
 
 export function internalController(service: ReportsService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -22,8 +22,8 @@ export function internalController(service: ReportsService): FastifyPluginAsyncT
       async (request) => {
         const { view, clinic, pet, owner, ownerUser, records } = await service.appointmentReport(
           request.params.id,
-        )
-        const a = view.appointment
+        );
+        const a = view.appointment;
         return {
           appointment: {
             id: a.id,
@@ -57,8 +57,8 @@ export function internalController(service: ReportsService): FastifyPluginAsyncT
             data: record.data,
             summary: record.summary,
           })),
-        }
+        };
       },
-    )
-  }
+    );
+  };
 }

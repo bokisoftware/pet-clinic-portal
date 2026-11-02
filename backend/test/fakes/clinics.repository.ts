@@ -1,11 +1,11 @@
-import type { ClinicListRow, ClinicsRepo } from '../../src/domain/repositories/clinics.repository.js'
-import type { Clinic, NewClinic } from '../../src/domain/schema/clinics.js'
-import type { NewUser, User } from '../../src/domain/schema/users.js'
-import { baseRow, stripUndefined } from './ids.js'
-import type { FakeUsersRepository } from './users.repository.js'
+import type { ClinicListRow, ClinicsRepo } from '../../src/domain/repositories/clinics.repository.js';
+import type { Clinic, NewClinic } from '../../src/domain/schema/clinics.js';
+import type { NewUser, User } from '../../src/domain/schema/users.js';
+import { baseRow, stripUndefined } from './ids.js';
+import type { FakeUsersRepository } from './users.repository.js';
 
 export function materializeClinic(row: NewClinic): Clinic {
-  const base = baseRow()
+  const base = baseRow();
   return {
     id: row.id ?? base.id,
     slug: row.slug,
@@ -16,50 +16,50 @@ export function materializeClinic(row: NewClinic): Clinic {
     isActive: row.isActive ?? true,
     createdAt: row.createdAt ?? base.createdAt,
     updatedAt: row.updatedAt ?? base.updatedAt,
-  }
+  };
 }
 
 export class FakeClinicsRepository implements ClinicsRepo {
-  rows: Clinic[] = []
-  users: FakeUsersRepository | undefined
+  rows: Clinic[] = [];
+  users: FakeUsersRepository | undefined;
 
   async createWithManager(
     clinic: NewClinic,
     manager: Omit<NewUser, 'clinicId'>,
   ): Promise<{ clinic: Clinic; manager: User }> {
-    if (!this.users) throw new Error('FakeClinicsRepository.users is not attached')
-    const created = await this.create(clinic)
-    return { clinic: created, manager: await this.users.create({ ...manager, clinicId: created.id }) }
+    if (!this.users) throw new Error('FakeClinicsRepository.users is not attached');
+    const created = await this.create(clinic);
+    return { clinic: created, manager: await this.users.create({ ...manager, clinicId: created.id }) };
   }
 
   async listActive(): Promise<Clinic[]> {
-    return this.rows.filter((c) => c.isActive).sort((a, b) => a.name.localeCompare(b.name))
+    return this.rows.filter((c) => c.isActive).sort((a, b) => a.name.localeCompare(b.name));
   }
   async listAll(): Promise<ClinicListRow[]> {
     return [...this.rows]
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((clinic) => ({ ...clinic, demoSandbox: false }))
+      .map((clinic) => ({ ...clinic, demoSandbox: false }));
   }
   async findBySlug(slug: string): Promise<Clinic | undefined> {
-    return this.rows.find((c) => c.slug === slug)
+    return this.rows.find((c) => c.slug === slug);
   }
   async findByName(name: string): Promise<Clinic | undefined> {
-    return this.rows.find((c) => c.name.toLowerCase() === name.toLowerCase())
+    return this.rows.find((c) => c.name.toLowerCase() === name.toLowerCase());
   }
   async findById(id: string): Promise<Clinic | undefined> {
-    return this.rows.find((c) => c.id === id)
+    return this.rows.find((c) => c.id === id);
   }
   async create(row: NewClinic): Promise<Clinic> {
-    const created = materializeClinic(row)
-    this.rows.push(created)
-    return created
+    const created = materializeClinic(row);
+    this.rows.push(created);
+    return created;
   }
   async update(id: string, patch: Partial<NewClinic>): Promise<Clinic | undefined> {
-    const idx = this.rows.findIndex((c) => c.id === id)
-    const current = this.rows[idx]
-    if (!current) return undefined
-    const updated = materializeClinic({ ...current, ...stripUndefined(patch), id: current.id })
-    this.rows[idx] = updated
-    return updated
+    const idx = this.rows.findIndex((c) => c.id === id);
+    const current = this.rows[idx];
+    if (!current) return undefined;
+    const updated = materializeClinic({ ...current, ...stripUndefined(patch), id: current.id });
+    this.rows[idx] = updated;
+    return updated;
   }
 }

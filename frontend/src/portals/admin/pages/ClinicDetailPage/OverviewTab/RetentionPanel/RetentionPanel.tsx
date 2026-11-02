@@ -1,27 +1,27 @@
-import './RetentionPanel.css'
-import Link from '@mui/material/Link'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink } from 'react-router'
-import { formatDate } from '../../../../../../api/format'
-import { useAdminRetention } from '../../../../../../api/hooks/useAdminInsights'
-import { usePatients } from '../../../../../../api/hooks/usePatients'
-import { EmptyState } from '../../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../../components/LoadingState'
-import { OverviewPanel } from '../OverviewPanel'
+import './RetentionPanel.css';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink } from 'react-router';
+import { formatDate } from '../../../../../../api/format';
+import { useAdminRetention } from '../../../../../../api/hooks/useAdminInsights';
+import { usePatients } from '../../../../../../api/hooks/usePatients';
+import { EmptyState } from '../../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../../components/LoadingState';
+import { OverviewPanel } from '../OverviewPanel';
 
-const SHOWN = 8
+const SHOWN = 8;
 
-type Props = { clinicId: string }
+type Props = { clinicId: string };
 
 export function RetentionPanel({ clinicId }: Props) {
-  const retention = useAdminRetention(clinicId)
-  const patients = usePatients(clinicId, true)
-  const petsById = new Map((patients.data ?? []).map((row) => [row.pet.id, row]))
-  const data = retention.data
+  const retention = useAdminRetention(clinicId);
+  const patients = usePatients(clinicId, true);
+  const petsById = new Map((patients.data ?? []).map((row) => [row.pet.id, row]));
+  const data = retention.data;
   return (
     <OverviewPanel
       className="retention-panel"
@@ -43,8 +43,8 @@ export function RetentionPanel({ clinicId }: Props) {
       {data && data.lapsed.length > 0 && (
         <List disablePadding className="clients">
           {data.lapsed.slice(0, SHOWN).map((client) => {
-            const pets = client.petIds.map((id) => petsById.get(id)).filter((row) => row !== undefined)
-            const owner = pets[0]?.owner
+            const pets = client.petIds.map((id) => petsById.get(id)).filter((row) => row !== undefined);
+            const owner = pets[0]?.owner;
             return (
               <ListItem
                 key={client.ownerUserId}
@@ -70,7 +70,7 @@ export function RetentionPanel({ clinicId }: Props) {
                   {formatDate(client.lastVisitAt)}
                 </Typography>
               </ListItem>
-            )
+            );
           })}
         </List>
       )}
@@ -80,5 +80,5 @@ export function RetentionPanel({ clinicId }: Props) {
         </Link>
       )}
     </OverviewPanel>
-  )
+  );
 }

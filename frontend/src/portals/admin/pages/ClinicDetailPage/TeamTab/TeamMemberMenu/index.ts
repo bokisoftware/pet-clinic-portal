@@ -1,1 +1,1 @@
-export { TeamMemberMenu } from './TeamMemberMenu'
+export { TeamMemberMenu } from './TeamMemberMenu';

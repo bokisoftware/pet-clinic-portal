@@ -1,25 +1,25 @@
-import './InvoiceSheet.css'
-import Dialog from '@mui/material/Dialog'
-import DialogContent from '@mui/material/DialogContent'
-import IconButton from '@mui/material/IconButton'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import CloseIcon from '@mui/icons-material/Close'
-import clsx from 'clsx'
-import { useInvoice } from '../../../../../api/hooks/useInvoices'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { InvoiceView } from '../../../components/InvoiceView'
-import { invoicePdf } from '../../../../../api/hooks/useDocuments'
-import { PdfButton } from '../../../../../components/PdfButton'
-import { usePhone } from '../../../../../lib/usePhone'
+import './InvoiceSheet.css';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import CloseIcon from '@mui/icons-material/Close';
+import clsx from 'clsx';
+import { useInvoice } from '../../../../../api/hooks/useInvoices';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { InvoiceView } from '../../../components/InvoiceView';
+import { invoicePdf } from '../../../../../api/hooks/useDocuments';
+import { PdfButton } from '../../../../../components/PdfButton';
+import { usePhone } from '../../../../../lib/usePhone';
 
-type Props = { invoiceId: string | null; onClose: () => void }
+type Props = { invoiceId: string | null; onClose: () => void };
 
 export function InvoiceSheet({ invoiceId, onClose }: Props) {
-  const phone = usePhone()
-  const invoice = useInvoice(invoiceId)
+  const phone = usePhone();
+  const invoice = useInvoice(invoiceId);
 
   return (
     <Dialog
@@ -64,5 +64,5 @@ export function InvoiceSheet({ invoiceId, onClose }: Props) {
         {invoice.data && <InvoiceView invoice={invoice.data} showNumber={false} />}
       </DialogContent>
     </Dialog>
-  )
+  );
 }

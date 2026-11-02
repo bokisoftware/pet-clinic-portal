@@ -1,1 +1,1 @@
-export { AgendaList } from './AgendaList'
+export { AgendaList } from './AgendaList';

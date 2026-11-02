@@ -1,32 +1,32 @@
-import './InvoiceDetailPage.css'
-import { useState } from 'react'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import { useParams } from 'react-router'
-import { invoicePdf } from '../../../../api/hooks/useDocuments'
-import { PdfButton } from '../../../../components/PdfButton'
-import { formatCalendarDate, formatDate, formatDateTime } from '../../../../api/format'
-import { useOwnerInvoice, usePayOwnerInvoice } from '../../../../api/hooks/useOwnerInvoices'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
-import { StatusDot } from '../../../../components/StatusDot'
-import { toUuid } from '../../../../lib/ids'
-import { invoiceLabel, invoiceTone } from '../../lib/invoices'
-import { InvoiceLines } from './InvoiceLines'
-import { PayDialog } from './PayDialog'
-import { formatCents } from '../../../../api/billing'
+import './InvoiceDetailPage.css';
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import { useParams } from 'react-router';
+import { invoicePdf } from '../../../../api/hooks/useDocuments';
+import { PdfButton } from '../../../../components/PdfButton';
+import { formatCalendarDate, formatDate, formatDateTime } from '../../../../api/format';
+import { useOwnerInvoice, usePayOwnerInvoice } from '../../../../api/hooks/useOwnerInvoices';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { StatusDot } from '../../../../components/StatusDot';
+import { toUuid } from '../../../../lib/ids';
+import { invoiceLabel, invoiceTone } from '../../lib/invoices';
+import { InvoiceLines } from './InvoiceLines';
+import { PayDialog } from './PayDialog';
+import { formatCents } from '../../../../api/billing';
 
 export function InvoiceDetailPage() {
-  const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams()
-  const invoiceId = toUuid(invoiceParam)
-  const invoice = useOwnerInvoice(invoiceId)
-  const pay = usePayOwnerInvoice(invoiceId)
-  const [paying, setPaying] = useState(false)
+  const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams();
+  const invoiceId = toUuid(invoiceParam);
+  const invoice = useOwnerInvoice(invoiceId);
+  const pay = usePayOwnerInvoice(invoiceId);
+  const [paying, setPaying] = useState(false);
 
   async function onPay() {
-    await pay.mutateAsync()
-    setPaying(false)
+    await pay.mutateAsync();
+    setPaying(false);
   }
 
   const facts: ObjectFact[] = invoice.data
@@ -44,7 +44,7 @@ export function InvoiceDetailPage() {
           : []),
         { label: 'Total', value: formatCents(invoice.data.totalCents, invoice.data.currency) },
       ]
-    : []
+    : [];
 
   return (
     <Box component="section" className="invoice-detail-page" data-testid="invoice-detail-page">
@@ -101,5 +101,5 @@ export function InvoiceDetailPage() {
         </>
       )}
     </Box>
-  )
+  );
 }

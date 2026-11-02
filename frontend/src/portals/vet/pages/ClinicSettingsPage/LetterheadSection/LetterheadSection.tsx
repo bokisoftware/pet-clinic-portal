@@ -1,42 +1,42 @@
-import './LetterheadSection.css'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import ImageIcon from '@mui/icons-material/ImageOutlined'
-import { errorMessage } from '../../../../../api/client'
-import type { Letterhead } from '../../../../../api/documents'
-import { useLetterheadLogo, useSaveLetterhead, useUploadLogo } from '../../../../../api/hooks/useDocuments'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { cssVars } from '../../../../../lib/cssVars'
-import { useSaveBarForm } from '../../../../../lib/saveBarForm'
+import './LetterheadSection.css';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import ImageIcon from '@mui/icons-material/ImageOutlined';
+import { errorMessage } from '../../../../../api/client';
+import type { Letterhead } from '../../../../../api/documents';
+import { useLetterheadLogo, useSaveLetterhead, useUploadLogo } from '../../../../../api/hooks/useDocuments';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { cssVars } from '../../../../../lib/cssVars';
+import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
 type Values = {
-  clinicName: string
-  address: string
-  phone: string
-  email: string
-  website: string
-  accentColor: string
-  footer: string
-}
+  clinicName: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  accentColor: string;
+  footer: string;
+};
 
-type Props = { clinicId: string; letterhead: Letterhead; canEdit: boolean }
+type Props = { clinicId: string; letterhead: Letterhead; canEdit: boolean };
 
-const HEX = /^#[0-9a-fA-F]{6}$/
+const HEX = /^#[0-9a-fA-F]{6}$/;
 const FIELDS: {
-  name: Exclude<keyof Values, 'address' | 'accentColor' | 'footer'>
-  label: string
-  required?: boolean
+  name: Exclude<keyof Values, 'address' | 'accentColor' | 'footer'>;
+  label: string;
+  required?: boolean;
 }[] = [
   { name: 'clinicName', label: 'Name on documents', required: true },
   { name: 'phone', label: 'Phone' },
   { name: 'email', label: 'Email' },
   { name: 'website', label: 'Website' },
-]
+];
 
 function toValues(letterhead: Letterhead): Values {
   return {
@@ -47,22 +47,22 @@ function toValues(letterhead: Letterhead): Values {
     website: letterhead.website,
     accentColor: letterhead.accentColor,
     footer: letterhead.footer,
-  }
+  };
 }
 
 export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
-  const save = useSaveLetterhead(clinicId)
-  const uploadLogo = useUploadLogo(clinicId)
-  const logo = useLetterheadLogo(clinicId, letterhead.hasLogo)
-  const form = useForm<Values>({ defaultValues: toValues(letterhead) })
-  const input = useRef<HTMLInputElement | null>(null)
-  const [logoError, setLogoError] = useState<string | null>(null)
-  const accent = form.watch('accentColor')
-  const swatch = cssVars({ '--accent': HEX.test(accent) ? accent : '#1f6b62' })
+  const save = useSaveLetterhead(clinicId);
+  const uploadLogo = useUploadLogo(clinicId);
+  const logo = useLetterheadLogo(clinicId, letterhead.hasLogo);
+  const form = useForm<Values>({ defaultValues: toValues(letterhead) });
+  const input = useRef<HTMLInputElement | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const accent = form.watch('accentColor');
+  const swatch = cssVars({ '--accent': HEX.test(accent) ? accent : '#1f6b62' });
 
   useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toValues(letterhead))
-  }, [letterhead, form])
+    if (!form.formState.isDirty) form.reset(toValues(letterhead));
+  }, [letterhead, form]);
 
   useSaveBarForm('letterhead', form, async (values) => {
     await save.mutateAsync({
@@ -77,18 +77,18 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
       website: values.website.trim(),
       accentColor: values.accentColor,
       footer: values.footer.trim(),
-    })
-  })
+    });
+  });
 
   async function onLogo(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    setLogoError(null)
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setLogoError(null);
     try {
-      await uploadLogo.mutateAsync(file)
+      await uploadLogo.mutateAsync(file);
     } catch (err) {
-      setLogoError(errorMessage(err, 'The logo could not be uploaded.'))
+      setLogoError(errorMessage(err, 'The logo could not be uploaded.'));
     }
   }
 
@@ -186,5 +186,5 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
       />
       {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
     </SettingsSection>
-  )
+  );
 }

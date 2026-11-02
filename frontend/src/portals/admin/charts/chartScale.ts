@@ -1,28 +1,28 @@
-export const CHART_HEIGHT = 180
-export const MARGIN = { top: 8, right: 8, bottom: 24, left: 44 } as const
+export const CHART_HEIGHT = 180;
+export const MARGIN = { top: 8, right: 8, bottom: 24, left: 44 } as const;
 
 export function niceMax(value: number): number {
-  if (!Number.isFinite(value) || value <= 0) return 1
-  const magnitude = 10 ** Math.floor(Math.log10(value))
-  const step = [1, 2, 2.5, 5, 10].find((s) => s * magnitude >= value) ?? 10
-  return step * magnitude
+  if (!Number.isFinite(value) || value <= 0) return 1;
+  const magnitude = 10 ** Math.floor(Math.log10(value));
+  const step = [1, 2, 2.5, 5, 10].find((s) => s * magnitude >= value) ?? 10;
+  return step * magnitude;
 }
 
 function isRoundStep(step: number): boolean {
-  const mantissa = step / 10 ** Math.floor(Math.log10(step))
-  return [1, 2, 2.5, 5, 10].some((nice) => Math.abs(mantissa - nice) < 1e-9)
+  const mantissa = step / 10 ** Math.floor(Math.log10(step));
+  return [1, 2, 2.5, 5, 10].some((nice) => Math.abs(mantissa - nice) < 1e-9);
 }
 
 export function ticks(max: number): number[] {
-  const count = [5, 4, 2].find((n) => isRoundStep(max / n)) ?? 4
-  return Array.from({ length: count + 1 }, (_, index) => (max / count) * index)
+  const count = [5, 4, 2].find((n) => isRoundStep(max / n)) ?? 4;
+  return Array.from({ length: count + 1 }, (_, index) => (max / count) * index);
 }
 
 export function labelEvery(count: number, width: number, minGap = 44): number {
-  if (count <= 0 || width <= 0) return 1
-  return Math.max(1, Math.ceil((count * minGap) / width))
+  if (count <= 0 || width <= 0) return 1;
+  return Math.max(1, Math.ceil((count * minGap) / width));
 }
 
 export function linePath(points: readonly { x: number; y: number }[]): string {
-  return points.map((p, index) => `${index === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+  return points.map((p, index) => `${index === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 }

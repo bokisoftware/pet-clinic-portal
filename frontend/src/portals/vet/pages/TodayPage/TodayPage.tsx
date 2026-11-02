@@ -1,64 +1,64 @@
-import './TodayPage.css'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import List from '@mui/material/List'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink } from 'react-router'
-import { formatCents } from '../../../../api/billing'
-import { DAY_MS, dateIsoIn } from '../../../../api/format'
-import { useAppointments, useConfirmAppointment } from '../../../../api/hooks/useAppointments'
-import { useClinicInvoices } from '../../../../api/hooks/useClinicBilling'
-import { useClinic } from '../../../../api/hooks/useClinics'
-import { useNoShowRisk } from '../../../../api/hooks/useNoShowRisk'
-import { useAuth } from '../../../../auth/useAuth'
-import { EmptyState } from '../../../../components/EmptyState'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { SettingsSection } from '../../../../components/SettingsSection'
-import { StatusDot } from '../../../../components/StatusDot'
-import { TodayAppointmentRow } from './TodayAppointmentRow'
-import { dateTimeFormat, displayZone } from '../../../../lib/regional'
+import './TodayPage.css';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink } from 'react-router';
+import { formatCents } from '../../../../api/billing';
+import { DAY_MS, dateIsoIn } from '../../../../api/format';
+import { useAppointments, useConfirmAppointment } from '../../../../api/hooks/useAppointments';
+import { useClinicInvoices } from '../../../../api/hooks/useClinicBilling';
+import { useClinic } from '../../../../api/hooks/useClinics';
+import { useNoShowRisk } from '../../../../api/hooks/useNoShowRisk';
+import { useAuth } from '../../../../auth/useAuth';
+import { EmptyState } from '../../../../components/EmptyState';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { SettingsSection } from '../../../../components/SettingsSection';
+import { StatusDot } from '../../../../components/StatusDot';
+import { TodayAppointmentRow } from './TodayAppointmentRow';
+import { dateTimeFormat, displayZone } from '../../../../lib/regional';
 
 function startOfDay(): Date {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  return d
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
 }
 
 export function TodayPage() {
-  const { user } = useAuth()
-  const clinic = useClinic(user?.clinicSlug ?? undefined)
-  const timeZone = clinic.data?.timezone
-  const dayStart = startOfDay()
-  const weekAhead = new Date(dayStart.getTime() + 8 * DAY_MS).toISOString()
+  const { user } = useAuth();
+  const clinic = useClinic(user?.clinicSlug ?? undefined);
+  const timeZone = clinic.data?.timezone;
+  const dayStart = startOfDay();
+  const weekAhead = new Date(dayStart.getTime() + 8 * DAY_MS).toISOString();
   const mine = useAppointments({
     mine: true,
     from: new Date(dayStart.getTime() - DAY_MS).toISOString(),
     to: weekAhead,
-  })
-  const requested = useAppointments({ status: 'requested', from: dayStart.toISOString(), to: weekAhead })
-  const pending = (requested.data ?? []).filter((a) => Date.parse(a.startsAt) > Date.now())
-  const drafts = useClinicInvoices('draft', 1)
-  const confirm = useConfirmAppointment()
-  const today = dateIsoIn(new Date().toISOString(), timeZone)
-  const todays = (mine.data ?? []).filter((a) => dateIsoIn(a.startsAt, timeZone) === today)
+  });
+  const requested = useAppointments({ status: 'requested', from: dayStart.toISOString(), to: weekAhead });
+  const pending = (requested.data ?? []).filter((a) => Date.parse(a.startsAt) > Date.now());
+  const drafts = useClinicInvoices('draft', 1);
+  const confirm = useConfirmAppointment();
+  const today = dateIsoIn(new Date().toISOString(), timeZone);
+  const todays = (mine.data ?? []).filter((a) => dateIsoIn(a.startsAt, timeZone) === today);
   const upcoming = (mine.data ?? []).filter(
     (a) => Date.parse(a.startsAt) > Date.now() && (a.status === 'requested' || a.status === 'confirmed'),
-  )
-  const risks = useNoShowRisk(upcoming.map((a) => a.id))
+  );
+  const risks = useNoShowRisk(upcoming.map((a) => a.id));
   const risky = upcoming
     .map((a) => ({ appointment: a, risk: risks.data?.get(a.id) }))
     .filter((entry) => entry.risk && entry.risk.level !== 'low')
     .sort((a, b) => (b.risk?.probability ?? 0) - (a.risk?.probability ?? 0))
-    .slice(0, 6)
+    .slice(0, 6);
   const title = dateTimeFormat({
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     timeZone: displayZone(timeZone),
-  }).format(new Date())
+  }).format(new Date());
 
   return (
     <Stack className="today-page" data-testid="today-page">
@@ -168,5 +168,5 @@ export function TodayPage() {
         </Stack>
       </Stack>
     </Stack>
-  )
+  );
 }

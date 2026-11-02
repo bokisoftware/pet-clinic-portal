@@ -1,35 +1,35 @@
-import './PetPhotoButton.css'
-import { useRef } from 'react'
-import Box from '@mui/material/Box'
-import ButtonBase from '@mui/material/ButtonBase'
-import CameraIcon from '@mui/icons-material/PhotoCameraOutlined'
-import { errorMessage, fieldErrorsOf } from '../../api/client'
-import { useUploadPetPhoto, type PhotoScope } from '../../api/hooks/usePetPhoto'
-import type { Pet } from '../../api/types'
-import { PetAvatar } from '../PetAvatar'
-import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos'
+import './PetPhotoButton.css';
+import { useRef } from 'react';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
+import { errorMessage, fieldErrorsOf } from '../../api/client';
+import { useUploadPetPhoto, type PhotoScope } from '../../api/hooks/usePetPhoto';
+import type { Pet } from '../../api/types';
+import { PetAvatar } from '../PetAvatar';
+import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
 
-type Props = { pet: Pet; scope: PhotoScope; onError: (message: string | null) => void }
+type Props = { pet: Pet; scope: PhotoScope; onError: (message: string | null) => void };
 
 export function PetPhotoButton({ pet, scope, onError }: Props) {
-  const upload = useUploadPetPhoto(scope, pet.id)
-  const input = useRef<HTMLInputElement>(null)
-  const label = pet.photoUpdatedAt ? 'Replace photo' : 'Upload photo'
+  const upload = useUploadPetPhoto(scope, pet.id);
+  const input = useRef<HTMLInputElement>(null);
+  const label = pet.photoUpdatedAt ? 'Replace photo' : 'Upload photo';
 
   async function onPick(file: File | undefined) {
-    if (!file) return
-    onError(null)
+    if (!file) return;
+    onError(null);
     if (file.size > MAX_PHOTO_BYTES) {
-      onError('Larger than 5 MB')
-      return
+      onError('Larger than 5 MB');
+      return;
     }
     try {
-      await upload.mutateAsync(file)
+      await upload.mutateAsync(file);
     } catch (err) {
-      const field = fieldErrorsOf(err)[0]
-      onError(field?.message ?? errorMessage(err, 'Upload failed'))
+      const field = fieldErrorsOf(err)[0];
+      onError(field?.message ?? errorMessage(err, 'Upload failed'));
     } finally {
-      if (input.current) input.current.value = ''
+      if (input.current) input.current.value = '';
     }
   }
 
@@ -60,5 +60,5 @@ export function PetPhotoButton({ pet, scope, onError }: Props) {
         </Box>
       </ButtonBase>
     </Box>
-  )
+  );
 }

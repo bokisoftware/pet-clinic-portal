@@ -1,56 +1,56 @@
-import './AdministratorsPage.css'
-import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import Tooltip from '@mui/material/Tooltip'
-import Typography from '@mui/material/Typography'
-import AddIcon from '@mui/icons-material/Add'
-import RemoveIcon from '@mui/icons-material/PersonRemoveOutlined'
+import './AdministratorsPage.css';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/PersonRemoveOutlined';
 import {
   useAdministrators,
   useGrantAdministrator,
   useRevokeAdministrator,
-} from '../../../../api/hooks/useAdministrators'
-import { useAdminClinics } from '../../../../api/hooks/useAdmin'
-import type { Administrator } from '../../../../api/types'
-import { useAuth } from '../../../../auth/useAuth'
-import { ConfirmDialog } from '../../../../components/ConfirmDialog'
-import { DataTable } from '../../../../components/DataTable'
-import type { Column } from '../../../../components/DataTable/DataTable'
-import { ErrorState } from '../../../../components/ErrorState'
-import { FormSheet } from '../../../../components/FormSheet'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { applyServerErrors } from '../../../../lib/saveBarForm'
+} from '../../../../api/hooks/useAdministrators';
+import { useAdminClinics } from '../../../../api/hooks/useAdmin';
+import type { Administrator } from '../../../../api/types';
+import { useAuth } from '../../../../auth/useAuth';
+import { ConfirmDialog } from '../../../../components/ConfirmDialog';
+import { DataTable } from '../../../../components/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable';
+import { ErrorState } from '../../../../components/ErrorState';
+import { FormSheet } from '../../../../components/FormSheet';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { applyServerErrors } from '../../../../lib/saveBarForm';
 
-type GrantValues = { email: string }
+type GrantValues = { email: string };
 
 export function AdministratorsPage() {
-  const { user } = useAuth()
-  const administrators = useAdministrators()
-  const clinics = useAdminClinics()
-  const grant = useGrantAdministrator()
-  const revoke = useRevokeAdministrator()
-  const [adding, setAdding] = useState(false)
-  const [removing, setRemoving] = useState<Administrator | null>(null)
-  const form = useForm<GrantValues>({ defaultValues: { email: '' } })
-  const rootError = form.formState.errors.root?.message
-  const clinicName = new Map((clinics.data ?? []).map((clinic) => [clinic.id, clinic.name]))
+  const { user } = useAuth();
+  const administrators = useAdministrators();
+  const clinics = useAdminClinics();
+  const grant = useGrantAdministrator();
+  const revoke = useRevokeAdministrator();
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<Administrator | null>(null);
+  const form = useForm<GrantValues>({ defaultValues: { email: '' } });
+  const rootError = form.formState.errors.root?.message;
+  const clinicName = new Map((clinics.data ?? []).map((clinic) => [clinic.id, clinic.name]));
 
   useEffect(() => {
-    if (adding) form.reset({ email: '' })
-  }, [adding, form])
+    if (adding) form.reset({ email: '' });
+  }, [adding, form]);
 
   async function submit(values: GrantValues) {
     try {
-      await grant.mutateAsync(values.email.trim())
-      setAdding(false)
+      await grant.mutateAsync(values.email.trim());
+      setAdding(false);
     } catch (err) {
-      applyServerErrors(form, err)
+      applyServerErrors(form, err);
     }
   }
 
@@ -60,15 +60,15 @@ export function AdministratorsPage() {
         <IconButton
           aria-label={`Remove admin access from ${row.displayName}`}
           onClick={(event) => {
-            event.stopPropagation()
-            setRemoving(row)
+            event.stopPropagation();
+            setRemoving(row);
           }}
           data-testid="revoke-admin-button"
         >
           <RemoveIcon fontSize="small" />
         </IconButton>
       </Tooltip>
-    ) : null
+    ) : null;
 
   const columns: Column<Administrator>[] = [
     {
@@ -93,7 +93,7 @@ export function AdministratorsPage() {
       render: (row) => (row.clinicId ? (clinicName.get(row.clinicId) ?? '—') : '—'),
     },
     { key: 'actions', header: '', align: 'right', render: removeButton },
-  ]
+  ];
 
   return (
     <section className="administrators-page" data-testid="administrators-page">
@@ -185,11 +185,11 @@ export function AdministratorsPage() {
         title={`Remove admin access from ${removing?.displayName ?? ''}?`}
         confirmLabel="Remove"
         onConfirm={async () => {
-          if (removing) await revoke.mutateAsync(removing.id)
-          setRemoving(null)
+          if (removing) await revoke.mutateAsync(removing.id);
+          setRemoving(null);
         }}
         onClose={() => setRemoving(null)}
       />
     </section>
-  )
+  );
 }

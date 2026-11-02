@@ -1,1 +1,1 @@
-export { ClinicBriefingCard } from './ClinicBriefingCard'
+export { ClinicBriefingCard } from './ClinicBriefingCard';

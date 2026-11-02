@@ -1,1 +1,1 @@
-export { TutorialSection } from './TutorialSection'
+export { TutorialSection } from './TutorialSection';

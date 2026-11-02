@@ -1,23 +1,23 @@
-import { readFileSync } from 'node:fs'
-import { Type, type Static } from '@sinclair/typebox'
-import { addDaysIso, addMinutes, DAY_MS, zonedDateIso, zonedTimeToUtc } from '../../../common/time.js'
-import { parseOrThrow } from '../../../common/validation.js'
-import type { NewAppointment } from '../../schema/appointments.js'
-import type { NewClinic } from '../../schema/clinics.js'
-import type { NewOwner } from '../../schema/owners.js'
-import type { NewPet } from '../../schema/pets.js'
-import type { NewRecord, RecordData } from '../../schema/records.js'
-import type { NewUser } from '../../schema/users.js'
+import { readFileSync } from 'node:fs';
+import { Type, type Static } from '@sinclair/typebox';
+import { addDaysIso, addMinutes, DAY_MS, zonedDateIso, zonedTimeToUtc } from '../../../common/time.js';
+import { parseOrThrow } from '../../../common/validation.js';
+import type { NewAppointment } from '../../schema/appointments.js';
+import type { NewClinic } from '../../schema/clinics.js';
+import type { NewOwner } from '../../schema/owners.js';
+import type { NewPet } from '../../schema/pets.js';
+import type { NewRecord, RecordData } from '../../schema/records.js';
+import type { NewUser } from '../../schema/users.js';
 
-const Id = Type.String({ format: 'uuid' })
-const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
-const Clock = Type.String({ pattern: '^\\d{2}:\\d{2}$' })
-const Span = Type.Union([Type.Object({ open: Clock, close: Clock }), Type.Null()])
+const Id = Type.String({ format: 'uuid' });
+const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' });
+const Clock = Type.String({ pattern: '^\\d{2}:\\d{2}$' });
+const Span = Type.Union([Type.Object({ open: Clock, close: Clock }), Type.Null()]);
 const Medication = Type.Object({
   name: Type.String(),
   dosage: Type.String(),
   durationDays: Type.Optional(Type.Integer()),
-})
+});
 const GeneratedRecordData = Type.Union([
   Type.Object({ kg: Type.Number() }),
   Type.Object({ vaccine: Type.String(), nextDueAt: Type.Optional(IsoDate) }),
@@ -45,8 +45,8 @@ const GeneratedRecordData = Type.Union([
     reaction: Type.String(),
     severity: Type.Union([Type.Literal('mild'), Type.Literal('moderate'), Type.Literal('severe')]),
   }),
-])
-type GeneratedRecordData = Static<typeof GeneratedRecordData>
+]);
+type GeneratedRecordData = Static<typeof GeneratedRecordData>;
 
 const rowFields = {
   clinics: Type.Array(
@@ -153,7 +153,7 @@ const rowFields = {
       data: GeneratedRecordData,
     }),
   ),
-}
+};
 
 const SandboxEntry = Type.Object({
   clinicId: Id,
@@ -163,55 +163,55 @@ const SandboxEntry = Type.Object({
   ownerUserId: Id,
   threadPetId: Id,
   anomalyPetId: Id,
-})
+});
 
-const SandboxesSchema = Type.Object({ anchor: IsoDate, pool: Type.Array(SandboxEntry), ...rowFields })
+const SandboxesSchema = Type.Object({ anchor: IsoDate, pool: Type.Array(SandboxEntry), ...rowFields });
 
 const GeneratedSchema = Type.Object({
   anchor: IsoDate,
   managers: Type.Array(Id),
   ...rowFields,
   sandboxes: SandboxesSchema,
-})
+});
 
-export type GeneratedData = Static<typeof GeneratedSchema>
-export type SandboxData = Static<typeof SandboxesSchema>
-export type SandboxEntry = Static<typeof SandboxEntry>
-type RowData = Omit<SandboxData, 'anchor' | 'pool'>
+export type GeneratedData = Static<typeof GeneratedSchema>;
+export type SandboxData = Static<typeof SandboxesSchema>;
+export type SandboxEntry = Static<typeof SandboxEntry>;
+type RowData = Omit<SandboxData, 'anchor' | 'pool'>;
 
 export type GeneratedRows = {
-  clinics: NewClinic[]
-  users: NewUser[]
-  owners: NewOwner[]
-  pets: NewPet[]
-  appointments: NewAppointment[]
-  records: NewRecord[]
-  managerIds: string[]
-}
+  clinics: NewClinic[];
+  users: NewUser[];
+  owners: NewOwner[];
+  pets: NewPet[];
+  appointments: NewAppointment[];
+  records: NewRecord[];
+  managerIds: string[];
+};
 
 export function loadGenerated(): GeneratedData {
-  const raw: unknown = JSON.parse(readFileSync(new URL('../generated.json', import.meta.url), 'utf8'))
-  return parseOrThrow(GeneratedSchema, raw, 'generated.json is invalid')
+  const raw: unknown = JSON.parse(readFileSync(new URL('../generated.json', import.meta.url), 'utf8'));
+  return parseOrThrow(GeneratedSchema, raw, 'generated.json is invalid');
 }
 
 export function dayShiftDays(anchor: string, now: Date): number {
-  return Math.floor((Date.parse(zonedDateIso(now, 'UTC')) - Date.parse(anchor)) / DAY_MS)
+  return Math.floor((Date.parse(zonedDateIso(now, 'UTC')) - Date.parse(anchor)) / DAY_MS);
 }
 
 export function weekShiftDays(anchor: string, now: Date): number {
-  return Math.floor(dayShiftDays(anchor, now) / 7) * 7
+  return Math.floor(dayShiftDays(anchor, now) / 7) * 7;
 }
 
 function shiftRecordData(data: GeneratedRecordData, shift: number): RecordData {
   if ('vaccine' in data && data.nextDueAt !== undefined)
-    return { ...data, nextDueAt: addDaysIso(data.nextDueAt, shift) }
+    return { ...data, nextDueAt: addDaysIso(data.nextDueAt, shift) };
   if ('diagnosis' in data && data.followUpAt !== undefined)
-    return { ...data, followUpAt: addDaysIso(data.followUpAt, shift) }
-  return data
+    return { ...data, followUpAt: addDaysIso(data.followUpAt, shift) };
+  return data;
 }
 
 function overlaps(a: { startsAt: Date; endsAt: Date }, b: { startsAt: Date; endsAt: Date }): boolean {
-  return a.startsAt < b.endsAt && b.startsAt < a.endsAt
+  return a.startsAt < b.endsAt && b.startsAt < a.endsAt;
 }
 
 export function generatedRows(
@@ -224,7 +224,7 @@ export function generatedRows(
   return {
     ...shiftedRows(data, weekShiftDays(data.anchor, now), now, timezoneOf, passwordHash, fixedAppointments),
     managerIds: data.managers,
-  }
+  };
 }
 
 export function sandboxRows(
@@ -233,7 +233,7 @@ export function sandboxRows(
   timezoneOf: (clinicId: string) => string,
   passwordHash: string,
 ): Omit<GeneratedRows, 'managerIds'> {
-  return shiftedRows(data, dayShiftDays(data.anchor, now), now, timezoneOf, passwordHash, [])
+  return shiftedRows(data, dayShiftDays(data.anchor, now), now, timezoneOf, passwordHash, []);
 }
 
 function shiftedRows(
@@ -245,25 +245,25 @@ function shiftedRows(
   fixedAppointments: NewAppointment[],
 ): Omit<GeneratedRows, 'managerIds'> {
   const at = (clinicId: string, date: string, time: string) =>
-    zonedTimeToUtc(addDaysIso(date, shift), time, timezoneOf(clinicId))
+    zonedTimeToUtc(addDaysIso(date, shift), time, timezoneOf(clinicId));
 
-  const fixedByVet = new Map<string, { startsAt: Date; endsAt: Date }[]>()
+  const fixedByVet = new Map<string, { startsAt: Date; endsAt: Date }[]>();
   for (const a of fixedAppointments) {
-    if (!(a.startsAt instanceof Date) || !(a.endsAt instanceof Date)) continue
-    const list = fixedByVet.get(a.vetUserId) ?? []
-    list.push({ startsAt: a.startsAt, endsAt: a.endsAt })
-    fixedByVet.set(a.vetUserId, list)
+    if (!(a.startsAt instanceof Date) || !(a.endsAt instanceof Date)) continue;
+    const list = fixedByVet.get(a.vetUserId) ?? [];
+    list.push({ startsAt: a.startsAt, endsAt: a.endsAt });
+    fixedByVet.set(a.vetUserId, list);
   }
 
-  const appointments: NewAppointment[] = []
-  const keptVisits = new Set<string>()
+  const appointments: NewAppointment[] = [];
+  const keptVisits = new Set<string>();
   for (const a of data.appointments) {
-    const startsAt = at(a.clinicId, a.date, a.time)
-    const span = { startsAt, endsAt: addMinutes(startsAt, a.minutes) }
-    const isFuture = a.status === 'requested' || a.status === 'confirmed'
-    if (isFuture && span.startsAt <= now) continue
-    if ((fixedByVet.get(a.vetUserId) ?? []).some((fixed) => overlaps(fixed, span))) continue
-    const bookedAt = at(a.clinicId, a.bookedDate, a.bookedTime)
+    const startsAt = at(a.clinicId, a.date, a.time);
+    const span = { startsAt, endsAt: addMinutes(startsAt, a.minutes) };
+    const isFuture = a.status === 'requested' || a.status === 'confirmed';
+    if (isFuture && span.startsAt <= now) continue;
+    if ((fixedByVet.get(a.vetUserId) ?? []).some((fixed) => overlaps(fixed, span))) continue;
+    const bookedAt = at(a.clinicId, a.bookedDate, a.bookedTime);
     appointments.push({
       id: a.id,
       petId: a.petId,
@@ -280,8 +280,8 @@ function shiftedRows(
           now.getTime(),
         ),
       ),
-    })
-    if (a.status === 'completed') keptVisits.add(`${a.petId}|${a.date}`)
+    });
+    if (a.status === 'completed') keptVisits.add(`${a.petId}|${a.date}`);
   }
 
   return {
@@ -328,5 +328,5 @@ function shiftedRows(
         occurredAt: at(r.clinicId, r.date, r.time),
         data: shiftRecordData(r.data, shift),
       })),
-  }
+  };
 }

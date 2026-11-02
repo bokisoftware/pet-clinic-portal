@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm'
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
@@ -10,16 +10,16 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
-} from 'drizzle-orm/pg-core'
-import { idColumn, timestamps } from './_shared.js'
-import { clinics } from './clinics.js'
+} from 'drizzle-orm/pg-core';
+import { idColumn, timestamps } from './_shared.js';
+import { clinics } from './clinics.js';
 
-export type DateOrder = 'dmy' | 'mdy' | 'ymd'
-export type HourCycle = 'h12' | 'h23'
-export type UserPreferences = { timeZone?: string; dateOrder?: DateOrder; hourCycle?: HourCycle }
+export type DateOrder = 'dmy' | 'mdy' | 'ymd';
+export type HourCycle = 'h12' | 'h23';
+export type UserPreferences = { timeZone?: string; dateOrder?: DateOrder; hourCycle?: HourCycle };
 
-export const userRole = pgEnum('user_role', ['owner', 'vet', 'admin'])
-export type UserRole = (typeof userRole.enumValues)[number]
+export const userRole = pgEnum('user_role', ['owner', 'vet', 'admin']);
+export type UserRole = (typeof userRole.enumValues)[number];
 
 export const users = pgTable(
   'users',
@@ -55,7 +55,7 @@ export const users = pgTable(
     check('users_admin_flag_vets_only_check', sql`not ${t.isAdmin} or ${t.role} = 'vet'`),
     check('users_password_unless_owner_check', sql`${t.passwordHash} is not null or ${t.role} = 'owner'`),
   ],
-)
+);
 
-export type User = typeof users.$inferSelect
-export type NewUser = typeof users.$inferInsert
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;

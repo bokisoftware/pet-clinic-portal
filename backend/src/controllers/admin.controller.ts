@@ -1,7 +1,7 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { Value } from '@sinclair/typebox/value'
-import type { AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js'
-import { requireRole } from '../common/auth.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { Value } from '@sinclair/typebox/value';
+import type { AnalyticsAnswer } from '../common/ai/agents/analytics.agent.js';
+import { requireRole } from '../common/auth.js';
 import {
   AdminClinicListResponse,
   ArticleListResponse,
@@ -13,28 +13,28 @@ import {
   DraftArticleResponse,
   ToolResult,
   UpdateArticleBody,
-} from '../schemas/admin.schema.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import type { AdminService, ArticleWithChunks } from '../services/admin.service.js'
+} from '../schemas/admin.schema.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import type { AdminService, ArticleWithChunks } from '../services/admin.service.js';
 
 function toArticle(r: ArticleWithChunks) {
-  return { ...r.article, chunkCount: r.chunkCount }
+  return { ...r.article, chunkCount: r.chunkCount };
 }
 
 function toAnswer(a: AnalyticsAnswer) {
   return {
     answer: a.answer,
     toolCalls: a.toolCalls.map((t) => {
-      const args: Record<string, string> = {}
+      const args: Record<string, string> = {};
       for (const [k, v] of Object.entries(t.arguments))
-        args[k] = typeof v === 'string' ? v : JSON.stringify(v)
+        args[k] = typeof v === 'string' ? v : JSON.stringify(v);
       return {
         name: t.name,
         arguments: args,
         result: Value.Check(ToolResult, t.result) ? t.result : { error: 'unexpected tool result' },
-      }
+      };
     }),
-  }
+  };
 }
 
 export function adminController(service: AdminService): FastifyPluginAsyncTypebox {
@@ -51,7 +51,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async () => service.listClinics(),
-    )
+    );
 
     app.get(
       '/knowledge',
@@ -65,7 +65,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async () => (await service.listArticles()).map(toArticle),
-    )
+    );
 
     app.post(
       '/knowledge',
@@ -80,7 +80,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async (request, reply) => reply.status(201).send(toArticle(await service.createArticle(request.body))),
-    )
+    );
 
     app.post(
       '/knowledge/draft',
@@ -97,7 +97,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       async (request) => ({
         body: await service.draftArticle(request.body.title, request.body.species ?? []),
       }),
-    )
+    );
 
     app.post(
       '/ask',
@@ -112,7 +112,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async (request) => toAnswer(await service.ask(request.body.question, request.body.clinicId)),
-    )
+    );
 
     app.patch(
       '/knowledge/:id',
@@ -128,6 +128,6 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
         },
       },
       async (request) => toArticle(await service.updateArticle(request.params.id, request.body)),
-    )
-  }
+    );
+  };
 }

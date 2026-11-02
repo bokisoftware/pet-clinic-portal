@@ -1,42 +1,42 @@
-import './RegionalSection.css'
-import { useEffect, useMemo } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Autocomplete from '@mui/material/Autocomplete'
-import MenuItem from '@mui/material/MenuItem'
-import TextField from '@mui/material/TextField'
-import { useUpdateProfile } from '../../api/hooks/useAccount'
-import type { Me } from '../../api/types'
-import { DATE_ORDERS, type DateOrder, type HourCycle } from '../../lib/regional'
-import { useSaveBarForm } from '../../lib/saveBarForm'
-import { SettingsSection } from '../SettingsSection'
+import './RegionalSection.css';
+import { useEffect, useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import { useUpdateProfile } from '../../api/hooks/useAccount';
+import type { Me } from '../../api/types';
+import { DATE_ORDERS, type DateOrder, type HourCycle } from '../../lib/regional';
+import { useSaveBarForm } from '../../lib/saveBarForm';
+import { SettingsSection } from '../SettingsSection';
 
 type Props = {
-  preferences: Me['preferences']
-  defaultTimeZone?: string | undefined
-}
+  preferences: Me['preferences'];
+  defaultTimeZone?: string | undefined;
+};
 
-type Values = { timeZone: string; dateOrder: DateOrder | ''; hourCycle: HourCycle | '' }
+type Values = { timeZone: string; dateOrder: DateOrder | ''; hourCycle: HourCycle | '' };
 
-const TIME_ZONES = Intl.supportedValuesOf('timeZone')
+const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
 function toValues(preferences: Me['preferences']): Values {
   return {
     timeZone: preferences.timeZone ?? '',
     dateOrder: preferences.dateOrder ?? '',
     hourCycle: preferences.hourCycle ?? '',
-  }
+  };
 }
 
 export function RegionalSection({ preferences, defaultTimeZone }: Props) {
-  const update = useUpdateProfile()
-  const form = useForm<Values>({ defaultValues: toValues(preferences) })
-  const zoneOptions = useMemo(() => ['', ...TIME_ZONES], [])
-  const showsTimeZone = defaultTimeZone !== undefined
+  const update = useUpdateProfile();
+  const form = useForm<Values>({ defaultValues: toValues(preferences) });
+  const zoneOptions = useMemo(() => ['', ...TIME_ZONES], []);
+  const showsTimeZone = defaultTimeZone !== undefined;
 
   useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toValues(preferences))
-  }, [preferences, form])
+    if (!form.formState.isDirty) form.reset(toValues(preferences));
+  }, [preferences, form]);
 
   useSaveBarForm('regional', form, async (values) => {
     await update.mutateAsync({
@@ -45,8 +45,8 @@ export function RegionalSection({ preferences, defaultTimeZone }: Props) {
         dateOrder: values.dateOrder || null,
         hourCycle: values.hourCycle || null,
       },
-    })
-  })
+    });
+  });
 
   return (
     <SettingsSection id="regional" title="Date and time" className="regional-section">
@@ -113,5 +113,5 @@ export function RegionalSection({ preferences, defaultTimeZone }: Props) {
       />
       {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
     </SettingsSection>
-  )
+  );
 }

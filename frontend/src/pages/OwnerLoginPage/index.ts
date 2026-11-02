@@ -1,1 +1,1 @@
-export { OwnerLoginPage } from './OwnerLoginPage'
+export { OwnerLoginPage } from './OwnerLoginPage';

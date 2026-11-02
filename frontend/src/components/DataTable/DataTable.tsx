@@ -1,58 +1,58 @@
-import './DataTable.css'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import Card from '@mui/material/Card'
-import CardActionArea from '@mui/material/CardActionArea'
-import InputAdornment from '@mui/material/InputAdornment'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TablePagination from '@mui/material/TablePagination'
-import TableRow from '@mui/material/TableRow'
-import TableSortLabel from '@mui/material/TableSortLabel'
-import TextField from '@mui/material/TextField'
-import SearchIcon from '@mui/icons-material/Search'
-import clsx from 'clsx'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import { EmptyState } from '../EmptyState'
-import { usePhone } from '../../lib/usePhone'
+import './DataTable.css';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import Card from '@mui/material/Card';
+import CardActionArea from '@mui/material/CardActionArea';
+import InputAdornment from '@mui/material/InputAdornment';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TablePagination from '@mui/material/TablePagination';
+import TableRow from '@mui/material/TableRow';
+import TableSortLabel from '@mui/material/TableSortLabel';
+import TextField from '@mui/material/TextField';
+import SearchIcon from '@mui/icons-material/Search';
+import clsx from 'clsx';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { EmptyState } from '../EmptyState';
+import { usePhone } from '../../lib/usePhone';
 
-export type SortDirection = 'asc' | 'desc'
+export type SortDirection = 'asc' | 'desc';
 
 export type Column<T> = {
-  key: string
-  header: string
-  render: (row: T) => ReactNode
-  sortValue?: (row: T) => string | number
-  align?: 'left' | 'right'
-  hideOnNarrow?: boolean
-}
+  key: string;
+  header: string;
+  render: (row: T) => ReactNode;
+  sortValue?: (row: T) => string | number;
+  align?: 'left' | 'right';
+  hideOnNarrow?: boolean;
+};
 
 type Props<T> = {
-  rows: T[]
-  columns: Column<T>[]
-  getRowId: (row: T) => string
-  rowHref?: ((row: T) => string) | undefined
-  searchText?: ((row: T) => string) | undefined
-  searchPlaceholder?: string | undefined
-  searchTestId?: string | undefined
-  toolbar?: ReactNode | undefined
-  defaultSort?: { key: string; direction: SortDirection } | undefined
-  pageSize?: number | undefined
-  emptyMessage: string
-  phoneCard?: ((row: T) => ReactNode) | undefined
-  testId?: string | undefined
-  rowTestId?: string | undefined
-}
+  rows: T[];
+  columns: Column<T>[];
+  getRowId: (row: T) => string;
+  rowHref?: ((row: T) => string) | undefined;
+  searchText?: ((row: T) => string) | undefined;
+  searchPlaceholder?: string | undefined;
+  searchTestId?: string | undefined;
+  toolbar?: ReactNode | undefined;
+  defaultSort?: { key: string; direction: SortDirection } | undefined;
+  pageSize?: number | undefined;
+  emptyMessage: string;
+  phoneCard?: ((row: T) => ReactNode) | undefined;
+  testId?: string | undefined;
+  rowTestId?: string | undefined;
+};
 
-export const SEARCH_DELAY_MS = 250
+export const SEARCH_DELAY_MS = 250;
 
 export function compareValues(a: string | number, b: string | number): number {
-  if (typeof a === 'number' && typeof b === 'number') return a - b
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 }
 
 export function DataTable<T>({
@@ -71,48 +71,48 @@ export function DataTable<T>({
   testId,
   rowTestId,
 }: Props<T>) {
-  const phone = usePhone()
-  const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const [draft, setDraft] = useState(query)
+  const phone = usePhone();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const [draft, setDraft] = useState(query);
   useEffect(() => {
-    setDraft(query)
-  }, [query])
+    setDraft(query);
+  }, [query]);
   useEffect(() => {
-    if (draft === query) return
-    const timer = setTimeout(() => update({ q: draft, page: null }), SEARCH_DELAY_MS)
-    return () => clearTimeout(timer)
-  })
-  const [rawKey, rawDirection] = (params.get('sort') ?? '').split(':')
-  const sortKey = rawKey || defaultSort?.key
+    if (draft === query) return;
+    const timer = setTimeout(() => update({ q: draft, page: null }), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  });
+  const [rawKey, rawDirection] = (params.get('sort') ?? '').split(':');
+  const sortKey = rawKey || defaultSort?.key;
   const sortDirection: SortDirection =
-    rawDirection === 'asc' || rawDirection === 'desc' ? rawDirection : (defaultSort?.direction ?? 'asc')
-  const page = Math.max(0, Number(params.get('page') ?? '1') - 1)
+    rawDirection === 'asc' || rawDirection === 'desc' ? rawDirection : (defaultSort?.direction ?? 'asc');
+  const page = Math.max(0, Number(params.get('page') ?? '1') - 1);
 
   function update(changes: Record<string, string | null>) {
-    const next = new URLSearchParams(params)
+    const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(changes)) {
-      if (value === null || value === '') next.delete(key)
-      else next.set(key, value)
+      if (value === null || value === '') next.delete(key);
+      else next.set(key, value);
     }
-    setParams(next, { replace: true })
+    setParams(next, { replace: true });
   }
 
   const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase()
+    const needle = query.trim().toLowerCase();
     const filtered =
-      needle && searchText ? rows.filter((row) => searchText(row).toLowerCase().includes(needle)) : rows
-    const column = columns.find((c) => c.key === sortKey)
-    if (!column?.sortValue) return filtered
-    const value = column.sortValue
-    const sorted = [...filtered].sort((a, b) => compareValues(value(a), value(b)))
-    return sortDirection === 'desc' ? sorted.reverse() : sorted
-  }, [rows, columns, query, searchText, sortKey, sortDirection])
+      needle && searchText ? rows.filter((row) => searchText(row).toLowerCase().includes(needle)) : rows;
+    const column = columns.find((c) => c.key === sortKey);
+    if (!column?.sortValue) return filtered;
+    const value = column.sortValue;
+    const sorted = [...filtered].sort((a, b) => compareValues(value(a), value(b)));
+    return sortDirection === 'desc' ? sorted.reverse() : sorted;
+  }, [rows, columns, query, searchText, sortKey, sortDirection]);
 
-  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize))
-  const safePage = Math.min(page, pageCount - 1)
-  const pageRows = visible.slice(safePage * pageSize, safePage * pageSize + pageSize)
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  const safePage = Math.min(page, pageCount - 1);
+  const pageRows = visible.slice(safePage * pageSize, safePage * pageSize + pageSize);
 
   const search = searchText && (
     <TextField
@@ -136,7 +136,7 @@ export function DataTable<T>({
         },
       }}
     />
-  )
+  );
 
   const pagination = visible.length > pageSize && (
     <TablePagination
@@ -148,7 +148,7 @@ export function DataTable<T>({
       rowsPerPageOptions={[pageSize]}
       onPageChange={(_, next: number) => update({ page: next === 0 ? null : String(next + 1) })}
     />
-  )
+  );
 
   return (
     <Stack className="data-table" data-testid={testId}>
@@ -210,7 +210,7 @@ export function DataTable<T>({
             </TableHead>
             <TableBody>
               {pageRows.map((row) => {
-                const href = rowHref?.(row)
+                const href = rowHref?.(row);
                 return (
                   <TableRow
                     key={getRowId(row)}
@@ -223,7 +223,7 @@ export function DataTable<T>({
                       href
                         ? (event) => {
                             if (event.key === 'Enter' && event.target === event.currentTarget)
-                              void navigate(href)
+                              void navigate(href);
                           }
                         : undefined
                     }
@@ -238,7 +238,7 @@ export function DataTable<T>({
                       </TableCell>
                     ))}
                   </TableRow>
-                )
+                );
               })}
             </TableBody>
           </Table>
@@ -246,5 +246,5 @@ export function DataTable<T>({
       )}
       {pagination}
     </Stack>
-  )
+  );
 }

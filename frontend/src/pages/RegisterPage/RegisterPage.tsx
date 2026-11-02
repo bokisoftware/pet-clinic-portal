@@ -1,21 +1,21 @@
-import './RegisterPage.css'
-import Typography from '@mui/material/Typography'
-import TextField from '@mui/material/TextField'
-import Button from '@mui/material/Button'
-import Alert from '@mui/material/Alert'
-import Link from '@mui/material/Link'
-import { Controller, useForm } from 'react-hook-form'
-import { Link as RouterLink, useNavigate, useParams } from 'react-router'
-import { errorMessage, fieldErrorsOf } from '../../api/client'
-import { useClinic } from '../../api/hooks/useClinics'
-import { homeFor } from '../../auth/store'
-import { useAuth } from '../../auth/useAuth'
-import { ErrorState } from '../../components/ErrorState'
-import { LoadingState } from '../../components/LoadingState'
-import { DemoCallout } from '../../components/DemoCallout'
-import { PublicPage } from '../../components/PublicPage'
+import './RegisterPage.css';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
+import Link from '@mui/material/Link';
+import { Controller, useForm } from 'react-hook-form';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { errorMessage, fieldErrorsOf } from '../../api/client';
+import { useClinic } from '../../api/hooks/useClinics';
+import { homeFor } from '../../auth/store';
+import { useAuth } from '../../auth/useAuth';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
+import { DemoCallout } from '../../components/DemoCallout';
+import { PublicPage } from '../../components/PublicPage';
 
-type Values = { email: string; password: string; displayName: string; phone: string }
+type Values = { email: string; password: string; displayName: string; phone: string };
 
 const FIELDS: { name: keyof Values; label: string; type: string; autoComplete: string; testId: string }[] = [
   {
@@ -34,29 +34,29 @@ const FIELDS: { name: keyof Values; label: string; type: string; autoComplete: s
     autoComplete: 'new-password',
     testId: 'password-input',
   },
-]
+];
 
 export function RegisterPage() {
-  const { clinicSlug = '' } = useParams()
-  const clinic = useClinic(clinicSlug)
-  const { register } = useAuth()
-  const navigate = useNavigate()
-  const form = useForm<Values>({ defaultValues: { email: '', password: '', displayName: '', phone: '' } })
-  const rootError = form.formState.errors.root?.message
+  const { clinicSlug = '' } = useParams();
+  const clinic = useClinic(clinicSlug);
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const form = useForm<Values>({ defaultValues: { email: '', password: '', displayName: '', phone: '' } });
+  const rootError = form.formState.errors.root?.message;
 
   async function submit(values: Values) {
     try {
-      const me = await register({ clinicSlug, ...values })
-      void navigate(homeFor(me), { replace: true })
+      const me = await register({ clinicSlug, ...values });
+      void navigate(homeFor(me), { replace: true });
     } catch (err) {
-      const details = fieldErrorsOf(err)
+      const details = fieldErrorsOf(err);
       for (const d of details) {
-        if (d.path in values) form.setError(d.path as keyof Values, { message: d.message })
+        if (d.path in values) form.setError(d.path as keyof Values, { message: d.message });
       }
       if (details.length === 0) {
         form.setError('root', {
           message: errorMessage(err, 'Registration failed. Try again.'),
-        })
+        });
       }
     }
   }
@@ -120,5 +120,5 @@ export function RegisterPage() {
         </>
       )}
     </PublicPage>
-  )
+  );
 }

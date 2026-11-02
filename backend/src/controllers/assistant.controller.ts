@@ -1,8 +1,8 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
-import { AskBody, AskResponse } from '../schemas/assistant.schema.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import type { AssistantService } from '../services/assistant.service.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireRole } from '../common/auth.js';
+import { AskBody, AskResponse } from '../schemas/assistant.schema.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import type { AssistantService } from '../services/assistant.service.js';
 
 export function assistantController(service: AssistantService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -22,6 +22,6 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
       },
       async (request) =>
         service.ask(request.user, request.params.id, request.body.question, request.body.history ?? []),
-    )
-  }
+    );
+  };
 }

@@ -1,1 +1,1 @@
-export { PetAvatar } from './PetAvatar'
+export { PetAvatar } from './PetAvatar';

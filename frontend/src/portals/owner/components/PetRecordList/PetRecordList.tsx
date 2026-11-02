@@ -1,25 +1,25 @@
-import './PetRecordList.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import { formatDate } from '../../../../api/format'
-import { EXPLAINABLE_KINDS } from '../../../../api/hooks/useRecords'
-import type { RecordItem } from '../../../../api/types'
-import { RecordExplainPanel } from '../../../../components/RecordExplainPanel'
-import { RecordKindIcon } from '../../../../components/RecordKindIcon'
-import { describeRecord, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records'
-import { EmptyState } from '../../../../components/EmptyState'
+import './PetRecordList.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import { formatDate } from '../../../../api/format';
+import { EXPLAINABLE_KINDS } from '../../../../api/hooks/useRecords';
+import type { RecordItem } from '../../../../api/types';
+import { RecordExplainPanel } from '../../../../components/RecordExplainPanel';
+import { RecordKindIcon } from '../../../../components/RecordKindIcon';
+import { describeRecord, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
+import { EmptyState } from '../../../../components/EmptyState';
 
-type Props = { records: RecordItem[]; emptyMessage: string }
+type Props = { records: RecordItem[]; emptyMessage: string };
 
 export function PetRecordList({ records, emptyMessage }: Props) {
-  const [explaining, setExplaining] = useState<string | null>(null)
+  const [explaining, setExplaining] = useState<string | null>(null);
   if (records.length === 0) {
-    return <EmptyState message={emptyMessage} testId="record-timeline-empty" />
+    return <EmptyState message={emptyMessage} testId="record-timeline-empty" />;
   }
   return (
     <List className="pet-record-list" disablePadding data-testid="record-timeline" aria-label="Records">
@@ -61,5 +61,5 @@ export function PetRecordList({ records, emptyMessage }: Props) {
         </ListItem>
       ))}
     </List>
-  )
+  );
 }

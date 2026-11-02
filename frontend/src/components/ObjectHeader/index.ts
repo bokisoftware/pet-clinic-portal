@@ -1,1 +1,1 @@
-export { ObjectHeader } from './ObjectHeader'
+export { ObjectHeader } from './ObjectHeader';

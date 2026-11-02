@@ -1,1 +1,1 @@
-export { PatientsPage } from './PatientsPage'
+export { PatientsPage } from './PatientsPage';

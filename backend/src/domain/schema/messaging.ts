@@ -9,19 +9,19 @@ import {
   text,
   timestamp,
   uuid,
-} from 'drizzle-orm/pg-core'
-import { idColumn, timestamps } from './_shared.js'
-import { clinics } from './clinics.js'
-import { owners } from './owners.js'
-import { pets } from './pets.js'
-import { users } from './users.js'
+} from 'drizzle-orm/pg-core';
+import { idColumn, timestamps } from './_shared.js';
+import { clinics } from './clinics.js';
+import { owners } from './owners.js';
+import { pets } from './pets.js';
+import { users } from './users.js';
 
-export const conversationStatus = pgEnum('conversation_status', ['open', 'closed'])
-export type ConversationStatus = (typeof conversationStatus.enumValues)[number]
+export const conversationStatus = pgEnum('conversation_status', ['open', 'closed']);
+export type ConversationStatus = (typeof conversationStatus.enumValues)[number];
 
-export type TriageUrgency = 'routine' | 'soon' | 'urgent'
-export type TriageAction = 'reply' | 'book' | 'call'
-export type ConversationTriage = { urgency: TriageUrgency; reason: string; suggestedAction: TriageAction }
+export type TriageUrgency = 'routine' | 'soon' | 'urgent';
+export type TriageAction = 'reply' | 'book' | 'call';
+export type ConversationTriage = { urgency: TriageUrgency; reason: string; suggestedAction: TriageAction };
 
 export const conversations = pgTable(
   'conversations',
@@ -45,7 +45,7 @@ export const conversations = pgTable(
     index('conversations_clinic_last_idx').on(t.clinicId, t.lastMessageAt),
     index('conversations_owner_idx').on(t.ownerId),
   ],
-)
+);
 
 export const messages = pgTable(
   'messages',
@@ -64,7 +64,7 @@ export const messages = pgTable(
     ...timestamps,
   },
   (t) => [index('messages_conversation_created_idx').on(t.conversationId, t.createdAt)],
-)
+);
 
 export const conversationReads = pgTable(
   'conversation_reads',
@@ -78,13 +78,13 @@ export const conversationReads = pgTable(
     lastReadAt: timestamp('last_read_at', { withTimezone: true }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.conversationId, t.userId] })],
-)
+);
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
-    return 'bytea'
+    return 'bytea';
   },
-})
+});
 
 export const messageAttachments = pgTable(
   'message_attachments',
@@ -107,11 +107,11 @@ export const messageAttachments = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('message_attachments_message_idx').on(t.messageId)],
-)
+);
 
-export type Conversation = typeof conversations.$inferSelect
-export type NewConversation = typeof conversations.$inferInsert
-export type Message = typeof messages.$inferSelect
-export type NewMessage = typeof messages.$inferInsert
-export type MessageAttachment = typeof messageAttachments.$inferSelect
-export type NewMessageAttachment = typeof messageAttachments.$inferInsert
+export type Conversation = typeof conversations.$inferSelect;
+export type NewConversation = typeof conversations.$inferInsert;
+export type Message = typeof messages.$inferSelect;
+export type NewMessage = typeof messages.$inferInsert;
+export type MessageAttachment = typeof messageAttachments.$inferSelect;
+export type NewMessageAttachment = typeof messageAttachments.$inferInsert;

@@ -1,16 +1,16 @@
-import type { RevenueSummary } from '../api/billing'
-import type { TeamMember } from '../api/hooks/useAdminClinicTeam'
-import type { DemandForecast, NoShowStats } from '../api/insights'
-import type { paths } from '../api/client.generated'
-import type { AdminAnswer, Clinic, KnowledgeArticle } from '../api/types'
-import { clinic } from './fixtures'
+import type { RevenueSummary } from '../api/billing';
+import type { TeamMember } from '../api/hooks/useAdminClinicTeam';
+import type { DemandForecast, NoShowStats } from '../api/insights';
+import type { paths } from '../api/client.generated';
+import type { AdminAnswer, Clinic, KnowledgeArticle } from '../api/types';
+import { clinic } from './fixtures';
 
-type Json<T> = T extends { content: { 'application/json': infer B } } ? B : never
+type Json<T> = T extends { content: { 'application/json': infer B } } ? B : never;
 
-export type PatientRow = Json<paths['/api/v1/patients']['get']['responses']['200']>[number]
-export type AppointmentRow = Json<paths['/api/v1/appointments']['get']['responses']['200']>[number]
+export type PatientRow = Json<paths['/api/v1/patients']['get']['responses']['200']>[number];
+export type AppointmentRow = Json<paths['/api/v1/appointments']['get']['responses']['200']>[number];
 
-export const northPaws: Clinic = clinic
+export const northPaws: Clinic = clinic;
 
 export const southTails: Clinic = {
   id: '66666666-6666-4666-8666-666666666666',
@@ -28,9 +28,9 @@ export const southTails: Clinic = {
     sun: null,
   },
   isActive: false,
-}
+};
 
-export const adminClinics: Clinic[] = [southTails, northPaws]
+export const adminClinics: Clinic[] = [southTails, northPaws];
 
 export const vetAna: TeamMember = {
   id: '33333333-3333-4333-8333-333333333333',
@@ -40,7 +40,7 @@ export const vetAna: TeamMember = {
   isActive: true,
   isManager: false,
   clinicId: northPaws.id,
-}
+};
 
 export const vetMarko: TeamMember = {
   id: '44444444-4444-4444-8444-444444444444',
@@ -50,7 +50,7 @@ export const vetMarko: TeamMember = {
   isActive: true,
   isManager: true,
   clinicId: northPaws.id,
-}
+};
 
 export const vetFormer: TeamMember = {
   id: '77777777-7777-4777-8777-777777777777',
@@ -60,9 +60,9 @@ export const vetFormer: TeamMember = {
   isActive: false,
   isManager: false,
   clinicId: northPaws.id,
-}
+};
 
-export const team: TeamMember[] = [vetMarko, vetAna, vetFormer]
+export const team: TeamMember[] = [vetMarko, vetAna, vetFormer];
 
 export function patientRow(
   id: string,
@@ -94,7 +94,7 @@ export function patientRow(
       phone: '+381 60 111 2222',
       portalActive: true,
     },
-  }
+  };
 }
 
 export const patients: PatientRow[] = [
@@ -107,7 +107,7 @@ export const patients: PatientRow[] = [
     'Jelena Jovic',
     '2026-05-01T08:00:00.000Z',
   ),
-]
+];
 
 export function appointmentRow(
   id: string,
@@ -134,14 +134,14 @@ export function appointmentRow(
     ownerId: '11111111-1111-4111-8111-111111111111',
     ownerDisplayName: 'Mia Owner',
     vetDisplayName: vet.displayName,
-  }
+  };
 }
 
 export const recentAppointments: AppointmentRow[] = [
   appointmentRow('99999999-9999-4999-8999-999999990001', 'completed', vetAna, '2026-10-20T09:00:00.000Z'),
   appointmentRow('99999999-9999-4999-8999-999999990002', 'completed', vetAna, '2026-10-21T09:00:00.000Z'),
   appointmentRow('99999999-9999-4999-8999-999999990003', 'no_show', vetMarko, '2026-10-22T09:00:00.000Z'),
-]
+];
 
 export const revenue: RevenueSummary = {
   from: '2025-11-01',
@@ -154,7 +154,7 @@ export const revenue: RevenueSummary = {
     { month: '2026-10', currency: 'EUR', issuedCents: '150000', paidCents: '130000', issuedCount: 7 },
     { month: '2026-10', currency: 'RSD', issuedCents: 999999, paidCents: 0, issuedCount: 1 },
   ],
-}
+};
 
 export const forecast: DemandForecast = {
   clinicId: northPaws.id,
@@ -173,7 +173,7 @@ export const forecast: DemandForecast = {
     { date: '2026-10-30', count: 7 },
     { date: '2026-10-31', count: 2 },
   ],
-}
+};
 
 export const noShowStats: NoShowStats = {
   clinicId: northPaws.id,
@@ -187,7 +187,7 @@ export const noShowStats: NoShowStats = {
   ],
   byLeadTime: [],
   byMonth: [],
-}
+};
 
 export const articles: KnowledgeArticle[] = [
   {
@@ -212,7 +212,7 @@ export const articles: KnowledgeArticle[] = [
     updatedAt: '2026-02-02T09:00:00.000Z',
     chunkCount: 0,
   },
-]
+];
 
 export const answer: AdminAnswer = {
   answer: 'North Paws completed 42 appointments this month.',
@@ -228,4 +228,4 @@ export const answer: AdminAnswer = {
       result: { completed: 40, noShow: 5, rate: 0.125 },
     },
   ],
-}
+};

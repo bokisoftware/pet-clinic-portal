@@ -1,1 +1,1 @@
-export { AdminShell } from './AdminShell'
+export { AdminShell } from './AdminShell';

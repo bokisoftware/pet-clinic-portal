@@ -1,16 +1,16 @@
-import { sql } from 'drizzle-orm'
-import type { Db } from '../db.js'
-import { aiUsage } from '../schema/ai-usage.js'
+import { sql } from 'drizzle-orm';
+import type { Db } from '../db.js';
+import { aiUsage } from '../schema/ai-usage.js';
 
 export type UsageEntry = {
-  kind: 'chat' | 'embed' | 'rerank'
-  inputTokens: number
-  outputTokens: number
-  costUsd: number | null
-}
+  kind: 'chat' | 'embed' | 'rerank';
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number | null;
+};
 
 export interface AiUsageRepo {
-  record(day: string, provider: string, usage: UsageEntry): Promise<void>
+  record(day: string, provider: string, usage: UsageEntry): Promise<void>;
 }
 
 export class AiUsageRepository implements AiUsageRepo {
@@ -36,6 +36,6 @@ export class AiUsageRepository implements AiUsageRepo {
           outputTokens: sql`${aiUsage.outputTokens} + excluded.output_tokens`,
           costUsd: sql`${aiUsage.costUsd} + excluded.cost_usd`,
         },
-      })
+      });
   }
 }

@@ -1,35 +1,35 @@
-import './TemplatesSection.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import Tooltip from '@mui/material/Tooltip'
-import Typography from '@mui/material/Typography'
-import AddIcon from '@mui/icons-material/Add'
-import DeleteIcon from '@mui/icons-material/DeleteOutline'
-import EditIcon from '@mui/icons-material/EditOutlined'
-import type { DocumentTemplate } from '../../../../../api/documents'
-import { templatePreviewPdf, useDeleteTemplate, useTemplates } from '../../../../../api/hooks/useDocuments'
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
-import { EmptyState } from '../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { PdfButton } from '../../../../../components/PdfButton'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { TemplateSheet } from './TemplateSheet'
+import './TemplatesSection.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/DeleteOutline';
+import EditIcon from '@mui/icons-material/EditOutlined';
+import type { DocumentTemplate } from '../../../../../api/documents';
+import { templatePreviewPdf, useDeleteTemplate, useTemplates } from '../../../../../api/hooks/useDocuments';
+import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
+import { EmptyState } from '../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { PdfButton } from '../../../../../components/PdfButton';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { TemplateSheet } from './TemplateSheet';
 
-type Props = { clinicId: string; canEdit: boolean }
+type Props = { clinicId: string; canEdit: boolean };
 
-const KIND_LABEL = { visit_report: 'Visit report', invoice: 'Invoice' } as const
+const KIND_LABEL = { visit_report: 'Visit report', invoice: 'Invoice' } as const;
 
 export function TemplatesSection({ clinicId, canEdit }: Props) {
-  const templates = useTemplates(clinicId)
-  const remove = useDeleteTemplate()
-  const [editing, setEditing] = useState<DocumentTemplate | null | 'new'>(null)
-  const [deleting, setDeleting] = useState<DocumentTemplate | null>(null)
+  const templates = useTemplates(clinicId);
+  const remove = useDeleteTemplate();
+  const [editing, setEditing] = useState<DocumentTemplate | null | 'new'>(null);
+  const [deleting, setDeleting] = useState<DocumentTemplate | null>(null);
 
   return (
     <SettingsSection
@@ -113,11 +113,11 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
         title={`Delete ${deleting?.name ?? ''}?`}
         confirmLabel="Delete"
         onConfirm={async () => {
-          if (deleting) await remove.mutateAsync(deleting.id)
-          setDeleting(null)
+          if (deleting) await remove.mutateAsync(deleting.id);
+          setDeleting(null);
         }}
         onClose={() => setDeleting(null)}
       />
     </SettingsSection>
-  )
+  );
 }

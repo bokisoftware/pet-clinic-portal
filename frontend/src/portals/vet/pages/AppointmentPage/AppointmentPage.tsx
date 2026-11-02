@@ -1,102 +1,102 @@
-import './AppointmentPage.css'
-import { useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import Link from '@mui/material/Link'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import TextField from '@mui/material/TextField'
-import { Link as RouterLink, useParams } from 'react-router'
-import { errorMessage } from '../../../../api/client'
-import { formatDateTime, formatTime } from '../../../../api/format'
+import './AppointmentPage.css';
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Link from '@mui/material/Link';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import TextField from '@mui/material/TextField';
+import { Link as RouterLink, useParams } from 'react-router';
+import { errorMessage } from '../../../../api/client';
+import { formatDateTime, formatTime } from '../../../../api/format';
 import {
   useAppointment,
   useCancelAppointment,
   useCompleteAppointment,
   useConfirmAppointment,
   useNoShowAppointment,
-} from '../../../../api/hooks/useAppointments'
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
-import { usePatient } from '../../../../api/hooks/usePatients'
-import type { Appointment } from '../../../../api/types'
-import { useAuth } from '../../../../auth/useAuth'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
-import { PetAvatar } from '../../../../components/PetAvatar'
-import { StatusDot } from '../../../../components/StatusDot'
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
-import { FileGallery } from '../../../../components/FileGallery'
-import { PdfButton } from '../../../../components/PdfButton'
-import { visitReportPdf } from '../../../../api/hooks/useDocuments'
-import { toUuid } from '../../../../lib/ids'
-import { speciesLabel } from '../../../../lib/pets'
-import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status'
-import { AppointmentInvoice } from './AppointmentInvoice'
-import { BriefPanel } from './BriefPanel'
-import { HomeCareSheet } from './HomeCareSheet'
-import { VisitNotesEditor } from './VisitNotesEditor'
+} from '../../../../api/hooks/useAppointments';
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
+import { usePatient } from '../../../../api/hooks/usePatients';
+import type { Appointment } from '../../../../api/types';
+import { useAuth } from '../../../../auth/useAuth';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { PetAvatar } from '../../../../components/PetAvatar';
+import { StatusDot } from '../../../../components/StatusDot';
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { FileGallery } from '../../../../components/FileGallery';
+import { PdfButton } from '../../../../components/PdfButton';
+import { visitReportPdf } from '../../../../api/hooks/useDocuments';
+import { toUuid } from '../../../../lib/ids';
+import { speciesLabel } from '../../../../lib/pets';
+import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status';
+import { AppointmentInvoice } from './AppointmentInvoice';
+import { BriefPanel } from './BriefPanel';
+import { HomeCareSheet } from './HomeCareSheet';
+import { VisitNotesEditor } from './VisitNotesEditor';
 
-type AppointmentTab = 'brief' | 'visit-notes' | 'invoice' | 'files'
+type AppointmentTab = 'brief' | 'visit-notes' | 'invoice' | 'files';
 
-const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' }
+const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' };
 const NOTES_TAB: TabItem<AppointmentTab> = {
   value: 'visit-notes',
   label: 'Visit notes',
   testId: 'tab-visit-notes',
-}
-const INVOICE_TAB: TabItem<AppointmentTab> = { value: 'invoice', label: 'Invoice', testId: 'tab-invoice' }
-const FILES_TAB: TabItem<AppointmentTab> = { value: 'files', label: 'Files', testId: 'tab-files' }
+};
+const INVOICE_TAB: TabItem<AppointmentTab> = { value: 'invoice', label: 'Invoice', testId: 'tab-invoice' };
+const FILES_TAB: TabItem<AppointmentTab> = { value: 'files', label: 'Files', testId: 'tab-files' };
 
 function tabsFor(appointment: Appointment | undefined, isAssigned: boolean): TabItem<AppointmentTab>[] {
-  const tabs = [BRIEF_TAB]
-  if (!appointment) return tabs
-  const visited = appointment.status === 'confirmed' || appointment.status === 'completed'
-  if (visited && isAssigned) tabs.push(NOTES_TAB)
-  if (appointment.status === 'completed' || appointment.status === 'no_show') tabs.push(INVOICE_TAB)
-  tabs.push(FILES_TAB)
-  return tabs
+  const tabs = [BRIEF_TAB];
+  if (!appointment) return tabs;
+  const visited = appointment.status === 'confirmed' || appointment.status === 'completed';
+  if (visited && isAssigned) tabs.push(NOTES_TAB);
+  if (appointment.status === 'completed' || appointment.status === 'no_show') tabs.push(INVOICE_TAB);
+  tabs.push(FILES_TAB);
+  return tabs;
 }
 
 export function AppointmentPage() {
-  const { appointmentId: appointmentParam = '' } = useParams()
-  const appointmentId = toUuid(appointmentParam)
-  const { user } = useAuth()
-  const appointment = useAppointment(appointmentId)
-  const a = appointment.data
-  const patient = usePatient(a?.petId)
-  const timeZone = useClinicTimeZone()
-  const confirm = useConfirmAppointment()
-  const complete = useCompleteAppointment()
-  const noShow = useNoShowAppointment()
-  const cancel = useCancelAppointment()
-  const [cancelOpen, setCancelOpen] = useState(false)
-  const [cancelReason, setCancelReason] = useState('')
-  const [homeCareOpen, setHomeCareOpen] = useState(false)
-  const [homeCareSent, setHomeCareSent] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const isAssigned = a !== undefined && user !== null && a.vetUserId === user.id
-  const tabs = tabsFor(a, isAssigned)
-  const tab = useTab(tabs)
+  const { appointmentId: appointmentParam = '' } = useParams();
+  const appointmentId = toUuid(appointmentParam);
+  const { user } = useAuth();
+  const appointment = useAppointment(appointmentId);
+  const a = appointment.data;
+  const patient = usePatient(a?.petId);
+  const timeZone = useClinicTimeZone();
+  const confirm = useConfirmAppointment();
+  const complete = useCompleteAppointment();
+  const noShow = useNoShowAppointment();
+  const cancel = useCancelAppointment();
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [homeCareOpen, setHomeCareOpen] = useState(false);
+  const [homeCareSent, setHomeCareSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const isAssigned = a !== undefined && user !== null && a.vetUserId === user.id;
+  const tabs = tabsFor(a, isAssigned);
+  const tab = useTab(tabs);
 
   async function run(action: () => Promise<unknown>) {
-    setError(null)
+    setError(null);
     try {
-      await action()
+      await action();
     } catch (err) {
-      setError(errorMessage(err, 'The action failed. Try again.'))
+      setError(errorMessage(err, 'The action failed. Try again.'));
     }
   }
 
-  const busy = confirm.isPending || complete.isPending || noShow.isPending || cancel.isPending
+  const busy = confirm.isPending || complete.isPending || noShow.isPending || cancel.isPending;
 
   function factsOf(appointment: Appointment): ObjectFact[] {
-    const owner = patient.data?.owner
+    const owner = patient.data?.owner;
     const facts: ObjectFact[] = [
       {
         label: 'When',
@@ -125,7 +125,7 @@ export function AppointmentPage() {
           </Box>
         ),
       },
-    ]
+    ];
     if (appointment.cancelReason) {
       facts.push({
         label: 'Cancellation reason',
@@ -134,9 +134,9 @@ export function AppointmentPage() {
             {appointment.cancelReason}
           </Box>
         ),
-      })
+      });
     }
-    return facts
+    return facts;
   }
 
   return (
@@ -298,8 +298,8 @@ export function AppointmentPage() {
               open={homeCareOpen}
               onClose={() => setHomeCareOpen(false)}
               onSent={() => {
-                setHomeCareOpen(false)
-                setHomeCareSent(true)
+                setHomeCareOpen(false);
+                setHomeCareSent(true);
               }}
             />
           )}
@@ -334,8 +334,8 @@ export function AppointmentPage() {
                 disabled={!cancelReason.trim() || busy}
                 onClick={() =>
                   void run(async () => {
-                    await cancel.mutateAsync({ id: a.id, reason: cancelReason.trim() })
-                    setCancelOpen(false)
+                    await cancel.mutateAsync({ id: a.id, reason: cancelReason.trim() });
+                    setCancelOpen(false);
                   })
                 }
                 data-testid="confirm-cancel-button"
@@ -347,5 +347,5 @@ export function AppointmentPage() {
         </>
       )}
     </Box>
-  )
+  );
 }

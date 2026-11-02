@@ -1,1 +1,1 @@
-export { ArticleBodyEditor } from './ArticleBodyEditor'
+export { ArticleBodyEditor } from './ArticleBodyEditor';

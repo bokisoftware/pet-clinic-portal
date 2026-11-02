@@ -1,58 +1,58 @@
-import './ForecastChart.css'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import Tooltip from '@mui/material/Tooltip'
-import Typography from '@mui/material/Typography'
-import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../charts/chartScale'
-import { useElementWidth } from '../../charts/useElementWidth'
-import { ChartLegend } from '../ChartLegend'
+import './ForecastChart.css';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../charts/chartScale';
+import { useElementWidth } from '../../charts/useElementWidth';
+import { ChartLegend } from '../ChartLegend';
 
-export type ActualPoint = { date: string; count: number }
-export type ForecastPoint = { date: string; expected: number; lower: number; upper: number }
+export type ActualPoint = { date: string; count: number };
+export type ForecastPoint = { date: string; expected: number; lower: number; upper: number };
 
-type Props = { actuals: ActualPoint[]; forecast: ForecastPoint[]; testId: string }
+type Props = { actuals: ActualPoint[]; forecast: ForecastPoint[]; testId: string };
 
-const DAY_FORMAT = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const DAY_FORMAT = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const LONG_FORMAT = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
   day: 'numeric',
   month: 'short',
   timeZone: 'UTC',
-})
+});
 
 function dayLabel(date: string, format = DAY_FORMAT): string {
-  return format.format(new Date(`${date}T00:00:00Z`))
+  return format.format(new Date(`${date}T00:00:00Z`));
 }
 
 function round(value: number): string {
-  return String(Math.round(value * 10) / 10)
+  return String(Math.round(value * 10) / 10);
 }
 
 export function ForecastChart({ actuals, forecast, testId }: Props) {
-  const { ref, width } = useElementWidth<HTMLDivElement>()
-  const dates = [...actuals.map((a) => a.date), ...forecast.map((f) => f.date)]
-  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right)
-  const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom
-  const max = niceMax(Math.max(0, ...actuals.map((a) => a.count), ...forecast.map((f) => f.upper)))
-  const step = dates.length > 1 ? plotWidth / (dates.length - 1) : 0
-  const x = (index: number) => MARGIN.left + index * step
-  const y = (value: number) => MARGIN.top + plotHeight - (value / max) * plotHeight
-  const offset = actuals.length
-  const every = labelEvery(dates.length, plotWidth, 56)
-  const lastActual = actuals[actuals.length - 1]
+  const { ref, width } = useElementWidth<HTMLDivElement>();
+  const dates = [...actuals.map((a) => a.date), ...forecast.map((f) => f.date)];
+  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
+  const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom;
+  const max = niceMax(Math.max(0, ...actuals.map((a) => a.count), ...forecast.map((f) => f.upper)));
+  const step = dates.length > 1 ? plotWidth / (dates.length - 1) : 0;
+  const x = (index: number) => MARGIN.left + index * step;
+  const y = (value: number) => MARGIN.top + plotHeight - (value / max) * plotHeight;
+  const offset = actuals.length;
+  const every = labelEvery(dates.length, plotWidth, 56);
+  const lastActual = actuals[actuals.length - 1];
 
-  const actualPath = linePath(actuals.map((a, i) => ({ x: x(i), y: y(a.count) })))
+  const actualPath = linePath(actuals.map((a, i) => ({ x: x(i), y: y(a.count) })));
   const forecastPath = linePath([
     ...(lastActual ? [{ x: x(offset - 1), y: y(lastActual.count) }] : []),
     ...forecast.map((f, i) => ({ x: x(offset + i), y: y(f.expected) })),
-  ])
+  ]);
   const bandPath = forecast.length
     ? `${linePath(forecast.map((f, i) => ({ x: x(offset + i), y: y(f.upper) })))} ${forecast
         .map((f, i) => ({ x: x(offset + i), y: y(f.lower) }))
         .reverse()
         .map((p) => `L${p.x.toFixed(1)},${p.y.toFixed(1)}`)
         .join(' ')} Z`
-    : ''
+    : '';
 
   return (
     <Stack className="forecast-chart" data-testid={testId}>
@@ -94,8 +94,8 @@ export function ForecastChart({ actuals, forecast, testId }: Props) {
                 ),
             )}
             {dates.map((date, index) => {
-              const actual = index < offset ? actuals[index] : undefined
-              const predicted = index >= offset ? forecast[index - offset] : undefined
+              const actual = index < offset ? actuals[index] : undefined;
+              const predicted = index >= offset ? forecast[index - offset] : undefined;
               return (
                 <Tooltip
                   key={date}
@@ -121,12 +121,12 @@ export function ForecastChart({ actuals, forecast, testId }: Props) {
                     height={plotHeight}
                   />
                 </Tooltip>
-              )
+              );
             })}
             <line className="axis" x1={MARGIN.left} x2={width - MARGIN.right} y1={y(0)} y2={y(0)} />
           </svg>
         )}
       </Box>
     </Stack>
-  )
+  );
 }

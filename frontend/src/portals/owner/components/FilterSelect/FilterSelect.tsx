@@ -1,24 +1,24 @@
-import './FilterSelect.css'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
-import clsx from 'clsx'
-import { useSearchParams } from 'react-router'
+import './FilterSelect.css';
+import MenuItem from '@mui/material/MenuItem';
+import Select from '@mui/material/Select';
+import clsx from 'clsx';
+import { useSearchParams } from 'react-router';
 
-export type FilterOption = { value: string; label: string }
+export type FilterOption = { value: string; label: string };
 
-type Props = { param: string; label: string; options: FilterOption[]; testId: string }
+type Props = { param: string; label: string; options: FilterOption[]; testId: string };
 
 export function FilterSelect({ param, label, options, testId }: Props) {
-  const [params, setParams] = useSearchParams()
-  const raw = params.get(param) ?? ''
-  const value = options.some((option) => option.value === raw) ? raw : ''
+  const [params, setParams] = useSearchParams();
+  const raw = params.get(param) ?? '';
+  const value = options.some((option) => option.value === raw) ? raw : '';
 
   function onChange(next: string) {
-    const updated = new URLSearchParams(params)
-    if (next) updated.set(param, next)
-    else updated.delete(param)
-    updated.delete('page')
-    setParams(updated, { replace: true })
+    const updated = new URLSearchParams(params);
+    if (next) updated.set(param, next);
+    else updated.delete(param);
+    updated.delete('page');
+    setParams(updated, { replace: true });
   }
 
   return (
@@ -39,5 +39,5 @@ export function FilterSelect({ param, label, options, testId }: Props) {
         </MenuItem>
       ))}
     </Select>
-  )
+  );
 }

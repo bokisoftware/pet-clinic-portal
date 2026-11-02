@@ -1,6 +1,6 @@
-export type ScenarioRole = 'vet' | 'owner'
-export type ScenarioStep = { key: string; label: string; role: ScenarioRole; path: string }
-export type Scenario = { id: string; title: string; summary: string; steps: ScenarioStep[] }
+export type ScenarioRole = 'vet' | 'owner';
+export type ScenarioStep = { key: string; label: string; role: ScenarioRole; path: string };
+export type Scenario = { id: string; title: string; summary: string; steps: ScenarioStep[] };
 
 export const SCENARIOS: Scenario[] = [
   {
@@ -76,57 +76,57 @@ export const SCENARIOS: Scenario[] = [
       },
     ],
   },
-]
+];
 
 export function scenarioHref(step: ScenarioStep, clinicSlug: string): string {
-  return step.role === 'vet' ? `/clinic/${step.path}` : `/portal/${clinicSlug}/${step.path}`
+  return step.role === 'vet' ? `/clinic/${step.path}` : `/portal/${clinicSlug}/${step.path}`;
 }
 
 const ROUTE_TICKS: { pattern: RegExp; keys: string[] }[] = [
   { pattern: /^\/clinic\/patients\/[^/]+/, keys: ['import.opened', 'insights.weight'] },
   { pattern: /^\/clinic\/today/, keys: ['insights.noshow'] },
   { pattern: /^\/portal\/[^/]+\/assistant/, keys: ['assistant.opened'] },
-]
+];
 
-const STORAGE_KEY = 'pp-scenarios'
-const listeners = new Set<() => void>()
-let ticks: Record<string, true> = readTicks()
+const STORAGE_KEY = 'pp-scenarios';
+const listeners = new Set<() => void>();
+let ticks: Record<string, true> = readTicks();
 
 function readTicks(): Record<string, true> {
   try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY)
-    const parsed: unknown = raw ? JSON.parse(raw) : {}
-    if (typeof parsed !== 'object' || parsed === null) return {}
-    return Object.fromEntries(Object.keys(parsed).map((key) => [key, true as const]))
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    return Object.fromEntries(Object.keys(parsed).map((key) => [key, true as const]));
   } catch {
-    return {}
+    return {};
   }
 }
 
 export function clientTicks(): Record<string, true> {
-  return ticks
+  return ticks;
 }
 
 export function subscribeScenarios(listener: () => void): () => void {
-  listeners.add(listener)
+  listeners.add(listener);
   return () => {
-    listeners.delete(listener)
-  }
+    listeners.delete(listener);
+  };
 }
 
 export function markScenarioStep(...keys: string[]): void {
-  const fresh = keys.filter((key) => !ticks[key])
-  if (fresh.length === 0) return
-  ticks = { ...ticks, ...Object.fromEntries(fresh.map((key) => [key, true as const])) }
+  const fresh = keys.filter((key) => !ticks[key]);
+  if (fresh.length === 0) return;
+  ticks = { ...ticks, ...Object.fromEntries(fresh.map((key) => [key, true as const])) };
   try {
-    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(ticks))
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(ticks));
   } catch {
-    return
+    return;
   } finally {
-    for (const listener of listeners) listener()
+    for (const listener of listeners) listener();
   }
 }
 
 export function markRoute(pathname: string): void {
-  for (const tick of ROUTE_TICKS) if (tick.pattern.test(pathname)) markScenarioStep(...tick.keys)
+  for (const tick of ROUTE_TICKS) if (tick.pattern.test(pathname)) markScenarioStep(...tick.keys);
 }

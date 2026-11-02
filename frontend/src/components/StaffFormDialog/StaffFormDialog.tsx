@@ -1,21 +1,21 @@
-import './StaffFormDialog.css'
-import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import TextField from '@mui/material/TextField'
-import Alert from '@mui/material/Alert'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Switch from '@mui/material/Switch'
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client'
-import type { CreateStaffInput, StaffMember, UpdateStaffInput } from '../../api/types'
-import { FormSheet } from '../FormSheet'
+import './StaffFormDialog.css';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import TextField from '@mui/material/TextField';
+import Alert from '@mui/material/Alert';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
+import type { CreateStaffInput, StaffMember, UpdateStaffInput } from '../../api/types';
+import { FormSheet } from '../FormSheet';
 
 export type StaffFormValues = {
-  email: string
-  password: string
-  displayName: string
-  specialties: string
-  isManager: boolean
-}
+  email: string;
+  password: string;
+  displayName: string;
+  specialties: string;
+  isManager: boolean;
+};
 
 export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
   return {
@@ -24,33 +24,33 @@ export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
     displayName: v.displayName.trim(),
     specialties: splitSpecialties(v.specialties),
     isManager: v.isManager,
-  }
+  };
 }
 
 export function toUpdateStaffInput(v: StaffFormValues): UpdateStaffInput {
-  return { displayName: v.displayName.trim(), specialties: splitSpecialties(v.specialties) }
+  return { displayName: v.displayName.trim(), specialties: splitSpecialties(v.specialties) };
 }
 
 export function splitSpecialties(value: string): string[] {
   return value
     .split(',')
     .map((s) => s.trim())
-    .filter(Boolean)
+    .filter(Boolean);
 }
 
 type Props = {
-  open: boolean
-  staff?: StaffMember | undefined
-  onCreate: (body: CreateStaffInput) => Promise<void>
-  onUpdate: (body: UpdateStaffInput) => Promise<void>
-  onClose: () => void
-}
+  open: boolean;
+  staff?: StaffMember | undefined;
+  onCreate: (body: CreateStaffInput) => Promise<void>;
+  onUpdate: (body: UpdateStaffInput) => Promise<void>;
+  onClose: () => void;
+};
 
 export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Props) {
   const form = useForm<StaffFormValues>({
     defaultValues: { email: '', password: '', displayName: '', specialties: '', isManager: false },
-  })
-  const rootError = form.formState.errors.root?.message
+  });
+  const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {
     if (open)
@@ -60,24 +60,24 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
         displayName: staff?.displayName ?? '',
         specialties: staff?.specialties.join(', ') ?? '',
         isManager: false,
-      })
-  }, [open, staff, form])
+      });
+  }, [open, staff, form]);
 
   async function submit(values: StaffFormValues) {
     try {
-      if (staff) await onUpdate(toUpdateStaffInput(values))
-      else await onCreate(toCreateStaffInput(values))
-      onClose()
+      if (staff) await onUpdate(toUpdateStaffInput(values));
+      else await onCreate(toCreateStaffInput(values));
+      onClose();
     } catch (err) {
-      const details = fieldErrorsOf(err)
+      const details = fieldErrorsOf(err);
       for (const d of details) {
         if (d.path === 'email' || d.path === 'password' || d.path === 'displayName')
-          form.setError(d.path, { message: d.message })
+          form.setError(d.path, { message: d.message });
       }
       if (details.length === 0)
         form.setError('root', {
           message: errorMessage(err, SAVE_FAILED),
-        })
+        });
     }
   }
 
@@ -184,5 +184,5 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
         </Alert>
       )}
     </FormSheet>
-  )
+  );
 }

@@ -1,21 +1,21 @@
-import type { FastifyInstance } from 'fastify'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { buildTestApp } from '../helpers/app.js'
-import { authHeader } from '../helpers/auth.js'
-import { manifest, seedAll, seedClinic, seedUser } from '../helpers/seed.js'
+import type { FastifyInstance } from 'fastify';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { buildTestApp } from '../helpers/app.js';
+import { authHeader } from '../helpers/auth.js';
+import { manifest, seedAll, seedClinic, seedUser } from '../helpers/seed.js';
 
 describe('admin analytics API and sources', () => {
-  let app: FastifyInstance
+  let app: FastifyInstance;
 
   beforeAll(async () => {
-    app = await buildTestApp()
-  })
+    app = await buildTestApp();
+  });
   afterAll(async () => {
-    await app.close()
-  })
+    await app.close();
+  });
   beforeEach(async () => {
-    await seedAll(app.deps.db)
-  })
+    await seedAll(app.deps.db);
+  });
 
   it('POST /admin/ask: 200 with a tool trace and an answer quoting the data; 403 vet; 400 unknown clinic', async () => {
     const res = await app.inject({
@@ -26,17 +26,17 @@ describe('admin analytics API and sources', () => {
         clinicId: seedClinic('northPaws').id,
       },
       headers: authHeader(app, 'admin'),
-    })
-    expect(res.statusCode).toBe(200)
-    const northCount = Object.keys(manifest().appointments).length - 3
+    });
+    expect(res.statusCode).toBe(200);
+    const northCount = Object.keys(manifest().appointments).length - 3;
     expect(res.json().toolCalls).toEqual([
       {
         name: 'countAppointments',
         arguments: { clinicId: seedClinic('northPaws').id },
         result: { count: northCount },
       },
-    ])
-    expect(res.json().answer).toBe(`Based on the data: {"count":${northCount}}`)
+    ]);
+    expect(res.json().answer).toBe(`Based on the data: {"count":${northCount}}`);
     expect(
       (
         await app.inject({
@@ -46,7 +46,7 @@ describe('admin analytics API and sources', () => {
           headers: authHeader(app, 'anaNovak'),
         })
       ).statusCode,
-    ).toBe(403)
+    ).toBe(403);
     expect(
       (
         await app.inject({
@@ -56,28 +56,28 @@ describe('admin analytics API and sources', () => {
           headers: authHeader(app, 'admin'),
         })
       ).statusCode,
-    ).toBe(400)
-  })
+    ).toBe(400);
+  });
 
   it('repository analytics reads over the seed: counts, no-show totals, by vet, patients by clinic, completed minutes', async () => {
-    const repo = app.deps.repos.appointments
-    expect(await repo.countForAdmin({})).toBe(Object.keys(manifest().appointments).length)
-    expect(await repo.countForAdmin({ clinicId: seedClinic('southTails').id })).toBe(3)
-    expect(await repo.countForAdmin({ status: 'requested' })).toBe(2)
+    const repo = app.deps.repos.appointments;
+    expect(await repo.countForAdmin({})).toBe(Object.keys(manifest().appointments).length);
+    expect(await repo.countForAdmin({ clinicId: seedClinic('southTails').id })).toBe(3);
+    expect(await repo.countForAdmin({ status: 'requested' })).toBe(2);
     expect(await repo.noShowTotalsForAdmin({ clinicId: seedClinic('northPaws').id })).toEqual({
       completed: 1,
       noShow: 1,
-    })
-    const byVet = await repo.countByVetForAdmin(seedClinic('northPaws').id, undefined, undefined)
+    });
+    const byVet = await repo.countByVetForAdmin(seedClinic('northPaws').id, undefined, undefined);
     expect(byVet.find((v) => v.vetUserId === seedUser('anaNovak').id)).toMatchObject({
       vetDisplayName: 'Dr. Ana Novak',
       count: 3,
-    })
-    expect(await repo.completedMinutesForAdmin({})).toEqual({ count: 2, minutes: 60 })
-    const patients = await app.deps.repos.pets.countByClinicForAdmin(undefined, undefined)
+    });
+    expect(await repo.completedMinutesForAdmin({})).toEqual({ count: 2, minutes: 60 });
+    const patients = await app.deps.repos.pets.countByClinicForAdmin(undefined, undefined);
     expect(patients.map((p) => [p.clinicName, p.count])).toEqual([
       ['North Paws Veterinary Clinic', 2],
       ['South Tails Animal Hospital', 2],
-    ])
-  })
-})
+    ]);
+  });
+});

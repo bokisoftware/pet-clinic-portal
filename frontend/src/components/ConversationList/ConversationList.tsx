@@ -1,39 +1,39 @@
-import './ConversationList.css'
-import Box from '@mui/material/Box'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import ListItemButton from '@mui/material/ListItemButton'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import { Link as RouterLink } from 'react-router'
-import { dateIsoIn, formatTime } from '../../api/format'
-import type { Conversation } from '../../api/types'
-import { dateTimeFormat, displayZone } from '../../lib/regional'
-import { urgencyTone } from '../../lib/status'
-import { EmptyState } from '../EmptyState'
-import { StatusDot } from '../StatusDot'
+import './ConversationList.css';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import { Link as RouterLink } from 'react-router';
+import { dateIsoIn, formatTime } from '../../api/format';
+import type { Conversation } from '../../api/types';
+import { dateTimeFormat, displayZone } from '../../lib/regional';
+import { urgencyTone } from '../../lib/status';
+import { EmptyState } from '../EmptyState';
+import { StatusDot } from '../StatusDot';
 
 type Props = {
-  conversations: Conversation[]
-  selectedId: string | undefined
-  hrefFor: (conversation: Conversation) => string
-  counterpartOf: (conversation: Conversation) => string
-  emptyMessage: string
-}
+  conversations: Conversation[];
+  selectedId: string | undefined;
+  hrefFor: (conversation: Conversation) => string;
+  counterpartOf: (conversation: Conversation) => string;
+  emptyMessage: string;
+};
 
 function when(iso: string): string {
-  const today = dateIsoIn(new Date().toISOString())
+  const today = dateIsoIn(new Date().toISOString());
   return dateIsoIn(iso) === today
     ? formatTime(iso)
     : dateTimeFormat({ day: 'numeric', month: 'short', timeZone: displayZone(undefined) }).format(
         new Date(iso),
-      )
+      );
 }
 
 export function ConversationList({ conversations, selectedId, hrefFor, counterpartOf, emptyMessage }: Props) {
   if (conversations.length === 0)
-    return <EmptyState message={emptyMessage} testId="conversation-list-empty" />
+    return <EmptyState message={emptyMessage} testId="conversation-list-empty" />;
   return (
     <List
       className="conversation-list"
@@ -88,5 +88,5 @@ export function ConversationList({ conversations, selectedId, hrefFor, counterpa
         </ListItem>
       ))}
     </List>
-  )
+  );
 }

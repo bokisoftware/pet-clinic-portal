@@ -1,51 +1,51 @@
-import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js'
-import type { DemoConfig } from '../common/config.js'
-import { BusyError, DemoSessionEndedError, ForbiddenError, RateLimitError } from '../common/errors.js'
-import { DAY_MS, HOUR_MS, MINUTE_MS, type Clock } from '../common/time.js'
-import type { HumanCheck } from '../common/turnstile.js'
-import type { DemoRepo, DemoSessionView } from '../domain/repositories/demo.repository.js'
-import type { ClinicOutboxRepo, OutboxSummary } from '../domain/repositories/outbox.repository.js'
-import type { TutorialProgress } from '../domain/schema/demo.js'
+import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js';
+import type { DemoConfig } from '../common/config.js';
+import { BusyError, DemoSessionEndedError, ForbiddenError, RateLimitError } from '../common/errors.js';
+import { DAY_MS, HOUR_MS, MINUTE_MS, type Clock } from '../common/time.js';
+import type { HumanCheck } from '../common/turnstile.js';
+import type { DemoRepo, DemoSessionView } from '../domain/repositories/demo.repository.js';
+import type { ClinicOutboxRepo, OutboxSummary } from '../domain/repositories/outbox.repository.js';
+import type { TutorialProgress } from '../domain/schema/demo.js';
 
-export const RESET_HOUR_UTC = 3
-const LIVE_CHECK_MS = MINUTE_MS
-const MAX_CACHED_SESSIONS = 5000
-export const SANDBOX_EVENTS_LIMIT = 30
-const TRACE_ID = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/
+export const RESET_HOUR_UTC = 3;
+const LIVE_CHECK_MS = MINUTE_MS;
+const MAX_CACHED_SESSIONS = 5000;
+export const SANDBOX_EVENTS_LIMIT = 30;
+const TRACE_ID = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/;
 
-const NO_OUTBOX: ClinicOutboxRepo = { recentForClinic: async () => [] }
+const NO_OUTBOX: ClinicOutboxRepo = { recentForClinic: async () => [] };
 
-export type DemoRole = 'vet' | 'owner'
+export type DemoRole = 'vet' | 'owner';
 export type DemoPublicConfig = {
-  enabled: boolean
-  turnstileSiteKey: string | null
-  resetHourUtc: number
-  leaseMinutes: number
-}
-export type DemoStart = { sessionId: string; userId: string }
+  enabled: boolean;
+  turnstileSiteKey: string | null;
+  resetHourUtc: number;
+  leaseMinutes: number;
+};
+export type DemoStart = { sessionId: string; userId: string };
 export type DemoSessionInfo = {
-  clinicName: string
-  clinicSlug: string
-  expiresAt: Date
-  resetsAt: Date
-  tutorial: TutorialProgress
-}
+  clinicName: string;
+  clinicSlug: string;
+  expiresAt: Date;
+  resetsAt: Date;
+  tutorial: TutorialProgress;
+};
 
-export type ScenarioProgress = Record<string, boolean>
+export type ScenarioProgress = Record<string, boolean>;
 
-export type SandboxEventStatus = 'published' | 'pending' | 'failed'
+export type SandboxEventStatus = 'published' | 'pending' | 'failed';
 export type SandboxEvent = {
-  id: string
-  type: string
-  topic: string
-  createdAt: Date
-  status: SandboxEventStatus
-  traceId: string | null
-}
+  id: string;
+  type: string;
+  topic: string;
+  createdAt: Date;
+  status: SandboxEventStatus;
+  traceId: string | null;
+};
 
 function toSandboxEvent(event: OutboxSummary): SandboxEvent {
   const status: SandboxEventStatus =
-    event.publishedAt !== null ? 'published' : event.deadAt !== null ? 'failed' : 'pending'
+    event.publishedAt !== null ? 'published' : event.deadAt !== null ? 'failed' : 'pending';
   return {
     id: event.id,
     type: event.type,
@@ -53,16 +53,16 @@ function toSandboxEvent(event: OutboxSummary): SandboxEvent {
     createdAt: event.createdAt,
     status,
     traceId: TRACE_ID.exec(event.traceparent ?? '')?.[1] ?? null,
-  }
+  };
 }
 
 export function nextReset(now: Date): Date {
-  const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RESET_HOUR_UTC))
-  return reset > now ? reset : new Date(reset.getTime() + DAY_MS)
+  const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RESET_HOUR_UTC));
+  return reset > now ? reset : new Date(reset.getTime() + DAY_MS);
 }
 
 export class DemoService {
-  private readonly liveChecks = new Map<string, { live: boolean; at: number }>()
+  private readonly liveChecks = new Map<string, { live: boolean; at: number }>();
 
   constructor(
     private readonly repo: DemoRepo,
@@ -74,17 +74,17 @@ export class DemoService {
   ) {}
 
   async events(sessionId: string): Promise<SandboxEvent[]> {
-    const view = await this.live(sessionId)
-    const events = await this.outbox.recentForClinic(view.sandbox.clinicId, SANDBOX_EVENTS_LIMIT)
-    return events.map(toSandboxEvent)
+    const view = await this.live(sessionId);
+    const events = await this.outbox.recentForClinic(view.sandbox.clinicId, SANDBOX_EVENTS_LIMIT);
+    return events.map(toSandboxEvent);
   }
 
   async scenarios(sessionId: string): Promise<ScenarioProgress> {
-    const view = await this.live(sessionId)
-    const since = view.session.createdAt
-    const activity = await this.repo.activity(view.sandbox.clinicId, view.sandbox.ownerUserId, since)
-    const invoices = activity.bookedPetId ? await this.invoices.recentForPet(activity.bookedPetId) : []
-    const after = (at: string | null) => at !== null && Date.parse(at) >= since.getTime()
+    const view = await this.live(sessionId);
+    const since = view.session.createdAt;
+    const activity = await this.repo.activity(view.sandbox.clinicId, view.sandbox.ownerUserId, since);
+    const invoices = activity.bookedPetId ? await this.invoices.recentForPet(activity.bookedPetId) : [];
+    const after = (at: string | null) => at !== null && Date.parse(at) >= since.getTime();
     return {
       'visit.booked': activity.bookedPetId !== null,
       'visit.confirmed': activity.confirmed,
@@ -94,7 +94,7 @@ export class DemoService {
       'import.added': activity.imported,
       'messages.owner': activity.ownerWrote,
       'messages.vet': activity.vetReplied,
-    }
+    };
   }
 
   publicConfig(): DemoPublicConfig {
@@ -103,55 +103,55 @@ export class DemoService {
       turnstileSiteKey: this.config.turnstileSiteKey || null,
       resetHourUtc: RESET_HOUR_UTC,
       leaseMinutes: Math.round(this.config.leaseMs / MINUTE_MS),
-    }
+    };
   }
 
   async start(ip: string, ipGroup: string, humanToken: string | undefined): Promise<DemoStart> {
-    if (!this.config.enabled) throw new ForbiddenError('The demo mode is off on this server')
+    if (!this.config.enabled) throw new ForbiddenError('The demo mode is off on this server');
     if (!(await this.human.verify(humanToken, ip)))
-      throw new ForbiddenError('The human check did not pass. Reload the page and try again.')
-    const now = this.clock.now()
+      throw new ForbiddenError('The human check did not pass. Reload the page and try again.');
+    const now = this.clock.now();
     if (
       (await this.repo.sessionsSince(ipGroup, new Date(now.getTime() - HOUR_MS))) >=
       this.config.sessionsPerIpHour
     )
-      throw new RateLimitError('Too many demo sessions from your network this hour. Try again later.')
-    const leased = await this.repo.lease(ipGroup, now, this.config.leaseMs)
+      throw new RateLimitError('Too many demo sessions from your network this hour. Try again later.');
+    const leased = await this.repo.lease(ipGroup, now, this.config.leaseMs);
     if (!leased)
-      throw new BusyError('The demo is busy: every sandbox clinic is in use. Try again in a few minutes.')
-    this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() })
-    return { sessionId: leased.session.id, userId: leased.sandbox.vetUserId }
+      throw new BusyError('The demo is busy: every sandbox clinic is in use. Try again in a few minutes.');
+    this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() });
+    return { sessionId: leased.session.id, userId: leased.sandbox.vetUserId };
   }
 
   async end(sessionId: string): Promise<void> {
-    await this.repo.release(sessionId, this.clock.now())
-    this.liveChecks.delete(sessionId)
+    await this.repo.release(sessionId, this.clock.now());
+    this.liveChecks.delete(sessionId);
   }
 
   async isLive(sessionId: string): Promise<boolean> {
-    const now = this.clock.now()
-    const cached = this.liveChecks.get(sessionId)
-    if (cached && now.getTime() - cached.at < LIVE_CHECK_MS) return cached.live
-    const live = await this.repo.touch(sessionId, now, this.config.leaseMs)
-    if (this.liveChecks.size > MAX_CACHED_SESSIONS) this.liveChecks.clear()
-    this.liveChecks.set(sessionId, { live, at: now.getTime() })
-    return live
+    const now = this.clock.now();
+    const cached = this.liveChecks.get(sessionId);
+    if (cached && now.getTime() - cached.at < LIVE_CHECK_MS) return cached.live;
+    const live = await this.repo.touch(sessionId, now, this.config.leaseMs);
+    if (this.liveChecks.size > MAX_CACHED_SESSIONS) this.liveChecks.clear();
+    this.liveChecks.set(sessionId, { live, at: now.getTime() });
+    return live;
   }
 
   async userFor(sessionId: string, role: DemoRole): Promise<string> {
-    const view = await this.live(sessionId)
-    return role === 'vet' ? view.sandbox.vetUserId : view.sandbox.ownerUserId
+    const view = await this.live(sessionId);
+    return role === 'vet' ? view.sandbox.vetUserId : view.sandbox.ownerUserId;
   }
 
   async info(sessionId: string): Promise<DemoSessionInfo> {
-    const view = await this.live(sessionId)
+    const view = await this.live(sessionId);
     return {
       clinicName: view.clinicName,
       clinicSlug: view.clinicSlug,
       expiresAt: view.session.expiresAt,
       resetsAt: nextReset(this.clock.now()),
       tutorial: view.session.tutorial,
-    }
+    };
   }
 
   async saveTutorial(
@@ -159,18 +159,18 @@ export class DemoService {
     portal: string,
     state: 'finished' | 'skipped' | null,
   ): Promise<TutorialProgress> {
-    const view = await this.live(sessionId)
-    const progress: TutorialProgress = { ...view.session.tutorial }
-    if (state === null) delete progress[portal]
-    else progress[portal] = state
-    await this.repo.setTutorial(sessionId, progress)
-    return progress
+    const view = await this.live(sessionId);
+    const progress: TutorialProgress = { ...view.session.tutorial };
+    if (state === null) delete progress[portal];
+    else progress[portal] = state;
+    await this.repo.setTutorial(sessionId, progress);
+    return progress;
   }
 
   private async live(sessionId: string): Promise<DemoSessionView> {
-    const view = await this.repo.find(sessionId)
+    const view = await this.repo.find(sessionId);
     if (!view || view.sandbox.sessionId !== sessionId || view.session.expiresAt <= this.clock.now())
-      throw new DemoSessionEndedError()
-    return view
+      throw new DemoSessionEndedError();
+    return view;
   }
 }

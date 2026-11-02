@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { UpstreamError } from '../../errors.js'
-import { FakeProvider } from '../providers/fake.provider.js'
+import { describe, expect, it } from 'vitest';
+import { UpstreamError } from '../../errors.js';
+import { FakeProvider } from '../providers/fake.provider.js';
 import {
   HOME_CARE_MAX_CHARS,
   HomeCareAgent,
@@ -8,7 +8,7 @@ import {
   medicineLines,
   recordedMedicines,
   type HomeCareInput,
-} from './home-care.agent.js'
+} from './home-care.agent.js';
 
 const input: HomeCareInput = {
   petName: 'Max',
@@ -35,37 +35,37 @@ const input: HomeCareInput = {
       summary: null,
     },
   ],
-}
+};
 
 function scripted(json: unknown): FakeProvider {
-  const provider = new FakeProvider()
+  const provider = new FakeProvider();
   provider.complete = async (request) => {
-    provider.requests.push(request)
-    return { text: JSON.stringify(json), json, usage: { inputTokens: 1, outputTokens: 1 } }
-  }
-  return provider
+    provider.requests.push(request);
+    return { text: JSON.stringify(json), json, usage: { inputTokens: 1, outputTokens: 1 } };
+  };
+  return provider;
 }
 
 describe('HomeCareAgent', () => {
   it('describes the pet and the visit, and hands the model readable records with their dates', async () => {
-    const provider = new FakeProvider()
-    const text = await new HomeCareAgent(provider).draft(input)
-    const request = provider.requests[0]!
-    expect(request.system).toContain('Max, a 7-year-old dog')
-    expect(request.system).toContain('2 November 2026')
-    expect(request.system).toContain('"Ear scratching"')
-    expect(request.messages[0]!.content).toContain('"when":"today"')
-    expect(request.messages[0]!.content).toContain('"medicines":[{"medicine":"Surolan"')
-    expect(text.startsWith('Home care after the visit on 2 November 2026:')).toBe(true)
-    expect(text).toContain('otitis externa, left ear')
-    expect(text).toContain('Surolan: 3 drops twice daily')
-    expect(text).toContain('Meloxicam: 1 ml daily')
-    expect(text).toContain('When to come back')
-  })
+    const provider = new FakeProvider();
+    const text = await new HomeCareAgent(provider).draft(input);
+    const request = provider.requests[0]!;
+    expect(request.system).toContain('Max, a 7-year-old dog');
+    expect(request.system).toContain('2 November 2026');
+    expect(request.system).toContain('"Ear scratching"');
+    expect(request.messages[0]!.content).toContain('"when":"today"');
+    expect(request.messages[0]!.content).toContain('"medicines":[{"medicine":"Surolan"');
+    expect(text.startsWith('Home care after the visit on 2 November 2026:')).toBe(true);
+    expect(text).toContain('otitis externa, left ear');
+    expect(text).toContain('Surolan: 3 drops twice daily');
+    expect(text).toContain('Meloxicam: 1 ml daily');
+    expect(text).toContain('When to come back');
+  });
 
   it('keeps only medicine lines that name a recorded medicine and adds the recorded ones the model skipped', () => {
-    const recorded = recordedMedicines(input.records)
-    expect(recorded.map((m) => m.name)).toEqual(['Surolan', 'Meloxicam'])
+    const recorded = recordedMedicines(input.records);
+    expect(recorded.map((m) => m.name)).toEqual(['Surolan', 'Meloxicam']);
     expect(
       medicineLines(
         [
@@ -74,18 +74,18 @@ describe('HomeCareAgent', () => {
         ],
         recorded,
       ),
-    ).toEqual(['Surolan: 3 drops in the left ear twice a day for 7 days.', 'Meloxicam: 1 ml daily.'])
-  })
+    ).toEqual(['Surolan: 3 drops in the left ear twice a day for 7 days.', 'Meloxicam: 1 ml daily.']);
+  });
 
   it('says so when the records name no medicine, whatever the model wrote', () => {
     const text = homeCareText(
       { found: 'Healthy', medicines: ['Ibuprofen 200 mg'], watchFor: [], comeBack: 'Next year.' },
       { ...input, records: [] },
-    )
-    expect(text).toContain('No medicines were prescribed at this visit.')
-    expect(text).not.toContain('Ibuprofen')
-    expect(text).not.toContain('What to watch for')
-  })
+    );
+    expect(text).toContain('No medicines were prescribed at this visit.');
+    expect(text).not.toContain('Ibuprofen');
+    expect(text).not.toContain('What to watch for');
+  });
 
   it('stays inside the length of a note record', () => {
     const text = homeCareText(
@@ -96,16 +96,16 @@ describe('HomeCareAgent', () => {
         comeBack: 'z'.repeat(300),
       },
       { ...input, records: [] },
-    )
-    expect(text.length).toBeLessThanOrEqual(HOME_CARE_MAX_CHARS)
-  })
+    );
+    expect(text.length).toBeLessThanOrEqual(HOME_CARE_MAX_CHARS);
+  });
 
   it('rejects an unexpected shape and empty findings as upstream failures', async () => {
     await expect(new HomeCareAgent(scripted({ found: 'x' })).draft(input)).rejects.toBeInstanceOf(
       UpstreamError,
-    )
+    );
     await expect(
       new HomeCareAgent(scripted({ found: ' ', medicines: [], watchFor: [], comeBack: 'Soon' })).draft(input),
-    ).rejects.toBeInstanceOf(UpstreamError)
-  })
-})
+    ).rejects.toBeInstanceOf(UpstreamError);
+  });
+});

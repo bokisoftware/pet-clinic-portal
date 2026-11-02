@@ -1,17 +1,17 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   REFRESH_COOKIE,
   refreshCookieOptions,
   requireAuth,
   sendSession,
   type TokenService,
-} from '../common/auth.js'
-import { clientIp } from '../common/client-ip.js'
-import { ForbiddenError } from '../common/errors.js'
-import { ipGroup } from '../common/ip-group.js'
-import { AuthResponse, LogoutResponse } from '../schemas/auth.schema.js'
-import { errorResponses, secured } from '../schemas/common.schema.js'
+} from '../common/auth.js';
+import { clientIp } from '../common/client-ip.js';
+import { ForbiddenError } from '../common/errors.js';
+import { ipGroup } from '../common/ip-group.js';
+import { AuthResponse, LogoutResponse } from '../schemas/auth.schema.js';
+import { errorResponses, secured } from '../schemas/common.schema.js';
 import {
   DemoConfigResponse,
   DemoSessionResponse,
@@ -22,31 +22,31 @@ import {
   SwitchDemoRoleBody,
   TutorialParams,
   TutorialProgress,
-} from '../schemas/demo.schema.js'
-import type { AiBudgetService } from '../services/ai-budget.service.js'
-import type { AuthResult, AuthService } from '../services/auth.service.js'
-import type { DemoService } from '../services/demo.service.js'
+} from '../schemas/demo.schema.js';
+import type { AiBudgetService } from '../services/ai-budget.service.js';
+import type { AuthResult, AuthService } from '../services/auth.service.js';
+import type { DemoService } from '../services/demo.service.js';
 
 export type DemoControllerDeps = {
-  demo: DemoService
-  budget: AiBudgetService
-  auth: AuthService
-  tokens: TokenService
-  cookieSecure: boolean
-  ipSalt: string
-  trustCloudflare: boolean
-}
+  demo: DemoService;
+  budget: AiBudgetService;
+  auth: AuthService;
+  tokens: TokenService;
+  cookieSecure: boolean;
+  ipSalt: string;
+  trustCloudflare: boolean;
+};
 
 function demoSession(request: FastifyRequest): string {
-  const sessionId = request.user.demo
-  if (sessionId === undefined) throw new ForbiddenError('This is only for demo sessions')
-  return sessionId
+  const sessionId = request.user.demo;
+  if (sessionId === undefined) throw new ForbiddenError('This is only for demo sessions');
+  return sessionId;
 }
 
 export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncTypebox {
-  const cookie = { secure: deps.cookieSecure, maxAgeSeconds: deps.tokens.refreshTtlSeconds }
+  const cookie = { secure: deps.cookieSecure, maxAgeSeconds: deps.tokens.refreshTtlSeconds };
   const send = (reply: FastifyReply, status: number, result: AuthResult) =>
-    sendSession(reply, status, result, cookie)
+    sendSession(reply, status, result, cookie);
 
   return async (app) => {
     app.get(
@@ -59,7 +59,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async () => deps.demo.publicConfig(),
-    )
+    );
 
     app.post(
       '/start',
@@ -72,11 +72,11 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async (request, reply) => {
-        const ip = clientIp(request, deps.trustCloudflare)
-        const started = await deps.demo.start(ip, ipGroup(ip, deps.ipSalt), request.body.turnstileToken)
-        return send(reply, 201, await deps.auth.issueDemo(started.userId, started.sessionId))
+        const ip = clientIp(request, deps.trustCloudflare);
+        const started = await deps.demo.start(ip, ipGroup(ip, deps.ipSalt), request.body.turnstileToken);
+        return send(reply, 201, await deps.auth.issueDemo(started.userId, started.sessionId));
       },
-    )
+    );
 
     app.post(
       '/switch',
@@ -91,11 +91,11 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async (request, reply) => {
-        const sessionId = demoSession(request)
-        const userId = await deps.demo.userFor(sessionId, request.body.role)
-        return send(reply, 200, await deps.auth.issueDemo(userId, sessionId))
+        const sessionId = demoSession(request);
+        const userId = await deps.demo.userFor(sessionId, request.body.role);
+        return send(reply, 200, await deps.auth.issueDemo(userId, sessionId));
       },
-    )
+    );
 
     app.post(
       '/end',
@@ -109,11 +109,11 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async (request, reply) => {
-        await deps.demo.end(demoSession(request))
-        reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(deps.cookieSecure))
-        return { ok: true as const }
+        await deps.demo.end(demoSession(request));
+        reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(deps.cookieSecure));
+        return { ok: true as const };
       },
-    )
+    );
 
     app.get(
       '/session',
@@ -127,13 +127,13 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async (request) => {
-        const sessionId = demoSession(request)
-        const info = await deps.demo.info(sessionId)
-        const group = ipGroup(clientIp(request, deps.trustCloudflare), deps.ipSalt)
-        const left = await deps.budget.left(sessionId, group)
-        return { ...info, aiCallsLeft: left.calls, aiExhausted: left.exhausted }
+        const sessionId = demoSession(request);
+        const info = await deps.demo.info(sessionId);
+        const group = ipGroup(clientIp(request, deps.trustCloudflare), deps.ipSalt);
+        const left = await deps.budget.left(sessionId, group);
+        return { ...info, aiCallsLeft: left.calls, aiExhausted: left.exhausted };
       },
-    )
+    );
 
     app.get(
       '/scenarios',
@@ -147,7 +147,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async (request) => deps.demo.scenarios(demoSession(request)),
-    )
+    );
 
     app.get(
       '/events',
@@ -162,7 +162,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async (request) => ({ items: await deps.demo.events(demoSession(request)) }),
-    )
+    );
 
     app.put(
       '/tutorial/:portal',
@@ -179,6 +179,6 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       },
       async (request) =>
         deps.demo.saveTutorial(demoSession(request), request.params.portal, request.body.state),
-    )
-  }
+    );
+  };
 }

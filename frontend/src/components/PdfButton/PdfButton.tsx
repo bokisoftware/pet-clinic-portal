@@ -1,21 +1,21 @@
-import './PdfButton.css'
-import { useCallback, useState } from 'react'
-import Button from '@mui/material/Button'
-import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined'
-import { FileViewerDialog } from '../FileViewerDialog'
+import './PdfButton.css';
+import { useCallback, useState } from 'react';
+import Button from '@mui/material/Button';
+import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined';
+import { FileViewerDialog } from '../FileViewerDialog';
 
 type Props = {
-  label: string
-  title: string
-  filename: string
-  load: () => Promise<Blob>
-  testId: string
-  variant?: 'outlined' | 'text' | undefined
-}
+  label: string;
+  title: string;
+  filename: string;
+  load: () => Promise<Blob>;
+  testId: string;
+  variant?: 'outlined' | 'text' | undefined;
+};
 
 export function PdfButton({ label, title, filename, load, testId, variant = 'outlined' }: Props) {
-  const [open, setOpen] = useState(false)
-  const loadUrl = useCallback(async () => URL.createObjectURL(await load()), [load])
+  const [open, setOpen] = useState(false);
+  const loadUrl = useCallback(async () => URL.createObjectURL(await load()), [load]);
   return (
     <>
       <Button
@@ -36,5 +36,5 @@ export function PdfButton({ label, title, filename, load, testId, variant = 'out
         onClose={() => setOpen(false)}
       />
     </>
-  )
+  );
 }

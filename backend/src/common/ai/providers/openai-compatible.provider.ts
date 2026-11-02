@@ -1,8 +1,8 @@
-import { Type, type Static, type TSchema } from '@sinclair/typebox'
-import { Value } from '@sinclair/typebox/value'
-import type { AiConfig } from '../../config.js'
-import { errorMessage, UpstreamError } from '../../errors.js'
-import { parseJson } from '../agents/json.js'
+import { Type, type Static, type TSchema } from '@sinclair/typebox';
+import { Value } from '@sinclair/typebox/value';
+import type { AiConfig } from '../../config.js';
+import { errorMessage, UpstreamError } from '../../errors.js';
+import { parseJson } from '../agents/json.js';
 import {
   EMBEDDING_DIMENSIONS,
   type CompleteRequest,
@@ -12,20 +12,20 @@ import {
   type ModelProvider,
   type ToolCall,
   type UsageListener,
-} from '../provider.js'
+} from '../provider.js';
 
 const WireUsage = Type.Object({
   prompt_tokens: Type.Optional(Type.Number()),
   completion_tokens: Type.Optional(Type.Number()),
   cost: Type.Optional(Type.Number()),
-})
+});
 
-type WireToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } }
+type WireToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } };
 
 type WireMessage =
   | { role: 'system' | 'user'; content: string }
   | { role: 'assistant'; content: string; tool_calls?: WireToolCall[] }
-  | { role: 'tool'; tool_call_id: string; content: string }
+  | { role: 'tool'; tool_call_id: string; content: string };
 
 const ChatResponse = Type.Object({
   choices: Type.Optional(
@@ -49,27 +49,27 @@ const ChatResponse = Type.Object({
     ),
   ),
   usage: Type.Optional(WireUsage),
-})
-type ChatResponse = Static<typeof ChatResponse>
+});
+type ChatResponse = Static<typeof ChatResponse>;
 
 const EmbeddingsResponse = Type.Object({
   data: Type.Optional(
     Type.Array(Type.Object({ embedding: Type.Array(Type.Number()), index: Type.Number() })),
   ),
   usage: Type.Optional(WireUsage),
-})
-type EmbeddingsResponse = Static<typeof EmbeddingsResponse>
+});
+type EmbeddingsResponse = Static<typeof EmbeddingsResponse>;
 
 const RerankResponse = Type.Object({
   results: Type.Array(Type.Object({ index: Type.Integer(), relevance_score: Type.Number() })),
-})
-type RerankResponse = Static<typeof RerankResponse>
+});
+type RerankResponse = Static<typeof RerankResponse>;
 
-const DEFAULT_MAX_TOKENS = 1200
+const DEFAULT_MAX_TOKENS = 1200;
 
 function toWireMessage(message: Message): WireMessage {
   if (message.role === 'tool')
-    return { role: 'tool', tool_call_id: message.toolCallId, content: message.content }
+    return { role: 'tool', tool_call_id: message.toolCallId, content: message.content };
   if (message.role === 'assistant' && message.toolCalls && message.toolCalls.length > 0)
     return {
       role: 'assistant',
@@ -79,54 +79,54 @@ function toWireMessage(message: Message): WireMessage {
         type: 'function',
         function: { name: call.name, arguments: JSON.stringify(call.arguments) },
       })),
-    }
-  return { role: message.role, content: message.content }
+    };
+  return { role: message.role, content: message.content };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function parseArguments(raw: string): Record<string, unknown> {
   try {
-    const value: unknown = JSON.parse(raw)
-    return isRecord(value) ? value : {}
+    const value: unknown = JSON.parse(raw);
+    return isRecord(value) ? value : {};
   } catch {
-    return {}
+    return {};
   }
 }
 
 export class OpenAiCompatibleProvider implements ModelProvider {
-  readonly name: 'openai-compatible' | 'openrouter'
+  readonly name: 'openai-compatible' | 'openrouter';
 
-  readonly retrievalMaxDistance: number
-  readonly rerankMinScore: number
-  readonly rerank?: (query: string, documents: string[]) => Promise<number[]>
+  readonly retrievalMaxDistance: number;
+  readonly rerankMinScore: number;
+  readonly rerank?: (query: string, documents: string[]) => Promise<number[]>;
 
   constructor(
     private readonly config: AiConfig,
     private readonly onUsage: UsageListener = () => undefined,
   ) {
-    this.name = config.provider === 'openrouter' ? 'openrouter' : 'openai-compatible'
-    this.retrievalMaxDistance = config.retrievalMaxDistance
-    this.rerankMinScore = config.rerankMinScore
-    if (config.rerank) this.rerank = (query, documents) => this.rerankWithModel(query, documents)
+    this.name = config.provider === 'openrouter' ? 'openrouter' : 'openai-compatible';
+    this.retrievalMaxDistance = config.retrievalMaxDistance;
+    this.rerankMinScore = config.rerankMinScore;
+    if (config.rerank) this.rerank = (query, documents) => this.rerankWithModel(query, documents);
   }
 
   async complete(request: CompleteRequest): Promise<Completion> {
-    const budget = request.maxTokens ?? DEFAULT_MAX_TOKENS
-    const first = await this.completeOnce(request, budget)
-    if (first.kind === 'done') return first.completion
-    const second = await this.completeOnce(request, budget * 2)
-    if (second.kind === 'done') return second.completion
+    const budget = request.maxTokens ?? DEFAULT_MAX_TOKENS;
+    const first = await this.completeOnce(request, budget);
+    if (first.kind === 'done') return first.completion;
+    const second = await this.completeOnce(request, budget * 2);
+    if (second.kind === 'done') return second.completion;
     throw new UpstreamError('The model ran out of room before it finished answering', {
       maxTokens: budget * 2,
-    })
+    });
   }
 
   async embed(texts: string[], purpose: EmbedPurpose): Promise<number[][]> {
-    if (texts.length === 0) return []
-    const prefix = purpose === 'query' ? this.config.embedQueryPrefix : this.config.embedDocumentPrefix
+    if (texts.length === 0) return [];
+    const prefix = purpose === 'query' ? this.config.embedQueryPrefix : this.config.embedDocumentPrefix;
     const data: EmbeddingsResponse = await this.post(
       this.config.embedBaseUrl,
       '/embeddings',
@@ -137,39 +137,39 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       },
       EmbeddingsResponse,
       this.config.timeoutMs,
-    )
+    );
     this.onUsage({
       kind: 'embed',
       inputTokens: data.usage?.prompt_tokens ?? 0,
       outputTokens: 0,
       costUsd: data.usage?.cost ?? null,
-    })
-    const rows = [...(data.data ?? [])].sort((a, b) => a.index - b.index)
+    });
+    const rows = [...(data.data ?? [])].sort((a, b) => a.index - b.index);
     if (rows.length !== texts.length)
-      throw new UpstreamError('The embedding model returned the wrong number of vectors')
-    const wrongSize = rows.find((row) => row.embedding.length !== EMBEDDING_DIMENSIONS)
+      throw new UpstreamError('The embedding model returned the wrong number of vectors');
+    const wrongSize = rows.find((row) => row.embedding.length !== EMBEDDING_DIMENSIONS);
     if (wrongSize)
       throw new UpstreamError('The embedding model returns vectors of the wrong size', {
         expected: EMBEDDING_DIMENSIONS,
         received: wrongSize.embedding.length,
-      })
-    return rows.map((row) => row.embedding)
+      });
+    return rows.map((row) => row.embedding);
   }
 
   private async rerankWithModel(query: string, documents: string[]): Promise<number[]> {
-    if (documents.length === 0) return []
+    if (documents.length === 0) return [];
     const data: RerankResponse = await this.post(
       this.config.rerankBaseUrl,
       '/rerank',
       { model: this.config.rerankModel, query, documents },
       RerankResponse,
       this.config.timeoutMs,
-    )
-    this.onUsage({ kind: 'rerank', inputTokens: 0, outputTokens: 0, costUsd: null })
-    const scores = documents.map(() => Number.NEGATIVE_INFINITY)
+    );
+    this.onUsage({ kind: 'rerank', inputTokens: 0, outputTokens: 0, costUsd: null });
+    const scores = documents.map(() => Number.NEGATIVE_INFINITY);
     for (const result of data.results)
-      if (result.index < scores.length) scores[result.index] = result.relevance_score
-    return scores
+      if (result.index < scores.length) scores[result.index] = result.relevance_score;
+    return scores;
   }
 
   private async completeOnce(
@@ -181,28 +181,28 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       messages: [{ role: 'system', content: request.system }, ...request.messages.map(toWireMessage)],
       max_tokens: maxTokens,
       temperature: 0.2,
-    }
+    };
     if (this.config.reasoningEffort !== 'none') {
-      if (this.config.routing) body['reasoning'] = { effort: this.config.reasoningEffort }
+      if (this.config.routing) body['reasoning'] = { effort: this.config.reasoningEffort };
       else {
-        body['reasoning_effort'] = this.config.reasoningEffort
-        body['chat_template_kwargs'] = { reasoning_effort: this.config.reasoningEffort }
+        body['reasoning_effort'] = this.config.reasoningEffort;
+        body['chat_template_kwargs'] = { reasoning_effort: this.config.reasoningEffort };
       }
     }
     if (this.config.routing) {
-      body['provider'] = this.config.routing
-      body['usage'] = { include: true }
+      body['provider'] = this.config.routing;
+      body['usage'] = { include: true };
     }
     if (request.json)
       body['response_format'] = {
         type: 'json_schema',
         json_schema: { name: 'answer', schema: request.json, strict: false },
-      }
+      };
     if (request.tools && request.tools.length > 0)
       body['tools'] = request.tools.map((tool) => ({
         type: 'function',
         function: { name: tool.name, description: tool.description, parameters: tool.parameters },
-      }))
+      }));
 
     const data: ChatResponse = await this.post(
       this.config.baseUrl,
@@ -210,22 +210,22 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       body,
       ChatResponse,
       request.timeoutMs ?? this.config.timeoutMs,
-    )
+    );
     this.onUsage({
       kind: 'chat',
       inputTokens: data.usage?.prompt_tokens ?? 0,
       outputTokens: data.usage?.completion_tokens ?? 0,
       costUsd: data.usage?.cost ?? null,
-    })
-    const choice = data.choices?.[0]
-    const text = (choice?.message?.content ?? '').trim()
+    });
+    const choice = data.choices?.[0];
+    const text = (choice?.message?.content ?? '').trim();
     const toolCalls: ToolCall[] = (choice?.message?.tool_calls ?? []).map((call) => ({
       id: call.id,
       name: call.function.name,
       arguments: parseArguments(call.function.arguments),
-    }))
+    }));
     if (choice?.finish_reason === 'length' || (text === '' && toolCalls.length === 0))
-      return { kind: 'truncated' }
+      return { kind: 'truncated' };
 
     const completion: Completion = {
       text,
@@ -234,13 +234,13 @@ export class OpenAiCompatibleProvider implements ModelProvider {
         outputTokens: data.usage?.completion_tokens ?? 0,
         ...(data.usage?.cost === undefined ? {} : { costUsd: data.usage.cost }),
       },
-    }
-    if (toolCalls.length > 0) completion.toolCalls = toolCalls
+    };
+    if (toolCalls.length > 0) completion.toolCalls = toolCalls;
     if (request.json && text) {
-      const json = parseJson(text)
-      if (json !== undefined) completion.json = json
+      const json = parseJson(text);
+      if (json !== undefined) completion.json = json;
     }
-    return { kind: 'done', completion }
+    return { kind: 'done', completion };
   }
 
   private async post<T extends TSchema>(
@@ -250,35 +250,35 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     schema: T,
     timeoutMs: number,
   ): Promise<Static<T>> {
-    let response: Response
+    let response: Response;
     try {
       response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.config.apiKey}` },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(timeoutMs),
-      })
+      });
     } catch (error) {
-      const timedOut = error instanceof Error && error.name === 'TimeoutError'
+      const timedOut = error instanceof Error && error.name === 'TimeoutError';
       throw new UpstreamError(
         timedOut ? 'The model took too long to answer' : 'The model server is unreachable',
         {
           cause: errorMessage(error),
         },
-      )
+      );
     }
     if (!response.ok)
-      throw new UpstreamError(`The model server returned ${response.status}`, { status: response.status })
-    let data: unknown
+      throw new UpstreamError(`The model server returned ${response.status}`, { status: response.status });
+    let data: unknown;
     try {
-      data = await response.json()
+      data = await response.json();
     } catch (error) {
       throw new UpstreamError('The model server sent an unreadable answer', {
         cause: errorMessage(error),
-      })
+      });
     }
     if (!Value.Check(schema, data))
-      throw new UpstreamError('The model server returned an unexpected response shape')
-    return data
+      throw new UpstreamError('The model server returned an unexpected response shape');
+    return data;
   }
 }

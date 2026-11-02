@@ -1,11 +1,11 @@
-import './WeeklyHours.css'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import type { Clinic } from '../../../../../../api/types'
-import { todayKey } from '../../../../../../lib/clinic'
-import { OverviewPanel } from '../OverviewPanel'
+import './WeeklyHours.css';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import type { Clinic } from '../../../../../../api/types';
+import { todayKey } from '../../../../../../lib/clinic';
+import { OverviewPanel } from '../OverviewPanel';
 
 const DAYS = [
   { key: 'mon', label: 'Monday' },
@@ -15,17 +15,17 @@ const DAYS = [
   { key: 'fri', label: 'Friday' },
   { key: 'sat', label: 'Saturday' },
   { key: 'sun', label: 'Sunday' },
-] as const
+] as const;
 
-type Props = { clinic: Clinic }
+type Props = { clinic: Clinic };
 
 export function WeeklyHours({ clinic }: Props) {
-  const today = todayKey(clinic.timezone)
+  const today = todayKey(clinic.timezone);
   return (
     <OverviewPanel title="Opening hours" testId="weekly-hours">
       <List disablePadding className="weekly-hours" data-testid="clinic-hours">
         {DAYS.map((day) => {
-          const hours = clinic.openingHours[day.key]
+          const hours = clinic.openingHours[day.key];
           return (
             <ListItem
               key={day.key}
@@ -40,9 +40,9 @@ export function WeeklyHours({ clinic }: Props) {
                 {hours ? `${hours.open}–${hours.close}` : 'Closed'}
               </Typography>
             </ListItem>
-          )
+          );
         })}
       </List>
     </OverviewPanel>
-  )
+  );
 }

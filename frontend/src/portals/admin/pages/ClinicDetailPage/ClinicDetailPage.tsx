@@ -1,34 +1,34 @@
-import './ClinicDetailPage.css'
-import Box from '@mui/material/Box'
-import Link from '@mui/material/Link'
-import { useParams } from 'react-router'
-import { useAdminClinics } from '../../../../api/hooks/useAdmin'
-import type { Clinic } from '../../../../api/types'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { ObjectHeader } from '../../../../components/ObjectHeader'
-import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
-import { SaveBar } from '../../../../components/SaveBar'
-import { StatusDot } from '../../../../components/StatusDot'
-import { TabBar } from '../../../../components/TabBar'
-import { useTab } from '../../../../components/TabBar/TabBar'
-import { todayKey } from '../../../../lib/clinic'
-import { toUuid } from '../../../../lib/ids'
-import { ClinicActions } from './ClinicActions'
-import { OverviewTab } from './OverviewTab'
-import { PatientsTab } from './PatientsTab'
-import { SettingsTab } from './SettingsTab'
-import { TeamTab } from './TeamTab'
+import './ClinicDetailPage.css';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
+import { useParams } from 'react-router';
+import { useAdminClinics } from '../../../../api/hooks/useAdmin';
+import type { Clinic } from '../../../../api/types';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { ObjectHeader } from '../../../../components/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { SaveBar } from '../../../../components/SaveBar';
+import { StatusDot } from '../../../../components/StatusDot';
+import { TabBar } from '../../../../components/TabBar';
+import { useTab } from '../../../../components/TabBar/TabBar';
+import { todayKey } from '../../../../lib/clinic';
+import { toUuid } from '../../../../lib/ids';
+import { ClinicActions } from './ClinicActions';
+import { OverviewTab } from './OverviewTab';
+import { PatientsTab } from './PatientsTab';
+import { SettingsTab } from './SettingsTab';
+import { TeamTab } from './TeamTab';
 
 const TABS = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
   { value: 'team', label: 'Team', testId: 'tab-team' },
   { value: 'patients', label: 'Patients', testId: 'tab-patients' },
   { value: 'settings', label: 'Settings', testId: 'tab-settings' },
-] as const
+] as const;
 
 function factsOf(clinic: Clinic): ObjectFact[] {
-  const today = clinic.openingHours[todayKey(clinic.timezone)]
+  const today = clinic.openingHours[todayKey(clinic.timezone)];
   return [
     {
       label: 'Portal',
@@ -41,15 +41,15 @@ function factsOf(clinic: Clinic): ObjectFact[] {
     { label: 'Address', value: clinic.address, testId: 'clinic-address' },
     { label: 'Time zone', value: clinic.timezone },
     { label: 'Today', value: today ? `${today.open}–${today.close}` : 'Closed', testId: 'clinic-today' },
-  ]
+  ];
 }
 
 export function ClinicDetailPage() {
-  const { clinicId: clinicParam = '' } = useParams()
-  const clinicId = toUuid(clinicParam)
-  const clinics = useAdminClinics()
-  const tab = useTab(TABS)
-  const clinic = clinics.data?.find((c) => c.id === clinicId)
+  const { clinicId: clinicParam = '' } = useParams();
+  const clinicId = toUuid(clinicParam);
+  const clinics = useAdminClinics();
+  const tab = useTab(TABS);
+  const clinic = clinics.data?.find((c) => c.id === clinicId);
 
   return (
     <section className="clinic-detail-page" data-testid="clinic-detail-page">
@@ -86,5 +86,5 @@ export function ClinicDetailPage() {
         </SaveBar>
       )}
     </section>
-  )
+  );
 }

@@ -1,9 +1,9 @@
-import type { NewKnowledgeArticle } from '../../schema/knowledge.js'
-import { must, type Manifest } from '../manifest.js'
+import type { NewKnowledgeArticle } from '../../schema/knowledge.js';
+import { must, type Manifest } from '../manifest.js';
 
 export function knowledgeRows(m: Manifest): NewKnowledgeArticle[] {
-  const id = (key: string) => must(m.knowledgeArticles, key, 'knowledgeArticles')
-  const clinic = (key: string) => must(m.clinics, key, 'clinics').id
+  const id = (key: string) => must(m.knowledgeArticles, key, 'knowledgeArticles');
+  const clinic = (key: string) => must(m.clinics, key, 'clinics').id;
   return [
     {
       id: id('dogEars'),
@@ -143,5 +143,5 @@ Warning signs are a rabbit that eats less or stops eating, produces fewer, small
 
 Prevention is mostly about diet and routine. Unlimited grass hay should be available at all times and make up most of what your rabbit eats, with a small portion of leafy greens and only a measured amount of pellets. Make sure fresh water is always available, ideally in a bowl as well as a bottle, and give your rabbit space to exercise every day. Keep an eye on the droppings: plenty of large, round droppings every day is the best sign that the gut is working.`,
     },
-  ]
+  ];
 }

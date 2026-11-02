@@ -1,1 +1,1 @@
-export { ClinicSettingsPage } from './ClinicSettingsPage'
+export { ClinicSettingsPage } from './ClinicSettingsPage';

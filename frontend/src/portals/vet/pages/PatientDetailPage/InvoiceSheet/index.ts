@@ -1,1 +1,1 @@
-export { InvoiceSheet } from './InvoiceSheet'
+export { InvoiceSheet } from './InvoiceSheet';

@@ -1,1 +1,1 @@
-export { PricesSection } from './PricesSection'
+export { PricesSection } from './PricesSection';

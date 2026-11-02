@@ -1,93 +1,93 @@
-import './DemoBanner.css'
-import { useEffect, useRef, useState } from 'react'
-import Button from '@mui/material/Button'
-import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import SwapIcon from '@mui/icons-material/SwapHorizOutlined'
-import HelpIcon from '@mui/icons-material/HelpOutlineOutlined'
-import TourIcon from '@mui/icons-material/TourOutlined'
-import ChecklistIcon from '@mui/icons-material/ChecklistOutlined'
-import InfoIcon from '@mui/icons-material/InfoOutlined'
-import AiIcon from '@mui/icons-material/AutoAwesomeOutlined'
-import EventsIcon from '@mui/icons-material/StreamOutlined'
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
-import { useDemoSession, type DemoRole } from '../../api/hooks/useDemo'
-import { homeFor } from '../../auth/store'
-import { useAuth } from '../../auth/useAuth'
-import { markRoute } from '../../lib/scenarios'
-import { requestTour, type TourPortal } from '../../lib/tours'
-import { EventsPanel } from '../EventsPanel'
-import { ScenariosPanel } from '../ScenariosPanel'
-import { usePhone } from '../../lib/usePhone'
+import './DemoBanner.css';
+import { useEffect, useRef, useState } from 'react';
+import Button from '@mui/material/Button';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import SwapIcon from '@mui/icons-material/SwapHorizOutlined';
+import HelpIcon from '@mui/icons-material/HelpOutlineOutlined';
+import TourIcon from '@mui/icons-material/TourOutlined';
+import ChecklistIcon from '@mui/icons-material/ChecklistOutlined';
+import InfoIcon from '@mui/icons-material/InfoOutlined';
+import AiIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import EventsIcon from '@mui/icons-material/StreamOutlined';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
+import { useDemoSession, type DemoRole } from '../../api/hooks/useDemo';
+import { homeFor } from '../../auth/store';
+import { useAuth } from '../../auth/useAuth';
+import { markRoute } from '../../lib/scenarios';
+import { requestTour, type TourPortal } from '../../lib/tours';
+import { EventsPanel } from '../EventsPanel';
+import { ScenariosPanel } from '../ScenariosPanel';
+import { usePhone } from '../../lib/usePhone';
 
 const SWITCH_LABELS: Record<DemoRole, { full: string; short: string }> = {
   owner: { full: 'View as pet owner', short: 'Owner' },
   vet: { full: 'View as vet', short: 'Vet' },
-}
+};
 
 function aiLabel(session: { aiExhausted: boolean; aiCallsLeft: number } | undefined): string | null {
-  if (!session) return null
-  return session.aiExhausted ? 'AI used up' : `${session.aiCallsLeft} AI requests left`
+  if (!session) return null;
+  return session.aiExhausted ? 'AI used up' : `${session.aiCallsLeft} AI requests left`;
 }
 
 export function DemoBanner() {
-  const { user, switchDemo } = useAuth()
-  const navigate = useNavigate()
-  const session = useDemoSession(user?.demo === true)
-  const [switching, setSwitching] = useState(false)
-  const [switchFailed, setSwitchFailed] = useState(false)
-  const [scenarios, setScenarios] = useState(false)
-  const [events, setEvents] = useState(false)
-  const [help, setHelp] = useState<HTMLElement | null>(null)
-  const { pathname } = useLocation()
-  const phone = usePhone()
-  const root = useRef<HTMLElement | null>(null)
-  const demo = user?.demo === true
+  const { user, switchDemo } = useAuth();
+  const navigate = useNavigate();
+  const session = useDemoSession(user?.demo === true);
+  const [switching, setSwitching] = useState(false);
+  const [switchFailed, setSwitchFailed] = useState(false);
+  const [scenarios, setScenarios] = useState(false);
+  const [events, setEvents] = useState(false);
+  const [help, setHelp] = useState<HTMLElement | null>(null);
+  const { pathname } = useLocation();
+  const phone = usePhone();
+  const root = useRef<HTMLElement | null>(null);
+  const demo = user?.demo === true;
 
   useEffect(() => {
-    const element = root.current
-    const style = document.documentElement.style
-    if (!element) return
-    const publish = () => style.setProperty('--demo-banner-height', `${element.offsetHeight}px`)
-    publish()
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish)
-    observer?.observe(element)
+    const element = root.current;
+    const style = document.documentElement.style;
+    if (!element) return;
+    const publish = () => style.setProperty('--demo-banner-height', `${element.offsetHeight}px`);
+    publish();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
+    observer?.observe(element);
     return () => {
-      observer?.disconnect()
-      style.removeProperty('--demo-banner-height')
-    }
-  }, [demo])
+      observer?.disconnect();
+      style.removeProperty('--demo-banner-height');
+    };
+  }, [demo]);
 
   useEffect(() => {
-    if (user?.demo) markRoute(pathname)
-  }, [pathname, user?.demo])
+    if (user?.demo) markRoute(pathname);
+  }, [pathname, user?.demo]);
 
-  if (!user?.demo) return null
+  if (!user?.demo) return null;
 
-  const portal: TourPortal = user.role
-  const target: DemoRole = user.role === 'owner' ? 'vet' : 'owner'
-  const ai = switchFailed ? 'Switching failed. Try again.' : aiLabel(session.data)
+  const portal: TourPortal = user.role;
+  const target: DemoRole = user.role === 'owner' ? 'vet' : 'owner';
+  const ai = switchFailed ? 'Switching failed. Try again.' : aiLabel(session.data);
 
   async function onSwitch() {
-    setSwitching(true)
-    setSwitchFailed(false)
+    setSwitching(true);
+    setSwitchFailed(false);
     try {
-      const me = await switchDemo(target)
-      void navigate(homeFor(me), { replace: true })
+      const me = await switchDemo(target);
+      void navigate(homeFor(me), { replace: true });
     } catch {
-      setSwitchFailed(true)
+      setSwitchFailed(true);
     } finally {
-      setSwitching(false)
+      setSwitching(false);
     }
   }
 
   function choose(action: () => void) {
-    setHelp(null)
-    action()
+    setHelp(null);
+    action();
   }
 
   return (
@@ -176,5 +176,5 @@ export function DemoBanner() {
       <ScenariosPanel open={scenarios} onClose={() => setScenarios(false)} />
       <EventsPanel open={events} onClose={() => setEvents(false)} />
     </Stack>
-  )
+  );
 }

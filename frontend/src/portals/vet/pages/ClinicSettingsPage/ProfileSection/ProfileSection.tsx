@@ -1,15 +1,15 @@
-import './ProfileSection.css'
-import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Autocomplete from '@mui/material/Autocomplete'
-import Chip from '@mui/material/Chip'
-import TextField from '@mui/material/TextField'
-import type { StaffDetail, UpdateStaffInput } from '../../../../../api/types'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { useSaveBarForm } from '../../../../../lib/saveBarForm'
+import './ProfileSection.css';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
+import Chip from '@mui/material/Chip';
+import TextField from '@mui/material/TextField';
+import type { StaffDetail, UpdateStaffInput } from '../../../../../api/types';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
-type Values = { displayName: string; specialties: string[] }
+type Values = { displayName: string; specialties: string[] };
 
 const COMMON_SPECIALTIES = [
   'general',
@@ -20,22 +20,22 @@ const COMMON_SPECIALTIES = [
   'cardiology',
   'internal medicine',
   'ophthalmology',
-]
+];
 
-type Props = { me: StaffDetail; onSave: (patch: UpdateStaffInput) => Promise<void> }
+type Props = { me: StaffDetail; onSave: (patch: UpdateStaffInput) => Promise<void> };
 
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({
     defaultValues: { displayName: me.displayName, specialties: me.specialties },
-  })
+  });
 
   useEffect(() => {
-    if (!form.formState.isDirty) form.reset({ displayName: me.displayName, specialties: me.specialties })
-  }, [me, form])
+    if (!form.formState.isDirty) form.reset({ displayName: me.displayName, specialties: me.specialties });
+  }, [me, form]);
 
   useSaveBarForm('profile', form, async (values) =>
     onSave({ displayName: values.displayName.trim(), specialties: values.specialties }),
-  )
+  );
 
   return (
     <SettingsSection id="profile" title="Your profile" className="profile-section">
@@ -75,5 +75,5 @@ export function ProfileSection({ me, onSave }: Props) {
       <TextField label="Email" value={me.email} disabled />
       {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
     </SettingsSection>
-  )
+  );
 }

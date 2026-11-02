@@ -1,1 +1,1 @@
-export { InvoiceTable } from './InvoiceTable'
+export { InvoiceTable } from './InvoiceTable';

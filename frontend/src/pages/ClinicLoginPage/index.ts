@@ -1,1 +1,1 @@
-export { ClinicLoginPage } from './ClinicLoginPage'
+export { ClinicLoginPage } from './ClinicLoginPage';

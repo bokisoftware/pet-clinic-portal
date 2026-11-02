@@ -1,30 +1,30 @@
-import './PatientsPage.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import AddIcon from '@mui/icons-material/Add'
-import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
-import { usePatients } from '../../../../api/hooks/usePatients'
-import type { Patient, PetSpecies } from '../../../../api/types'
-import type { Column } from '../../../../components/DataTable/DataTable'
-import { DataTable } from '../../../../components/DataTable'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { PetAvatar } from '../../../../components/PetAvatar'
-import { StatusDot } from '../../../../components/StatusDot'
-import { toShortId } from '../../../../lib/ids'
-import { describeAge } from '../../../../lib/pets'
-import { PatientFormDialog } from '../../components/PatientFormDialog'
+import './PatientsPage.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
+import { usePatients } from '../../../../api/hooks/usePatients';
+import type { Patient, PetSpecies } from '../../../../api/types';
+import type { Column } from '../../../../components/DataTable/DataTable';
+import { DataTable } from '../../../../components/DataTable';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { PetAvatar } from '../../../../components/PetAvatar';
+import { StatusDot } from '../../../../components/StatusDot';
+import { toShortId } from '../../../../lib/ids';
+import { describeAge } from '../../../../lib/pets';
+import { PatientFormDialog } from '../../components/PatientFormDialog';
 
-const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other']
+const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'];
 
 function patientHref(row: Patient): string {
-  return `/clinic/patients/${toShortId(row.pet.id)}`
+  return `/clinic/patients/${toShortId(row.pet.id)}`;
 }
 
 const columns: Column<Patient>[] = [
@@ -90,22 +90,22 @@ const columns: Column<Patient>[] = [
         <StatusDot label="active" tone="success" />
       ),
   },
-]
+];
 
 export function PatientsPage() {
-  const [params, setParams] = useSearchParams()
-  const species = params.get('species') ?? ''
-  const patients = usePatients()
-  const navigate = useNavigate()
-  const [adding, setAdding] = useState(false)
-  const rows = (patients.data ?? []).filter((row) => !species || row.pet.species === species)
+  const [params, setParams] = useSearchParams();
+  const species = params.get('species') ?? '';
+  const patients = usePatients();
+  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
+  const rows = (patients.data ?? []).filter((row) => !species || row.pet.species === species);
 
   function setSpecies(value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set('species', value)
-    else next.delete('species')
-    next.delete('page')
-    setParams(next, { replace: true })
+    const next = new URLSearchParams(params);
+    if (value) next.set('species', value);
+    else next.delete('species');
+    next.delete('page');
+    setParams(next, { replace: true });
   }
 
   return (
@@ -181,5 +181,5 @@ export function PatientsPage() {
         />
       )}
     </Stack>
-  )
+  );
 }

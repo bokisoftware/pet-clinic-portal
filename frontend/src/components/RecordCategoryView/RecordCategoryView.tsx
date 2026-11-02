@@ -1,45 +1,45 @@
-import './RecordCategoryView.css'
-import type { ReactNode } from 'react'
-import Accordion from '@mui/material/Accordion'
-import AccordionDetails from '@mui/material/AccordionDetails'
-import AccordionSummary from '@mui/material/AccordionSummary'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import ToggleButton from '@mui/material/ToggleButton'
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
-import Typography from '@mui/material/Typography'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import clsx from 'clsx'
-import { useSearchParams } from 'react-router'
-import type { RecordItem } from '../../api/types'
-import { isCategoryId, RECORD_CATEGORIES } from '../../lib/records'
-import { EmptyState } from '../EmptyState'
+import './RecordCategoryView.css';
+import type { ReactNode } from 'react';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import Typography from '@mui/material/Typography';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import clsx from 'clsx';
+import { useSearchParams } from 'react-router';
+import type { RecordItem } from '../../api/types';
+import { isCategoryId, RECORD_CATEGORIES } from '../../lib/records';
+import { EmptyState } from '../EmptyState';
 
 type Props = {
-  records: RecordItem[]
-  renderList: (records: RecordItem[]) => ReactNode
-  actions?: ReactNode | undefined
-  className?: string | undefined
-}
+  records: RecordItem[];
+  renderList: (records: RecordItem[]) => ReactNode;
+  actions?: ReactNode | undefined;
+  className?: string | undefined;
+};
 
-const ALL = 'all'
+const ALL = 'all';
 
 export function RecordCategoryView({ records, renderList, actions, className }: Props) {
-  const [params, setParams] = useSearchParams()
-  const requested = params.get('category')
-  const selected = isCategoryId(requested) ? requested : null
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('category');
+  const selected = isCategoryId(requested) ? requested : null;
   const groups = RECORD_CATEGORIES.map((category) => ({
     category,
     records: records.filter((record) => category.kinds.includes(record.kind)),
-  })).filter((group) => group.records.length > 0)
-  const shown = selected ? groups.filter((group) => group.category.id === selected) : groups
+  })).filter((group) => group.records.length > 0);
+  const shown = selected ? groups.filter((group) => group.category.id === selected) : groups;
 
   function onCategory(value: string | null) {
-    if (value === null) return
-    const next = new URLSearchParams(params)
-    if (value === ALL) next.delete('category')
-    else next.set('category', value)
-    setParams(next, { replace: true })
+    if (value === null) return;
+    const next = new URLSearchParams(params);
+    if (value === ALL) next.delete('category');
+    else next.set('category', value);
+    setParams(next, { replace: true });
   }
 
   return (
@@ -105,5 +105,5 @@ export function RecordCategoryView({ records, renderList, actions, className }: 
           </Accordion>
         ))}
     </Stack>
-  )
+  );
 }

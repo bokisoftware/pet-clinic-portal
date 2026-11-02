@@ -1,62 +1,62 @@
-import './FileViewerDialog.css'
-import { useEffect, useState } from 'react'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import IconButton from '@mui/material/IconButton'
-import Skeleton from '@mui/material/Skeleton'
-import Stack from '@mui/material/Stack'
-import Tooltip from '@mui/material/Tooltip'
-import Typography from '@mui/material/Typography'
-import CloseIcon from '@mui/icons-material/Close'
-import DownloadIcon from '@mui/icons-material/DownloadOutlined'
-import ZoomInIcon from '@mui/icons-material/ZoomIn'
-import ZoomOutIcon from '@mui/icons-material/ZoomOut'
-import { cssVars } from '../../lib/cssVars'
-import { ErrorState } from '../ErrorState'
-import { usePhone } from '../../lib/usePhone'
+import './FileViewerDialog.css';
+import { useEffect, useState } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import CloseIcon from '@mui/icons-material/Close';
+import DownloadIcon from '@mui/icons-material/DownloadOutlined';
+import ZoomInIcon from '@mui/icons-material/ZoomIn';
+import ZoomOutIcon from '@mui/icons-material/ZoomOut';
+import { cssVars } from '../../lib/cssVars';
+import { ErrorState } from '../ErrorState';
+import { usePhone } from '../../lib/usePhone';
 
 type Props = {
-  open: boolean
-  title: string
-  subtitle?: string | undefined
-  kind: 'image' | 'pdf'
-  load: () => Promise<string>
-  filename: string
-  onClose: () => void
-}
+  open: boolean;
+  title: string;
+  subtitle?: string | undefined;
+  kind: 'image' | 'pdf';
+  load: () => Promise<string>;
+  filename: string;
+  onClose: () => void;
+};
 
-const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3]
+const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3];
 
 export function FileViewerDialog({ open, title, subtitle, kind, load, filename, onClose }: Props) {
-  const phone = usePhone()
-  const [url, setUrl] = useState<string | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [zoom, setZoom] = useState(2)
-  const [attempt, setAttempt] = useState(0)
+  const phone = usePhone();
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [zoom, setZoom] = useState(2);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!open) return
-    let current = true
-    let created: string | null = null
-    setUrl(null)
-    setFailed(false)
-    setZoom(2)
+    if (!open) return;
+    let current = true;
+    let created: string | null = null;
+    setUrl(null);
+    setFailed(false);
+    setZoom(2);
     load().then(
       (loaded) => {
-        created = loaded
-        if (current) setUrl(loaded)
-        else URL.revokeObjectURL(loaded)
+        created = loaded;
+        if (current) setUrl(loaded);
+        else URL.revokeObjectURL(loaded);
       },
       () => current && setFailed(true),
-    )
+    );
     return () => {
-      current = false
-      if (created) URL.revokeObjectURL(created)
-    }
-  }, [open, load, attempt])
+      current = false;
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [open, load, attempt]);
 
-  const zoomRef = cssVars({ '--zoom': String(ZOOMS[zoom]) })
+  const zoomRef = cssVars({ '--zoom': String(ZOOMS[zoom]) });
 
   return (
     <Dialog
@@ -131,5 +131,5 @@ export function FileViewerDialog({ open, title, subtitle, kind, load, filename, 
         {url && kind === 'pdf' && <Box component="iframe" src={url} title={title} className="pdf" />}
       </Box>
     </Dialog>
-  )
+  );
 }

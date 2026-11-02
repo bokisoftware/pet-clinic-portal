@@ -1,10 +1,10 @@
-import './NotificationItem.css'
-import MenuItem from '@mui/material/MenuItem'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import type { Notification, NotificationKind } from '../../../../api/types'
+import './NotificationItem.css';
+import MenuItem from '@mui/material/MenuItem';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import type { Notification, NotificationKind } from '../../../../api/types';
 
-type Props = { notification: Notification; onSelect: (notification: Notification) => void }
+type Props = { notification: Notification; onSelect: (notification: Notification) => void };
 
 const KIND_LABEL: Record<NotificationKind, string> = {
   'appointment.requested': 'New booking',
@@ -18,14 +18,14 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   'insight.weight_anomaly': 'Weight change',
   'insight.no_show_risk': 'Likely no-show',
   'message.received': 'Message',
-}
+};
 
 export function kindLabel(kind: NotificationKind): string {
-  return KIND_LABEL[kind]
+  return KIND_LABEL[kind];
 }
 
 export function NotificationItem({ notification, onSelect }: Props) {
-  const unread = notification.readAt === null
+  const unread = notification.readAt === null;
   return (
     <MenuItem
       component="li"
@@ -47,5 +47,5 @@ export function NotificationItem({ notification, onSelect }: Props) {
       </div>
       {unread && <span className="dot" aria-label="unread" />}
     </MenuItem>
-  )
+  );
 }

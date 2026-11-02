@@ -1,17 +1,17 @@
-import './ThreadActions.css'
-import Button from '@mui/material/Button'
-import MenuItem from '@mui/material/MenuItem'
-import TextField from '@mui/material/TextField'
-import { useClinicStaff } from '../../../../../api/hooks/useClinics'
-import { useUpdateConversation } from '../../../../../api/hooks/useConversations'
-import type { ConversationDetail } from '../../../../../api/types'
-import { useAuth } from '../../../../../auth/useAuth'
+import './ThreadActions.css';
+import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import { useClinicStaff } from '../../../../../api/hooks/useClinics';
+import { useUpdateConversation } from '../../../../../api/hooks/useConversations';
+import type { ConversationDetail } from '../../../../../api/types';
+import { useAuth } from '../../../../../auth/useAuth';
 
 export function ThreadActions({ detail }: { detail: ConversationDetail }) {
-  const { user } = useAuth()
-  const staff = useClinicStaff(user?.clinicSlug ?? undefined)
-  const update = useUpdateConversation(detail.conversation.id)
-  const closed = detail.conversation.status === 'closed'
+  const { user } = useAuth();
+  const staff = useClinicStaff(user?.clinicSlug ?? undefined);
+  const update = useUpdateConversation(detail.conversation.id);
+  const closed = detail.conversation.status === 'closed';
   return (
     <>
       <TextField
@@ -40,5 +40,5 @@ export function ThreadActions({ detail }: { detail: ConversationDetail }) {
         {closed ? 'Reopen' : 'Close'}
       </Button>
     </>
-  )
+  );
 }

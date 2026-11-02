@@ -1,1 +1,1 @@
-export { EventsPanel } from './EventsPanel'
+export { EventsPanel } from './EventsPanel';

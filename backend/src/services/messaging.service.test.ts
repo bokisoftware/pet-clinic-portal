@@ -1,43 +1,43 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
-import { FakeClock } from '../../test/fakes/clock.js'
-import { FakeConversationsRepository } from '../../test/fakes/conversations.repository.js'
-import { recordingLogger } from '../../test/fakes/logger.js'
-import { fakeNotifications } from '../../test/fakes/notifications.js'
-import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
-import { FakePetsRepository } from '../../test/fakes/pets.repository.js'
-import { FakePublisher } from '../../test/fakes/publisher.js'
-import { FakeRecordsRepository } from '../../test/fakes/records.repository.js'
-import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import type { Actor } from '../common/actor.js'
-import { FakeProvider } from '../common/ai/providers/fake.provider.js'
-import { NotFoundError } from '../common/errors.js'
-import { MessagingService } from './messaging.service.js'
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js';
+import { FakeClock } from '../../test/fakes/clock.js';
+import { FakeConversationsRepository } from '../../test/fakes/conversations.repository.js';
+import { recordingLogger } from '../../test/fakes/logger.js';
+import { fakeNotifications } from '../../test/fakes/notifications.js';
+import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js';
+import { FakePetsRepository } from '../../test/fakes/pets.repository.js';
+import { FakePublisher } from '../../test/fakes/publisher.js';
+import { FakeRecordsRepository } from '../../test/fakes/records.repository.js';
+import { FakeUsersRepository } from '../../test/fakes/users.repository.js';
+import type { Actor } from '../common/actor.js';
+import { FakeProvider } from '../common/ai/providers/fake.provider.js';
+import { NotFoundError } from '../common/errors.js';
+import { MessagingService } from './messaging.service.js';
 
-const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
+const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
 
 describe('MessagingService', () => {
-  let conversations: FakeConversationsRepository
-  let publisher: FakePublisher
-  let provider: FakeProvider
-  let log: ReturnType<typeof recordingLogger>
-  let service: MessagingService
-  let mia: Actor
-  let vetA: Actor
-  let vetB: Actor
-  let maxId: string
+  let conversations: FakeConversationsRepository;
+  let publisher: FakePublisher;
+  let provider: FakeProvider;
+  let log: ReturnType<typeof recordingLogger>;
+  let service: MessagingService;
+  let mia: Actor;
+  let vetA: Actor;
+  let vetB: Actor;
+  let maxId: string;
 
   beforeEach(async () => {
-    const users = new FakeUsersRepository()
-    const owners = new FakeOwnersRepository(users)
-    const pets = new FakePetsRepository(owners, users)
-    const clinics = new FakeClinicsRepository()
-    const records = new FakeRecordsRepository({ pets, owners, users })
-    conversations = new FakeConversationsRepository({ owners, pets, users })
-    publisher = new FakePublisher()
-    provider = new FakeProvider()
-    log = recordingLogger()
-    const clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z'))
+    const users = new FakeUsersRepository();
+    const owners = new FakeOwnersRepository(users);
+    const pets = new FakePetsRepository(owners, users);
+    const clinics = new FakeClinicsRepository();
+    const records = new FakeRecordsRepository({ pets, owners, users });
+    conversations = new FakeConversationsRepository({ owners, pets, users });
+    publisher = new FakePublisher();
+    provider = new FakeProvider();
+    log = recordingLogger();
+    const clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z'));
     const clinicA = (
       await clinics.create({
         slug: 'a',
@@ -46,7 +46,7 @@ describe('MessagingService', () => {
         timezone: 'Europe/Berlin',
         openingHours: closed,
       })
-    ).id
+    ).id;
     const clinicB = (
       await clinics.create({
         slug: 'b',
@@ -55,28 +55,28 @@ describe('MessagingService', () => {
         timezone: 'Europe/Berlin',
         openingHours: closed,
       })
-    ).id
+    ).id;
     const m = await owners.createWithUser(
       { clinicId: clinicA, email: 'mia@x', passwordHash: 'h', role: 'owner', displayName: 'Mia' },
       { phone: '1' },
-    )
-    mia = { sub: m.user.id, role: 'owner', clinicId: clinicA }
+    );
+    mia = { sub: m.user.id, role: 'owner', clinicId: clinicA };
     const va = await users.create({
       clinicId: clinicA,
       email: 'va@x',
       passwordHash: 'h',
       role: 'vet',
       displayName: 'Vet A',
-    })
+    });
     const vb = await users.create({
       clinicId: clinicB,
       email: 'vb@x',
       passwordHash: 'h',
       role: 'vet',
       displayName: 'Vet B',
-    })
-    vetA = { sub: va.id, role: 'vet', clinicId: clinicA }
-    vetB = { sub: vb.id, role: 'vet', clinicId: clinicB }
+    });
+    vetA = { sub: va.id, role: 'vet', clinicId: clinicA };
+    vetB = { sub: vb.id, role: 'vet', clinicId: clinicB };
     maxId = (
       await pets.create({
         clinicId: clinicA,
@@ -86,7 +86,7 @@ describe('MessagingService', () => {
         sex: 'male',
         birthDate: '2019-01-01',
       })
-    ).id
+    ).id;
     service = new MessagingService(
       conversations,
       owners,
@@ -100,58 +100,58 @@ describe('MessagingService', () => {
       clock,
       null,
       log,
-    )
-  })
+    );
+  });
 
   it('triages an owner message after answering and tells the clinic to refresh', async () => {
     const started = await service.start(mia, {
       subject: 'Max',
       body: 'He is vomiting since last night',
       petId: maxId,
-    })
-    expect(started.conversation.conversation.triage).toBeNull()
+    });
+    expect(started.conversation.conversation.triage).toBeNull();
     await vi.waitFor(() =>
       expect(conversations.rows[0]?.triage).toMatchObject({ urgency: 'soon', suggestedAction: 'book' }),
-    )
-    expect(publisher.of('message:new').map((c) => c.userId)).toContain(vetA.sub)
-    const triageRequest = provider.requests.find((r) => r.system.includes('agent: inbox-triage'))
-    expect(triageRequest?.system).toContain('Species: dog.')
-    expect(JSON.parse(triageRequest!.messages[0]!.content)).toMatchObject({ pet: { name: 'Max' } })
-  })
+    );
+    expect(publisher.of('message:new').map((c) => c.userId)).toContain(vetA.sub);
+    const triageRequest = provider.requests.find((r) => r.system.includes('agent: inbox-triage'));
+    expect(triageRequest?.system).toContain('Species: dog.');
+    expect(JSON.parse(triageRequest!.messages[0]!.content)).toMatchObject({ pet: { name: 'Max' } });
+  });
 
   it('does not triage a vet reply and logs a failed triage instead of failing the message', async () => {
-    const started = await service.start(mia, { subject: 'Max', body: 'Annual check-up?', petId: maxId })
-    await vi.waitFor(() => expect(conversations.rows[0]?.triage).toMatchObject({ urgency: 'routine' }))
-    const before = provider.requests.length
-    await service.reply(vetA, started.conversation.conversation.id, 'Yes, book any slot.')
-    expect(provider.requests).toHaveLength(before)
+    const started = await service.start(mia, { subject: 'Max', body: 'Annual check-up?', petId: maxId });
+    await vi.waitFor(() => expect(conversations.rows[0]?.triage).toMatchObject({ urgency: 'routine' }));
+    const before = provider.requests.length;
+    await service.reply(vetA, started.conversation.conversation.id, 'Yes, book any slot.');
+    expect(provider.requests).toHaveLength(before);
     provider.complete = async () => {
-      throw new Error('model down')
-    }
+      throw new Error('model down');
+    };
     const messages = await service.reply(
       mia,
       started.conversation.conversation.id,
       'Thanks, he coughs a bit too',
-    )
-    expect(messages).toHaveLength(3)
-    await vi.waitFor(() => expect(log.warnings.map((w) => w.message)).toContain('inbox triage failed'))
-    expect(conversations.rows[0]?.triage).toMatchObject({ urgency: 'routine' })
-  })
+    );
+    expect(messages).toHaveLength(3);
+    await vi.waitFor(() => expect(log.warnings.map((w) => w.message)).toContain('inbox triage failed'));
+    expect(conversations.rows[0]?.triage).toMatchObject({ urgency: 'routine' });
+  });
 
   it('suggests quick replies for the side that is viewing and hides threads of other clinics', async () => {
-    const started = await service.start(mia, { subject: 'Max', body: 'Still scratching', petId: maxId })
-    const id = started.conversation.conversation.id
-    const forVet = await service.quickReplies(vetA, id)
-    const forOwner = await service.quickReplies(mia, id)
-    expect(forVet).toHaveLength(3)
-    expect(forOwner).toHaveLength(3)
-    expect(forVet).not.toEqual(forOwner)
-    const quick = provider.requests.filter((r) => r.system.includes('agent: quick-replies'))
+    const started = await service.start(mia, { subject: 'Max', body: 'Still scratching', petId: maxId });
+    const id = started.conversation.conversation.id;
+    const forVet = await service.quickReplies(vetA, id);
+    const forOwner = await service.quickReplies(mia, id);
+    expect(forVet).toHaveLength(3);
+    expect(forOwner).toHaveLength(3);
+    expect(forVet).not.toEqual(forOwner);
+    const quick = provider.requests.filter((r) => r.system.includes('agent: quick-replies'));
     expect(JSON.parse(quick[0]!.messages[0]!.content)).toMatchObject({
       replyingAs: 'vet',
       pet: { name: 'Max' },
-    })
-    expect(JSON.parse(quick[1]!.messages[0]!.content)).toMatchObject({ replyingAs: 'owner' })
-    await expect(service.quickReplies(vetB, id)).rejects.toBeInstanceOf(NotFoundError)
-  })
-})
+    });
+    expect(JSON.parse(quick[1]!.messages[0]!.content)).toMatchObject({ replyingAs: 'owner' });
+    await expect(service.quickReplies(vetB, id)).rejects.toBeInstanceOf(NotFoundError);
+  });
+});

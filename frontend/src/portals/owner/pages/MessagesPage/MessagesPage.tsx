@@ -1,38 +1,38 @@
-import './MessagesPage.css'
-import { useState } from 'react'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import EditIcon from '@mui/icons-material/EditOutlined'
-import { useNavigate, useParams } from 'react-router'
-import { useConversations, useOpenConversation } from '../../../../api/hooks/useConversations'
-import { useClinic } from '../../../../api/hooks/useClinics'
-import { usePets } from '../../../../api/hooks/usePets'
-import type { Conversation } from '../../../../api/types'
-import { ConversationList } from '../../../../components/ConversationList'
-import { ConversationThread } from '../../../../components/ConversationThread'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { MessagingWorkspace } from '../../../../components/MessagingWorkspace'
-import { NewConversationSheet } from '../../../../components/NewConversationSheet'
-import { PageHeader } from '../../../../components/PageHeader'
-import { toShortId, toUuid } from '../../../../lib/ids'
-import { usePhone } from '../../../../lib/usePhone'
+import './MessagesPage.css';
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import EditIcon from '@mui/icons-material/EditOutlined';
+import { useNavigate, useParams } from 'react-router';
+import { useConversations, useOpenConversation } from '../../../../api/hooks/useConversations';
+import { useClinic } from '../../../../api/hooks/useClinics';
+import { usePets } from '../../../../api/hooks/usePets';
+import type { Conversation } from '../../../../api/types';
+import { ConversationList } from '../../../../components/ConversationList';
+import { ConversationThread } from '../../../../components/ConversationThread';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { MessagingWorkspace } from '../../../../components/MessagingWorkspace';
+import { NewConversationSheet } from '../../../../components/NewConversationSheet';
+import { PageHeader } from '../../../../components/PageHeader';
+import { toShortId, toUuid } from '../../../../lib/ids';
+import { usePhone } from '../../../../lib/usePhone';
 
 export function MessagesPage() {
-  const { clinicSlug = '', conversationId } = useParams()
-  const selectedId = conversationId ? toUuid(conversationId) : undefined
-  const base = `/portal/${clinicSlug}/messages`
-  const navigate = useNavigate()
-  const clinic = useClinic(clinicSlug)
-  const pets = usePets()
-  const conversations = useConversations()
-  const { detail, send, sendPhoto } = useOpenConversation(selectedId)
-  const [writing, setWriting] = useState(false)
-  const phone = usePhone()
-  const clinicName = clinic.data?.name ?? 'Your clinic'
-  const hrefFor = (conversation: Conversation) => `${base}/${toShortId(conversation.id)}`
+  const { clinicSlug = '', conversationId } = useParams();
+  const selectedId = conversationId ? toUuid(conversationId) : undefined;
+  const base = `/portal/${clinicSlug}/messages`;
+  const navigate = useNavigate();
+  const clinic = useClinic(clinicSlug);
+  const pets = usePets();
+  const conversations = useConversations();
+  const { detail, send, sendPhoto } = useOpenConversation(selectedId);
+  const [writing, setWriting] = useState(false);
+  const phone = usePhone();
+  const clinicName = clinic.data?.name ?? 'Your clinic';
+  const hrefFor = (conversation: Conversation) => `${base}/${toShortId(conversation.id)}`;
   const counterpartOf = (conversation: Conversation) =>
-    conversation.assignedVet ? `${conversation.assignedVet.displayName} · ${clinicName}` : clinicName
+    conversation.assignedVet ? `${conversation.assignedVet.displayName} · ${clinicName}` : clinicName;
 
   const thread =
     selectedId === undefined ? null : detail.isPending ? (
@@ -48,7 +48,7 @@ export function MessagesPage() {
         onSend={send}
         onSendPhoto={sendPhoto}
       />
-    )
+    );
 
   return (
     <Box component="section" className="messages-page" data-testid="messages-page">
@@ -91,10 +91,10 @@ export function MessagesPage() {
         pets={(pets.data ?? []).filter((pet) => pet.archivedAt === null)}
         onClose={() => setWriting(false)}
         onStarted={(started) => {
-          setWriting(false)
-          void navigate(`${base}/${toShortId(started.conversation.id)}`)
+          setWriting(false);
+          void navigate(`${base}/${toShortId(started.conversation.id)}`);
         }}
       />
     </Box>
-  )
+  );
 }

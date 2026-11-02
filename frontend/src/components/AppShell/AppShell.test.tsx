@@ -1,25 +1,25 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearSession, getAuthState, setSession } from '../../auth/store'
-import { clinic, ownerUser, vetUser } from '../../test-utils/fixtures'
-import { setPhone } from '../../test-utils/media'
-import { server } from '../../test-utils/msw'
-import { LocationProbe, renderRoute } from '../../test-utils/router'
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearSession, getAuthState, setSession } from '../../auth/store';
+import { clinic, ownerUser, vetUser } from '../../test-utils/fixtures';
+import { setPhone } from '../../test-utils/media';
+import { server } from '../../test-utils/msw';
+import { LocationProbe, renderRoute } from '../../test-utils/router';
 
 vi.mock('../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },
   connectSocket: () => undefined,
   disconnectSocket: () => undefined,
-}))
+}));
 
-import { AppShell } from '.'
-import type { NavItem } from './AppShell'
+import { AppShell } from '.';
+import type { NavItem } from './AppShell';
 
 const nav: NavItem[] = [
   { to: '/clinic/today', label: 'Today', testId: 'nav-today', icon: <span>T</span> },
   { to: '/clinic/patients', label: 'Patients', testId: 'nav-patients', icon: <span>P</span> },
-]
+];
 
 function renderShell(props: { withClinic?: boolean; route?: string } = {}) {
   return renderRoute(null, {
@@ -42,71 +42,71 @@ function renderShell(props: { withClinic?: boolean; route?: string } = {}) {
       },
       { path: '*', element: <LocationProbe /> },
     ],
-  })
+  });
 }
 
 describe('AppShell', () => {
-  let logoutCalls = 0
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterAll(() => server.close())
+  let logoutCalls = 0;
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   beforeEach(() => {
-    logoutCalls = 0
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T10:00:00Z') })
-    setSession('tok', vetUser)
+    logoutCalls = 0;
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T10:00:00Z') });
+    setSession('tok', vetUser);
     server.use(
       http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
       http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
       http.post('/api/v1/auth/logout', () => {
-        logoutCalls++
-        return HttpResponse.json({ ok: true })
+        logoutCalls++;
+        return HttpResponse.json({ ok: true });
       }),
-    )
-  })
+    );
+  });
   afterEach(() => {
-    cleanup()
-    server.resetHandlers()
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-    clearSession()
-  })
+    cleanup();
+    server.resetHandlers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    clearSession();
+  });
 
   it('shows a sidebar with navigation, the user and the clinic footer on desktop', () => {
-    renderShell()
-    expect(screen.getByTestId('vet-shell')).toBeInTheDocument()
-    const navigation = screen.getByRole('navigation', { name: 'Portal navigation' })
-    expect(within(navigation).getByRole('link', { name: /Today/ })).toHaveClass('active')
-    expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ana Vet')
-    expect(screen.getByText('Today page')).toBeInTheDocument()
-    expect(screen.getByTestId('shell-footer')).toHaveTextContent('Bulevar 1, Novi Sad')
-    expect(screen.getByTestId('footer-hours')).toHaveTextContent('Open today 08:00–17:00')
-    expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
-  })
+    renderShell();
+    expect(screen.getByTestId('vet-shell')).toBeInTheDocument();
+    const navigation = screen.getByRole('navigation', { name: 'Portal navigation' });
+    expect(within(navigation).getByRole('link', { name: /Today/ })).toHaveClass('active');
+    expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ana Vet');
+    expect(screen.getByText('Today page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-footer')).toHaveTextContent('Bulevar 1, Novi Sad');
+    expect(screen.getByTestId('footer-hours')).toHaveTextContent('Open today 08:00–17:00');
+    expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
+  });
 
   it('omits the footer without a clinic and navigates with the sidebar links', async () => {
-    const { user } = renderShell({ withClinic: false })
-    expect(screen.queryByTestId('shell-footer')).not.toBeInTheDocument()
-    await user.click(screen.getByTestId('nav-patients'))
-    expect(screen.getByText('Patients page')).toBeInTheDocument()
-  })
+    const { user } = renderShell({ withClinic: false });
+    expect(screen.queryByTestId('shell-footer')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('nav-patients'));
+    expect(screen.getByText('Patients page')).toBeInTheDocument();
+  });
 
   it('switches a vet who is also an admin to the admin console', async () => {
-    let requested: unknown
+    let requested: unknown;
     server.use(
       http.post('/api/v1/auth/role', async ({ request }) => {
-        requested = await request.json()
+        requested = await request.json();
         return HttpResponse.json({
           accessToken: 'admin-token',
           user: { ...vetUser, role: 'admin', roles: ['vet', 'admin'] },
-        })
+        });
       }),
-    )
-    setSession('tok', { ...vetUser, roles: ['vet', 'admin'] })
-    const { user } = renderShell()
-    await user.click(screen.getByTestId('switch-role-button'))
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics'))
-    expect(requested).toEqual({ role: 'admin' })
-    expect(getAuthState().user?.role).toBe('admin')
-  })
+    );
+    setSession('tok', { ...vetUser, roles: ['vet', 'admin'] });
+    const { user } = renderShell();
+    await user.click(screen.getByTestId('switch-role-button'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics'));
+    expect(requested).toEqual({ role: 'admin' });
+    expect(getAuthState().user?.role).toBe('admin');
+  });
 
   it('says why the switch failed and stays where it is', async () => {
     server.use(
@@ -116,54 +116,54 @@ describe('AppShell', () => {
           { status: 403 },
         ),
       ),
-    )
-    setSession('tok', { ...vetUser, roles: ['vet', 'admin'] })
-    const { user } = renderShell()
-    await user.click(screen.getByTestId('switch-role-button'))
+    );
+    setSession('tok', { ...vetUser, roles: ['vet', 'admin'] });
+    const { user } = renderShell();
+    await user.click(screen.getByTestId('switch-role-button'));
     expect(await screen.findByTestId('switch-role-error')).toHaveTextContent(
       'This account does not have that role',
-    )
-    expect(screen.getByText('Today page')).toBeInTheDocument()
-    expect(getAuthState().user?.role).toBe('vet')
-    expect(screen.getByTestId('switch-role-button')).toBeEnabled()
-  })
+    );
+    expect(screen.getByText('Today page')).toBeInTheDocument();
+    expect(getAuthState().user?.role).toBe('vet');
+    expect(screen.getByTestId('switch-role-button')).toBeEnabled();
+  });
 
   it('offers no switch to an account with one role', () => {
-    renderShell()
-    expect(screen.queryByTestId('switch-role-button')).not.toBeInTheDocument()
-  })
+    renderShell();
+    expect(screen.queryByTestId('switch-role-button')).not.toBeInTheDocument();
+  });
 
   it('logs out, ends the session and returns to the clinic login', async () => {
-    const { user } = renderShell()
-    await user.click(screen.getByRole('button', { name: 'Log out' }))
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/))
-    expect(getAuthState().status).toBe('anonymous')
-    expect(logoutCalls).toBe(1)
-  })
+    const { user } = renderShell();
+    await user.click(screen.getByRole('button', { name: 'Log out' }));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
+    expect(getAuthState().status).toBe('anonymous');
+    expect(logoutCalls).toBe(1);
+  });
 
   it('sends an owner back to their clinic portal on logout', async () => {
-    setSession('tok', ownerUser)
-    const { user } = renderShell()
-    await user.click(screen.getByTestId('logout-button'))
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws'))
-  })
+    setSession('tok', ownerUser);
+    const { user } = renderShell();
+    await user.click(screen.getByTestId('logout-button'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws'));
+  });
 
   it('uses a top bar and a drawer menu on a phone that closes after navigating', async () => {
-    setPhone(true)
-    const { user } = renderShell()
-    expect(screen.queryByRole('navigation', { name: 'Portal navigation' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Menu' }))
-    const drawer = await screen.findByRole('presentation')
-    await user.click(within(drawer).getByTestId('nav-patients'))
-    expect(screen.getByText('Patients page')).toBeInTheDocument()
+    setPhone(true);
+    const { user } = renderShell();
+    expect(screen.queryByRole('navigation', { name: 'Portal navigation' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const drawer = await screen.findByRole('presentation');
+    await user.click(within(drawer).getByTestId('nav-patients'));
+    expect(screen.getByText('Patients page')).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByRole('navigation', { name: 'Portal navigation' })).not.toBeInTheDocument(),
-    )
-  })
+    );
+  });
 
   it('shows the demo banner with AI requests left and switches to the pet owner in one click', async () => {
-    let switched: unknown = null
-    setSession('tok', { ...vetUser, demo: true })
+    let switched: unknown = null;
+    setSession('tok', { ...vetUser, demo: true });
     server.use(
       http.get('/api/v1/demo/session', () =>
         HttpResponse.json({
@@ -177,30 +177,30 @@ describe('AppShell', () => {
         }),
       ),
       http.post('/api/v1/demo/switch', async ({ request }) => {
-        switched = await request.json()
+        switched = await request.json();
         return HttpResponse.json({
           accessToken: 'owner-tok',
           user: { ...ownerUser, clinicSlug: 'demo-01', demo: true },
-        })
+        });
       }),
-    )
-    const { user } = renderShell()
-    const banner = await screen.findByTestId('demo-banner')
-    expect(banner).toHaveTextContent('Demo')
-    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('37 AI requests left')
-    await user.click(within(banner).getByTestId('scenarios-button'))
-    expect(await screen.findByTestId('help-tour')).toBeInTheDocument()
-    expect(screen.getByTestId('help-scenarios')).toBeInTheDocument()
-    expect(screen.getByTestId('help-how')).toHaveAttribute('href', '/demo/how-it-works')
-    expect(screen.getByTestId('help-ai')).toHaveAttribute('href', '/demo/ai')
-    await user.keyboard('{Escape}')
-    await user.click(within(banner).getByTestId('demo-switch-button'))
-    await waitFor(() => expect(switched).toEqual({ role: 'owner' }))
-    await waitFor(() => expect(getAuthState().user?.role).toBe('owner'))
-  })
+    );
+    const { user } = renderShell();
+    const banner = await screen.findByTestId('demo-banner');
+    expect(banner).toHaveTextContent('Demo');
+    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('37 AI requests left');
+    await user.click(within(banner).getByTestId('scenarios-button'));
+    expect(await screen.findByTestId('help-tour')).toBeInTheDocument();
+    expect(screen.getByTestId('help-scenarios')).toBeInTheDocument();
+    expect(screen.getByTestId('help-how')).toHaveAttribute('href', '/demo/how-it-works');
+    expect(screen.getByTestId('help-ai')).toHaveAttribute('href', '/demo/ai');
+    await user.keyboard('{Escape}');
+    await user.click(within(banner).getByTestId('demo-switch-button'));
+    await waitFor(() => expect(switched).toEqual({ role: 'owner' }));
+    await waitFor(() => expect(getAuthState().user?.role).toBe('owner'));
+  });
 
   it('keeps the vet signed in and says so when switching to the owner fails', async () => {
-    setSession('tok', { ...vetUser, demo: true })
+    setSession('tok', { ...vetUser, demo: true });
     server.use(
       http.get('/api/v1/demo/session', () =>
         HttpResponse.json({
@@ -216,24 +216,24 @@ describe('AppShell', () => {
       http.post('/api/v1/demo/switch', () =>
         HttpResponse.json({ error: { code: 'BUSY', message: 'Try later' } }, { status: 503 }),
       ),
-    )
-    const { user } = renderShell()
-    const banner = await screen.findByTestId('demo-banner')
-    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('AI used up')
-    await user.click(within(banner).getByTestId('demo-switch-button'))
-    expect(await within(banner).findByText(/Switching failed/)).toBeInTheDocument()
-    expect(within(banner).getByTestId('demo-switch-button')).toBeEnabled()
-    expect(getAuthState().user?.role).toBe('vet')
-  })
+    );
+    const { user } = renderShell();
+    const banner = await screen.findByTestId('demo-banner');
+    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('AI used up');
+    await user.click(within(banner).getByTestId('demo-switch-button'));
+    expect(await within(banner).findByText(/Switching failed/)).toBeInTheDocument();
+    expect(within(banner).getByTestId('demo-switch-button')).toBeEnabled();
+    expect(getAuthState().user?.role).toBe('vet');
+  });
 
   it('shows no demo banner outside demo sessions', () => {
-    renderShell()
-    expect(screen.queryByTestId('demo-banner')).not.toBeInTheDocument()
-  })
+    renderShell();
+    expect(screen.queryByTestId('demo-banner')).not.toBeInTheDocument();
+  });
 
   it('starts the portal tour on the first demo visit and remembers a skip on the server', async () => {
-    let saved: unknown = null
-    setSession('tok', { ...vetUser, demo: true })
+    let saved: unknown = null;
+    setSession('tok', { ...vetUser, demo: true });
     server.use(
       http.get('/api/v1/demo/session', () =>
         HttpResponse.json({
@@ -247,14 +247,14 @@ describe('AppShell', () => {
         }),
       ),
       http.put('/api/v1/demo/tutorial/:portal', async ({ request, params }) => {
-        saved = { portal: params['portal'], body: await request.json() }
-        return HttpResponse.json({ vet: 'skipped' })
+        saved = { portal: params['portal'], body: await request.json() };
+        return HttpResponse.json({ vet: 'skipped' });
       }),
-    )
-    const { user } = renderShell()
-    expect(await screen.findByRole('dialog', { name: 'Welcome to the clinic portal' })).toBeInTheDocument()
-    await user.click(screen.getByTestId('tour-skip'))
-    await waitFor(() => expect(saved).toEqual({ portal: 'vet', body: { state: 'skipped' } }))
-    expect(screen.queryByTestId('tour-card')).not.toBeInTheDocument()
-  })
-})
+    );
+    const { user } = renderShell();
+    expect(await screen.findByRole('dialog', { name: 'Welcome to the clinic portal' })).toBeInTheDocument();
+    await user.click(screen.getByTestId('tour-skip'));
+    await waitFor(() => expect(saved).toEqual({ portal: 'vet', body: { state: 'skipped' } }));
+    expect(screen.queryByTestId('tour-card')).not.toBeInTheDocument();
+  });
+});

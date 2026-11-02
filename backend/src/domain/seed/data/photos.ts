@@ -1,17 +1,17 @@
-import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import type { NewPetPhoto } from '../../schema/pet-photos.js'
-import { must, type Manifest } from '../manifest.js'
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import type { NewPetPhoto } from '../../schema/pet-photos.js';
+import { must, type Manifest } from '../manifest.js';
 
 const ASSETS: { pet: string; file: string; contentType: string }[] = [
   { pet: 'max', file: 'dog.avif', contentType: 'image/avif' },
   { pet: 'luna', file: 'cat.jpg', contentType: 'image/jpeg' },
-]
+];
 
 export function photoRows(m: Manifest, now: Date): NewPetPhoto[] {
   return ASSETS.map((a) => {
-    const pet = must(m.pets, a.pet, 'pets')
-    const data = readFileSync(new URL(`../assets/${a.file}`, import.meta.url))
+    const pet = must(m.pets, a.pet, 'pets');
+    const data = readFileSync(new URL(`../assets/${a.file}`, import.meta.url));
     return {
       clinicId: must(m.clinics, pet.clinic, 'clinics').id,
       petId: pet.id,
@@ -22,6 +22,6 @@ export function photoRows(m: Manifest, now: Date): NewPetPhoto[] {
       uploadedByUserId: must(m.users, must(m.owners, pet.owner, 'owners').user, 'users').id,
       createdAt: now,
       updatedAt: now,
-    }
-  })
+    };
+  });
 }

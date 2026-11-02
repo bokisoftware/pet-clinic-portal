@@ -1,29 +1,35 @@
-import './PayDialog.css'
-import { useEffect, useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import Typography from '@mui/material/Typography'
-import { errorMessage } from '../../../../../api/client'
+import './PayDialog.css';
+import { useEffect, useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Typography from '@mui/material/Typography';
+import { errorMessage } from '../../../../../api/client';
 
-type Props = { open: boolean; amount: string; busy: boolean; onPay: () => Promise<void>; onClose: () => void }
+type Props = {
+  open: boolean;
+  amount: string;
+  busy: boolean;
+  onPay: () => Promise<void>;
+  onClose: () => void;
+};
 
 export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (open) setError(null)
-  }, [open])
+    if (open) setError(null);
+  }, [open]);
 
   async function pay() {
-    setError(null)
+    setError(null);
     try {
-      await onPay()
+      await onPay();
     } catch (failure) {
-      setError(errorMessage(failure, 'The payment did not go through.'))
+      setError(errorMessage(failure, 'The payment did not go through.'));
     }
   }
 
@@ -61,5 +67,5 @@ export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
         </Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

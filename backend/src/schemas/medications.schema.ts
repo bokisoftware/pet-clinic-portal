@@ -1,6 +1,6 @@
-import { Type } from '@sinclair/typebox'
-import { Nullable } from './common.schema.js'
-import { SpeciesSchema } from './pets.schema.js'
+import { Type } from '@sinclair/typebox';
+import { Nullable } from './common.schema.js';
+import { SpeciesSchema } from './pets.schema.js';
 
 export const MedicationResponse = Type.Object(
   {
@@ -16,12 +16,12 @@ export const MedicationResponse = Type.Object(
     spcUrl: Nullable(Type.String()),
   },
   { $id: 'Medication' },
-)
+);
 
-export const MedicationListResponse = Type.Array(MedicationResponse)
+export const MedicationListResponse = Type.Array(MedicationResponse);
 
 export const MedicationsQuery = Type.Object({
   q: Type.String({ maxLength: 80 }),
   species: Type.Optional(SpeciesSchema),
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 30 })),
-})
+});

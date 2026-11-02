@@ -1,18 +1,18 @@
-import { Type } from '@sinclair/typebox'
-import { DEFAULT_DURATION_MINUTES } from '../common/booking.js'
-import { ClinicSlug, DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
+import { Type } from '@sinclair/typebox';
+import { DEFAULT_DURATION_MINUTES } from '../common/booking.js';
+import { ClinicSlug, DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js';
 
 const Hours = Nullable(
   Type.Object({
     open: Type.String({ pattern: '^\\d{2}:\\d{2}$' }),
     close: Type.String({ pattern: '^\\d{2}:\\d{2}$' }),
   }),
-)
+);
 
 export const OpeningHoursSchema = Type.Object(
   { mon: Hours, tue: Hours, wed: Hours, thu: Hours, fri: Hours, sat: Hours, sun: Hours },
   { $id: 'OpeningHours' },
-)
+);
 
 export const ClinicResponse = Type.Object(
   {
@@ -25,10 +25,10 @@ export const ClinicResponse = Type.Object(
     isActive: Type.Boolean(),
   },
   { $id: 'Clinic' },
-)
+);
 
-export const SlugParams = Type.Object({ slug: ClinicSlug })
-export const StaffParams = Type.Object({ id: Id, userId: Id })
+export const SlugParams = Type.Object({ slug: ClinicSlug });
+export const StaffParams = Type.Object({ id: Id, userId: Id });
 
 export const CreateClinicBody = Type.Object({
   slug: Type.String({ minLength: 2, maxLength: 60 }),
@@ -36,15 +36,15 @@ export const CreateClinicBody = Type.Object({
   address: Type.String({ minLength: 1, maxLength: 240 }),
   timezone: Type.String({ minLength: 1, maxLength: 64 }),
   openingHours: OpeningHoursSchema,
-})
+});
 
-export const UpdateClinicBody = Type.Partial(CreateClinicBody)
+export const UpdateClinicBody = Type.Partial(CreateClinicBody);
 
 export const DeactivateClinicResponse = Type.Object({
   clinic: ClinicResponse,
   deactivatedUsers: Type.Integer(),
   cancelledAppointments: Type.Integer(),
-})
+});
 
 export const StaffMemberResponse = Type.Object(
   {
@@ -53,9 +53,9 @@ export const StaffMemberResponse = Type.Object(
     specialties: Type.Array(Type.String()),
   },
   { $id: 'StaffMember' },
-)
+);
 
-export const StaffListResponse = Type.Array(StaffMemberResponse)
+export const StaffListResponse = Type.Array(StaffMemberResponse);
 
 export const StaffDetailResponse = Type.Object(
   {
@@ -68,7 +68,7 @@ export const StaffDetailResponse = Type.Object(
     clinicId: Id,
   },
   { $id: 'StaffDetail' },
-)
+);
 
 export const CreateStaffBody = Type.Object({
   email: Type.String({ format: 'email', maxLength: 254 }),
@@ -76,28 +76,28 @@ export const CreateStaffBody = Type.Object({
   displayName: Type.String({ minLength: 1, maxLength: 120 }),
   specialties: Type.Optional(Type.Array(Type.String({ minLength: 1, maxLength: 60 }), { maxItems: 10 })),
   isManager: Type.Optional(Type.Boolean()),
-})
+});
 
 export const UpdateStaffBody = Type.Object({
   displayName: Type.Optional(Type.String({ minLength: 1, maxLength: 120 })),
   specialties: Type.Optional(Type.Array(Type.String({ minLength: 1, maxLength: 60 }), { maxItems: 10 })),
   isManager: Type.Optional(Type.Boolean()),
-})
+});
 
-export const TeamResponse = Type.Array(StaffDetailResponse)
+export const TeamResponse = Type.Array(StaffDetailResponse);
 
 export const DeactivateStaffResponse = Type.Object({
   staff: StaffDetailResponse,
   cancelledAppointments: Type.Integer(),
-})
+});
 
 export const AvailabilityQuery = Type.Object({
   vetUserId: Id,
   date: DateOnly,
   durationMinutes: Type.Optional(Type.Integer({ default: DEFAULT_DURATION_MINUTES })),
-})
+});
 
-export const SlotSchema = Type.Object({ startsAt: DateTimeOut, endsAt: DateTimeOut }, { $id: 'Slot' })
+export const SlotSchema = Type.Object({ startsAt: DateTimeOut, endsAt: DateTimeOut }, { $id: 'Slot' });
 
 export const AvailabilityResponse = Type.Object({
   date: DateOnly,
@@ -105,4 +105,4 @@ export const AvailabilityResponse = Type.Object({
   vetUserId: Id,
   durationMinutes: Type.Integer(),
   slots: Type.Array(SlotSchema),
-})
+});

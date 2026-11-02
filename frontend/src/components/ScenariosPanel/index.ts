@@ -1,1 +1,1 @@
-export { ScenariosPanel } from './ScenariosPanel'
+export { ScenariosPanel } from './ScenariosPanel';

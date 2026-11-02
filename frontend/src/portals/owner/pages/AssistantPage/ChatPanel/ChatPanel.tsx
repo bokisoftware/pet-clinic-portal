@@ -1,67 +1,67 @@
-import './ChatPanel.css'
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import TextField from '@mui/material/TextField'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import Chip from '@mui/material/Chip'
-import Typography from '@mui/material/Typography'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import SendIcon from '@mui/icons-material/ArrowUpward'
-import clsx from 'clsx'
-import type { ChatMessage } from '../../../../../api/hooks/useAssistant'
-import type { AssistantReply } from '../../../../../api/types'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { urgencyTone } from '../../../../../lib/status'
-import { CitationList } from '../CitationList'
+import './ChatPanel.css';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Chip from '@mui/material/Chip';
+import Typography from '@mui/material/Typography';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import SendIcon from '@mui/icons-material/ArrowUpward';
+import clsx from 'clsx';
+import type { ChatMessage } from '../../../../../api/hooks/useAssistant';
+import type { AssistantReply } from '../../../../../api/types';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { urgencyTone } from '../../../../../lib/status';
+import { CitationList } from '../CitationList';
 
-export type { ChatMessage }
+export type { ChatMessage };
 
 type Props = {
-  petName: string
-  recordsHref?: string | undefined
-  messages: ChatMessage[]
-  busy: boolean
-  error: string | null
-  onAsk: (question: string) => void
-  onBook: (reply: AssistantReply) => void
-}
+  petName: string;
+  recordsHref?: string | undefined;
+  messages: ChatMessage[];
+  busy: boolean;
+  error: string | null;
+  onAsk: (question: string) => void;
+  onBook: (reply: AssistantReply) => void;
+};
 
-const URGENCY_LABEL = { routine: 'Routine visit', soon: 'See a vet soon', urgent: 'Urgent' } as const
+const URGENCY_LABEL = { routine: 'Routine visit', soon: 'See a vet soon', urgent: 'Urgent' } as const;
 
 function suggestionsFor(petName: string): string[] {
   return [
     `Is ${petName} due for any vaccinations?`,
     `How much exercise does ${petName} need?`,
     `What should I watch for after ${petName}'s last visit?`,
-  ]
+  ];
 }
 
 export function ChatPanel({ petName, recordsHref, messages, busy, error, onAsk, onBook }: Props) {
-  const [question, setQuestion] = useState('')
-  const endRef = useRef<HTMLDivElement>(null)
+  const [question, setQuestion] = useState('');
+  const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' })
-  }, [messages.length, busy])
+    endRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' });
+  }, [messages.length, busy]);
 
   function send(text: string) {
-    const trimmed = text.trim()
-    if (!trimmed || busy) return
-    onAsk(trimmed)
-    setQuestion('')
+    const trimmed = text.trim();
+    if (!trimmed || busy) return;
+    onAsk(trimmed);
+    setQuestion('');
   }
 
   function submit(event: FormEvent) {
-    event.preventDefault()
-    send(question)
+    event.preventDefault();
+    send(question);
   }
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault()
-      send(question)
+      event.preventDefault();
+      send(question);
     }
   }
 
@@ -168,5 +168,5 @@ export function ChatPanel({ petName, recordsHref, messages, busy, error, onAsk, 
         </IconButton>
       </Box>
     </Stack>
-  )
+  );
 }

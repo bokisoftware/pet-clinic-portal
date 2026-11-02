@@ -1,1 +1,1 @@
-export { NoShowPanel } from './NoShowPanel'
+export { NoShowPanel } from './NoShowPanel';

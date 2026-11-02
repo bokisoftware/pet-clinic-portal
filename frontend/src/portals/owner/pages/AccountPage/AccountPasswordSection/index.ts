@@ -1,1 +1,1 @@
-export { AccountPasswordSection } from './AccountPasswordSection'
+export { AccountPasswordSection } from './AccountPasswordSection';

@@ -1,21 +1,21 @@
-import { useMutation } from '@tanstack/react-query'
-import { api, unwrap } from '../client'
-import type { AssistantReply } from '../types'
+import { useMutation } from '@tanstack/react-query';
+import { api, unwrap } from '../client';
+import type { AssistantReply } from '../types';
 
 export type ChatMessage =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'assistant'; reply: AssistantReply; question: string }
+  | { id: string; role: 'assistant'; reply: AssistantReply; question: string };
 
-export type ConversationTurn = { question: string; answer: string }
+export type ConversationTurn = { question: string; answer: string };
 
-export const HISTORY_TURNS = 4
+export const HISTORY_TURNS = 4;
 
 export function conversationHistory(messages: ChatMessage[]): ConversationTurn[] {
   return messages
     .flatMap((message) =>
       message.role === 'assistant' ? [{ question: message.question, answer: message.reply.answer }] : [],
     )
-    .slice(-HISTORY_TURNS)
+    .slice(-HISTORY_TURNS);
 }
 
 export function useAskAssistant() {
@@ -27,5 +27,5 @@ export function useAskAssistant() {
           body: { question: input.question, history: input.history },
         }),
       ),
-  })
+  });
 }

@@ -1,24 +1,24 @@
-import type { Config } from '../common/config.js'
-import { formatDay } from '../common/notify-text.js'
-import { addDays, utcDateIso, type Clock } from '../common/time.js'
-import type { RecordsRepo } from '../domain/repositories/records.repository.js'
-import type { NotificationsService } from '../services/notifications.service.js'
+import type { Config } from '../common/config.js';
+import { formatDay } from '../common/notify-text.js';
+import { addDays, utcDateIso, type Clock } from '../common/time.js';
+import type { RecordsRepo } from '../domain/repositories/records.repository.js';
+import type { NotificationsService } from '../services/notifications.service.js';
 
-export type JobResult = { created: number; candidates: number }
+export type JobResult = { created: number; candidates: number };
 
 export type VaccinationRemindersDeps = {
-  records: Pick<RecordsRepo, 'findVaccinationsDueAllClinics'>
-  notifications: Pick<NotificationsService, 'notify'>
-  clock: Clock
-  config: Pick<Config, 'vaccinationReminderDays'>
-}
+  records: Pick<RecordsRepo, 'findVaccinationsDueAllClinics'>;
+  notifications: Pick<NotificationsService, 'notify'>;
+  clock: Clock;
+  config: Pick<Config, 'vaccinationReminderDays'>;
+};
 
 export async function runVaccinationReminders(deps: VaccinationRemindersDeps): Promise<JobResult> {
-  const now = deps.clock.now()
-  const from = utcDateIso(now)
-  const to = utcDateIso(addDays(now, deps.config.vaccinationReminderDays))
-  const due = await deps.records.findVaccinationsDueAllClinics(from, to)
-  let created = 0
+  const now = deps.clock.now();
+  const from = utcDateIso(now);
+  const to = utcDateIso(addDays(now, deps.config.vaccinationReminderDays));
+  const due = await deps.records.findVaccinationsDueAllClinics(from, to);
+  let created = 0;
   for (const d of due) {
     const result = await deps.notifications.notify({
       clinicId: d.clinicId,
@@ -28,8 +28,8 @@ export async function runVaccinationReminders(deps: VaccinationRemindersDeps): P
       body: `${d.petName}'s ${d.vaccine} vaccination is due soon. Book a visit to keep it up to date.`,
       data: { petId: d.petId, recordId: d.recordId },
       dedupeKey: `vaccination.due:${d.recordId}`,
-    })
-    if (result) created++
+    });
+    if (result) created++;
   }
-  return { created, candidates: due.length }
+  return { created, candidates: due.length };
 }

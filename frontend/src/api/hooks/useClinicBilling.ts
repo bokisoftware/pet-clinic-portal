@@ -1,10 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { billingApi, type InvoiceStatus } from '../billing'
-import { unwrap } from '../client'
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { billingApi, type InvoiceStatus } from '../billing';
+import { unwrap } from '../client';
 
-export const BILLING_KEY = ['billing'] as const
+export const BILLING_KEY = ['billing'] as const;
 
-export const BILLING_PAGE_SIZE = 50
+export const BILLING_PAGE_SIZE = 50;
 
 export function useClinicInvoices(status: InvoiceStatus | undefined, page: number) {
   return useQuery({
@@ -16,7 +16,7 @@ export function useClinicInvoices(status: InvoiceStatus | undefined, page: numbe
           params: { query: { ...(status ? { status } : {}), page, pageSize: BILLING_PAGE_SIZE } },
         }),
       ),
-  })
+  });
 }
 
 export function useRevenueSummary(from: string, to: string) {
@@ -24,5 +24,5 @@ export function useRevenueSummary(from: string, to: string) {
     queryKey: [...BILLING_KEY, 'summary', from, to],
     queryFn: async () =>
       unwrap(await billingApi.GET('/api/billing/summary', { params: { query: { from, to } } })),
-  })
+  });
 }

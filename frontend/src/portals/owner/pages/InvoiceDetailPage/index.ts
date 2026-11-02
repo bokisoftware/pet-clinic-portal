@@ -1,1 +1,1 @@
-export { InvoiceDetailPage } from './InvoiceDetailPage'
+export { InvoiceDetailPage } from './InvoiceDetailPage';

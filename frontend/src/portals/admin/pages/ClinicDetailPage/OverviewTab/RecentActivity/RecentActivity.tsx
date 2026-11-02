@@ -1,20 +1,20 @@
-import './RecentActivity.css'
-import { useState } from 'react'
-import { useAppointments } from '../../../../../../api/hooks/useAppointments'
-import { EmptyState } from '../../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../../components/LoadingState'
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../../lib/status'
-import { countByStatus, countByVet, lastDaysRange } from './activity'
-import { ActivityBars } from './ActivityBars'
-import { OverviewPanel } from '../OverviewPanel'
+import './RecentActivity.css';
+import { useState } from 'react';
+import { useAppointments } from '../../../../../../api/hooks/useAppointments';
+import { EmptyState } from '../../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../../components/LoadingState';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../../lib/status';
+import { countByStatus, countByVet, lastDaysRange } from './activity';
+import { ActivityBars } from './ActivityBars';
+import { OverviewPanel } from '../OverviewPanel';
 
-type Props = { clinicId: string }
+type Props = { clinicId: string };
 
 export function RecentActivity({ clinicId }: Props) {
-  const [range] = useState(() => lastDaysRange(30))
-  const appointments = useAppointments({ clinicId, ...range })
-  const items = appointments.data ?? []
+  const [range] = useState(() => lastDaysRange(30));
+  const appointments = useAppointments({ clinicId, ...range });
+  const items = appointments.data ?? [];
 
   return (
     <OverviewPanel
@@ -55,5 +55,5 @@ export function RecentActivity({ clinicId }: Props) {
         </div>
       )}
     </OverviewPanel>
-  )
+  );
 }

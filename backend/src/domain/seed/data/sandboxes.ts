@@ -1,7 +1,7 @@
-import { HOUR_MS } from '../../../common/time.js'
-import type { DemoSandbox } from '../../schema/demo.js'
-import type { ConversationSeed } from './conversations.js'
-import type { SandboxData } from './generated.js'
+import { HOUR_MS } from '../../../common/time.js';
+import type { DemoSandbox } from '../../schema/demo.js';
+import type { ConversationSeed } from './conversations.js';
+import type { SandboxData } from './generated.js';
 
 export function sandboxPoolRows(data: SandboxData): DemoSandbox[] {
   return data.pool.map((entry) => ({
@@ -11,21 +11,21 @@ export function sandboxPoolRows(data: SandboxData): DemoSandbox[] {
     sessionId: null,
     leasedUntil: null,
     lastLeasedAt: null,
-  }))
+  }));
 }
 
 export function sandboxThreadId(clinicId: string): string {
-  return `00000000-0000-4000-8000-0009${clinicId.slice(-8)}`
+  return `00000000-0000-4000-8000-0009${clinicId.slice(-8)}`;
 }
 
 export function sandboxConversationRows(data: SandboxData, now: Date): ConversationSeed {
-  const at = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * HOUR_MS)
-  const ownerIdByUser = new Map(data.owners.map((o) => [o.userId, o.ownerId]))
-  const seed: ConversationSeed = { conversations: [], messages: [], reads: [] }
+  const at = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * HOUR_MS);
+  const ownerIdByUser = new Map(data.owners.map((o) => [o.userId, o.ownerId]));
+  const seed: ConversationSeed = { conversations: [], messages: [], reads: [] };
   for (const entry of data.pool) {
-    const id = sandboxThreadId(entry.clinicId)
-    const ownerId = ownerIdByUser.get(entry.ownerUserId)
-    if (ownerId === undefined) throw new Error(`seed: sandbox ${entry.slug} has no owner row`)
+    const id = sandboxThreadId(entry.clinicId);
+    const ownerId = ownerIdByUser.get(entry.ownerUserId);
+    if (ownerId === undefined) throw new Error(`seed: sandbox ${entry.slug} has no owner row`);
     seed.conversations.push({
       id,
       clinicId: entry.clinicId,
@@ -36,7 +36,7 @@ export function sandboxConversationRows(data: SandboxData, now: Date): Conversat
       assignedVetUserId: entry.vetUserId,
       lastMessageAt: at(2),
       createdAt: at(26),
-    })
+    });
     seed.messages.push(
       {
         conversationId: id,
@@ -52,11 +52,11 @@ export function sandboxConversationRows(data: SandboxData, now: Date): Conversat
         body: 'I asked for Thursday. She hid under the bed for a day after the last one. Is that normal, and should I do anything before we come in?',
         createdAt: at(2),
       },
-    )
+    );
     seed.reads.push(
       { conversationId: id, userId: entry.ownerUserId, lastReadAt: at(2) },
       { conversationId: id, userId: entry.vetUserId, lastReadAt: at(26) },
-    )
+    );
   }
-  return seed
+  return seed;
 }

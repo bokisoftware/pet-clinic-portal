@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { api, unwrap } from '../client'
+import { useQuery } from '@tanstack/react-query';
+import { api, unwrap } from '../client';
 
 export function useAppointmentBrief(appointmentId: string | undefined, enabled = true) {
   return useQuery({
@@ -9,7 +9,7 @@ export function useAppointmentBrief(appointmentId: string | undefined, enabled =
       unwrap(
         await api.GET('/api/v1/appointments/{id}/brief', { params: { path: { id: appointmentId ?? '' } } }),
       ),
-  })
+  });
 }
 
 export function useAppointmentSynopsis(appointmentId: string | undefined) {
@@ -24,5 +24,5 @@ export function useAppointmentSynopsis(appointmentId: string | undefined) {
           params: { path: { id: appointmentId ?? '' } },
         }),
       ),
-  })
+  });
 }

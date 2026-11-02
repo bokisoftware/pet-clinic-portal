@@ -1,1 +1,1 @@
-export { PdfButton } from './PdfButton'
+export { PdfButton } from './PdfButton';

@@ -1,44 +1,44 @@
-import './PetDetailPage.css'
-import { useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import Typography from '@mui/material/Typography'
-import MoreIcon from '@mui/icons-material/MoreVert'
-import { Link as RouterLink, useNavigate, useParams } from 'react-router'
-import { errorMessage } from '../../../../api/client'
-import { useAppointments } from '../../../../api/hooks/useAppointments'
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
-import { useRemovePetPhoto } from '../../../../api/hooks/usePetPhoto'
-import { useArchivePet, usePet, useUpdatePet } from '../../../../api/hooks/usePets'
-import { usePetRecords } from '../../../../api/hooks/useRecords'
-import { allergiesOf } from '../../../../lib/records'
-import type { Pet } from '../../../../api/types'
-import { ConfirmDialog } from '../../../../components/ConfirmDialog'
-import { ErrorState } from '../../../../components/ErrorState'
-import { useAuth } from '../../../../auth/useAuth'
-import { FileGallery } from '../../../../components/FileGallery'
-import { LoadingState } from '../../../../components/LoadingState'
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
-import { PetFormDialog } from '../../../../components/PetFormDialog'
-import { StatusDot } from '../../../../components/StatusDot'
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
-import { toUuid } from '../../../../lib/ids'
-import { describeAge, sexLabel } from '../../../../lib/pets'
-import { formatCalendarDate } from '../../../../api/format'
-import { speciesLabel } from '../../../../lib/pets'
-import { PetAppointments } from './PetAppointments'
-import { PetInvoices } from './PetInvoices'
-import { PetOverview } from './PetOverview'
-import { PetPhotoButton } from '../../../../components/PetPhotoButton'
-import { PetRecords } from './PetRecords'
+import './PetDetailPage.css';
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Typography from '@mui/material/Typography';
+import MoreIcon from '@mui/icons-material/MoreVert';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { errorMessage } from '../../../../api/client';
+import { useAppointments } from '../../../../api/hooks/useAppointments';
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
+import { useRemovePetPhoto } from '../../../../api/hooks/usePetPhoto';
+import { useArchivePet, usePet, useUpdatePet } from '../../../../api/hooks/usePets';
+import { usePetRecords } from '../../../../api/hooks/useRecords';
+import { allergiesOf } from '../../../../lib/records';
+import type { Pet } from '../../../../api/types';
+import { ConfirmDialog } from '../../../../components/ConfirmDialog';
+import { ErrorState } from '../../../../components/ErrorState';
+import { useAuth } from '../../../../auth/useAuth';
+import { FileGallery } from '../../../../components/FileGallery';
+import { LoadingState } from '../../../../components/LoadingState';
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { PetFormDialog } from '../../../../components/PetFormDialog';
+import { StatusDot } from '../../../../components/StatusDot';
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { toUuid } from '../../../../lib/ids';
+import { describeAge, sexLabel } from '../../../../lib/pets';
+import { formatCalendarDate } from '../../../../api/format';
+import { speciesLabel } from '../../../../lib/pets';
+import { PetAppointments } from './PetAppointments';
+import { PetInvoices } from './PetInvoices';
+import { PetOverview } from './PetOverview';
+import { PetPhotoButton } from '../../../../components/PetPhotoButton';
+import { PetRecords } from './PetRecords';
 
-type PetTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files'
+type PetTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files';
 
 const TABS: readonly TabItem<PetTab>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
@@ -46,10 +46,10 @@ const TABS: readonly TabItem<PetTab>[] = [
   { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
   { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
   { value: 'files', label: 'Files', testId: 'tab-files' },
-]
+];
 
 function factsOf(pet: Pet): ObjectFact[] {
-  const age = describeAge(pet.birthDate)
+  const age = describeAge(pet.birthDate);
   return [
     {
       label: 'Breed',
@@ -66,42 +66,42 @@ function factsOf(pet: Pet): ObjectFact[] {
     },
     { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
     { label: 'Microchip', value: pet.microchip ?? '—' },
-  ]
+  ];
 }
 
 export function PetDetailPage() {
-  const { clinicSlug = '', petId: petParam = '' } = useParams()
-  const petId = toUuid(petParam)
-  const pet = usePet(petId)
-  const records = usePetRecords(petId)
-  const appointments = useAppointments()
-  const timeZone = useClinicTimeZone()
-  const updatePet = useUpdatePet(petId)
-  const archivePet = useArchivePet()
-  const removePhoto = useRemovePetPhoto(petId)
-  const navigate = useNavigate()
-  const tab = useTab(TABS)
-  const { user } = useAuth()
-  const [editing, setEditing] = useState(false)
-  const [archiving, setArchiving] = useState(false)
-  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
-  const [photoError, setPhotoError] = useState<string | null>(null)
-  const listUrl = `/portal/${clinicSlug}/pets`
-  const usesRecords = tab === 'overview' || tab === 'records'
+  const { clinicSlug = '', petId: petParam = '' } = useParams();
+  const petId = toUuid(petParam);
+  const pet = usePet(petId);
+  const records = usePetRecords(petId);
+  const appointments = useAppointments();
+  const timeZone = useClinicTimeZone();
+  const updatePet = useUpdatePet(petId);
+  const archivePet = useArchivePet();
+  const removePhoto = useRemovePetPhoto(petId);
+  const navigate = useNavigate();
+  const tab = useTab(TABS);
+  const { user } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const listUrl = `/portal/${clinicSlug}/pets`;
+  const usesRecords = tab === 'overview' || tab === 'records';
 
   async function onArchive() {
-    await archivePet.mutateAsync(petId)
-    setArchiving(false)
-    void navigate(listUrl, { replace: true })
+    await archivePet.mutateAsync(petId);
+    setArchiving(false);
+    void navigate(listUrl, { replace: true });
   }
 
   async function onRemovePhoto() {
-    setMenuAnchor(null)
-    setPhotoError(null)
+    setMenuAnchor(null);
+    setPhotoError(null);
     try {
-      await removePhoto.mutateAsync()
+      await removePhoto.mutateAsync();
     } catch (err) {
-      setPhotoError(errorMessage(err, 'Remove failed'))
+      setPhotoError(errorMessage(err, 'Remove failed'));
     }
   }
 
@@ -178,8 +178,8 @@ export function PetDetailPage() {
             {pet.data.photoUpdatedAt && <Divider />}
             <MenuItem
               onClick={() => {
-                setMenuAnchor(null)
-                setArchiving(true)
+                setMenuAnchor(null);
+                setArchiving(true);
               }}
               data-testid="archive-pet-button"
             >
@@ -223,7 +223,7 @@ export function PetDetailPage() {
             pet={pet.data}
             onClose={() => setEditing(false)}
             onSubmit={async (values) => {
-              await updatePet.mutateAsync(values)
+              await updatePet.mutateAsync(values);
             }}
           />
           <ConfirmDialog
@@ -237,5 +237,5 @@ export function PetDetailPage() {
         </>
       )}
     </Box>
-  )
+  );
 }

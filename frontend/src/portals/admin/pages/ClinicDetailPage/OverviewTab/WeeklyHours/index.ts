@@ -1,1 +1,1 @@
-export { WeeklyHours } from './WeeklyHours'
+export { WeeklyHours } from './WeeklyHours';

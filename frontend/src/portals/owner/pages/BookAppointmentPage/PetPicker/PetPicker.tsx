@@ -1,16 +1,16 @@
-import './PetPicker.css'
-import Card from '@mui/material/Card'
-import CardActionArea from '@mui/material/CardActionArea'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import CheckIcon from '@mui/icons-material/CheckCircle'
-import clsx from 'clsx'
-import type { Pet } from '../../../../../api/types'
-import { PetAvatar } from '../../../../../components/PetAvatar'
-import { describeAge } from '../../../../../lib/pets'
-import { speciesLabel } from '../../../../../lib/pets'
+import './PetPicker.css';
+import Card from '@mui/material/Card';
+import CardActionArea from '@mui/material/CardActionArea';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import CheckIcon from '@mui/icons-material/CheckCircle';
+import clsx from 'clsx';
+import type { Pet } from '../../../../../api/types';
+import { PetAvatar } from '../../../../../components/PetAvatar';
+import { describeAge } from '../../../../../lib/pets';
+import { speciesLabel } from '../../../../../lib/pets';
 
-type Props = { pets: Pet[]; value: string; onChange: (petId: string) => void }
+type Props = { pets: Pet[]; value: string; onChange: (petId: string) => void };
 
 export function PetPicker({ pets, value, onChange }: Props) {
   return (
@@ -41,5 +41,5 @@ export function PetPicker({ pets, value, onChange }: Props) {
         </Card>
       ))}
     </Stack>
-  )
+  );
 }

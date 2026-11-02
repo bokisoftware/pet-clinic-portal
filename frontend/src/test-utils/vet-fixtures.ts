@@ -1,9 +1,9 @@
-import type { InvoiceDetail, InvoicePage, InvoiceSummary, PriceList } from '../api/billing'
-import type { Appointment, Patient, StaffDetail } from '../api/types'
-import { clinic, managerUser, vetUser } from './fixtures'
+import type { InvoiceDetail, InvoicePage, InvoiceSummary, PriceList } from '../api/billing';
+import type { Appointment, Patient, StaffDetail } from '../api/types';
+import { clinic, managerUser, vetUser } from './fixtures';
 
-export const PET_ID = '66666666-6666-4666-8666-666666666666'
-export const OWNER_ID = '11111111-1111-4111-8111-111111111111'
+export const PET_ID = '66666666-6666-4666-8666-666666666666';
+export const OWNER_ID = '11111111-1111-4111-8111-111111111111';
 
 export function appointment(id: string, over: Partial<Appointment> = {}): Appointment {
   return {
@@ -26,7 +26,7 @@ export function appointment(id: string, over: Partial<Appointment> = {}): Appoin
     ownerDisplayName: 'Mia Owner',
     vetDisplayName: vetUser.displayName,
     ...over,
-  }
+  };
 }
 
 export function patient(
@@ -59,7 +59,7 @@ export function patient(
       portalActive: true,
       ...owner,
     },
-  }
+  };
 }
 
 export const team: StaffDetail[] = [
@@ -90,7 +90,7 @@ export const team: StaffDetail[] = [
     isManager: false,
     clinicId: clinic.id,
   },
-]
+];
 
 export const priceList: PriceList = {
   clinicId: clinic.id,
@@ -102,7 +102,7 @@ export const priceList: PriceList = {
     { code: 'EXAM', name: 'General examination', unitPriceCents: 3500 },
     { code: 'VAC', name: 'Vaccination', unitPriceCents: 2000 },
   ],
-}
+};
 
 export function invoiceSummary(id: string, over: Partial<InvoiceSummary> = {}): InvoiceSummary {
   return {
@@ -121,11 +121,11 @@ export function invoiceSummary(id: string, over: Partial<InvoiceSummary> = {}): 
     paidAt: null,
     createdAt: '2026-06-17T10:00:00Z',
     ...over,
-  }
+  };
 }
 
 export function invoicePage(items: InvoiceSummary[]): InvoicePage {
-  return { items, total: items.length, page: 1, pageSize: 50 }
+  return { items, total: items.length, page: 1, pageSize: 50 };
 }
 
 export function invoiceDetail(id: string, over: Partial<InvoiceDetail> = {}): InvoiceDetail {
@@ -167,5 +167,5 @@ export function invoiceDetail(id: string, over: Partial<InvoiceDetail> = {}): In
     ],
     payment: null,
     ...over,
-  }
+  };
 }

@@ -1,76 +1,76 @@
-import './WeightChart.css'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { formatKg, formatKgChange, type WeightPoint } from '../../lib/weights'
-import { formatDayMonth } from '../../lib/dates'
+import './WeightChart.css';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { formatKg, formatKgChange, type WeightPoint } from '../../lib/weights';
+import { formatDayMonth } from '../../lib/dates';
 
-type Props = { points: WeightPoint[] }
+type Props = { points: WeightPoint[] };
 
-const HEIGHT = 168
-const PAD = { top: 16, right: 12, bottom: 26, left: 40 }
+const HEIGHT = 168;
+const PAD = { top: 16, right: 12, bottom: 26, left: 40 };
 
 function useWidth() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
   useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    setWidth(element.clientWidth)
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0))
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-  return { ref, width }
+    const element = ref.current;
+    if (!element) return;
+    setWidth(element.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, width };
 }
 
 function formatShortDate(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' }).format(new Date(iso))
+  return new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' }).format(new Date(iso));
 }
 
 export function WeightChart({ points }: Props) {
-  const { ref, width } = useWidth()
-  const [hovered, setHovered] = useState<number | null>(null)
-  const latest = points.at(-1)
-  const previous = points.at(-2)
+  const { ref, width } = useWidth();
+  const [hovered, setHovered] = useState<number | null>(null);
+  const latest = points.at(-1);
+  const previous = points.at(-2);
 
-  const kgs = points.map((point) => point.kg)
-  const rawMin = Math.min(...kgs)
-  const rawMax = Math.max(...kgs)
-  const spread = Math.max(rawMax - rawMin, 1)
-  const min = Math.floor((rawMin - spread * 0.15) * 2) / 2
-  const max = Math.ceil((rawMax + spread * 0.15) * 2) / 2
-  const times = points.map((point) => Date.parse(point.at))
-  const first = times[0] ?? 0
-  const last = times.at(-1) ?? 1
-  const innerWidth = Math.max(width - PAD.left - PAD.right, 1)
-  const innerHeight = HEIGHT - PAD.top - PAD.bottom
+  const kgs = points.map((point) => point.kg);
+  const rawMin = Math.min(...kgs);
+  const rawMax = Math.max(...kgs);
+  const spread = Math.max(rawMax - rawMin, 1);
+  const min = Math.floor((rawMin - spread * 0.15) * 2) / 2;
+  const max = Math.ceil((rawMax + spread * 0.15) * 2) / 2;
+  const times = points.map((point) => Date.parse(point.at));
+  const first = times[0] ?? 0;
+  const last = times.at(-1) ?? 1;
+  const innerWidth = Math.max(width - PAD.left - PAD.right, 1);
+  const innerHeight = HEIGHT - PAD.top - PAD.bottom;
 
   const x = (time: number) =>
-    PAD.left + (last === first ? innerWidth / 2 : ((time - first) / (last - first)) * innerWidth)
-  const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight
-  const coords = points.map((point, index) => ({ x: x(times[index] ?? 0), y: y(point.kg) }))
+    PAD.left + (last === first ? innerWidth / 2 : ((time - first) / (last - first)) * innerWidth);
+  const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight;
+  const coords = points.map((point, index) => ({ x: x(times[index] ?? 0), y: y(point.kg) }));
   const line = coords
     .map((c, index) => `${index === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
-    .join(' ')
+    .join(' ');
   const area =
     coords.length > 1
       ? `${line} L${coords.at(-1)?.x ?? 0},${PAD.top + innerHeight} L${coords[0]?.x ?? 0},${PAD.top + innerHeight} Z`
-      : ''
-  const shown = hovered ?? points.length - 1
-  const shownPoint = points[shown]
-  const shownCoord = coords[shown]
+      : '';
+  const shown = hovered ?? points.length - 1;
+  const shownPoint = points[shown];
+  const shownCoord = coords[shown];
 
   function onPointerMove(event: PointerEvent<SVGSVGElement>) {
-    const box = event.currentTarget.getBoundingClientRect()
-    const pointerX = event.clientX - box.left
-    let nearest = 0
+    const box = event.currentTarget.getBoundingClientRect();
+    const pointerX = event.clientX - box.left;
+    let nearest = 0;
     coords.forEach((c, index) => {
-      if (Math.abs(c.x - pointerX) < Math.abs((coords[nearest]?.x ?? 0) - pointerX)) nearest = index
-    })
-    setHovered(nearest)
+      if (Math.abs(c.x - pointerX) < Math.abs((coords[nearest]?.x ?? 0) - pointerX)) nearest = index;
+    });
+    setHovered(nearest);
   }
 
   return (
@@ -134,5 +134,5 @@ export function WeightChart({ points }: Props) {
         )}
       </Box>
     </Stack>
-  )
+  );
 }

@@ -1,19 +1,19 @@
-import type { NotificationEvent, NotificationPublisher } from '../../src/common/realtime/publisher.js'
+import type { NotificationEvent, NotificationPublisher } from '../../src/common/realtime/publisher.js';
 
 export class FakePublisher implements NotificationPublisher {
-  calls: { userId: string; event: NotificationEvent; payload: unknown }[] = []
+  calls: { userId: string; event: NotificationEvent; payload: unknown }[] = [];
 
   publish(userId: string, event: NotificationEvent, payload: unknown): void {
-    this.calls.push({ userId, event, payload })
+    this.calls.push({ userId, event, payload });
   }
 
-  disconnected: string[] = []
+  disconnected: string[] = [];
 
   disconnect(userId: string): void {
-    this.disconnected.push(userId)
+    this.disconnected.push(userId);
   }
 
   of(event: NotificationEvent) {
-    return this.calls.filter((c) => c.event === event)
+    return this.calls.filter((c) => c.event === event);
   }
 }

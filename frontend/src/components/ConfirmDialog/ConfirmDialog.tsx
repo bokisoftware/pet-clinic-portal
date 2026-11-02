@@ -1,23 +1,23 @@
-import './ConfirmDialog.css'
-import { useEffect, useState } from 'react'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogContentText from '@mui/material/DialogContentText'
-import DialogActions from '@mui/material/DialogActions'
-import Button from '@mui/material/Button'
-import Alert from '@mui/material/Alert'
-import { errorMessage } from '../../api/client'
+import './ConfirmDialog.css';
+import { useEffect, useState } from 'react';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
+import { errorMessage } from '../../api/client';
 
 type Props = {
-  open: boolean
-  title: string
-  message?: string
-  confirmLabel?: string
-  busy?: boolean
-  onConfirm: () => Promise<void> | void
-  onClose: () => void
-}
+  open: boolean;
+  title: string;
+  message?: string;
+  confirmLabel?: string;
+  busy?: boolean;
+  onConfirm: () => Promise<void> | void;
+  onClose: () => void;
+};
 
 export function ConfirmDialog({
   open,
@@ -28,18 +28,18 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: Props) {
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (open) setError(null)
-  }, [open])
+    if (open) setError(null);
+  }, [open]);
 
   async function confirm() {
-    setError(null)
+    setError(null);
     try {
-      await onConfirm()
+      await onConfirm();
     } catch (failure) {
-      setError(errorMessage(failure, 'That did not work. Try again.'))
+      setError(errorMessage(failure, 'That did not work. Try again.'));
     }
   }
 
@@ -76,5 +76,5 @@ export function ConfirmDialog({
         </Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

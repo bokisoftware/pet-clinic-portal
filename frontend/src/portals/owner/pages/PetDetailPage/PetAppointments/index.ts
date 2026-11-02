@@ -1,1 +1,1 @@
-export { PetAppointments } from './PetAppointments'
+export { PetAppointments } from './PetAppointments';

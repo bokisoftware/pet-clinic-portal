@@ -1,103 +1,103 @@
-import './PatientFormDialog.css'
-import { useEffect, useState, type FormEvent } from 'react'
-import { Controller, useForm, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete'
-import Divider from '@mui/material/Divider'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client'
-import { useClients, useCreateClient } from '../../../../api/hooks/useClients'
-import { useCreatePatient } from '../../../../api/hooks/usePatients'
-import type { Client, CreateClientInput, Patient } from '../../../../api/types'
-import { PetFields } from '../../../../components/PetFields'
-import { FormSheet } from '../../../../components/FormSheet'
-import { petFormValues, toPetInput, type PetFormValues } from '../../../../lib/petForm'
+import './PatientFormDialog.css';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Controller, useForm, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
+import Divider from '@mui/material/Divider';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client';
+import { useClients, useCreateClient } from '../../../../api/hooks/useClients';
+import { useCreatePatient } from '../../../../api/hooks/usePatients';
+import type { Client, CreateClientInput, Patient } from '../../../../api/types';
+import { PetFields } from '../../../../components/PetFields';
+import { FormSheet } from '../../../../components/FormSheet';
+import { petFormValues, toPetInput, type PetFormValues } from '../../../../lib/petForm';
 
 type Props = {
-  open: boolean
-  onClose: () => void
-  onCreated: (patient: Patient) => void
-}
+  open: boolean;
+  onClose: () => void;
+  onCreated: (patient: Patient) => void;
+};
 
-type NewClientOption = { newClient: true; inputValue: string }
-type ClientOption = Client | NewClientOption
+type NewClientOption = { newClient: true; inputValue: string };
+type ClientOption = Client | NewClientOption;
 
-const EMPTY_CLIENT: CreateClientInput = { displayName: '', email: '', phone: '' }
+const EMPTY_CLIENT: CreateClientInput = { displayName: '', email: '', phone: '' };
 
 const CLIENT_FIELDS: { name: keyof CreateClientInput; label: string; type: string; testId: string }[] = [
   { name: 'displayName', label: 'Client name', type: 'text', testId: 'client-name-input' },
   { name: 'email', label: 'Email', type: 'email', testId: 'client-email-input' },
   { name: 'phone', label: 'Phone', type: 'tel', testId: 'client-phone-input' },
-]
+];
 
 const filterClients = createFilterOptions<ClientOption>({
   stringify: (option) =>
     'newClient' in option ? '' : `${option.displayName} ${option.email} ${option.phone}`,
-})
+});
 
 function isNew(option: ClientOption | null): option is NewClientOption {
-  return option !== null && 'newClient' in option
+  return option !== null && 'newClient' in option;
 }
 
 function applyFieldErrors<T extends FieldValues>(form: UseFormReturn<T>, err: unknown): boolean {
-  const values = form.getValues()
-  const details = fieldErrorsOf(err).filter((d) => d.path in values)
-  for (const d of details) form.setError(d.path as Path<T>, { message: d.message })
-  return details.length > 0
+  const values = form.getValues();
+  const details = fieldErrorsOf(err).filter((d) => d.path in values);
+  for (const d of details) form.setError(d.path as Path<T>, { message: d.message });
+  return details.length > 0;
 }
 
 export function PatientFormDialog({ open, onClose, onCreated }: Props) {
-  const clients = useClients(open)
-  const createClient = useCreateClient()
-  const createPatient = useCreatePatient()
-  const petForm = useForm<PetFormValues>({ defaultValues: petFormValues() })
-  const clientForm = useForm<CreateClientInput>({ defaultValues: EMPTY_CLIENT })
-  const [client, setClient] = useState<ClientOption | null>(null)
-  const [clientError, setClientError] = useState<string | undefined>()
-  const [rootError, setRootError] = useState<string | undefined>()
-  const [submitting, setSubmitting] = useState(false)
+  const clients = useClients(open);
+  const createClient = useCreateClient();
+  const createPatient = useCreatePatient();
+  const petForm = useForm<PetFormValues>({ defaultValues: petFormValues() });
+  const clientForm = useForm<CreateClientInput>({ defaultValues: EMPTY_CLIENT });
+  const [client, setClient] = useState<ClientOption | null>(null);
+  const [clientError, setClientError] = useState<string | undefined>();
+  const [rootError, setRootError] = useState<string | undefined>();
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!open) return
-    petForm.reset(petFormValues())
-    clientForm.reset(EMPTY_CLIENT)
-    setClient(null)
-    setClientError(undefined)
-    setRootError(undefined)
-  }, [open, petForm, clientForm])
+    if (!open) return;
+    petForm.reset(petFormValues());
+    clientForm.reset(EMPTY_CLIENT);
+    setClient(null);
+    setClientError(undefined);
+    setRootError(undefined);
+  }, [open, petForm, clientForm]);
 
   async function ownerIdFor(option: ClientOption): Promise<string | undefined> {
-    if (!isNew(option)) return option.id
+    if (!isNew(option)) return option.id;
     try {
-      const created = await createClient.mutateAsync(clientForm.getValues())
-      setClient(created)
-      return created.id
+      const created = await createClient.mutateAsync(clientForm.getValues());
+      setClient(created);
+      return created.id;
     } catch (err) {
       if (!applyFieldErrors(clientForm, err))
-        setRootError(errorMessage(err, 'The client could not be added. Try again.'))
-      return undefined
+        setRootError(errorMessage(err, 'The client could not be added. Try again.'));
+      return undefined;
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setRootError(undefined)
-    setClientError(client ? undefined : 'Choose a client or add a new one')
+    event.preventDefault();
+    setRootError(undefined);
+    setClientError(client ? undefined : 'Choose a client or add a new one');
     const [petValid, clientValid] = await Promise.all([
       petForm.trigger(),
       isNew(client) ? clientForm.trigger() : Promise.resolve(client !== null),
-    ])
-    if (!petValid || !clientValid || !client) return
-    setSubmitting(true)
+    ]);
+    if (!petValid || !clientValid || !client) return;
+    setSubmitting(true);
     try {
-      const ownerId = await ownerIdFor(client)
-      if (!ownerId) return
-      onCreated(await createPatient.mutateAsync({ ownerId, ...toPetInput(petForm.getValues()) }))
+      const ownerId = await ownerIdFor(client);
+      if (!ownerId) return;
+      onCreated(await createPatient.mutateAsync({ ownerId, ...toPetInput(petForm.getValues()) }));
     } catch (err) {
-      if (!applyFieldErrors(petForm, err)) setRootError(errorMessage(err, SAVE_FAILED))
+      if (!applyFieldErrors(petForm, err)) setRootError(errorMessage(err, SAVE_FAILED));
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
   }
 
@@ -127,9 +127,9 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
         getOptionKey={(option) => (isNew(option) ? 'new-client' : option.id)}
         isOptionEqualToValue={(a, b) => (isNew(a) ? isNew(b) : !isNew(b) && a.id === b.id)}
         onChange={(_, value) => {
-          setClient(value)
-          setClientError(undefined)
-          if (isNew(value)) clientForm.reset({ ...EMPTY_CLIENT, displayName: value.inputValue.trim() })
+          setClient(value);
+          setClientError(undefined);
+          if (isNew(value)) clientForm.reset({ ...EMPTY_CLIENT, displayName: value.inputValue.trim() });
         }}
         renderOption={({ key, ...props }, option) => (
           <li key={key} {...props} data-testid={isNew(option) ? 'new-client-option' : 'client-option'}>
@@ -187,5 +187,5 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
         </Alert>
       )}
     </FormSheet>
-  )
+  );
 }

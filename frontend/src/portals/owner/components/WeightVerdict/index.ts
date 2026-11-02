@@ -1,1 +1,1 @@
-export { WeightVerdict } from './WeightVerdict'
+export { WeightVerdict } from './WeightVerdict';

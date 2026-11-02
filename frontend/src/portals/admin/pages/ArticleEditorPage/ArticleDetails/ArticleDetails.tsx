@@ -1,23 +1,23 @@
-import './ArticleDetails.css'
-import Autocomplete from '@mui/material/Autocomplete'
-import Chip from '@mui/material/Chip'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import Switch from '@mui/material/Switch'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import { Controller, type Control } from 'react-hook-form'
-import type { Clinic, KnowledgeArticle } from '../../../../../api/types'
-import { formatDate } from '../../../../../api/format'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { SPECIES, type ArticleFormValues } from '../article'
+import './ArticleDetails.css';
+import Autocomplete from '@mui/material/Autocomplete';
+import Chip from '@mui/material/Chip';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { Controller, type Control } from 'react-hook-form';
+import type { Clinic, KnowledgeArticle } from '../../../../../api/types';
+import { formatDate } from '../../../../../api/format';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { SPECIES, type ArticleFormValues } from '../article';
 
 type Props = {
-  control: Control<ArticleFormValues>
-  clinics: Clinic[]
-  article: KnowledgeArticle | undefined
-}
+  control: Control<ArticleFormValues>;
+  clinics: Clinic[];
+  article: KnowledgeArticle | undefined;
+};
 
 export function ArticleDetails({ control, clinics, article }: Props) {
   return (
@@ -80,8 +80,8 @@ export function ArticleDetails({ control, clinics, article }: Props) {
             onBlur={field.onBlur}
             renderValue={(values, getItemProps) =>
               values.map((value, index) => {
-                const { key, ...itemProps } = getItemProps({ index })
-                return <Chip key={key} label={value} size="small" variant="outlined" {...itemProps} />
+                const { key, ...itemProps } = getItemProps({ index });
+                return <Chip key={key} label={value} size="small" variant="outlined" {...itemProps} />;
               })
             }
             renderInput={(params) => (
@@ -117,5 +117,5 @@ export function ArticleDetails({ control, clinics, article }: Props) {
         </Stack>
       )}
     </Paper>
-  )
+  );
 }

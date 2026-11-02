@@ -1,1 +1,1 @@
-export { AiFeaturesPage } from './AiFeaturesPage'
+export { AiFeaturesPage } from './AiFeaturesPage';

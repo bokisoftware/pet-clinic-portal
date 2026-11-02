@@ -1,15 +1,15 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireRole } from '../common/auth.js';
 import {
   AdministratorListResponse,
   AdministratorResponse,
   GrantAdministratorBody,
-} from '../schemas/administrators.schema.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import type { AdministratorsService, AdministratorView } from '../services/administrators.service.js'
+} from '../schemas/administrators.schema.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import type { AdministratorsService, AdministratorView } from '../services/administrators.service.js';
 
 function toAdministrator(user: AdministratorView) {
-  return { id: user.id, displayName: user.displayName, email: user.email, clinicId: user.clinicId }
+  return { id: user.id, displayName: user.displayName, email: user.email, clinicId: user.clinicId };
 }
 
 export function administratorsController(service: AdministratorsService): FastifyPluginAsyncTypebox {
@@ -26,7 +26,7 @@ export function administratorsController(service: AdministratorsService): Fastif
         },
       },
       async (request) => (await service.list(request.user)).map(toAdministrator),
-    )
+    );
 
     app.post(
       '',
@@ -42,7 +42,7 @@ export function administratorsController(service: AdministratorsService): Fastif
       },
       async (request, reply) =>
         reply.status(201).send(toAdministrator(await service.grant(request.user, request.body.email))),
-    )
+    );
 
     app.delete(
       '/:id',
@@ -57,10 +57,10 @@ export function administratorsController(service: AdministratorsService): Fastif
         },
       },
       async (request, reply) => {
-        await service.revoke(request.user, request.params.id)
-        app.activeUsers.forget(request.params.id)
-        return reply.status(200).send((await service.list(request.user)).map(toAdministrator))
+        await service.revoke(request.user, request.params.id);
+        app.activeUsers.forget(request.params.id);
+        return reply.status(200).send((await service.list(request.user)).map(toAdministrator));
       },
-    )
-  }
+    );
+  };
 }

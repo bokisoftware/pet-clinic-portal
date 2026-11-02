@@ -1,1 +1,1 @@
-export { RecordFormDialog } from './RecordFormDialog'
+export { RecordFormDialog } from './RecordFormDialog';

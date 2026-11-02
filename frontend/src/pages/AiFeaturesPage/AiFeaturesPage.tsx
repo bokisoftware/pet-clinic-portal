@@ -1,22 +1,22 @@
-import './AiFeaturesPage.css'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink } from 'react-router'
-import { PublicPage } from '../../components/PublicPage'
+import './AiFeaturesPage.css';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink } from 'react-router';
+import { PublicPage } from '../../components/PublicPage';
 
-export type AiFeatureRole = 'owner' | 'vet' | 'admin' | 'api'
+export type AiFeatureRole = 'owner' | 'vet' | 'admin' | 'api';
 
-export type AiFeature = { title: string; where: string; role: AiFeatureRole; body: string }
+export type AiFeature = { title: string; where: string; role: AiFeatureRole; body: string };
 
 const ROLE_LABEL: Record<AiFeatureRole, string> = {
   owner: 'Pet owner',
   vet: 'Vet',
   admin: 'Admin',
   api: 'Every booking',
-}
+};
 
 export const AI_FEATURES: readonly AiFeature[] = [
   {
@@ -103,7 +103,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     role: 'admin',
     body: 'Questions in plain words answered from the clinic’s data through a read-only query tool.',
   },
-]
+];
 
 const MODEL_NOTES: string[] = [
   'In development the api talks to a local llama.cpp server; in the hosted demo it uses OpenRouter.',
@@ -111,7 +111,7 @@ const MODEL_NOTES: string[] = [
   'When the budget is spent or the model fails, the feature answers with canned text and says so.',
   'Every prompt lives in backend/src/common/ai/prompts, one file per agent.',
   'Dictation runs in the browser and uses no model at all.',
-]
+];
 
 export function AiFeaturesPage() {
   return (
@@ -163,5 +163,5 @@ export function AiFeaturesPage() {
         </Link>
       </Stack>
     </PublicPage>
-  )
+  );
 }

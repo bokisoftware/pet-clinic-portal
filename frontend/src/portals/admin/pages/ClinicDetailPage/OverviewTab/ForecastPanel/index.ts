@@ -1,1 +1,1 @@
-export { ForecastPanel } from './ForecastPanel'
+export { ForecastPanel } from './ForecastPanel';

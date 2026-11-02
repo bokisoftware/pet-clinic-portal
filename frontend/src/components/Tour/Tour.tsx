@@ -1,38 +1,38 @@
-import './Tour.css'
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import Paper from '@mui/material/Paper'
-import Popper from '@mui/material/Popper'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import CloseIcon from '@mui/icons-material/Close'
-import clsx from 'clsx'
-import { cssVars, type CssVars } from '../../lib/cssVars'
-import type { TourStep } from '../../lib/tours'
+import './Tour.css';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Paper from '@mui/material/Paper';
+import Popper from '@mui/material/Popper';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import CloseIcon from '@mui/icons-material/Close';
+import clsx from 'clsx';
+import { cssVars, type CssVars } from '../../lib/cssVars';
+import type { TourStep } from '../../lib/tours';
 
 type Props = {
-  steps: TourStep[]
-  index: number
-  onIndex: (index: number) => void
-  onFinish: () => void
-  onSkip: () => void
-  docked?: boolean
-}
+  steps: TourStep[];
+  index: number;
+  onIndex: (index: number) => void;
+  onFinish: () => void;
+  onSkip: () => void;
+  docked?: boolean;
+};
 
-type Box = { top: number; left: number; width: number; height: number }
+type Box = { top: number; left: number; width: number; height: number };
 
-const FIND_ATTEMPTS = 20
-const FIND_INTERVAL_MS = 50
-const SPOTLIGHT_PAD = 6
+const FIND_ATTEMPTS = 20;
+const FIND_INTERVAL_MS = 50;
+const SPOTLIGHT_PAD = 6;
 
-type Band = { side: 'top' | 'left' | 'right' | 'bottom'; vars: CssVars }
+type Band = { side: 'top' | 'left' | 'right' | 'bottom'; vars: CssVars };
 
 function dimBands(box: Box | null): Band[] {
-  const top = box ? Math.max(0, box.top - SPOTLIGHT_PAD) : 0
-  const left = box ? Math.max(0, box.left - SPOTLIGHT_PAD) : 0
-  const right = box ? box.left + box.width + SPOTLIGHT_PAD : 0
-  const bottom = box ? box.top + box.height + SPOTLIGHT_PAD : 0
+  const top = box ? Math.max(0, box.top - SPOTLIGHT_PAD) : 0;
+  const left = box ? Math.max(0, box.left - SPOTLIGHT_PAD) : 0;
+  const right = box ? box.left + box.width + SPOTLIGHT_PAD : 0;
+  const bottom = box ? box.top + box.height + SPOTLIGHT_PAD : 0;
   return [
     {
       side: 'top',
@@ -65,76 +65,76 @@ function dimBands(box: Box | null): Band[] {
         '--band-height': `${bottom - top}px`,
       },
     },
-  ]
+  ];
 }
 
 function boxOf(element: Element | null): Box | null {
-  if (!element) return null
-  const rect = element.getBoundingClientRect()
-  return { top: rect.top, left: rect.left, width: rect.width, height: rect.height }
+  if (!element) return null;
+  const rect = element.getBoundingClientRect();
+  return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
 }
 
 export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }: Props) {
-  const step = steps[index]
-  const titleId = useId()
-  const bodyId = useId()
-  const card = useRef<HTMLDivElement | null>(null)
-  const [anchor, setAnchor] = useState<Element | null>(null)
-  const [box, setBox] = useState<Box | null>(null)
-  const [arrow, setArrow] = useState<HTMLSpanElement | null>(null)
-  const last = index === steps.length - 1
+  const step = steps[index];
+  const titleId = useId();
+  const bodyId = useId();
+  const card = useRef<HTMLDivElement | null>(null);
+  const [anchor, setAnchor] = useState<Element | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const [arrow, setArrow] = useState<HTMLSpanElement | null>(null);
+  const last = index === steps.length - 1;
 
   useEffect(() => {
     if (!step?.target) {
-      setAnchor(null)
-      setBox(null)
-      return
+      setAnchor(null);
+      setBox(null);
+      return;
     }
-    const selector = step.target
-    let attempts = 0
+    const selector = step.target;
+    let attempts = 0;
     const timer = window.setInterval(() => {
-      attempts += 1
-      const found = [...document.querySelectorAll(selector)].find((el) => el.getClientRects().length > 0)
+      attempts += 1;
+      const found = [...document.querySelectorAll(selector)].find((el) => el.getClientRects().length > 0);
       if (found || attempts >= FIND_ATTEMPTS) {
-        window.clearInterval(timer)
-        if (found) found.scrollIntoView?.({ block: 'nearest' })
-        setAnchor(found ?? null)
-        setBox(boxOf(found ?? null))
+        window.clearInterval(timer);
+        if (found) found.scrollIntoView?.({ block: 'nearest' });
+        setAnchor(found ?? null);
+        setBox(boxOf(found ?? null));
       }
-    }, FIND_INTERVAL_MS)
-    return () => window.clearInterval(timer)
-  }, [step?.target])
+    }, FIND_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [step?.target]);
 
   useEffect(() => {
-    if (!anchor) return
-    const follow = () => setBox(boxOf(anchor))
-    window.addEventListener('resize', follow)
-    window.addEventListener('scroll', follow, true)
+    if (!anchor) return;
+    const follow = () => setBox(boxOf(anchor));
+    window.addEventListener('resize', follow);
+    window.addEventListener('scroll', follow, true);
     return () => {
-      window.removeEventListener('resize', follow)
-      window.removeEventListener('scroll', follow, true)
-    }
-  }, [anchor])
+      window.removeEventListener('resize', follow);
+      window.removeEventListener('scroll', follow, true);
+    };
+  }, [anchor]);
 
   useEffect(() => {
-    card.current?.focus({ preventScroll: true })
-  }, [index])
+    card.current?.focus({ preventScroll: true });
+  }, [index]);
 
   useEffect(() => {
     function onEscape(event: globalThis.KeyboardEvent) {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      onSkip()
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      onSkip();
     }
-    document.addEventListener('keydown', onEscape)
-    return () => document.removeEventListener('keydown', onEscape)
-  }, [onSkip])
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [onSkip]);
 
-  if (!step) return null
+  if (!step) return null;
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'ArrowRight' && !last) onIndex(index + 1)
-    else if (event.key === 'ArrowLeft' && index > 0) onIndex(index - 1)
+    if (event.key === 'ArrowRight' && !last) onIndex(index + 1);
+    else if (event.key === 'ArrowLeft' && index > 0) onIndex(index - 1);
   }
 
   const content = (
@@ -200,7 +200,7 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
         </Stack>
       </Stack>
     </Paper>
-  )
+  );
 
   return (
     <div className="tour" data-testid="tour">
@@ -246,5 +246,5 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
         <div className="tour-centre">{content}</div>
       )}
     </div>
-  )
+  );
 }

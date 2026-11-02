@@ -1,5 +1,5 @@
-import { Type, type Static } from '@sinclair/typebox'
-import { AdminClinicId, DateOnly, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js'
+import { Type, type Static } from '@sinclair/typebox';
+import { AdminClinicId, DateOnly, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js';
 
 export const RecordKindSchema = Type.Union([
   Type.Literal('weight'),
@@ -11,13 +11,13 @@ export const RecordKindSchema = Type.Union([
   Type.Literal('imaging'),
   Type.Literal('procedure'),
   Type.Literal('allergy'),
-])
-export type RecordKind = Static<typeof RecordKindSchema>
+]);
+export type RecordKind = Static<typeof RecordKindSchema>;
 
 export const WeightData = Type.Object(
   { kg: Type.Number({ exclusiveMinimum: 0, maximum: 500 }) },
   { $id: 'WeightData' },
-)
+);
 
 export const VaccinationData = Type.Object(
   {
@@ -25,7 +25,7 @@ export const VaccinationData = Type.Object(
     nextDueAt: Type.Optional(DateOnly),
   },
   { $id: 'VaccinationData' },
-)
+);
 
 export const MedicationData = Type.Object(
   {
@@ -34,13 +34,13 @@ export const MedicationData = Type.Object(
     durationDays: Type.Optional(Type.Integer({ minimum: 1, maximum: 3650 })),
   },
   { $id: 'MedicationData' },
-)
+);
 
 export const VisitMedication = Type.Object({
   name: Type.String({ minLength: 1, maxLength: 120 }),
   dosage: Type.String({ minLength: 1, maxLength: 200 }),
   durationDays: Type.Optional(Type.Integer({ minimum: 1, maximum: 3650 })),
-})
+});
 
 export const VisitData = Type.Object(
   {
@@ -49,12 +49,12 @@ export const VisitData = Type.Object(
     followUpAt: Type.Optional(DateOnly),
   },
   { $id: 'VisitData' },
-)
+);
 
 export const NoteData = Type.Object(
   { text: Type.String({ minLength: 1, maxLength: 2000 }) },
   { $id: 'NoteData' },
-)
+);
 
 export const LabData = Type.Object(
   {
@@ -65,7 +65,7 @@ export const LabData = Type.Object(
     flag: Type.Optional(Type.Union([Type.Literal('low'), Type.Literal('normal'), Type.Literal('high')])),
   },
   { $id: 'LabData' },
-)
+);
 
 export const ImagingData = Type.Object(
   {
@@ -80,7 +80,7 @@ export const ImagingData = Type.Object(
     findings: Type.String({ minLength: 1, maxLength: 2000 }),
   },
   { $id: 'ImagingData' },
-)
+);
 
 export const ProcedureData = Type.Object(
   {
@@ -88,7 +88,7 @@ export const ProcedureData = Type.Object(
     notes: Type.Optional(Type.String({ maxLength: 2000 })),
   },
   { $id: 'ProcedureData' },
-)
+);
 
 export const AllergyData = Type.Object(
   {
@@ -97,13 +97,13 @@ export const AllergyData = Type.Object(
     severity: Type.Union([Type.Literal('mild'), Type.Literal('moderate'), Type.Literal('severe')]),
   },
   { $id: 'AllergyData' },
-)
+);
 
-export type WeightDataT = Static<typeof WeightData>
-export type VaccinationDataT = Static<typeof VaccinationData>
-export type MedicationDataT = Static<typeof MedicationData>
-export type VisitDataT = Static<typeof VisitData>
-export type NoteDataT = Static<typeof NoteData>
+export type WeightDataT = Static<typeof WeightData>;
+export type VaccinationDataT = Static<typeof VaccinationData>;
+export type MedicationDataT = Static<typeof MedicationData>;
+export type VisitDataT = Static<typeof VisitData>;
+export type NoteDataT = Static<typeof NoteData>;
 
 export const RECORD_DATA_SCHEMAS = {
   weight: WeightData,
@@ -115,7 +115,7 @@ export const RECORD_DATA_SCHEMAS = {
   imaging: ImagingData,
   procedure: ProcedureData,
   allergy: AllergyData,
-} as const
+} as const;
 
 export const RecordDataSchema = Type.Union([
   WeightData,
@@ -127,13 +127,13 @@ export const RecordDataSchema = Type.Union([
   ImagingData,
   ProcedureData,
   AllergyData,
-])
+]);
 
 export const CreateRecordBody = Type.Object({
   kind: RecordKindSchema,
   occurredAt: DateTime,
   data: RecordDataSchema,
-})
+});
 
 export const RecordResponse = Type.Object(
   {
@@ -148,23 +148,23 @@ export const RecordResponse = Type.Object(
     createdAt: DateTimeOut,
   },
   { $id: 'Record' },
-)
+);
 
-export const RecordListResponse = Type.Array(RecordResponse)
+export const RecordListResponse = Type.Array(RecordResponse);
 
 export const RecordsQuery = Type.Object({
   clinicId: AdminClinicId,
-})
+});
 
 export const RefineNotesBody = Type.Object({
   notes: Type.String({ minLength: 1, maxLength: 10_000 }),
   format: Type.Union([Type.Literal('prose'), Type.Literal('soap')]),
-})
+});
 
-export const RefinedNotesResponse = Type.Object({ refined: Type.String() })
+export const RefinedNotesResponse = Type.Object({ refined: Type.String() });
 
-export const StructureNotesBody = Type.Object({ rawNotes: Type.String({ minLength: 1, maxLength: 10_000 }) })
+export const StructureNotesBody = Type.Object({ rawNotes: Type.String({ minLength: 1, maxLength: 10_000 }) });
 
-export const RecordExplanationParams = Type.Object({ id: Id, recordId: Id })
+export const RecordExplanationParams = Type.Object({ id: Id, recordId: Id });
 
-export const RecordExplanationResponse = Type.Object({ text: Type.String() }, { $id: 'RecordExplanation' })
+export const RecordExplanationResponse = Type.Object({ text: Type.String() }, { $id: 'RecordExplanation' });

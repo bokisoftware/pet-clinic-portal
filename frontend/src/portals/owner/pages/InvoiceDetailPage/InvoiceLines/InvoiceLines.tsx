@@ -1,20 +1,20 @@
-import './InvoiceLines.css'
-import Paper from '@mui/material/Paper'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableFooter from '@mui/material/TableFooter'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import { formatCents, type InvoiceDetail } from '../../../../../api/billing'
+import './InvoiceLines.css';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableFooter from '@mui/material/TableFooter';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import { formatCents, type InvoiceDetail } from '../../../../../api/billing';
 
-import { usePhone } from '../../../../../lib/usePhone'
+import { usePhone } from '../../../../../lib/usePhone';
 
-type Props = { invoice: InvoiceDetail }
+type Props = { invoice: InvoiceDetail };
 
 export function InvoiceLines({ invoice }: Props) {
-  const phone = usePhone()
+  const phone = usePhone();
   return (
     <TableContainer component={Paper} variant="outlined" className="invoice-lines table-scroll">
       <Table size="small">
@@ -61,5 +61,5 @@ export function InvoiceLines({ invoice }: Props) {
         </TableFooter>
       </Table>
     </TableContainer>
-  )
+  );
 }

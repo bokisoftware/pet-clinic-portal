@@ -1,14 +1,14 @@
-import './HoursSection.css'
-import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Stack from '@mui/material/Stack'
-import Switch from '@mui/material/Switch'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import type { Clinic, OpeningHours, UpdateClinicInput } from '../../../../../api/types'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { useSaveBarForm } from '../../../../../lib/saveBarForm'
+import './HoursSection.css';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import type { Clinic, OpeningHours, UpdateClinicInput } from '../../../../../api/types';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
 export const WEEK = [
   ['mon', 'Monday'],
@@ -18,48 +18,48 @@ export const WEEK = [
   ['fri', 'Friday'],
   ['sat', 'Saturday'],
   ['sun', 'Sunday'],
-] as const
+] as const;
 
-type Day = (typeof WEEK)[number][0]
-type DayValues = { open: boolean; from: string; to: string }
-type Values = Record<Day, DayValues>
+type Day = (typeof WEEK)[number][0];
+type DayValues = { open: boolean; from: string; to: string };
+type Values = Record<Day, DayValues>;
 
-const DEFAULT_SPAN = { from: '09:00', to: '17:00' }
+const DEFAULT_SPAN = { from: '09:00', to: '17:00' };
 
 export function toHoursValues(hours: OpeningHours): Values {
-  const values = {} as Values
+  const values = {} as Values;
   for (const [day] of WEEK) {
-    const span = hours[day]
-    values[day] = span ? { open: true, from: span.open, to: span.close } : { open: false, ...DEFAULT_SPAN }
+    const span = hours[day];
+    values[day] = span ? { open: true, from: span.open, to: span.close } : { open: false, ...DEFAULT_SPAN };
   }
-  return values
+  return values;
 }
 
 export function toOpeningHours(values: Values): OpeningHours {
-  const hours = {} as OpeningHours
+  const hours = {} as OpeningHours;
   for (const [day] of WEEK) {
-    const value = values[day]
-    hours[day] = value.open ? { open: value.from, close: value.to } : null
+    const value = values[day];
+    hours[day] = value.open ? { open: value.from, close: value.to } : null;
   }
-  return hours
+  return hours;
 }
 
-type Props = { clinic: Clinic; canEdit: boolean; onSave: (patch: UpdateClinicInput) => Promise<void> }
+type Props = { clinic: Clinic; canEdit: boolean; onSave: (patch: UpdateClinicInput) => Promise<void> };
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
-  const form = useForm<Values>({ defaultValues: toHoursValues(clinic.openingHours) })
+  const form = useForm<Values>({ defaultValues: toHoursValues(clinic.openingHours) });
 
   useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toHoursValues(clinic.openingHours))
-  }, [clinic, form])
+    if (!form.formState.isDirty) form.reset(toHoursValues(clinic.openingHours));
+  }, [clinic, form]);
 
-  useSaveBarForm('hours', form, async (values) => onSave({ openingHours: toOpeningHours(values) }))
+  useSaveBarForm('hours', form, async (values) => onSave({ openingHours: toOpeningHours(values) }));
 
   return (
     <SettingsSection id="hours" title="Opening hours">
       <Stack className="hours-section">
         {WEEK.map(([day, label]) => {
-          const open = form.watch(`${day}.open`)
+          const open = form.watch(`${day}.open`);
           return (
             <Stack direction="row" key={day} className="day" data-testid={`hours-${day}`}>
               <Typography className="day-name">{label}</Typography>
@@ -118,10 +118,10 @@ export function HoursSection({ clinic, canEdit, onSave }: Props) {
                 <Typography className="closed">Closed</Typography>
               )}
             </Stack>
-          )
+          );
         })}
         {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
       </Stack>
     </SettingsSection>
-  )
+  );
 }

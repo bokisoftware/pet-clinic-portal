@@ -29,7 +29,7 @@ function walk(dir) {
         problems.push(`${rel}: missing index.ts`)
       } else {
         const index = readFileSync(join(dir, 'index.ts'), 'utf8').trim()
-        const expected = `export { ${name} } from './${name}'`
+        const expected = `export { ${name} } from './${name}';`
         if (index !== expected) problems.push(`${rel}/index.ts: must contain exactly: ${expected}`)
       }
     }

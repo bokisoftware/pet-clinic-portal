@@ -1,1 +1,1 @@
-export { ActivatePage } from './ActivatePage'
+export { ActivatePage } from './ActivatePage';

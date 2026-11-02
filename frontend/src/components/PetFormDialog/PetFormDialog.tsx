@@ -1,41 +1,41 @@
-import './PetFormDialog.css'
-import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client'
-import type { CreatePetInput, Pet } from '../../api/types'
-import { petFormValues, toPetInput, type PetFormValues } from '../../lib/petForm'
-import { FormSheet } from '../FormSheet'
-import { PetFields } from '../PetFields'
+import './PetFormDialog.css';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
+import type { CreatePetInput, Pet } from '../../api/types';
+import { petFormValues, toPetInput, type PetFormValues } from '../../lib/petForm';
+import { FormSheet } from '../FormSheet';
+import { PetFields } from '../PetFields';
 
 type Props = {
-  open: boolean
-  pet?: Pet
-  onSubmit: (values: CreatePetInput) => Promise<void>
-  onClose: () => void
-}
+  open: boolean;
+  pet?: Pet;
+  onSubmit: (values: CreatePetInput) => Promise<void>;
+  onClose: () => void;
+};
 
 export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
-  const form = useForm<PetFormValues>({ defaultValues: petFormValues(pet) })
-  const rootError = form.formState.errors.root?.message
+  const form = useForm<PetFormValues>({ defaultValues: petFormValues(pet) });
+  const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {
-    if (open) form.reset(petFormValues(pet))
-  }, [open, pet, form])
+    if (open) form.reset(petFormValues(pet));
+  }, [open, pet, form]);
 
   async function submit(values: PetFormValues) {
     try {
-      await onSubmit(toPetInput(values))
-      onClose()
+      await onSubmit(toPetInput(values));
+      onClose();
     } catch (err) {
-      const details = fieldErrorsOf(err)
+      const details = fieldErrorsOf(err);
       for (const d of details) {
-        if (d.path in values) form.setError(d.path as keyof PetFormValues, { message: d.message })
+        if (d.path in values) form.setError(d.path as keyof PetFormValues, { message: d.message });
       }
       if (details.length === 0) {
         form.setError('root', {
           message: errorMessage(err, SAVE_FAILED),
-        })
+        });
       }
     }
   }
@@ -60,5 +60,5 @@ export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
         </Alert>
       )}
     </FormSheet>
-  )
+  );
 }

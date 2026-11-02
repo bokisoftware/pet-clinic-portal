@@ -1,58 +1,58 @@
-import './HomeCareSheet.css'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import { errorMessage, SAVE_FAILED } from '../../../../../api/client'
-import { useHomeCareDraft } from '../../../../../api/hooks/useAppointmentAi'
-import { useCreateRecord } from '../../../../../api/hooks/useRecords'
-import type { Appointment } from '../../../../../api/types'
-import { DemoWarning } from '../../../../../components/DemoWarning'
-import { FormSheet } from '../../../../../components/FormSheet'
+import './HomeCareSheet.css';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
+import { useHomeCareDraft } from '../../../../../api/hooks/useAppointmentAi';
+import { useCreateRecord } from '../../../../../api/hooks/useRecords';
+import type { Appointment } from '../../../../../api/types';
+import { DemoWarning } from '../../../../../components/DemoWarning';
+import { FormSheet } from '../../../../../components/FormSheet';
 
-type Props = { appointment: Appointment; open: boolean; onClose: () => void; onSent: () => void }
+type Props = { appointment: Appointment; open: boolean; onClose: () => void; onSent: () => void };
 
-export const HOME_CARE_MAX_CHARS = 2000
+export const HOME_CARE_MAX_CHARS = 2000;
 
 export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
-  const draft = useHomeCareDraft(appointment.id)
-  const createRecord = useCreateRecord(appointment.petId)
-  const [text, setText] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const requestDraft = draft.mutate
-  const drafted = useRef(false)
+  const draft = useHomeCareDraft(appointment.id);
+  const createRecord = useCreateRecord(appointment.petId);
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const requestDraft = draft.mutate;
+  const drafted = useRef(false);
 
   useEffect(() => {
     if (!open) {
-      drafted.current = false
-      return
+      drafted.current = false;
+      return;
     }
-    if (drafted.current) return
-    drafted.current = true
-    setText('')
-    setError(null)
-    requestDraft(undefined, { onSuccess: (result) => setText(result.text) })
-  }, [open, requestDraft])
+    if (drafted.current) return;
+    drafted.current = true;
+    setText('');
+    setError(null);
+    requestDraft(undefined, { onSuccess: (result) => setText(result.text) });
+  }, [open, requestDraft]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const body = text.trim()
-    if (!body) return
-    setError(null)
+    event.preventDefault();
+    const body = text.trim();
+    if (!body) return;
+    setError(null);
     try {
-      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString()
-      await createRecord.mutateAsync({ kind: 'note', occurredAt, data: { text: body } })
-      onSent()
+      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
+      await createRecord.mutateAsync({ kind: 'note', occurredAt, data: { text: body } });
+      onSent();
     } catch (err) {
-      setError(errorMessage(err, SAVE_FAILED))
+      setError(errorMessage(err, SAVE_FAILED));
     }
   }
 
-  const drafting = draft.isPending
-  const tooLong = text.length > HOME_CARE_MAX_CHARS
+  const drafting = draft.isPending;
+  const tooLong = text.length > HOME_CARE_MAX_CHARS;
 
   return (
     <FormSheet
@@ -120,5 +120,5 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
         )}
       </Box>
     </FormSheet>
-  )
+  );
 }

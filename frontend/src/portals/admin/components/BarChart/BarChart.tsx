@@ -1,24 +1,24 @@
-import './BarChart.css'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import Tooltip from '@mui/material/Tooltip'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../charts/chartScale'
-import { useElementWidth } from '../../charts/useElementWidth'
-import { ChartLegend } from '../ChartLegend'
+import './BarChart.css';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../charts/chartScale';
+import { useElementWidth } from '../../charts/useElementWidth';
+import { ChartLegend } from '../ChartLegend';
 
-export type BarSeries = { key: string; label: string; tone: 'primary' | 'muted'; values: (number | null)[] }
+export type BarSeries = { key: string; label: string; tone: 'primary' | 'muted'; values: (number | null)[] };
 
 type Props = {
-  categories: string[]
-  series: BarSeries[]
-  formatValue: (value: number) => string
-  formatTick?: ((value: number) => string) | undefined
-  tooltipTitles?: string[] | undefined
-  label: string
-  testId: string
-}
+  categories: string[];
+  series: BarSeries[];
+  formatValue: (value: number) => string;
+  formatTick?: ((value: number) => string) | undefined;
+  tooltipTitles?: string[] | undefined;
+  label: string;
+  testId: string;
+};
 
 export function BarChart({
   categories,
@@ -29,15 +29,15 @@ export function BarChart({
   label,
   testId,
 }: Props) {
-  const { ref, width } = useElementWidth<HTMLDivElement>()
-  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right)
-  const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom
-  const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0))))
-  const band = categories.length ? plotWidth / categories.length : 0
-  const groupWidth = Math.min(band * 0.72, 56)
-  const barWidth = series.length ? Math.max(2, (groupWidth - (series.length - 1) * 2) / series.length) : 0
-  const every = labelEvery(categories.length, plotWidth, 36)
-  const y = (value: number) => MARGIN.top + plotHeight - (value / max) * plotHeight
+  const { ref, width } = useElementWidth<HTMLDivElement>();
+  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
+  const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom;
+  const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v ?? 0))));
+  const band = categories.length ? plotWidth / categories.length : 0;
+  const groupWidth = Math.min(band * 0.72, 56);
+  const barWidth = series.length ? Math.max(2, (groupWidth - (series.length - 1) * 2) / series.length) : 0;
+  const every = labelEvery(categories.length, plotWidth, 36);
+  const y = (value: number) => MARGIN.top + plotHeight - (value / max) * plotHeight;
 
   return (
     <Stack className="bar-chart" data-testid={testId}>
@@ -58,12 +58,12 @@ export function BarChart({
               </g>
             ))}
             {categories.map((category, index) => {
-              const x0 = MARGIN.left + index * band + (band - groupWidth) / 2
+              const x0 = MARGIN.left + index * band + (band - groupWidth) / 2;
               return (
                 <g key={category}>
                   {series.map((s, seriesIndex) => {
-                    const value = s.values[index]
-                    if (value === null || value === undefined || value <= 0) return null
+                    const value = s.values[index];
+                    if (value === null || value === undefined || value <= 0) return null;
                     return (
                       <rect
                         key={s.key}
@@ -74,7 +74,7 @@ export function BarChart({
                         height={Math.max(1, y(0) - y(value))}
                         rx={Math.min(3, barWidth / 2)}
                       />
-                    )
+                    );
                   })}
                   {index % every === 0 && (
                     <text
@@ -111,12 +111,12 @@ export function BarChart({
                     />
                   </Tooltip>
                 </g>
-              )
+              );
             })}
             <line className="axis" x1={MARGIN.left} x2={width - MARGIN.right} y1={y(0)} y2={y(0)} />
           </svg>
         )}
       </Box>
     </Stack>
-  )
+  );
 }

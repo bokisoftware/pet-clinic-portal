@@ -1,29 +1,29 @@
-import './SignupPage.css'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Autocomplete from '@mui/material/Autocomplete'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink, useNavigate } from 'react-router'
-import type { SignupInput } from '../../api/hooks/useAuthApi'
-import { homeFor } from '../../auth/store'
-import { useAuth } from '../../auth/useAuth'
-import { applyServerErrors } from '../../lib/saveBarForm'
-import { DemoCallout } from '../../components/DemoCallout'
-import { PublicPage } from '../../components/PublicPage'
+import './SignupPage.css';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink, useNavigate } from 'react-router';
+import type { SignupInput } from '../../api/hooks/useAuthApi';
+import { homeFor } from '../../auth/store';
+import { useAuth } from '../../auth/useAuth';
+import { applyServerErrors } from '../../lib/saveBarForm';
+import { DemoCallout } from '../../components/DemoCallout';
+import { PublicPage } from '../../components/PublicPage';
 
-const TIME_ZONES = Intl.supportedValuesOf('timeZone')
+const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
 function browserTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 export function SignupPage() {
-  const { signup } = useAuth()
-  const navigate = useNavigate()
+  const { signup } = useAuth();
+  const navigate = useNavigate();
   const form = useForm<SignupInput>({
     defaultValues: {
       clinicName: '',
@@ -33,7 +33,7 @@ export function SignupPage() {
       email: '',
       password: '',
     },
-  })
+  });
 
   async function submit(values: SignupInput) {
     try {
@@ -43,10 +43,10 @@ export function SignupPage() {
         address: values.address.trim(),
         displayName: values.displayName.trim(),
         email: values.email.trim(),
-      })
-      void navigate(homeFor(me), { replace: true })
+      });
+      void navigate(homeFor(me), { replace: true });
     } catch (error) {
-      applyServerErrors(form, error)
+      applyServerErrors(form, error);
     }
   }
 
@@ -75,7 +75,7 @@ export function SignupPage() {
         />
       )}
     />
-  )
+  );
 
   return (
     <PublicPage className="signup-page" testId="signup-page" width="sm">
@@ -129,5 +129,5 @@ export function SignupPage() {
         </Link>
       </Typography>
     </PublicPage>
-  )
+  );
 }

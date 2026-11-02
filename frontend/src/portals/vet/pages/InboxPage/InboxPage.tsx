@@ -1,64 +1,68 @@
-import './InboxPage.css'
-import Box from '@mui/material/Box'
-import Link from '@mui/material/Link'
-import ToggleButton from '@mui/material/ToggleButton'
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
-import { Link as RouterLink, useParams, useSearchParams } from 'react-router'
+import './InboxPage.css';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import {
   draftReplyRequest,
   useConversations,
   useOpenConversation,
   type InboxFilters,
-} from '../../../../api/hooks/useConversations'
-import type { Conversation } from '../../../../api/types'
-import { ConversationList } from '../../../../components/ConversationList'
-import { ConversationThread } from '../../../../components/ConversationThread'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { MessagingWorkspace } from '../../../../components/MessagingWorkspace'
-import { PageHeader } from '../../../../components/PageHeader'
-import { toShortId, toUuid } from '../../../../lib/ids'
-import { ThreadActions } from './ThreadActions'
-import { usePhone } from '../../../../lib/usePhone'
+} from '../../../../api/hooks/useConversations';
+import type { Conversation } from '../../../../api/types';
+import { ConversationList } from '../../../../components/ConversationList';
+import { ConversationThread } from '../../../../components/ConversationThread';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { MessagingWorkspace } from '../../../../components/MessagingWorkspace';
+import { PageHeader } from '../../../../components/PageHeader';
+import { toShortId, toUuid } from '../../../../lib/ids';
+import { ThreadActions } from './ThreadActions';
+import { usePhone } from '../../../../lib/usePhone';
 
-const BASE = '/clinic/inbox'
-const URGENCY_RANK = { urgent: 0, soon: 1, routine: 2 }
+const BASE = '/clinic/inbox';
+const URGENCY_RANK = { urgent: 0, soon: 1, routine: 2 };
 
 function urgentFirst(conversations: Conversation[]): Conversation[] {
   const rank = (conversation: Conversation) =>
-    conversation.triage ? URGENCY_RANK[conversation.triage.urgency] : URGENCY_RANK.routine
-  return [...conversations].sort((a, b) => rank(a) - rank(b))
+    conversation.triage ? URGENCY_RANK[conversation.triage.urgency] : URGENCY_RANK.routine;
+  return [...conversations].sort((a, b) => rank(a) - rank(b));
 }
 
 function counterpartOf(conversation: Conversation): string {
   return conversation.assignedVet
     ? `${conversation.owner.displayName} → ${conversation.assignedVet.displayName}`
-    : conversation.owner.displayName
+    : conversation.owner.displayName;
 }
 
 export function InboxPage() {
-  const { conversationId } = useParams()
-  const selectedId = conversationId ? toUuid(conversationId) : undefined
-  const [params, setParams] = useSearchParams()
-  const phone = usePhone()
-  const status = params.get('status') === 'closed' ? 'closed' : 'open'
-  const mine = params.get('mine') === '1'
-  const unreadOnly = params.get('unread') === '1'
-  const urgent = params.get('urgent') === '1'
-  const filters: InboxFilters = { status, ...(mine ? { mine } : {}), ...(unreadOnly ? { unread: true } : {}) }
-  const conversations = useConversations(filters)
-  const { detail, send, sendPhoto } = useOpenConversation(selectedId)
-  const search = params.toString()
+  const { conversationId } = useParams();
+  const selectedId = conversationId ? toUuid(conversationId) : undefined;
+  const [params, setParams] = useSearchParams();
+  const phone = usePhone();
+  const status = params.get('status') === 'closed' ? 'closed' : 'open';
+  const mine = params.get('mine') === '1';
+  const unreadOnly = params.get('unread') === '1';
+  const urgent = params.get('urgent') === '1';
+  const filters: InboxFilters = {
+    status,
+    ...(mine ? { mine } : {}),
+    ...(unreadOnly ? { unread: true } : {}),
+  };
+  const conversations = useConversations(filters);
+  const { detail, send, sendPhoto } = useOpenConversation(selectedId);
+  const search = params.toString();
 
   function set(key: string, value: string | null) {
-    const next = new URLSearchParams(params)
-    if (value === null) next.delete(key)
-    else next.set(key, value)
-    setParams(next, { replace: true })
+    const next = new URLSearchParams(params);
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
   }
 
-  const withSearch = (path: string) => (search ? `${path}?${search}` : path)
-  const hrefFor = (conversation: Conversation) => withSearch(`${BASE}/${toShortId(conversation.id)}`)
+  const withSearch = (path: string) => (search ? `${path}?${search}` : path);
+  const hrefFor = (conversation: Conversation) => withSearch(`${BASE}/${toShortId(conversation.id)}`);
 
   const thread =
     selectedId === undefined ? null : detail.isPending ? (
@@ -92,7 +96,7 @@ export function InboxPage() {
         onSendPhoto={sendPhoto}
         onDraft={() => draftReplyRequest(detail.data.conversation.id)}
       />
-    )
+    );
 
   const toolbar = (
     <>
@@ -138,7 +142,7 @@ export function InboxPage() {
         Urgent first
       </ToggleButton>
     </>
-  )
+  );
 
   return (
     <Box component="section" className="inbox-page" data-testid="inbox-page">
@@ -165,5 +169,5 @@ export function InboxPage() {
         />
       )}
     </Box>
-  )
+  );
 }

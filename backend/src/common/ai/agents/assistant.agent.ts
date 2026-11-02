@@ -1,13 +1,13 @@
-import { Type } from '@sinclair/typebox'
-import { Value } from '@sinclair/typebox/value'
-import type { InvoiceFact } from '../../billing-client.js'
-import { UpstreamError } from '../../errors.js'
-import { toPlainText } from '../plain-text.js'
-import { interpolate, loadPrompt } from '../prompt.js'
-import type { Message, ModelProvider } from '../provider.js'
-import { describeAgo, withDateFacts } from '../record-facts.js'
-import type { KnowledgeHit, RecordContext } from '../retrieval.js'
-import { parseJson } from './json.js'
+import { Type } from '@sinclair/typebox';
+import { Value } from '@sinclair/typebox/value';
+import type { InvoiceFact } from '../../billing-client.js';
+import { UpstreamError } from '../../errors.js';
+import { toPlainText } from '../plain-text.js';
+import { interpolate, loadPrompt } from '../prompt.js';
+import type { Message, ModelProvider } from '../provider.js';
+import { describeAgo, withDateFacts } from '../record-facts.js';
+import type { KnowledgeHit, RecordContext } from '../retrieval.js';
+import { parseJson } from './json.js';
 
 export const AssistantOutput = Type.Object({
   answer: Type.String({ minLength: 1 }),
@@ -16,30 +16,30 @@ export const AssistantOutput = Type.Object({
   ),
   suggestBooking: Type.Boolean(),
   urgency: Type.Optional(Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')])),
-})
+});
 
-export type ConversationTurn = { question: string; answer: string }
+export type ConversationTurn = { question: string; answer: string };
 
 export type AssistantInput = {
-  question: string
-  history: ConversationTurn[]
-  petName: string
-  species: string
-  clinicName: string
-  today: string
-  chunks: KnowledgeHit[]
-  records: RecordContext[]
-  invoices: InvoiceFact[]
-}
+  question: string;
+  history: ConversationTurn[];
+  petName: string;
+  species: string;
+  clinicName: string;
+  today: string;
+  chunks: KnowledgeHit[];
+  records: RecordContext[];
+  invoices: InvoiceFact[];
+};
 
 export type AssistantAnswer = {
-  answer: string
-  citations: { recordId?: string; articleId?: string }[]
-  suggestBooking: boolean
-  urgency?: 'routine' | 'soon' | 'urgent'
-}
+  answer: string;
+  citations: { recordId?: string; articleId?: string }[];
+  suggestBooking: boolean;
+  urgency?: 'routine' | 'soon' | 'urgent';
+};
 
-export const MAX_HISTORY_TURNS = 4
+export const MAX_HISTORY_TURNS = 4;
 
 export class AssistantAgent {
   constructor(private readonly provider: ModelProvider) {}
@@ -50,11 +50,11 @@ export class AssistantAgent {
       petName: input.petName,
       species: input.species,
       today: input.today,
-    })
+    });
     const history: Message[] = input.history.slice(-MAX_HISTORY_TURNS).flatMap((turn): Message[] => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer },
-    ])
+    ]);
     const context = {
       question: input.question,
       chunks: input.chunks.map((chunk) => ({
@@ -81,19 +81,19 @@ export class AssistantAgent {
         issued: invoice.issuedAt ? describeAgo(invoice.issuedAt.slice(0, 10), input.today) : null,
         paid: invoice.paidAt ? describeAgo(invoice.paidAt.slice(0, 10), input.today) : null,
       })),
-    }
+    };
     const completion = await this.provider.complete({
       system,
       messages: [...history, { role: 'user', content: JSON.stringify(context) }],
       json: AssistantOutput,
-    })
-    const raw: unknown = completion.json ?? parseJson(completion.text)
+    });
+    const raw: unknown = completion.json ?? parseJson(completion.text);
     if (!Value.Check(AssistantOutput, raw))
-      throw new UpstreamError('The assistant returned an unexpected answer shape')
+      throw new UpstreamError('The assistant returned an unexpected answer shape');
     const knownIds = new Set([
       ...input.chunks.map((chunk) => chunk.articleId),
       ...input.records.map((record) => record.id),
-    ])
+    ]);
     const answer: AssistantAnswer = {
       answer: toPlainText(raw.answer),
       citations: raw.citations.filter(
@@ -102,8 +102,8 @@ export class AssistantAgent {
           knownIds.has(citation.articleId ?? citation.recordId ?? ''),
       ),
       suggestBooking: raw.suggestBooking,
-    }
-    if (raw.urgency) answer.urgency = raw.urgency
-    return answer
+    };
+    if (raw.urgency) answer.urgency = raw.urgency;
+    return answer;
   }
 }

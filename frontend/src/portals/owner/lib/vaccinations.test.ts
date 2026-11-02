@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import type { RecordItem } from '../../../api/types'
-import { groupByVisit, vaccinationsOf } from './vaccinations'
+import { describe, expect, it } from 'vitest';
+import type { RecordItem } from '../../../api/types';
+import { groupByVisit, vaccinationsOf } from './vaccinations';
 
 function vaccination(vaccine: string, occurredAt: string, nextDueAt?: string): RecordItem {
   return {
@@ -9,7 +9,7 @@ function vaccination(vaccine: string, occurredAt: string, nextDueAt?: string): R
     kind: 'vaccination',
     occurredAt,
     data: nextDueAt ? { vaccine, nextDueAt } : { vaccine },
-  } as RecordItem
+  } as RecordItem;
 }
 
 describe('vaccinationsOf', () => {
@@ -23,14 +23,14 @@ describe('vaccinationsOf', () => {
         vaccination('Kennel cough', '2026-04-01T10:00:00Z'),
       ],
       '2026-10-31',
-    )
+    );
     expect(result.map((v) => [v.vaccine, v.state])).toEqual([
       ['DHPP', 'overdue'],
       ['rabies', 'due'],
       ['Lepto', 'current'],
-    ])
-  })
-})
+    ]);
+  });
+});
 
 describe('groupByVisit', () => {
   it('joins vaccines of one pet that fall due on the same day', () => {
@@ -41,7 +41,7 @@ describe('groupByVisit', () => {
         vaccination('Lepto', '2025-11-01T10:00:00Z', '2026-11-20'),
       ],
       '2026-10-31',
-    )
-    expect(groupByVisit(due).map((v) => v.vaccine)).toEqual(['Lepto', 'Rabies, DHPP'])
-  })
-})
+    );
+    expect(groupByVisit(due).map((v) => v.vaccine)).toEqual(['Lepto', 'Rabies, DHPP']);
+  });
+});

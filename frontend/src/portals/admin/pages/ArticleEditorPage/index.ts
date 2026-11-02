@@ -1,1 +1,1 @@
-export { ArticleEditorPage } from './ArticleEditorPage'
+export { ArticleEditorPage } from './ArticleEditorPage';

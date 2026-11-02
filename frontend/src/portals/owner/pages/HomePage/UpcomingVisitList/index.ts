@@ -1,1 +1,1 @@
-export { UpcomingVisitList } from './UpcomingVisitList'
+export { UpcomingVisitList } from './UpcomingVisitList';

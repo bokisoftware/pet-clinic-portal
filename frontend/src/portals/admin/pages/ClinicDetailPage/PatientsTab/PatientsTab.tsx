@@ -1,16 +1,16 @@
-import './PatientsTab.css'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { useSearchParams } from 'react-router'
-import { usePatients } from '../../../../../api/hooks/usePatients'
-import { DataTable } from '../../../../../components/DataTable'
-import type { Column } from '../../../../../components/DataTable/DataTable'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { FilterMenu } from '../../../components/FilterMenu'
+import './PatientsTab.css';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { useSearchParams } from 'react-router';
+import { usePatients } from '../../../../../api/hooks/usePatients';
+import { DataTable } from '../../../../../components/DataTable';
+import type { Column } from '../../../../../components/DataTable/DataTable';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { FilterMenu } from '../../../components/FilterMenu';
 
-type PatientRow = NonNullable<ReturnType<typeof usePatients>['data']>[number]
+type PatientRow = NonNullable<ReturnType<typeof usePatients>['data']>[number];
 
 const SPECIES_OPTIONS = [
   { value: 'dog', label: 'Dog' },
@@ -19,15 +19,15 @@ const SPECIES_OPTIONS = [
   { value: 'bird', label: 'Bird' },
   { value: 'reptile', label: 'Reptile' },
   { value: 'other', label: 'Other' },
-]
+];
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
   { value: 'archived', label: 'Archived' },
-]
+];
 
 function speciesLabel(species: string): string {
-  return SPECIES_OPTIONS.find((option) => option.value === species)?.label ?? species
+  return SPECIES_OPTIONS.find((option) => option.value === species)?.label ?? species;
 }
 
 function PetStatus({ row }: { row: PatientRow }) {
@@ -35,7 +35,7 @@ function PetStatus({ row }: { row: PatientRow }) {
     <StatusDot label="archived" tone="neutral" />
   ) : (
     <StatusDot label="active" tone="success" />
-  )
+  );
 }
 
 const COLUMNS: Column<PatientRow>[] = [
@@ -79,20 +79,20 @@ const COLUMNS: Column<PatientRow>[] = [
     sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
     render: (row) => <PetStatus row={row} />,
   },
-]
+];
 
-type Props = { clinicId: string }
+type Props = { clinicId: string };
 
 export function PatientsTab({ clinicId }: Props) {
-  const patients = usePatients(clinicId, true)
-  const [params] = useSearchParams()
-  const species = params.get('species')
-  const status = params.get('petStatus')
+  const patients = usePatients(clinicId, true);
+  const [params] = useSearchParams();
+  const species = params.get('species');
+  const status = params.get('petStatus');
   const rows = (patients.data ?? []).filter(
     (row) =>
       (!species || row.pet.species === species) &&
       (!status || (status === 'archived') === Boolean(row.pet.archivedAt)),
-  )
+  );
 
   return (
     <Stack className="patients-tab" data-testid="patients-table">
@@ -138,5 +138,5 @@ export function PatientsTab({ clinicId }: Props) {
         />
       )}
     </Stack>
-  )
+  );
 }

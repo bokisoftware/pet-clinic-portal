@@ -1,6 +1,6 @@
-import { Type } from '@sinclair/typebox'
-import { AdminClinicId, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js'
-import { RecordResponse } from './records.schema.js'
+import { Type } from '@sinclair/typebox';
+import { AdminClinicId, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js';
+import { RecordResponse } from './records.schema.js';
 
 export const AppointmentStatusSchema = Type.Union([
   Type.Literal('requested'),
@@ -8,13 +8,13 @@ export const AppointmentStatusSchema = Type.Union([
   Type.Literal('completed'),
   Type.Literal('cancelled'),
   Type.Literal('no_show'),
-])
+]);
 
 export const UrgencySchema = Type.Union([
   Type.Literal('routine'),
   Type.Literal('soon'),
   Type.Literal('urgent'),
-])
+]);
 
 export const AppointmentResponse = Type.Object(
   {
@@ -38,9 +38,9 @@ export const AppointmentResponse = Type.Object(
     vetDisplayName: Type.String(),
   },
   { $id: 'Appointment' },
-)
+);
 
-export const AppointmentListResponse = Type.Array(AppointmentResponse)
+export const AppointmentListResponse = Type.Array(AppointmentResponse);
 
 export const CreateAppointmentBody = Type.Object({
   petId: Id,
@@ -48,11 +48,11 @@ export const CreateAppointmentBody = Type.Object({
   startsAt: DateTime,
   durationMinutes: Type.Integer(),
   reason: Type.String({ minLength: 1, maxLength: 500 }),
-})
+});
 
 export const CancelAppointmentBody = Type.Object({
   reason: Type.Optional(Type.String({ maxLength: 500 })),
-})
+});
 
 export const AppointmentsQuery = Type.Object({
   clinicId: AdminClinicId,
@@ -61,11 +61,11 @@ export const AppointmentsQuery = Type.Object({
   status: Type.Optional(AppointmentStatusSchema),
   from: Type.Optional(DateTime),
   to: Type.Optional(DateTime),
-})
+});
 
 export const AppointmentQuery = Type.Object({
   clinicId: AdminClinicId,
-})
+});
 
 export const BriefResponse = Type.Object({
   appointment: AppointmentResponse,
@@ -84,10 +84,10 @@ export const BriefResponse = Type.Object({
       deltaKg: Nullable(Type.Number()),
     }),
   ),
-})
+});
 
-export const SynopsisResponse = Type.Object({ lines: Type.Array(Type.String()) })
+export const SynopsisResponse = Type.Object({ lines: Type.Array(Type.String()) });
 
-export const HomeCareDraftResponse = Type.Object({ text: Type.String() })
+export const HomeCareDraftResponse = Type.Object({ text: Type.String() });
 
-export const PrepResponse = Type.Object({ lines: Type.Array(Type.String()) })
+export const PrepResponse = Type.Object({ lines: Type.Array(Type.String()) });

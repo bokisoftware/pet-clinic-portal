@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, unwrap } from '../client'
-import type { CreateRecordInput } from '../types'
-import { PATIENTS_KEY } from './usePatients'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, unwrap } from '../client';
+import type { CreateRecordInput } from '../types';
+import { PATIENTS_KEY } from './usePatients';
 
-export const recordsKey = (petId: string) => ['pets', petId, 'records'] as const
+export const recordsKey = (petId: string) => ['pets', petId, 'records'] as const;
 
 export function usePetRecords(petId: string | undefined, clinicId?: string) {
   return useQuery({
@@ -15,11 +15,11 @@ export function usePetRecords(petId: string | undefined, clinicId?: string) {
           params: { path: { id: petId ?? '' }, query: clinicId ? { clinicId } : {} },
         }),
       ),
-  })
+  });
 }
 
 export function useCreateRecord(petId: string) {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (body: CreateRecordInput) =>
       unwrap(await api.POST('/api/v1/pets/{id}/records', { params: { path: { id: petId } }, body })),
@@ -28,10 +28,10 @@ export function useCreateRecord(petId: string) {
         queryClient.invalidateQueries({ queryKey: recordsKey(petId) }),
         queryClient.invalidateQueries({ queryKey: [...PATIENTS_KEY, petId, 'synopsis'] }),
       ]),
-  })
+  });
 }
 
-export type NoteFormat = 'prose' | 'soap'
+export type NoteFormat = 'prose' | 'soap';
 
 export async function refineNoteRequest(petId: string, notes: string, format: NoteFormat): Promise<string> {
   const result = unwrap(
@@ -39,8 +39,8 @@ export async function refineNoteRequest(petId: string, notes: string, format: No
       params: { path: { id: petId } },
       body: { notes, format },
     }),
-  )
-  return result.refined
+  );
+  return result.refined;
 }
 
 export const EXPLAINABLE_KINDS: ReadonlySet<string> = new Set([
@@ -50,7 +50,7 @@ export const EXPLAINABLE_KINDS: ReadonlySet<string> = new Set([
   'medication',
   'allergy',
   'vaccination',
-])
+]);
 
 export function useRecordExplanation(petId: string, recordId: string | null) {
   return useQuery({
@@ -63,5 +63,5 @@ export function useRecordExplanation(petId: string, recordId: string | null) {
           params: { path: { id: petId, recordId: recordId ?? '' } },
         }),
       ),
-  })
+  });
 }

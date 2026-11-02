@@ -1,1 +1,1 @@
-export { AccountProfileSection } from './AccountProfileSection'
+export { AccountProfileSection } from './AccountProfileSection';

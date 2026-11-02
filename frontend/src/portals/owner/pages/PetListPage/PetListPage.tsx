@@ -1,45 +1,45 @@
-import './PetListPage.css'
-import { useState } from 'react'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import InputAdornment from '@mui/material/InputAdornment'
-import Paper from '@mui/material/Paper'
-import TextField from '@mui/material/TextField'
-import SearchIcon from '@mui/icons-material/Search'
-import { useSearchParams } from 'react-router'
-import { useCreatePet, usePets } from '../../../../api/hooks/usePets'
-import type { Pet } from '../../../../api/types'
-import { EmptyState } from '../../../../components/EmptyState'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { PetFormDialog } from '../../../../components/PetFormDialog'
-import { PetCard } from '../../components/PetCard'
+import './PetListPage.css';
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
+import Paper from '@mui/material/Paper';
+import TextField from '@mui/material/TextField';
+import SearchIcon from '@mui/icons-material/Search';
+import { useSearchParams } from 'react-router';
+import { useCreatePet, usePets } from '../../../../api/hooks/usePets';
+import type { Pet } from '../../../../api/types';
+import { EmptyState } from '../../../../components/EmptyState';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { PetFormDialog } from '../../../../components/PetFormDialog';
+import { PetCard } from '../../components/PetCard';
 
-const SEARCH_FROM = 7
+const SEARCH_FROM = 7;
 
 function matches(pet: Pet, needle: string): boolean {
   return [pet.name, pet.breed ?? '', pet.species, pet.microchip ?? '']
     .join(' ')
     .toLowerCase()
-    .includes(needle)
+    .includes(needle);
 }
 
 export function PetListPage() {
-  const pets = usePets()
-  const createPet = useCreatePet()
-  const [adding, setAdding] = useState(false)
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const needle = query.trim().toLowerCase()
-  const all = pets.data ?? []
-  const visible = needle ? all.filter((pet) => matches(pet, needle)) : all
+  const pets = usePets();
+  const createPet = useCreatePet();
+  const [adding, setAdding] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const needle = query.trim().toLowerCase();
+  const all = pets.data ?? [];
+  const visible = needle ? all.filter((pet) => matches(pet, needle)) : all;
 
   function onSearch(value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set('q', value)
-    else next.delete('q')
-    setParams(next, { replace: true })
+    const next = new URLSearchParams(params);
+    if (value) next.set('q', value);
+    else next.delete('q');
+    setParams(next, { replace: true });
   }
 
   return (
@@ -105,9 +105,9 @@ export function PetListPage() {
         open={adding}
         onClose={() => setAdding(false)}
         onSubmit={async (values) => {
-          await createPet.mutateAsync(values)
+          await createPet.mutateAsync(values);
         }}
       />
     </Box>
-  )
+  );
 }

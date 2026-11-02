@@ -1,14 +1,14 @@
-import './PatientAppointments.css'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { formatDateTime } from '../../../../../api/format'
-import type { Appointment } from '../../../../../api/types'
-import { DataTable, type Column } from '../../../../../components/DataTable/DataTable'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status'
+import './PatientAppointments.css';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { formatDateTime } from '../../../../../api/format';
+import type { Appointment } from '../../../../../api/types';
+import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
 
-type Props = { appointments: Appointment[]; timeZone: string | undefined }
+type Props = { appointments: Appointment[]; timeZone: string | undefined };
 
 function statusOf(appointment: Appointment) {
   return (
@@ -16,7 +16,7 @@ function statusOf(appointment: Appointment) {
       tone={appointmentStatusTone(appointment.status)}
       label={appointmentStatusLabel(appointment.status)}
     />
-  )
+  );
 }
 
 export function PatientAppointments({ appointments, timeZone }: Props) {
@@ -38,7 +38,7 @@ export function PatientAppointments({ appointments, timeZone }: Props) {
       ),
     },
     { key: 'status', header: 'Status', render: statusOf, sortValue: (a) => a.status },
-  ]
+  ];
 
   return (
     <Box className="patient-appointments">
@@ -68,5 +68,5 @@ export function PatientAppointments({ appointments, timeZone }: Props) {
         )}
       />
     </Box>
-  )
+  );
 }

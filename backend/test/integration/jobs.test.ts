@@ -1,23 +1,23 @@
-import { and, count, eq } from 'drizzle-orm'
-import type { FastifyInstance } from 'fastify'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import * as schema from '../../src/domain/schema/index.js'
-import { runJob } from '../../src/jobs/scheduler.js'
-import { buildTestApp, testConfig } from '../helpers/app.js'
-import { manifest, seedAll, seedUser } from '../helpers/seed.js'
+import { and, count, eq } from 'drizzle-orm';
+import type { FastifyInstance } from 'fastify';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import * as schema from '../../src/domain/schema/index.js';
+import { runJob } from '../../src/jobs/scheduler.js';
+import { buildTestApp, testConfig } from '../helpers/app.js';
+import { manifest, seedAll, seedUser } from '../helpers/seed.js';
 
 describe('jobs (integration)', () => {
-  let app: FastifyInstance
+  let app: FastifyInstance;
 
   beforeAll(async () => {
-    app = await buildTestApp()
-  })
+    app = await buildTestApp();
+  });
   afterAll(async () => {
-    await app.close()
-  })
+    await app.close();
+  });
   beforeEach(async () => {
-    await seedAll(app.deps.db)
-  })
+    await seedAll(app.deps.db);
+  });
 
   const deps = () => ({
     records: app.deps.repos.records,
@@ -26,23 +26,23 @@ describe('jobs (integration)', () => {
     rateLimits: app.deps.repos.rateLimits,
     notifications: app.deps.services.notifications,
     clock: app.deps.clock,
-  })
+  });
   const rowsOfKind = async (kind: 'vaccination.due' | 'appointment.reminder') => {
     const [row] = await app.deps.db
       .select({ n: count() })
       .from(schema.notifications)
-      .where(eq(schema.notifications.kind, kind))
-    return row?.n ?? 0
-  }
+      .where(eq(schema.notifications.kind, kind));
+    return row?.n ?? 0;
+  };
 
   it('vaccination-reminders run twice on a fresh seed creates exactly one notification (Luna, no seeded row)', async () => {
-    const before = await rowsOfKind('vaccination.due')
-    const first = await runJob('vaccination-reminders', deps(), testConfig())
-    expect(first.created).toBe(1)
-    expect(first.candidates).toBe(3)
-    const second = await runJob('vaccination-reminders', deps(), testConfig())
-    expect(second).toEqual({ created: 0, candidates: 3 })
-    expect(await rowsOfKind('vaccination.due')).toBe(before + 1)
+    const before = await rowsOfKind('vaccination.due');
+    const first = await runJob('vaccination-reminders', deps(), testConfig());
+    expect(first.created).toBe(1);
+    expect(first.candidates).toBe(3);
+    const second = await runJob('vaccination-reminders', deps(), testConfig());
+    expect(second).toEqual({ created: 0, candidates: 3 });
+    expect(await rowsOfKind('vaccination.due')).toBe(before + 1);
     const [luna] = await app.deps.db
       .select()
       .from(schema.notifications)
@@ -51,24 +51,24 @@ describe('jobs (integration)', () => {
           eq(schema.notifications.recipientUserId, seedUser('samRiversNorth').id),
           eq(schema.notifications.kind, 'vaccination.due'),
         ),
-      )
-    expect(luna?.dedupeKey).toBe(`vaccination.due:${manifest().records['lunaRabies']}`)
-    expect(luna?.title).toMatch(/^Luna: Rabies due on /)
-  })
+      );
+    expect(luna?.dedupeKey).toBe(`vaccination.due:${manifest().records['lunaRabies']}`);
+    expect(luna?.title).toMatch(/^Luna: Rabies due on /);
+  });
 
   it('appointment-reminders run twice: one row per confirmed appointment in the window that has none yet, then none', async () => {
-    const now = app.deps.clock.now()
-    const windowEnd = new Date(now.getTime() + testConfig().appointmentReminderHours * 3_600_000)
+    const now = app.deps.clock.now();
+    const windowEnd = new Date(now.getTime() + testConfig().appointmentReminderHours * 3_600_000);
     const candidates = (await app.deps.db.select().from(schema.appointments)).filter(
       (a) => a.status === 'confirmed' && a.startsAt >= now && a.startsAt < windowEnd,
-    )
-    const before = await rowsOfKind('appointment.reminder')
-    const first = await runJob('appointment-reminders', deps(), testConfig())
-    expect(first.candidates).toBe(candidates.length)
-    expect(first.created).toBeLessThanOrEqual(first.candidates)
-    expect(await rowsOfKind('appointment.reminder')).toBe(before + first.created)
-    const second = await runJob('appointment-reminders', deps(), testConfig())
-    expect(second).toEqual({ created: 0, candidates: candidates.length })
-    expect(await rowsOfKind('appointment.reminder')).toBe(before + first.created)
-  })
-})
+    );
+    const before = await rowsOfKind('appointment.reminder');
+    const first = await runJob('appointment-reminders', deps(), testConfig());
+    expect(first.candidates).toBe(candidates.length);
+    expect(first.created).toBeLessThanOrEqual(first.candidates);
+    expect(await rowsOfKind('appointment.reminder')).toBe(before + first.created);
+    const second = await runJob('appointment-reminders', deps(), testConfig());
+    expect(second).toEqual({ created: 0, candidates: candidates.length });
+    expect(await rowsOfKind('appointment.reminder')).toBe(before + first.created);
+  });
+});

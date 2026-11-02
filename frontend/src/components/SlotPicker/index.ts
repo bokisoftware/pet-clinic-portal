@@ -1,1 +1,1 @@
-export { SlotPicker } from './SlotPicker'
+export { SlotPicker } from './SlotPicker';

@@ -1,31 +1,31 @@
-import './EventsPanel.css'
-import Drawer from '@mui/material/Drawer'
-import IconButton from '@mui/material/IconButton'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import CloseIcon from '@mui/icons-material/Close'
-import { formatTime } from '../../api/format'
-import { useSandboxEvents } from '../../api/hooks/useDemo'
-import type { Tone } from '../../lib/status'
-import { EmptyState } from '../EmptyState'
-import { ErrorState } from '../ErrorState'
-import { LoadingState } from '../LoadingState'
-import { StatusDot } from '../StatusDot'
+import './EventsPanel.css';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import CloseIcon from '@mui/icons-material/Close';
+import { formatTime } from '../../api/format';
+import { useSandboxEvents } from '../../api/hooks/useDemo';
+import type { Tone } from '../../lib/status';
+import { EmptyState } from '../EmptyState';
+import { ErrorState } from '../ErrorState';
+import { LoadingState } from '../LoadingState';
+import { StatusDot } from '../StatusDot';
 
-type Props = { open: boolean; onClose: () => void }
+type Props = { open: boolean; onClose: () => void };
 
-type EventStatus = 'published' | 'pending' | 'failed'
+type EventStatus = 'published' | 'pending' | 'failed';
 
 const STATUS: Record<EventStatus, { label: string; tone: Tone }> = {
   published: { label: 'Published', tone: 'success' },
   pending: { label: 'Waiting for Kafka', tone: 'warning' },
   failed: { label: 'Gave up', tone: 'error' },
-}
+};
 
 export function EventsPanel({ open, onClose }: Props) {
-  const events = useSandboxEvents(open)
+  const events = useSandboxEvents(open);
 
   return (
     <Drawer anchor="right" open={open} onClose={onClose} classes={{ paper: 'events-panel' }}>
@@ -82,5 +82,5 @@ export function EventsPanel({ open, onClose }: Props) {
         </List>
       )}
     </Drawer>
-  )
+  );
 }

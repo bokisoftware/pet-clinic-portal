@@ -1,23 +1,23 @@
-import './AnswerCard.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import Card from '@mui/material/Card'
-import Collapse from '@mui/material/Collapse'
-import LinearProgress from '@mui/material/LinearProgress'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import clsx from 'clsx'
-import type { AnalyticsEntry } from '../AnalyticsPage'
-import { describe, toolLabel } from '../analyticsTrace'
+import './AnswerCard.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Collapse from '@mui/material/Collapse';
+import LinearProgress from '@mui/material/LinearProgress';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import clsx from 'clsx';
+import type { AnalyticsEntry } from '../AnalyticsPage';
+import { describe, toolLabel } from '../analyticsTrace';
 
-type Props = { entry: AnalyticsEntry; clinicName: (id: string) => string | undefined }
+type Props = { entry: AnalyticsEntry; clinicName: (id: string) => string | undefined };
 
 export function AnswerCard({ entry, clinicName }: Props) {
-  const [traceOpen, setTraceOpen] = useState(false)
-  const toolCalls = entry.answer?.toolCalls ?? []
+  const [traceOpen, setTraceOpen] = useState(false);
+  const toolCalls = entry.answer?.toolCalls ?? [];
 
   return (
     <Card className="answer-card" data-testid="analytics-entry">
@@ -68,5 +68,5 @@ export function AnswerCard({ entry, clinicName }: Props) {
         </Stack>
       )}
     </Card>
-  )
+  );
 }

@@ -1,1 +1,1 @@
-export { AppointmentInvoice } from './AppointmentInvoice'
+export { AppointmentInvoice } from './AppointmentInvoice';

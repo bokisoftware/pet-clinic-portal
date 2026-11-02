@@ -1,15 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { unwrap } from '../client'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { unwrap } from '../client';
 import {
   documentsApi,
   type DocumentTemplateInput,
   type DocumentTemplatePatch,
   type LetterheadInput,
-} from '../documents'
+} from '../documents';
 
-export const DOCUMENTS_KEY = ['documents'] as const
+export const DOCUMENTS_KEY = ['documents'] as const;
 
-export type FileScope = { petId: string; appointmentId?: string | undefined }
+export type FileScope = { petId: string; appointmentId?: string | undefined };
 
 export function useFiles(scope: FileScope) {
   return useQuery({
@@ -26,7 +26,7 @@ export function useFiles(scope: FileScope) {
               params: { path: { pet_id: scope.petId } },
             }),
           ),
-  })
+  });
 }
 
 export function useFileImage(fileId: string, variant: 'thumbnail' | 'preview', enabled = true) {
@@ -48,10 +48,10 @@ export function useFileImage(fileId: string, variant: 'thumbnail' | 'preview', e
                 params: { path: { file_id: fileId } },
                 parseAs: 'blob',
               }),
-            )
-      return URL.createObjectURL(blob)
+            );
+      return URL.createObjectURL(blob);
     },
-  })
+  });
 }
 
 export async function fileContentUrl(fileId: string): Promise<string> {
@@ -60,12 +60,12 @@ export async function fileContentUrl(fileId: string): Promise<string> {
       params: { path: { file_id: fileId } },
       parseAs: 'blob',
     }),
-  )
-  return URL.createObjectURL(blob)
+  );
+  return URL.createObjectURL(blob);
 }
 
 export function useUploadFile(scope: FileScope) {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ file, title }: { file: File; title?: string }) =>
       unwrap(
@@ -73,29 +73,29 @@ export function useUploadFile(scope: FileScope) {
           params: { path: { pet_id: scope.petId } },
           body: { file: file.name },
           bodySerializer: () => {
-            const form = new FormData()
-            form.append('file', file, file.name)
-            if (scope.appointmentId) form.append('appointmentId', scope.appointmentId)
-            if (title) form.append('title', title)
-            return form
+            const form = new FormData();
+            form.append('file', file, file.name);
+            if (scope.appointmentId) form.append('appointmentId', scope.appointmentId);
+            if (title) form.append('title', title);
+            return form;
           },
         }),
       ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...DOCUMENTS_KEY, 'files'] }),
-  })
+  });
 }
 
 export function useDeleteFile() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (fileId: string) => {
       const result = await documentsApi.DELETE('/api/documents/files/{file_id}', {
         params: { path: { file_id: fileId } },
-      })
-      if (!result.response.ok) unwrap(result)
+      });
+      if (!result.response.ok) unwrap(result);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...DOCUMENTS_KEY, 'files'] }),
-  })
+  });
 }
 
 export async function invoicePdf(invoiceId: string): Promise<Blob> {
@@ -104,7 +104,7 @@ export async function invoicePdf(invoiceId: string): Promise<Blob> {
       params: { path: { invoice_id: invoiceId } },
       parseAs: 'blob',
     }),
-  )
+  );
 }
 
 export async function visitReportPdf(appointmentId: string): Promise<Blob> {
@@ -113,7 +113,7 @@ export async function visitReportPdf(appointmentId: string): Promise<Blob> {
       params: { path: { appointment_id: appointmentId } },
       parseAs: 'blob',
     }),
-  )
+  );
 }
 
 export async function templatePreviewPdf(templateId: string): Promise<Blob> {
@@ -122,7 +122,7 @@ export async function templatePreviewPdf(templateId: string): Promise<Blob> {
       params: { path: { template_id: templateId } },
       parseAs: 'blob',
     }),
-  )
+  );
 }
 
 export function useLetterhead(clinicId: string | undefined) {
@@ -135,7 +135,7 @@ export function useLetterhead(clinicId: string | undefined) {
           params: { path: { clinic_id: clinicId ?? '' } },
         }),
       ),
-  })
+  });
 }
 
 export function useLetterheadLogo(clinicId: string, enabled: boolean) {
@@ -151,15 +151,15 @@ export function useLetterheadLogo(clinicId: string, enabled: boolean) {
           }),
         ),
       ),
-  })
+  });
 }
 
 function useDocumentsMutation<TVars, TResult>(mutationFn: (vars: TVars) => Promise<TResult>) {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: DOCUMENTS_KEY }),
-  })
+  });
 }
 
 export function useSaveLetterhead(clinicId: string) {
@@ -170,7 +170,7 @@ export function useSaveLetterhead(clinicId: string) {
         body,
       }),
     ),
-  )
+  );
 }
 
 export function useUploadLogo(clinicId: string) {
@@ -180,13 +180,13 @@ export function useUploadLogo(clinicId: string) {
         params: { path: { clinic_id: clinicId } },
         body: { file: file.name },
         bodySerializer: () => {
-          const form = new FormData()
-          form.append('file', file, file.name)
-          return form
+          const form = new FormData();
+          form.append('file', file, file.name);
+          return form;
         },
       }),
     ),
-  )
+  );
 }
 
 export function useTemplates(clinicId: string) {
@@ -198,7 +198,7 @@ export function useTemplates(clinicId: string) {
           params: { path: { clinic_id: clinicId } },
         }),
       ),
-  })
+  });
 }
 
 export function useCreateTemplate(clinicId: string) {
@@ -209,7 +209,7 @@ export function useCreateTemplate(clinicId: string) {
         body,
       }),
     ),
-  )
+  );
 }
 
 export function useUpdateTemplate() {
@@ -220,14 +220,14 @@ export function useUpdateTemplate() {
         body,
       }),
     ),
-  )
+  );
 }
 
 export function useDeleteTemplate() {
   return useDocumentsMutation(async (id: string) => {
     const result = await documentsApi.DELETE('/api/documents/templates/{template_id}', {
       params: { path: { template_id: id } },
-    })
-    if (!result.response.ok) unwrap(result)
-  })
+    });
+    if (!result.response.ok) unwrap(result);
+  });
 }

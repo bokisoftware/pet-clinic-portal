@@ -1,75 +1,75 @@
-import './BillingPage.css'
-import Link from '@mui/material/Link'
-import MenuItem from '@mui/material/MenuItem'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TablePagination from '@mui/material/TablePagination'
-import TableRow from '@mui/material/TableRow'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink, useSearchParams } from 'react-router'
-import { formatCents, type InvoiceStatus, type InvoiceSummary } from '../../../../api/billing'
-import { formatDate } from '../../../../api/format'
+import './BillingPage.css';
+import Link from '@mui/material/Link';
+import MenuItem from '@mui/material/MenuItem';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TablePagination from '@mui/material/TablePagination';
+import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink, useSearchParams } from 'react-router';
+import { formatCents, type InvoiceStatus, type InvoiceSummary } from '../../../../api/billing';
+import { formatDate } from '../../../../api/format';
 import {
   BILLING_PAGE_SIZE,
   useClinicInvoices,
   useRevenueSummary,
-} from '../../../../api/hooks/useClinicBilling'
-import { EmptyState } from '../../../../components/EmptyState'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { SettingsSection } from '../../../../components/SettingsSection'
-import { StatusDot } from '../../../../components/StatusDot'
-import type { Tone } from '../../../../lib/status'
-import { toShortId } from '../../../../lib/ids'
-import { RevenueChart } from './RevenueChart'
-import { usePhone } from '../../../../lib/usePhone'
+} from '../../../../api/hooks/useClinicBilling';
+import { EmptyState } from '../../../../components/EmptyState';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { SettingsSection } from '../../../../components/SettingsSection';
+import { StatusDot } from '../../../../components/StatusDot';
+import type { Tone } from '../../../../lib/status';
+import { toShortId } from '../../../../lib/ids';
+import { RevenueChart } from './RevenueChart';
+import { usePhone } from '../../../../lib/usePhone';
 
 const STATUSES: { value: InvoiceStatus; label: string; tone: Tone }[] = [
   { value: 'draft', label: 'Draft', tone: 'neutral' },
   { value: 'issued', label: 'Issued', tone: 'warning' },
   { value: 'paid', label: 'Paid', tone: 'success' },
   { value: 'void', label: 'Void', tone: 'neutral' },
-]
+];
 
 export function invoiceTone(status: InvoiceStatus): Tone {
-  return STATUSES.find((s) => s.value === status)?.tone ?? 'neutral'
+  return STATUSES.find((s) => s.value === status)?.tone ?? 'neutral';
 }
 
 function isoMonthsAgo(months: number): string {
-  const d = new Date()
-  d.setUTCDate(1)
-  d.setUTCMonth(d.getUTCMonth() - months)
-  return d.toISOString().slice(0, 10)
+  const d = new Date();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() - months);
+  return d.toISOString().slice(0, 10);
 }
 
 function invoiceHref(invoice: InvoiceSummary): string {
-  return `/clinic/patients/${toShortId(invoice.petId)}?tab=invoices&invoice=${invoice.id}`
+  return `/clinic/patients/${toShortId(invoice.petId)}?tab=invoices&invoice=${invoice.id}`;
 }
 
 export function BillingPage() {
-  const phone = usePhone()
-  const [params, setParams] = useSearchParams()
-  const statusParam = params.get('status')
-  const status = STATUSES.find((s) => s.value === statusParam)?.value
-  const page = Math.max(1, Number(params.get('page') ?? '1'))
-  const invoices = useClinicInvoices(status, page)
-  const summary = useRevenueSummary(isoMonthsAgo(5), new Date().toISOString().slice(0, 10))
-  const totals = summary.data?.totals[0]
-  const currency = totals?.currency ?? 'EUR'
+  const phone = usePhone();
+  const [params, setParams] = useSearchParams();
+  const statusParam = params.get('status');
+  const status = STATUSES.find((s) => s.value === statusParam)?.value;
+  const page = Math.max(1, Number(params.get('page') ?? '1'));
+  const invoices = useClinicInvoices(status, page);
+  const summary = useRevenueSummary(isoMonthsAgo(5), new Date().toISOString().slice(0, 10));
+  const totals = summary.data?.totals[0];
+  const currency = totals?.currency ?? 'EUR';
 
   function set(key: string, value: string | null) {
-    const next = new URLSearchParams(params)
-    if (value === null) next.delete(key)
-    else next.set(key, value)
-    if (key !== 'page') next.delete('page')
-    setParams(next, { replace: true })
+    const next = new URLSearchParams(params);
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+    if (key !== 'page') next.delete('page');
+    setParams(next, { replace: true });
   }
 
   return (
@@ -216,5 +216,5 @@ export function BillingPage() {
           </TableContainer>
         ))}
     </Stack>
-  )
+  );
 }

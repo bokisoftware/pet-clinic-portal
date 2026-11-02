@@ -1,1 +1,1 @@
-export { PetRecordList } from './PetRecordList'
+export { PetRecordList } from './PetRecordList';

@@ -1,34 +1,34 @@
-import './KnowledgePage.css'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import AddIcon from '@mui/icons-material/Add'
-import { Link as RouterLink, useSearchParams } from 'react-router'
-import { formatDate } from '../../../../api/format'
-import { useAdminClinics } from '../../../../api/hooks/useAdmin'
-import { useKnowledgeArticles } from '../../../../api/hooks/useKnowledge'
-import type { KnowledgeArticle } from '../../../../api/types'
-import { DataTable } from '../../../../components/DataTable'
-import type { Column } from '../../../../components/DataTable/DataTable'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { StatusDot } from '../../../../components/StatusDot'
-import { toShortId, toUuid } from '../../../../lib/ids'
-import { FilterMenu } from '../../components/FilterMenu'
+import './KnowledgePage.css';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import { Link as RouterLink, useSearchParams } from 'react-router';
+import { formatDate } from '../../../../api/format';
+import { useAdminClinics } from '../../../../api/hooks/useAdmin';
+import { useKnowledgeArticles } from '../../../../api/hooks/useKnowledge';
+import type { KnowledgeArticle } from '../../../../api/types';
+import { DataTable } from '../../../../components/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { StatusDot } from '../../../../components/StatusDot';
+import { toShortId, toUuid } from '../../../../lib/ids';
+import { FilterMenu } from '../../components/FilterMenu';
 
 const STATUS_OPTIONS = [
   { value: 'published', label: 'Published' },
   { value: 'draft', label: 'Draft' },
-]
+];
 
 function articleHref(article: KnowledgeArticle): string {
-  return `/admin/knowledge/${toShortId(article.id)}`
+  return `/admin/knowledge/${toShortId(article.id)}`;
 }
 
 function speciesText(article: KnowledgeArticle): string {
-  return article.species?.length ? article.species.join(', ') : 'All species'
+  return article.species?.length ? article.species.join(', ') : 'All species';
 }
 
 function ArticleStatus({ article }: { article: KnowledgeArticle }) {
@@ -43,26 +43,26 @@ function ArticleStatus({ article }: { article: KnowledgeArticle }) {
         <StatusDot label="not searchable" tone="warning" testId="article-not-indexed" />
       )}
     </Stack>
-  )
+  );
 }
 
 export function KnowledgePage() {
-  const articles = useKnowledgeArticles()
-  const clinics = useAdminClinics()
-  const [params] = useSearchParams()
-  const scope = params.get('scope')
-  const status = params.get('status')
+  const articles = useKnowledgeArticles();
+  const clinics = useAdminClinics();
+  const [params] = useSearchParams();
+  const scope = params.get('scope');
+  const status = params.get('status');
   const clinicName = (id: string | null) =>
-    id === null ? 'Global' : (clinics.data?.find((c) => c.id === id)?.name ?? '…')
+    id === null ? 'Global' : (clinics.data?.find((c) => c.id === id)?.name ?? '…');
   const scopeOptions = [
     { value: 'global', label: 'Global' },
     ...(clinics.data ?? []).map((clinic) => ({ value: toShortId(clinic.id), label: clinic.name })),
-  ]
+  ];
   const rows = (articles.data ?? []).filter(
     (article) =>
       (!scope || (scope === 'global' ? article.clinicId === null : article.clinicId === toUuid(scope))) &&
       (!status || (status === 'published') === article.published),
-  )
+  );
 
   const columns: Column<KnowledgeArticle>[] = [
     {
@@ -111,7 +111,7 @@ export function KnowledgePage() {
       sortValue: (article) => (article.published ? 0 : 1),
       render: (article) => <ArticleStatus article={article} />,
     },
-  ]
+  ];
 
   return (
     <section className="knowledge-page" data-testid="knowledge-page">
@@ -165,5 +165,5 @@ export function KnowledgePage() {
         />
       )}
     </section>
-  )
+  );
 }

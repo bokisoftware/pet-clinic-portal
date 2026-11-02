@@ -1,19 +1,19 @@
-import './PetRecords.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import AddIcon from '@mui/icons-material/Add'
-import { useCreateRecord } from '../../../../../api/hooks/useRecords'
-import type { RecordItem } from '../../../../../api/types'
-import { RecordCategoryView } from '../../../../../components/RecordCategoryView'
-import { RecordFormDialog } from '../../../../../components/RecordFormDialog'
-import { PetRecordList } from '../../../components/PetRecordList'
-import { OWNER_RECORD_KINDS } from '../../../lib/records'
+import './PetRecords.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import AddIcon from '@mui/icons-material/Add';
+import { useCreateRecord } from '../../../../../api/hooks/useRecords';
+import type { RecordItem } from '../../../../../api/types';
+import { RecordCategoryView } from '../../../../../components/RecordCategoryView';
+import { RecordFormDialog } from '../../../../../components/RecordFormDialog';
+import { PetRecordList } from '../../../components/PetRecordList';
+import { OWNER_RECORD_KINDS } from '../../../lib/records';
 
-type Props = { petId: string; records: RecordItem[] }
+type Props = { petId: string; records: RecordItem[] };
 
 export function PetRecords({ petId, records }: Props) {
-  const [adding, setAdding] = useState(false)
-  const createRecord = useCreateRecord(petId)
+  const [adding, setAdding] = useState(false);
+  const createRecord = useCreateRecord(petId);
 
   return (
     <>
@@ -37,9 +37,9 @@ export function PetRecords({ petId, records }: Props) {
         open={adding}
         onClose={() => setAdding(false)}
         onSubmit={async (body) => {
-          await createRecord.mutateAsync(body)
+          await createRecord.mutateAsync(body);
         }}
       />
     </>
-  )
+  );
 }

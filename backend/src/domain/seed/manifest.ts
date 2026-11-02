@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs'
-import { Type, type Static } from '@sinclair/typebox'
-import { parseOrThrow } from '../../common/validation.js'
+import { readFileSync } from 'node:fs';
+import { Type, type Static } from '@sinclair/typebox';
+import { parseOrThrow } from '../../common/validation.js';
 
-const Id = Type.String({ format: 'uuid' })
+const Id = Type.String({ format: 'uuid' });
 
 const ManifestSchema = Type.Object({
   password: Type.String({ minLength: 8 }),
@@ -32,17 +32,17 @@ const ManifestSchema = Type.Object({
   appointments: Type.Record(Type.String(), Id),
   knowledgeArticles: Type.Record(Type.String(), Id),
   notifications: Type.Record(Type.String(), Id),
-})
+});
 
-export type Manifest = Static<typeof ManifestSchema>
+export type Manifest = Static<typeof ManifestSchema>;
 
 export function loadManifest(): Manifest {
-  const raw: unknown = JSON.parse(readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'))
-  return parseOrThrow(ManifestSchema, raw, 'manifest.json is invalid')
+  const raw: unknown = JSON.parse(readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'));
+  return parseOrThrow(ManifestSchema, raw, 'manifest.json is invalid');
 }
 
 export function must<T>(table: Record<string, T>, key: string, tableName: string): T {
-  const value = table[key]
-  if (value === undefined) throw new Error(`manifest: ${tableName}.${key} is missing`)
-  return value
+  const value = table[key];
+  if (value === undefined) throw new Error(`manifest: ${tableName}.${key} is missing`);
+  return value;
 }

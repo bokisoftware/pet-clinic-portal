@@ -1,8 +1,8 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
-import { BriefingQuery, BriefingResponse } from '../schemas/briefing.schema.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import type { BriefingService } from '../services/briefing.service.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireRole } from '../common/auth.js';
+import { BriefingQuery, BriefingResponse } from '../schemas/briefing.schema.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import type { BriefingService } from '../services/briefing.service.js';
 
 export function briefingController(service: BriefingService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -21,6 +21,6 @@ export function briefingController(service: BriefingService): FastifyPluginAsync
         },
       },
       async (request) => service.forClinic(request.user, request.params.id, request.query.refresh ?? false),
-    )
-  }
+    );
+  };
 }

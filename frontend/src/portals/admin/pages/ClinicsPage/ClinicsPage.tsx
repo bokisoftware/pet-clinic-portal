@@ -1,35 +1,35 @@
-import './ClinicsPage.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import AddIcon from '@mui/icons-material/Add'
-import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
-import { useAdminClinics, useCreateClinic } from '../../../../api/hooks/useAdmin'
-import { useAdminActiveVetCounts } from '../../../../api/hooks/useAdminClinicTeam'
-import type { AdminClinic, Clinic } from '../../../../api/types'
-import { ClinicFormDialog } from '../../../../components/ClinicFormDialog'
-import { DataTable } from '../../../../components/DataTable'
-import type { Column } from '../../../../components/DataTable/DataTable'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { StatusDot } from '../../../../components/StatusDot'
-import { toShortId } from '../../../../lib/ids'
-import { FilterMenu } from '../../components/FilterMenu'
+import './ClinicsPage.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
+import { useAdminClinics, useCreateClinic } from '../../../../api/hooks/useAdmin';
+import { useAdminActiveVetCounts } from '../../../../api/hooks/useAdminClinicTeam';
+import type { AdminClinic, Clinic } from '../../../../api/types';
+import { ClinicFormDialog } from '../../../../components/ClinicFormDialog';
+import { DataTable } from '../../../../components/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { StatusDot } from '../../../../components/StatusDot';
+import { toShortId } from '../../../../lib/ids';
+import { FilterMenu } from '../../components/FilterMenu';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
-]
+];
 
 function hasId(value: unknown): value is { id: string } {
-  return typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string'
+  return typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string';
 }
 
 function clinicHref(clinic: Clinic): string {
-  return `/admin/clinics/${toShortId(clinic.id)}`
+  return `/admin/clinics/${toShortId(clinic.id)}`;
 }
 
 function ClinicStatus({ clinic }: { clinic: Clinic }) {
@@ -39,18 +39,18 @@ function ClinicStatus({ clinic }: { clinic: Clinic }) {
       tone={clinic.isActive ? 'success' : 'neutral'}
       testId="clinic-status"
     />
-  )
+  );
 }
 
 export function ClinicsPage() {
-  const clinics = useAdminClinics()
-  const create = useCreateClinic()
-  const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const [creating, setCreating] = useState(false)
-  const vetCounts = useAdminActiveVetCounts((clinics.data ?? []).map((clinic) => clinic.id))
-  const status = params.get('status')
-  const rows = (clinics.data ?? []).filter((clinic) => !status || (status === 'active') === clinic.isActive)
+  const clinics = useAdminClinics();
+  const create = useCreateClinic();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState(false);
+  const vetCounts = useAdminActiveVetCounts((clinics.data ?? []).map((clinic) => clinic.id));
+  const status = params.get('status');
+  const rows = (clinics.data ?? []).filter((clinic) => !status || (status === 'active') === clinic.isActive);
 
   const columns: Column<AdminClinic>[] = [
     {
@@ -107,7 +107,7 @@ export function ClinicsPage() {
       sortValue: (clinic) => (clinic.isActive ? 0 : 1),
       render: (clinic) => <ClinicStatus clinic={clinic} />,
     },
-  ]
+  ];
 
   return (
     <section className="clinics-page" data-testid="clinics-page">
@@ -167,10 +167,10 @@ export function ClinicsPage() {
         open={creating}
         onClose={() => setCreating(false)}
         onSubmit={async (body) => {
-          const created = await create.mutateAsync(body)
-          if (hasId(created)) void navigate(`/admin/clinics/${toShortId(created.id)}`, { replace: true })
+          const created = await create.mutateAsync(body);
+          if (hasId(created)) void navigate(`/admin/clinics/${toShortId(created.id)}`, { replace: true });
         }}
       />
     </section>
-  )
+  );
 }

@@ -1,14 +1,14 @@
-import { createElement } from 'react'
-import { Navigate, type RouteObject } from 'react-router'
-import { RoleGate } from '../../app/Router/RoleGate'
-import { AdminShell } from './AdminShell'
-import { AdministratorsPage } from './pages/AdministratorsPage'
-import { AnalyticsPage } from './pages/AnalyticsPage'
-import { ArticleEditorPage } from './pages/ArticleEditorPage'
-import { ClinicDetailPage } from './pages/ClinicDetailPage'
-import { ClinicsPage } from './pages/ClinicsPage'
-import { KnowledgePage } from './pages/KnowledgePage'
-import { OverviewPage } from './pages/OverviewPage'
+import { createElement } from 'react';
+import { Navigate, type RouteObject } from 'react-router';
+import { RoleGate } from '../../app/Router/RoleGate';
+import { AdminShell } from './AdminShell';
+import { AdministratorsPage } from './pages/AdministratorsPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
+import { ArticleEditorPage } from './pages/ArticleEditorPage';
+import { ClinicDetailPage } from './pages/ClinicDetailPage';
+import { ClinicsPage } from './pages/ClinicsPage';
+import { KnowledgePage } from './pages/KnowledgePage';
+import { OverviewPage } from './pages/OverviewPage';
 
 export const adminRoutes: RouteObject[] = [
   {
@@ -29,4 +29,4 @@ export const adminRoutes: RouteObject[] = [
       },
     ],
   },
-]
+];

@@ -1,31 +1,31 @@
-import './ArticleBodyEditor.css'
-import { useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import ToggleButton from '@mui/material/ToggleButton'
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
-import Typography from '@mui/material/Typography'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import type { ChangeEvent, Ref } from 'react'
-import { bodyBlocks } from '../article'
+import './ArticleBodyEditor.css';
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import Typography from '@mui/material/Typography';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import type { ChangeEvent, Ref } from 'react';
+import { bodyBlocks } from '../article';
 
-type Mode = 'write' | 'preview'
+type Mode = 'write' | 'preview';
 
 type Props = {
-  value: string
-  onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
-  onBlur: () => void
-  inputRef: Ref<HTMLInputElement>
-  error?: string | undefined
-  canDraft: boolean
-  drafting: boolean
-  draftError: string | null
-  onDraft: () => void
-}
+  value: string;
+  onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onBlur: () => void;
+  inputRef: Ref<HTMLInputElement>;
+  error?: string | undefined;
+  canDraft: boolean;
+  drafting: boolean;
+  draftError: string | null;
+  onDraft: () => void;
+};
 
 export function ArticleBodyEditor({
   value,
@@ -38,8 +38,8 @@ export function ArticleBodyEditor({
   draftError,
   onDraft,
 }: Props) {
-  const [mode, setMode] = useState<Mode>('write')
-  const blocks = bodyBlocks(value)
+  const [mode, setMode] = useState<Mode>('write');
+  const blocks = bodyBlocks(value);
 
   return (
     <Stack className="article-body-editor">
@@ -114,5 +114,5 @@ export function ArticleBodyEditor({
         </Stack>
       )}
     </Stack>
-  )
+  );
 }

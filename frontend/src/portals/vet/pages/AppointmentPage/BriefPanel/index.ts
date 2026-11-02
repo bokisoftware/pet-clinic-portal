@@ -1,1 +1,1 @@
-export { BriefPanel } from './BriefPanel'
+export { BriefPanel } from './BriefPanel';

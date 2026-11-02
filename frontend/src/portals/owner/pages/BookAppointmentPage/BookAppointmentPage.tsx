@@ -1,66 +1,66 @@
-import './BookAppointmentPage.css'
-import { useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import Step from '@mui/material/Step'
-import StepButton from '@mui/material/StepButton'
-import Stepper from '@mui/material/Stepper'
-import TextField from '@mui/material/TextField'
-import clsx from 'clsx'
-import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
-import { errorMessage } from '../../../../api/client'
-import { clinicTimeNote, formatTime, todayIso } from '../../../../api/format'
-import { useCreateAppointment } from '../../../../api/hooks/useAppointments'
-import { useClinicStaff, useClinicTimeZone } from '../../../../api/hooks/useClinics'
-import { usePets } from '../../../../api/hooks/usePets'
-import { EmptyState } from '../../../../components/EmptyState'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { toUuid } from '../../../../lib/ids'
-import { BOOKING_STEPS, durationFrom } from '../../lib/booking'
-import { formatWeekdayDate } from '../../lib/dates'
-import { ClinicStaffPicker } from './ClinicStaffPicker'
-import { PetPicker } from './PetPicker'
-import { ReviewStep } from './ReviewStep'
-import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker'
+import './BookAppointmentPage.css';
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Step from '@mui/material/Step';
+import StepButton from '@mui/material/StepButton';
+import Stepper from '@mui/material/Stepper';
+import TextField from '@mui/material/TextField';
+import clsx from 'clsx';
+import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
+import { errorMessage } from '../../../../api/client';
+import { clinicTimeNote, formatTime, todayIso } from '../../../../api/format';
+import { useCreateAppointment } from '../../../../api/hooks/useAppointments';
+import { useClinicStaff, useClinicTimeZone } from '../../../../api/hooks/useClinics';
+import { usePets } from '../../../../api/hooks/usePets';
+import { EmptyState } from '../../../../components/EmptyState';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { toUuid } from '../../../../lib/ids';
+import { BOOKING_STEPS, durationFrom } from '../../lib/booking';
+import { formatWeekdayDate } from '../../lib/dates';
+import { ClinicStaffPicker } from './ClinicStaffPicker';
+import { PetPicker } from './PetPicker';
+import { ReviewStep } from './ReviewStep';
+import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
 
-const PET = 0
-const VET = 1
-const TIME = 2
-const REASON = 3
-const REVIEW = 4
+const PET = 0;
+const VET = 1;
+const TIME = 2;
+const REASON = 3;
+const REVIEW = 4;
 
 export function BookAppointmentPage() {
-  const { clinicSlug = '' } = useParams()
-  const [search] = useSearchParams()
-  const navigate = useNavigate()
-  const pets = usePets()
-  const staff = useClinicStaff(clinicSlug)
-  const create = useCreateAppointment()
-  const timeZone = useClinicTimeZone()
-  const appointmentsUrl = `/portal/${clinicSlug}/appointments`
+  const { clinicSlug = '' } = useParams();
+  const [search] = useSearchParams();
+  const navigate = useNavigate();
+  const pets = usePets();
+  const staff = useClinicStaff(clinicSlug);
+  const create = useCreateAppointment();
+  const timeZone = useClinicTimeZone();
+  const appointmentsUrl = `/portal/${clinicSlug}/appointments`;
 
-  const [step, setStep] = useState(() => (search.get('petId') ? VET : PET))
-  const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''))
-  const [vetUserId, setVetUserId] = useState<string | undefined>(undefined)
-  const [date, setDate] = useState(todayIso())
-  const [durationMinutes, setDuration] = useState(() => durationFrom(search.get('duration')))
-  const [startsAt, setStartsAt] = useState<string | undefined>(undefined)
-  const [reason, setReason] = useState(search.get('reason') ?? '')
-  const [error, setError] = useState<string | null>(null)
+  const [step, setStep] = useState(() => (search.get('petId') ? VET : PET));
+  const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''));
+  const [vetUserId, setVetUserId] = useState<string | undefined>(undefined);
+  const [date, setDate] = useState(todayIso());
+  const [durationMinutes, setDuration] = useState(() => durationFrom(search.get('duration')));
+  const [startsAt, setStartsAt] = useState<string | undefined>(undefined);
+  const [reason, setReason] = useState(search.get('reason') ?? '');
+  const [error, setError] = useState<string | null>(null);
 
-  const chosenPet = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0]
-  const chosenVet = staff.data?.find((vet) => vet.id === vetUserId)
-  const ready = [Boolean(chosenPet), Boolean(chosenVet), Boolean(startsAt), Boolean(reason.trim()), true]
-  const reachable = (target: number) => ready.slice(0, target).every(Boolean)
+  const chosenPet = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0];
+  const chosenVet = staff.data?.find((vet) => vet.id === vetUserId);
+  const ready = [Boolean(chosenPet), Boolean(chosenVet), Boolean(startsAt), Boolean(reason.trim()), true];
+  const reachable = (target: number) => ready.slice(0, target).every(Boolean);
 
   async function book() {
-    if (!chosenPet || !vetUserId || !startsAt) return
-    setError(null)
+    if (!chosenPet || !vetUserId || !startsAt) return;
+    setError(null);
     try {
       await create.mutateAsync({
         petId: chosenPet.id,
@@ -68,20 +68,20 @@ export function BookAppointmentPage() {
         startsAt,
         durationMinutes,
         reason: reason.trim(),
-      })
-      void navigate(appointmentsUrl)
+      });
+      void navigate(appointmentsUrl);
     } catch (err) {
-      setError(errorMessage(err, 'Booking failed. Try again.'))
-      setStartsAt(undefined)
+      setError(errorMessage(err, 'Booking failed. Try again.'));
+      setStartsAt(undefined);
     }
   }
 
   function changeSchedule(update: () => void) {
-    update()
-    setStartsAt(undefined)
+    update();
+    setStartsAt(undefined);
   }
 
-  const loaded = pets.isSuccess && staff.isSuccess
+  const loaded = pets.isSuccess && staff.isSuccess;
 
   return (
     <Box component="section" className="book-appointment-page" data-testid="book-appointment-page">
@@ -94,8 +94,8 @@ export function BookAppointmentPage() {
         <ErrorState
           message="The booking form could not be loaded."
           onRetry={() => {
-            void pets.refetch()
-            void staff.refetch()
+            void pets.refetch();
+            void staff.refetch();
           }}
         />
       )}
@@ -226,5 +226,5 @@ export function BookAppointmentPage() {
         </Stack>
       )}
     </Box>
-  )
+  );
 }

@@ -1,25 +1,25 @@
-import './AgendaList.css'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import type { Appointment } from '../../../../../api/types'
-import { EmptyState } from '../../../../../components/EmptyState'
-import { AppointmentCard } from '../AppointmentCard'
+import './AgendaList.css';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import type { Appointment } from '../../../../../api/types';
+import { EmptyState } from '../../../../../components/EmptyState';
+import { AppointmentCard } from '../AppointmentCard';
 
-export type AgendaDay = { date: string; label: string; isToday: boolean; appointments: Appointment[] }
+export type AgendaDay = { date: string; label: string; isToday: boolean; appointments: Appointment[] };
 
-type Props = { days: AgendaDay[] }
+type Props = { days: AgendaDay[] };
 
 export function AgendaList({ days }: Props) {
-  const total = days.reduce((sum, day) => sum + day.appointments.length, 0)
+  const total = days.reduce((sum, day) => sum + day.appointments.length, 0);
   if (total === 0)
     return (
       <Paper variant="outlined">
         <EmptyState message="No appointments" testId="schedule-empty" />
       </Paper>
-    )
-  const shown = days.length > 1 ? days.filter((day) => day.appointments.length > 0 || day.isToday) : days
+    );
+  const shown = days.length > 1 ? days.filter((day) => day.appointments.length > 0 || day.isToday) : days;
   return (
     <Stack className="agenda-list">
       {shown.map((day) => (
@@ -39,5 +39,5 @@ export function AgendaList({ days }: Props) {
         </Stack>
       ))}
     </Stack>
-  )
+  );
 }

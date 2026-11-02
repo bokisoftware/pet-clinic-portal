@@ -1,1 +1,1 @@
-export { PetTile } from './PetTile'
+export { PetTile } from './PetTile';

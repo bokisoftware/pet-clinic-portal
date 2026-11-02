@@ -1,20 +1,20 @@
-import './MessagingWorkspace.css'
-import type { ReactNode } from 'react'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import clsx from 'clsx'
-import { EmptyState } from '../EmptyState'
-import { usePhone } from '../../lib/usePhone'
+import './MessagingWorkspace.css';
+import type { ReactNode } from 'react';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import clsx from 'clsx';
+import { EmptyState } from '../EmptyState';
+import { usePhone } from '../../lib/usePhone';
 
 type Props = {
-  toolbar?: ReactNode | undefined
-  list: ReactNode
-  thread: ReactNode | null
-}
+  toolbar?: ReactNode | undefined;
+  list: ReactNode;
+  thread: ReactNode | null;
+};
 
 export function MessagingWorkspace({ toolbar, list, thread }: Props) {
-  const phone = usePhone()
-  if (phone && thread) return <Stack className="messaging-workspace phone">{thread}</Stack>
+  const phone = usePhone();
+  if (phone && thread) return <Stack className="messaging-workspace phone">{thread}</Stack>;
   return (
     <Stack className={clsx('messaging-workspace', phone && 'phone')}>
       {toolbar && (
@@ -37,5 +37,5 @@ export function MessagingWorkspace({ toolbar, list, thread }: Props) {
         )}
       </Stack>
     </Stack>
-  )
+  );
 }

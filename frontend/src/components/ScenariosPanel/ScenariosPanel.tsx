@@ -1,49 +1,49 @@
-import './ScenariosPanel.css'
-import { useState, useSyncExternalStore } from 'react'
-import Drawer from '@mui/material/Drawer'
-import IconButton from '@mui/material/IconButton'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import ListItemButton from '@mui/material/ListItemButton'
-import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import CloseIcon from '@mui/icons-material/Close'
-import DoneIcon from '@mui/icons-material/CheckCircle'
-import ChevronIcon from '@mui/icons-material/ChevronRight'
-import { useNavigate } from 'react-router'
-import { useDemoSession, useScenarioProgress } from '../../api/hooks/useDemo'
-import { useAuth } from '../../auth/useAuth'
+import './ScenariosPanel.css';
+import { useState, useSyncExternalStore } from 'react';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import CloseIcon from '@mui/icons-material/Close';
+import DoneIcon from '@mui/icons-material/CheckCircle';
+import ChevronIcon from '@mui/icons-material/ChevronRight';
+import { useNavigate } from 'react-router';
+import { useDemoSession, useScenarioProgress } from '../../api/hooks/useDemo';
+import { useAuth } from '../../auth/useAuth';
 import {
   clientTicks,
   scenarioHref,
   SCENARIOS,
   subscribeScenarios,
   type ScenarioStep,
-} from '../../lib/scenarios'
+} from '../../lib/scenarios';
 
-type Props = { open: boolean; onClose: () => void }
+type Props = { open: boolean; onClose: () => void };
 
 export function ScenariosPanel({ open, onClose }: Props) {
-  const server = useScenarioProgress(open)
-  const local = useSyncExternalStore(subscribeScenarios, clientTicks, clientTicks)
-  const done = (key: string) => server.data?.[key] === true || local[key] === true
-  const { user, switchDemo } = useAuth()
-  const session = useDemoSession(open && user?.demo === true)
-  const navigate = useNavigate()
-  const [going, setGoing] = useState<string | null>(null)
+  const server = useScenarioProgress(open);
+  const local = useSyncExternalStore(subscribeScenarios, clientTicks, clientTicks);
+  const done = (key: string) => server.data?.[key] === true || local[key] === true;
+  const { user, switchDemo } = useAuth();
+  const session = useDemoSession(open && user?.demo === true);
+  const navigate = useNavigate();
+  const [going, setGoing] = useState<string | null>(null);
 
   async function go(step: ScenarioStep) {
-    const slug = session.data?.clinicSlug ?? user?.clinicSlug
-    if (!slug) return
-    setGoing(step.key)
+    const slug = session.data?.clinicSlug ?? user?.clinicSlug;
+    if (!slug) return;
+    setGoing(step.key);
     try {
-      if (user?.role !== step.role) await switchDemo(step.role)
-      onClose()
-      void navigate(scenarioHref(step, slug))
+      if (user?.role !== step.role) await switchDemo(step.role);
+      onClose();
+      void navigate(scenarioHref(step, slug));
     } finally {
-      setGoing(null)
+      setGoing(null);
     }
   }
 
@@ -61,7 +61,7 @@ export function ScenariosPanel({ open, onClose }: Props) {
         Tap a step to go there. Each one ticks itself off when you have done it.
       </Typography>
       {SCENARIOS.map((scenario) => {
-        const finished = scenario.steps.every((step) => done(step.key))
+        const finished = scenario.steps.every((step) => done(step.key));
         return (
           <section key={scenario.id} className="scenario" data-testid={`scenario-${scenario.id}`}>
             <Typography variant="subtitle1" component="h3" className="title">
@@ -100,8 +100,8 @@ export function ScenariosPanel({ open, onClose }: Props) {
               ))}
             </List>
           </section>
-        )
+        );
       })}
     </Drawer>
-  )
+  );
 }

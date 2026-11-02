@@ -1,1 +1,1 @@
-export { MessagingWorkspace } from './MessagingWorkspace'
+export { MessagingWorkspace } from './MessagingWorkspace';

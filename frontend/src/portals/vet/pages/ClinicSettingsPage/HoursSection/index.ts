@@ -1,1 +1,1 @@
-export { HoursSection } from './HoursSection'
+export { HoursSection } from './HoursSection';

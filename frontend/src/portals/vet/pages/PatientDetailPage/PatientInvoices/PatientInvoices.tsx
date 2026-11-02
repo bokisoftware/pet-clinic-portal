@@ -1,58 +1,58 @@
-import './PatientInvoices.css'
-import { useEffect, useRef } from 'react'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { useNavigate, useSearchParams } from 'react-router'
-import { formatCents, type InvoiceSummary } from '../../../../../api/billing'
-import { formatDate } from '../../../../../api/format'
-import { usePetInvoices } from '../../../../../api/hooks/useInvoices'
-import { DataTable, type Column } from '../../../../../components/DataTable/DataTable'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { invoiceStatusLabel, invoiceStatusTone } from '../../../lib/invoices'
-import { InvoiceSheet } from '../InvoiceSheet'
+import './PatientInvoices.css';
+import { useEffect, useRef } from 'react';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { useNavigate, useSearchParams } from 'react-router';
+import { formatCents, type InvoiceSummary } from '../../../../../api/billing';
+import { formatDate } from '../../../../../api/format';
+import { usePetInvoices } from '../../../../../api/hooks/useInvoices';
+import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { invoiceStatusLabel, invoiceStatusTone } from '../../../lib/invoices';
+import { InvoiceSheet } from '../InvoiceSheet';
 
-type Props = { petId: string }
+type Props = { petId: string };
 
-const INVOICE_PARAM = 'invoice'
+const INVOICE_PARAM = 'invoice';
 
 function dateOf(invoice: InvoiceSummary): string {
-  return invoice.issuedAt ?? invoice.createdAt
+  return invoice.issuedAt ?? invoice.createdAt;
 }
 
 function statusOf(invoice: InvoiceSummary) {
-  return <StatusDot tone={invoiceStatusTone(invoice.status)} label={invoiceStatusLabel(invoice.status)} />
+  return <StatusDot tone={invoiceStatusTone(invoice.status)} label={invoiceStatusLabel(invoice.status)} />;
 }
 
 export function PatientInvoices({ petId }: Props) {
-  const invoices = usePetInvoices(petId)
-  const [params, setParams] = useSearchParams()
-  const openId = params.get(INVOICE_PARAM)
-  const navigate = useNavigate()
-  const previousOpenId = useRef(openId)
-  const openedInApp = useRef(false)
+  const invoices = usePetInvoices(petId);
+  const [params, setParams] = useSearchParams();
+  const openId = params.get(INVOICE_PARAM);
+  const navigate = useNavigate();
+  const previousOpenId = useRef(openId);
+  const openedInApp = useRef(false);
   useEffect(() => {
-    if (previousOpenId.current === null && openId !== null) openedInApp.current = true
-    if (openId === null) openedInApp.current = false
-    previousOpenId.current = openId
-  }, [openId])
+    if (previousOpenId.current === null && openId !== null) openedInApp.current = true;
+    if (openId === null) openedInApp.current = false;
+    previousOpenId.current = openId;
+  }, [openId]);
 
   function hrefOf(invoice: InvoiceSummary): string {
-    const next = new URLSearchParams(params)
-    next.set(INVOICE_PARAM, invoice.id)
-    return `?${next.toString()}`
+    const next = new URLSearchParams(params);
+    next.set(INVOICE_PARAM, invoice.id);
+    return `?${next.toString()}`;
   }
 
   function close() {
     if (openedInApp.current) {
-      void navigate(-1)
-      return
+      void navigate(-1);
+      return;
     }
-    const next = new URLSearchParams(params)
-    next.delete(INVOICE_PARAM)
-    setParams(next, { replace: true })
+    const next = new URLSearchParams(params);
+    next.delete(INVOICE_PARAM);
+    setParams(next, { replace: true });
   }
 
   const columns: Column<InvoiceSummary>[] = [
@@ -71,7 +71,7 @@ export function PatientInvoices({ petId }: Props) {
       render: (i) => formatCents(i.totalCents, i.currency),
       sortValue: (i) => Number(i.totalCents),
     },
-  ]
+  ];
 
   return (
     <Box className="patient-invoices">
@@ -111,5 +111,5 @@ export function PatientInvoices({ petId }: Props) {
       )}
       <InvoiceSheet invoiceId={openId} onClose={close} />
     </Box>
-  )
+  );
 }

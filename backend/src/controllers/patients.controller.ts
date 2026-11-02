@@ -1,9 +1,9 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
-import { photoReply } from '../common/photo-reply.js'
-import { readUpload } from '../common/upload.js'
-import { SynopsisResponse } from '../schemas/appointments.schema.js'
-import { errorResponses, IdParams, NoBody, secured } from '../schemas/common.schema.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireRole } from '../common/auth.js';
+import { photoReply } from '../common/photo-reply.js';
+import { readUpload } from '../common/upload.js';
+import { SynopsisResponse } from '../schemas/appointments.schema.js';
+import { errorResponses, IdParams, NoBody, secured } from '../schemas/common.schema.js';
 import {
   CreatePatientBody,
   PatientListResponse,
@@ -13,10 +13,10 @@ import {
   PetResponse,
   PhotoResponse,
   PhotoUploadBody,
-} from '../schemas/pets.schema.js'
-import type { AppointmentsService } from '../services/appointments.service.js'
-import type { PetPhotosService } from '../services/pet-photos.service.js'
-import type { PatientView, PetsService } from '../services/pets.service.js'
+} from '../schemas/pets.schema.js';
+import type { AppointmentsService } from '../services/appointments.service.js';
+import type { PetPhotosService } from '../services/pet-photos.service.js';
+import type { PatientView, PetsService } from '../services/pets.service.js';
 
 function toPatient(row: PatientView) {
   return {
@@ -28,7 +28,7 @@ function toPatient(row: PatientView) {
       phone: row.owner.phone,
       portalActive: row.ownerPortalActive,
     },
-  }
+  };
 }
 
 export function patientsController(
@@ -50,7 +50,7 @@ export function patientsController(
         },
       },
       async (request) => ({ lines: await appointments.patientSynopsis(request.user, request.params.id) }),
-    )
+    );
 
     app.get(
       '',
@@ -69,10 +69,10 @@ export function patientsController(
           request.user,
           request.query.clinicId,
           request.query.includeArchived ?? false,
-        )
-        return rows.map(toPatient)
+        );
+        return rows.map(toPatient);
       },
-    )
+    );
 
     app.post(
       '',
@@ -87,10 +87,10 @@ export function patientsController(
         },
       },
       async (request, reply) => {
-        const { ownerId, ...pet } = request.body
-        return reply.status(201).send(toPatient(await service.createPatient(request.user, ownerId, pet)))
+        const { ownerId, ...pet } = request.body;
+        return reply.status(201).send(toPatient(await service.createPatient(request.user, ownerId, pet)));
       },
-    )
+    );
 
     app.get(
       '/:id',
@@ -107,7 +107,7 @@ export function patientsController(
       },
       async (request) =>
         toPatient(await service.getPatient(request.user, request.params.id, request.query.clinicId)),
-    )
+    );
 
     app.get(
       '/:id/photo',
@@ -123,11 +123,11 @@ export function patientsController(
         },
       },
       async (request, reply) => {
-        const photo = await photos.get(request.user, request.params.id, request.query.clinicId)
-        const r = photoReply(request.headers['if-none-match'], photo)
-        return reply.status(r.status).headers(r.headers).send(r.body)
+        const photo = await photos.get(request.user, request.params.id, request.query.clinicId);
+        const r = photoReply(request.headers['if-none-match'], photo);
+        return reply.status(r.status).headers(r.headers).send(r.body);
       },
-    )
+    );
 
     app.put(
       '/:id/photo',
@@ -151,6 +151,6 @@ export function patientsController(
           await readUpload(request.body.file),
           request.query.clinicId,
         ),
-    )
-  }
+    );
+  };
 }

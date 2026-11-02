@@ -1,1 +1,1 @@
-export { ActivityBars } from './ActivityBars'
+export { ActivityBars } from './ActivityBars';

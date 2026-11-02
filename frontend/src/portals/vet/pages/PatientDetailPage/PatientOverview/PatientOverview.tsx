@@ -1,68 +1,68 @@
-import './PatientOverview.css'
-import Box from '@mui/material/Box'
-import Link from '@mui/material/Link'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import ListItemButton from '@mui/material/ListItemButton'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink, useSearchParams } from 'react-router'
-import { formatDate, formatDateTime } from '../../../../../api/format'
-import { usePatientSynopsis } from '../../../../../api/hooks/usePatients'
-import { useVetPatientWeightTrend } from '../../../../../api/hooks/useVetPatientWeightTrend'
-import type { Appointment, RecordItem } from '../../../../../api/types'
-import { EmptyState } from '../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { HistorySummary } from '../../../../../components/HistorySummary'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { StatusDot } from '../../../../../components/StatusDot'
-import type { Tone } from '../../../../../lib/status'
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status'
-import { DetailPanel } from '../../../components/DetailPanel'
-import { vaccinationStatuses, type VaccinationStatus } from '../../../lib/patientRecords'
-import { WeightTrendChart } from '../WeightTrendChart'
+import './PatientOverview.css';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink, useSearchParams } from 'react-router';
+import { formatDate, formatDateTime } from '../../../../../api/format';
+import { usePatientSynopsis } from '../../../../../api/hooks/usePatients';
+import { useVetPatientWeightTrend } from '../../../../../api/hooks/useVetPatientWeightTrend';
+import type { Appointment, RecordItem } from '../../../../../api/types';
+import { EmptyState } from '../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { HistorySummary } from '../../../../../components/HistorySummary';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { StatusDot } from '../../../../../components/StatusDot';
+import type { Tone } from '../../../../../lib/status';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
+import { DetailPanel } from '../../../components/DetailPanel';
+import { vaccinationStatuses, type VaccinationStatus } from '../../../lib/patientRecords';
+import { WeightTrendChart } from '../WeightTrendChart';
 
 type Props = {
-  petId: string
-  records: RecordItem[]
-  appointments: Appointment[] | undefined
-  timeZone: string | undefined
-}
+  petId: string;
+  records: RecordItem[];
+  appointments: Appointment[] | undefined;
+  timeZone: string | undefined;
+};
 
-const UPCOMING_SHOWN = 4
+const UPCOMING_SHOWN = 4;
 
 const VACCINATION_TONE: Record<VaccinationStatus['state'], Tone> = {
   overdue: 'error',
   due: 'warning',
   current: 'success',
   none: 'neutral',
-}
+};
 
 function vaccinationLabel(status: VaccinationStatus): string {
-  if (!status.nextDueAt) return 'No booster set'
-  const date = formatDate(status.nextDueAt)
-  if (status.state === 'overdue') return `Overdue since ${date}`
-  return `Due ${date}`
+  if (!status.nextDueAt) return 'No booster set';
+  const date = formatDate(status.nextDueAt);
+  if (status.state === 'overdue') return `Overdue since ${date}`;
+  return `Due ${date}`;
 }
 
 function isUpcoming(appointment: Appointment, now: number): boolean {
   return (
     (appointment.status === 'requested' || appointment.status === 'confirmed') &&
     Date.parse(appointment.endsAt) >= now
-  )
+  );
 }
 
 export function PatientOverview({ petId, records, appointments, timeZone }: Props) {
-  const synopsis = usePatientSynopsis(petId)
-  const trend = useVetPatientWeightTrend(petId)
-  const [params] = useSearchParams()
-  const vaccinations = vaccinationStatuses(records)
-  const now = Date.now()
+  const synopsis = usePatientSynopsis(petId);
+  const trend = useVetPatientWeightTrend(petId);
+  const [params] = useSearchParams();
+  const vaccinations = vaccinationStatuses(records);
+  const now = Date.now();
   const upcoming = (appointments ?? [])
     .filter((appointment) => isUpcoming(appointment, now))
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
-  const appointmentsTab = new URLSearchParams(params)
-  appointmentsTab.set('tab', 'appointments')
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const appointmentsTab = new URLSearchParams(params);
+  appointmentsTab.set('tab', 'appointments');
 
   return (
     <Box className="patient-overview" data-testid="patient-overview">
@@ -164,5 +164,5 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
         </DetailPanel>
       </Stack>
     </Box>
-  )
+  );
 }

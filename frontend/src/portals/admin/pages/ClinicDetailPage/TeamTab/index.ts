@@ -1,1 +1,1 @@
-export { TeamTab } from './TeamTab'
+export { TeamTab } from './TeamTab';

@@ -1,1 +1,1 @@
-export { QuickReplies } from './QuickReplies'
+export { QuickReplies } from './QuickReplies';

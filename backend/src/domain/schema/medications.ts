@@ -1,4 +1,4 @@
-import { boolean, pgTable, text } from 'drizzle-orm/pg-core'
+import { boolean, pgTable, text } from 'drizzle-orm/pg-core';
 
 export const medications = pgTable('medications', {
   id: text('id').primaryKey(),
@@ -12,7 +12,7 @@ export const medications = pgTable('medications', {
   controlled: boolean('controlled').notNull(),
   spcUrl: text('spc_url'),
   searchText: text('search_text').notNull(),
-})
+});
 
-export type Medication = typeof medications.$inferSelect
-export type NewMedication = typeof medications.$inferInsert
+export type Medication = typeof medications.$inferSelect;
+export type NewMedication = typeof medications.$inferInsert;

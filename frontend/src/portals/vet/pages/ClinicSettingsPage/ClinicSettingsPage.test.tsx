@@ -1,53 +1,53 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PriceListItem } from '../../../../api/billing'
-import type { DocumentTemplate, DocumentTemplateInput, LetterheadInput } from '../../../../api/documents'
-import type { Clinic, Me, UpdateClinicInput } from '../../../../api/types'
-import { clearSession, setSession } from '../../../../auth/store'
-import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures'
-import { server } from '../../../../test-utils/msw'
-import { renderRoute } from '../../../../test-utils/router'
-import { priceList, team } from '../../../../test-utils/vet-fixtures'
-import { ClinicSettingsPage } from './ClinicSettingsPage'
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PriceListItem } from '../../../../api/billing';
+import type { DocumentTemplate, DocumentTemplateInput, LetterheadInput } from '../../../../api/documents';
+import type { Clinic, Me, UpdateClinicInput } from '../../../../api/types';
+import { clearSession, setSession } from '../../../../auth/store';
+import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
+import { server } from '../../../../test-utils/msw';
+import { renderRoute } from '../../../../test-utils/router';
+import { priceList, team } from '../../../../test-utils/vet-fixtures';
+import { ClinicSettingsPage } from './ClinicSettingsPage';
 
 type Calls = {
-  clinicPatches: UpdateClinicInput[]
-  staffPatches: { userId: string; body: unknown }[]
-  deactivated: string[]
-  prices: PriceListItem[][]
-  passwords: unknown[]
-}
+  clinicPatches: UpdateClinicInput[];
+  staffPatches: { userId: string; body: unknown }[];
+  deactivated: string[];
+  prices: PriceListItem[][];
+  passwords: unknown[];
+};
 
-let calls: Calls
-let current: Clinic
-let letterheadSaves: LetterheadInput[]
-let templates: DocumentTemplate[]
+let calls: Calls;
+let current: Clinic;
+let letterheadSaves: LetterheadInput[];
+let templates: DocumentTemplate[];
 
 function renderAs(user: Me) {
-  setSession('tok', user)
-  return renderRoute(<ClinicSettingsPage />, { path: '/clinic/settings' })
+  setSession('tok', user);
+  return renderRoute(<ClinicSettingsPage />, { path: '/clinic/settings' });
 }
 
 async function sectionLoaded() {
-  await screen.findByTestId('clinic-name-input')
-  await screen.findByTestId('team-table')
-  await screen.findAllByTestId('price-row')
+  await screen.findByTestId('clinic-name-input');
+  await screen.findByTestId('team-table');
+  await screen.findAllByTestId('price-row');
 }
 
 describe('ClinicSettingsPage', { timeout: 20000 }, () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterAll(() => server.close())
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   afterEach(() => {
-    cleanup()
-    server.resetHandlers()
-    clearSession()
-  })
+    cleanup();
+    server.resetHandlers();
+    clearSession();
+  });
   beforeEach(() => {
-    calls = { clinicPatches: [], staffPatches: [], deactivated: [], prices: [], passwords: [] }
-    current = structuredClone(clinic)
-    letterheadSaves = []
-    templates = []
+    calls = { clinicPatches: [], staffPatches: [], deactivated: [], prices: [], passwords: [] };
+    current = structuredClone(clinic);
+    letterheadSaves = [];
+    templates = [];
     server.use(
       http.get('/api/documents/clinics/:id/letterhead', () =>
         HttpResponse.json({
@@ -62,28 +62,28 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
         }),
       ),
       http.put('/api/documents/clinics/:id/letterhead', async ({ request }) => {
-        const body = (await request.json()) as LetterheadInput
-        letterheadSaves.push(body)
-        return HttpResponse.json({ ...body, hasLogo: false })
+        const body = (await request.json()) as LetterheadInput;
+        letterheadSaves.push(body);
+        return HttpResponse.json({ ...body, hasLogo: false });
       }),
       http.put('/api/documents/clinics/:id/letterhead/logo', () =>
         HttpResponse.json({ error: { code: 'X', message: 'Logo must be PNG or JPEG' } }, { status: 415 }),
       ),
       http.get('/api/documents/clinics/:id/templates', () => HttpResponse.json(templates)),
       http.post('/api/documents/clinics/:id/templates', async ({ request }) => {
-        const body = (await request.json()) as DocumentTemplateInput
-        const created = { ...body, id: 't0000000-0000-4000-8000-000000000001', clinicId: clinic.id }
-        templates = [created]
-        return HttpResponse.json(created, { status: 201 })
+        const body = (await request.json()) as DocumentTemplateInput;
+        const created = { ...body, id: 't0000000-0000-4000-8000-000000000001', clinicId: clinic.id };
+        templates = [created];
+        return HttpResponse.json(created, { status: 201 });
       }),
       http.patch('/api/documents/templates/:id', async ({ request }) => {
-        const body = (await request.json()) as Partial<DocumentTemplateInput>
-        templates = templates.map((t) => ({ ...t, ...body }))
-        return HttpResponse.json(templates[0])
+        const body = (await request.json()) as Partial<DocumentTemplateInput>;
+        templates = templates.map((t) => ({ ...t, ...body }));
+        return HttpResponse.json(templates[0]);
       }),
       http.delete('/api/documents/templates/:id', () => {
-        templates = []
-        return new HttpResponse(null, { status: 204 })
+        templates = [];
+        return new HttpResponse(null, { status: 204 });
       }),
       http.get('/api/documents/templates/:id/preview.pdf', () =>
         HttpResponse.arrayBuffer(new TextEncoder().encode('%PDF-1.7').buffer, {
@@ -92,166 +92,166 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       ),
       http.get('/api/v1/clinics/:slug', () => HttpResponse.json(current)),
       http.patch('/api/v1/clinics/:id', async ({ request }) => {
-        const body = (await request.json()) as UpdateClinicInput
-        calls.clinicPatches.push(body)
-        current = { ...current, ...body } as Clinic
-        return HttpResponse.json(current)
+        const body = (await request.json()) as UpdateClinicInput;
+        calls.clinicPatches.push(body);
+        current = { ...current, ...body } as Clinic;
+        return HttpResponse.json(current);
       }),
       http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
       http.patch('/api/v1/clinics/:id/staff/:userId', async ({ request, params }) => {
-        const body = await request.json()
-        calls.staffPatches.push({ userId: String(params['userId']), body })
-        return HttpResponse.json({ ...team[0], ...(body as object) })
+        const body = await request.json();
+        calls.staffPatches.push({ userId: String(params['userId']), body });
+        return HttpResponse.json({ ...team[0], ...(body as object) });
       }),
       http.post('/api/v1/clinics/:id/staff/:userId/deactivate', ({ params }) => {
-        calls.deactivated.push(String(params['userId']))
-        return HttpResponse.json({ ...team[0], isActive: false })
+        calls.deactivated.push(String(params['userId']));
+        return HttpResponse.json({ ...team[0], isActive: false });
       }),
       http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
       http.put('/api/billing/price-list', async ({ request }) => {
-        const body = (await request.json()) as { items: PriceListItem[] }
-        calls.prices.push(body.items)
-        return HttpResponse.json({ ...priceList, items: body.items })
+        const body = (await request.json()) as { items: PriceListItem[] };
+        calls.prices.push(body.items);
+        return HttpResponse.json({ ...priceList, items: body.items });
       }),
       http.post('/api/v1/me/password', async ({ request }) => {
-        calls.passwords.push(await request.json())
-        return HttpResponse.json({ accessToken: 'renewed', user: managerUser })
+        calls.passwords.push(await request.json());
+        return HttpResponse.json({ accessToken: 'renewed', user: managerUser });
       }),
-    )
-  })
+    );
+  });
 
   it('shows a plain vet read-only clinic fields, no team or price actions, but an editable profile', async () => {
-    renderAs(vetUser)
-    await sectionLoaded()
-    expect(screen.getByTestId('clinic-name-input')).toBeDisabled()
-    expect(screen.getByTestId('clinic-address-input')).toBeDisabled()
-    expect(screen.getByTestId('clinic-slug-input')).toBeDisabled()
-    expect(screen.getByRole('switch', { name: 'Monday open' })).toBeDisabled()
+    renderAs(vetUser);
+    await sectionLoaded();
+    expect(screen.getByTestId('clinic-name-input')).toBeDisabled();
+    expect(screen.getByTestId('clinic-address-input')).toBeDisabled();
+    expect(screen.getByTestId('clinic-slug-input')).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'Monday open' })).toBeDisabled();
     expect(
       within(screen.getByTestId('section-general')).getByText('Only a clinic manager can change these.'),
-    ).toBeInTheDocument()
+    ).toBeInTheDocument();
     expect(
       within(await screen.findByTestId('section-letterhead')).getByText(
         'Only a clinic manager can change these.',
       ),
-    ).toBeInTheDocument()
-    expect(screen.queryByTestId('add-vet-button')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('add-price-button')).not.toBeInTheDocument()
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('add-vet-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('add-price-button')).not.toBeInTheDocument();
     for (const input of within(screen.getByTestId('section-prices')).getAllByLabelText('Code'))
-      expect(input).toBeDisabled()
-    expect(await screen.findByTestId('profile-name-input')).toBeEnabled()
-    expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument()
-  })
+      expect(input).toBeDisabled();
+    expect(await screen.findByTestId('profile-name-input')).toBeEnabled();
+    expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument();
+  });
 
   it('lets a manager edit the clinic and the save bar patches only the changed fields', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    const name = screen.getByTestId('clinic-name-input')
-    expect(name).toBeEnabled()
-    await user.clear(name)
-    await user.type(name, '  North Paws Centar  ')
-    expect(await screen.findByTestId('save-bar')).toHaveTextContent('Unsaved changes')
-    await user.click(screen.getByTestId('save-bar-save'))
-    await waitFor(() => expect(calls.clinicPatches).toEqual([{ name: 'North Paws Centar' }]))
-    await waitFor(() => expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument())
-    expect(await screen.findByText('Saved')).toBeInTheDocument()
-    expect(screen.getByTestId('clinic-name-input')).toHaveValue('North Paws Centar')
-  })
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    const name = screen.getByTestId('clinic-name-input');
+    expect(name).toBeEnabled();
+    await user.clear(name);
+    await user.type(name, '  North Paws Centar  ');
+    expect(await screen.findByTestId('save-bar')).toHaveTextContent('Unsaved changes');
+    await user.click(screen.getByTestId('save-bar-save'));
+    await waitFor(() => expect(calls.clinicPatches).toEqual([{ name: 'North Paws Centar' }]));
+    await waitFor(() => expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument());
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    expect(screen.getByTestId('clinic-name-input')).toHaveValue('North Paws Centar');
+  });
 
   it('lets a manager save the letterhead and manage PDF templates with a preview', async () => {
-    URL.createObjectURL = vi.fn(() => 'blob:preview')
-    URL.revokeObjectURL = vi.fn()
-    setSession('tok', managerUser)
-    const { user } = renderRoute(<ClinicSettingsPage />)
-    const letterhead = await screen.findByTestId('section-letterhead')
-    const phone = within(letterhead).getByTestId('letterhead-phone-input')
-    await user.clear(phone)
-    await user.type(phone, '+381 21 999')
-    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'))
-    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red')
-    await user.click(await screen.findByTestId('save-bar-save'))
-    expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument()
-    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'))
-    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300')
-    await user.click(screen.getByTestId('save-bar-save'))
-    await waitFor(() => expect(letterheadSaves).toHaveLength(1))
+    URL.createObjectURL = vi.fn(() => 'blob:preview');
+    URL.revokeObjectURL = vi.fn();
+    setSession('tok', managerUser);
+    const { user } = renderRoute(<ClinicSettingsPage />);
+    const letterhead = await screen.findByTestId('section-letterhead');
+    const phone = within(letterhead).getByTestId('letterhead-phone-input');
+    await user.clear(phone);
+    await user.type(phone, '+381 21 999');
+    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
+    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red');
+    await user.click(await screen.findByTestId('save-bar-save'));
+    expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument();
+    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
+    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300');
+    await user.click(screen.getByTestId('save-bar-save'));
+    await waitFor(() => expect(letterheadSaves).toHaveLength(1));
     expect(letterheadSaves[0]).toMatchObject({
       phone: '+381 21 999',
       accentColor: '#aa3300',
       addressLines: ['Bulevar 1'],
-    })
+    });
     await user.upload(
       within(letterhead).getByTestId('logo-input'),
       new File(['x'], 'logo.png', { type: 'image/png' }),
-    )
-    expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument()
+    );
+    expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument();
 
-    const section = screen.getByTestId('section-templates')
-    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument()
-    await user.click(within(section).getByTestId('new-template-button'))
-    const sheet = await screen.findByTestId('template-sheet')
-    await user.type(within(sheet).getByTestId('template-name-input'), 'Friendly report')
-    await user.click(within(sheet).getByLabelText('Lab results'))
-    await user.click(within(sheet).getByTestId('template-default-switch'))
-    await user.click(within(sheet).getByTestId('save-template-button'))
-    expect(await within(section).findByText('Friendly report')).toBeInTheDocument()
-    expect(templates[0]).toMatchObject({ kind: 'visit_report', isDefault: true })
-    expect(templates[0]?.sections).not.toContain('labs')
-    await user.click(within(section).getByTestId('template-preview-button'))
-    expect(await screen.findByTestId('file-viewer')).toBeInTheDocument()
-    await user.click(screen.getByTestId('viewer-close'))
-    await waitFor(() => expect(screen.queryByTestId('file-viewer')).not.toBeInTheDocument())
-    await user.click(within(section).getByTestId('edit-template-button'))
-    const edit = await screen.findByTestId('template-sheet')
-    await user.clear(within(edit).getByTestId('template-name-input'))
-    await user.type(within(edit).getByTestId('template-name-input'), 'Short report')
-    await user.click(within(edit).getByTestId('save-template-button'))
-    expect(await within(section).findByText('Short report')).toBeInTheDocument()
-    await user.click(within(section).getByTestId('delete-template-button'))
-    await user.click(await screen.findByRole('button', { name: 'Delete' }))
-    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument()
-  })
+    const section = screen.getByTestId('section-templates');
+    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
+    await user.click(within(section).getByTestId('new-template-button'));
+    const sheet = await screen.findByTestId('template-sheet');
+    await user.type(within(sheet).getByTestId('template-name-input'), 'Friendly report');
+    await user.click(within(sheet).getByLabelText('Lab results'));
+    await user.click(within(sheet).getByTestId('template-default-switch'));
+    await user.click(within(sheet).getByTestId('save-template-button'));
+    expect(await within(section).findByText('Friendly report')).toBeInTheDocument();
+    expect(templates[0]).toMatchObject({ kind: 'visit_report', isDefault: true });
+    expect(templates[0]?.sections).not.toContain('labs');
+    await user.click(within(section).getByTestId('template-preview-button'));
+    expect(await screen.findByTestId('file-viewer')).toBeInTheDocument();
+    await user.click(screen.getByTestId('viewer-close'));
+    await waitFor(() => expect(screen.queryByTestId('file-viewer')).not.toBeInTheDocument());
+    await user.click(within(section).getByTestId('edit-template-button'));
+    const edit = await screen.findByTestId('template-sheet');
+    await user.clear(within(edit).getByTestId('template-name-input'));
+    await user.type(within(edit).getByTestId('template-name-input'), 'Short report');
+    await user.click(within(edit).getByTestId('save-template-button'));
+    expect(await within(section).findByText('Short report')).toBeInTheDocument();
+    await user.click(within(section).getByTestId('delete-template-button'));
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
+  });
 
   it('saves opening hours as a full week with closed days as null', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    await user.click(screen.getByRole('switch', { name: 'Sunday open' }))
-    await user.click(screen.getByRole('switch', { name: 'Saturday open' }))
-    expect(within(screen.getByTestId('hours-sat')).getByText('Closed')).toBeInTheDocument()
-    await user.click(await screen.findByTestId('save-bar-save'))
-    await waitFor(() => expect(calls.clinicPatches).toHaveLength(1))
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    await user.click(screen.getByRole('switch', { name: 'Sunday open' }));
+    await user.click(screen.getByRole('switch', { name: 'Saturday open' }));
+    expect(within(screen.getByTestId('hours-sat')).getByText('Closed')).toBeInTheDocument();
+    await user.click(await screen.findByTestId('save-bar-save'));
+    await waitFor(() => expect(calls.clinicPatches).toHaveLength(1));
     expect(calls.clinicPatches[0]).toEqual({
       openingHours: {
         ...clinic.openingHours,
         sat: null,
         sun: { open: '09:00', close: '17:00' },
       },
-    })
-  })
+    });
+  });
 
   it('refuses hours that close before they open', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    const closes = screen.getByLabelText('Monday closes')
-    await user.clear(closes)
-    await user.type(closes, '07:00')
-    await user.click(await screen.findByTestId('save-bar-save'))
-    expect(await screen.findByText('Closes before it opens')).toBeInTheDocument()
-    expect(calls.clinicPatches).toEqual([])
-    expect(screen.getByTestId('save-bar')).toHaveTextContent('Some changes could not be saved')
-  })
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    const closes = screen.getByLabelText('Monday closes');
+    await user.clear(closes);
+    await user.type(closes, '07:00');
+    await user.click(await screen.findByTestId('save-bar-save'));
+    expect(await screen.findByText('Closes before it opens')).toBeInTheDocument();
+    expect(calls.clinicPatches).toEqual([]);
+    expect(screen.getByTestId('save-bar')).toHaveTextContent('Some changes could not be saved');
+  });
 
   it('discard puts every dirty section back to the saved values', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    await user.type(screen.getByTestId('clinic-address-input'), ' 2')
-    await user.click(screen.getByRole('switch', { name: 'Sunday open' }))
-    await user.click(await screen.findByTestId('save-bar-discard'))
-    await waitFor(() => expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument())
-    expect(screen.getByTestId('clinic-address-input')).toHaveValue(clinic.address)
-    expect(screen.getByRole('switch', { name: 'Sunday open' })).not.toBeChecked()
-    expect(calls.clinicPatches).toEqual([])
-  })
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    await user.type(screen.getByTestId('clinic-address-input'), ' 2');
+    await user.click(screen.getByRole('switch', { name: 'Sunday open' }));
+    await user.click(await screen.findByTestId('save-bar-discard'));
+    await waitFor(() => expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument());
+    expect(screen.getByTestId('clinic-address-input')).toHaveValue(clinic.address);
+    expect(screen.getByRole('switch', { name: 'Sunday open' })).not.toBeChecked();
+    expect(calls.clinicPatches).toEqual([]);
+  });
 
   it('keeps the bar and shows the server field error when the new portal address is taken', async () => {
     server.use(
@@ -267,111 +267,111 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
           { status: 409 },
         ),
       ),
-    )
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    const slug = screen.getByTestId('clinic-slug-input')
-    await user.clear(slug)
-    await user.type(slug, 'south-paws')
-    expect(screen.getByTestId('copy-portal-link')).toBeDisabled()
-    await user.click(await screen.findByTestId('save-bar-save'))
-    expect(await screen.findByText('That address is taken')).toBeInTheDocument()
-    expect(screen.getByTestId('save-bar')).toHaveTextContent('Some changes could not be saved')
-  })
+    );
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    const slug = screen.getByTestId('clinic-slug-input');
+    await user.clear(slug);
+    await user.type(slug, 'south-paws');
+    expect(screen.getByTestId('copy-portal-link')).toBeDisabled();
+    await user.click(await screen.findByTestId('save-bar-save'));
+    expect(await screen.findByText('That address is taken')).toBeInTheDocument();
+    expect(screen.getByTestId('save-bar')).toHaveTextContent('Some changes could not be saved');
+  });
 
   it('shows a root error when the server rejects without field details', async () => {
     server.use(
       http.patch('/api/v1/clinics/:id', () =>
         HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Not your clinic' } }, { status: 403 }),
       ),
-    )
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    await user.type(screen.getByTestId('clinic-name-input'), 'x')
-    await user.click(await screen.findByTestId('save-bar-save'))
-    expect(await screen.findByText('Not your clinic')).toBeInTheDocument()
-  })
+    );
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    await user.type(screen.getByTestId('clinic-name-input'), 'x');
+    await user.click(await screen.findByTestId('save-bar-save'));
+    expect(await screen.findByText('Not your clinic')).toBeInTheDocument();
+  });
 
   it('validates the portal address format before saving', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    const slug = screen.getByTestId('clinic-slug-input')
-    await user.clear(slug)
-    await user.type(slug, 'Bad Slug')
-    await user.click(await screen.findByTestId('save-bar-save'))
-    expect(await screen.findByText('Lowercase letters, numbers and dashes')).toBeInTheDocument()
-    expect(calls.clinicPatches).toEqual([])
-  })
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    const slug = screen.getByTestId('clinic-slug-input');
+    await user.clear(slug);
+    await user.type(slug, 'Bad Slug');
+    await user.click(await screen.findByTestId('save-bar-save'));
+    expect(await screen.findByText('Lowercase letters, numbers and dashes')).toBeInTheDocument();
+    expect(calls.clinicPatches).toEqual([]);
+  });
 
   it('replaces the price list with trimmed upper-case codes and cents', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    await user.click(screen.getByTestId('add-price-button'))
-    const rows = screen.getAllByTestId('price-row')
-    expect(rows).toHaveLength(3)
-    const added = within(rows[2]!)
-    await user.type(added.getByLabelText('Code'), ' xray ')
-    await user.type(added.getByLabelText('Item'), 'X-ray')
-    const price = added.getByLabelText('Price')
-    await user.clear(price)
-    await user.type(price, '42.5')
-    await user.click(within(rows[1]!).getByRole('button', { name: 'Remove item' }))
-    await user.click(await screen.findByTestId('save-bar-save'))
-    await waitFor(() => expect(calls.prices).toHaveLength(1))
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    await user.click(screen.getByTestId('add-price-button'));
+    const rows = screen.getAllByTestId('price-row');
+    expect(rows).toHaveLength(3);
+    const added = within(rows[2]!);
+    await user.type(added.getByLabelText('Code'), ' xray ');
+    await user.type(added.getByLabelText('Item'), 'X-ray');
+    const price = added.getByLabelText('Price');
+    await user.clear(price);
+    await user.type(price, '42.5');
+    await user.click(within(rows[1]!).getByRole('button', { name: 'Remove item' }));
+    await user.click(await screen.findByTestId('save-bar-save'));
+    await waitFor(() => expect(calls.prices).toHaveLength(1));
     expect(calls.prices[0]).toEqual([
       { code: 'EXAM', name: 'General examination', unitPriceCents: 3500 },
       { code: 'XRAY', name: 'X-ray', unitPriceCents: 4250 },
-    ])
-  })
+    ]);
+  });
 
   it('rejects duplicate price codes', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    await user.click(screen.getByTestId('add-price-button'))
-    const added = within(screen.getAllByTestId('price-row')[2]!)
-    await user.type(added.getByLabelText('Code'), 'exam')
-    await user.type(added.getByLabelText('Item'), 'Again')
-    await user.click(await screen.findByTestId('save-bar-save'))
-    expect((await screen.findAllByText('Codes must be unique')).length).toBeGreaterThan(0)
-    expect(calls.prices).toEqual([])
-  })
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    await user.click(screen.getByTestId('add-price-button'));
+    const added = within(screen.getAllByTestId('price-row')[2]!);
+    await user.type(added.getByLabelText('Code'), 'exam');
+    await user.type(added.getByLabelText('Item'), 'Again');
+    await user.click(await screen.findByTestId('save-bar-save'));
+    expect((await screen.findAllByText('Codes must be unique')).length).toBeGreaterThan(0);
+    expect(calls.prices).toEqual([]);
+  });
 
   it('saves the vet profile name through the staff endpoint', async () => {
-    const { user } = renderAs(vetUser)
-    await sectionLoaded()
-    const name = await screen.findByTestId('profile-name-input')
-    await user.clear(name)
-    await user.type(name, ' Dr Ana Novak ')
-    await user.click(await screen.findByTestId('save-bar-save'))
+    const { user } = renderAs(vetUser);
+    await sectionLoaded();
+    const name = await screen.findByTestId('profile-name-input');
+    await user.clear(name);
+    await user.type(name, ' Dr Ana Novak ');
+    await user.click(await screen.findByTestId('save-bar-save'));
     await waitFor(() =>
       expect(calls.staffPatches).toEqual([
         { userId: vetUser.id, body: { displayName: 'Dr Ana Novak', specialties: ['general'] } },
       ]),
-    )
-  })
+    );
+  });
 
   it('lets a manager promote a colleague and deactivate them after confirming', async () => {
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    const rows = screen.getAllByTestId('team-row')
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    const rows = screen.getAllByTestId('team-row');
     expect(rows.map((r) => within(r).getAllByRole('cell')[0]!.textContent)).toEqual([
       expect.stringContaining('Dr Ana Vet'),
       expect.stringContaining('Dr Marko Manager'),
       expect.stringContaining('Dr Old Timer'),
-    ])
-    expect(within(rows[1]!).getByText('You')).toBeInTheDocument()
-    expect(within(rows[2]!).getByTestId('manager-switch').querySelector('input')).toBeDisabled()
-    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }))
+    ]);
+    expect(within(rows[1]!).getByText('You')).toBeInTheDocument();
+    expect(within(rows[2]!).getByTestId('manager-switch').querySelector('input')).toBeDisabled();
+    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }));
     await waitFor(() =>
       expect(calls.staffPatches).toEqual([{ userId: vetUser.id, body: { isManager: true } }]),
-    )
-    await user.click(screen.getByRole('button', { name: 'Actions for Dr Ana Vet' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }))
-    expect(await screen.findByText('Deactivate Dr Ana Vet?')).toBeInTheDocument()
-    await user.click(screen.getByTestId('confirm-button'))
-    await waitFor(() => expect(calls.deactivated).toEqual([vetUser.id]))
-    expect(screen.queryByRole('button', { name: 'Actions for Dr Marko Manager' })).not.toBeInTheDocument()
-  })
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions for Dr Ana Vet' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }));
+    expect(await screen.findByText('Deactivate Dr Ana Vet?')).toBeInTheDocument();
+    await user.click(screen.getByTestId('confirm-button'));
+    await waitFor(() => expect(calls.deactivated).toEqual([vetUser.id]));
+    expect(screen.queryByRole('button', { name: 'Actions for Dr Marko Manager' })).not.toBeInTheDocument();
+  });
 
   it('shows why a manager role change failed', async () => {
     server.use(
@@ -381,31 +381,31 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
           { status: 403 },
         ),
       ),
-    )
-    const { user } = renderAs(managerUser)
-    await sectionLoaded()
-    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }))
-    expect(await screen.findByTestId('team-role-error')).toHaveTextContent('Keep at least one manager')
-  })
+    );
+    const { user } = renderAs(managerUser);
+    await sectionLoaded();
+    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }));
+    expect(await screen.findByTestId('team-role-error')).toHaveTextContent('Keep at least one manager');
+  });
 
   it('changes the password after validating the repeat and reports server errors', async () => {
-    const { user } = renderAs(vetUser)
-    await sectionLoaded()
-    const section = within(screen.getByTestId('section-password'))
-    await user.type(section.getByLabelText('Current password'), 'old-pass')
-    await user.type(section.getByLabelText('New password'), 'short')
-    await user.type(section.getByLabelText('Repeat new password'), 'other')
-    await user.click(section.getByRole('button', { name: 'Change password' }))
-    expect(await section.findByText('At least 8 characters')).toBeInTheDocument()
-    expect(section.getByText('Does not match')).toBeInTheDocument()
-    await user.clear(section.getByLabelText('New password'))
-    await user.type(section.getByLabelText('New password'), 'new-password')
-    await user.clear(section.getByLabelText('Repeat new password'))
-    await user.type(section.getByLabelText('Repeat new password'), 'new-password')
-    await user.click(section.getByRole('button', { name: 'Change password' }))
-    expect(await section.findByText('Password changed')).toBeInTheDocument()
-    expect(calls.passwords).toEqual([{ currentPassword: 'old-pass', newPassword: 'new-password' }])
-    expect(section.getByLabelText('Current password')).toHaveValue('')
+    const { user } = renderAs(vetUser);
+    await sectionLoaded();
+    const section = within(screen.getByTestId('section-password'));
+    await user.type(section.getByLabelText('Current password'), 'old-pass');
+    await user.type(section.getByLabelText('New password'), 'short');
+    await user.type(section.getByLabelText('Repeat new password'), 'other');
+    await user.click(section.getByRole('button', { name: 'Change password' }));
+    expect(await section.findByText('At least 8 characters')).toBeInTheDocument();
+    expect(section.getByText('Does not match')).toBeInTheDocument();
+    await user.clear(section.getByLabelText('New password'));
+    await user.type(section.getByLabelText('New password'), 'new-password');
+    await user.clear(section.getByLabelText('Repeat new password'));
+    await user.type(section.getByLabelText('Repeat new password'), 'new-password');
+    await user.click(section.getByRole('button', { name: 'Change password' }));
+    expect(await section.findByText('Password changed')).toBeInTheDocument();
+    expect(calls.passwords).toEqual([{ currentPassword: 'old-pass', newPassword: 'new-password' }]);
+    expect(section.getByLabelText('Current password')).toHaveValue('');
     server.use(
       http.post('/api/v1/me/password', () =>
         HttpResponse.json(
@@ -419,27 +419,27 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
           { status: 400 },
         ),
       ),
-    )
-    await user.type(section.getByLabelText('Current password'), 'nope-nope')
-    await user.type(section.getByLabelText('New password'), 'new-password')
-    await user.type(section.getByLabelText('Repeat new password'), 'new-password')
-    await user.click(section.getByRole('button', { name: 'Change password' }))
-    expect(await section.findByText('Wrong password')).toBeInTheDocument()
-  })
+    );
+    await user.type(section.getByLabelText('Current password'), 'nope-nope');
+    await user.type(section.getByLabelText('New password'), 'new-password');
+    await user.type(section.getByLabelText('Repeat new password'), 'new-password');
+    await user.click(section.getByRole('button', { name: 'Change password' }));
+    expect(await section.findByText('Wrong password')).toBeInTheDocument();
+  });
 
   it('offers a retry when the clinic cannot be loaded', async () => {
-    let fail = true
+    let fail = true;
     server.use(
       http.get('/api/v1/clinics/:slug', () =>
         fail
           ? HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 })
           : HttpResponse.json(current),
       ),
-    )
-    const { user } = renderAs(vetUser)
-    expect(await screen.findByText('Settings could not be loaded.')).toBeInTheDocument()
-    fail = false
-    await user.click(screen.getByRole('button', { name: /retry/i }))
-    expect(await screen.findByTestId('clinic-name-input')).toBeInTheDocument()
-  })
-})
+    );
+    const { user } = renderAs(vetUser);
+    expect(await screen.findByText('Settings could not be loaded.')).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole('button', { name: /retry/i }));
+    expect(await screen.findByTestId('clinic-name-input')).toBeInTheDocument();
+  });
+});

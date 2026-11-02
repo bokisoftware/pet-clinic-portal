@@ -1,27 +1,27 @@
-import { HOUR_MS } from '../../../common/time.js'
-import type { conversationReads, NewConversation, NewMessage } from '../../schema/messaging.js'
-import { must, type Manifest } from '../manifest.js'
+import { HOUR_MS } from '../../../common/time.js';
+import type { conversationReads, NewConversation, NewMessage } from '../../schema/messaging.js';
+import { must, type Manifest } from '../manifest.js';
 
-type ReadRow = typeof conversationReads.$inferInsert
+type ReadRow = typeof conversationReads.$inferInsert;
 
 export type ConversationSeed = {
-  conversations: NewConversation[]
-  messages: NewMessage[]
-  reads: ReadRow[]
-}
+  conversations: NewConversation[];
+  messages: NewMessage[];
+  reads: ReadRow[];
+};
 
-type Line = { by: string; hoursAgo: number; body: string }
+type Line = { by: string; hoursAgo: number; body: string };
 type Thread = {
-  id: string
-  clinic: string
-  owner: string
-  pet: string | null
-  subject: string
-  assigned: string | null
-  status: 'open' | 'closed'
-  lines: Line[]
-  readUpTo: Record<string, number>
-}
+  id: string;
+  clinic: string;
+  owner: string;
+  pet: string | null;
+  subject: string;
+  assigned: string | null;
+  status: 'open' | 'closed';
+  lines: Line[];
+  readUpTo: Record<string, number>;
+};
 
 const THREADS: Thread[] = [
   {
@@ -91,14 +91,14 @@ const THREADS: Thread[] = [
     ],
     readUpTo: { noahReed: 136, weiChen: 136 },
   },
-]
+];
 
 export function conversationRows(m: Manifest, now: Date): ConversationSeed {
-  const at = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * HOUR_MS)
-  const seed: ConversationSeed = { conversations: [], messages: [], reads: [] }
+  const at = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * HOUR_MS);
+  const seed: ConversationSeed = { conversations: [], messages: [], reads: [] };
   for (const thread of THREADS) {
-    const clinicId = must(m.clinics, thread.clinic, 'clinics').id
-    const last = thread.lines.at(-1)
+    const clinicId = must(m.clinics, thread.clinic, 'clinics').id;
+    const last = thread.lines.at(-1);
     seed.conversations.push({
       id: thread.id,
       clinicId,
@@ -109,7 +109,7 @@ export function conversationRows(m: Manifest, now: Date): ConversationSeed {
       assignedVetUserId: thread.assigned ? must(m.users, thread.assigned, 'users').id : null,
       lastMessageAt: at(last?.hoursAgo ?? 0),
       createdAt: at(thread.lines[0]?.hoursAgo ?? 0),
-    })
+    });
     for (const line of thread.lines)
       seed.messages.push({
         conversationId: thread.id,
@@ -117,13 +117,13 @@ export function conversationRows(m: Manifest, now: Date): ConversationSeed {
         authorUserId: must(m.users, line.by, 'users').id,
         body: line.body,
         createdAt: at(line.hoursAgo),
-      })
+      });
     for (const [user, hoursAgo] of Object.entries(thread.readUpTo))
       seed.reads.push({
         conversationId: thread.id,
         userId: must(m.users, user, 'users').id,
         lastReadAt: at(hoursAgo),
-      })
+      });
   }
-  return seed
+  return seed;
 }

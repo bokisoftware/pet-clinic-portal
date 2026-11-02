@@ -1,1 +1,1 @@
-export { DemoWarning } from './DemoWarning'
+export { DemoWarning } from './DemoWarning';

@@ -1,21 +1,21 @@
-import './PrepDialog.css'
-import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import Skeleton from '@mui/material/Skeleton'
-import Typography from '@mui/material/Typography'
-import { formatTime } from '../../../../api/format'
-import { useVisitPrep } from '../../../../api/hooks/useAppointmentAi'
-import type { Appointment } from '../../../../api/types'
-import { DemoWarning } from '../../../../components/DemoWarning'
-import { formatWeekdayDate } from '../../lib/dates'
+import './PrepDialog.css';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Skeleton from '@mui/material/Skeleton';
+import Typography from '@mui/material/Typography';
+import { formatTime } from '../../../../api/format';
+import { useVisitPrep } from '../../../../api/hooks/useAppointmentAi';
+import type { Appointment } from '../../../../api/types';
+import { DemoWarning } from '../../../../components/DemoWarning';
+import { formatWeekdayDate } from '../../lib/dates';
 
-type Props = { appointment: Appointment | null; timeZone: string | undefined; onClose: () => void }
+type Props = { appointment: Appointment | null; timeZone: string | undefined; onClose: () => void };
 
 export function PrepDialog({ appointment, timeZone, onClose }: Props) {
-  const prep = useVisitPrep(appointment?.id)
+  const prep = useVisitPrep(appointment?.id);
 
   return (
     <Dialog
@@ -66,5 +66,5 @@ export function PrepDialog({ appointment, timeZone, onClose }: Props) {
         </Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

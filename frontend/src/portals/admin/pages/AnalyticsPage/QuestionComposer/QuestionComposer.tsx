@@ -1,31 +1,31 @@
-import './QuestionComposer.css'
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
+import './QuestionComposer.css';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 
 const EXAMPLES = [
   'How many appointments were completed this month?',
   'What is the no-show rate this year?',
   'How many patients does each clinic have?',
   'Which vet saw the most appointments last month?',
-]
+];
 
-type Props = { busy: boolean; onAsk: (question: string) => Promise<boolean> }
+type Props = { busy: boolean; onAsk: (question: string) => Promise<boolean> };
 
 export function QuestionComposer({ busy, onAsk }: Props) {
-  const [question, setQuestion] = useState('')
+  const [question, setQuestion] = useState('');
 
   async function submit(text: string) {
-    if (await onAsk(text)) setQuestion('')
+    if (await onAsk(text)) setQuestion('');
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault()
-      void submit(question)
+      event.preventDefault();
+      void submit(question);
     }
   }
 
@@ -34,8 +34,8 @@ export function QuestionComposer({ busy, onAsk }: Props) {
       <form
         className="row"
         onSubmit={(event: FormEvent) => {
-          event.preventDefault()
-          void submit(question)
+          event.preventDefault();
+          void submit(question);
         }}
       >
         <TextField
@@ -80,5 +80,5 @@ export function QuestionComposer({ busy, onAsk }: Props) {
         ))}
       </Stack>
     </Paper>
-  )
+  );
 }

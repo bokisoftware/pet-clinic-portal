@@ -1,48 +1,48 @@
-import './TeamSection.css'
-import { useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import IconButton from '@mui/material/IconButton'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import Switch from '@mui/material/Switch'
-import Typography from '@mui/material/Typography'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined'
-import { errorMessage } from '../../../../../api/client'
-import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin'
-import { useClinicTeam } from '../../../../../api/hooks/useClinicTeam'
-import type { StaffDetail } from '../../../../../api/types'
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
-import { DataTable, type Column } from '../../../../../components/DataTable/DataTable'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { StaffFormDialog } from '../../../../../components/StaffFormDialog'
-import { StatusDot } from '../../../../../components/StatusDot'
+import './TeamSection.css';
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
+import Typography from '@mui/material/Typography';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
+import { errorMessage } from '../../../../../api/client';
+import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin';
+import { useClinicTeam } from '../../../../../api/hooks/useClinicTeam';
+import type { StaffDetail } from '../../../../../api/types';
+import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
+import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { StaffFormDialog } from '../../../../../components/StaffFormDialog';
+import { StatusDot } from '../../../../../components/StatusDot';
 
-type Member = StaffDetail & { isManager: boolean }
+type Member = StaffDetail & { isManager: boolean };
 
-type Props = { clinicId: string; currentUserId: string; isManager: boolean }
+type Props = { clinicId: string; currentUserId: string; isManager: boolean };
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
-  const team = useClinicTeam(clinicId)
-  const create = useCreateStaff()
-  const update = useUpdateStaff()
-  const deactivate = useDeactivateStaff()
-  const [adding, setAdding] = useState(false)
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; member: Member } | null>(null)
-  const [leaving, setLeaving] = useState<Member | null>(null)
-  const [roleError, setRoleError] = useState<string | null>(null)
+  const team = useClinicTeam(clinicId);
+  const create = useCreateStaff();
+  const update = useUpdateStaff();
+  const deactivate = useDeactivateStaff();
+  const [adding, setAdding] = useState(false);
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; member: Member } | null>(null);
+  const [leaving, setLeaving] = useState<Member | null>(null);
+  const [roleError, setRoleError] = useState<string | null>(null);
 
   async function setManager(member: Member, value: boolean) {
-    setRoleError(null)
+    setRoleError(null);
     try {
-      await update.mutateAsync({ clinicId, userId: member.id, body: { isManager: value } })
+      await update.mutateAsync({ clinicId, userId: member.id, body: { isManager: value } });
     } catch (err) {
-      setRoleError(errorMessage(err, 'The role could not be changed. Try again.'))
+      setRoleError(errorMessage(err, 'The role could not be changed. Try again.'));
     }
   }
 
@@ -115,7 +115,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
           </IconButton>
         ) : null,
     },
-  ]
+  ];
 
   return (
     <SettingsSection
@@ -176,15 +176,15 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         open={adding}
         onClose={() => setAdding(false)}
         onCreate={async (body) => {
-          await create.mutateAsync({ clinicId, body })
+          await create.mutateAsync({ clinicId, body });
         }}
         onUpdate={async () => undefined}
       />
       <Menu open={menu !== null} anchorEl={menu?.anchor} onClose={() => setMenu(null)}>
         <MenuItem
           onClick={() => {
-            setLeaving(menu?.member ?? null)
-            setMenu(null)
+            setLeaving(menu?.member ?? null);
+            setMenu(null);
           }}
         >
           Deactivate
@@ -196,10 +196,10 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         message="Their open appointments are cancelled and they can no longer log in."
         confirmLabel="Deactivate"
         onConfirm={async () => {
-          if (leaving) await deactivate.mutateAsync({ clinicId, userId: leaving.id })
+          if (leaving) await deactivate.mutateAsync({ clinicId, userId: leaving.id });
         }}
         onClose={() => setLeaving(null)}
       />
     </SettingsSection>
-  )
+  );
 }

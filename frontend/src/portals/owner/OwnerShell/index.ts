@@ -1,1 +1,1 @@
-export { OwnerShell } from './OwnerShell'
+export { OwnerShell } from './OwnerShell';

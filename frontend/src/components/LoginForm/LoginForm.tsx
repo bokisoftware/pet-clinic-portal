@@ -1,36 +1,36 @@
-import './LoginForm.css'
-import { Controller, useForm } from 'react-hook-form'
-import TextField from '@mui/material/TextField'
-import Button from '@mui/material/Button'
-import Alert from '@mui/material/Alert'
-import ListItemText from '@mui/material/ListItemText'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import { useState } from 'react'
-import { DEMO_PASSWORD, demoAccountsEnabled, type DemoAccount } from '../../lib/demoAccounts'
-import { ApiError } from '../../api/client'
-import type { LoginCredentials } from '../../api/hooks/useAuthApi'
+import './LoginForm.css';
+import { Controller, useForm } from 'react-hook-form';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
+import ListItemText from '@mui/material/ListItemText';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import { useState } from 'react';
+import { DEMO_PASSWORD, demoAccountsEnabled, type DemoAccount } from '../../lib/demoAccounts';
+import { ApiError } from '../../api/client';
+import type { LoginCredentials } from '../../api/hooks/useAuthApi';
 
 type Props = {
-  onSubmit: (values: LoginCredentials) => Promise<void>
-  disabled?: boolean
-  demoAccounts?: DemoAccount[] | undefined
-}
+  onSubmit: (values: LoginCredentials) => Promise<void>;
+  disabled?: boolean;
+  demoAccounts?: DemoAccount[] | undefined;
+};
 
 export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Props) {
-  const [demoMenu, setDemoMenu] = useState<HTMLElement | null>(null)
-  const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } })
-  const rootError = form.formState.errors.root?.message
+  const [demoMenu, setDemoMenu] = useState<HTMLElement | null>(null);
+  const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } });
+  const rootError = form.formState.errors.root?.message;
 
   async function submit(values: LoginCredentials) {
     try {
-      await onSubmit(values)
+      await onSubmit(values);
     } catch (err) {
       const message =
         err instanceof ApiError && err.status === 401
           ? 'Invalid credentials'
-          : 'Logging in failed. Try again.'
-      form.setError('root', { message })
+          : 'Logging in failed. Try again.';
+      form.setError('root', { message });
     }
   }
 
@@ -102,10 +102,10 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
                 key={account.email}
                 data-testid="demo-account-option"
                 onClick={() => {
-                  setDemoMenu(null)
-                  form.setValue('email', account.email)
-                  form.setValue('password', DEMO_PASSWORD)
-                  void form.handleSubmit(submit)()
+                  setDemoMenu(null);
+                  form.setValue('email', account.email);
+                  form.setValue('password', DEMO_PASSWORD);
+                  void form.handleSubmit(submit)();
                 }}
               >
                 <ListItemText primary={account.label} secondary={account.detail} />
@@ -115,5 +115,5 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
         </>
       )}
     </form>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-import { BillingHttpClient, formatAmount, toInvoiceFacts } from './billing-client.js'
+import { describe, expect, it, vi } from 'vitest';
+import { BillingHttpClient, formatAmount, toInvoiceFacts } from './billing-client.js';
 
 const page = {
   items: [
@@ -31,12 +31,12 @@ const page = {
       createdAt: '2026-09-01T10:00:00Z',
     },
   ],
-}
+};
 
-const silent = { warn: vi.fn() }
+const silent = { warn: vi.fn() };
 
 function respond(status: number, body: unknown) {
-  return vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }))
+  return vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }));
 }
 
 describe('billing client', () => {
@@ -56,23 +56,29 @@ describe('billing client', () => {
         issuedAt: '2026-09-01T10:00:00Z',
         paidAt: '2026-09-05T10:00:00Z',
       },
-    ])
-    expect(formatAmount(1234, 'EUR')).toBe('€12.34')
-    expect(formatAmount(4500, 'USD')).toBe('$45.00')
-    expect(formatAmount(0, 'EUR')).toBe('€0.00')
-  })
+    ]);
+    expect(formatAmount(1234, 'EUR')).toBe('€12.34');
+    expect(formatAmount(4500, 'USD')).toBe('$45.00');
+    expect(formatAmount(0, 'EUR')).toBe('€0.00');
+  });
 
   it('asks billing with a service token for the pet and never throws', async () => {
-    const fetchFn = respond(200, page)
-    const client = new BillingHttpClient('http://billing:8080/', () => 'service-token', silent, 1000, fetchFn)
-    expect(await client.recentForPet('pet-1')).toHaveLength(2)
-    const [url, init] = vi.mocked(fetchFn).mock.calls[0] ?? []
-    expect(String(url)).toBe('http://billing:8080/api/billing/invoices?petId=pet-1&pageSize=10')
-    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer service-token')
+    const fetchFn = respond(200, page);
+    const client = new BillingHttpClient(
+      'http://billing:8080/',
+      () => 'service-token',
+      silent,
+      1000,
+      fetchFn,
+    );
+    expect(await client.recentForPet('pet-1')).toHaveLength(2);
+    const [url, init] = vi.mocked(fetchFn).mock.calls[0] ?? [];
+    expect(String(url)).toBe('http://billing:8080/api/billing/invoices?petId=pet-1&pageSize=10');
+    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer service-token');
 
     expect(
       await new BillingHttpClient('http://b', () => 't', silent, 1000, respond(503, {})).recentForPet('p'),
-    ).toEqual([])
+    ).toEqual([]);
     expect(
       await new BillingHttpClient(
         'http://b',
@@ -81,13 +87,13 @@ describe('billing client', () => {
         1000,
         respond(200, { odd: true }),
       ).recentForPet('p'),
-    ).toEqual([])
+    ).toEqual([]);
     const failing = vi.fn<typeof fetch>(async () => {
-      throw new Error('connection refused')
-    })
+      throw new Error('connection refused');
+    });
     expect(
       await new BillingHttpClient('http://b', () => 't', silent, 1000, failing).recentForPet('p'),
-    ).toEqual([])
-    expect(silent.warn).toHaveBeenCalledTimes(3)
-  })
-})
+    ).toEqual([]);
+    expect(silent.warn).toHaveBeenCalledTimes(3);
+  });
+});

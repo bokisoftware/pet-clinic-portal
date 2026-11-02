@@ -1,1 +1,1 @@
-export { VetShell } from './VetShell'
+export { VetShell } from './VetShell';

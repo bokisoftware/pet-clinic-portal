@@ -1,12 +1,12 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
-import { errorResponses, secured } from '../schemas/common.schema.js'
-import { MedicationListResponse, MedicationsQuery } from '../schemas/medications.schema.js'
-import type { MedicationsService, MedicationView } from '../services/medications.service.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireRole } from '../common/auth.js';
+import { errorResponses, secured } from '../schemas/common.schema.js';
+import { MedicationListResponse, MedicationsQuery } from '../schemas/medications.schema.js';
+import type { MedicationsService, MedicationView } from '../services/medications.service.js';
 
 function toMedication(row: MedicationView) {
-  const { searchText: _searchText, ...rest } = row
-  return rest
+  const { searchText: _searchText, ...rest } = row;
+  return rest;
 }
 
 export function medicationsController(service: MedicationsService): FastifyPluginAsyncTypebox {
@@ -28,6 +28,6 @@ export function medicationsController(service: MedicationsService): FastifyPlugi
         (await service.search(request.user, request.query.q, request.query.species, request.query.limit)).map(
           toMedication,
         ),
-    )
-  }
+    );
+  };
 }

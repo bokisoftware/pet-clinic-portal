@@ -1,11 +1,11 @@
-import { sql } from 'drizzle-orm'
-import { boolean, jsonb, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core'
-import { idColumn, timestamps } from './_shared.js'
+import { sql } from 'drizzle-orm';
+import { boolean, jsonb, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
+import { idColumn, timestamps } from './_shared.js';
 
-export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
-export type Weekday = (typeof WEEKDAYS)[number]
+export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
 
-export type OpeningHours = Record<Weekday, { open: string; close: string } | null>
+export type OpeningHours = Record<Weekday, { open: string; close: string } | null>;
 
 export const clinics = pgTable(
   'clinics',
@@ -20,7 +20,7 @@ export const clinics = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex('clinics_name_lower_unique').on(sql`lower(${t.name})`)],
-)
+);
 
-export type Clinic = typeof clinics.$inferSelect
-export type NewClinic = typeof clinics.$inferInsert
+export type Clinic = typeof clinics.$inferSelect;
+export type NewClinic = typeof clinics.$inferInsert;

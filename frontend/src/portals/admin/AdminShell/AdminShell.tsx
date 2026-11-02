@@ -1,10 +1,10 @@
-import './AdminShell.css'
-import ClinicsIcon from '@mui/icons-material/LocalHospitalOutlined'
-import OverviewIcon from '@mui/icons-material/DashboardOutlined'
-import KnowledgeIcon from '@mui/icons-material/MenuBookOutlined'
-import AnalyticsIcon from '@mui/icons-material/InsightsOutlined'
-import AdministratorsIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
-import { AppShell } from '../../../components/AppShell'
+import './AdminShell.css';
+import ClinicsIcon from '@mui/icons-material/LocalHospitalOutlined';
+import OverviewIcon from '@mui/icons-material/DashboardOutlined';
+import KnowledgeIcon from '@mui/icons-material/MenuBookOutlined';
+import AnalyticsIcon from '@mui/icons-material/InsightsOutlined';
+import AdministratorsIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
+import { AppShell } from '../../../components/AppShell';
 
 export function AdminShell() {
   return (
@@ -26,5 +26,5 @@ export function AdminShell() {
         ]}
       />
     </div>
-  )
+  );
 }

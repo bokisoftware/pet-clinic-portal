@@ -1,1 +1,1 @@
-export { WeightTrendChart } from './WeightTrendChart'
+export { WeightTrendChart } from './WeightTrendChart';

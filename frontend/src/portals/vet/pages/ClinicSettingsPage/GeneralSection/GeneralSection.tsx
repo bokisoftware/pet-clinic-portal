@@ -1,62 +1,62 @@
-import './GeneralSection.css'
-import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Autocomplete from '@mui/material/Autocomplete'
-import Button from '@mui/material/Button'
-import InputAdornment from '@mui/material/InputAdornment'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import ContentCopyIcon from '@mui/icons-material/ContentCopyOutlined'
-import type { Clinic, UpdateClinicInput } from '../../../../../api/types'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { useSaveBarForm } from '../../../../../lib/saveBarForm'
+import './GeneralSection.css';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
+import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import ContentCopyIcon from '@mui/icons-material/ContentCopyOutlined';
+import type { Clinic, UpdateClinicInput } from '../../../../../api/types';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
-type Values = { name: string; address: string; timezone: string; slug: string }
+type Values = { name: string; address: string; timezone: string; slug: string };
 
 type Props = {
-  clinic: Clinic
-  canEdit: boolean
-  onSave: (patch: UpdateClinicInput) => Promise<void>
-}
+  clinic: Clinic;
+  canEdit: boolean;
+  onSave: (patch: UpdateClinicInput) => Promise<void>;
+};
 
-const TIME_ZONES = Intl.supportedValuesOf('timeZone')
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const TIME_ZONES = Intl.supportedValuesOf('timeZone');
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function toValues(clinic: Clinic): Values {
-  return { name: clinic.name, address: clinic.address, timezone: clinic.timezone, slug: clinic.slug }
+  return { name: clinic.name, address: clinic.address, timezone: clinic.timezone, slug: clinic.slug };
 }
 
 export function changedFields(before: Values, after: Values): UpdateClinicInput {
-  const patch: UpdateClinicInput = {}
-  if (after.name.trim() !== before.name) patch.name = after.name.trim()
-  if (after.address.trim() !== before.address) patch.address = after.address.trim()
-  if (after.timezone !== before.timezone) patch.timezone = after.timezone
-  if (after.slug !== before.slug) patch.slug = after.slug
-  return patch
+  const patch: UpdateClinicInput = {};
+  if (after.name.trim() !== before.name) patch.name = after.name.trim();
+  if (after.address.trim() !== before.address) patch.address = after.address.trim();
+  if (after.timezone !== before.timezone) patch.timezone = after.timezone;
+  if (after.slug !== before.slug) patch.slug = after.slug;
+  return patch;
 }
 
 export function GeneralSection({ clinic, canEdit, onSave }: Props) {
-  const form = useForm<Values>({ defaultValues: toValues(clinic) })
-  const [copied, setCopied] = useState(false)
-  const slug = form.watch('slug')
-  const portalUrl = `${window.location.origin}/portal/${clinic.slug}`
+  const form = useForm<Values>({ defaultValues: toValues(clinic) });
+  const [copied, setCopied] = useState(false);
+  const slug = form.watch('slug');
+  const portalUrl = `${window.location.origin}/portal/${clinic.slug}`;
 
   useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toValues(clinic))
-  }, [clinic, form])
+    if (!form.formState.isDirty) form.reset(toValues(clinic));
+  }, [clinic, form]);
 
   useSaveBarForm('general', form, async (values) => {
-    const patch = changedFields(toValues(clinic), values)
-    if (Object.keys(patch).length > 0) await onSave(patch)
-  })
+    const patch = changedFields(toValues(clinic), values);
+    if (Object.keys(patch).length > 0) await onSave(patch);
+  });
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(portalUrl)
-      setCopied(true)
+      await navigator.clipboard.writeText(portalUrl);
+      setCopied(true);
     } catch {
-      setCopied(false)
+      setCopied(false);
     }
   }
 
@@ -157,5 +157,5 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
       </Stack>
       {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
     </SettingsSection>
-  )
+  );
 }

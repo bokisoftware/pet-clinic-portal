@@ -1,4 +1,4 @@
-import { bigint, date, doublePrecision, integer, pgTable, primaryKey, text } from 'drizzle-orm/pg-core'
+import { bigint, date, doublePrecision, integer, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 
 export const aiUsage = pgTable(
   'ai_usage',
@@ -12,6 +12,6 @@ export const aiUsage = pgTable(
     costUsd: doublePrecision('cost_usd').notNull(),
   },
   (t) => [primaryKey({ columns: [t.day, t.provider, t.kind] })],
-)
+);
 
-export type AiUsageRow = typeof aiUsage.$inferSelect
+export type AiUsageRow = typeof aiUsage.$inferSelect;

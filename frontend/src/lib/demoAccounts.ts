@@ -1,19 +1,19 @@
-export type DemoAccount = { label: string; detail: string; email: string }
+export type DemoAccount = { label: string; detail: string; email: string };
 
-export const DEMO_PASSWORD = 'Passw0rd!'
+export const DEMO_PASSWORD = 'Passw0rd!';
 
-export const demoAccountsEnabled = import.meta.env['VITE_DEMO_ACCOUNTS'] !== 'false'
-export const adminDemoEnabled = import.meta.env['VITE_DEMO_ADMIN'] === 'true'
+export const demoAccountsEnabled = import.meta.env['VITE_DEMO_ACCOUNTS'] !== 'false';
+export const adminDemoEnabled = import.meta.env['VITE_DEMO_ADMIN'] === 'true';
 
 export const STAFF_DEMO_ACCOUNTS: DemoAccount[] = [
   { label: 'Dr. Ana Novak', detail: 'Clinic manager and administrator', email: 'ana.novak@test.com' },
   { label: 'Dr. Ben Carter', detail: 'Vet', email: 'ben.carter@test.com' },
   { label: 'Dr. Wei Chen', detail: 'Clinic manager, second clinic', email: 'wei.chen@test.com' },
-]
+];
 
 export const ADMIN_DEMO_ACCOUNTS: DemoAccount[] = adminDemoEnabled
   ? [{ label: 'Portal Admin', detail: 'Every clinic', email: 'admin@test.com' }]
-  : []
+  : [];
 
 const OWNER_DEMO_ACCOUNTS: Record<string, DemoAccount[]> = {
   'north-paws': [
@@ -24,8 +24,8 @@ const OWNER_DEMO_ACCOUNTS: Record<string, DemoAccount[]> = {
     { label: 'Noah Reed', detail: 'Rocky and Kiwi', email: 'noah.reed@test.com' },
     { label: 'Sam Rivers', detail: 'Biscuit', email: 'sam.rivers@test.com' },
   ],
-}
+};
 
 export function ownerDemoAccounts(clinicSlug: string): DemoAccount[] {
-  return OWNER_DEMO_ACCOUNTS[clinicSlug] ?? []
+  return OWNER_DEMO_ACCOUNTS[clinicSlug] ?? [];
 }

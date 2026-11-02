@@ -1,41 +1,41 @@
-import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Notification } from '../../api/types'
-import { clearSession, setSession } from '../../auth/store'
-import { server } from '../../test-utils/msw'
-import { renderWithProviders } from '../../test-utils/render'
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Notification } from '../../api/types';
+import { clearSession, setSession } from '../../auth/store';
+import { server } from '../../test-utils/msw';
+import { renderWithProviders } from '../../test-utils/render';
 
-type Handler = (...args: unknown[]) => void
+type Handler = (...args: unknown[]) => void;
 const { handlers, fakeSocket } = vi.hoisted(() => {
-  const handlers = new Map<string, Set<Handler>>()
+  const handlers = new Map<string, Set<Handler>>();
   const fakeSocket = {
     connected: false,
     active: false,
     on: (event: string, h: Handler) => {
-      handlers.set(event, (handlers.get(event) ?? new Set()).add(h))
-      return fakeSocket
+      handlers.set(event, (handlers.get(event) ?? new Set()).add(h));
+      return fakeSocket;
     },
     off: (event: string, h: Handler) => {
-      handlers.get(event)?.delete(h)
-      return fakeSocket
+      handlers.get(event)?.delete(h);
+      return fakeSocket;
     },
     emit: (event: string, ...args: unknown[]) => {
-      for (const h of handlers.get(event) ?? []) h(...args)
+      for (const h of handlers.get(event) ?? []) h(...args);
     },
     connect: () => undefined,
     disconnect: () => undefined,
-  }
-  return { handlers, fakeSocket }
-})
+  };
+  return { handlers, fakeSocket };
+});
 vi.mock('../../realtime/socket', () => ({
   socket: fakeSocket,
   connectSocket: () => undefined,
   disconnectSocket: () => undefined,
-}))
+}));
 
-import { NotificationBell } from './NotificationBell'
+import { NotificationBell } from './NotificationBell';
 
 const vet = {
   id: 'v1',
@@ -49,7 +49,7 @@ const vet = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
-}
+};
 const n = (id: string, over: Partial<Notification> = {}): Notification => ({
   id,
   clinicId: 'c1',
@@ -61,108 +61,108 @@ const n = (id: string, over: Partial<Notification> = {}): Notification => ({
   readAt: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   ...over,
-})
+});
 
 describe('NotificationBell', () => {
-  let unread = 1
-  let items: Notification[] = []
-  const readCalls: string[] = []
+  let unread = 1;
+  let items: Notification[] = [];
+  const readCalls: string[] = [];
 
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterAll(() => server.close())
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   afterEach(() => {
-    server.resetHandlers()
-    handlers.clear()
-  })
+    server.resetHandlers();
+    handlers.clear();
+  });
   beforeEach(() => {
-    unread = 1
-    items = [n('1'), n('2', { readAt: '2026-01-02T00:00:00.000Z' })]
-    readCalls.length = 0
-    setSession('tok', vet)
+    unread = 1;
+    items = [n('1'), n('2', { readAt: '2026-01-02T00:00:00.000Z' })];
+    readCalls.length = 0;
+    setSession('tok', vet);
     server.use(
       http.get('/api/v1/notifications', () => HttpResponse.json({ items, nextCursor: null })),
       http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: unread })),
       http.post('/api/v1/notifications/:id/read', ({ params }) => {
-        readCalls.push(String(params['id']))
-        unread = 0
-        return HttpResponse.json({ ...n(String(params['id'])), readAt: '2026-01-03T00:00:00.000Z' })
+        readCalls.push(String(params['id']));
+        unread = 0;
+        return HttpResponse.json({ ...n(String(params['id'])), readAt: '2026-01-03T00:00:00.000Z' });
       }),
-    )
-  })
-  afterEach(() => clearSession())
+    );
+  });
+  afterEach(() => clearSession());
 
   it('shows the unread count in the badge and lists the inbox when opened', async () => {
-    renderWithProviders(<NotificationBell />)
-    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
-    await userEvent.click(screen.getByTestId('notification-bell'))
-    expect(await screen.findByTestId('notification-menu')).toBeInTheDocument()
-    expect(screen.getAllByTestId('notification-item')).toHaveLength(2)
-  })
+    renderWithProviders(<NotificationBell />);
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'));
+    await userEvent.click(screen.getByTestId('notification-bell'));
+    expect(await screen.findByTestId('notification-menu')).toBeInTheDocument();
+    expect(screen.getAllByTestId('notification-item')).toHaveLength(2);
+  });
 
   it('a socket notification:new prepends the item and notification:unread-count updates the badge live', async () => {
-    renderWithProviders(<NotificationBell />)
-    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
-    fakeSocket.emit('notification:new', { notification: n('3', { title: 'Booking 3' }) })
-    fakeSocket.emit('notification:unread-count', { count: 2 })
-    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('2'))
-    await userEvent.click(screen.getByTestId('notification-bell'))
-    const rows = await screen.findAllByTestId('notification-item')
-    expect(rows[0]).toHaveTextContent('Booking 3')
-  })
+    renderWithProviders(<NotificationBell />);
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'));
+    fakeSocket.emit('notification:new', { notification: n('3', { title: 'Booking 3' }) });
+    fakeSocket.emit('notification:unread-count', { count: 2 });
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('2'));
+    await userEvent.click(screen.getByTestId('notification-bell'));
+    const rows = await screen.findAllByTestId('notification-item');
+    expect(rows[0]).toHaveTextContent('Booking 3');
+  });
 
   it('clicking an unread item marks it read; the badge is hidden at 0', async () => {
-    renderWithProviders(<NotificationBell />)
-    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
-    await userEvent.click(screen.getByTestId('notification-bell'))
-    const rows = await screen.findAllByTestId('notification-item')
-    await userEvent.click(rows[0]!)
-    await waitFor(() => expect(readCalls).toEqual(['1']))
-    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveClass(/MuiBadge-invisible/))
-  })
+    renderWithProviders(<NotificationBell />);
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'));
+    await userEvent.click(screen.getByTestId('notification-bell'));
+    const rows = await screen.findAllByTestId('notification-item');
+    await userEvent.click(rows[0]!);
+    await waitFor(() => expect(readCalls).toEqual(['1']));
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveClass(/MuiBadge-invisible/));
+  });
 
   it('shows an empty inbox and disables mark all read when nothing is unread', async () => {
-    items = []
-    unread = 0
-    renderWithProviders(<NotificationBell />)
-    await userEvent.click(screen.getByTestId('notification-bell'))
-    expect(await screen.findByTestId('notification-empty')).toHaveTextContent('No notifications')
-    expect(screen.getByTestId('notification-mark-all-read')).toBeDisabled()
-  })
+    items = [];
+    unread = 0;
+    renderWithProviders(<NotificationBell />);
+    await userEvent.click(screen.getByTestId('notification-bell'));
+    expect(await screen.findByTestId('notification-empty')).toHaveTextContent('No notifications');
+    expect(screen.getByTestId('notification-mark-all-read')).toBeDisabled();
+  });
 
   it('mark all read posts read-all and refreshes the badge', async () => {
-    let readAll = 0
+    let readAll = 0;
     server.use(
       http.post('/api/v1/notifications/read-all', () => {
-        readAll++
-        unread = 0
-        return HttpResponse.json({ marked: 1 })
+        readAll++;
+        unread = 0;
+        return HttpResponse.json({ marked: 1 });
       }),
-    )
-    renderWithProviders(<NotificationBell />)
-    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'))
-    await userEvent.click(screen.getByTestId('notification-bell'))
-    await userEvent.click(await screen.findByTestId('notification-mark-all-read'))
-    await waitFor(() => expect(readAll).toBe(1))
-    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveClass(/MuiBadge-invisible/))
-  })
+    );
+    renderWithProviders(<NotificationBell />);
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'));
+    await userEvent.click(screen.getByTestId('notification-bell'));
+    await userEvent.click(await screen.findByTestId('notification-mark-all-read'));
+    await waitFor(() => expect(readAll).toBe(1));
+    await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveClass(/MuiBadge-invisible/));
+  });
 
   it('shows an error when the inbox cannot be loaded', async () => {
     server.use(
       http.get('/api/v1/notifications', () =>
         HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
       ),
-    )
-    renderWithProviders(<NotificationBell />)
-    await userEvent.click(screen.getByTestId('notification-bell'))
-    expect(await screen.findByText('Notifications could not be loaded.')).toBeInTheDocument()
-  })
+    );
+    renderWithProviders(<NotificationBell />);
+    await userEvent.click(screen.getByTestId('notification-bell'));
+    expect(await screen.findByText('Notifications could not be loaded.')).toBeInTheDocument();
+  });
 
   it('selecting an already read item navigates without marking it again', async () => {
-    renderWithProviders(<NotificationBell />)
-    await userEvent.click(screen.getByTestId('notification-bell'))
-    const rows = await screen.findAllByTestId('notification-item')
-    await userEvent.click(rows[1]!)
-    await waitFor(() => expect(screen.queryByTestId('notification-menu')).not.toBeInTheDocument())
-    expect(readCalls).toEqual([])
-  })
-})
+    renderWithProviders(<NotificationBell />);
+    await userEvent.click(screen.getByTestId('notification-bell'));
+    const rows = await screen.findAllByTestId('notification-item');
+    await userEvent.click(rows[1]!);
+    await waitFor(() => expect(screen.queryByTestId('notification-menu')).not.toBeInTheDocument());
+    expect(readCalls).toEqual([]);
+  });
+});

@@ -1,1 +1,1 @@
-export { PatientRecords } from './PatientRecords'
+export { PatientRecords } from './PatientRecords';

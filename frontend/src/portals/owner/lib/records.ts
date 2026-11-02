@@ -1,3 +1,3 @@
-import type { RecordKind } from '../../../api/types'
+import type { RecordKind } from '../../../api/types';
 
-export const OWNER_RECORD_KINDS: readonly RecordKind[] = ['weight', 'medication', 'note', 'allergy']
+export const OWNER_RECORD_KINDS: readonly RecordKind[] = ['weight', 'medication', 'note', 'allergy'];

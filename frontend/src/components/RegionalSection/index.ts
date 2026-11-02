@@ -1,1 +1,1 @@
-export { RegionalSection } from './RegionalSection'
+export { RegionalSection } from './RegionalSection';

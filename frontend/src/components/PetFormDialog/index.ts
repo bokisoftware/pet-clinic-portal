@@ -1,1 +1,1 @@
-export { PetFormDialog } from './PetFormDialog'
+export { PetFormDialog } from './PetFormDialog';

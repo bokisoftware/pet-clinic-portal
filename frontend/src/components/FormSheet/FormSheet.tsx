@@ -1,4 +1,4 @@
-import './FormSheet.css'
+import './FormSheet.css';
 import {
   forwardRef,
   useEffect,
@@ -7,66 +7,66 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
-} from 'react'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import Slide from '@mui/material/Slide'
-import type { TransitionProps } from '@mui/material/transitions'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import clsx from 'clsx'
-import { usePhone } from '../../lib/usePhone'
+} from 'react';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import Slide from '@mui/material/Slide';
+import type { TransitionProps } from '@mui/material/transitions';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import clsx from 'clsx';
+import { usePhone } from '../../lib/usePhone';
 
 type Props = {
-  open: boolean
-  title: string
-  onClose: () => void
-  onSubmit: FormEventHandler<HTMLFormElement>
-  submitLabel: string
-  submitting: boolean
-  submitTestId: string
-  className: string
-  testId: string
-  maxWidth?: 'xs' | 'sm' | 'md'
-  children: ReactNode
-}
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  submitLabel: string;
+  submitting: boolean;
+  submitTestId: string;
+  className: string;
+  testId: string;
+  maxWidth?: 'xs' | 'sm' | 'md';
+  children: ReactNode;
+};
 
-let sheetsOpened = 0
+let sheetsOpened = 0;
 
 const SlideIn = forwardRef(function SlideIn(
   props: TransitionProps & { children: ReactElement },
   ref: Ref<unknown>,
 ) {
-  return <Slide direction="left" ref={ref} {...props} />
-})
+  return <Slide direction="left" ref={ref} {...props} />;
+});
 
 function useBackGestureCloses(active: boolean, onClose: () => void) {
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
-    if (!active) return
-    sheetsOpened += 1
-    const marker = { formSheet: sheetsOpened }
-    window.history.pushState({ ...window.history.state, ...marker }, '')
-    const onPopState = () => onCloseRef.current()
-    window.addEventListener('popstate', onPopState)
+    if (!active) return;
+    sheetsOpened += 1;
+    const marker = { formSheet: sheetsOpened };
+    window.history.pushState({ ...window.history.state, ...marker }, '');
+    const onPopState = () => onCloseRef.current();
+    window.addEventListener('popstate', onPopState);
     return () => {
-      window.removeEventListener('popstate', onPopState)
-      const state: unknown = window.history.state
+      window.removeEventListener('popstate', onPopState);
+      const state: unknown = window.history.state;
       const stillOurs =
         typeof state === 'object' &&
         state !== null &&
         'formSheet' in state &&
-        state.formSheet === marker.formSheet
-      if (stillOurs) window.history.back()
-    }
-  }, [active])
+        state.formSheet === marker.formSheet;
+      if (stillOurs) window.history.back();
+    };
+  }, [active]);
 }
 
 export function FormSheet({
@@ -82,8 +82,8 @@ export function FormSheet({
   maxWidth = 'sm',
   children,
 }: Props) {
-  const phone = usePhone()
-  useBackGestureCloses(open && phone, onClose)
+  const phone = usePhone();
+  useBackGestureCloses(open && phone, onClose);
 
   return (
     <Dialog
@@ -131,5 +131,5 @@ export function FormSheet({
         )}
       </form>
     </Dialog>
-  )
+  );
 }

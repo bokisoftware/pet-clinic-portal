@@ -1,17 +1,17 @@
-import './VisitMedications.css'
-import { Controller, useFieldArray, type Control } from 'react-hook-form'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import TextField from '@mui/material/TextField'
-import DeleteIcon from '@mui/icons-material/Delete'
-import type { PetSpecies } from '../../../api/types'
-import { MedicationField } from '../../MedicationField'
-import type { RecordFormValues } from '../RecordFormDialog'
+import './VisitMedications.css';
+import { Controller, useFieldArray, type Control } from 'react-hook-form';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
+import DeleteIcon from '@mui/icons-material/Delete';
+import type { PetSpecies } from '../../../api/types';
+import { MedicationField } from '../../MedicationField';
+import type { RecordFormValues } from '../RecordFormDialog';
 
-type Props = { control: Control<RecordFormValues>; species?: PetSpecies | undefined }
+type Props = { control: Control<RecordFormValues>; species?: PetSpecies | undefined };
 
 export function VisitMedications({ control, species }: Props) {
-  const medications = useFieldArray({ control, name: 'medications' })
+  const medications = useFieldArray({ control, name: 'medications' });
   return (
     <div className="visit-medications" data-testid="visit-medications">
       {medications.fields.map((m, i) => (
@@ -75,5 +75,5 @@ export function VisitMedications({ control, species }: Props) {
         Add medication
       </Button>
     </div>
-  )
+  );
 }

@@ -1,14 +1,14 @@
-import { customType, index, integer, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
-import { idColumn, timestamps } from './_shared.js'
-import { clinics } from './clinics.js'
-import { pets } from './pets.js'
-import { users } from './users.js'
+import { customType, index, integer, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { idColumn, timestamps } from './_shared.js';
+import { clinics } from './clinics.js';
+import { pets } from './pets.js';
+import { users } from './users.js';
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
-    return 'bytea'
+    return 'bytea';
   },
-})
+});
 
 export const petPhotos = pgTable(
   'pet_photos',
@@ -28,7 +28,7 @@ export const petPhotos = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex('pet_photos_pet_unique').on(t.petId), index('pet_photos_clinic_idx').on(t.clinicId)],
-)
+);
 
-export type PetPhoto = typeof petPhotos.$inferSelect
-export type NewPetPhoto = typeof petPhotos.$inferInsert
+export type PetPhoto = typeof petPhotos.$inferSelect;
+export type NewPetPhoto = typeof petPhotos.$inferInsert;

@@ -1,15 +1,15 @@
-import './OverviewTab.css'
-import Stack from '@mui/material/Stack'
-import type { Clinic } from '../../../../../api/types'
-import { BriefingPanel } from './BriefingPanel'
-import { ForecastPanel } from './ForecastPanel'
-import { NoShowPanel } from './NoShowPanel'
-import { RecentActivity } from './RecentActivity'
-import { RetentionPanel } from './RetentionPanel'
-import { RevenuePanel } from './RevenuePanel'
-import { WeeklyHours } from './WeeklyHours'
+import './OverviewTab.css';
+import Stack from '@mui/material/Stack';
+import type { Clinic } from '../../../../../api/types';
+import { BriefingPanel } from './BriefingPanel';
+import { ForecastPanel } from './ForecastPanel';
+import { NoShowPanel } from './NoShowPanel';
+import { RecentActivity } from './RecentActivity';
+import { RetentionPanel } from './RetentionPanel';
+import { RevenuePanel } from './RevenuePanel';
+import { WeeklyHours } from './WeeklyHours';
 
-type Props = { clinic: Clinic }
+type Props = { clinic: Clinic };
 
 export function OverviewTab({ clinic }: Props) {
   return (
@@ -26,5 +26,5 @@ export function OverviewTab({ clinic }: Props) {
         <RetentionPanel clinicId={clinic.id} />
       </Stack>
     </div>
-  )
+  );
 }

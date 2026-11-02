@@ -1,20 +1,20 @@
-import './AppointmentCard.css'
-import Card from '@mui/material/Card'
-import CardActionArea from '@mui/material/CardActionArea'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import { Link } from 'react-router'
-import { formatTime } from '../../../../../api/format'
-import { useClinicTimeZone } from '../../../../../api/hooks/useClinics'
-import type { Appointment } from '../../../../../api/types'
-import { toShortId } from '../../../../../lib/ids'
-import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status'
-import { StatusDot } from '../../../../../components/StatusDot'
+import './AppointmentCard.css';
+import Card from '@mui/material/Card';
+import CardActionArea from '@mui/material/CardActionArea';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import { Link } from 'react-router';
+import { formatTime } from '../../../../../api/format';
+import { useClinicTimeZone } from '../../../../../api/hooks/useClinics';
+import type { Appointment } from '../../../../../api/types';
+import { toShortId } from '../../../../../lib/ids';
+import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status';
+import { StatusDot } from '../../../../../components/StatusDot';
 
-type Props = { appointment: Appointment }
+type Props = { appointment: Appointment };
 
 export function AppointmentCard({ appointment }: Props) {
-  const timeZone = useClinicTimeZone()
+  const timeZone = useClinicTimeZone();
   return (
     <Card
       className={clsx('appointment-card', appointment.status, appointment.urgency === 'urgent' && 'urgent')}
@@ -55,5 +55,5 @@ export function AppointmentCard({ appointment }: Props) {
         </Typography>
       </CardActionArea>
     </Card>
-  )
+  );
 }

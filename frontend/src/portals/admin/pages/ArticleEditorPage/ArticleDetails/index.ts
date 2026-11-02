@@ -1,1 +1,1 @@
-export { ArticleDetails } from './ArticleDetails'
+export { ArticleDetails } from './ArticleDetails';

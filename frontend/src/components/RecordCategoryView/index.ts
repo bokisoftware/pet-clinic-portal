@@ -1,1 +1,1 @@
-export { RecordCategoryView } from './RecordCategoryView'
+export { RecordCategoryView } from './RecordCategoryView';

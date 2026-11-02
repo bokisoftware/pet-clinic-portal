@@ -1,10 +1,10 @@
-import type { NewPet } from '../../schema/pets.js'
-import { must, type Manifest } from '../manifest.js'
+import type { NewPet } from '../../schema/pets.js';
+import { must, type Manifest } from '../manifest.js';
 
 export function petRows(m: Manifest): NewPet[] {
-  const pet = (key: string) => must(m.pets, key, 'pets')
-  const owner = (key: string) => must(m.owners, key, 'owners').id
-  const clinic = (key: string) => must(m.clinics, key, 'clinics').id
+  const pet = (key: string) => must(m.pets, key, 'pets');
+  const owner = (key: string) => must(m.owners, key, 'owners').id;
+  const clinic = (key: string) => must(m.clinics, key, 'clinics').id;
   return [
     {
       id: pet('max').id,
@@ -54,5 +54,5 @@ export function petRows(m: Manifest): NewPet[] {
       neutered: false,
       microchip: null,
     },
-  ]
+  ];
 }

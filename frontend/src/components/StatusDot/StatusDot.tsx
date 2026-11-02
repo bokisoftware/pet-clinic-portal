@@ -1,11 +1,11 @@
-import './StatusDot.css'
-import Stack from '@mui/material/Stack'
-import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import type { Tone } from '../../lib/status'
+import './StatusDot.css';
+import Stack from '@mui/material/Stack';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import type { Tone } from '../../lib/status';
 
-type Props = { label: string; tone: Tone; testId?: string; className?: string }
+type Props = { label: string; tone: Tone; testId?: string; className?: string };
 
 export function StatusDot({ label, tone, testId, className }: Props) {
   return (
@@ -15,5 +15,5 @@ export function StatusDot({ label, tone, testId, className }: Props) {
         {label}
       </Typography>
     </Stack>
-  )
+  );
 }

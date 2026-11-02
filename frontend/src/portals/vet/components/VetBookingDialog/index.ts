@@ -1,1 +1,1 @@
-export { VetBookingDialog } from './VetBookingDialog'
+export { VetBookingDialog } from './VetBookingDialog';

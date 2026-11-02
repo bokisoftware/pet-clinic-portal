@@ -1,1 +1,1 @@
-export { SettingsTab } from './SettingsTab'
+export { SettingsTab } from './SettingsTab';

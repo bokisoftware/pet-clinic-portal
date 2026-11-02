@@ -1,9 +1,9 @@
-import { UpstreamError } from '../../errors.js'
-import { toPlainText } from '../plain-text.js'
-import { interpolate, loadPrompt } from '../prompt.js'
-import type { ModelProvider } from '../provider.js'
+import { UpstreamError } from '../../errors.js';
+import { toPlainText } from '../plain-text.js';
+import { interpolate, loadPrompt } from '../prompt.js';
+import type { ModelProvider } from '../provider.js';
 
-export type ArticleDraftInput = { title: string; species: string[] }
+export type ArticleDraftInput = { title: string; species: string[] };
 
 export class ArticleDraftAgent {
   constructor(private readonly provider: ModelProvider) {}
@@ -11,14 +11,14 @@ export class ArticleDraftAgent {
   async run(input: ArticleDraftInput): Promise<string> {
     const system = interpolate(loadPrompt('article-draft'), {
       species: input.species.length > 0 ? input.species.join(', ') : 'all species',
-    })
+    });
     const completion = await this.provider.complete({
       system,
       messages: [{ role: 'user', content: input.title }],
       maxTokens: 2000,
-    })
-    const body = toPlainText(completion.text)
-    if (!body) throw new UpstreamError('The model returned an empty draft')
-    return body
+    });
+    const body = toPlainText(completion.text);
+    if (!body) throw new UpstreamError('The model returned an empty draft');
+    return body;
   }
 }

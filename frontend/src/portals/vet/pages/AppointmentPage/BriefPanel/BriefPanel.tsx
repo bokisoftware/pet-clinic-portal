@@ -1,32 +1,32 @@
-import './BriefPanel.css'
-import Box from '@mui/material/Box'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import TrendingUpIcon from '@mui/icons-material/TrendingUp'
-import TrendingDownIcon from '@mui/icons-material/TrendingDown'
-import TrendingFlatIcon from '@mui/icons-material/TrendingFlat'
-import { formatDate, formatKg } from '../../../../../api/format'
-import { useAppointmentBrief, useAppointmentSynopsis } from '../../../../../api/hooks/useBrief'
-import type { Appointment } from '../../../../../api/types'
-import { EmptyState } from '../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { HistorySummary } from '../../../../../components/HistorySummary'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { DetailPanel } from '../../../components/DetailPanel'
-import { RecordList } from '../../../components/RecordList'
+import './BriefPanel.css';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import TrendingDownIcon from '@mui/icons-material/TrendingDown';
+import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
+import { formatDate, formatKg } from '../../../../../api/format';
+import { useAppointmentBrief, useAppointmentSynopsis } from '../../../../../api/hooks/useBrief';
+import type { Appointment } from '../../../../../api/types';
+import { EmptyState } from '../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { HistorySummary } from '../../../../../components/HistorySummary';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { DetailPanel } from '../../../components/DetailPanel';
+import { RecordList } from '../../../components/RecordList';
 
-type Props = { appointment: Appointment }
+type Props = { appointment: Appointment };
 
 function signed(kg: number): string {
-  return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${formatKg(Math.abs(kg))}`
+  return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${formatKg(Math.abs(kg))}`;
 }
 
 export function BriefPanel({ appointment }: Props) {
-  const brief = useAppointmentBrief(appointment.id)
-  const synopsis = useAppointmentSynopsis(appointment.id)
+  const brief = useAppointmentBrief(appointment.id);
+  const synopsis = useAppointmentSynopsis(appointment.id);
 
   return (
     <Box className="brief-panel" data-testid="brief-panel">
@@ -110,5 +110,5 @@ export function BriefPanel({ appointment }: Props) {
         </DetailPanel>
       </Stack>
     </Box>
-  )
+  );
 }

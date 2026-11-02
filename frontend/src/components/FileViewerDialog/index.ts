@@ -1,1 +1,1 @@
-export { FileViewerDialog } from './FileViewerDialog'
+export { FileViewerDialog } from './FileViewerDialog';

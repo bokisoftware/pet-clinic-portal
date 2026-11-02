@@ -1,1 +1,1 @@
-export { RecordKindIcon } from './RecordKindIcon'
+export { RecordKindIcon } from './RecordKindIcon';

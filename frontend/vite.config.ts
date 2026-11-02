@@ -1,14 +1,14 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
-const apiProxy = process.env['VITE_API_PROXY'] ?? 'http://localhost:3000'
-const billingProxy = process.env['VITE_BILLING_PROXY'] ?? 'http://localhost:8080'
-const insightsProxy = process.env['VITE_INSIGHTS_PROXY'] ?? 'http://localhost:8000'
-const documentsProxy = process.env['VITE_DOCUMENTS_PROXY'] ?? 'http://localhost:8001'
-process.env['VITE_APP_VERSION'] ??= process.env['npm_package_version'] ?? 'unknown'
+const apiProxy = process.env['VITE_API_PROXY'] ?? 'http://localhost:3000';
+const billingProxy = process.env['VITE_BILLING_PROXY'] ?? 'http://localhost:8080';
+const insightsProxy = process.env['VITE_INSIGHTS_PROXY'] ?? 'http://localhost:8000';
+const documentsProxy = process.env['VITE_DOCUMENTS_PROXY'] ?? 'http://localhost:8001';
+process.env['VITE_APP_VERSION'] ??= process.env['npm_package_version'] ?? 'unknown';
 
-const hmrClientPort = Number(process.env['VITE_HMR_CLIENT_PORT'] ?? 5173)
+const hmrClientPort = Number(process.env['VITE_HMR_CLIENT_PORT'] ?? 5173);
 
 export default defineConfig({
   plugins: [react()],
@@ -49,4 +49,4 @@ export default defineConfig({
       thresholds: { lines: 97, statements: 97, branches: 90, functions: 86 },
     },
   },
-})
+});

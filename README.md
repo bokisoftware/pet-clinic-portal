@@ -284,6 +284,7 @@ latest file. Contains public sector information licensed under the Open Governme
 | `make test-e2e-platform` | Playwright against the whole platform (Kafka, billing, insights, documents, a stub model): a visit becomes an invoice the owner pays, uploads and PDFs, records import from the sample letter |
 | `make test-e2e-snapshots` | regenerate the screenshot baselines inside the Playwright container |
 | `make test-e2e-layout` | the geometry gate alone: every page and overlay at desktop and phone size with normal and 10% larger fonts; fails when anything sticks out of its card, dialog, menu or the screen, or text is cut off while its row has room |
+| `make serve-app` | rebuild and restart only the api and web of the serve stack with the same switches as `make serve` |
 | `make hooks` | point git at `.githooks`, whose pre-push runs `make check` and `make test-e2e-layout` |
 | `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, billing 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
 | `make seedgen-check` / `make meddata-check` | ruff, mypy and pytest for the two Python tools |

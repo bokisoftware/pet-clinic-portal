@@ -1,1 +1,1 @@
-export { RetentionPanel } from './RetentionPanel'
+export { RetentionPanel } from './RetentionPanel';

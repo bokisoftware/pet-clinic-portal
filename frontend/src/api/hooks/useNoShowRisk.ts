@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
-import { unwrap } from '../client'
-import { insightsApi, type AppointmentRisk } from '../insights'
+import { useQuery } from '@tanstack/react-query';
+import { unwrap } from '../client';
+import { insightsApi, type AppointmentRisk } from '../insights';
 
 export function useNoShowRisk(appointmentIds: string[]) {
-  const ids = [...new Set(appointmentIds)].sort()
+  const ids = [...new Set(appointmentIds)].sort();
   return useQuery({
     queryKey: ['insights', 'risk', ids],
     enabled: ids.length > 0,
@@ -13,8 +13,8 @@ export function useNoShowRisk(appointmentIds: string[]) {
         await insightsApi.GET('/api/insights/appointments/risk', {
           params: { query: { ids: ids.join(',') } },
         }),
-      )
-      return new Map(risks.map((risk) => [risk.appointmentId, risk]))
+      );
+      return new Map(risks.map((risk) => [risk.appointmentId, risk]));
     },
-  })
+  });
 }

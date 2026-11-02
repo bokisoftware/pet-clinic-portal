@@ -1,30 +1,30 @@
-import './PetOverview.css'
-import Box from '@mui/material/Box'
-import Link from '@mui/material/Link'
-import { Link as RouterLink, useSearchParams } from 'react-router'
-import { todayIso } from '../../../../../api/format'
-import type { RecordItem } from '../../../../../api/types'
-import { useOwnerWeightTrend } from '../../../../../api/hooks/useOwnerWeightTrend'
-import { EmptyState } from '../../../../../components/EmptyState'
-import { Panel } from '../../../components/Panel'
-import { PetRecordList } from '../../../components/PetRecordList'
-import { VaccinationList } from '../../../components/VaccinationList'
-import { WeightChart } from '../../../components/WeightChart'
-import { WeightVerdict } from '../../../components/WeightVerdict'
-import { vaccinationsOf } from '../../../lib/vaccinations'
-import { weightSeries } from '../../../lib/weights'
+import './PetOverview.css';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
+import { Link as RouterLink, useSearchParams } from 'react-router';
+import { todayIso } from '../../../../../api/format';
+import type { RecordItem } from '../../../../../api/types';
+import { useOwnerWeightTrend } from '../../../../../api/hooks/useOwnerWeightTrend';
+import { EmptyState } from '../../../../../components/EmptyState';
+import { Panel } from '../../../components/Panel';
+import { PetRecordList } from '../../../components/PetRecordList';
+import { VaccinationList } from '../../../components/VaccinationList';
+import { WeightChart } from '../../../components/WeightChart';
+import { WeightVerdict } from '../../../components/WeightVerdict';
+import { vaccinationsOf } from '../../../lib/vaccinations';
+import { weightSeries } from '../../../lib/weights';
 
-type Props = { petId: string; records: RecordItem[] }
+type Props = { petId: string; records: RecordItem[] };
 
-const RECENT_SHOWN = 4
+const RECENT_SHOWN = 4;
 
 export function PetOverview({ petId, records }: Props) {
-  const trend = useOwnerWeightTrend(petId)
-  const [params] = useSearchParams()
-  const weights = weightSeries(records)
-  const vaccinations = vaccinationsOf(records, todayIso())
-  const recordsTab = new URLSearchParams(params)
-  recordsTab.set('tab', 'records')
+  const trend = useOwnerWeightTrend(petId);
+  const [params] = useSearchParams();
+  const weights = weightSeries(records);
+  const vaccinations = vaccinationsOf(records, todayIso());
+  const recordsTab = new URLSearchParams(params);
+  recordsTab.set('tab', 'records');
 
   return (
     <Box className="pet-overview" data-testid="pet-overview">
@@ -66,5 +66,5 @@ export function PetOverview({ petId, records }: Props) {
         <PetRecordList records={records.slice(0, RECENT_SHOWN)} emptyMessage="No records" />
       </Panel>
     </Box>
-  )
+  );
 }

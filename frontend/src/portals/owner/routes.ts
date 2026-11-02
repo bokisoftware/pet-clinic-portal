@@ -1,20 +1,20 @@
-import { createElement } from 'react'
-import type { RouteObject } from 'react-router'
-import { RoleGate } from '../../app/Router/RoleGate'
-import { ActivatePage } from '../../pages/ActivatePage'
-import { OwnerLoginPage } from '../../pages/OwnerLoginPage'
-import { RegisterPage } from '../../pages/RegisterPage'
-import { OwnerShell } from './OwnerShell'
-import { AccountPage } from './pages/AccountPage'
-import { AppointmentsPage } from './pages/AppointmentsPage'
-import { AssistantPage } from './pages/AssistantPage'
-import { BookAppointmentPage } from './pages/BookAppointmentPage'
-import { HomePage } from './pages/HomePage'
-import { InvoiceDetailPage } from './pages/InvoiceDetailPage'
-import { InvoicesPage } from './pages/InvoicesPage'
-import { MessagesPage } from './pages/MessagesPage'
-import { PetDetailPage } from './pages/PetDetailPage'
-import { PetListPage } from './pages/PetListPage'
+import { createElement } from 'react';
+import type { RouteObject } from 'react-router';
+import { RoleGate } from '../../app/Router/RoleGate';
+import { ActivatePage } from '../../pages/ActivatePage';
+import { OwnerLoginPage } from '../../pages/OwnerLoginPage';
+import { RegisterPage } from '../../pages/RegisterPage';
+import { OwnerShell } from './OwnerShell';
+import { AccountPage } from './pages/AccountPage';
+import { AppointmentsPage } from './pages/AppointmentsPage';
+import { AssistantPage } from './pages/AssistantPage';
+import { BookAppointmentPage } from './pages/BookAppointmentPage';
+import { HomePage } from './pages/HomePage';
+import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
+import { InvoicesPage } from './pages/InvoicesPage';
+import { MessagesPage } from './pages/MessagesPage';
+import { PetDetailPage } from './pages/PetDetailPage';
+import { PetListPage } from './pages/PetListPage';
 
 export const ownerRoutes: RouteObject[] = [
   { index: true, Component: OwnerLoginPage },
@@ -41,4 +41,4 @@ export const ownerRoutes: RouteObject[] = [
       },
     ],
   },
-]
+];

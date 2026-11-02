@@ -1,9 +1,9 @@
-import './PatientRecords.css'
-import type { RecordItem } from '../../../../../api/types'
-import { RecordCategoryView } from '../../../../../components/RecordCategoryView'
-import { RecordList } from '../../../components/RecordList'
+import './PatientRecords.css';
+import type { RecordItem } from '../../../../../api/types';
+import { RecordCategoryView } from '../../../../../components/RecordCategoryView';
+import { RecordList } from '../../../components/RecordList';
 
-type Props = { records: RecordItem[] }
+type Props = { records: RecordItem[] };
 
 export function PatientRecords({ records }: Props) {
   return (
@@ -12,5 +12,5 @@ export function PatientRecords({ records }: Props) {
       records={records}
       renderList={(inCategory) => <RecordList records={inCategory} groupByYear />}
     />
-  )
+  );
 }

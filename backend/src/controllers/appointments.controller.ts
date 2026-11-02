@@ -1,5 +1,5 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireAuth, requireRole } from '../common/auth.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireAuth, requireRole } from '../common/auth.js';
 import {
   AppointmentListResponse,
   AppointmentQuery,
@@ -11,12 +11,12 @@ import {
   HomeCareDraftResponse,
   PrepResponse,
   SynopsisResponse,
-} from '../schemas/appointments.schema.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import type { AppointmentDetail, AppointmentsService, Brief } from '../services/appointments.service.js'
+} from '../schemas/appointments.schema.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import type { AppointmentDetail, AppointmentsService, Brief } from '../services/appointments.service.js';
 
 function toResponse(view: AppointmentDetail) {
-  const a = view.appointment
+  const a = view.appointment;
   return {
     id: a.id,
     petId: a.petId,
@@ -36,11 +36,11 @@ function toResponse(view: AppointmentDetail) {
     ownerId: view.ownerId,
     ownerDisplayName: view.ownerDisplayName,
     vetDisplayName: view.vetDisplayName,
-  }
+  };
 }
 
 function toBrief(b: Brief) {
-  return { ...b, appointment: toResponse(b.appointment) }
+  return { ...b, appointment: toResponse(b.appointment) };
 }
 
 export function appointmentsController(service: AppointmentsService): FastifyPluginAsyncTypebox {
@@ -59,7 +59,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => toBrief(await service.brief(request.user, request.params.id)),
-    )
+    );
 
     app.get(
       '/:id/synopsis',
@@ -75,7 +75,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => ({ lines: await service.synopsis(request.user, request.params.id) }),
-    )
+    );
 
     app.post(
       '/:id/home-care/draft',
@@ -91,7 +91,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => ({ text: await service.homeCareDraft(request.user, request.params.id) }),
-    )
+    );
 
     app.get(
       '/:id/prep',
@@ -107,7 +107,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => ({ lines: await service.prep(request.user, request.params.id) }),
-    )
+    );
 
     app.get(
       '',
@@ -122,11 +122,11 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => {
-        const { clinicId, ...filters } = request.query
-        const views = await service.list(request.user, filters, clinicId)
-        return views.map(toResponse)
+        const { clinicId, ...filters } = request.query;
+        const views = await service.list(request.user, filters, clinicId);
+        return views.map(toResponse);
       },
-    )
+    );
 
     app.post(
       '',
@@ -142,7 +142,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       },
       async (request, reply) =>
         reply.status(201).send(toResponse(await service.create(request.user, request.body))),
-    )
+    );
 
     app.get(
       '/:id',
@@ -159,7 +159,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       },
       async (request) =>
         toResponse(await service.get(request.user, request.params.id, request.query.clinicId)),
-    )
+    );
 
     app.post(
       '/:id/confirm',
@@ -176,7 +176,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       },
       async (request) =>
         toResponse(await service.confirm(request.user, request.params.id, request.query.clinicId)),
-    )
+    );
 
     app.post(
       '/:id/cancel',
@@ -196,7 +196,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         toResponse(
           await service.cancel(request.user, request.params.id, request.body.reason, request.query.clinicId),
         ),
-    )
+    );
 
     app.post(
       '/:id/complete',
@@ -211,7 +211,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
         },
       },
       async (request) => toResponse(await service.complete(request.user, request.params.id)),
-    )
+    );
 
     app.post(
       '/:id/no-show',
@@ -228,6 +228,6 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       },
       async (request) =>
         toResponse(await service.noShow(request.user, request.params.id, request.query.clinicId)),
-    )
-  }
+    );
+  };
 }

@@ -1,1 +1,1 @@
-export { QuestionComposer } from './QuestionComposer'
+export { QuestionComposer } from './QuestionComposer';

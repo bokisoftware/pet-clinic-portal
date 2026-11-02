@@ -1,36 +1,36 @@
-import './RevenuePanel.css'
-import { formatCents } from '../../../../../../api/billing'
-import { useAdminRevenue } from '../../../../../../api/hooks/useAdminRevenue'
-import { EmptyState } from '../../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../../components/LoadingState'
-import { BarChart } from '../../../../components/BarChart'
-import { OverviewPanel } from '../OverviewPanel'
+import './RevenuePanel.css';
+import { formatCents } from '../../../../../../api/billing';
+import { useAdminRevenue } from '../../../../../../api/hooks/useAdminRevenue';
+import { EmptyState } from '../../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../../components/LoadingState';
+import { BarChart } from '../../../../components/BarChart';
+import { OverviewPanel } from '../OverviewPanel';
 
-const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' })
+const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });
 const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat(undefined, {
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
-})
+});
 
 function monthDate(month: string): Date {
-  return new Date(`${month}-01T00:00:00Z`)
+  return new Date(`${month}-01T00:00:00Z`);
 }
 
-type Props = { clinicId: string }
+type Props = { clinicId: string };
 
 export function RevenuePanel({ clinicId }: Props) {
-  const revenue = useAdminRevenue(clinicId)
-  const totals = revenue.data?.totals[0]
-  const currency = totals?.currency ?? 'EUR'
-  const months = (revenue.data?.months ?? []).filter((m) => m.currency === currency)
+  const revenue = useAdminRevenue(clinicId);
+  const totals = revenue.data?.totals[0];
+  const currency = totals?.currency ?? 'EUR';
+  const months = (revenue.data?.months ?? []).filter((m) => m.currency === currency);
   const compact = new Intl.NumberFormat(undefined, {
     style: 'currency',
     currency,
     notation: 'compact',
     maximumFractionDigits: 1,
-  })
+  });
 
   return (
     <OverviewPanel
@@ -66,5 +66,5 @@ export function RevenuePanel({ clinicId }: Props) {
         />
       )}
     </OverviewPanel>
-  )
+  );
 }

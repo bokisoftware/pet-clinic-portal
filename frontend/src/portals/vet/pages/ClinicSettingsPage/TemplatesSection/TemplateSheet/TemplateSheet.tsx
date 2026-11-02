@@ -1,36 +1,36 @@
-import './TemplateSheet.css'
-import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Checkbox from '@mui/material/Checkbox'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import FormGroup from '@mui/material/FormGroup'
-import FormLabel from '@mui/material/FormLabel'
-import MenuItem from '@mui/material/MenuItem'
-import Switch from '@mui/material/Switch'
-import TextField from '@mui/material/TextField'
-import { SECTIONS, type DocumentTemplate, type TemplateKind } from '../../../../../../api/documents'
-import { useCreateTemplate, useUpdateTemplate } from '../../../../../../api/hooks/useDocuments'
-import { FormSheet } from '../../../../../../components/FormSheet'
-import { applyServerErrors } from '../../../../../../lib/saveBarForm'
+import './TemplateSheet.css';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
+import FormLabel from '@mui/material/FormLabel';
+import MenuItem from '@mui/material/MenuItem';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import { SECTIONS, type DocumentTemplate, type TemplateKind } from '../../../../../../api/documents';
+import { useCreateTemplate, useUpdateTemplate } from '../../../../../../api/hooks/useDocuments';
+import { FormSheet } from '../../../../../../components/FormSheet';
+import { applyServerErrors } from '../../../../../../lib/saveBarForm';
 
 type Props = {
-  open: boolean
-  clinicId: string
-  template: DocumentTemplate | null
-  onClose: () => void
-}
+  open: boolean;
+  clinicId: string;
+  template: DocumentTemplate | null;
+  onClose: () => void;
+};
 
 type Values = {
-  kind: TemplateKind
-  name: string
-  isDefault: boolean
-  intro: string
-  closing: string
-  sections: string[]
-}
+  kind: TemplateKind;
+  name: string;
+  isDefault: boolean;
+  intro: string;
+  closing: string;
+  sections: string[];
+};
 
-const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}'
+const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';
 
 function toValues(template: DocumentTemplate | null): Values {
   return template
@@ -49,19 +49,19 @@ function toValues(template: DocumentTemplate | null): Values {
         intro: 'Dear {{ owner.name }}, here is the report of {{ pet.name }}’s visit on {{ date }}.',
         closing: 'Kind regards,\n{{ vet.name }}',
         sections: SECTIONS.visit_report.map((section) => section.value),
-      }
+      };
 }
 
 export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
-  const create = useCreateTemplate(clinicId)
-  const update = useUpdateTemplate()
-  const form = useForm<Values>({ defaultValues: toValues(template) })
-  const kind = form.watch('kind')
-  const rootError = form.formState.errors.root?.message
+  const create = useCreateTemplate(clinicId);
+  const update = useUpdateTemplate();
+  const form = useForm<Values>({ defaultValues: toValues(template) });
+  const kind = form.watch('kind');
+  const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {
-    if (open) form.reset(toValues(template))
-  }, [open, template, form])
+    if (open) form.reset(toValues(template));
+  }, [open, template, form]);
 
   async function submit(values: Values) {
     try {
@@ -71,12 +71,12 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
         intro: values.intro,
         closing: values.closing,
         sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
-      }
-      if (template) await update.mutateAsync({ id: template.id, body })
-      else await create.mutateAsync({ ...body, kind: values.kind })
-      onClose()
+      };
+      if (template) await update.mutateAsync({ id: template.id, body });
+      else await create.mutateAsync({ ...body, kind: values.kind });
+      onClose();
     } catch (err) {
-      applyServerErrors(form, err)
+      applyServerErrors(form, err);
     }
   }
 
@@ -103,11 +103,11 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
             label="Document"
             disabled={template !== null}
             onChange={(event) => {
-              field.onChange(event.target.value)
+              field.onChange(event.target.value);
               form.setValue(
                 'sections',
                 SECTIONS[event.target.value as TemplateKind].map((section) => section.value),
-              )
+              );
             }}
             data-testid="template-kind-select"
           >
@@ -209,5 +209,5 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
         </Alert>
       )}
     </FormSheet>
-  )
+  );
 }

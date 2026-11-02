@@ -1,17 +1,17 @@
-import { desc, sql } from 'drizzle-orm'
-import type { Db } from '../db.js'
-import { medications, type Medication } from '../schema/medications.js'
+import { desc, sql } from 'drizzle-orm';
+import type { Db } from '../db.js';
+import { medications, type Medication } from '../schema/medications.js';
 
 export interface MedicationsRepo {
-  search(query: string, species: string | undefined, limit: number): Promise<Medication[]>
+  search(query: string, species: string | undefined, limit: number): Promise<Medication[]>;
 }
 
 export class MedicationsRepository implements MedicationsRepo {
   constructor(private readonly db: Db) {}
 
   async search(query: string, species: string | undefined, limit: number): Promise<Medication[]> {
-    const term = query.toLowerCase()
-    const escaped = term.replace(/[%_\\]/g, '\\$&')
+    const term = query.toLowerCase();
+    const escaped = term.replace(/[%_\\]/g, '\\$&');
     const order = [
       desc(sql`${medications.searchText} like ${`${escaped}%`}`),
       ...(species
@@ -23,13 +23,13 @@ export class MedicationsRepository implements MedicationsRepo {
         : []),
       desc(sql`word_similarity(${term}, ${medications.searchText})`),
       medications.name,
-    ]
+    ];
     const rows = await this.db
       .select({ medication: medications })
       .from(medications)
       .where(sql`${medications.searchText} like ${`%${escaped}%`} or ${term} <% ${medications.searchText}`)
       .orderBy(...order)
-      .limit(limit)
-    return rows.map((row) => row.medication)
+      .limit(limit);
+    return rows.map((row) => row.medication);
   }
 }

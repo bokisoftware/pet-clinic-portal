@@ -1,26 +1,26 @@
-import './RecordList.css'
-import { Fragment } from 'react'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import ListSubheader from '@mui/material/ListSubheader'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import { formatDate } from '../../../../api/format'
-import type { RecordItem } from '../../../../api/types'
-import { RecordKindIcon } from '../../../../components/RecordKindIcon'
-import { describeRecord, labFlag, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records'
+import './RecordList.css';
+import { Fragment } from 'react';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListSubheader from '@mui/material/ListSubheader';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import { formatDate } from '../../../../api/format';
+import type { RecordItem } from '../../../../api/types';
+import { RecordKindIcon } from '../../../../components/RecordKindIcon';
+import { describeRecord, labFlag, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
 
 type Props = {
-  records: RecordItem[]
-  groupByYear?: boolean
-  itemTestId?: string
-  testId?: string
-  className?: string
-}
+  records: RecordItem[];
+  groupByYear?: boolean;
+  itemTestId?: string;
+  testId?: string;
+  className?: string;
+};
 
 function yearOf(record: RecordItem): string {
-  return String(new Date(record.occurredAt).getFullYear())
+  return String(new Date(record.occurredAt).getFullYear());
 }
 
 export function RecordList({
@@ -33,9 +33,9 @@ export function RecordList({
   return (
     <List className={clsx('record-list', className)} disablePadding aria-label="Records" data-testid={testId}>
       {records.map((record, index) => {
-        const year = yearOf(record)
-        const previous = records[index - 1]
-        const startsYear = groupByYear && (!previous || yearOf(previous) !== year)
+        const year = yearOf(record);
+        const previous = records[index - 1];
+        const startsYear = groupByYear && (!previous || yearOf(previous) !== year);
         return (
           <Fragment key={record.id}>
             {startsYear && (
@@ -80,8 +80,8 @@ export function RecordList({
               </Stack>
             </ListItem>
           </Fragment>
-        )
+        );
       })}
     </List>
-  )
+  );
 }

@@ -1,14 +1,14 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireRole } from '../common/auth.js';
 import {
   ClientInviteResponse,
   ClientListResponse,
   ClientResponse,
   ClientsQuery,
   CreateClientBody,
-} from '../schemas/clients.schema.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import type { ClientsService, ClientView } from '../services/clients.service.js'
+} from '../schemas/clients.schema.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import type { ClientsService, ClientView } from '../services/clients.service.js';
 
 function toClient(row: ClientView) {
   return {
@@ -18,7 +18,7 @@ function toClient(row: ClientView) {
     phone: row.owner.phone,
     portalActive: row.portalActive,
     petCount: row.petCount,
-  }
+  };
 }
 
 export function clientsController(service: ClientsService): FastifyPluginAsyncTypebox {
@@ -36,7 +36,7 @@ export function clientsController(service: ClientsService): FastifyPluginAsyncTy
         },
       },
       async (request) => (await service.list(request.user, request.query.clinicId)).map(toClient),
-    )
+    );
 
     app.post(
       '',
@@ -52,7 +52,7 @@ export function clientsController(service: ClientsService): FastifyPluginAsyncTy
       },
       async (request, reply) =>
         reply.status(201).send(toClient(await service.create(request.user, request.body))),
-    )
+    );
 
     app.post(
       '/:id/invite',
@@ -67,6 +67,6 @@ export function clientsController(service: ClientsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.invite(request.user, request.params.id),
-    )
-  }
+    );
+  };
 }

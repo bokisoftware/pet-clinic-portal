@@ -1,1 +1,1 @@
-export { PatientFormDialog } from './PatientFormDialog'
+export { PatientFormDialog } from './PatientFormDialog';

@@ -1,5 +1,5 @@
-import { useMutation } from '@tanstack/react-query'
-import { api, unwrap } from '../client'
+import { useMutation } from '@tanstack/react-query';
+import { api, unwrap } from '../client';
 
 export function useStructureVisitNotes(petId: string) {
   return useMutation({
@@ -10,5 +10,5 @@ export function useStructureVisitNotes(petId: string) {
           body: { rawNotes },
         }),
       ),
-  })
+  });
 }

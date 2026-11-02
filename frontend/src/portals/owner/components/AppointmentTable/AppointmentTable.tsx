@@ -1,32 +1,32 @@
-import './AppointmentTable.css'
-import type { ReactNode } from 'react'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { formatTime } from '../../../../api/format'
-import type { Appointment, Pet } from '../../../../api/types'
-import { DataTable, type Column } from '../../../../components/DataTable/DataTable'
-import { PetAvatar } from '../../../../components/PetAvatar'
-import { StatusDot } from '../../../../components/StatusDot'
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status'
-import { canOwnerCancel } from '../../lib/appointments'
-import { formatWeekdayDate } from '../../lib/dates'
+import './AppointmentTable.css';
+import type { ReactNode } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { formatTime } from '../../../../api/format';
+import type { Appointment, Pet } from '../../../../api/types';
+import { DataTable, type Column } from '../../../../components/DataTable/DataTable';
+import { PetAvatar } from '../../../../components/PetAvatar';
+import { StatusDot } from '../../../../components/StatusDot';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status';
+import { canOwnerCancel } from '../../lib/appointments';
+import { formatWeekdayDate } from '../../lib/dates';
 
 type Props = {
-  appointments: Appointment[]
-  pets: Pet[]
-  now: number
-  timeZone: string | undefined
-  order: 'asc' | 'desc'
-  showPet: boolean
-  emptyMessage: string
-  testId: string
-  toolbar?: ReactNode
-  searchable?: boolean
-  onCancel: (appointment: Appointment) => void
-  onPrepare?: (appointment: Appointment) => void
-}
+  appointments: Appointment[];
+  pets: Pet[];
+  now: number;
+  timeZone: string | undefined;
+  order: 'asc' | 'desc';
+  showPet: boolean;
+  emptyMessage: string;
+  testId: string;
+  toolbar?: ReactNode;
+  searchable?: boolean;
+  onCancel: (appointment: Appointment) => void;
+  onPrepare?: (appointment: Appointment) => void;
+};
 
 export function AppointmentTable({
   appointments,
@@ -42,7 +42,7 @@ export function AppointmentTable({
   onCancel,
   onPrepare,
 }: Props) {
-  const petsById = new Map(pets.map((pet) => [pet.id, pet]))
+  const petsById = new Map(pets.map((pet) => [pet.id, pet]));
 
   function status(appointment: Appointment) {
     return (
@@ -51,16 +51,16 @@ export function AppointmentTable({
         tone={appointmentStatusTone(appointment.status)}
         testId="appointment-status"
       />
-    )
+    );
   }
 
   function actions(appointment: Appointment) {
     const upcoming =
       (appointment.status === 'requested' || appointment.status === 'confirmed') &&
-      Date.parse(appointment.startsAt) > now
-    const prepare = onPrepare && upcoming
-    const cancel = canOwnerCancel(appointment, now)
-    if (!prepare && !cancel) return null
+      Date.parse(appointment.startsAt) > now;
+    const prepare = onPrepare && upcoming;
+    const cancel = canOwnerCancel(appointment, now);
+    if (!prepare && !cancel) return null;
     return (
       <Stack direction="row" className="actions">
         {prepare && (
@@ -85,11 +85,11 @@ export function AppointmentTable({
           </Button>
         )}
       </Stack>
-    )
+    );
   }
 
   function petCell(appointment: Appointment) {
-    const pet = petsById.get(appointment.petId)
+    const pet = petsById.get(appointment.petId);
     return (
       <Stack direction="row" className="pet">
         {pet && <PetAvatar pet={pet} size="sm" className="pet-avatar-xs" />}
@@ -97,7 +97,7 @@ export function AppointmentTable({
           {appointment.petName}
         </Typography>
       </Stack>
-    )
+    );
   }
 
   const columns: Column<Appointment>[] = [
@@ -129,7 +129,7 @@ export function AppointmentTable({
     },
     { key: 'status', header: 'Status', sortValue: (a) => a.status, render: status },
     { key: 'actions', header: '', align: 'right', render: actions },
-  ]
+  ];
 
   return (
     <Box className="appointment-table">
@@ -171,5 +171,5 @@ export function AppointmentTable({
         )}
       />
     </Box>
-  )
+  );
 }

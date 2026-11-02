@@ -1,51 +1,51 @@
-import './AdminGeneralSection.css'
-import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Autocomplete from '@mui/material/Autocomplete'
-import InputAdornment from '@mui/material/InputAdornment'
-import TextField from '@mui/material/TextField'
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client'
-import { useUpdateClinic } from '../../../../../../api/hooks/useAdmin'
-import type { Clinic } from '../../../../../../api/types'
-import { SettingsSection } from '../../../../../../components/SettingsSection'
-import { useSaveBarSection } from '../../../../../../lib/saveBar'
-import { generalValuesOf, isGeneralField, timeZones, toGeneralInput, type GeneralValues } from './general'
+import './AdminGeneralSection.css';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
+import InputAdornment from '@mui/material/InputAdornment';
+import TextField from '@mui/material/TextField';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client';
+import { useUpdateClinic } from '../../../../../../api/hooks/useAdmin';
+import type { Clinic } from '../../../../../../api/types';
+import { SettingsSection } from '../../../../../../components/SettingsSection';
+import { useSaveBarSection } from '../../../../../../lib/saveBar';
+import { generalValuesOf, isGeneralField, timeZones, toGeneralInput, type GeneralValues } from './general';
 
-const TIME_ZONES = timeZones()
+const TIME_ZONES = timeZones();
 
-type Props = { clinic: Clinic }
+type Props = { clinic: Clinic };
 
 export function AdminGeneralSection({ clinic }: Props) {
-  const update = useUpdateClinic()
-  const form = useForm<GeneralValues>({ defaultValues: generalValuesOf(clinic) })
-  const { isDirty } = form.formState
-  const rootError = form.formState.errors.root?.message
+  const update = useUpdateClinic();
+  const form = useForm<GeneralValues>({ defaultValues: generalValuesOf(clinic) });
+  const { isDirty } = form.formState;
+  const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {
-    if (!form.formState.isDirty) form.reset(generalValuesOf(clinic))
-  }, [clinic, form])
+    if (!form.formState.isDirty) form.reset(generalValuesOf(clinic));
+  }, [clinic, form]);
 
   async function save(): Promise<boolean> {
-    let saved = false
+    let saved = false;
     await form.handleSubmit(async (values) => {
       try {
-        await update.mutateAsync({ id: clinic.id, body: toGeneralInput(values) })
-        form.reset(values)
-        saved = true
+        await update.mutateAsync({ id: clinic.id, body: toGeneralInput(values) });
+        form.reset(values);
+        saved = true;
       } catch (err) {
-        const details = fieldErrorsOf(err)
-        for (const d of details) if (isGeneralField(d.path)) form.setError(d.path, { message: d.message })
+        const details = fieldErrorsOf(err);
+        for (const d of details) if (isGeneralField(d.path)) form.setError(d.path, { message: d.message });
         if (!details.some((d) => isGeneralField(d.path)))
           form.setError('root', {
             message: errorMessage(err, SAVE_FAILED),
-          })
+          });
       }
-    })()
-    return saved
+    })();
+    return saved;
   }
 
-  useSaveBarSection('general', { dirty: isDirty, save, discard: () => form.reset() })
+  useSaveBarSection('general', { dirty: isDirty, save, discard: () => form.reset() });
 
   const text = (name: 'name' | 'address', label: string, testId: string) => (
     <Controller
@@ -63,7 +63,7 @@ export function AdminGeneralSection({ clinic }: Props) {
         />
       )}
     />
-  )
+  );
 
   return (
     <SettingsSection id="general" title="General">
@@ -123,5 +123,5 @@ export function AdminGeneralSection({ clinic }: Props) {
         </Alert>
       )}
     </SettingsSection>
-  )
+  );
 }

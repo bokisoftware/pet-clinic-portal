@@ -1,1 +1,1 @@
-export { TurnstileWidget } from './TurnstileWidget'
+export { TurnstileWidget } from './TurnstileWidget';

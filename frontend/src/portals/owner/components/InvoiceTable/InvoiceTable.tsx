@@ -1,31 +1,31 @@
-import './InvoiceTable.css'
-import type { ReactNode } from 'react'
-import Box from '@mui/material/Box'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { useParams } from 'react-router'
-import { formatCents, type InvoiceSummary } from '../../../../api/billing'
-import { formatDate } from '../../../../api/format'
-import { DataTable, type Column } from '../../../../components/DataTable/DataTable'
-import { StatusDot } from '../../../../components/StatusDot'
-import { toShortId } from '../../../../lib/ids'
-import { invoiceLabel, invoiceTone } from '../../lib/invoices'
+import './InvoiceTable.css';
+import type { ReactNode } from 'react';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { useParams } from 'react-router';
+import { formatCents, type InvoiceSummary } from '../../../../api/billing';
+import { formatDate } from '../../../../api/format';
+import { DataTable, type Column } from '../../../../components/DataTable/DataTable';
+import { StatusDot } from '../../../../components/StatusDot';
+import { toShortId } from '../../../../lib/ids';
+import { invoiceLabel, invoiceTone } from '../../lib/invoices';
 
 type Props = {
-  invoices: InvoiceSummary[]
-  showPet: boolean
-  searchable: boolean
-  emptyMessage: string
-  testId: string
-  toolbar?: ReactNode
-}
+  invoices: InvoiceSummary[];
+  showPet: boolean;
+  searchable: boolean;
+  emptyMessage: string;
+  testId: string;
+  toolbar?: ReactNode;
+};
 
 function dateOf(invoice: InvoiceSummary): string {
-  return invoice.issuedAt ?? invoice.createdAt
+  return invoice.issuedAt ?? invoice.createdAt;
 }
 
 export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, testId, toolbar }: Props) {
-  const { clinicSlug = '' } = useParams()
+  const { clinicSlug = '' } = useParams();
 
   function status(invoice: InvoiceSummary) {
     return (
@@ -34,7 +34,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
         tone={invoiceTone(invoice.status)}
         testId="invoice-status"
       />
-    )
+    );
   }
 
   const columns: Column<InvoiceSummary>[] = [
@@ -67,7 +67,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
       ),
     },
     { key: 'status', header: 'Status', sortValue: (i) => i.status, render: status },
-  ]
+  ];
 
   return (
     <Box className="invoice-table">
@@ -102,5 +102,5 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
         )}
       />
     </Box>
-  )
+  );
 }

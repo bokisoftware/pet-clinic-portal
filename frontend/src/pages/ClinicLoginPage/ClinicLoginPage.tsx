@@ -1,25 +1,25 @@
-import './ClinicLoginPage.css'
-import Typography from '@mui/material/Typography'
-import Link from '@mui/material/Link'
-import { Link as RouterLink, Navigate, useNavigate } from 'react-router'
-import type { LoginCredentials } from '../../api/hooks/useAuthApi'
-import { homeFor } from '../../auth/store'
-import { useAuth } from '../../auth/useAuth'
-import { LoginForm } from '../../components/LoginForm'
-import { STAFF_DEMO_ACCOUNTS } from '../../lib/demoAccounts'
-import { DemoCallout } from '../../components/DemoCallout'
-import { PublicPage } from '../../components/PublicPage'
+import './ClinicLoginPage.css';
+import Typography from '@mui/material/Typography';
+import Link from '@mui/material/Link';
+import { Link as RouterLink, Navigate, useNavigate } from 'react-router';
+import type { LoginCredentials } from '../../api/hooks/useAuthApi';
+import { homeFor } from '../../auth/store';
+import { useAuth } from '../../auth/useAuth';
+import { LoginForm } from '../../components/LoginForm';
+import { STAFF_DEMO_ACCOUNTS } from '../../lib/demoAccounts';
+import { DemoCallout } from '../../components/DemoCallout';
+import { PublicPage } from '../../components/PublicPage';
 
 export function ClinicLoginPage() {
-  const { status, user, login } = useAuth()
-  const navigate = useNavigate()
+  const { status, user, login } = useAuth();
+  const navigate = useNavigate();
 
   if (status === 'authenticated' && user && user.role !== 'owner')
-    return <Navigate to={homeFor(user)} replace />
+    return <Navigate to={homeFor(user)} replace />;
 
   async function onSubmit(values: LoginCredentials) {
-    const me = await login(values)
-    void navigate(homeFor(me), { replace: true })
+    const me = await login(values);
+    void navigate(homeFor(me), { replace: true });
   }
 
   return (
@@ -35,5 +35,5 @@ export function ClinicLoginPage() {
         </Link>
       </Typography>
     </PublicPage>
-  )
+  );
 }

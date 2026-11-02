@@ -1,30 +1,30 @@
-import './VisitNotesEditor.css'
-import { useCallback, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import Paper from '@mui/material/Paper'
-import Typography from '@mui/material/Typography'
-import TextField from '@mui/material/TextField'
-import Button from '@mui/material/Button'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import Alert from '@mui/material/Alert'
-import IconButton from '@mui/material/IconButton'
-import DeleteIcon from '@mui/icons-material/Delete'
-import MicIcon from '@mui/icons-material/Mic'
-import StopIcon from '@mui/icons-material/Stop'
-import clsx from 'clsx'
-import { errorMessage, SAVE_FAILED } from '../../../../../api/client'
-import { APPOINTMENTS_KEY } from '../../../../../api/hooks/useAppointments'
-import { refineNoteRequest, useCreateRecord, type NoteFormat } from '../../../../../api/hooks/useRecords'
-import { RefineNotePanel } from '../../../../../components/RefineNotePanel'
-import { useStructureVisitNotes } from '../../../../../api/hooks/useVisitNotes'
-import type { Appointment, RecordItem, VisitDraft } from '../../../../../api/types'
-import { DemoWarning } from '../../../../../components/DemoWarning'
-import { appendSpeech, useDictation, type Transcript } from '../../../../../lib/useDictation'
+import './VisitNotesEditor.css';
+import { useCallback, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import Alert from '@mui/material/Alert';
+import IconButton from '@mui/material/IconButton';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MicIcon from '@mui/icons-material/Mic';
+import StopIcon from '@mui/icons-material/Stop';
+import clsx from 'clsx';
+import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
+import { APPOINTMENTS_KEY } from '../../../../../api/hooks/useAppointments';
+import { refineNoteRequest, useCreateRecord, type NoteFormat } from '../../../../../api/hooks/useRecords';
+import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
+import { useStructureVisitNotes } from '../../../../../api/hooks/useVisitNotes';
+import type { Appointment, RecordItem, VisitDraft } from '../../../../../api/types';
+import { DemoWarning } from '../../../../../components/DemoWarning';
+import { appendSpeech, useDictation, type Transcript } from '../../../../../lib/useDictation';
 
-type Medication = { name: string; dosage: string; durationDays: string }
-type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string }
+type Medication = { name: string; dosage: string; durationDays: string };
+type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string };
 
-type Props = { appointment: Appointment; onSaved: (record: RecordItem) => void }
+type Props = { appointment: Appointment; onSaved: (record: RecordItem) => void };
 
 export function toDraft(d: VisitDraft): Draft {
   return {
@@ -35,82 +35,82 @@ export function toDraft(d: VisitDraft): Draft {
       durationDays: m.durationDays === undefined ? '' : String(m.durationDays),
     })),
     followUpAt: d.followUpAt ?? '',
-  }
+  };
 }
 
-const EMPTY_DRAFT: Draft = { diagnosis: '', medications: [], followUpAt: '' }
+const EMPTY_DRAFT: Draft = { diagnosis: '', medications: [], followUpAt: '' };
 
 export function VisitNotesEditor({ appointment, onSaved }: Props) {
-  const queryClient = useQueryClient()
-  const structure = useStructureVisitNotes(appointment.petId)
-  const createRecord = useCreateRecord(appointment.petId)
-  const [notes, setNotes] = useState('')
-  const [draft, setDraft] = useState<Draft | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState<RecordItem | null>(null)
-  const [refining, setRefining] = useState(false)
+  const queryClient = useQueryClient();
+  const structure = useStructureVisitNotes(appointment.petId);
+  const createRecord = useCreateRecord(appointment.petId);
+  const [notes, setNotes] = useState('');
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<RecordItem | null>(null);
+  const [refining, setRefining] = useState(false);
   const refine = useCallback(
     (text: string, format: NoteFormat) => refineNoteRequest(appointment.petId, text, format),
     [appointment.petId],
-  )
-  const dictationBase = useRef('')
+  );
+  const dictationBase = useRef('');
   const dictation = useDictation(
     useCallback((transcript: Transcript) => setNotes(appendSpeech(dictationBase.current, transcript)), []),
-  )
+  );
 
   function toggleDictation() {
     if (dictation.listening) {
-      dictation.stop()
-      return
+      dictation.stop();
+      return;
     }
-    dictationBase.current = notes
-    dictation.start()
+    dictationBase.current = notes;
+    dictation.start();
   }
 
   async function saveAsNote() {
-    setError(null)
+    setError(null);
     try {
-      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString()
+      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
       const record = await createRecord.mutateAsync({
         kind: 'note',
         occurredAt,
         data: { text: notes.trim() },
-      })
-      setSaved(record)
-      setNotes('')
-      onSaved(record)
+      });
+      setSaved(record);
+      setNotes('');
+      onSaved(record);
     } catch (err) {
-      setError(errorMessage(err, SAVE_FAILED))
+      setError(errorMessage(err, SAVE_FAILED));
     }
   }
 
   async function draftFromNotes() {
-    setError(null)
+    setError(null);
     try {
-      setDraft(toDraft(await structure.mutateAsync(notes)))
+      setDraft(toDraft(await structure.mutateAsync(notes)));
     } catch (err) {
-      setError(errorMessage(err, 'Drafting failed. Try again.'))
+      setError(errorMessage(err, 'Drafting failed. Try again.'));
     }
   }
 
   function update(patch: Partial<Draft>) {
-    setDraft((d) => (d ? { ...d, ...patch } : d))
+    setDraft((d) => (d ? { ...d, ...patch } : d));
   }
 
   function updateMedication(i: number, patch: Partial<Medication>) {
     setDraft((d) =>
       d ? { ...d, medications: d.medications.map((m, j) => (j === i ? { ...m, ...patch } : m)) } : d,
-    )
+    );
   }
 
   async function save() {
-    if (!draft) return
-    setError(null)
+    if (!draft) return;
+    setError(null);
     try {
       const data: {
-        diagnosis: string
-        medications: { name: string; dosage: string; durationDays?: number }[]
-        followUpAt?: string
+        diagnosis: string;
+        medications: { name: string; dosage: string; durationDays?: number }[];
+        followUpAt?: string;
       } = {
         diagnosis: draft.diagnosis.trim(),
         medications: draft.medications.map((m) =>
@@ -118,28 +118,28 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
             ? { name: m.name.trim(), dosage: m.dosage.trim(), durationDays: Number(m.durationDays) }
             : { name: m.name.trim(), dosage: m.dosage.trim() },
         ),
-      }
-      if (draft.followUpAt) data.followUpAt = draft.followUpAt
-      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString()
-      const record = await createRecord.mutateAsync({ kind: 'visit', occurredAt, data })
-      await queryClient.invalidateQueries({ queryKey: [...APPOINTMENTS_KEY, appointment.id] })
-      setSaved(record)
-      setDraft(null)
-      setNotes('')
-      onSaved(record)
+      };
+      if (draft.followUpAt) data.followUpAt = draft.followUpAt;
+      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
+      const record = await createRecord.mutateAsync({ kind: 'visit', occurredAt, data });
+      await queryClient.invalidateQueries({ queryKey: [...APPOINTMENTS_KEY, appointment.id] });
+      setSaved(record);
+      setDraft(null);
+      setNotes('');
+      onSaved(record);
     } catch (err) {
-      setError(errorMessage(err, SAVE_FAILED))
+      setError(errorMessage(err, SAVE_FAILED));
     }
   }
 
-  const canDraft = notes.trim().length > 0 && !structure.isPending
+  const canDraft = notes.trim().length > 0 && !structure.isPending;
   const canSave =
     draft !== null &&
     draft.diagnosis.trim().length > 0 &&
     draft.medications.every(
       (m) => m.name.trim() && m.dosage.trim() && (!m.durationDays || Number(m.durationDays) >= 1),
     ) &&
-    !createRecord.isPending
+    !createRecord.isPending;
 
   return (
     <Paper
@@ -163,8 +163,8 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
           source={notes}
           refine={refine}
           onAccept={(refined) => {
-            setNotes(refined)
-            setRefining(false)
+            setNotes(refined);
+            setRefining(false);
           }}
           onClose={() => setRefining(false)}
         />
@@ -306,5 +306,5 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
         </Alert>
       )}
     </Paper>
-  )
+  );
 }

@@ -1,1 +1,1 @@
-export { FileTile } from './FileTile'
+export { FileTile } from './FileTile';

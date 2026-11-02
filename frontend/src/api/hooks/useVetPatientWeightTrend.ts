@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
-import { insightsApi, type WeightTrend } from '../insights'
-import { unwrap } from '../client'
-import { recordsKey } from './useRecords'
+import { useQuery } from '@tanstack/react-query';
+import { insightsApi, type WeightTrend } from '../insights';
+import { unwrap } from '../client';
+import { recordsKey } from './useRecords';
 
 export function useVetPatientWeightTrend(petId: string | undefined) {
   return useQuery({
@@ -14,5 +14,5 @@ export function useVetPatientWeightTrend(petId: string | undefined) {
           params: { path: { pet_id: petId ?? '' } },
         }),
       ),
-  })
+  });
 }

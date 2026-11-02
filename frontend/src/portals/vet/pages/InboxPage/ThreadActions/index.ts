@@ -1,1 +1,1 @@
-export { ThreadActions } from './ThreadActions'
+export { ThreadActions } from './ThreadActions';

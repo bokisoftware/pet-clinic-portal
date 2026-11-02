@@ -1,4 +1,4 @@
-import type { Clinic, Me } from '../api/types'
+import type { Clinic, Me } from '../api/types';
 
 export const ownerUser: Me = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -12,7 +12,7 @@ export const ownerUser: Me = {
   phone: '+381 60 123 4567',
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
-}
+};
 
 export const vetUser: Me = {
   id: '33333333-3333-4333-8333-333333333333',
@@ -26,7 +26,7 @@ export const vetUser: Me = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
-}
+};
 
 export const managerUser: Me = {
   ...vetUser,
@@ -34,7 +34,7 @@ export const managerUser: Me = {
   email: 'boss@test.com',
   displayName: 'Dr Marko Manager',
   isManager: true,
-}
+};
 
 export const adminUser: Me = {
   id: '55555555-5555-4555-8555-555555555555',
@@ -48,7 +48,7 @@ export const adminUser: Me = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
-}
+};
 
 export const clinic: Clinic = {
   id: '22222222-2222-4222-8222-222222222222',
@@ -66,4 +66,4 @@ export const clinic: Clinic = {
     sun: null,
   },
   isActive: true,
-}
+};

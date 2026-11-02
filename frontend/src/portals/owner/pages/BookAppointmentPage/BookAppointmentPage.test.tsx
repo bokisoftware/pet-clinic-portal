@@ -1,11 +1,11 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CreateAppointmentInput } from '../../../../api/types'
-import { clearSession, setSession } from '../../../../auth/store'
-import { toShortId } from '../../../../lib/ids'
-import { ownerUser } from '../../../../test-utils/fixtures'
-import { server } from '../../../../test-utils/msw'
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CreateAppointmentInput } from '../../../../api/types';
+import { clearSession, setSession } from '../../../../auth/store';
+import { toShortId } from '../../../../lib/ids';
+import { ownerUser } from '../../../../test-utils/fixtures';
+import { server } from '../../../../test-utils/msw';
 import {
   maxPet,
   NOW,
@@ -15,9 +15,9 @@ import {
   upcomingCheckup,
   vetBen,
   type OwnerData,
-} from '../../../../test-utils/owner-fixtures'
-import { LocationProbe, renderRoute } from '../../../../test-utils/router'
-import { BookAppointmentPage } from './BookAppointmentPage'
+} from '../../../../test-utils/owner-fixtures';
+import { LocationProbe, renderRoute } from '../../../../test-utils/router';
+import { BookAppointmentPage } from './BookAppointmentPage';
 
 function renderBooking(search = '') {
   return renderRoute(null, {
@@ -26,28 +26,28 @@ function renderBooking(search = '') {
       { path: '/portal/:clinicSlug/appointments/new', element: <BookAppointmentPage /> },
       { path: '*', element: <LocationProbe /> },
     ],
-  })
+  });
 }
 
 describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
-  let data: OwnerData
-  let posted: CreateAppointmentInput[]
-  let availabilityQueries: string[]
+  let data: OwnerData;
+  let posted: CreateAppointmentInput[];
+  let availabilityQueries: string[];
 
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterAll(() => server.close())
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(NOW)
-    setSession('tok', ownerUser)
-    data = ownerData()
-    posted = []
-    availabilityQueries = []
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    setSession('tok', ownerUser);
+    data = ownerData();
+    posted = [];
+    availabilityQueries = [];
     server.use(
       http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
-        const url = new URL(request.url)
-        availabilityQueries.push(url.search)
-        const date = url.searchParams.get('date') ?? ''
+        const url = new URL(request.url);
+        availabilityQueries.push(url.search);
+        const date = url.searchParams.get('date') ?? '';
         return HttpResponse.json({
           date,
           timezone: 'UTC',
@@ -58,65 +58,65 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
             { startsAt: `${date}T13:30:00.000Z`, endsAt: `${date}T14:00:00.000Z` },
             { startsAt: `${date}T17:30:00.000Z`, endsAt: `${date}T18:00:00.000Z` },
           ],
-        })
+        });
       }),
       http.post('/api/v1/appointments', async ({ request }) => {
-        const body = (await request.json()) as CreateAppointmentInput
-        posted.push(body)
-        return HttpResponse.json({ ...upcomingCheckup, ...body }, { status: 201 })
+        const body = (await request.json()) as CreateAppointmentInput;
+        posted.push(body);
+        return HttpResponse.json({ ...upcomingCheckup, ...body }, { status: 201 });
       }),
       ...ownerHandlers(data),
-    )
-  })
+    );
+  });
   afterEach(() => {
-    cleanup()
-    server.resetHandlers()
-    clearSession()
-    vi.useRealTimers()
-  })
+    cleanup();
+    server.resetHandlers();
+    clearSession();
+    vi.useRealTimers();
+  });
 
   it('walks pet, vet, slot and reason, then books with the chosen values', async () => {
-    const { user } = renderBooking()
-    const picker = await screen.findByTestId('pet-picker')
-    const options = within(picker).getAllByTestId('pet-option')
-    expect(options[0]).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByTestId('booking-step-review')).toBeDisabled()
-    await user.click(options[1]!)
-    expect(options[1]).toHaveAttribute('aria-checked', 'true')
-    await user.click(screen.getByTestId('booking-next-button'))
+    const { user } = renderBooking();
+    const picker = await screen.findByTestId('pet-picker');
+    const options = within(picker).getAllByTestId('pet-option');
+    expect(options[0]).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('booking-step-review')).toBeDisabled();
+    await user.click(options[1]!);
+    expect(options[1]).toHaveAttribute('aria-checked', 'true');
+    await user.click(screen.getByTestId('booking-next-button'));
 
-    expect(screen.getByTestId('booking-next-button')).toBeDisabled()
-    const vets = screen.getAllByTestId('staff-item')
-    expect(vets[0]).toHaveTextContent('AN')
-    expect(vets[0]).toHaveTextContent('Surgery, dentistry')
-    await user.click(vets[1]!)
-    await user.click(screen.getByTestId('booking-next-button'))
+    expect(screen.getByTestId('booking-next-button')).toBeDisabled();
+    const vets = screen.getAllByTestId('staff-item');
+    expect(vets[0]).toHaveTextContent('AN');
+    expect(vets[0]).toHaveTextContent('Surgery, dentistry');
+    await user.click(vets[1]!);
+    await user.click(screen.getByTestId('booking-next-button'));
 
-    const slots = await screen.findAllByTestId('slot-item')
-    expect(screen.getByText('Morning')).toBeInTheDocument()
-    expect(screen.getByText('Afternoon')).toBeInTheDocument()
-    expect(screen.getByText('Evening')).toBeInTheDocument()
-    expect(availabilityQueries[0]).toContain(`vetUserId=${vetBen.id}`)
-    expect(availabilityQueries[0]).toContain('date=2026-06-15')
-    expect(availabilityQueries[0]).toContain('durationMinutes=30')
-    expect(screen.getByTestId('booking-next-button')).toBeDisabled()
-    await user.click(slots[1]!)
-    expect(slots[1]).toHaveAttribute('aria-checked', 'true')
-    await user.click(screen.getByTestId('booking-next-button'))
+    const slots = await screen.findAllByTestId('slot-item');
+    expect(screen.getByText('Morning')).toBeInTheDocument();
+    expect(screen.getByText('Afternoon')).toBeInTheDocument();
+    expect(screen.getByText('Evening')).toBeInTheDocument();
+    expect(availabilityQueries[0]).toContain(`vetUserId=${vetBen.id}`);
+    expect(availabilityQueries[0]).toContain('date=2026-06-15');
+    expect(availabilityQueries[0]).toContain('durationMinutes=30');
+    expect(screen.getByTestId('booking-next-button')).toBeDisabled();
+    await user.click(slots[1]!);
+    expect(slots[1]).toHaveAttribute('aria-checked', 'true');
+    await user.click(screen.getByTestId('booking-next-button'));
 
-    await user.type(screen.getByTestId('reason-input'), '  Sneezing a lot  ')
-    await user.click(screen.getByTestId('booking-next-button'))
+    await user.type(screen.getByTestId('reason-input'), '  Sneezing a lot  ');
+    await user.click(screen.getByTestId('booking-next-button'));
 
-    const review = screen.getByTestId('booking-review')
-    expect(review).toHaveTextContent('Pepper')
-    expect(review).toHaveTextContent(vetBen.displayName)
-    expect(review).toHaveTextContent('30 min')
-    expect(review).toHaveTextContent('Sneezing a lot')
-    await user.click(screen.getByTestId('book-button'))
+    const review = screen.getByTestId('booking-review');
+    expect(review).toHaveTextContent('Pepper');
+    expect(review).toHaveTextContent(vetBen.displayName);
+    expect(review).toHaveTextContent('30 min');
+    expect(review).toHaveTextContent('Sneezing a lot');
+    await user.click(screen.getByTestId('book-button'));
 
     await waitFor(() =>
       expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/appointments'),
-    )
+    );
     expect(posted).toEqual([
       {
         petId: pepperPet.id,
@@ -125,48 +125,48 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
         durationMinutes: 30,
         reason: 'Sneezing a lot',
       },
-    ])
-  })
+    ]);
+  });
 
   it('starts at the vet step with pet, reason and length taken from the link', async () => {
-    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Rabies%20vaccination&duration=60`)
-    await user.click((await screen.findAllByTestId('staff-item'))[0]!)
-    await user.click(screen.getByTestId('booking-next-button'))
-    expect(screen.getByTestId('duration-select')).toHaveValue('60')
-    await user.click(screen.getByTestId('next-day-button'))
-    expect(screen.getByTestId('date-input')).toHaveValue('2026-06-16')
-    await user.click(screen.getByTestId('previous-day-button'))
-    expect(screen.getByTestId('previous-day-button')).toBeDisabled()
-    await user.selectOptions(screen.getByTestId('duration-select'), '15')
-    await user.click((await screen.findAllByTestId('slot-item'))[2]!)
-    await user.click(screen.getByTestId('booking-next-button'))
-    expect(screen.getByTestId('reason-input')).toHaveValue('Rabies vaccination')
-    await user.click(screen.getByTestId('booking-next-button'))
-    await user.click(screen.getByTestId('book-button'))
-    await waitFor(() => expect(posted).toHaveLength(1))
+    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Rabies%20vaccination&duration=60`);
+    await user.click((await screen.findAllByTestId('staff-item'))[0]!);
+    await user.click(screen.getByTestId('booking-next-button'));
+    expect(screen.getByTestId('duration-select')).toHaveValue('60');
+    await user.click(screen.getByTestId('next-day-button'));
+    expect(screen.getByTestId('date-input')).toHaveValue('2026-06-16');
+    await user.click(screen.getByTestId('previous-day-button'));
+    expect(screen.getByTestId('previous-day-button')).toBeDisabled();
+    await user.selectOptions(screen.getByTestId('duration-select'), '15');
+    await user.click((await screen.findAllByTestId('slot-item'))[2]!);
+    await user.click(screen.getByTestId('booking-next-button'));
+    expect(screen.getByTestId('reason-input')).toHaveValue('Rabies vaccination');
+    await user.click(screen.getByTestId('booking-next-button'));
+    await user.click(screen.getByTestId('book-button'));
+    await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toMatchObject({
       petId: maxPet.id,
       durationMinutes: 15,
       startsAt: '2026-06-15T17:30:00.000Z',
       reason: 'Rabies vaccination',
-    })
-    expect(availabilityQueries.some((query) => query.includes('date=2026-06-16'))).toBe(true)
-  })
+    });
+    expect(availabilityQueries.some((query) => query.includes('date=2026-06-16'))).toBe(true);
+  });
 
   it('jumps back to a step from the review and clears the slot when the vet changes', async () => {
-    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Check`)
-    await user.click((await screen.findAllByTestId('staff-item'))[0]!)
-    await user.click(screen.getByTestId('booking-next-button'))
-    await user.click((await screen.findAllByTestId('slot-item'))[0]!)
-    await user.click(screen.getByTestId('booking-step-review'))
+    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Check`);
+    await user.click((await screen.findAllByTestId('staff-item'))[0]!);
+    await user.click(screen.getByTestId('booking-next-button'));
+    await user.click((await screen.findAllByTestId('slot-item'))[0]!);
+    await user.click(screen.getByTestId('booking-step-review'));
     await user.click(
       within(screen.getByTestId('booking-review')).getAllByRole('button', { name: 'Change' })[1]!,
-    )
-    await user.click(screen.getAllByTestId('staff-item')[1]!)
-    expect(screen.getByTestId('booking-step-review')).toBeDisabled()
-    await user.click(screen.getByTestId('booking-back-button'))
-    expect(screen.getByTestId('pet-picker')).toBeInTheDocument()
-  })
+    );
+    await user.click(screen.getAllByTestId('staff-item')[1]!);
+    expect(screen.getByTestId('booking-step-review')).toBeDisabled();
+    await user.click(screen.getByTestId('booking-back-button'));
+    expect(screen.getByTestId('pet-picker')).toBeInTheDocument();
+  });
 
   it('shows the server message when the slot is taken and asks for a new time', async () => {
     server.use(
@@ -176,49 +176,55 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
           { status: 409 },
         ),
       ),
-    )
-    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Check`)
-    await user.click((await screen.findAllByTestId('staff-item'))[0]!)
-    await user.click(screen.getByTestId('booking-next-button'))
-    await user.click((await screen.findAllByTestId('slot-item'))[0]!)
-    await user.click(screen.getByTestId('booking-step-review'))
-    await user.click(screen.getByTestId('book-button'))
-    expect(await screen.findByTestId('booking-error')).toHaveTextContent('That time was just booked')
-    expect(screen.getByTestId('book-button')).toBeDisabled()
-  })
+    );
+    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Check`);
+    await user.click((await screen.findAllByTestId('staff-item'))[0]!);
+    await user.click(screen.getByTestId('booking-next-button'));
+    await user.click((await screen.findAllByTestId('slot-item'))[0]!);
+    await user.click(screen.getByTestId('booking-step-review'));
+    await user.click(screen.getByTestId('book-button'));
+    expect(await screen.findByTestId('booking-error')).toHaveTextContent('That time was just booked');
+    expect(screen.getByTestId('book-button')).toBeDisabled();
+  });
 
   it('shows an empty state for no free times and a retry when free times fail', async () => {
-    let calls = 0
+    let calls = 0;
     server.use(
       http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
-        calls++
-        const date = new URL(request.url).searchParams.get('date') ?? ''
+        calls++;
+        const date = new URL(request.url).searchParams.get('date') ?? '';
         return calls === 1
           ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
-          : HttpResponse.json({ date, timezone: 'UTC', vetUserId: vetBen.id, durationMinutes: 30, slots: [] })
+          : HttpResponse.json({
+              date,
+              timezone: 'UTC',
+              vetUserId: vetBen.id,
+              durationMinutes: 30,
+              slots: [],
+            });
       }),
-    )
-    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}`)
-    await user.click((await screen.findAllByTestId('staff-item'))[1]!)
-    await user.click(screen.getByTestId('booking-next-button'))
-    expect(await screen.findByText('Free times could not be loaded.')).toBeInTheDocument()
-    await user.click(screen.getByTestId('retry-button'))
-    expect(await screen.findByTestId('slot-picker-empty')).toBeInTheDocument()
-  })
+    );
+    const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}`);
+    await user.click((await screen.findAllByTestId('staff-item'))[1]!);
+    await user.click(screen.getByTestId('booking-next-button'));
+    expect(await screen.findByText('Free times could not be loaded.')).toBeInTheDocument();
+    await user.click(screen.getByTestId('retry-button'));
+    expect(await screen.findByTestId('slot-picker-empty')).toBeInTheDocument();
+  });
 
   it('asks to add a pet first when the owner has none', async () => {
-    data.pets = []
-    renderBooking()
-    expect(await screen.findByTestId('book-add-pet')).toHaveAttribute('href', '/portal/north-paws/pets')
-  })
+    data.pets = [];
+    renderBooking();
+    expect(await screen.findByTestId('book-add-pet')).toHaveAttribute('href', '/portal/north-paws/pets');
+  });
 
   it('shows a retryable error when the form data cannot load', async () => {
     server.use(
       http.get('/api/v1/clinics/:slug/staff', () =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'nope' } }, { status: 404 }),
       ),
-    )
-    renderBooking()
-    expect(await screen.findByText('The booking form could not be loaded.')).toBeInTheDocument()
-  })
-})
+    );
+    renderBooking();
+    expect(await screen.findByText('The booking form could not be loaded.')).toBeInTheDocument();
+  });
+});

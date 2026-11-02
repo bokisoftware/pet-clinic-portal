@@ -1,32 +1,32 @@
-import './OwnerLoginPage.css'
-import Typography from '@mui/material/Typography'
-import Link from '@mui/material/Link'
-import Alert from '@mui/material/Alert'
-import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router'
-import { useClinic } from '../../api/hooks/useClinics'
-import type { LoginCredentials } from '../../api/hooks/useAuthApi'
-import { homeFor } from '../../auth/store'
-import { useAuth } from '../../auth/useAuth'
-import { ErrorState } from '../../components/ErrorState'
-import { LoadingState } from '../../components/LoadingState'
-import { LoginForm } from '../../components/LoginForm'
-import { ownerDemoAccounts } from '../../lib/demoAccounts'
-import { DemoCallout } from '../../components/DemoCallout'
-import { PublicPage } from '../../components/PublicPage'
+import './OwnerLoginPage.css';
+import Typography from '@mui/material/Typography';
+import Link from '@mui/material/Link';
+import Alert from '@mui/material/Alert';
+import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router';
+import { useClinic } from '../../api/hooks/useClinics';
+import type { LoginCredentials } from '../../api/hooks/useAuthApi';
+import { homeFor } from '../../auth/store';
+import { useAuth } from '../../auth/useAuth';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
+import { LoginForm } from '../../components/LoginForm';
+import { ownerDemoAccounts } from '../../lib/demoAccounts';
+import { DemoCallout } from '../../components/DemoCallout';
+import { PublicPage } from '../../components/PublicPage';
 
 export function OwnerLoginPage() {
-  const { clinicSlug = '' } = useParams()
-  const clinic = useClinic(clinicSlug)
-  const { status, user, login } = useAuth()
-  const navigate = useNavigate()
+  const { clinicSlug = '' } = useParams();
+  const clinic = useClinic(clinicSlug);
+  const { status, user, login } = useAuth();
+  const navigate = useNavigate();
 
   if (status === 'authenticated' && user && user.role === 'owner' && user.clinicSlug === clinicSlug) {
-    return <Navigate to={homeFor(user)} replace />
+    return <Navigate to={homeFor(user)} replace />;
   }
 
   async function onSubmit(values: LoginCredentials) {
-    const me = await login({ clinicSlug, ...values })
-    void navigate(homeFor(me), { replace: true })
+    const me = await login({ clinicSlug, ...values });
+    void navigate(homeFor(me), { replace: true });
   }
 
   return (
@@ -65,5 +65,5 @@ export function OwnerLoginPage() {
         </>
       )}
     </PublicPage>
-  )
+  );
 }

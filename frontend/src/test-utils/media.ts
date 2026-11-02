@@ -1,7 +1,7 @@
-import { vi } from 'vitest'
+import { vi } from 'vitest';
 
 export function setPhone(phone: boolean): void {
-  const matches = (query: string) => phone && /max-width/.test(query)
+  const matches = (query: string) => phone && /max-width/.test(query);
   vi.stubGlobal(
     'matchMedia',
     vi.fn((query: string) => ({
@@ -14,5 +14,5 @@ export function setPhone(phone: boolean): void {
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(() => false),
     })),
-  )
+  );
 }

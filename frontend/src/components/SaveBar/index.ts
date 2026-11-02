@@ -1,1 +1,1 @@
-export { SaveBar } from './SaveBar'
+export { SaveBar } from './SaveBar';

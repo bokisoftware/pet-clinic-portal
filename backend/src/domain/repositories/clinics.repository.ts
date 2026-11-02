@@ -1,43 +1,43 @@
-import { and, eq, getTableColumns, sql } from 'drizzle-orm'
-import type { Db } from '../db.js'
-import { clinics, type Clinic, type NewClinic } from '../schema/clinics.js'
-import { users, type NewUser, type User } from '../schema/users.js'
+import { and, eq, getTableColumns, sql } from 'drizzle-orm';
+import type { Db } from '../db.js';
+import { clinics, type Clinic, type NewClinic } from '../schema/clinics.js';
+import { users, type NewUser, type User } from '../schema/users.js';
 
-export type ClinicListRow = Clinic & { demoSandbox: boolean }
+export type ClinicListRow = Clinic & { demoSandbox: boolean };
 
 export interface ClinicsRepo {
-  listActive(): Promise<Clinic[]>
-  listAll(): Promise<ClinicListRow[]>
-  findBySlug(slug: string): Promise<Clinic | undefined>
-  findByName(name: string): Promise<Clinic | undefined>
-  findById(id: string): Promise<Clinic | undefined>
-  create(row: NewClinic): Promise<Clinic>
-  update(id: string, patch: Partial<NewClinic>): Promise<Clinic | undefined>
+  listActive(): Promise<Clinic[]>;
+  listAll(): Promise<ClinicListRow[]>;
+  findBySlug(slug: string): Promise<Clinic | undefined>;
+  findByName(name: string): Promise<Clinic | undefined>;
+  findById(id: string): Promise<Clinic | undefined>;
+  create(row: NewClinic): Promise<Clinic>;
+  update(id: string, patch: Partial<NewClinic>): Promise<Clinic | undefined>;
   createWithManager(
     clinic: NewClinic,
     manager: Omit<NewUser, 'clinicId'>,
-  ): Promise<{ clinic: Clinic; manager: User }>
+  ): Promise<{ clinic: Clinic; manager: User }>;
 }
 
-const sandboxesLast = sql`${clinics.id} in (select clinic_id from demo_sandboxes)`
+const sandboxesLast = sql`${clinics.id} in (select clinic_id from demo_sandboxes)`;
 
 export class ClinicsRepository implements ClinicsRepo {
   constructor(private readonly db: Db) {}
 
   async listActive(): Promise<Clinic[]> {
-    return this.db.select().from(clinics).where(eq(clinics.isActive, true)).orderBy(clinics.name)
+    return this.db.select().from(clinics).where(eq(clinics.isActive, true)).orderBy(clinics.name);
   }
 
   async listAll(): Promise<ClinicListRow[]> {
     return this.db
       .select({ ...getTableColumns(clinics), demoSandbox: sql<boolean>`${sandboxesLast}` })
       .from(clinics)
-      .orderBy(sandboxesLast, clinics.name)
+      .orderBy(sandboxesLast, clinics.name);
   }
 
   async findBySlug(slug: string): Promise<Clinic | undefined> {
-    const [row] = await this.db.select().from(clinics).where(eq(clinics.slug, slug)).limit(1)
-    return row
+    const [row] = await this.db.select().from(clinics).where(eq(clinics.slug, slug)).limit(1);
+    return row;
   }
 
   async findByName(name: string): Promise<Clinic | undefined> {
@@ -45,19 +45,19 @@ export class ClinicsRepository implements ClinicsRepo {
       .select()
       .from(clinics)
       .where(sql`lower(${clinics.name}) = lower(${name})`)
-      .limit(1)
-    return row
+      .limit(1);
+    return row;
   }
 
   async findById(id: string): Promise<Clinic | undefined> {
-    const [row] = await this.db.select().from(clinics).where(eq(clinics.id, id)).limit(1)
-    return row
+    const [row] = await this.db.select().from(clinics).where(eq(clinics.id, id)).limit(1);
+    return row;
   }
 
   async create(row: NewClinic): Promise<Clinic> {
-    const [created] = await this.db.insert(clinics).values(row).returning()
-    if (!created) throw new Error('insert returned no row')
-    return created
+    const [created] = await this.db.insert(clinics).values(row).returning();
+    if (!created) throw new Error('insert returned no row');
+    return created;
   }
 
   async createWithManager(
@@ -65,15 +65,15 @@ export class ClinicsRepository implements ClinicsRepo {
     manager: Omit<NewUser, 'clinicId'>,
   ): Promise<{ clinic: Clinic; manager: User }> {
     return this.db.transaction(async (tx) => {
-      const [createdClinic] = await tx.insert(clinics).values(clinic).returning()
-      if (!createdClinic) throw new Error('insert returned no row')
+      const [createdClinic] = await tx.insert(clinics).values(clinic).returning();
+      if (!createdClinic) throw new Error('insert returned no row');
       const [createdUser] = await tx
         .insert(users)
         .values({ ...manager, clinicId: createdClinic.id })
-        .returning()
-      if (!createdUser) throw new Error('insert returned no row')
-      return { clinic: createdClinic, manager: createdUser }
-    })
+        .returning();
+      if (!createdUser) throw new Error('insert returned no row');
+      return { clinic: createdClinic, manager: createdUser };
+    });
   }
 
   async update(id: string, patch: Partial<NewClinic>): Promise<Clinic | undefined> {
@@ -81,7 +81,7 @@ export class ClinicsRepository implements ClinicsRepo {
       .update(clinics)
       .set(patch)
       .where(and(eq(clinics.id, id)))
-      .returning()
-    return updated
+      .returning();
+    return updated;
   }
 }

@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
-import { useParams } from 'react-router'
-import { useAuth } from '../../auth/useAuth'
-import { api, unwrap } from '../client'
+import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'react-router';
+import { useAuth } from '../../auth/useAuth';
+import { api, unwrap } from '../client';
 
-export const CLINICS_KEY = ['clinics'] as const
+export const CLINICS_KEY = ['clinics'] as const;
 
 export function useClinic(slug: string | undefined) {
   return useQuery({
@@ -11,7 +11,7 @@ export function useClinic(slug: string | undefined) {
     enabled: slug !== undefined,
     queryFn: async () =>
       unwrap(await api.GET('/api/v1/clinics/{slug}', { params: { path: { slug: slug ?? '' } } })),
-  })
+  });
 }
 
 export function useClinicStaff(slug: string | undefined) {
@@ -20,12 +20,12 @@ export function useClinicStaff(slug: string | undefined) {
     enabled: slug !== undefined,
     queryFn: async () =>
       unwrap(await api.GET('/api/v1/clinics/{slug}/staff', { params: { path: { slug: slug ?? '' } } })),
-  })
+  });
 }
 
 export function useClinicTimeZone(): string | undefined {
-  const { user } = useAuth()
-  const { clinicSlug } = useParams()
-  const clinic = useClinic(clinicSlug ?? user?.clinicSlug ?? undefined)
-  return clinic.data?.timezone
+  const { user } = useAuth();
+  const { clinicSlug } = useParams();
+  const clinic = useClinic(clinicSlug ?? user?.clinicSlug ?? undefined);
+  return clinic.data?.timezone;
 }

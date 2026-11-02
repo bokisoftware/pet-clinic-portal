@@ -1,7 +1,7 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { api, unwrap } from '../client'
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { api, unwrap } from '../client';
 
-export const PREP_STALE_MS = 24 * 60 * 60 * 1000
+export const PREP_STALE_MS = 24 * 60 * 60 * 1000;
 
 export function useHomeCareDraft(appointmentId: string) {
   return useMutation({
@@ -11,7 +11,7 @@ export function useHomeCareDraft(appointmentId: string) {
           params: { path: { id: appointmentId } },
         }),
       ),
-  })
+  });
 }
 
 export function useVisitPrep(appointmentId: string | undefined) {
@@ -24,5 +24,5 @@ export function useVisitPrep(appointmentId: string | undefined) {
       unwrap(
         await api.GET('/api/v1/appointments/{id}/prep', { params: { path: { id: appointmentId ?? '' } } }),
       ),
-  })
+  });
 }

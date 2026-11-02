@@ -1,6 +1,6 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireAuth, requireRole } from '../common/auth.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireAuth, requireRole } from '../common/auth.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
 import {
   CreateRecordBody,
   RecordExplanationParams,
@@ -12,8 +12,8 @@ import {
   RefinedNotesResponse,
   StructureNotesBody,
   VisitData,
-} from '../schemas/records.schema.js'
-import type { RecordsService } from '../services/records.service.js'
+} from '../schemas/records.schema.js';
+import type { RecordsService } from '../services/records.service.js';
 
 export function recordsController(service: RecordsService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -31,7 +31,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.listForPet(request.user, request.params.id, request.query.clinicId),
-    )
+    );
 
     app.post(
       '/pets/:id/records',
@@ -48,7 +48,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       },
       async (request, reply) =>
         reply.status(201).send(await service.create(request.user, request.params.id, request.body)),
-    )
+    );
 
     app.post(
       '/pets/:id/visit-notes/structure',
@@ -64,7 +64,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.structureVisitNotes(request.user, request.params.id, request.body.rawNotes),
-    )
+    );
 
     app.post(
       '/pets/:id/notes/refine',
@@ -88,7 +88,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
           request.body.format,
         ),
       }),
-    )
+    );
 
     app.get(
       '/pets/:id/records/:recordId/explanation',
@@ -112,7 +112,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
           request.query.clinicId,
         ),
       }),
-    )
+    );
 
     app.get(
       '/records/:id',
@@ -128,6 +128,6 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.getById(request.user, request.params.id, request.query.clinicId),
-    )
-  }
+    );
+  };
 }

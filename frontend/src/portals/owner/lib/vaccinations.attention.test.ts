@@ -1,14 +1,14 @@
-import { describe, expect, it } from 'vitest'
-import { needsAttention, type VaccinationDue } from './vaccinations'
+import { describe, expect, it } from 'vitest';
+import { needsAttention, type VaccinationDue } from './vaccinations';
 
 function due(state: VaccinationDue['state']): VaccinationDue {
-  return { state } as VaccinationDue
+  return { state } as VaccinationDue;
 }
 
 describe('needsAttention', () => {
   it('flags overdue and due vaccinations but not current ones', () => {
-    expect(needsAttention(due('overdue'))).toBe(true)
-    expect(needsAttention(due('due'))).toBe(true)
-    expect(needsAttention(due('current'))).toBe(false)
-  })
-})
+    expect(needsAttention(due('overdue'))).toBe(true);
+    expect(needsAttention(due('due'))).toBe(true);
+    expect(needsAttention(due('current'))).toBe(false);
+  });
+});

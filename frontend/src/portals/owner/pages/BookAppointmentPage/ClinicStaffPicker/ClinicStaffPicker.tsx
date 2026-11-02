@@ -1,14 +1,14 @@
-import './ClinicStaffPicker.css'
-import Avatar from '@mui/material/Avatar'
-import Card from '@mui/material/Card'
-import CardActionArea from '@mui/material/CardActionArea'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import CheckIcon from '@mui/icons-material/CheckCircle'
-import clsx from 'clsx'
-import type { StaffMember } from '../../../../../api/types'
+import './ClinicStaffPicker.css';
+import Avatar from '@mui/material/Avatar';
+import Card from '@mui/material/Card';
+import CardActionArea from '@mui/material/CardActionArea';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import CheckIcon from '@mui/icons-material/CheckCircle';
+import clsx from 'clsx';
+import type { StaffMember } from '../../../../../api/types';
 
-type Props = { staff: StaffMember[]; value: string | undefined; onChange: (vetUserId: string) => void }
+type Props = { staff: StaffMember[]; value: string | undefined; onChange: (vetUserId: string) => void };
 
 function initialsOf(name: string): string {
   return name
@@ -17,7 +17,7 @@ function initialsOf(name: string): string {
     .map((part) => part[0] ?? '')
     .slice(0, 2)
     .join('')
-    .toUpperCase()
+    .toUpperCase();
 }
 
 export function ClinicStaffPicker({ staff, value, onChange }: Props) {
@@ -49,5 +49,5 @@ export function ClinicStaffPicker({ staff, value, onChange }: Props) {
         </Card>
       ))}
     </Stack>
-  )
+  );
 }

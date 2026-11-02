@@ -1,1 +1,1 @@
-export { ClinicStaffPicker } from './ClinicStaffPicker'
+export { ClinicStaffPicker } from './ClinicStaffPicker';

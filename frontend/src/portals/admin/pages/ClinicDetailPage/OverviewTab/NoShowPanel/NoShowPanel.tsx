@@ -1,21 +1,21 @@
-import './NoShowPanel.css'
-import { useAdminNoShowStats } from '../../../../../../api/hooks/useAdminInsights'
-import { EmptyState } from '../../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../../components/LoadingState'
-import { BarChart } from '../../../../components/BarChart'
-import { OverviewPanel } from '../OverviewPanel'
+import './NoShowPanel.css';
+import { useAdminNoShowStats } from '../../../../../../api/hooks/useAdminInsights';
+import { EmptyState } from '../../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../../components/LoadingState';
+import { BarChart } from '../../../../components/BarChart';
+import { OverviewPanel } from '../OverviewPanel';
 
 function percent(rate: number): string {
-  return `${(Math.round(rate * 1000) / 10).toFixed(1)}%`
+  return `${(Math.round(rate * 1000) / 10).toFixed(1)}%`;
 }
 
-type Props = { clinicId: string }
+type Props = { clinicId: string };
 
 export function NoShowPanel({ clinicId }: Props) {
-  const stats = useAdminNoShowStats(clinicId)
-  const data = stats.data
-  const overall = data?.overall.rate
+  const stats = useAdminNoShowStats(clinicId);
+  const data = stats.data;
+  const overall = data?.overall.rate;
 
   return (
     <OverviewPanel
@@ -52,5 +52,5 @@ export function NoShowPanel({ clinicId }: Props) {
         />
       )}
     </OverviewPanel>
-  )
+  );
 }

@@ -1,13 +1,13 @@
-import { errorMessage } from '../common/errors.js'
-import { isTransientKafkaError, type EventBusLogger, type EventPublisher } from '../common/events/kafka.js'
-import type { OutboxRepo } from '../domain/repositories/outbox.repository.js'
+import { errorMessage } from '../common/errors.js';
+import { isTransientKafkaError, type EventBusLogger, type EventPublisher } from '../common/events/kafka.js';
+import type { OutboxRepo } from '../domain/repositories/outbox.repository.js';
 
-export type OutboxRelayOptions = { pollMs: number; batchSize: number }
+export type OutboxRelayOptions = { pollMs: number; batchSize: number };
 
 export class OutboxRelay {
-  private timer: NodeJS.Timeout | undefined
-  private stopped = false
-  private failures = 0
+  private timer: NodeJS.Timeout | undefined;
+  private stopped = false;
+  private failures = 0;
 
   constructor(
     private readonly outbox: OutboxRepo,
@@ -17,18 +17,18 @@ export class OutboxRelay {
   ) {}
 
   start(): void {
-    if (this.timer && !this.stopped) return
-    this.stopped = false
-    this.schedule(0)
+    if (this.timer && !this.stopped) return;
+    this.stopped = false;
+    this.schedule(0);
   }
 
   stop(): void {
-    this.stopped = true
-    if (this.timer) clearTimeout(this.timer)
+    this.stopped = true;
+    if (this.timer) clearTimeout(this.timer);
   }
 
   async drainOnce(): Promise<number> {
-    let total = 0
+    let total = 0;
     for (;;) {
       const { published } = await this.outbox.publishPending(
         this.options.batchSize,
@@ -40,31 +40,31 @@ export class OutboxRelay {
               value: JSON.stringify(event.envelope),
               traceparent: event.traceparent,
             })),
-          )
+          );
         },
         isTransientKafkaError,
-      )
-      total += published
-      if (published < this.options.batchSize) return total
+      );
+      total += published;
+      if (published < this.options.batchSize) return total;
     }
   }
 
   private schedule(delayMs: number): void {
-    if (this.stopped) return
-    this.timer = setTimeout(() => void this.tick(), delayMs)
+    if (this.stopped) return;
+    this.timer = setTimeout(() => void this.tick(), delayMs);
   }
 
   private async tick(): Promise<void> {
     try {
-      const published = await this.drainOnce()
-      if (published > 0) this.log.info({ published }, 'outbox events published')
-      this.failures = 0
-      this.schedule(this.options.pollMs)
+      const published = await this.drainOnce();
+      if (published > 0) this.log.info({ published }, 'outbox events published');
+      this.failures = 0;
+      this.schedule(this.options.pollMs);
     } catch (error) {
-      this.failures += 1
-      const message = errorMessage(error)
-      this.log.warn({ err: message, failures: this.failures }, 'outbox relay failed; retrying')
-      this.schedule(Math.min(this.options.pollMs * 2 ** this.failures, 30_000))
+      this.failures += 1;
+      const message = errorMessage(error);
+      this.log.warn({ err: message, failures: this.failures }, 'outbox relay failed; retrying');
+      this.schedule(Math.min(this.options.pollMs * 2 ** this.failures, 30_000));
     }
   }
 }

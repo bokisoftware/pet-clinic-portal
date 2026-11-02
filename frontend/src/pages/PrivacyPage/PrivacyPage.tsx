@@ -1,10 +1,10 @@
-import './PrivacyPage.css'
-import Link from '@mui/material/Link'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink } from 'react-router'
-import { PublicPage } from '../../components/PublicPage'
+import './PrivacyPage.css';
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink } from 'react-router';
+import { PublicPage } from '../../components/PublicPage';
 
-const CONTACT = import.meta.env['VITE_PRIVACY_CONTACT'] ?? ''
+const CONTACT = import.meta.env['VITE_PRIVACY_CONTACT'] ?? '';
 
 const SECTIONS: { title: string; body: string[] }[] = [
   {
@@ -44,7 +44,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
       "Please don't enter real personal or medical information. If you did and want it removed before the nightly reset, get in touch.",
     ],
   },
-]
+];
 
 export function PrivacyPage() {
   return (
@@ -82,5 +82,5 @@ export function PrivacyPage() {
         </Link>
       </Typography>
     </PublicPage>
-  )
+  );
 }

@@ -1,8 +1,8 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { requireRole } from '../common/auth.js'
-import { photoReply } from '../common/photo-reply.js'
-import { readUpload } from '../common/upload.js'
-import { errorResponses, IdParams, NoBody, secured } from '../schemas/common.schema.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { requireRole } from '../common/auth.js';
+import { photoReply } from '../common/photo-reply.js';
+import { readUpload } from '../common/upload.js';
+import { errorResponses, IdParams, NoBody, secured } from '../schemas/common.schema.js';
 import {
   ArchivePetResponse,
   CreatePetBody,
@@ -11,9 +11,9 @@ import {
   PhotoResponse,
   PhotoUploadBody,
   UpdatePetBody,
-} from '../schemas/pets.schema.js'
-import type { PetPhotosService } from '../services/pet-photos.service.js'
-import type { PetsService } from '../services/pets.service.js'
+} from '../schemas/pets.schema.js';
+import type { PetPhotosService } from '../services/pet-photos.service.js';
+import type { PetsService } from '../services/pets.service.js';
 
 export function petsController(service: PetsService, photos: PetPhotosService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -29,7 +29,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request) => service.listMine(request.user),
-    )
+    );
 
     app.post(
       '',
@@ -44,7 +44,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request, reply) => reply.status(201).send(await service.create(request.user, request.body)),
-    )
+    );
 
     app.get(
       '/:id',
@@ -59,7 +59,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request) => service.getMine(request.user, request.params.id),
-    )
+    );
 
     app.patch(
       '/:id',
@@ -75,7 +75,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request) => service.update(request.user, request.params.id, request.body),
-    )
+    );
 
     app.delete(
       '/:id',
@@ -90,10 +90,10 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request) => {
-        const result = await service.archive(request.user, request.params.id)
-        return { pet: result.pet, cancelledAppointments: result.cancelledAppointments.length }
+        const result = await service.archive(request.user, request.params.id);
+        return { pet: result.pet, cancelledAppointments: result.cancelledAppointments.length };
       },
-    )
+    );
 
     app.get(
       '/:id/photo',
@@ -108,11 +108,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request, reply) => {
-        const photo = await photos.get(request.user, request.params.id)
-        const r = photoReply(request.headers['if-none-match'], photo)
-        return reply.status(r.status).headers(r.headers).send(r.body)
+        const photo = await photos.get(request.user, request.params.id);
+        const r = photoReply(request.headers['if-none-match'], photo);
+        return reply.status(r.status).headers(r.headers).send(r.body);
       },
-    )
+    );
 
     app.put(
       '/:id/photo',
@@ -129,7 +129,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request) => photos.upload(request.user, request.params.id, await readUpload(request.body.file)),
-    )
+    );
 
     app.delete(
       '/:id/photo',
@@ -144,6 +144,6 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
         },
       },
       async (request) => photos.remove(request.user, request.params.id),
-    )
-  }
+    );
+  };
 }

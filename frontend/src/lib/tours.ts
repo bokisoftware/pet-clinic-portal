@@ -1,13 +1,13 @@
-export type TourPortal = 'owner' | 'vet' | 'admin'
+export type TourPortal = 'owner' | 'vet' | 'admin';
 export type TourStep = {
-  target: string | null
-  title: string
-  body: string
-  inMenu?: boolean
-  demoOnly?: boolean
-}
+  target: string | null;
+  title: string;
+  body: string;
+  inMenu?: boolean;
+  demoOnly?: boolean;
+};
 
-const nav = (id: string) => `[data-testid="${id}"]`
+const nav = (id: string) => `[data-testid="${id}"]`;
 
 export const TOURS: Record<TourPortal, TourStep[]> = {
   vet: [
@@ -120,21 +120,21 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
       body: 'Articles the assistant answers from.',
     },
   ],
-}
+};
 
 export function stepsFor(portal: TourPortal, demo: boolean): TourStep[] {
-  return TOURS[portal].filter((step) => demo || !step.demoOnly)
+  return TOURS[portal].filter((step) => demo || !step.demoOnly);
 }
 
-const listeners = new Set<(portal: TourPortal) => void>()
+const listeners = new Set<(portal: TourPortal) => void>();
 
 export function onTourRequest(listener: (portal: TourPortal) => void): () => void {
-  listeners.add(listener)
+  listeners.add(listener);
   return () => {
-    listeners.delete(listener)
-  }
+    listeners.delete(listener);
+  };
 }
 
 export function requestTour(portal: TourPortal): void {
-  for (const listener of listeners) listener(portal)
+  for (const listener of listeners) listener(portal);
 }

@@ -1,43 +1,43 @@
-import { cleanup, screen, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { markRoute, markScenarioStep } from '../../lib/scenarios'
-import { server } from '../../test-utils/msw'
-import { renderWithProviders } from '../../test-utils/render'
-import { renderRoute } from '../../test-utils/router'
-import { clearSession, setSession } from '../../auth/store'
-import { vetUser } from '../../test-utils/fixtures'
-import { ScenariosPanel } from './ScenariosPanel'
+import { cleanup, screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { markRoute, markScenarioStep } from '../../lib/scenarios';
+import { server } from '../../test-utils/msw';
+import { renderWithProviders } from '../../test-utils/render';
+import { renderRoute } from '../../test-utils/router';
+import { clearSession, setSession } from '../../auth/store';
+import { vetUser } from '../../test-utils/fixtures';
+import { ScenariosPanel } from './ScenariosPanel';
 
 describe('ScenariosPanel', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterAll(() => server.close())
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   afterEach(() => {
-    clearSession()
-    cleanup()
-    server.resetHandlers()
-  })
+    clearSession();
+    cleanup();
+    server.resetHandlers();
+  });
 
   it('ticks steps from the sandbox data and from pages the visitor opened', async () => {
     server.use(
       http.get('*/api/v1/demo/scenarios', () =>
         HttpResponse.json({ 'messages.owner': true, 'messages.vet': true, 'visit.booked': true }),
       ),
-    )
-    markRoute('/clinic/today')
-    markScenarioStep('assistant.asked')
-    renderWithProviders(<ScenariosPanel open onClose={() => undefined} />)
-    const messages = await screen.findByTestId('scenario-messages')
-    expect(await within(messages).findByText(/done/)).toBeInTheDocument()
-    expect(screen.getByTestId('scenario-step-visit.booked')).toHaveAttribute('data-done', 'true')
-    expect(screen.getByTestId('scenario-step-visit.paid')).toHaveAttribute('data-done', 'false')
-    expect(screen.getByTestId('scenario-step-insights.noshow')).toHaveAttribute('data-done', 'true')
-    expect(screen.getByTestId('scenario-step-assistant.asked')).toHaveAttribute('data-done', 'true')
-    expect(screen.getByTestId('scenario-step-assistant.opened')).toHaveAttribute('data-done', 'false')
-  })
+    );
+    markRoute('/clinic/today');
+    markScenarioStep('assistant.asked');
+    renderWithProviders(<ScenariosPanel open onClose={() => undefined} />);
+    const messages = await screen.findByTestId('scenario-messages');
+    expect(await within(messages).findByText(/done/)).toBeInTheDocument();
+    expect(screen.getByTestId('scenario-step-visit.booked')).toHaveAttribute('data-done', 'true');
+    expect(screen.getByTestId('scenario-step-visit.paid')).toHaveAttribute('data-done', 'false');
+    expect(screen.getByTestId('scenario-step-insights.noshow')).toHaveAttribute('data-done', 'true');
+    expect(screen.getByTestId('scenario-step-assistant.asked')).toHaveAttribute('data-done', 'true');
+    expect(screen.getByTestId('scenario-step-assistant.opened')).toHaveAttribute('data-done', 'false');
+  });
 
   it('takes the visitor to the page of a step', async () => {
-    setSession('tok', { ...vetUser, demo: true })
+    setSession('tok', { ...vetUser, demo: true });
     server.use(
       http.get('*/api/v1/demo/session', () =>
         HttpResponse.json({
@@ -50,20 +50,20 @@ describe('ScenariosPanel', () => {
           tutorial: {},
         }),
       ),
-    )
-    server.use(http.get('*/api/v1/demo/scenarios', () => HttpResponse.json({})))
-    let closed = false
+    );
+    server.use(http.get('*/api/v1/demo/scenarios', () => HttpResponse.json({})));
+    let closed = false;
     const { user } = renderRoute(
       <ScenariosPanel
         open
         onClose={() => {
-          closed = true
+          closed = true;
         }}
       />,
       { route: '/clinic/today', path: '/clinic/today' },
-    )
-    await user.click(await screen.findByTestId('scenario-step-visit.invoiced'))
-    expect(closed).toBe(true)
-    expect(await screen.findByTestId('location')).toHaveTextContent('/clinic/billing')
-  })
-})
+    );
+    await user.click(await screen.findByTestId('scenario-step-visit.invoiced'));
+    expect(closed).toBe(true);
+    expect(await screen.findByTestId('location')).toHaveTextContent('/clinic/billing');
+  });
+});

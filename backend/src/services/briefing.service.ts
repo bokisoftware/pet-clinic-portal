@@ -1,60 +1,60 @@
-import type { Actor } from '../common/actor.js'
+import type { Actor } from '../common/actor.js';
 import {
   BriefingAgent,
   type BriefingFact,
   type BriefingItem,
   type BriefingTone,
-} from '../common/ai/agents/briefing.agent.js'
-import type { ModelProvider } from '../common/ai/provider.js'
-import { formatAmount, type InvoiceSource, type RevenueFacts } from '../common/billing-client.js'
-import { errorMessage, ForbiddenError, NotFoundError } from '../common/errors.js'
-import { silentLogger, type WarnLogger } from '../common/logger.js'
-import type { ClinicInsightsSource, RetentionFacts, WeeklyFinding } from '../common/insights-client.js'
-import { addDaysIso, DAY_MS, utcDateIso, type Clock } from '../common/time.js'
-import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
-import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
+} from '../common/ai/agents/briefing.agent.js';
+import type { ModelProvider } from '../common/ai/provider.js';
+import { formatAmount, type InvoiceSource, type RevenueFacts } from '../common/billing-client.js';
+import { errorMessage, ForbiddenError, NotFoundError } from '../common/errors.js';
+import { silentLogger, type WarnLogger } from '../common/logger.js';
+import type { ClinicInsightsSource, RetentionFacts, WeeklyFinding } from '../common/insights-client.js';
+import { addDaysIso, DAY_MS, utcDateIso, type Clock } from '../common/time.js';
+import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js';
+import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js';
 
 export type Briefing = {
-  clinicId: string
-  clinicName: string
-  generatedAt: Date
-  headline: string
-  items: BriefingItem[]
-  facts: BriefingFact[]
-  writtenBy: 'model' | 'rules'
-}
+  clinicId: string;
+  clinicName: string;
+  generatedAt: Date;
+  headline: string;
+  items: BriefingItem[];
+  facts: BriefingFact[];
+  writtenBy: 'model' | 'rules';
+};
 
-const PERIOD_DAYS = 30
-const NO_SHOW_DAYS = 90
-const REVENUE_DROP_WATCH = -0.05
-const REVENUE_DROP_BAD = -0.15
-const OUTSTANDING_WATCH_SHARE = 0.3
-const DRAFTS_BAD = 5
-const NO_SHOW_WATCH = 0.08
-const NO_SHOW_BAD = 0.12
-const LAPSED_WATCH = 0.12
-const LAPSED_BAD = 0.25
-const RULE_BRIEFING_ITEMS = 5
+const PERIOD_DAYS = 30;
+const NO_SHOW_DAYS = 90;
+const REVENUE_DROP_WATCH = -0.05;
+const REVENUE_DROP_BAD = -0.15;
+const OUTSTANDING_WATCH_SHARE = 0.3;
+const DRAFTS_BAD = 5;
+const NO_SHOW_WATCH = 0.08;
+const NO_SHOW_BAD = 0.12;
+const LAPSED_WATCH = 0.12;
+const LAPSED_BAD = 0.25;
+const RULE_BRIEFING_ITEMS = 5;
 
-type NoShowTotals = { completed: number; noShow: number }
+type NoShowTotals = { completed: number; noShow: number };
 const METRIC_LABEL: Record<WeeklyFinding['metric'], string> = {
   bookings: 'Bookings made last week',
   visits: 'Visits last week',
   no_shows: 'No-shows last week',
   cancellations: 'Cancellations last week',
-}
+};
 
 function percent(value: number): string {
-  return `${Math.round(value * 1000) / 10}%`
+  return `${Math.round(value * 1000) / 10}%`;
 }
 
 function change(current: number, previous: number): number | null {
-  return previous === 0 ? null : (current - previous) / previous
+  return previous === 0 ? null : (current - previous) / previous;
 }
 
 export class BriefingService {
-  private readonly agent: BriefingAgent
-  private readonly cache = new Map<string, Promise<Briefing>>()
+  private readonly agent: BriefingAgent;
+  private readonly cache = new Map<string, Promise<Briefing>>();
 
   constructor(
     private readonly clinics: ClinicsRepo,
@@ -65,42 +65,42 @@ export class BriefingService {
     private readonly clock: Clock,
     private readonly log: WarnLogger = silentLogger,
   ) {
-    this.agent = new BriefingAgent(provider)
+    this.agent = new BriefingAgent(provider);
   }
 
   async forClinic(actor: Actor, clinicId: string, refresh = false): Promise<Briefing> {
-    if (actor.role !== 'admin') throw new ForbiddenError('Administrators only')
-    const clinic = await this.clinics.findById(clinicId)
-    if (!clinic) throw new NotFoundError('Clinic not found')
-    const key = `${clinic.id}:${utcDateIso(this.clock.now())}`
-    const cached = this.cache.get(key)
-    if (cached && !refresh) return cached
+    if (actor.role !== 'admin') throw new ForbiddenError('Administrators only');
+    const clinic = await this.clinics.findById(clinicId);
+    if (!clinic) throw new NotFoundError('Clinic not found');
+    const key = `${clinic.id}:${utcDateIso(this.clock.now())}`;
+    const cached = this.cache.get(key);
+    if (cached && !refresh) return cached;
     const pending = this.build(clinic.id, clinic.name).then(
       ({ briefing, complete }) => {
-        if (!complete) this.cache.delete(key)
-        return briefing
+        if (!complete) this.cache.delete(key);
+        return briefing;
       },
       (error: unknown) => {
-        this.cache.delete(key)
-        throw error
+        this.cache.delete(key);
+        throw error;
       },
-    )
-    this.cache.set(key, pending)
-    return pending
+    );
+    this.cache.set(key, pending);
+    return pending;
   }
 
   async facts(clinicId: string): Promise<BriefingFact[]> {
-    return (await this.gather(clinicId)).facts
+    return (await this.gather(clinicId)).facts;
   }
 
   private async gather(clinicId: string): Promise<{ facts: BriefingFact[]; complete: boolean }> {
-    const now = this.clock.now()
-    const today = utcDateIso(now)
-    const periodStart = addDaysIso(today, -PERIOD_DAYS + 1)
-    const previousEnd = addDaysIso(periodStart, -1)
-    const previousStart = addDaysIso(previousEnd, -PERIOD_DAYS + 1)
-    const noShowFrom = new Date(now.getTime() - NO_SHOW_DAYS * DAY_MS)
-    const noShowPreviousFrom = new Date(noShowFrom.getTime() - NO_SHOW_DAYS * DAY_MS)
+    const now = this.clock.now();
+    const today = utcDateIso(now);
+    const periodStart = addDaysIso(today, -PERIOD_DAYS + 1);
+    const previousEnd = addDaysIso(periodStart, -1);
+    const previousStart = addDaysIso(previousEnd, -PERIOD_DAYS + 1);
+    const noShowFrom = new Date(now.getTime() - NO_SHOW_DAYS * DAY_MS);
+    const noShowPreviousFrom = new Date(noShowFrom.getTime() - NO_SHOW_DAYS * DAY_MS);
     const [current, previous, retention, findings, noShows, noShowsBefore] = await Promise.all([
       this.invoices.summary(clinicId, periodStart, today),
       this.invoices.summary(clinicId, previousStart, previousEnd),
@@ -108,42 +108,42 @@ export class BriefingService {
       this.insights.weeklyFindings(clinicId),
       this.appointments.noShowTotalsForAdmin({ clinicId, from: noShowFrom, to: now }),
       this.appointments.noShowTotalsForAdmin({ clinicId, from: noShowPreviousFrom, to: noShowFrom }),
-    ])
+    ]);
     const facts = [
       ...revenueFacts(current, previous),
       ...noShowFacts(noShows, noShowsBefore),
       ...retentionFacts(retention),
       ...(findings ?? []).map(findingFact),
-    ]
-    return { facts, complete: current !== null && retention !== null && findings !== null }
+    ];
+    return { facts, complete: current !== null && retention !== null && findings !== null };
   }
 
   private async build(
     clinicId: string,
     clinicName: string,
   ): Promise<{ briefing: Briefing; complete: boolean }> {
-    const { facts, complete } = await this.gather(clinicId)
-    const base = { clinicId, clinicName, generatedAt: this.clock.now(), facts }
+    const { facts, complete } = await this.gather(clinicId);
+    const base = { clinicId, clinicName, generatedAt: this.clock.now(), facts };
     if (facts.length === 0)
       return {
         briefing: { ...base, headline: 'Not enough data for a briefing yet.', items: [], writtenBy: 'rules' },
         complete,
-      }
+      };
     try {
       return {
         briefing: { ...base, ...(await this.agent.write(clinicName, facts)), writtenBy: 'model' },
         complete,
-      }
+      };
     } catch (error) {
-      this.log.warn({ err: errorMessage(error), clinicId }, 'briefing fell back to rules')
-      return { briefing: { ...base, ...ruleBriefing(facts), writtenBy: 'rules' }, complete: false }
+      this.log.warn({ err: errorMessage(error), clinicId }, 'briefing fell back to rules');
+      return { briefing: { ...base, ...ruleBriefing(facts), writtenBy: 'rules' }, complete: false };
     }
   }
 }
 
 function revenueFacts(current: RevenueFacts | null, previous: RevenueFacts | null): BriefingFact[] {
-  if (!current?.currency) return []
-  const delta = previous ? change(current.issuedCents, previous.issuedCents) : null
+  if (!current?.currency) return [];
+  const delta = previous ? change(current.issuedCents, previous.issuedCents) : null;
   return [
     {
       id: 'revenue_30d',
@@ -174,15 +174,15 @@ function revenueFacts(current: RevenueFacts | null, previous: RevenueFacts | nul
       value: String(current.drafts),
       tone: current.drafts > DRAFTS_BAD ? 'bad' : current.drafts > 0 ? 'watch' : 'good',
     },
-  ]
+  ];
 }
 
 function noShowFacts(current: NoShowTotals, before: NoShowTotals): BriefingFact[] {
-  const finished = current.completed + current.noShow
-  if (finished === 0) return []
-  const rate = current.noShow / finished
-  const finishedBefore = before.completed + before.noShow
-  const previousRate = finishedBefore > 0 ? before.noShow / finishedBefore : null
+  const finished = current.completed + current.noShow;
+  if (finished === 0) return [];
+  const rate = current.noShow / finished;
+  const finishedBefore = before.completed + before.noShow;
+  const previousRate = finishedBefore > 0 ? before.noShow / finishedBefore : null;
   return [
     {
       id: 'no_show_rate',
@@ -192,12 +192,12 @@ function noShowFacts(current: NoShowTotals, before: NoShowTotals): BriefingFact[
         (previousRate === null ? '' : ` (${percent(previousRate)} in the ${NO_SHOW_DAYS} days before)`),
       tone: rate > NO_SHOW_BAD ? 'bad' : rate > NO_SHOW_WATCH ? 'watch' : 'good',
     },
-  ]
+  ];
 }
 
 function retentionFacts(retention: RetentionFacts | null): BriefingFact[] {
-  if (!retention) return []
-  const lapsedRate = retention.lapsedRate ?? 0
+  if (!retention) return [];
+  const lapsedRate = retention.lapsedRate ?? 0;
   return [
     {
       id: 'lapsed_clients',
@@ -207,26 +207,26 @@ function retentionFacts(retention: RetentionFacts | null): BriefingFact[] {
       }`,
       tone: lapsedRate > LAPSED_BAD ? 'bad' : lapsedRate > LAPSED_WATCH ? 'watch' : 'good',
     },
-  ]
+  ];
 }
 
 function findingFact(finding: WeeklyFinding): BriefingFact {
-  const worseWhenUp = finding.metric === 'no_shows' || finding.metric === 'cancellations'
+  const worseWhenUp = finding.metric === 'no_shows' || finding.metric === 'cancellations';
   return {
     id: `week_${finding.metric}`,
     label: METRIC_LABEL[finding.metric],
     value: `${finding.value}, usually about ${Math.round(finding.expected)}`,
     tone: worseWhenUp === (finding.direction === 'up') ? 'bad' : 'good',
-  }
+  };
 }
 
-const TONE_ORDER: Record<BriefingTone, number> = { bad: 0, watch: 1, good: 2 }
+const TONE_ORDER: Record<BriefingTone, number> = { bad: 0, watch: 1, good: 2 };
 
 export function ruleBriefing(facts: BriefingFact[]): { headline: string; items: BriefingItem[] } {
-  const ordered = [...facts].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone])
+  const ordered = [...facts].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
   const items = ordered
     .slice(0, RULE_BRIEFING_ITEMS)
-    .map((fact) => ({ text: `${fact.label}: ${fact.value}.`, facts: [fact.id], tone: fact.tone }))
-  const top = ordered[0]
-  return { headline: top ? `${top.label}: ${top.value}.` : 'Nothing stands out.', items }
+    .map((fact) => ({ text: `${fact.label}: ${fact.value}.`, facts: [fact.id], tone: fact.tone }));
+  const top = ordered[0];
+  return { headline: top ? `${top.label}: ${top.value}.` : 'Nothing stands out.', items };
 }

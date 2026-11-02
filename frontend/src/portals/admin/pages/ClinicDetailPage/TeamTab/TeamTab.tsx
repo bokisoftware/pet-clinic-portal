@@ -1,33 +1,33 @@
-import './TeamTab.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import AddIcon from '@mui/icons-material/Add'
-import { useSearchParams } from 'react-router'
-import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin'
-import { useAdminClinicTeam, type TeamMember } from '../../../../../api/hooks/useAdminClinicTeam'
-import type { Clinic } from '../../../../../api/types'
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
-import { DataTable } from '../../../../../components/DataTable'
-import type { Column } from '../../../../../components/DataTable/DataTable'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { StaffFormDialog } from '../../../../../components/StaffFormDialog'
-import { StatusDot } from '../../../../../components/StatusDot'
-import { FilterMenu } from '../../../components/FilterMenu'
-import { ManagerDialog } from './ManagerDialog'
-import { TeamMemberMenu } from './TeamMemberMenu'
+import './TeamTab.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import { useSearchParams } from 'react-router';
+import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin';
+import { useAdminClinicTeam, type TeamMember } from '../../../../../api/hooks/useAdminClinicTeam';
+import type { Clinic } from '../../../../../api/types';
+import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
+import { DataTable } from '../../../../../components/DataTable';
+import type { Column } from '../../../../../components/DataTable/DataTable';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { StaffFormDialog } from '../../../../../components/StaffFormDialog';
+import { StatusDot } from '../../../../../components/StatusDot';
+import { FilterMenu } from '../../../components/FilterMenu';
+import { ManagerDialog } from './ManagerDialog';
+import { TeamMemberMenu } from './TeamMemberMenu';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
-]
+];
 
 const ROLE_OPTIONS = [
   { value: 'manager', label: 'Manager' },
   { value: 'vet', label: 'Vet' },
-]
+];
 
 function MemberStatus({ member }: { member: TeamMember }) {
   return (
@@ -36,28 +36,28 @@ function MemberStatus({ member }: { member: TeamMember }) {
       tone={member.isActive ? 'success' : 'neutral'}
       testId="staff-status"
     />
-  )
+  );
 }
 
-type Props = { clinic: Clinic }
+type Props = { clinic: Clinic };
 
 export function TeamTab({ clinic }: Props) {
-  const team = useAdminClinicTeam(clinic.id)
-  const create = useCreateStaff()
-  const update = useUpdateStaff()
-  const deactivate = useDeactivateStaff()
-  const [params] = useSearchParams()
-  const [creating, setCreating] = useState(false)
-  const [editing, setEditing] = useState<TeamMember | null>(null)
-  const [changingRole, setChangingRole] = useState<TeamMember | null>(null)
-  const [removing, setRemoving] = useState<TeamMember | null>(null)
-  const status = params.get('status')
-  const role = params.get('role')
+  const team = useAdminClinicTeam(clinic.id);
+  const create = useCreateStaff();
+  const update = useUpdateStaff();
+  const deactivate = useDeactivateStaff();
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<TeamMember | null>(null);
+  const [changingRole, setChangingRole] = useState<TeamMember | null>(null);
+  const [removing, setRemoving] = useState<TeamMember | null>(null);
+  const status = params.get('status');
+  const role = params.get('role');
   const rows = (team.data ?? []).filter(
     (member) =>
       (!status || (status === 'active') === member.isActive) &&
       (!role || (role === 'manager') === member.isManager),
-  )
+  );
 
   const menuFor = (member: TeamMember) => (
     <TeamMemberMenu
@@ -66,7 +66,7 @@ export function TeamTab({ clinic }: Props) {
       onToggleManager={() => setChangingRole(member)}
       onDeactivate={() => setRemoving(member)}
     />
-  )
+  );
 
   const columns: Column<TeamMember>[] = [
     {
@@ -112,7 +112,7 @@ export function TeamTab({ clinic }: Props) {
       render: (member) => <MemberStatus member={member} />,
     },
     { key: 'actions', header: '', align: 'right', render: menuFor },
-  ]
+  ];
 
   return (
     <Stack className="team-tab" data-testid="staff-table">
@@ -169,14 +169,14 @@ export function TeamTab({ clinic }: Props) {
         open={creating || editing !== null}
         staff={editing ?? undefined}
         onClose={() => {
-          setCreating(false)
-          setEditing(null)
+          setCreating(false);
+          setEditing(null);
         }}
         onCreate={async (body) => {
-          await create.mutateAsync({ clinicId: clinic.id, body })
+          await create.mutateAsync({ clinicId: clinic.id, body });
         }}
         onUpdate={async (body) => {
-          if (editing) await update.mutateAsync({ clinicId: clinic.id, userId: editing.id, body })
+          if (editing) await update.mutateAsync({ clinicId: clinic.id, userId: editing.id, body });
         }}
       />
       <ManagerDialog
@@ -187,8 +187,8 @@ export function TeamTab({ clinic }: Props) {
             clinicId: clinic.id,
             userId: member.id,
             body: { isManager: !member.isManager },
-          })
-          setChangingRole(null)
+          });
+          setChangingRole(null);
         }}
         onClose={() => setChangingRole(null)}
       />
@@ -199,12 +199,12 @@ export function TeamTab({ clinic }: Props) {
         confirmLabel="Deactivate"
         busy={deactivate.isPending}
         onConfirm={async () => {
-          if (!removing) return
-          await deactivate.mutateAsync({ clinicId: clinic.id, userId: removing.id })
-          setRemoving(null)
+          if (!removing) return;
+          await deactivate.mutateAsync({ clinicId: clinic.id, userId: removing.id });
+          setRemoving(null);
         }}
         onClose={() => setRemoving(null)}
       />
     </Stack>
-  )
+  );
 }

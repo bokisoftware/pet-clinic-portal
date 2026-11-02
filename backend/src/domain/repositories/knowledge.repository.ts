@@ -1,53 +1,53 @@
-import { and, asc, cosineDistance, desc, eq, isNull, or, sql } from 'drizzle-orm'
-import type { Db } from '../db.js'
+import { and, asc, cosineDistance, desc, eq, isNull, or, sql } from 'drizzle-orm';
+import type { Db } from '../db.js';
 import {
   knowledgeArticles,
   knowledgeChunks,
   type KnowledgeArticle,
   type NewKnowledgeArticle,
-} from '../schema/knowledge.js'
+} from '../schema/knowledge.js';
 
-export type ChunkInput = { index: number; content: string; embedding: number[] }
+export type ChunkInput = { index: number; content: string; embedding: number[] };
 export type ChunkHit = {
-  articleId: string
-  chunkIndex: number
-  title: string
-  content: string
-  distance: number
-}
+  articleId: string;
+  chunkIndex: number;
+  title: string;
+  content: string;
+  distance: number;
+};
 
 export interface KnowledgeRepo {
-  listAll(): Promise<KnowledgeArticle[]>
-  findById(id: string): Promise<KnowledgeArticle | undefined>
-  create(row: NewKnowledgeArticle): Promise<KnowledgeArticle>
-  update(id: string, patch: Partial<NewKnowledgeArticle>): Promise<KnowledgeArticle | undefined>
-  replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number>
-  countChunks(articleId: string): Promise<number>
-  countChunksByArticle(): Promise<Map<string, number>>
+  listAll(): Promise<KnowledgeArticle[]>;
+  findById(id: string): Promise<KnowledgeArticle | undefined>;
+  create(row: NewKnowledgeArticle): Promise<KnowledgeArticle>;
+  update(id: string, patch: Partial<NewKnowledgeArticle>): Promise<KnowledgeArticle | undefined>;
+  replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number>;
+  countChunks(articleId: string): Promise<number>;
+  countChunksByArticle(): Promise<Map<string, number>>;
   searchChunks(
     clinicId: string,
     species: string | null,
     embedding: number[],
     limit: number,
-  ): Promise<ChunkHit[]>
+  ): Promise<ChunkHit[]>;
 }
 
 export class KnowledgeRepository implements KnowledgeRepo {
   constructor(private readonly db: Db) {}
 
   async listAll(): Promise<KnowledgeArticle[]> {
-    return this.db.select().from(knowledgeArticles).orderBy(asc(knowledgeArticles.title))
+    return this.db.select().from(knowledgeArticles).orderBy(asc(knowledgeArticles.title));
   }
 
   async findById(id: string): Promise<KnowledgeArticle | undefined> {
-    const [row] = await this.db.select().from(knowledgeArticles).where(eq(knowledgeArticles.id, id)).limit(1)
-    return row
+    const [row] = await this.db.select().from(knowledgeArticles).where(eq(knowledgeArticles.id, id)).limit(1);
+    return row;
   }
 
   async create(row: NewKnowledgeArticle): Promise<KnowledgeArticle> {
-    const [created] = await this.db.insert(knowledgeArticles).values(row).returning()
-    if (!created) throw new Error('insert returned no row')
-    return created
+    const [created] = await this.db.insert(knowledgeArticles).values(row).returning();
+    if (!created) throw new Error('insert returned no row');
+    return created;
   }
 
   async update(id: string, patch: Partial<NewKnowledgeArticle>): Promise<KnowledgeArticle | undefined> {
@@ -55,37 +55,37 @@ export class KnowledgeRepository implements KnowledgeRepo {
       .update(knowledgeArticles)
       .set(patch)
       .where(eq(knowledgeArticles.id, id))
-      .returning()
-    return updated
+      .returning();
+    return updated;
   }
 
   async replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number> {
     return this.db.transaction(async (tx) => {
-      await tx.delete(knowledgeChunks).where(eq(knowledgeChunks.articleId, articleId))
-      if (chunks.length === 0) return 0
+      await tx.delete(knowledgeChunks).where(eq(knowledgeChunks.articleId, articleId));
+      if (chunks.length === 0) return 0;
       await tx
         .insert(knowledgeChunks)
         .values(
           chunks.map((c) => ({ articleId, chunkIndex: c.index, content: c.content, embedding: c.embedding })),
-        )
-      return chunks.length
-    })
+        );
+      return chunks.length;
+    });
   }
 
   async countChunksByArticle(): Promise<Map<string, number>> {
     const rows = await this.db
       .select({ articleId: knowledgeChunks.articleId, n: sql<number>`count(*)::int` })
       .from(knowledgeChunks)
-      .groupBy(knowledgeChunks.articleId)
-    return new Map(rows.map((row) => [row.articleId, row.n]))
+      .groupBy(knowledgeChunks.articleId);
+    return new Map(rows.map((row) => [row.articleId, row.n]));
   }
 
   async countChunks(articleId: string): Promise<number> {
     const [row] = await this.db
       .select({ n: sql<number>`count(*)::int` })
       .from(knowledgeChunks)
-      .where(eq(knowledgeChunks.articleId, articleId))
-    return row?.n ?? 0
+      .where(eq(knowledgeChunks.articleId, articleId));
+    return row?.n ?? 0;
   }
 
   async searchChunks(
@@ -94,10 +94,10 @@ export class KnowledgeRepository implements KnowledgeRepo {
     embedding: number[],
     limit: number,
   ): Promise<ChunkHit[]> {
-    const distance = cosineDistance(knowledgeChunks.embedding, embedding)
+    const distance = cosineDistance(knowledgeChunks.embedding, embedding);
     const speciesFilter = species
       ? or(isNull(knowledgeArticles.species), sql`${species} = ANY(${knowledgeArticles.species})`)
-      : undefined
+      : undefined;
     return this.db
       .select({
         articleId: knowledgeArticles.id,
@@ -116,6 +116,6 @@ export class KnowledgeRepository implements KnowledgeRepo {
         ),
       )
       .orderBy(distance, desc(knowledgeArticles.updatedAt))
-      .limit(limit)
+      .limit(limit);
   }
 }

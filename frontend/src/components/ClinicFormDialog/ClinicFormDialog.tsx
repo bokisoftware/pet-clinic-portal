@@ -1,17 +1,17 @@
-import './ClinicFormDialog.css'
-import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import TextField from '@mui/material/TextField'
-import Checkbox from '@mui/material/Checkbox'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Alert from '@mui/material/Alert'
-import Typography from '@mui/material/Typography'
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client'
-import type { Clinic, CreateClinicInput, OpeningHours } from '../../api/types'
-import { FormSheet } from '../FormSheet'
+import './ClinicFormDialog.css';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import TextField from '@mui/material/TextField';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Alert from '@mui/material/Alert';
+import Typography from '@mui/material/Typography';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
+import type { Clinic, CreateClinicInput, OpeningHours } from '../../api/types';
+import { FormSheet } from '../FormSheet';
 
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
-type Day = (typeof DAYS)[number]
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+type Day = (typeof DAYS)[number];
 const DAY_LABEL: Record<Day, string> = {
   mon: 'Monday',
   tue: 'Tuesday',
@@ -20,16 +20,16 @@ const DAY_LABEL: Record<Day, string> = {
   fri: 'Friday',
   sat: 'Saturday',
   sun: 'Sunday',
-}
+};
 
-export type HoursValue = { open: boolean; from: string; to: string }
+export type HoursValue = { open: boolean; from: string; to: string };
 export type ClinicFormValues = {
-  slug: string
-  name: string
-  address: string
-  timezone: string
-  hours: Record<Day, HoursValue>
-}
+  slug: string;
+  name: string;
+  address: string;
+  timezone: string;
+  hours: Record<Day, HoursValue>;
+};
 
 const DEFAULT_HOURS: Record<Day, HoursValue> = {
   mon: { open: true, from: '09:00', to: '17:00' },
@@ -39,14 +39,14 @@ const DEFAULT_HOURS: Record<Day, HoursValue> = {
   fri: { open: true, from: '09:00', to: '17:00' },
   sat: { open: false, from: '09:00', to: '13:00' },
   sun: { open: false, from: '09:00', to: '13:00' },
-}
+};
 
 export function toValues(clinic: Clinic | undefined): ClinicFormValues {
-  const hours = { ...DEFAULT_HOURS }
+  const hours = { ...DEFAULT_HOURS };
   if (clinic) {
     for (const d of DAYS) {
-      const h = clinic.openingHours[d]
-      hours[d] = h ? { open: true, from: h.open, to: h.close } : { open: false, from: '09:00', to: '17:00' }
+      const h = clinic.openingHours[d];
+      hours[d] = h ? { open: true, from: h.open, to: h.close } : { open: false, from: '09:00', to: '17:00' };
     }
   }
   return {
@@ -55,13 +55,13 @@ export function toValues(clinic: Clinic | undefined): ClinicFormValues {
     address: clinic?.address ?? '',
     timezone: clinic?.timezone ?? 'Europe/Berlin',
     hours,
-  }
+  };
 }
 
 export function toOpeningHours(hours: Record<Day, HoursValue>): OpeningHours {
-  const out = {} as OpeningHours
-  for (const d of DAYS) out[d] = hours[d].open ? { open: hours[d].from, close: hours[d].to } : null
-  return out
+  const out = {} as OpeningHours;
+  for (const d of DAYS) out[d] = hours[d].open ? { open: hours[d].from, close: hours[d].to } : null;
+  return out;
 }
 
 export function toClinicInput(v: ClinicFormValues): CreateClinicInput {
@@ -71,41 +71,41 @@ export function toClinicInput(v: ClinicFormValues): CreateClinicInput {
     address: v.address.trim(),
     timezone: v.timezone.trim(),
     openingHours: toOpeningHours(v.hours),
-  }
+  };
 }
 
 type Props = {
-  open: boolean
-  clinic?: Clinic
-  allowSlug?: boolean
-  onSubmit: (body: CreateClinicInput) => Promise<void>
-  onClose: () => void
-}
+  open: boolean;
+  clinic?: Clinic;
+  allowSlug?: boolean;
+  onSubmit: (body: CreateClinicInput) => Promise<void>;
+  onClose: () => void;
+};
 
 export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
-  const form = useForm<ClinicFormValues>({ defaultValues: toValues(clinic) })
-  const rootError = form.formState.errors.root?.message
+  const form = useForm<ClinicFormValues>({ defaultValues: toValues(clinic) });
+  const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {
-    if (open) form.reset(toValues(clinic))
-  }, [open, clinic, form])
+    if (open) form.reset(toValues(clinic));
+  }, [open, clinic, form]);
 
   async function submit(values: ClinicFormValues) {
     try {
-      await onSubmit(toClinicInput(values))
-      onClose()
+      await onSubmit(toClinicInput(values));
+      onClose();
     } catch (err) {
-      const details = fieldErrorsOf(err)
+      const details = fieldErrorsOf(err);
       for (const d of details) {
-        const field = d.path.split('.')[0]
+        const field = d.path.split('.')[0];
         if (field === 'slug' || field === 'name' || field === 'address' || field === 'timezone')
-          form.setError(field, { message: d.message })
-        else form.setError('root', { message: `${d.path}: ${d.message}` })
+          form.setError(field, { message: d.message });
+        else form.setError('root', { message: `${d.path}: ${d.message}` });
       }
       if (details.length === 0)
         form.setError('root', {
           message: errorMessage(err, SAVE_FAILED),
-        })
+        });
     }
   }
 
@@ -131,7 +131,7 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
         />
       )}
     />
-  )
+  );
 
   return (
     <FormSheet
@@ -218,5 +218,5 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
         </Alert>
       )}
     </FormSheet>
-  )
+  );
 }

@@ -1,24 +1,24 @@
-import { recordingLogger } from '../../test/fakes/logger.js'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js'
-import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
-import { FakeClock } from '../../test/fakes/clock.js'
-import { groundedItems } from '../common/ai/agents/briefing.agent.js'
-import { FakeProvider } from '../common/ai/providers/fake.provider.js'
-import type { InvoiceSource, RevenueFacts } from '../common/billing-client.js'
-import { ForbiddenError, NotFoundError } from '../common/errors.js'
-import type { ClinicInsightsSource } from '../common/insights-client.js'
-import { BriefingService, ruleBriefing } from './briefing.service.js'
+import { recordingLogger } from '../../test/fakes/logger.js';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js';
+import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js';
+import { FakeClock } from '../../test/fakes/clock.js';
+import { groundedItems } from '../common/ai/agents/briefing.agent.js';
+import { FakeProvider } from '../common/ai/providers/fake.provider.js';
+import type { InvoiceSource, RevenueFacts } from '../common/billing-client.js';
+import { ForbiddenError, NotFoundError } from '../common/errors.js';
+import type { ClinicInsightsSource } from '../common/insights-client.js';
+import { BriefingService, ruleBriefing } from './briefing.service.js';
 
-const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
-const admin = { sub: 'admin', role: 'admin' as const }
+const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
+const admin = { sub: 'admin', role: 'admin' as const };
 
 function invoices(current: RevenueFacts | null, previous: RevenueFacts | null): InvoiceSource {
-  let calls = 0
+  let calls = 0;
   return {
     recentForPet: async () => [],
     summary: async () => (calls++ === 0 ? current : previous),
-  }
+  };
 }
 
 const insights: ClinicInsightsSource = {
@@ -27,15 +27,15 @@ const insights: ClinicInsightsSource = {
     { metric: 'no_shows', weekStart: '2026-10-19', value: 9, expected: 3, direction: 'up' },
     { metric: 'bookings', weekStart: '2026-10-19', value: 40, expected: 25, direction: 'up' },
   ],
-}
+};
 
 describe('BriefingService', () => {
-  let clinics: FakeClinicsRepository
-  let clinicId: string
-  let clock: FakeClock
+  let clinics: FakeClinicsRepository;
+  let clinicId: string;
+  let clock: FakeClock;
 
   beforeEach(async () => {
-    clinics = new FakeClinicsRepository()
+    clinics = new FakeClinicsRepository();
     clinicId = (
       await clinics.create({
         slug: 'a',
@@ -44,9 +44,9 @@ describe('BriefingService', () => {
         timezone: 'UTC',
         openingHours: hours,
       })
-    ).id
-    clock = new FakeClock(new Date('2026-10-31T10:00:00.000Z'))
-  })
+    ).id;
+    clock = new FakeClock(new Date('2026-10-31T10:00:00.000Z'));
+  });
 
   function service(
     source: InvoiceSource,
@@ -62,7 +62,7 @@ describe('BriefingService', () => {
       provider,
       clock,
       log,
-    )
+    );
   }
 
   it('turns billing, insights and api numbers into facts with tones', async () => {
@@ -71,69 +71,69 @@ describe('BriefingService', () => {
         { currency: 'EUR', issuedCents: 80000, outstandingCents: 40000, drafts: 7 },
         { currency: 'EUR', issuedCents: 100000, outstandingCents: 0, drafts: 0 },
       ),
-    ).facts(clinicId)
-    const byId = new Map(facts.map((fact) => [fact.id, fact]))
+    ).facts(clinicId);
+    const byId = new Map(facts.map((fact) => [fact.id, fact]));
     expect(byId.get('revenue_30d')).toMatchObject({
       value: '€800.00 (-20% on the 30 days before)',
       tone: 'bad',
-    })
-    expect(byId.get('outstanding')?.tone).toBe('watch')
-    expect(byId.get('drafts')).toMatchObject({ value: '7', tone: 'bad' })
-    expect(byId.get('lapsed_clients')).toMatchObject({ value: '30 of 100 (30%)', tone: 'bad' })
-    expect(byId.get('week_no_shows')).toMatchObject({ value: '9, usually about 3', tone: 'bad' })
-    expect(byId.get('week_bookings')?.tone).toBe('good')
-    expect(byId.has('no_show_rate')).toBe(false)
-  })
+    });
+    expect(byId.get('outstanding')?.tone).toBe('watch');
+    expect(byId.get('drafts')).toMatchObject({ value: '7', tone: 'bad' });
+    expect(byId.get('lapsed_clients')).toMatchObject({ value: '30 of 100 (30%)', tone: 'bad' });
+    expect(byId.get('week_no_shows')).toMatchObject({ value: '9, usually about 3', tone: 'bad' });
+    expect(byId.get('week_bookings')?.tone).toBe('good');
+    expect(byId.has('no_show_rate')).toBe(false);
+  });
 
   it('writes a grounded briefing with the model, caches a complete one for the day, and refreshes on request', async () => {
-    const provider = new FakeProvider()
+    const provider = new FakeProvider();
     const steady: InvoiceSource = {
       recentForPet: async () => [],
       summary: async () => ({ currency: 'EUR', issuedCents: 100, outstandingCents: 0, drafts: 0 }),
-    }
-    const briefings = service(steady, provider)
-    const first = await briefings.forClinic(admin, clinicId)
-    expect(first.writtenBy).toBe('model')
+    };
+    const briefings = service(steady, provider);
+    const first = await briefings.forClinic(admin, clinicId);
+    expect(first.writtenBy).toBe('model');
     expect(
       first.items.every((item) => item.facts.every((id) => first.facts.some((fact) => fact.id === id))),
-    ).toBe(true)
-    expect(await briefings.forClinic(admin, clinicId)).toBe(first)
-    await briefings.forClinic(admin, clinicId, true)
-    expect(provider.requests).toHaveLength(2)
+    ).toBe(true);
+    expect(await briefings.forClinic(admin, clinicId)).toBe(first);
+    await briefings.forClinic(admin, clinicId, true);
+    expect(provider.requests).toHaveLength(2);
     await expect(briefings.forClinic({ sub: 'v', role: 'vet', clinicId }, clinicId)).rejects.toBeInstanceOf(
       ForbiddenError,
-    )
+    );
     await expect(briefings.forClinic(admin, '00000000-0000-4000-8000-000000000000')).rejects.toBeInstanceOf(
       NotFoundError,
-    )
-  })
+    );
+  });
 
   it('does not keep a briefing built while a service was unreachable', async () => {
-    const provider = new FakeProvider()
-    const briefings = service(invoices(null, null), provider)
-    await briefings.forClinic(admin, clinicId)
-    await briefings.forClinic(admin, clinicId)
-    expect(provider.requests).toHaveLength(2)
-  })
+    const provider = new FakeProvider();
+    const briefings = service(invoices(null, null), provider);
+    await briefings.forClinic(admin, clinicId);
+    await briefings.forClinic(admin, clinicId);
+    expect(provider.requests).toHaveLength(2);
+  });
 
   it('falls back to rules when the model fails and says so when there is no data', async () => {
-    const broken = new FakeProvider()
-    broken.complete = async () => ({ text: 'not json', usage: { inputTokens: 1, outputTokens: 1 } })
-    const log = recordingLogger()
-    const ruled = await service(invoices(null, null), broken, insights, log).forClinic(admin, clinicId)
-    expect(ruled.writtenBy).toBe('rules')
-    expect(log.warnings.map((warning) => warning.message)).toEqual(['briefing fell back to rules'])
-    expect(ruled.items[0]?.tone).toBe('bad')
+    const broken = new FakeProvider();
+    broken.complete = async () => ({ text: 'not json', usage: { inputTokens: 1, outputTokens: 1 } });
+    const log = recordingLogger();
+    const ruled = await service(invoices(null, null), broken, insights, log).forClinic(admin, clinicId);
+    expect(ruled.writtenBy).toBe('rules');
+    expect(log.warnings.map((warning) => warning.message)).toEqual(['briefing fell back to rules']);
+    expect(ruled.items[0]?.tone).toBe('bad');
     const nothing = await service(invoices(null, null), new FakeProvider(), {
       retention: async () => null,
       weeklyFindings: async () => null,
-    }).forClinic(admin, clinicId)
-    expect(nothing).toMatchObject({ headline: 'Not enough data for a briefing yet.', items: [] })
-    expect(ruleBriefing([])).toEqual({ headline: 'Nothing stands out.', items: [] })
-  })
+    }).forClinic(admin, clinicId);
+    expect(nothing).toMatchObject({ headline: 'Not enough data for a briefing yet.', items: [] });
+    expect(ruleBriefing([])).toEqual({ headline: 'Nothing stands out.', items: [] });
+  });
 
   it('keeps only points that cite known facts', () => {
-    const facts = [{ id: 'drafts', label: 'Drafts', value: '3', tone: 'watch' as const }]
+    const facts = [{ id: 'drafts', label: 'Drafts', value: '3', tone: 'watch' as const }];
     expect(
       groundedItems(
         {
@@ -146,6 +146,6 @@ describe('BriefingService', () => {
         },
         facts,
       ),
-    ).toEqual([{ text: 'Three drafts', facts: ['drafts'], tone: 'watch' }])
-  })
-})
+    ).toEqual([{ text: 'Three drafts', facts: ['drafts'], tone: 'watch' }]);
+  });
+});

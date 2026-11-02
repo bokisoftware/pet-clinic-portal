@@ -1,27 +1,27 @@
-import './AppointmentTimePicker.css'
-import IconButton from '@mui/material/IconButton'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { addDaysIso, todayIso } from '../../api/format'
-import { useAvailability } from '../../api/hooks/useAppointments'
-import { ErrorState } from '../ErrorState'
-import { DURATIONS } from '../../lib/booking'
+import './AppointmentTimePicker.css';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { addDaysIso, todayIso } from '../../api/format';
+import { useAvailability } from '../../api/hooks/useAppointments';
+import { ErrorState } from '../ErrorState';
+import { DURATIONS } from '../../lib/booking';
 
-import { SlotPicker } from '../SlotPicker'
+import { SlotPicker } from '../SlotPicker';
 
 type Props = {
-  clinicSlug: string
-  vetUserId: string | undefined
-  date: string
-  durationMinutes: number
-  startsAt: string | undefined
-  timeZone: string | undefined
-  onDate: (date: string) => void
-  onDuration: (minutes: number) => void
-  onSlot: (startsAt: string) => void
-}
+  clinicSlug: string;
+  vetUserId: string | undefined;
+  date: string;
+  durationMinutes: number;
+  startsAt: string | undefined;
+  timeZone: string | undefined;
+  onDate: (date: string) => void;
+  onDuration: (minutes: number) => void;
+  onSlot: (startsAt: string) => void;
+};
 
 export function AppointmentTimePicker({
   clinicSlug,
@@ -34,8 +34,8 @@ export function AppointmentTimePicker({
   onDuration,
   onSlot,
 }: Props) {
-  const availability = useAvailability(clinicSlug, vetUserId, date || undefined, durationMinutes)
-  const today = todayIso()
+  const availability = useAvailability(clinicSlug, vetUserId, date || undefined, durationMinutes);
+  const today = todayIso();
 
   return (
     <Stack className="appointment-time-picker">
@@ -97,5 +97,5 @@ export function AppointmentTimePicker({
           />
         ))}
     </Stack>
-  )
+  );
 }

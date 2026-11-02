@@ -1,37 +1,37 @@
-import './HomePage.css'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
-import { Link as RouterLink, useParams } from 'react-router'
-import { todayIso } from '../../../../api/format'
-import { useAppointments } from '../../../../api/hooks/useAppointments'
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
-import { useOwnerPetsRecords } from '../../../../api/hooks/useOwnerHome'
-import { usePets } from '../../../../api/hooks/usePets'
-import { EmptyState } from '../../../../components/EmptyState'
-import { ErrorState } from '../../../../components/ErrorState'
-import { LoadingState } from '../../../../components/LoadingState'
-import { PageHeader } from '../../../../components/PageHeader'
-import { Panel } from '../../components/Panel'
-import { PetTile } from '../../components/PetTile'
-import { VaccinationList } from '../../components/VaccinationList'
-import { upcomingAppointments } from '../../lib/appointments'
-import { groupByVisit, needsAttention, vaccinationsOf } from '../../lib/vaccinations'
-import { UpcomingVisitList } from './UpcomingVisitList'
+import './HomePage.css';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
+import { Link as RouterLink, useParams } from 'react-router';
+import { todayIso } from '../../../../api/format';
+import { useAppointments } from '../../../../api/hooks/useAppointments';
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
+import { useOwnerPetsRecords } from '../../../../api/hooks/useOwnerHome';
+import { usePets } from '../../../../api/hooks/usePets';
+import { EmptyState } from '../../../../components/EmptyState';
+import { ErrorState } from '../../../../components/ErrorState';
+import { LoadingState } from '../../../../components/LoadingState';
+import { PageHeader } from '../../../../components/PageHeader';
+import { Panel } from '../../components/Panel';
+import { PetTile } from '../../components/PetTile';
+import { VaccinationList } from '../../components/VaccinationList';
+import { upcomingAppointments } from '../../lib/appointments';
+import { groupByVisit, needsAttention, vaccinationsOf } from '../../lib/vaccinations';
+import { UpcomingVisitList } from './UpcomingVisitList';
 
-const UPCOMING_SHOWN = 3
+const UPCOMING_SHOWN = 3;
 
 export function HomePage() {
-  const { clinicSlug = '' } = useParams()
-  const base = `/portal/${clinicSlug}`
-  const pets = usePets()
-  const appointments = useAppointments()
-  const timeZone = useClinicTimeZone()
-  const records = useOwnerPetsRecords((pets.data ?? []).map((pet) => pet.id))
+  const { clinicSlug = '' } = useParams();
+  const base = `/portal/${clinicSlug}`;
+  const pets = usePets();
+  const appointments = useAppointments();
+  const timeZone = useClinicTimeZone();
+  const records = useOwnerPetsRecords((pets.data ?? []).map((pet) => pet.id));
 
-  const upcoming = upcomingAppointments(appointments.data ?? [], Date.now()).slice(0, UPCOMING_SHOWN)
-  const today = todayIso()
+  const upcoming = upcomingAppointments(appointments.data ?? [], Date.now()).slice(0, UPCOMING_SHOWN);
+  const today = todayIso();
   const due = groupByVisit(
     (pets.data ?? [])
       .flatMap((pet) =>
@@ -42,7 +42,7 @@ export function HomePage() {
       )
       .filter(needsAttention)
       .sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)),
-  )
+  );
 
   return (
     <Box component="section" className="home-page" data-testid="home-page">
@@ -130,5 +130,5 @@ export function HomePage() {
         </Stack>
       )}
     </Box>
-  )
+  );
 }

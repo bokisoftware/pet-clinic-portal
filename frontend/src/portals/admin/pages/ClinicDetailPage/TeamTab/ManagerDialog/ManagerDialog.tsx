@@ -1,44 +1,44 @@
-import './ManagerDialog.css'
-import { useEffect, useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogContentText from '@mui/material/DialogContentText'
-import DialogTitle from '@mui/material/DialogTitle'
-import { errorMessage } from '../../../../../../api/client'
-import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam'
+import './ManagerDialog.css';
+import { useEffect, useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
+import { errorMessage } from '../../../../../../api/client';
+import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam';
 
 type Props = {
-  member: TeamMember | null
-  busy: boolean
-  onConfirm: (member: TeamMember) => Promise<void>
-  onClose: () => void
-}
+  member: TeamMember | null;
+  busy: boolean;
+  onConfirm: (member: TeamMember) => Promise<void>;
+  onClose: () => void;
+};
 
 export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
-  const [error, setError] = useState<string | null>(null)
-  const [shown, setShown] = useState<TeamMember | null>(member)
+  const [error, setError] = useState<string | null>(null);
+  const [shown, setShown] = useState<TeamMember | null>(member);
 
   useEffect(() => {
     if (member) {
-      setShown(member)
-      setError(null)
+      setShown(member);
+      setError(null);
     }
-  }, [member])
+  }, [member]);
 
   async function confirm() {
-    if (!shown) return
-    setError(null)
+    if (!shown) return;
+    setError(null);
     try {
-      await onConfirm(shown)
+      await onConfirm(shown);
     } catch (failure) {
-      setError(errorMessage(failure, 'That did not work. Try again.'))
+      setError(errorMessage(failure, 'That did not work. Try again.'));
     }
   }
 
-  const promoting = shown ? !shown.isManager : true
+  const promoting = shown ? !shown.isManager : true;
 
   return (
     <Dialog
@@ -78,5 +78,5 @@ export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
         </Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

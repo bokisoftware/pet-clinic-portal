@@ -1,10 +1,10 @@
-import { Type } from '@sinclair/typebox'
-import { ClinicResponse } from './clinics.schema.js'
-import { AdminArticleClinicId, AdminClinicId, DateTimeOut, Id, Nullable } from './common.schema.js'
+import { Type } from '@sinclair/typebox';
+import { ClinicResponse } from './clinics.schema.js';
+import { AdminArticleClinicId, AdminClinicId, DateTimeOut, Id, Nullable } from './common.schema.js';
 
 export const AdminClinicListResponse = Type.Array(
   Type.Composite([ClinicResponse, Type.Object({ demoSandbox: Type.Boolean() })]),
-)
+);
 
 export const ArticleResponse = Type.Object(
   {
@@ -19,9 +19,9 @@ export const ArticleResponse = Type.Object(
     chunkCount: Type.Integer({ minimum: 0 }),
   },
   { $id: 'KnowledgeArticle' },
-)
+);
 
-export const ArticleListResponse = Type.Array(ArticleResponse)
+export const ArticleListResponse = Type.Array(ArticleResponse);
 
 export const CreateArticleBody = Type.Object({
   clinicId: AdminArticleClinicId,
@@ -31,14 +31,14 @@ export const CreateArticleBody = Type.Object({
     Nullable(Type.Array(Type.String({ minLength: 1, maxLength: 40 }), { maxItems: 10 })),
   ),
   published: Type.Optional(Type.Boolean()),
-})
+});
 
-export const UpdateArticleBody = Type.Partial(CreateArticleBody)
+export const UpdateArticleBody = Type.Partial(CreateArticleBody);
 
 export const AskAdminBody = Type.Object({
   question: Type.String({ minLength: 1, maxLength: 1000 }),
   clinicId: AdminClinicId,
-})
+});
 
 export const ToolResult = Type.Union([
   Type.Object({ count: Type.Integer() }),
@@ -51,7 +51,7 @@ export const ToolResult = Type.Union([
   }),
   Type.Object({ completedAppointments: Type.Integer(), totalMinutes: Type.Integer() }),
   Type.Object({ error: Type.String(), expected: Type.Optional(Type.String()) }),
-])
+]);
 
 export const AskAdminResponse = Type.Object({
   answer: Type.String(),
@@ -62,11 +62,11 @@ export const AskAdminResponse = Type.Object({
       result: ToolResult,
     }),
   ),
-})
+});
 
 export const DraftArticleBody = Type.Object({
   title: Type.String({ minLength: 1, maxLength: 200 }),
   species: Type.Optional(Type.Array(Type.String({ minLength: 1, maxLength: 40 }), { maxItems: 10 })),
-})
+});
 
-export const DraftArticleResponse = Type.Object({ body: Type.String() })
+export const DraftArticleResponse = Type.Object({ body: Type.String() });

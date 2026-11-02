@@ -1,12 +1,12 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import type { FastifyReply } from 'fastify'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import type { FastifyReply } from 'fastify';
 import {
   REFRESH_COOKIE,
   refreshCookieOptions,
   requireAuth,
   sendSession,
   type TokenService,
-} from '../common/auth.js'
+} from '../common/auth.js';
 import {
   ActivateBody,
   AuthResponse,
@@ -18,18 +18,18 @@ import {
   SwitchRoleBody,
   SignupBody,
   UpdateProfileBody,
-} from '../schemas/auth.schema.js'
-import { errorResponses, NoBody, secured } from '../schemas/common.schema.js'
-import type { AuthResult, AuthService } from '../services/auth.service.js'
+} from '../schemas/auth.schema.js';
+import { errorResponses, NoBody, secured } from '../schemas/common.schema.js';
+import type { AuthResult, AuthService } from '../services/auth.service.js';
 
 export function authController(
   service: AuthService,
   tokens: TokenService,
   cookieSecure: boolean,
 ): FastifyPluginAsyncTypebox {
-  const cookie = { secure: cookieSecure, maxAgeSeconds: tokens.refreshTtlSeconds }
+  const cookie = { secure: cookieSecure, maxAgeSeconds: tokens.refreshTtlSeconds };
   const send = (reply: FastifyReply, status: number, result: AuthResult) =>
-    sendSession(reply, status, result, cookie)
+    sendSession(reply, status, result, cookie);
 
   return async (app) => {
     app.post(
@@ -43,7 +43,7 @@ export function authController(
         },
       },
       async (request, reply) => send(reply, 201, await service.register(request.body)),
-    )
+    );
 
     app.post(
       '/auth/signup',
@@ -56,7 +56,7 @@ export function authController(
         },
       },
       async (request, reply) => send(reply, 201, await service.signupClinic(request.body, request.ip)),
-    )
+    );
 
     app.post(
       '/auth/activate',
@@ -69,7 +69,7 @@ export function authController(
         },
       },
       async (request, reply) => send(reply, 200, await service.activate(request.body)),
-    )
+    );
 
     app.post(
       '/auth/role',
@@ -85,7 +85,7 @@ export function authController(
       },
       async (request, reply) =>
         send(reply, 200, await service.switchRole(request.user.sub, request.body.role)),
-    )
+    );
 
     app.post(
       '/auth/login',
@@ -98,7 +98,7 @@ export function authController(
         },
       },
       async (request, reply) => send(reply, 200, await service.login(request.body)),
-    )
+    );
 
     app.post(
       '/auth/refresh',
@@ -110,11 +110,11 @@ export function authController(
         },
       },
       async (request, reply) => {
-        const refreshToken = request.cookies[REFRESH_COOKIE]
-        if (!refreshToken) return reply.status(204).send()
-        return send(reply, 200, await service.refresh(refreshToken))
+        const refreshToken = request.cookies[REFRESH_COOKIE];
+        if (!refreshToken) return reply.status(204).send();
+        return send(reply, 200, await service.refresh(refreshToken));
       },
-    )
+    );
 
     app.post(
       '/auth/logout',
@@ -122,10 +122,10 @@ export function authController(
         schema: { tags: ['auth'], summary: 'Clear the refresh cookie', response: { 200: LogoutResponse } },
       },
       async (_request, reply) => {
-        reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(cookieSecure))
-        return { ok: true as const }
+        reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(cookieSecure));
+        return { ok: true as const };
       },
-    )
+    );
 
     app.get(
       '/me',
@@ -139,7 +139,7 @@ export function authController(
         },
       },
       async (request) => service.me(request.user.sub, request.user.role, request.user.demo),
-    )
+    );
 
     app.patch(
       '/me',
@@ -155,7 +155,7 @@ export function authController(
       },
       async (request) =>
         service.updateProfile(request.user.sub, request.body, request.user.role, request.user.demo),
-    )
+    );
 
     app.post(
       '/me/password',
@@ -170,10 +170,10 @@ export function authController(
         },
       },
       async (request, reply) => {
-        const result = await service.changePassword(request.user.sub, request.body, request.user.role)
-        request.server.activeUsers.forget(request.user.sub)
-        return send(reply, 200, result)
+        const result = await service.changePassword(request.user.sub, request.body, request.user.role);
+        request.server.activeUsers.forget(request.user.sub);
+        return send(reply, 200, result);
       },
-    )
-  }
+    );
+  };
 }

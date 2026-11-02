@@ -1,7 +1,7 @@
-import { useQueries } from '@tanstack/react-query'
-import { api, unwrap } from '../client'
-import type { RecordItem } from '../types'
-import { recordsKey } from './useRecords'
+import { useQueries } from '@tanstack/react-query';
+import { api, unwrap } from '../client';
+import type { RecordItem } from '../types';
+import { recordsKey } from './useRecords';
 
 export function useOwnerPetsRecords(petIds: string[]) {
   return useQueries({
@@ -16,5 +16,5 @@ export function useOwnerPetsRecords(petIds: string[]) {
       isError: results.some((result) => result.isError),
       refetch: () => results.forEach((result) => void result.refetch()),
     }),
-  })
+  });
 }

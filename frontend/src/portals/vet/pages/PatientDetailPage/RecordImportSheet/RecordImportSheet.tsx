@@ -1,142 +1,142 @@
-import './RecordImportSheet.css'
-import { useRef, useState, type FormEvent } from 'react'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
-import LinearProgress from '@mui/material/LinearProgress'
-import List from '@mui/material/List'
-import ListItemButton from '@mui/material/ListItemButton'
-import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
-import { errorMessage } from '../../../../../api/client'
-import { fetchSampleLetter } from '../../../../../api/demoAssets'
-import { formatDate } from '../../../../../api/format'
-import { useCreateRecord } from '../../../../../api/hooks/useRecords'
-import { useVetPatientRecordImport } from '../../../../../api/hooks/useVetPatientRecordImport'
-import { FormSheet } from '../../../../../components/FormSheet'
-import { RECORD_KIND_LABEL } from '../../../../../lib/records'
-import { describeData, toCandidate, type RecordCandidate } from '../../../lib/patientRecords'
-import { DemoWarning } from '../../../../../components/DemoWarning'
-import { useAuth } from '../../../../../auth/useAuth'
+import './RecordImportSheet.css';
+import { useRef, useState, type FormEvent } from 'react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import LinearProgress from '@mui/material/LinearProgress';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
+import { errorMessage } from '../../../../../api/client';
+import { fetchSampleLetter } from '../../../../../api/demoAssets';
+import { formatDate } from '../../../../../api/format';
+import { useCreateRecord } from '../../../../../api/hooks/useRecords';
+import { useVetPatientRecordImport } from '../../../../../api/hooks/useVetPatientRecordImport';
+import { FormSheet } from '../../../../../components/FormSheet';
+import { RECORD_KIND_LABEL } from '../../../../../lib/records';
+import { describeData, toCandidate, type RecordCandidate } from '../../../lib/patientRecords';
+import { DemoWarning } from '../../../../../components/DemoWarning';
+import { useAuth } from '../../../../../auth/useAuth';
 
-type Props = { open: boolean; petId: string; onClose: () => void; onImported: (count: number) => void }
+type Props = { open: boolean; petId: string; onClose: () => void; onImported: (count: number) => void };
 
-type Extraction = { candidates: RecordCandidate[]; dropped: number; truncated: boolean }
+type Extraction = { candidates: RecordCandidate[]; dropped: number; truncated: boolean };
 
-const ACCEPT = 'application/pdf,text/plain'
-const MAX_BYTES = 5 * 1024 * 1024
+const ACCEPT = 'application/pdf,text/plain';
+const MAX_BYTES = 5 * 1024 * 1024;
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
-  const { user } = useAuth()
-  const extract = useVetPatientRecordImport()
-  const createRecord = useCreateRecord(petId)
-  const input = useRef<HTMLInputElement>(null)
-  const [file, setFile] = useState<File | null>(null)
-  const [extraction, setExtraction] = useState<Extraction | null>(null)
-  const [selected, setSelected] = useState<Set<number>>(new Set())
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState<Set<number>>(new Set())
-  const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth();
+  const extract = useVetPatientRecordImport();
+  const createRecord = useCreateRecord(petId);
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [extraction, setExtraction] = useState<Extraction | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<Set<number>>(new Set());
+  const [error, setError] = useState<string | null>(null);
 
   function reset() {
-    setFile(null)
-    setExtraction(null)
-    setSelected(new Set())
-    setSaved(new Set())
-    setError(null)
-    if (input.current) input.current.value = ''
+    setFile(null);
+    setExtraction(null);
+    setSelected(new Set());
+    setSaved(new Set());
+    setError(null);
+    if (input.current) input.current.value = '';
   }
 
   function close() {
-    reset()
-    onClose()
+    reset();
+    onClose();
   }
 
   function pick(next: File | undefined) {
-    setError(null)
-    setExtraction(null)
-    if (!next) return
+    setError(null);
+    setExtraction(null);
+    if (!next) return;
     if (next.size > MAX_BYTES) {
-      setFile(null)
-      setError('Larger than 5 MB')
-      return
+      setFile(null);
+      setError('Larger than 5 MB');
+      return;
     }
-    setFile(next)
+    setFile(next);
   }
 
   async function loadSample() {
-    setError(null)
+    setError(null);
     try {
-      pick(await fetchSampleLetter())
+      pick(await fetchSampleLetter());
     } catch {
-      setError('The sample letter could not be loaded')
+      setError('The sample letter could not be loaded');
     }
   }
 
   function toggle(index: number) {
     setSelected((current) => {
-      const next = new Set(current)
-      if (next.has(index)) next.delete(index)
-      else next.add(index)
-      return next
-    })
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
   }
 
   async function read() {
     if (!file) {
-      setError('Choose a PDF or text file')
-      return
+      setError('Choose a PDF or text file');
+      return;
     }
-    setError(null)
+    setError(null);
     try {
-      const result = await extract.mutateAsync(file)
-      const candidates = result.records.map(toCandidate).filter((c) => c !== null)
-      const dropped = result.dropped + result.records.length - candidates.length
-      setExtraction({ candidates, dropped, truncated: result.truncated })
-      setSelected(new Set(candidates.map((_, index) => index)))
+      const result = await extract.mutateAsync(file);
+      const candidates = result.records.map(toCandidate).filter((c) => c !== null);
+      const dropped = result.dropped + result.records.length - candidates.length;
+      setExtraction({ candidates, dropped, truncated: result.truncated });
+      setSelected(new Set(candidates.map((_, index) => index)));
     } catch (err) {
-      setError(errorMessage(err, 'The document could not be read.'))
+      setError(errorMessage(err, 'The document could not be read.'));
     }
   }
 
   async function addSelected() {
-    if (!extraction) return
-    const chosen = [...selected].sort((a, b) => a - b)
-    if (chosen.length === 0) return
-    setSaving(true)
-    setError(null)
-    let added = 0
+    if (!extraction) return;
+    const chosen = [...selected].sort((a, b) => a - b);
+    if (chosen.length === 0) return;
+    setSaving(true);
+    setError(null);
+    let added = 0;
     try {
       for (const index of chosen) {
-        const candidate = extraction.candidates[index]
-        if (!candidate) continue
-        await createRecord.mutateAsync(candidate.input)
-        added += 1
+        const candidate = extraction.candidates[index];
+        if (!candidate) continue;
+        await createRecord.mutateAsync(candidate.input);
+        added += 1;
         setSelected((current) => {
-          const next = new Set(current)
-          next.delete(index)
-          return next
-        })
-        setSaved((current) => new Set(current).add(index))
+          const next = new Set(current);
+          next.delete(index);
+          return next;
+        });
+        setSaved((current) => new Set(current).add(index));
       }
-      reset()
-      onImported(added)
-      onClose()
+      reset();
+      onImported(added);
+      onClose();
     } catch (err) {
-      const reason = errorMessage(err, 'Saving failed.')
-      setError(added > 0 ? `${added} added. The next one failed: ${reason}` : reason)
+      const reason = errorMessage(err, 'Saving failed.');
+      setError(added > 0 ? `${added} added. The next one failed: ${reason}` : reason);
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (extraction) void addSelected()
-    else void read()
+    event.preventDefault();
+    if (extraction) void addSelected();
+    else void read();
   }
 
   return (
@@ -240,5 +240,5 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
         )}
       </Stack>
     </FormSheet>
-  )
+  );
 }

@@ -8,15 +8,15 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
-} from 'drizzle-orm/pg-core'
-import { idColumn, timestamps } from './_shared.js'
-import { clinics } from './clinics.js'
-import { owners } from './owners.js'
+} from 'drizzle-orm/pg-core';
+import { idColumn, timestamps } from './_shared.js';
+import { clinics } from './clinics.js';
+import { owners } from './owners.js';
 
-export const petSpecies = pgEnum('pet_species', ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'])
-export const petSex = pgEnum('pet_sex', ['male', 'female', 'unknown'])
-export type PetSpecies = (typeof petSpecies.enumValues)[number]
-export type PetSex = (typeof petSex.enumValues)[number]
+export const petSpecies = pgEnum('pet_species', ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other']);
+export const petSex = pgEnum('pet_sex', ['male', 'female', 'unknown']);
+export type PetSpecies = (typeof petSpecies.enumValues)[number];
+export type PetSex = (typeof petSex.enumValues)[number];
 
 export const pets = pgTable(
   'pets',
@@ -44,7 +44,7 @@ export const pets = pgTable(
     index('pets_owner_idx').on(t.ownerId),
     index('pets_clinic_idx').on(t.clinicId),
   ],
-)
+);
 
-export type Pet = typeof pets.$inferSelect
-export type NewPet = typeof pets.$inferInsert
+export type Pet = typeof pets.$inferSelect;
+export type NewPet = typeof pets.$inferInsert;

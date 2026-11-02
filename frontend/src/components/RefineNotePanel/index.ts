@@ -1,1 +1,1 @@
-export { RefineNotePanel } from './RefineNotePanel'
+export { RefineNotePanel } from './RefineNotePanel';

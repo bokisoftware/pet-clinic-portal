@@ -1,9 +1,9 @@
-import type { NewClinic } from '../../schema/clinics.js'
-import { must, type Manifest } from '../manifest.js'
+import type { NewClinic } from '../../schema/clinics.js';
+import { must, type Manifest } from '../manifest.js';
 
 export function clinicRows(m: Manifest): NewClinic[] {
-  const north = must(m.clinics, 'northPaws', 'clinics')
-  const south = must(m.clinics, 'southTails', 'clinics')
+  const north = must(m.clinics, 'northPaws', 'clinics');
+  const south = must(m.clinics, 'southTails', 'clinics');
   return [
     {
       id: north.id,
@@ -39,5 +39,5 @@ export function clinicRows(m: Manifest): NewClinic[] {
       },
       isActive: true,
     },
-  ]
+  ];
 }

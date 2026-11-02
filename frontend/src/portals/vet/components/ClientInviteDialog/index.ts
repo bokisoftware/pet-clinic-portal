@@ -1,1 +1,1 @@
-export { ClientInviteDialog } from './ClientInviteDialog'
+export { ClientInviteDialog } from './ClientInviteDialog';

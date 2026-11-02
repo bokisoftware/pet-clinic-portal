@@ -1,17 +1,17 @@
-import './Providers.css'
-import '../global.css'
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
-import CssBaseline from '@mui/material/CssBaseline'
-import { theme } from '../theme'
-import { SocketProvider } from './SocketProvider'
+import './Providers.css';
+import '../global.css';
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { theme } from '../theme';
+import { SocketProvider } from './SocketProvider';
 
-type Props = { children: ReactNode }
+type Props = { children: ReactNode };
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 10_000, refetchOnWindowFocus: false } },
-})
+});
 
 export function Providers({ children }: Props) {
   return (
@@ -25,5 +25,5 @@ export function Providers({ children }: Props) {
         </QueryClientProvider>
       </ThemeProvider>
     </StyledEngineProvider>
-  )
+  );
 }

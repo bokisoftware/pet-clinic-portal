@@ -1,1 +1,1 @@
-export { HistorySummary } from './HistorySummary'
+export { HistorySummary } from './HistorySummary';

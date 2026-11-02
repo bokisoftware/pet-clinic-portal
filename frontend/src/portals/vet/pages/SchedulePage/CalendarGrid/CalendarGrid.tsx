@@ -1,16 +1,16 @@
-import './CalendarGrid.css'
-import { useEffect, useState } from 'react'
-import Box from '@mui/material/Box'
-import ButtonBase from '@mui/material/ButtonBase'
-import Stack from '@mui/material/Stack'
-import Tooltip from '@mui/material/Tooltip'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import { Link } from 'react-router'
-import type { AppointmentRisk } from '../../../../../api/insights'
-import type { Appointment, OpeningHours } from '../../../../../api/types'
-import { toShortId } from '../../../../../lib/ids'
-import { cssVars } from '../../../../../lib/cssVars'
+import './CalendarGrid.css';
+import { useEffect, useState } from 'react';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import { Link } from 'react-router';
+import type { AppointmentRisk } from '../../../../../api/insights';
+import type { Appointment, OpeningHours } from '../../../../../api/types';
+import { toShortId } from '../../../../../lib/ids';
+import { cssVars } from '../../../../../lib/cssVars';
 import {
   formatClock,
   formatHour,
@@ -19,58 +19,61 @@ import {
   visibleRange,
   weekdayOf,
   toMinutes,
-} from '../calendar'
+} from '../calendar';
 
 export type CalendarColumn = {
-  key: string
-  title: string
-  subtitle?: string | undefined
-  date: string
-  isToday: boolean
-  appointments: Appointment[]
-  dayTestId: boolean
-}
+  key: string;
+  title: string;
+  subtitle?: string | undefined;
+  date: string;
+  isToday: boolean;
+  appointments: Appointment[];
+  dayTestId: boolean;
+};
 
 type Props = {
-  columns: CalendarColumn[]
-  hours: OpeningHours | undefined
-  timeZone: string | undefined
-  risks: Map<string, AppointmentRisk> | undefined
-  showVet: boolean
-  dayTestIdOnGrid?: string | undefined
-}
+  columns: CalendarColumn[];
+  hours: OpeningHours | undefined;
+  timeZone: string | undefined;
+  risks: Map<string, AppointmentRisk> | undefined;
+  showVet: boolean;
+  dayTestIdOnGrid?: string | undefined;
+};
 
-const PX_PER_MINUTE = 1.6
+const PX_PER_MINUTE = 1.6;
 
 function closedBands(hours: OpeningHours | undefined, date: string, start: number, end: number) {
-  const span = hours?.[weekdayOf(date)]
-  if (!span) return [{ from: start, to: end }]
-  const bands = []
-  if (toMinutes(span.open) > start) bands.push({ from: start, to: toMinutes(span.open) })
-  if (toMinutes(span.close) < end) bands.push({ from: toMinutes(span.close), to: end })
-  return bands
+  const span = hours?.[weekdayOf(date)];
+  if (!span) return [{ from: start, to: end }];
+  const bands = [];
+  if (toMinutes(span.open) > start) bands.push({ from: start, to: toMinutes(span.open) });
+  if (toMinutes(span.close) < end) bands.push({ from: toMinutes(span.close), to: end });
+  return bands;
 }
 
 function useNowMinute(timeZone: string | undefined): number {
-  const [now, setNow] = useState(() => minutesInZone(new Date().toISOString(), timeZone))
+  const [now, setNow] = useState(() => minutesInZone(new Date().toISOString(), timeZone));
   useEffect(() => {
-    const timer = setInterval(() => setNow(minutesInZone(new Date().toISOString(), timeZone)), 60_000)
-    return () => clearInterval(timer)
-  }, [timeZone])
-  return now
+    const timer = setInterval(() => setNow(minutesInZone(new Date().toISOString(), timeZone)), 60_000);
+    return () => clearInterval(timer);
+  }, [timeZone]);
+  return now;
 }
 
 export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTestIdOnGrid }: Props) {
-  const placedByColumn = columns.map((column) => placeInLanes(column.appointments, timeZone))
+  const placedByColumn = columns.map((column) => placeInLanes(column.appointments, timeZone));
   const range = visibleRange(
     hours,
     columns.map((c) => c.date),
     placedByColumn.flat(),
-  )
-  const height = (range.end - range.start) * PX_PER_MINUTE
-  const hourMarks = Array.from({ length: (range.end - range.start) / 60 + 1 }, (_, i) => range.start + i * 60)
-  const nowMinute = useNowMinute(timeZone)
-  const y = (minute: number) => (minute - range.start) * PX_PER_MINUTE
+  );
+  const height = (range.end - range.start) * PX_PER_MINUTE;
+  const hourMarks = Array.from(
+    { length: (range.end - range.start) / 60 + 1 },
+    (_, i) => range.start + i * 60,
+  );
+  const nowMinute = useNowMinute(timeZone);
+  const y = (minute: number) => (minute - range.start) * PX_PER_MINUTE;
 
   return (
     <Stack
@@ -129,9 +132,9 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
               <Box className="now" ref={cssVars({ '--top': `${y(nowMinute)}px` })} />
             )}
             {(placedByColumn[index] ?? []).map((placed) => {
-              const a = placed.appointment
-              const risk = risks?.get(a.id)
-              const short = placed.endMinute - placed.startMinute < 30
+              const a = placed.appointment;
+              const risk = risks?.get(a.id);
+              const short = placed.endMinute - placed.startMinute < 30;
               return (
                 <ButtonBase
                   key={a.id}
@@ -175,11 +178,11 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
                     )}
                   </Stack>
                 </ButtonBase>
-              )
+              );
             })}
           </Box>
         ))}
       </Stack>
     </Stack>
-  )
+  );
 }

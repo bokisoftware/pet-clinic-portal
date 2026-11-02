@@ -1,7 +1,7 @@
-import { Type } from '@sinclair/typebox'
-import { DateTimeOut, Id } from './common.schema.js'
+import { Type } from '@sinclair/typebox';
+import { DateTimeOut, Id } from './common.schema.js';
 
-const Tone = Type.Union([Type.Literal('good'), Type.Literal('watch'), Type.Literal('bad')])
+const Tone = Type.Union([Type.Literal('good'), Type.Literal('watch'), Type.Literal('bad')]);
 
 export const BriefingResponse = Type.Object(
   {
@@ -16,6 +16,6 @@ export const BriefingResponse = Type.Object(
     ),
   },
   { $id: 'Briefing' },
-)
+);
 
-export const BriefingQuery = Type.Object({ refresh: Type.Optional(Type.Boolean()) })
+export const BriefingQuery = Type.Object({ refresh: Type.Optional(Type.Boolean()) });

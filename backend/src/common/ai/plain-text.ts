@@ -12,5 +12,5 @@ export function toPlainText(text: string): string {
     )
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
-    .trim()
+    .trim();
 }

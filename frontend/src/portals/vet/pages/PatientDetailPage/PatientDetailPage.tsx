@@ -1,57 +1,57 @@
-import './PatientDetailPage.css'
-import { useCallback, useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import IconButton from '@mui/material/IconButton'
-import Link from '@mui/material/Link'
-import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import Snackbar from '@mui/material/Snackbar'
-import AddIcon from '@mui/icons-material/Add'
-import EventIcon from '@mui/icons-material/EventOutlined'
-import LinkIcon from '@mui/icons-material/LinkOutlined'
-import MessageIcon from '@mui/icons-material/MailOutlineOutlined'
-import MoreIcon from '@mui/icons-material/MoreVert'
-import UploadFileIcon from '@mui/icons-material/UploadFileOutlined'
-import { useNavigate, useParams } from 'react-router'
-import { formatCalendarDate } from '../../../../api/format'
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics'
-import { usePatient } from '../../../../api/hooks/usePatients'
+import './PatientDetailPage.css';
+import { useCallback, useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Snackbar from '@mui/material/Snackbar';
+import AddIcon from '@mui/icons-material/Add';
+import EventIcon from '@mui/icons-material/EventOutlined';
+import LinkIcon from '@mui/icons-material/LinkOutlined';
+import MessageIcon from '@mui/icons-material/MailOutlineOutlined';
+import MoreIcon from '@mui/icons-material/MoreVert';
+import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
+import { useNavigate, useParams } from 'react-router';
+import { formatCalendarDate } from '../../../../api/format';
+import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
+import { usePatient } from '../../../../api/hooks/usePatients';
 import {
   refineNoteRequest,
   useCreateRecord,
   usePetRecords,
   type NoteFormat,
-} from '../../../../api/hooks/useRecords'
-import { useVetPatientAppointments } from '../../../../api/hooks/useVetPatientAppointments'
-import type { Patient } from '../../../../api/types'
-import { ErrorState } from '../../../../components/ErrorState'
-import { FileGallery } from '../../../../components/FileGallery'
-import { LoadingState } from '../../../../components/LoadingState'
-import { NewConversationSheet } from '../../../../components/NewConversationSheet'
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader'
-import { RecordFormDialog } from '../../../../components/RecordFormDialog'
-import { StatusDot } from '../../../../components/StatusDot'
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar'
-import { toShortId, toUuid } from '../../../../lib/ids'
-import { describeAge, sexLabel } from '../../../../lib/pets'
-import { allergiesOf } from '../../../../lib/records'
-import { PatientAppointments } from './PatientAppointments'
-import { PatientInvoices } from './PatientInvoices'
-import { PatientOverview } from './PatientOverview'
-import { PetPhotoButton } from '../../../../components/PetPhotoButton'
-import { PatientRecords } from './PatientRecords'
-import { ClientInviteDialog } from '../../components/ClientInviteDialog'
-import { VetBookingDialog } from '../../components/VetBookingDialog'
-import { VET_RECORD_KINDS } from '../../lib/patientRecords'
-import { RecordImportSheet } from './RecordImportSheet'
-import { usePhone } from '../../../../lib/usePhone'
+} from '../../../../api/hooks/useRecords';
+import { useVetPatientAppointments } from '../../../../api/hooks/useVetPatientAppointments';
+import type { Patient } from '../../../../api/types';
+import { ErrorState } from '../../../../components/ErrorState';
+import { FileGallery } from '../../../../components/FileGallery';
+import { LoadingState } from '../../../../components/LoadingState';
+import { NewConversationSheet } from '../../../../components/NewConversationSheet';
+import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { RecordFormDialog } from '../../../../components/RecordFormDialog';
+import { StatusDot } from '../../../../components/StatusDot';
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { toShortId, toUuid } from '../../../../lib/ids';
+import { describeAge, sexLabel } from '../../../../lib/pets';
+import { allergiesOf } from '../../../../lib/records';
+import { PatientAppointments } from './PatientAppointments';
+import { PatientInvoices } from './PatientInvoices';
+import { PatientOverview } from './PatientOverview';
+import { PetPhotoButton } from '../../../../components/PetPhotoButton';
+import { PatientRecords } from './PatientRecords';
+import { ClientInviteDialog } from '../../components/ClientInviteDialog';
+import { VetBookingDialog } from '../../components/VetBookingDialog';
+import { VET_RECORD_KINDS } from '../../lib/patientRecords';
+import { RecordImportSheet } from './RecordImportSheet';
+import { usePhone } from '../../../../lib/usePhone';
 
-type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files'
+type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files';
 
 const TABS: readonly TabItem<PatientTab>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
@@ -59,7 +59,7 @@ const TABS: readonly TabItem<PatientTab>[] = [
   { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
   { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
   { value: 'files', label: 'Files', testId: 'tab-files' },
-]
+];
 
 const SPECIES_LABEL: Record<Patient['pet']['species'], string> = {
   dog: 'Dog',
@@ -68,10 +68,10 @@ const SPECIES_LABEL: Record<Patient['pet']['species'], string> = {
   bird: 'Bird',
   reptile: 'Reptile',
   other: 'Other',
-}
+};
 
 function factsOf({ pet, owner }: Patient): ObjectFact[] {
-  const age = describeAge(pet.birthDate)
+  const age = describeAge(pet.birthDate);
   return [
     {
       label: 'Owner',
@@ -96,33 +96,33 @@ function factsOf({ pet, owner }: Patient): ObjectFact[] {
     },
     { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
     { label: 'Microchip', value: pet.microchip ?? '—' },
-  ]
+  ];
 }
 
 export function PatientDetailPage() {
-  const { petId: petParam = '' } = useParams()
-  const petId = toUuid(petParam)
-  const patient = usePatient(petId)
-  const records = usePetRecords(petId)
-  const appointments = useVetPatientAppointments(petId)
-  const createRecord = useCreateRecord(petId)
-  const timeZone = useClinicTimeZone()
-  const tab = useTab(TABS)
-  const [adding, setAdding] = useState(false)
-  const [importing, setImporting] = useState(false)
-  const [booking, setBooking] = useState(false)
-  const [inviting, setInviting] = useState(false)
-  const [messaging, setMessaging] = useState(false)
-  const navigate = useNavigate()
-  const phone = usePhone()
+  const { petId: petParam = '' } = useParams();
+  const petId = toUuid(petParam);
+  const patient = usePatient(petId);
+  const records = usePetRecords(petId);
+  const appointments = useVetPatientAppointments(petId);
+  const createRecord = useCreateRecord(petId);
+  const timeZone = useClinicTimeZone();
+  const tab = useTab(TABS);
+  const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [booking, setBooking] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  const [messaging, setMessaging] = useState(false);
+  const navigate = useNavigate();
+  const phone = usePhone();
   const refineNote = useCallback(
     (notes: string, format: NoteFormat) => refineNoteRequest(petId, notes, format),
     [petId],
-  )
-  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
-  const [photoError, setPhotoError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
-  const usesRecords = tab === 'overview' || tab === 'records'
+  );
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const usesRecords = tab === 'overview' || tab === 'records';
 
   return (
     <Box component="section" className="patient-detail-page" data-testid="patient-detail-page">
@@ -198,8 +198,8 @@ export function PatientDetailPage() {
           >
             <MenuItem
               onClick={() => {
-                setMenuAnchor(null)
-                setImporting(true)
+                setMenuAnchor(null);
+                setImporting(true);
               }}
               data-testid="import-records-button"
             >
@@ -210,8 +210,8 @@ export function PatientDetailPage() {
             </MenuItem>
             <MenuItem
               onClick={() => {
-                setMenuAnchor(null)
-                setMessaging(true)
+                setMenuAnchor(null);
+                setMessaging(true);
               }}
               data-testid="message-owner-button"
             >
@@ -223,8 +223,8 @@ export function PatientDetailPage() {
             {!patient.data.owner.portalActive && (
               <MenuItem
                 onClick={() => {
-                  setMenuAnchor(null)
-                  setInviting(true)
+                  setMenuAnchor(null);
+                  setInviting(true);
                 }}
                 data-testid="invite-owner-button"
               >
@@ -277,7 +277,7 @@ export function PatientDetailPage() {
             open={adding}
             onClose={() => setAdding(false)}
             onSubmit={async (body) => {
-              await createRecord.mutateAsync(body)
+              await createRecord.mutateAsync(body);
             }}
           />
           <RecordImportSheet
@@ -307,8 +307,8 @@ export function PatientDetailPage() {
             ownerName={patient.data.owner.displayName}
             onClose={() => setInviting(false)}
             onCopied={() => {
-              setInviting(false)
-              setNotice('Invite link copied')
+              setInviting(false);
+              setNotice('Invite link copied');
             }}
           />
           <Snackbar
@@ -322,5 +322,5 @@ export function PatientDetailPage() {
         </>
       )}
     </Box>
-  )
+  );
 }

@@ -1,15 +1,15 @@
-import './ForecastPanel.css'
-import { useAdminDemandForecast } from '../../../../../../api/hooks/useAdminInsights'
-import { EmptyState } from '../../../../../../components/EmptyState'
-import { ErrorState } from '../../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../../components/LoadingState'
-import { ForecastChart } from '../../../../components/ForecastChart'
-import { OverviewPanel } from '../OverviewPanel'
+import './ForecastPanel.css';
+import { useAdminDemandForecast } from '../../../../../../api/hooks/useAdminInsights';
+import { EmptyState } from '../../../../../../components/EmptyState';
+import { ErrorState } from '../../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../../components/LoadingState';
+import { ForecastChart } from '../../../../components/ForecastChart';
+import { OverviewPanel } from '../OverviewPanel';
 
-type Props = { clinicId: string }
+type Props = { clinicId: string };
 
 export function ForecastPanel({ clinicId }: Props) {
-  const forecast = useAdminDemandForecast(clinicId)
+  const forecast = useAdminDemandForecast(clinicId);
 
   return (
     <OverviewPanel
@@ -33,5 +33,5 @@ export function ForecastPanel({ clinicId }: Props) {
         />
       )}
     </OverviewPanel>
-  )
+  );
 }

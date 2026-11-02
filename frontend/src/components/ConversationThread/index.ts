@@ -1,1 +1,1 @@
-export { ConversationThread } from './ConversationThread'
+export { ConversationThread } from './ConversationThread';

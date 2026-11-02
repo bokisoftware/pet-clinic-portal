@@ -1,5 +1,5 @@
-import { Type } from '@sinclair/typebox'
-import { DateTimeOut, Id, Nullable } from './common.schema.js'
+import { Type } from '@sinclair/typebox';
+import { DateTimeOut, Id, Nullable } from './common.schema.js';
 
 export const NotificationKindSchema = Type.Union([
   Type.Literal('appointment.requested'),
@@ -13,7 +13,7 @@ export const NotificationKindSchema = Type.Union([
   Type.Literal('insight.weight_anomaly'),
   Type.Literal('insight.no_show_risk'),
   Type.Literal('message.received'),
-])
+]);
 
 export const NotificationResponse = Type.Object(
   {
@@ -34,19 +34,19 @@ export const NotificationResponse = Type.Object(
     createdAt: DateTimeOut,
   },
   { $id: 'Notification' },
-)
+);
 
 export const NotificationsQuery = Type.Object({
   unreadOnly: Type.Optional(Type.Boolean()),
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
   cursor: Type.Optional(Type.String({ maxLength: 120 })),
-})
+});
 
 export const NotificationListResponse = Type.Object({
   items: Type.Array(NotificationResponse),
   nextCursor: Nullable(Type.String()),
-})
+});
 
-export const UnreadCountResponse = Type.Object({ count: Type.Integer({ minimum: 0 }) })
+export const UnreadCountResponse = Type.Object({ count: Type.Integer({ minimum: 0 }) });
 
-export const ReadAllResponse = Type.Object({ marked: Type.Integer({ minimum: 0 }) })
+export const ReadAllResponse = Type.Object({ marked: Type.Integer({ minimum: 0 }) });

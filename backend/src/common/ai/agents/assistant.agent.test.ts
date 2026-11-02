@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
-import { UpstreamError } from '../../errors.js'
-import { FakeProvider } from '../providers/fake.provider.js'
-import { AssistantAgent } from './assistant.agent.js'
+import { describe, expect, it } from 'vitest';
+import { UpstreamError } from '../../errors.js';
+import { FakeProvider } from '../providers/fake.provider.js';
+import { AssistantAgent } from './assistant.agent.js';
 
 const base = {
   petName: 'Max',
@@ -12,11 +12,11 @@ const base = {
   chunks: [],
   records: [],
   invoices: [],
-}
+};
 
 describe('AssistantAgent', () => {
   it("gives the model the pet's invoices with plain dates and never lets it cite them", async () => {
-    const provider = new FakeProvider()
+    const provider = new FakeProvider();
     await new AssistantAgent(provider).run({
       ...base,
       question: 'Did I pay for the last visit?',
@@ -29,43 +29,43 @@ describe('AssistantAgent', () => {
           paidAt: null,
         },
       ],
-    })
-    const context = JSON.parse(provider.requests[0]!.messages[0]!.content) as { invoices: unknown[] }
+    });
+    const context = JSON.parse(provider.requests[0]!.messages[0]!.content) as { invoices: unknown[] };
     expect(context.invoices).toEqual([
       { number: 'NP-2026-000010', total: '€60.00', status: 'issued', issued: '10 days ago', paid: null },
-    ])
-    expect(provider.requests[0]!.system).toContain('an issued invoice is unpaid')
-  })
+    ]);
+    expect(provider.requests[0]!.system).toContain('an issued invoice is unpaid');
+  });
 
   it('sends the clinic, pet, date and JSON context, and keeps citations it was given', async () => {
-    const provider = new FakeProvider()
+    const provider = new FakeProvider();
     const result = await new AssistantAgent(provider).run({
       ...base,
       question: 'Can I book a check?',
       chunks: [{ articleId: 'a1', chunkIndex: 0, title: 'Ears', content: 'c', distance: 0.1 }],
-    })
-    const request = provider.requests[0]!
-    expect(request.system).toMatch(/^# agent: assistant/)
-    expect(request.system).toContain('North Paws')
-    expect(request.system).toContain('Max, a dog')
-    expect(request.system).toContain('2026-10-30')
+    });
+    const request = provider.requests[0]!;
+    expect(request.system).toMatch(/^# agent: assistant/);
+    expect(request.system).toContain('North Paws');
+    expect(request.system).toContain('Max, a dog');
+    expect(request.system).toContain('2026-10-30');
     expect(JSON.parse(request.messages[0]!.content)).toMatchObject({
       question: 'Can I book a check?',
       chunks: [{ articleId: 'a1' }],
-    })
+    });
     expect(result).toEqual({
       answer: 'Scripted answer for: Can I book a check?',
       citations: [{ articleId: 'a1' }],
       suggestBooking: true,
       urgency: 'routine',
-    })
-  })
+    });
+  });
 
   it('replays the last turns as a conversation before the new question', async () => {
-    const provider = new FakeProvider()
-    const history = Array.from({ length: 6 }, (_, turn) => ({ question: `q${turn}`, answer: `a${turn}` }))
-    await new AssistantAgent(provider).run({ ...base, question: 'and the dose?', history })
-    const roles = provider.requests[0]!.messages.map((message) => message.role)
+    const provider = new FakeProvider();
+    const history = Array.from({ length: 6 }, (_, turn) => ({ question: `q${turn}`, answer: `a${turn}` }));
+    await new AssistantAgent(provider).run({ ...base, question: 'and the dose?', history });
+    const roles = provider.requests[0]!.messages.map((message) => message.role);
     expect(roles).toEqual([
       'user',
       'assistant',
@@ -76,25 +76,25 @@ describe('AssistantAgent', () => {
       'user',
       'assistant',
       'user',
-    ])
-    expect(provider.requests[0]!.messages[0]!.content).toBe('q2')
-  })
+    ]);
+    expect(provider.requests[0]!.messages[0]!.content).toBe('q2');
+  });
 
   it('drops citations to sources it was not given', async () => {
-    const provider = new FakeProvider()
+    const provider = new FakeProvider();
     provider.complete = async () => ({
       text: JSON.stringify({ answer: 'Yes.', citations: [{ articleId: 'made-up' }], suggestBooking: false }),
       usage: { inputTokens: 1, outputTokens: 1 },
-    })
-    const result = await new AssistantAgent(provider).run({ ...base, question: 'q' })
-    expect(result.citations).toEqual([])
-  })
+    });
+    const result = await new AssistantAgent(provider).run({ ...base, question: 'q' });
+    expect(result.citations).toEqual([]);
+  });
 
   it('rejects an answer that does not match the schema', async () => {
-    const provider = new FakeProvider()
-    provider.complete = async () => ({ text: '{"nope":true}', usage: { inputTokens: 1, outputTokens: 1 } })
+    const provider = new FakeProvider();
+    provider.complete = async () => ({ text: '{"nope":true}', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(new AssistantAgent(provider).run({ ...base, question: 'q' })).rejects.toBeInstanceOf(
       UpstreamError,
-    )
-  })
-})
+    );
+  });
+});

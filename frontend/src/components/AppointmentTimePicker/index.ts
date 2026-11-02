@@ -1,1 +1,1 @@
-export { AppointmentTimePicker } from './AppointmentTimePicker'
+export { AppointmentTimePicker } from './AppointmentTimePicker';

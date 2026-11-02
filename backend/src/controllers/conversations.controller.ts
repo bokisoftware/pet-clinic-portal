@@ -1,8 +1,8 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import type { Actor } from '../common/actor.js'
-import { requireRole } from '../common/auth.js'
-import { readUpload } from '../common/upload.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import type { Actor } from '../common/actor.js';
+import { requireRole } from '../common/auth.js';
+import { readUpload } from '../common/upload.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
 import {
   AttachmentParams,
   AttachmentResponse,
@@ -18,13 +18,13 @@ import {
   StartConversationBody,
   UnreadCountResponse,
   UpdateConversationBody,
-} from '../schemas/messaging.schema.js'
-import type { ConversationView, MessageView, MessagingService } from '../services/messaging.service.js'
+} from '../schemas/messaging.schema.js';
+import type { ConversationView, MessageView, MessagingService } from '../services/messaging.service.js';
 
-const LIST_PREVIEW_CHARS = 200
+const LIST_PREVIEW_CHARS = 200;
 
 function toConversation(row: ConversationView, viewer: Actor) {
-  const c = row.conversation
+  const c = row.conversation;
   return {
     id: c.id,
     subject: c.subject,
@@ -41,7 +41,7 @@ function toConversation(row: ConversationView, viewer: Actor) {
       row.lastMessageAuthorUserId !== null && row.lastMessageAuthorUserId !== row.ownerUserId,
     unread: row.unread,
     ...(viewer.role === 'vet' ? { triage: c.triage ?? null } : {}),
-  }
+  };
 }
 
 function toMessage(row: MessageView) {
@@ -55,7 +55,7 @@ function toMessage(row: MessageView) {
       fromClinic: row.authorRole !== 'owner',
     },
     attachment: row.attachment,
-  }
+  };
 }
 
 export function conversationsController(service: MessagingService): FastifyPluginAsyncTypebox {
@@ -74,7 +74,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       },
       async (request) =>
         (await service.list(request.user, request.query)).map((row) => toConversation(row, request.user)),
-    )
+    );
 
     app.get(
       '/unread-count',
@@ -88,7 +88,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request) => ({ count: await service.unreadCount(request.user) }),
-    )
+    );
 
     app.post(
       '',
@@ -103,14 +103,14 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request, reply) => {
-        const detail = await service.start(request.user, request.body)
+        const detail = await service.start(request.user, request.body);
         return reply.status(201).send({
           conversation: toConversation(detail.conversation, request.user),
           messages: detail.messages.map(toMessage),
           otherReadAt: detail.otherReadAt,
-        })
+        });
       },
-    )
+    );
 
     app.get(
       '/:id',
@@ -125,14 +125,14 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request) => {
-        const detail = await service.get(request.user, request.params.id)
+        const detail = await service.get(request.user, request.params.id);
         return {
           conversation: toConversation(detail.conversation, request.user),
           messages: detail.messages.map(toMessage),
           otherReadAt: detail.otherReadAt,
-        }
+        };
       },
-    )
+    );
 
     app.post(
       '/:id/messages',
@@ -151,7 +151,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         reply
           .status(201)
           .send((await service.reply(request.user, request.params.id, request.body.body)).map(toMessage)),
-    )
+    );
 
     app.post(
       '/:id/images',
@@ -169,11 +169,11 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request, reply) => {
-        const upload = await readUpload(request.body.file)
-        const messages = await service.sendImage(request.user, request.params.id, upload)
-        return reply.status(201).send(messages.map(toMessage))
+        const upload = await readUpload(request.body.file);
+        const messages = await service.sendImage(request.user, request.params.id, upload);
+        return reply.status(201).send(messages.map(toMessage));
       },
-    )
+    );
 
     app.get(
       '/:id/attachments/:attachmentId',
@@ -188,14 +188,14 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request, reply) => {
-        const file = await service.attachment(request.user, request.params.id, request.params.attachmentId)
+        const file = await service.attachment(request.user, request.params.id, request.params.attachmentId);
         return reply
           .header('Content-Type', file.contentType)
           .header('Content-Length', String(file.byteSize))
           .header('Cache-Control', 'private, max-age=3600')
-          .send(file.data)
+          .send(file.data);
       },
-    )
+    );
 
     app.post(
       '/:id/read',
@@ -210,10 +210,10 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request) => {
-        await service.markRead(request.user, request.params.id)
-        return { count: await service.unreadCount(request.user) }
+        await service.markRead(request.user, request.params.id);
+        return { count: await service.unreadCount(request.user) };
       },
-    )
+    );
 
     app.patch(
       '/:id',
@@ -230,7 +230,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       },
       async (request) =>
         toConversation(await service.update(request.user, request.params.id, request.body), request.user),
-    )
+    );
 
     app.post(
       '/:id/draft-reply',
@@ -246,7 +246,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request) => ({ draft: await service.draftReply(request.user, request.params.id) }),
-    )
+    );
 
     app.post(
       '/:id/quick-replies',
@@ -262,6 +262,6 @@ export function conversationsController(service: MessagingService): FastifyPlugi
         },
       },
       async (request) => ({ suggestions: await service.quickReplies(request.user, request.params.id) }),
-    )
-  }
+    );
+  };
 }

@@ -1,9 +1,9 @@
-import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { idColumn } from './_shared.js'
-import { clinics } from './clinics.js'
-import { users } from './users.js'
+import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { idColumn } from './_shared.js';
+import { clinics } from './clinics.js';
+import { users } from './users.js';
 
-export type TutorialProgress = Record<string, 'finished' | 'skipped'>
+export type TutorialProgress = Record<string, 'finished' | 'skipped'>;
 
 export const demoSandboxes = pgTable(
   'demo_sandboxes',
@@ -22,7 +22,7 @@ export const demoSandboxes = pgTable(
     lastLeasedAt: timestamp('last_leased_at', { withTimezone: true }),
   },
   (t) => [index('demo_sandboxes_last_leased_idx').on(t.lastLeasedAt)],
-)
+);
 
 export const demoSessions = pgTable(
   'demo_sessions',
@@ -38,7 +38,7 @@ export const demoSessions = pgTable(
     tutorial: jsonb('tutorial').$type<TutorialProgress>().notNull().default({}),
   },
   (t) => [index('demo_sessions_ip_created_idx').on(t.ipGroup, t.createdAt)],
-)
+);
 
 export const demoIpUsage = pgTable(
   'demo_ip_usage',
@@ -48,7 +48,7 @@ export const demoIpUsage = pgTable(
     aiCalls: integer('ai_calls').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.day, t.ipGroup] })],
-)
+);
 
-export type DemoSandbox = typeof demoSandboxes.$inferSelect
-export type DemoSession = typeof demoSessions.$inferSelect
+export type DemoSandbox = typeof demoSandboxes.$inferSelect;
+export type DemoSession = typeof demoSessions.$inferSelect;

@@ -1,16 +1,16 @@
-import type { FastifyInstance } from 'fastify'
-import fp from 'fastify-plugin'
-import { Server } from 'socket.io'
-import { verifyToken, type JwtUser } from '../auth.js'
-import type { JwtConfig } from '../config.js'
+import type { FastifyInstance } from 'fastify';
+import fp from 'fastify-plugin';
+import { Server } from 'socket.io';
+import { verifyToken, type JwtUser } from '../auth.js';
+import type { JwtConfig } from '../config.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
-    io: Server
+    io: Server;
   }
 }
 
-type SocketData = { user: JwtUser }
+type SocketData = { user: JwtUser };
 
 export const socketPlugin = fp<{ jwt: JwtConfig }>(
   async (app: FastifyInstance, opts: { jwt: JwtConfig }) => {
@@ -20,35 +20,35 @@ export const socketPlugin = fp<{ jwt: JwtConfig }>(
         path: '/socket.io',
         serveClient: false,
       },
-    )
+    );
 
     io.use((socket, next) => {
-      let user: JwtUser
+      let user: JwtUser;
       try {
-        const token: unknown = socket.handshake.auth['token']
-        user = verifyToken(opts.jwt.secret, typeof token === 'string' ? token : undefined)
+        const token: unknown = socket.handshake.auth['token'];
+        user = verifyToken(opts.jwt.secret, typeof token === 'string' ? token : undefined);
       } catch (err) {
-        next(err instanceof Error ? err : new Error('unauthorized'))
-        return
+        next(err instanceof Error ? err : new Error('unauthorized'));
+        return;
       }
       app.activeUsers.isActive(user.sub, user.ver ?? 0).then(
         (active) => {
-          if (!active) return next(new Error('Account is not active'))
-          socket.data.user = user
-          next()
+          if (!active) return next(new Error('Account is not active'));
+          socket.data.user = user;
+          next();
         },
         (err: unknown) => next(err instanceof Error ? err : new Error('unauthorized')),
-      )
-    })
+      );
+    });
 
     io.on('connection', (socket) => {
-      void socket.join(`user:${socket.data.user.sub}`)
-    })
+      void socket.join(`user:${socket.data.user.sub}`);
+    });
 
-    app.decorate('io', io)
+    app.decorate('io', io);
     app.addHook('onClose', async () => {
-      await io.close()
-    })
+      await io.close();
+    });
   },
   { name: 'socket-plugin' },
-)
+);

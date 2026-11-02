@@ -1,35 +1,35 @@
-import './NotificationBell.css'
-import { useState, type MouseEvent } from 'react'
-import IconButton from '@mui/material/IconButton'
-import Badge from '@mui/material/Badge'
-import Menu from '@mui/material/Menu'
-import NotificationsIcon from '@mui/icons-material/Notifications'
-import { useNavigate } from 'react-router'
-import type { Notification } from '../../api/types'
-import { useAuth } from '../../auth/useAuth'
-import { notificationLink } from '../../realtime/notificationLink'
-import { useNotifications } from '../../realtime/useNotifications'
-import { NotificationList } from './NotificationList'
+import './NotificationBell.css';
+import { useState, type MouseEvent } from 'react';
+import IconButton from '@mui/material/IconButton';
+import Badge from '@mui/material/Badge';
+import Menu from '@mui/material/Menu';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import { useNavigate } from 'react-router';
+import type { Notification } from '../../api/types';
+import { useAuth } from '../../auth/useAuth';
+import { notificationLink } from '../../realtime/notificationLink';
+import { useNotifications } from '../../realtime/useNotifications';
+import { NotificationList } from './NotificationList';
 
-const BADGE_TEST_ID: Record<string, string> = { 'data-testid': 'notification-badge' }
-const MENU_TEST_ID: Record<string, string> = { 'data-testid': 'notification-menu' }
+const BADGE_TEST_ID: Record<string, string> = { 'data-testid': 'notification-badge' };
+const MENU_TEST_ID: Record<string, string> = { 'data-testid': 'notification-menu' };
 
 export function NotificationBell() {
-  const { user } = useAuth()
-  const { items, isPending, isError, unreadCount, markRead, markAllRead } = useNotifications()
-  const navigate = useNavigate()
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const { user } = useAuth();
+  const { items, isPending, isError, unreadCount, markRead, markAllRead } = useNotifications();
+  const navigate = useNavigate();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
   function open(event: MouseEvent<HTMLElement>) {
-    setAnchor(event.currentTarget)
+    setAnchor(event.currentTarget);
   }
   function close() {
-    setAnchor(null)
+    setAnchor(null);
   }
   function onSelect(notification: Notification) {
-    if (!notification.readAt) markRead.mutate(notification.id)
-    close()
-    if (user) void navigate(notificationLink(notification, user))
+    if (!notification.readAt) markRead.mutate(notification.id);
+    close();
+    if (user) void navigate(notificationLink(notification, user));
   }
 
   return (
@@ -61,5 +61,5 @@ export function NotificationBell() {
         />
       </Menu>
     </div>
-  )
+  );
 }

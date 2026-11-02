@@ -1,1 +1,1 @@
-export { Tour } from './Tour'
+export { Tour } from './Tour';

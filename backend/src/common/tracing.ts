@@ -1,7 +1,7 @@
-import { context, propagation, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api'
-import { errorMessage } from './errors.js'
+import { context, propagation, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
+import { errorMessage } from './errors.js';
 
-const tracer = trace.getTracer('petportal-api')
+const tracer = trace.getTracer('petportal-api');
 
 export async function consumeWithTrace<T>(
   name: string,
@@ -9,18 +9,18 @@ export async function consumeWithTrace<T>(
   attributes: Record<string, string | number>,
   run: () => Promise<T>,
 ): Promise<T> {
-  const parent = traceparent ? propagation.extract(context.active(), { traceparent }) : context.active()
+  const parent = traceparent ? propagation.extract(context.active(), { traceparent }) : context.active();
   return tracer.startActiveSpan(name, { kind: SpanKind.CONSUMER, attributes }, parent, async (span) => {
     try {
-      return await run()
+      return await run();
     } catch (error) {
       span.setStatus({
         code: SpanStatusCode.ERROR,
         message: errorMessage(error),
-      })
-      throw error
+      });
+      throw error;
     } finally {
-      span.end()
+      span.end();
     }
-  })
+  });
 }

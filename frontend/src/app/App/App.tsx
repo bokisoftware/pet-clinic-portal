@@ -1,6 +1,6 @@
-import './App.css'
-import { Providers } from '../Providers'
-import { Router } from '../Router'
+import './App.css';
+import { Providers } from '../Providers';
+import { Router } from '../Router';
 
 export function App() {
   return (
@@ -9,5 +9,5 @@ export function App() {
         <Router />
       </Providers>
     </div>
-  )
+  );
 }

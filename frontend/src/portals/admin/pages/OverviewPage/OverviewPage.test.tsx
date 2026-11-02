@@ -1,26 +1,26 @@
-import { cleanup, screen, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { clearSession, setSession } from '../../../../auth/store'
-import { adminClinics } from '../../../../test-utils/admin-fixtures'
-import { adminUser } from '../../../../test-utils/fixtures'
-import { server } from '../../../../test-utils/msw'
-import { renderRoute } from '../../../../test-utils/router'
-import { OverviewPage } from './OverviewPage'
+import { cleanup, screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { clearSession, setSession } from '../../../../auth/store';
+import { adminClinics } from '../../../../test-utils/admin-fixtures';
+import { adminUser } from '../../../../test-utils/fixtures';
+import { server } from '../../../../test-utils/msw';
+import { renderRoute } from '../../../../test-utils/router';
+import { OverviewPage } from './OverviewPage';
 
 describe('admin OverviewPage', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterAll(() => server.close())
-  beforeEach(() => setSession('tok', adminUser))
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => setSession('tok', adminUser));
   afterEach(() => {
-    cleanup()
-    server.resetHandlers()
-    clearSession()
-  })
+    cleanup();
+    server.resetHandlers();
+    clearSession();
+  });
 
   it('shows a briefing card per active clinic linking to the clinic', async () => {
-    const first = adminClinics.find((clinic) => clinic.isActive)!
-    const second = { ...first, id: 'd2000000-0000-4000-8000-000000000002', name: 'Second' }
+    const first = adminClinics.find((clinic) => clinic.isActive)!;
+    const second = { ...first, id: 'd2000000-0000-4000-8000-000000000002', name: 'Second' };
     server.use(
       http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, second])),
       http.get('/api/v1/admin/clinics/:id/briefing', ({ params }) =>
@@ -36,30 +36,30 @@ describe('admin OverviewPage', () => {
             })
           : HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
       ),
-    )
-    renderRoute(<OverviewPage />)
-    const cards = await screen.findAllByTestId('clinic-briefing-card')
-    expect(cards).toHaveLength(adminClinics.filter((clinic) => clinic.isActive).length + 1)
-    expect(await within(cards[0]!).findByText('Quiet week.')).toBeInTheDocument()
-    expect(within(cards[0]!).getByText('Draft invoices')).toBeInTheDocument()
+    );
+    renderRoute(<OverviewPage />);
+    const cards = await screen.findAllByTestId('clinic-briefing-card');
+    expect(cards).toHaveLength(adminClinics.filter((clinic) => clinic.isActive).length + 1);
+    expect(await within(cards[0]!).findByText('Quiet week.')).toBeInTheDocument();
+    expect(within(cards[0]!).getByText('Draft invoices')).toBeInTheDocument();
     expect(within(cards[0]!).getByRole('link')).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/admin\/clinics\//),
-    )
-    expect(await within(cards.at(-1)!).findByText('No briefing right now.')).toBeInTheDocument()
-  })
+    );
+    expect(await within(cards.at(-1)!).findByText('No briefing right now.')).toBeInTheDocument();
+  });
 
   it('handles no clinics and a failed load', async () => {
-    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json([])))
-    renderRoute(<OverviewPage />)
-    expect(await screen.findByText('No active clinics')).toBeInTheDocument()
-    cleanup()
+    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json([])));
+    renderRoute(<OverviewPage />);
+    expect(await screen.findByText('No active clinics')).toBeInTheDocument();
+    cleanup();
     server.use(
       http.get('/api/v1/admin/clinics', () =>
         HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
       ),
-    )
-    renderRoute(<OverviewPage />)
-    expect(await screen.findByText('Clinics could not be loaded.')).toBeInTheDocument()
-  })
-})
+    );
+    renderRoute(<OverviewPage />);
+    expect(await screen.findByText('Clinics could not be loaded.')).toBeInTheDocument();
+  });
+});

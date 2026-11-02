@@ -1,45 +1,45 @@
-import './ConversationThread.css'
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import Paper from '@mui/material/Paper'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import SendIcon from '@mui/icons-material/SendOutlined'
-import PhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
-import clsx from 'clsx'
-import { Link as RouterLink } from 'react-router'
-import { errorMessage } from '../../api/client'
-import { formatDateTime } from '../../api/format'
-import type { ConversationDetail, ConversationTriage } from '../../api/types'
-import { StatusDot } from '../StatusDot'
-import { DemoWarning } from '../DemoWarning'
-import { MessageImage } from '../MessageImage'
-import { QuickReplies } from '../QuickReplies'
-import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos'
-import { urgencyTone } from '../../lib/status'
+import './ConversationThread.css';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import SendIcon from '@mui/icons-material/SendOutlined';
+import PhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
+import clsx from 'clsx';
+import { Link as RouterLink } from 'react-router';
+import { errorMessage } from '../../api/client';
+import { formatDateTime } from '../../api/format';
+import type { ConversationDetail, ConversationTriage } from '../../api/types';
+import { StatusDot } from '../StatusDot';
+import { DemoWarning } from '../DemoWarning';
+import { MessageImage } from '../MessageImage';
+import { QuickReplies } from '../QuickReplies';
+import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
+import { urgencyTone } from '../../lib/status';
 
 const TRIAGE_ACTION: Record<ConversationTriage['suggestedAction'], string> = {
   reply: 'A reply should do',
   book: 'Suggest a visit',
   call: 'Call the owner',
-}
+};
 
 type Props = {
-  detail: ConversationDetail
-  viewerIsClinic: boolean
-  subtitle: ReactNode
-  back?: { to: string; label: string } | undefined
-  actions?: ReactNode | undefined
-  onSend: (body: string) => Promise<void>
-  onSendPhoto?: ((file: File) => Promise<void>) | undefined
-  onDraft?: (() => Promise<string>) | undefined
-}
+  detail: ConversationDetail;
+  viewerIsClinic: boolean;
+  subtitle: ReactNode;
+  back?: { to: string; label: string } | undefined;
+  actions?: ReactNode | undefined;
+  onSend: (body: string) => Promise<void>;
+  onSendPhoto?: ((file: File) => Promise<void>) | undefined;
+  onDraft?: (() => Promise<string>) | undefined;
+};
 
 export function ConversationThread({
   detail,
@@ -51,85 +51,85 @@ export function ConversationThread({
   onSendPhoto,
   onDraft,
 }: Props) {
-  const photoInput = useRef<HTMLInputElement | null>(null)
-  const [body, setBody] = useState('')
-  const [sending, setSending] = useState(false)
-  const [drafting, setDrafting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const end = useRef<HTMLDivElement | null>(null)
-  const count = detail.messages.length
+  const photoInput = useRef<HTMLInputElement | null>(null);
+  const [body, setBody] = useState('');
+  const [sending, setSending] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const end = useRef<HTMLDivElement | null>(null);
+  const count = detail.messages.length;
 
   useEffect(() => {
-    end.current?.scrollIntoView?.({ block: 'end' })
-  }, [count, detail.conversation.id])
+    end.current?.scrollIntoView?.({ block: 'end' });
+  }, [count, detail.conversation.id]);
 
   useEffect(() => {
-    setBody('')
-    setError(null)
-  }, [detail.conversation.id])
+    setBody('');
+    setError(null);
+  }, [detail.conversation.id]);
 
   async function send() {
-    const text = body.trim()
-    if (!text || sending) return
-    setSending(true)
-    setError(null)
+    const text = body.trim();
+    if (!text || sending) return;
+    setSending(true);
+    setError(null);
     try {
-      await onSend(text)
-      setBody('')
+      await onSend(text);
+      setBody('');
     } catch (err) {
-      setError(errorMessage(err, 'The message was not sent. Try again.'))
+      setError(errorMessage(err, 'The message was not sent. Try again.'));
     } finally {
-      setSending(false)
+      setSending(false);
     }
   }
 
   async function sendPhoto(file: File | undefined) {
-    if (photoInput.current) photoInput.current.value = ''
-    if (!file || !onSendPhoto) return
+    if (photoInput.current) photoInput.current.value = '';
+    if (!file || !onSendPhoto) return;
     if (file.size > MAX_PHOTO_BYTES) {
-      setError('The photo is larger than 5 MB.')
-      return
+      setError('The photo is larger than 5 MB.');
+      return;
     }
-    setSending(true)
-    setError(null)
+    setSending(true);
+    setError(null);
     try {
-      await onSendPhoto(file)
+      await onSendPhoto(file);
     } catch (err) {
-      setError(errorMessage(err, 'The photo was not sent. Try again.'))
+      setError(errorMessage(err, 'The photo was not sent. Try again.'));
     } finally {
-      setSending(false)
+      setSending(false);
     }
   }
 
   async function draft() {
-    if (!onDraft) return
-    setDrafting(true)
-    setError(null)
+    if (!onDraft) return;
+    setDrafting(true);
+    setError(null);
     try {
-      setBody(await onDraft())
+      setBody(await onDraft());
     } catch (err) {
-      setError(errorMessage(err, 'No draft this time. Write the reply yourself.'))
+      setError(errorMessage(err, 'No draft this time. Write the reply yourself.'));
     } finally {
-      setDrafting(false)
+      setDrafting(false);
     }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault()
-      void send()
+      event.preventDefault();
+      void send();
     }
   }
 
-  const { conversation } = detail
-  const triage = viewerIsClinic ? (conversation.triage ?? null) : null
-  const last = detail.messages.at(-1)
-  const lastFromOther = last !== undefined && last.author.fromClinic !== viewerIsClinic
-  const lastOwn = [...detail.messages].reverse().find((m) => m.author.fromClinic === viewerIsClinic)
+  const { conversation } = detail;
+  const triage = viewerIsClinic ? (conversation.triage ?? null) : null;
+  const last = detail.messages.at(-1);
+  const lastFromOther = last !== undefined && last.author.fromClinic !== viewerIsClinic;
+  const lastOwn = [...detail.messages].reverse().find((m) => m.author.fromClinic === viewerIsClinic);
   const seen =
     lastOwn !== undefined &&
     detail.otherReadAt !== null &&
-    Date.parse(detail.otherReadAt) >= Date.parse(lastOwn.createdAt)
+    Date.parse(detail.otherReadAt) >= Date.parse(lastOwn.createdAt);
   return (
     <Paper variant="outlined" className="conversation-thread" data-testid="conversation-thread">
       <Stack className="head">
@@ -171,7 +171,7 @@ export function ConversationThread({
       </Stack>
       <Stack className="messages" aria-live="polite">
         {detail.messages.map((message) => {
-          const own = message.author.fromClinic === viewerIsClinic
+          const own = message.author.fromClinic === viewerIsClinic;
           return (
             <Stack
               key={message.id}
@@ -198,7 +198,7 @@ export function ConversationThread({
                 </Typography>
               )}
             </Stack>
-          )
+          );
         })}
         <Box ref={end} className="end" />
       </Stack>
@@ -268,5 +268,5 @@ export function ConversationThread({
         </Stack>
       </Stack>
     </Paper>
-  )
+  );
 }

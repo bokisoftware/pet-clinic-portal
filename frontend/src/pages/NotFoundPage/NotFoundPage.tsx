@@ -1,8 +1,8 @@
-import './NotFoundPage.css'
-import Container from '@mui/material/Container'
-import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
-import { Link } from 'react-router'
+import './NotFoundPage.css';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import { Link } from 'react-router';
 
 export function NotFoundPage() {
   return (
@@ -14,5 +14,5 @@ export function NotFoundPage() {
         Home
       </Button>
     </Container>
-  )
+  );
 }

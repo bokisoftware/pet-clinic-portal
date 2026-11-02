@@ -1,1 +1,1 @@
-export { OverviewPanel } from './OverviewPanel'
+export { OverviewPanel } from './OverviewPanel';

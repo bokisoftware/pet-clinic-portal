@@ -1,1 +1,1 @@
-export { DemoStartPage } from './DemoStartPage'
+export { DemoStartPage } from './DemoStartPage';

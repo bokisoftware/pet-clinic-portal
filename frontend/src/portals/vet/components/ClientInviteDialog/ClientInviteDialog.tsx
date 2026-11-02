@@ -1,42 +1,42 @@
-import './ClientInviteDialog.css'
-import { useEffect, useState, type FormEvent } from 'react'
-import Alert from '@mui/material/Alert'
-import Skeleton from '@mui/material/Skeleton'
-import TextField from '@mui/material/TextField'
-import { errorMessage } from '../../../../api/client'
-import { useClientInvite } from '../../../../api/hooks/useClients'
-import { FormSheet } from '../../../../components/FormSheet'
+import './ClientInviteDialog.css';
+import { useEffect, useState, type FormEvent } from 'react';
+import Alert from '@mui/material/Alert';
+import Skeleton from '@mui/material/Skeleton';
+import TextField from '@mui/material/TextField';
+import { errorMessage } from '../../../../api/client';
+import { useClientInvite } from '../../../../api/hooks/useClients';
+import { FormSheet } from '../../../../components/FormSheet';
 
 type Props = {
-  open: boolean
-  ownerId: string
-  ownerName: string
-  onClose: () => void
-  onCopied: () => void
-}
+  open: boolean;
+  ownerId: string;
+  ownerName: string;
+  onClose: () => void;
+  onCopied: () => void;
+};
 
 export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied }: Props) {
-  const invite = useClientInvite()
-  const [copyFailed, setCopyFailed] = useState(false)
-  const { mutate, reset } = invite
+  const invite = useClientInvite();
+  const [copyFailed, setCopyFailed] = useState(false);
+  const { mutate, reset } = invite;
 
   useEffect(() => {
-    if (!open) return
-    reset()
-    setCopyFailed(false)
-    mutate(ownerId)
-  }, [open, ownerId, mutate, reset])
+    if (!open) return;
+    reset();
+    setCopyFailed(false);
+    mutate(ownerId);
+  }, [open, ownerId, mutate, reset]);
 
-  const link = invite.data ? `${window.location.origin}${invite.data.path}` : ''
+  const link = invite.data ? `${window.location.origin}${invite.data.path}` : '';
 
   async function copy(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!link) return
+    event.preventDefault();
+    if (!link) return;
     try {
-      await navigator.clipboard.writeText(link)
-      onCopied()
+      await navigator.clipboard.writeText(link);
+      onCopied();
     } catch {
-      setCopyFailed(true)
+      setCopyFailed(true);
     }
   }
 
@@ -76,5 +76,5 @@ export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied
         </Alert>
       )}
     </FormSheet>
-  )
+  );
 }

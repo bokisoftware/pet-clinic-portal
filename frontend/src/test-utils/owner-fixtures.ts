@@ -1,10 +1,10 @@
-import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { InvoiceDetail, InvoiceSummary } from '../api/billing'
-import type { WeightTrend } from '../api/insights'
-import type { Appointment, Availability, Pet, RecordItem, StaffMember } from '../api/types'
-import { clinic, ownerUser } from './fixtures'
+import { http, HttpResponse, type HttpHandler } from 'msw';
+import type { InvoiceDetail, InvoiceSummary } from '../api/billing';
+import type { WeightTrend } from '../api/insights';
+import type { Appointment, Availability, Pet, RecordItem, StaffMember } from '../api/types';
+import { clinic, ownerUser } from './fixtures';
 
-export const NOW = new Date('2026-06-15T09:00:00.000Z')
+export const NOW = new Date('2026-06-15T09:00:00.000Z');
 
 export const maxPet: Pet = {
   id: '66666666-6666-4666-8666-666666666661',
@@ -20,7 +20,7 @@ export const maxPet: Pet = {
   archivedAt: null,
   photoUpdatedAt: null,
   createdAt: '2024-01-10T10:00:00.000Z',
-}
+};
 
 export const pepperPet: Pet = {
   ...maxPet,
@@ -32,19 +32,19 @@ export const pepperPet: Pet = {
   birthDate: null,
   neutered: false,
   microchip: null,
-}
+};
 
 export const vetAna: StaffMember = {
   id: '77777777-7777-4777-8777-777777777771',
   displayName: 'Dr. Ana Novak',
   specialties: ['surgery', 'dentistry'],
-}
+};
 
 export const vetBen: StaffMember = {
   id: '77777777-7777-4777-8777-777777777772',
   displayName: 'Dr Ben Carter',
   specialties: [],
-}
+};
 
 function appointment(
   over: Partial<Appointment> & Pick<Appointment, 'id' | 'startsAt' | 'endsAt'>,
@@ -66,14 +66,14 @@ function appointment(
     ownerDisplayName: ownerUser.displayName,
     vetDisplayName: vetAna.displayName,
     ...over,
-  }
+  };
 }
 
 export const upcomingCheckup = appointment({
   id: '88888888-8888-4888-8888-888888888881',
   startsAt: '2026-06-17T08:00:00.000Z',
   endsAt: '2026-06-17T08:30:00.000Z',
-})
+});
 
 export const soonLimp = appointment({
   id: '88888888-8888-4888-8888-888888888882',
@@ -86,7 +86,7 @@ export const soonLimp = appointment({
   endsAt: '2026-06-15T10:30:00.000Z',
   vetUserId: vetBen.id,
   vetDisplayName: vetBen.displayName,
-})
+});
 
 export const pastDental = appointment({
   id: '88888888-8888-4888-8888-888888888883',
@@ -94,7 +94,7 @@ export const pastDental = appointment({
   reason: 'Dental cleaning',
   startsAt: '2026-05-02T08:00:00.000Z',
   endsAt: '2026-05-02T09:00:00.000Z',
-})
+});
 
 export const pastCancelled = appointment({
   id: '88888888-8888-4888-8888-888888888884',
@@ -105,9 +105,9 @@ export const pastCancelled = appointment({
   reason: 'Ear infection',
   startsAt: '2026-04-10T12:00:00.000Z',
   endsAt: '2026-04-10T12:30:00.000Z',
-})
+});
 
-export const ownerAppointments = [upcomingCheckup, soonLimp, pastDental, pastCancelled]
+export const ownerAppointments = [upcomingCheckup, soonLimp, pastDental, pastCancelled];
 
 function record(
   over: Partial<RecordItem> & Pick<RecordItem, 'id' | 'kind' | 'occurredAt' | 'data'>,
@@ -119,7 +119,7 @@ function record(
     summary: null,
     createdAt: over.occurredAt,
     ...over,
-  }
+  };
 }
 
 export const maxRecords: RecordItem[] = [
@@ -157,7 +157,7 @@ export const maxRecords: RecordItem[] = [
     occurredAt: '2026-01-05T09:00:00.000Z',
     data: { text: 'Loves carrots' },
   }),
-]
+];
 
 export const pepperRecords: RecordItem[] = [
   record({
@@ -167,7 +167,7 @@ export const pepperRecords: RecordItem[] = [
     occurredAt: '2025-05-01T09:00:00.000Z',
     data: { vaccine: 'Feline flu', nextDueAt: '2026-05-01' },
   }),
-]
+];
 
 export const issuedInvoice: InvoiceDetail = {
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
@@ -206,7 +206,7 @@ export const issuedInvoice: InvoiceDetail = {
     },
   ],
   payment: null,
-}
+};
 
 export const paidInvoice: InvoiceDetail = {
   ...issuedInvoice,
@@ -226,7 +226,7 @@ export const paidInvoice: InvoiceDetail = {
     currency: 'EUR',
     paidAt: '2026-04-11T08:00:00.000Z',
   },
-}
+};
 
 export function summaryOf(invoice: InvoiceDetail): InvoiceSummary {
   return {
@@ -244,7 +244,7 @@ export function summaryOf(invoice: InvoiceDetail): InvoiceSummary {
     issuedAt: invoice.issuedAt,
     paidAt: invoice.paidAt,
     createdAt: invoice.createdAt,
-  }
+  };
 }
 
 export const maxWeightTrend: WeightTrend = {
@@ -263,10 +263,10 @@ export const maxWeightTrend: WeightTrend = {
   anomaly: false,
   projection: [],
   verdict: 'gaining',
-}
+};
 
 export function availabilityFor(date: string, vetUserId: string, durationMinutes: number): Availability {
-  const at = (time: string) => `${date}T${time}:00.000Z`
+  const at = (time: string) => `${date}T${time}:00.000Z`;
   return {
     date,
     timezone: 'UTC',
@@ -277,16 +277,16 @@ export function availabilityFor(date: string, vetUserId: string, durationMinutes
       { startsAt: at('13:30'), endsAt: at('14:00') },
       { startsAt: at('17:30'), endsAt: at('18:00') },
     ],
-  }
+  };
 }
 
 export type OwnerData = {
-  pets: Pet[]
-  appointments: Appointment[]
-  records: Record<string, RecordItem[]>
-  staff: StaffMember[]
-  invoices: InvoiceDetail[]
-}
+  pets: Pet[];
+  appointments: Appointment[];
+  records: Record<string, RecordItem[]>;
+  staff: StaffMember[];
+  invoices: InvoiceDetail[];
+};
 
 export function ownerData(): OwnerData {
   return {
@@ -295,7 +295,7 @@ export function ownerData(): OwnerData {
     records: { [maxPet.id]: maxRecords, [pepperPet.id]: pepperRecords },
     staff: [vetAna, vetBen],
     invoices: [issuedInvoice, paidInvoice],
-  }
+  };
 }
 
 export function ownerHandlers(data: OwnerData): HttpHandler[] {
@@ -303,21 +303,21 @@ export function ownerHandlers(data: OwnerData): HttpHandler[] {
     http.get('/api/v1/clinics/:slug', () => HttpResponse.json({ ...clinic, timezone: 'UTC' })),
     http.get('/api/v1/clinics/:slug/staff', () => HttpResponse.json(data.staff)),
     http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
-      const url = new URL(request.url)
+      const url = new URL(request.url);
       return HttpResponse.json(
         availabilityFor(
           url.searchParams.get('date') ?? '',
           url.searchParams.get('vetUserId') ?? '',
           Number(url.searchParams.get('durationMinutes')),
         ),
-      )
+      );
     }),
     http.get('/api/v1/pets', () => HttpResponse.json(data.pets)),
     http.get('/api/v1/pets/:id', ({ params }) => {
-      const pet = data.pets.find((p) => p.id === params['id'])
+      const pet = data.pets.find((p) => p.id === params['id']);
       return pet
         ? HttpResponse.json(pet)
-        : HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Pet not found' } }, { status: 404 })
+        : HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Pet not found' } }, { status: 404 });
     }),
     http.get('/api/v1/pets/:id/records', ({ params }) =>
       HttpResponse.json(data.records[String(params['id'])] ?? []),
@@ -325,15 +325,18 @@ export function ownerHandlers(data: OwnerData): HttpHandler[] {
     http.get('/api/v1/appointments', () => HttpResponse.json(data.appointments)),
     http.get('/api/insights/pets/:petId/weight-trend', () => HttpResponse.json(maxWeightTrend)),
     http.get('/api/billing/invoices', ({ request }) => {
-      const petId = new URL(request.url).searchParams.get('petId')
-      const items = data.invoices.filter((i) => !petId || i.petId === petId).map(summaryOf)
-      return HttpResponse.json({ items, total: items.length, page: 1, pageSize: 100 })
+      const petId = new URL(request.url).searchParams.get('petId');
+      const items = data.invoices.filter((i) => !petId || i.petId === petId).map(summaryOf);
+      return HttpResponse.json({ items, total: items.length, page: 1, pageSize: 100 });
     }),
     http.get('/api/billing/invoices/:id', ({ params }) => {
-      const invoice = data.invoices.find((i) => i.id === params['id'])
+      const invoice = data.invoices.find((i) => i.id === params['id']);
       return invoice
         ? HttpResponse.json(invoice)
-        : HttpResponse.json({ title: 'Not Found', detail: 'Invoice not found', status: 404 }, { status: 404 })
+        : HttpResponse.json(
+            { title: 'Not Found', detail: 'Invoice not found', status: 404 },
+            { status: 404 },
+          );
     }),
-  ]
+  ];
 }

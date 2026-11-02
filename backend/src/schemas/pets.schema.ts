@@ -1,6 +1,6 @@
-import type { MultipartFile } from '@fastify/multipart'
-import { Type } from '@sinclair/typebox'
-import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js'
+import type { MultipartFile } from '@fastify/multipart';
+import { Type } from '@sinclair/typebox';
+import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js';
 
 export const SpeciesSchema = Type.Union([
   Type.Literal('dog'),
@@ -9,8 +9,8 @@ export const SpeciesSchema = Type.Union([
   Type.Literal('bird'),
   Type.Literal('reptile'),
   Type.Literal('other'),
-])
-export const SexSchema = Type.Union([Type.Literal('male'), Type.Literal('female'), Type.Literal('unknown')])
+]);
+export const SexSchema = Type.Union([Type.Literal('male'), Type.Literal('female'), Type.Literal('unknown')]);
 
 export const PetResponse = Type.Object(
   {
@@ -29,9 +29,9 @@ export const PetResponse = Type.Object(
     createdAt: DateTimeOut,
   },
   { $id: 'Pet' },
-)
+);
 
-export const PetListResponse = Type.Array(PetResponse)
+export const PetListResponse = Type.Array(PetResponse);
 
 export const CreatePetBody = Type.Object({
   name: Type.String({ minLength: 1, maxLength: 80 }),
@@ -41,21 +41,21 @@ export const CreatePetBody = Type.Object({
   birthDate: Type.Optional(Nullable(DateOnly)),
   neutered: Type.Optional(Type.Boolean()),
   microchip: Type.Optional(Nullable(Type.String({ maxLength: 40 }))),
-})
+});
 
-export const CreatePatientBody = Type.Composite([Type.Object({ ownerId: Id }), CreatePetBody])
+export const CreatePatientBody = Type.Composite([Type.Object({ ownerId: Id }), CreatePetBody]);
 
-export const UpdatePetBody = Type.Partial(CreatePetBody)
+export const UpdatePetBody = Type.Partial(CreatePetBody);
 
 export const PhotoUploadBody = Type.Object({
   file: Type.Unsafe<MultipartFile>({ isFile: true }),
-})
+});
 
 export const PhotoResponse = {
   content: { 'image/*': { schema: Type.Unsafe<Buffer>({ type: 'string', format: 'binary' }) } },
-}
+};
 
-export const ArchivePetResponse = Type.Object({ pet: PetResponse, cancelledAppointments: Type.Integer() })
+export const ArchivePetResponse = Type.Object({ pet: PetResponse, cancelledAppointments: Type.Integer() });
 
 export const PatientResponse = Type.Object(
   {
@@ -69,15 +69,15 @@ export const PatientResponse = Type.Object(
     }),
   },
   { $id: 'Patient' },
-)
+);
 
-export const PatientListResponse = Type.Array(PatientResponse)
+export const PatientListResponse = Type.Array(PatientResponse);
 
 export const PatientsQuery = Type.Object({
   clinicId: AdminClinicId,
   includeArchived: Type.Optional(Type.Boolean({ default: false })),
-})
+});
 
 export const PatientQuery = Type.Object({
   clinicId: AdminClinicId,
-})
+});

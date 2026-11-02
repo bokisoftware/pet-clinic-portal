@@ -1,22 +1,22 @@
-import './ClinicActions.css'
-import { useState } from 'react'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import OpenInNewIcon from '@mui/icons-material/OpenInNew'
-import { useDeactivateClinic } from '../../../../../api/hooks/useAdmin'
-import type { Clinic } from '../../../../../api/types'
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog'
+import './ClinicActions.css';
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import { useDeactivateClinic } from '../../../../../api/hooks/useAdmin';
+import type { Clinic } from '../../../../../api/types';
+import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 
-type Props = { clinic: Clinic }
+type Props = { clinic: Clinic };
 
 export function ClinicActions({ clinic }: Props) {
-  const deactivate = useDeactivateClinic()
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  const [confirming, setConfirming] = useState(false)
+  const deactivate = useDeactivateClinic();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   return (
     <Stack direction="row" className="clinic-actions">
@@ -51,8 +51,8 @@ export function ClinicActions({ clinic }: Props) {
             <MenuItem
               className="danger"
               onClick={() => {
-                setAnchor(null)
-                setConfirming(true)
+                setAnchor(null);
+                setConfirming(true);
               }}
               data-testid="deactivate-clinic-button"
             >
@@ -68,11 +68,11 @@ export function ClinicActions({ clinic }: Props) {
         confirmLabel="Deactivate clinic"
         busy={deactivate.isPending}
         onConfirm={async () => {
-          await deactivate.mutateAsync(clinic.id)
-          setConfirming(false)
+          await deactivate.mutateAsync(clinic.id);
+          setConfirming(false);
         }}
         onClose={() => setConfirming(false)}
       />
     </Stack>
-  )
+  );
 }

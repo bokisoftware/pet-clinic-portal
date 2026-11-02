@@ -1,7 +1,7 @@
-import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { idColumn, timestamps } from './_shared.js'
-import { clinics } from './clinics.js'
-import { users } from './users.js'
+import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { idColumn, timestamps } from './_shared.js';
+import { clinics } from './clinics.js';
+import { users } from './users.js';
 
 export const notificationKind = pgEnum('notification_kind', [
   'appointment.requested',
@@ -15,16 +15,16 @@ export const notificationKind = pgEnum('notification_kind', [
   'insight.weight_anomaly',
   'insight.no_show_risk',
   'message.received',
-])
-export type NotificationKind = (typeof notificationKind.enumValues)[number]
+]);
+export type NotificationKind = (typeof notificationKind.enumValues)[number];
 
 export type NotificationData = {
-  petId?: string
-  appointmentId?: string
-  recordId?: string
-  invoiceId?: string
-  conversationId?: string
-}
+  petId?: string;
+  appointmentId?: string;
+  recordId?: string;
+  invoiceId?: string;
+  conversationId?: string;
+};
 
 export const notifications = pgTable(
   'notifications',
@@ -45,7 +45,7 @@ export const notifications = pgTable(
     ...timestamps,
   },
   (t) => [index('notifications_inbox_idx').on(t.recipientUserId, t.readAt, t.createdAt.desc())],
-)
+);
 
-export type Notification = typeof notifications.$inferSelect
-export type NewNotification = typeof notifications.$inferInsert
+export type Notification = typeof notifications.$inferSelect;
+export type NewNotification = typeof notifications.$inferInsert;

@@ -1,1 +1,1 @@
-export { MedicationField } from './MedicationField'
+export { MedicationField } from './MedicationField';

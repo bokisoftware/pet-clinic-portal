@@ -1,6 +1,6 @@
-import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox'
-import { optionalViewer, requireRole } from '../common/auth.js'
-import { DEFAULT_DURATION_MINUTES } from '../common/booking.js'
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { optionalViewer, requireRole } from '../common/auth.js';
+import { DEFAULT_DURATION_MINUTES } from '../common/booking.js';
 import {
   AvailabilityQuery,
   AvailabilityResponse,
@@ -16,9 +16,9 @@ import {
   TeamResponse,
   UpdateClinicBody,
   UpdateStaffBody,
-} from '../schemas/clinics.schema.js'
-import { errorResponses, IdParams, secured } from '../schemas/common.schema.js'
-import type { ClinicsService } from '../services/clinics.service.js'
+} from '../schemas/clinics.schema.js';
+import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import type { ClinicsService } from '../services/clinics.service.js';
 
 export function clinicsController(service: ClinicsService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -35,7 +35,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request, reply) => reply.status(201).send(await service.create(request.body)),
-    )
+    );
 
     app.get(
       '/:slug',
@@ -48,7 +48,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.getBySlug(request.params.slug),
-    )
+    );
 
     app.patch(
       '/:id',
@@ -64,7 +64,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.update(request.params.id, request.body, request.user),
-    )
+    );
 
     app.post(
       '/:id/deactivate',
@@ -79,10 +79,10 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => {
-        const result = await service.deactivate(request.params.id, request.user)
-        return { ...result, cancelledAppointments: result.cancelledAppointments.length }
+        const result = await service.deactivate(request.params.id, request.user);
+        return { ...result, cancelledAppointments: result.cancelledAppointments.length };
       },
-    )
+    );
 
     app.get(
       '/:slug/staff',
@@ -95,7 +95,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.listStaff(request.params.slug),
-    )
+    );
 
     app.post(
       '/:id/staff',
@@ -112,7 +112,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       },
       async (request, reply) =>
         reply.status(201).send(await service.createStaff(request.params.id, request.body, request.user)),
-    )
+    );
 
     app.get(
       '/:id/team',
@@ -127,7 +127,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => service.listTeam(request.params.id, request.user),
-    )
+    );
 
     app.patch(
       '/:id/staff/:userId',
@@ -144,7 +144,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       },
       async (request) =>
         service.updateStaff(request.params.id, request.params.userId, request.body, request.user),
-    )
+    );
 
     app.post(
       '/:id/staff/:userId/deactivate',
@@ -159,10 +159,10 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => {
-        const result = await service.deactivateStaff(request.params.id, request.params.userId, request.user)
-        return { staff: result.staff, cancelledAppointments: result.cancelledAppointments.length }
+        const result = await service.deactivateStaff(request.params.id, request.params.userId, request.user);
+        return { staff: result.staff, cancelledAppointments: result.cancelledAppointments.length };
       },
-    )
+    );
 
     app.get(
       '/:slug/availability',
@@ -177,17 +177,17 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         },
       },
       async (request) => {
-        const { vetUserId, date, durationMinutes } = request.query
-        const user = await optionalViewer(request)
-        const viewer = user?.role === 'vet' ? user.clinicId : undefined
+        const { vetUserId, date, durationMinutes } = request.query;
+        const user = await optionalViewer(request);
+        const viewer = user?.role === 'vet' ? user.clinicId : undefined;
         return service.availability(
           request.params.slug,
           vetUserId,
           date,
           durationMinutes ?? DEFAULT_DURATION_MINUTES,
           viewer,
-        )
+        );
       },
-    )
-  }
+    );
+  };
 }

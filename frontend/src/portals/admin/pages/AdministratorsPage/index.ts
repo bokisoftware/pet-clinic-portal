@@ -1,1 +1,1 @@
-export { AdministratorsPage } from './AdministratorsPage'
+export { AdministratorsPage } from './AdministratorsPage';

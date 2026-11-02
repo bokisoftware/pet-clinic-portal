@@ -1,9 +1,9 @@
-import { cleanup, screen, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { server } from '../../test-utils/msw'
-import { renderWithProviders } from '../../test-utils/render'
-import { EventsPanel } from './EventsPanel'
+import { cleanup, screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { server } from '../../test-utils/msw';
+import { renderWithProviders } from '../../test-utils/render';
+import { EventsPanel } from './EventsPanel';
 
 const event = (over: Record<string, unknown>) => ({
   id: '00000000-0000-4000-8000-0000000000e1',
@@ -13,15 +13,15 @@ const event = (over: Record<string, unknown>) => ({
   status: 'published',
   traceId: null,
   ...over,
-})
+});
 
 describe('EventsPanel', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterAll(() => server.close())
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
   afterEach(() => {
-    cleanup()
-    server.resetHandlers()
-  })
+    cleanup();
+    server.resetHandlers();
+  });
 
   it('lists the sandbox events with their delivery state and trace id', async () => {
     server.use(
@@ -33,29 +33,29 @@ describe('EventsPanel', () => {
           ],
         }),
       ),
-    )
-    renderWithProviders(<EventsPanel open onClose={() => undefined} />)
-    const rows = await screen.findAllByTestId('event-row')
-    expect(rows).toHaveLength(2)
-    expect(within(rows[0]!).getByTestId('event-status')).toHaveTextContent('Waiting for Kafka')
-    expect(within(rows[0]!).getByTestId('event-trace')).toHaveTextContent('trace abc123')
-    expect(within(rows[1]!).getByTestId('event-status')).toHaveTextContent('Published')
-    expect(within(rows[1]!).queryByTestId('event-trace')).not.toBeInTheDocument()
-    expect(rows[1]).toHaveTextContent('petportal.appointments')
-  })
+    );
+    renderWithProviders(<EventsPanel open onClose={() => undefined} />);
+    const rows = await screen.findAllByTestId('event-row');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByTestId('event-status')).toHaveTextContent('Waiting for Kafka');
+    expect(within(rows[0]!).getByTestId('event-trace')).toHaveTextContent('trace abc123');
+    expect(within(rows[1]!).getByTestId('event-status')).toHaveTextContent('Published');
+    expect(within(rows[1]!).queryByTestId('event-trace')).not.toBeInTheDocument();
+    expect(rows[1]).toHaveTextContent('petportal.appointments');
+  });
 
   it('says when there is nothing yet and does not ask while closed', async () => {
-    let asked = 0
+    let asked = 0;
     server.use(
       http.get('*/api/v1/demo/events', () => {
-        asked++
-        return HttpResponse.json({ items: [] })
+        asked++;
+        return HttpResponse.json({ items: [] });
       }),
-    )
-    const { rerender } = renderWithProviders(<EventsPanel open={false} onClose={() => undefined} />)
-    expect(asked).toBe(0)
-    rerender(<EventsPanel open onClose={() => undefined} />)
-    expect(await screen.findByTestId('events-empty')).toBeInTheDocument()
-    expect(asked).toBe(1)
-  })
-})
+    );
+    const { rerender } = renderWithProviders(<EventsPanel open={false} onClose={() => undefined} />);
+    expect(asked).toBe(0);
+    rerender(<EventsPanel open onClose={() => undefined} />);
+    expect(await screen.findByTestId('events-empty')).toBeInTheDocument();
+    expect(asked).toBe(1);
+  });
+});

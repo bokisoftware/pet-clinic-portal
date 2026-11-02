@@ -1,26 +1,26 @@
-export const AI_FALLBACK_HEADER = 'x-ai-fallback'
+export const AI_FALLBACK_HEADER = 'x-ai-fallback';
 
-let used = false
-const listeners = new Set<() => void>()
+let used = false;
+const listeners = new Set<() => void>();
 
 export function aiFallbackUsed(): boolean {
-  return used
+  return used;
 }
 
 export function subscribeAiFallback(listener: () => void): () => void {
-  listeners.add(listener)
+  listeners.add(listener);
   return () => {
-    listeners.delete(listener)
-  }
+    listeners.delete(listener);
+  };
 }
 
 export function markAiFallback(): void {
-  if (used) return
-  used = true
-  for (const listener of listeners) listener()
+  if (used) return;
+  used = true;
+  for (const listener of listeners) listener();
 }
 
 export function resetAiFallback(): void {
-  used = false
-  for (const listener of listeners) listener()
+  used = false;
+  for (const listener of listeners) listener();
 }

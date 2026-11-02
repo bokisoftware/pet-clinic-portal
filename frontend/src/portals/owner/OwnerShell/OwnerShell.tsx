@@ -1,22 +1,22 @@
-import './OwnerShell.css'
-import { useParams } from 'react-router'
-import HomeIcon from '@mui/icons-material/HomeOutlined'
-import PetsIcon from '@mui/icons-material/PetsOutlined'
-import EventIcon from '@mui/icons-material/EventOutlined'
-import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined'
-import AssistantIcon from '@mui/icons-material/ChatBubbleOutlineOutlined'
-import AccountIcon from '@mui/icons-material/PersonOutlineOutlined'
-import MessagesIcon from '@mui/icons-material/MailOutlineOutlined'
-import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations'
-import { useClinic } from '../../../api/hooks/useClinics'
-import { AppShell } from '../../../components/AppShell'
+import './OwnerShell.css';
+import { useParams } from 'react-router';
+import HomeIcon from '@mui/icons-material/HomeOutlined';
+import PetsIcon from '@mui/icons-material/PetsOutlined';
+import EventIcon from '@mui/icons-material/EventOutlined';
+import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined';
+import AssistantIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import AccountIcon from '@mui/icons-material/PersonOutlineOutlined';
+import MessagesIcon from '@mui/icons-material/MailOutlineOutlined';
+import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations';
+import { useClinic } from '../../../api/hooks/useClinics';
+import { AppShell } from '../../../components/AppShell';
 
 export function OwnerShell() {
-  const { clinicSlug = '' } = useParams()
-  const clinic = useClinic(clinicSlug)
-  const base = `/portal/${clinicSlug}`
-  const unread = useUnreadConversations()
-  useConversationUpdates()
+  const { clinicSlug = '' } = useParams();
+  const clinic = useClinic(clinicSlug);
+  const base = `/portal/${clinicSlug}`;
+  const unread = useUnreadConversations();
+  useConversationUpdates();
   return (
     <div className="owner-shell">
       <AppShell
@@ -45,5 +45,5 @@ export function OwnerShell() {
         ]}
       />
     </div>
-  )
+  );
 }

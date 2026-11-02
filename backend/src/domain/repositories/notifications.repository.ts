@@ -1,28 +1,28 @@
-import { and, count, desc, eq, isNull, lt, or } from 'drizzle-orm'
-import type { Db } from '../db.js'
-import { notifications, type NewNotification, type Notification } from '../schema/notifications.js'
+import { and, count, desc, eq, isNull, lt, or } from 'drizzle-orm';
+import type { Db } from '../db.js';
+import { notifications, type NewNotification, type Notification } from '../schema/notifications.js';
 
-export type ListOptions = { unreadOnly?: boolean; limit: number; cursor?: string }
-export type Page = { items: Notification[]; nextCursor: string | null }
+export type ListOptions = { unreadOnly?: boolean; limit: number; cursor?: string };
+export type Page = { items: Notification[]; nextCursor: string | null };
 
 export interface NotificationsRepo {
-  insertIgnoringDuplicate(row: NewNotification): Promise<Notification | undefined>
-  list(recipientUserId: string, opts: ListOptions): Promise<Page>
-  unreadCount(recipientUserId: string): Promise<number>
-  findById(recipientUserId: string, id: string): Promise<Notification | undefined>
-  markRead(recipientUserId: string, id: string, at: Date): Promise<Notification | undefined>
-  markAllRead(recipientUserId: string, at: Date): Promise<number>
+  insertIgnoringDuplicate(row: NewNotification): Promise<Notification | undefined>;
+  list(recipientUserId: string, opts: ListOptions): Promise<Page>;
+  unreadCount(recipientUserId: string): Promise<number>;
+  findById(recipientUserId: string, id: string): Promise<Notification | undefined>;
+  markRead(recipientUserId: string, id: string, at: Date): Promise<Notification | undefined>;
+  markAllRead(recipientUserId: string, at: Date): Promise<number>;
 }
 
 export function encodeCursor(n: Notification): string {
-  return `${n.createdAt.toISOString()}|${n.id}`
+  return `${n.createdAt.toISOString()}|${n.id}`;
 }
 
 export function decodeCursor(cursor: string): { createdAt: Date; id: string } | undefined {
-  const [iso, id] = cursor.split('|')
-  if (!iso || !id) return undefined
-  const createdAt = new Date(iso)
-  return Number.isNaN(createdAt.getTime()) ? undefined : { createdAt, id }
+  const [iso, id] = cursor.split('|');
+  if (!iso || !id) return undefined;
+  const createdAt = new Date(iso);
+  return Number.isNaN(createdAt.getTime()) ? undefined : { createdAt, id };
 }
 
 export class NotificationsRepository implements NotificationsRepo {
@@ -33,12 +33,12 @@ export class NotificationsRepository implements NotificationsRepo {
       .insert(notifications)
       .values(row)
       .onConflictDoNothing({ target: notifications.dedupeKey })
-      .returning()
-    return created
+      .returning();
+    return created;
   }
 
   async list(recipientUserId: string, opts: ListOptions): Promise<Page> {
-    const after = opts.cursor ? decodeCursor(opts.cursor) : undefined
+    const after = opts.cursor ? decodeCursor(opts.cursor) : undefined;
     const rows = await this.db
       .select()
       .from(notifications)
@@ -55,18 +55,18 @@ export class NotificationsRepository implements NotificationsRepo {
         ),
       )
       .orderBy(desc(notifications.createdAt), desc(notifications.id))
-      .limit(opts.limit + 1)
-    const items = rows.slice(0, opts.limit)
-    const last = items.at(-1)
-    return { items, nextCursor: rows.length > opts.limit && last ? encodeCursor(last) : null }
+      .limit(opts.limit + 1);
+    const items = rows.slice(0, opts.limit);
+    const last = items.at(-1);
+    return { items, nextCursor: rows.length > opts.limit && last ? encodeCursor(last) : null };
   }
 
   async unreadCount(recipientUserId: string): Promise<number> {
     const [row] = await this.db
       .select({ n: count() })
       .from(notifications)
-      .where(and(eq(notifications.recipientUserId, recipientUserId), isNull(notifications.readAt)))
-    return row?.n ?? 0
+      .where(and(eq(notifications.recipientUserId, recipientUserId), isNull(notifications.readAt)));
+    return row?.n ?? 0;
   }
 
   async findById(recipientUserId: string, id: string): Promise<Notification | undefined> {
@@ -74,8 +74,8 @@ export class NotificationsRepository implements NotificationsRepo {
       .select()
       .from(notifications)
       .where(and(eq(notifications.recipientUserId, recipientUserId), eq(notifications.id, id)))
-      .limit(1)
-    return row
+      .limit(1);
+    return row;
   }
 
   async markRead(recipientUserId: string, id: string, at: Date): Promise<Notification | undefined> {
@@ -89,8 +89,8 @@ export class NotificationsRepository implements NotificationsRepo {
           isNull(notifications.readAt),
         ),
       )
-      .returning()
-    return updated ?? (await this.findById(recipientUserId, id))
+      .returning();
+    return updated ?? (await this.findById(recipientUserId, id));
   }
 
   async markAllRead(recipientUserId: string, at: Date): Promise<number> {
@@ -98,7 +98,7 @@ export class NotificationsRepository implements NotificationsRepo {
       .update(notifications)
       .set({ readAt: at })
       .where(and(eq(notifications.recipientUserId, recipientUserId), isNull(notifications.readAt)))
-      .returning({ id: notifications.id })
-    return rows.length
+      .returning({ id: notifications.id });
+    return rows.length;
   }
 }

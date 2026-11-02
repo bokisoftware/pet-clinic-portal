@@ -1,6 +1,6 @@
-import type { AppointmentStatus } from '../api/types'
+import type { AppointmentStatus } from '../api/types';
 
-export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error'
+export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
 
 const STATUS_TONE: Record<AppointmentStatus, Tone> = {
   requested: 'warning',
@@ -8,18 +8,18 @@ const STATUS_TONE: Record<AppointmentStatus, Tone> = {
   completed: 'success',
   cancelled: 'neutral',
   no_show: 'error',
-}
+};
 
 export function appointmentStatusTone(status: AppointmentStatus): Tone {
-  return STATUS_TONE[status]
+  return STATUS_TONE[status];
 }
 
 export function appointmentStatusLabel(status: AppointmentStatus): string {
-  return status.replace('_', ' ')
+  return status.replace('_', ' ');
 }
 
 export function urgencyTone(urgency: string): Tone {
-  if (urgency === 'urgent') return 'error'
-  if (urgency === 'soon') return 'warning'
-  return 'neutral'
+  if (urgency === 'urgent') return 'error';
+  if (urgency === 'soon') return 'warning';
+  return 'neutral';
 }

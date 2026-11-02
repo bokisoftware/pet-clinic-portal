@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
-import type { RequestContext } from '../request-context.js'
-import { BudgetedProvider, type AiBudget } from './budgeted.provider.js'
-import type { ModelProvider } from './provider.js'
+import { describe, expect, it, vi } from 'vitest';
+import type { RequestContext } from '../request-context.js';
+import { BudgetedProvider, type AiBudget } from './budgeted.provider.js';
+import type { ModelProvider } from './provider.js';
 
 function provider(text: string, withRerank: boolean): ModelProvider {
   const base: ModelProvider = {
@@ -9,44 +9,44 @@ function provider(text: string, withRerank: boolean): ModelProvider {
     retrievalMaxDistance: 0.65,
     complete: vi.fn(async () => ({ text, usage: { inputTokens: 1, outputTokens: 1 } })),
     embed: vi.fn(async (texts: string[]) => texts.map(() => [text.length])),
-  }
+  };
   return withRerank
     ? { ...base, rerankMinScore: -2, rerank: vi.fn(async (_q, docs: string[]) => docs.map(() => 5)) }
-    : base
+    : base;
 }
 
 function budget(allowed: boolean): AiBudget {
-  return { allow: vi.fn(async () => allowed), spend: vi.fn(async () => undefined) }
+  return { allow: vi.fn(async () => allowed), spend: vi.fn(async () => undefined) };
 }
 
 describe('BudgetedProvider', () => {
   it('uses the real provider and spends the budget while it lasts', async () => {
-    const real = provider('real', true)
-    const limits = budget(true)
-    const context: RequestContext = { demoSessionId: 's', ipGroup: 'g', aiFallback: false }
-    const wrapped = new BudgetedProvider(real, provider('fake', false), limits, () => context)
-    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('real')
-    expect(await wrapped.rerank?.('q', ['a'])).toEqual([5])
-    expect(limits.spend).toHaveBeenCalledTimes(2)
-    expect(context.aiFallback).toBe(false)
-    expect(wrapped.name).toBe('openrouter')
-    expect(wrapped.retrievalMaxDistance).toBe(0.65)
-    expect(wrapped.rerankMinScore).toBe(-2)
-  })
+    const real = provider('real', true);
+    const limits = budget(true);
+    const context: RequestContext = { demoSessionId: 's', ipGroup: 'g', aiFallback: false };
+    const wrapped = new BudgetedProvider(real, provider('fake', false), limits, () => context);
+    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('real');
+    expect(await wrapped.rerank?.('q', ['a'])).toEqual([5]);
+    expect(limits.spend).toHaveBeenCalledTimes(2);
+    expect(context.aiFallback).toBe(false);
+    expect(wrapped.name).toBe('openrouter');
+    expect(wrapped.retrievalMaxDistance).toBe(0.65);
+    expect(wrapped.rerankMinScore).toBe(-2);
+  });
 
   it('answers from the fallback and flags the request once the budget is spent', async () => {
-    const context: RequestContext = { demoSessionId: 's', ipGroup: 'g', aiFallback: false }
+    const context: RequestContext = { demoSessionId: 's', ipGroup: 'g', aiFallback: false };
     const wrapped = new BudgetedProvider(
       provider('real', true),
       provider('fake', false),
       budget(false),
       () => context,
-    )
-    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('fake')
-    expect(await wrapped.embed(['x'], 'query')).toEqual([[4]])
-    expect(await wrapped.rerank?.('q', ['a', 'b'])).toEqual([0, 0])
-    expect(context.aiFallback).toBe(true)
-  })
+    );
+    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('fake');
+    expect(await wrapped.embed(['x'], 'query')).toEqual([[4]]);
+    expect(await wrapped.rerank?.('q', ['a', 'b'])).toEqual([0, 0]);
+    expect(context.aiFallback).toBe(true);
+  });
 
   it('has no reranker when the real provider has none', () => {
     const wrapped = new BudgetedProvider(
@@ -54,7 +54,7 @@ describe('BudgetedProvider', () => {
       provider('fake', false),
       budget(true),
       () => undefined,
-    )
-    expect(wrapped.rerank).toBeUndefined()
-  })
-})
+    );
+    expect(wrapped.rerank).toBeUndefined();
+  });
+});

@@ -1,13 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, ApiError, unwrap } from '../client'
-import { insightsApi } from '../insights'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, ApiError, unwrap } from '../client';
+import { insightsApi } from '../insights';
 
 async function orNullWhenUnknown<T>(load: () => Promise<T>): Promise<T | null> {
   try {
-    return await load()
+    return await load();
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null
-    throw error
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
 }
 
@@ -22,7 +22,7 @@ export function useAdminDemandForecast(clinicId: string) {
           }),
         ),
       ),
-  })
+  });
 }
 
 export function useAdminNoShowStats(clinicId: string) {
@@ -36,7 +36,7 @@ export function useAdminNoShowStats(clinicId: string) {
           }),
         ),
       ),
-  })
+  });
 }
 
 export function useAdminRetention(clinicId: string) {
@@ -50,18 +50,18 @@ export function useAdminRetention(clinicId: string) {
           }),
         ),
       ),
-  })
+  });
 }
 
 export function useClinicBriefing(clinicId: string) {
-  const queryClient = useQueryClient()
-  const key = ['admin', 'briefing', clinicId]
+  const queryClient = useQueryClient();
+  const key = ['admin', 'briefing', clinicId];
   const query = useQuery({
     queryKey: key,
     staleTime: 10 * 60 * 1000,
     queryFn: async () =>
       unwrap(await api.GET('/api/v1/admin/clinics/{id}/briefing', { params: { path: { id: clinicId } } })),
-  })
+  });
   const refresh = useMutation({
     mutationFn: async () =>
       unwrap(
@@ -70,6 +70,6 @@ export function useClinicBriefing(clinicId: string) {
         }),
       ),
     onSuccess: (briefing) => queryClient.setQueryData(key, briefing),
-  })
-  return { query, refresh }
+  });
+  return { query, refresh };
 }

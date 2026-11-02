@@ -1,1 +1,1 @@
-export { RecordExplainPanel } from './RecordExplainPanel'
+export { RecordExplainPanel } from './RecordExplainPanel';

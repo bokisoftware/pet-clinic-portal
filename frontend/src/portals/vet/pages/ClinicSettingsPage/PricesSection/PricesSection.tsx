@@ -1,23 +1,23 @@
-import './PricesSection.css'
-import { useEffect } from 'react'
-import { Controller, useFieldArray, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import InputAdornment from '@mui/material/InputAdornment'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import AddIcon from '@mui/icons-material/Add'
-import DeleteIcon from '@mui/icons-material/DeleteOutline'
-import type { PriceList, PriceListItem } from '../../../../../api/billing'
-import { usePriceList, useReplacePriceList } from '../../../../../api/hooks/usePriceList'
-import { ErrorState } from '../../../../../components/ErrorState'
-import { LoadingState } from '../../../../../components/LoadingState'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { useSaveBarForm } from '../../../../../lib/saveBarForm'
+import './PricesSection.css';
+import { useEffect } from 'react';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/DeleteOutline';
+import type { PriceList, PriceListItem } from '../../../../../api/billing';
+import { usePriceList, useReplacePriceList } from '../../../../../api/hooks/usePriceList';
+import { ErrorState } from '../../../../../components/ErrorState';
+import { LoadingState } from '../../../../../components/LoadingState';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
-type Row = { code: string; name: string; price: string }
-type Values = { items: Row[] }
+type Row = { code: string; name: string; price: string };
+type Values = { items: Row[] };
 
 export function toRows(list: PriceList): Values {
   return {
@@ -26,7 +26,7 @@ export function toRows(list: PriceList): Values {
       name: item.name,
       price: (Number(item.unitPriceCents) / 100).toFixed(2),
     })),
-  }
+  };
 }
 
 export function toItems(values: Values): PriceListItem[] {
@@ -34,26 +34,26 @@ export function toItems(values: Values): PriceListItem[] {
     code: row.code.trim().toUpperCase(),
     name: row.name.trim(),
     unitPriceCents: Math.round(Number(row.price) * 100),
-  }))
+  }));
 }
 
-type Props = { canEdit: boolean }
+type Props = { canEdit: boolean };
 
 export function PricesSection({ canEdit }: Props) {
-  const list = usePriceList()
-  const replace = useReplacePriceList()
-  const form = useForm<Values>({ defaultValues: { items: [] } })
-  const rows = useFieldArray({ control: form.control, name: 'items' })
+  const list = usePriceList();
+  const replace = useReplacePriceList();
+  const form = useForm<Values>({ defaultValues: { items: [] } });
+  const rows = useFieldArray({ control: form.control, name: 'items' });
 
   useEffect(() => {
-    if (list.data && !form.formState.isDirty) form.reset(toRows(list.data))
-  }, [list.data, form])
+    if (list.data && !form.formState.isDirty) form.reset(toRows(list.data));
+  }, [list.data, form]);
 
   useSaveBarForm('prices', form, async (values) => {
-    await replace.mutateAsync(toItems(values))
-  })
+    await replace.mutateAsync(toItems(values));
+  });
 
-  const currency = list.data?.currency ?? 'EUR'
+  const currency = list.data?.currency ?? 'EUR';
 
   return (
     <SettingsSection
@@ -146,5 +146,5 @@ export function PricesSection({ canEdit }: Props) {
         </Stack>
       )}
     </SettingsSection>
-  )
+  );
 }

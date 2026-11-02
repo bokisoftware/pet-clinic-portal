@@ -124,4 +124,4 @@ module.exports = {
     },
     reporterOptions: { text: { highlightFocused: true } },
   },
-}
+};

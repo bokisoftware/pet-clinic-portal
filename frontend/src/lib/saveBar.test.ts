@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
-import { dirtyIdsOf, sameIds, type SaveBarSection } from './saveBar'
+import { describe, expect, it } from 'vitest';
+import { dirtyIdsOf, sameIds, type SaveBarSection } from './saveBar';
 
 function section(dirty: boolean): SaveBarSection {
-  return { dirty, save: async () => true, discard: () => undefined }
+  return { dirty, save: async () => true, discard: () => undefined };
 }
 
 describe('save bar bookkeeping', () => {
@@ -11,15 +11,15 @@ describe('save bar bookkeeping', () => {
       ['prices', section(true)],
       ['hours', section(false)],
       ['general', section(true)],
-    ])
-    expect(dirtyIdsOf(sections)).toEqual(['general', 'prices'])
-    expect(dirtyIdsOf(new Map())).toEqual([])
-  })
+    ]);
+    expect(dirtyIdsOf(sections)).toEqual(['general', 'prices']);
+    expect(dirtyIdsOf(new Map())).toEqual([]);
+  });
 
   it('compares id lists by order and length', () => {
-    expect(sameIds(['a', 'b'], ['a', 'b'])).toBe(true)
-    expect(sameIds(['a', 'b'], ['b', 'a'])).toBe(false)
-    expect(sameIds(['a'], ['a', 'b'])).toBe(false)
-    expect(sameIds([], [])).toBe(true)
-  })
-})
+    expect(sameIds(['a', 'b'], ['a', 'b'])).toBe(true);
+    expect(sameIds(['a', 'b'], ['b', 'a'])).toBe(false);
+    expect(sameIds(['a'], ['a', 'b'])).toBe(false);
+    expect(sameIds([], [])).toBe(true);
+  });
+});

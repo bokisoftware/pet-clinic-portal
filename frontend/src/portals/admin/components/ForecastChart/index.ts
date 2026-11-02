@@ -1,1 +1,1 @@
-export { ForecastChart } from './ForecastChart'
+export { ForecastChart } from './ForecastChart';

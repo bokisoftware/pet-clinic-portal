@@ -1,1 +1,1 @@
-export { RecordTimeline } from './RecordTimeline'
+export { RecordTimeline } from './RecordTimeline';

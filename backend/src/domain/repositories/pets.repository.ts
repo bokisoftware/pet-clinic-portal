@@ -1,19 +1,19 @@
-import { and, count, desc, eq, gte, isNull, lt } from 'drizzle-orm'
-import type { Db } from '../db.js'
-import { clinics } from '../schema/clinics.js'
-import { owners, type Owner } from '../schema/owners.js'
-import { pets, type NewPet, type Pet } from '../schema/pets.js'
-import { users } from '../schema/users.js'
-import { inClinic } from './_scoped.js'
-import { portalActive } from './owners.repository.js'
+import { and, count, desc, eq, gte, isNull, lt } from 'drizzle-orm';
+import type { Db } from '../db.js';
+import { clinics } from '../schema/clinics.js';
+import { owners, type Owner } from '../schema/owners.js';
+import { pets, type NewPet, type Pet } from '../schema/pets.js';
+import { users } from '../schema/users.js';
+import { inClinic } from './_scoped.js';
+import { portalActive } from './owners.repository.js';
 
 export type PatientRow = {
-  pet: Pet
-  owner: Owner
-  ownerDisplayName: string
-  ownerEmail: string
-  ownerPortalActive: boolean
-}
+  pet: Pet;
+  owner: Owner;
+  ownerDisplayName: string;
+  ownerEmail: string;
+  ownerPortalActive: boolean;
+};
 
 const patientColumns = {
   pet: pets,
@@ -21,28 +21,28 @@ const patientColumns = {
   ownerDisplayName: users.displayName,
   ownerEmail: users.email,
   ownerPortalActive: portalActive,
-}
+};
 
-export type ClinicPatientCount = { clinicId: string; clinicName: string; count: number }
+export type ClinicPatientCount = { clinicId: string; clinicName: string; count: number };
 
 export interface PetsRepo {
-  create(row: NewPet): Promise<Pet>
-  findById(clinicId: string, petId: string): Promise<Pet | undefined>
-  findByMicrochip(clinicId: string, microchip: string): Promise<Pet | undefined>
-  listByOwner(clinicId: string, ownerId: string, opts?: { includeArchived?: boolean }): Promise<Pet[]>
-  listPatients(clinicId: string, opts?: { includeArchived?: boolean }): Promise<PatientRow[]>
-  findPatient(clinicId: string, petId: string): Promise<PatientRow | undefined>
-  update(clinicId: string, petId: string, patch: Partial<NewPet>): Promise<Pet | undefined>
-  countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]>
+  create(row: NewPet): Promise<Pet>;
+  findById(clinicId: string, petId: string): Promise<Pet | undefined>;
+  findByMicrochip(clinicId: string, microchip: string): Promise<Pet | undefined>;
+  listByOwner(clinicId: string, ownerId: string, opts?: { includeArchived?: boolean }): Promise<Pet[]>;
+  listPatients(clinicId: string, opts?: { includeArchived?: boolean }): Promise<PatientRow[]>;
+  findPatient(clinicId: string, petId: string): Promise<PatientRow | undefined>;
+  update(clinicId: string, petId: string, patch: Partial<NewPet>): Promise<Pet | undefined>;
+  countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]>;
 }
 
 export class PetsRepository implements PetsRepo {
   constructor(private readonly db: Db) {}
 
   async create(row: NewPet): Promise<Pet> {
-    const [created] = await this.db.insert(pets).values(row).returning()
-    if (!created) throw new Error('insert returned no row')
-    return created
+    const [created] = await this.db.insert(pets).values(row).returning();
+    if (!created) throw new Error('insert returned no row');
+    return created;
   }
 
   async findById(clinicId: string, petId: string): Promise<Pet | undefined> {
@@ -50,8 +50,8 @@ export class PetsRepository implements PetsRepo {
       .select()
       .from(pets)
       .where(inClinic(pets, clinicId, eq(pets.id, petId)))
-      .limit(1)
-    return row
+      .limit(1);
+    return row;
   }
 
   async findByMicrochip(clinicId: string, microchip: string): Promise<Pet | undefined> {
@@ -59,8 +59,8 @@ export class PetsRepository implements PetsRepo {
       .select()
       .from(pets)
       .where(inClinic(pets, clinicId, eq(pets.microchip, microchip)))
-      .limit(1)
-    return row
+      .limit(1);
+    return row;
   }
 
   async listByOwner(
@@ -79,7 +79,7 @@ export class PetsRepository implements PetsRepo {
           opts.includeArchived ? undefined : isNull(pets.archivedAt),
         ),
       )
-      .orderBy(pets.name)
+      .orderBy(pets.name);
   }
 
   async listPatients(clinicId: string, opts: { includeArchived?: boolean } = {}): Promise<PatientRow[]> {
@@ -89,8 +89,8 @@ export class PetsRepository implements PetsRepo {
       .innerJoin(owners, eq(owners.id, pets.ownerId))
       .innerJoin(users, eq(users.id, owners.userId))
       .where(inClinic(pets, clinicId, opts.includeArchived ? undefined : isNull(pets.archivedAt)))
-      .orderBy(pets.name, desc(pets.createdAt))
-    return rows
+      .orderBy(pets.name, desc(pets.createdAt));
+    return rows;
   }
 
   async findPatient(clinicId: string, petId: string): Promise<PatientRow | undefined> {
@@ -100,8 +100,8 @@ export class PetsRepository implements PetsRepo {
       .innerJoin(owners, eq(owners.id, pets.ownerId))
       .innerJoin(users, eq(users.id, owners.userId))
       .where(inClinic(pets, clinicId, eq(pets.id, petId)))
-      .limit(1)
-    return row
+      .limit(1);
+    return row;
   }
 
   async update(clinicId: string, petId: string, patch: Partial<NewPet>): Promise<Pet | undefined> {
@@ -109,8 +109,8 @@ export class PetsRepository implements PetsRepo {
       .update(pets)
       .set(patch)
       .where(inClinic(pets, clinicId, eq(pets.id, petId)))
-      .returning()
-    return updated
+      .returning();
+    return updated;
   }
 
   async countByClinicForAdmin(from: Date | undefined, to: Date | undefined): Promise<ClinicPatientCount[]> {
@@ -126,7 +126,7 @@ export class PetsRepository implements PetsRepo {
         ),
       )
       .groupBy(clinics.id, clinics.name)
-      .orderBy(clinics.name)
-    return rows.map((r) => ({ clinicId: r.clinicId, clinicName: r.clinicName, count: r.n }))
+      .orderBy(clinics.name);
+    return rows.map((r) => ({ clinicId: r.clinicId, clinicName: r.clinicName, count: r.n }));
   }
 }

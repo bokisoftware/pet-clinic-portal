@@ -1,5 +1,5 @@
-import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { records } from './records.js'
+import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { records } from './records.js';
 
 export const recordExplanations = pgTable('record_explanations', {
   recordId: uuid('record_id')
@@ -8,7 +8,7 @@ export const recordExplanations = pgTable('record_explanations', {
   text: text('text').notNull(),
   model: text('model').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-})
+});
 
-export type RecordExplanationRow = typeof recordExplanations.$inferSelect
-export type NewRecordExplanation = typeof recordExplanations.$inferInsert
+export type RecordExplanationRow = typeof recordExplanations.$inferSelect;
+export type NewRecordExplanation = typeof recordExplanations.$inferInsert;

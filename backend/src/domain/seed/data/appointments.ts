@@ -5,53 +5,53 @@ import {
   toZonedParts,
   zonedDateIso,
   zonedTimeToUtc,
-} from '../../../common/time.js'
-import type { NewAppointment } from '../../schema/appointments.js'
-import type { OpeningHours } from '../../schema/clinics.js'
-import { must, type Manifest } from '../manifest.js'
-import { clinicRows } from './clinics.js'
+} from '../../../common/time.js';
+import type { NewAppointment } from '../../schema/appointments.js';
+import type { OpeningHours } from '../../schema/clinics.js';
+import { must, type Manifest } from '../manifest.js';
+import { clinicRows } from './clinics.js';
 
-type ClinicInfo = { id: string; timezone: string; openingHours: OpeningHours }
+type ClinicInfo = { id: string; timezone: string; openingHours: OpeningHours };
 
 function clinicsByKey(m: Manifest): Record<string, ClinicInfo> {
-  const rows = clinicRows(m)
-  const out: Record<string, ClinicInfo> = {}
+  const rows = clinicRows(m);
+  const out: Record<string, ClinicInfo> = {};
   for (const [key, c] of Object.entries(m.clinics)) {
-    const row = rows.find((r) => r.id === c.id)
-    if (!row) throw new Error(`seed: clinic row for ${key} missing`)
-    out[key] = { id: c.id, timezone: row.timezone, openingHours: row.openingHours }
+    const row = rows.find((r) => r.id === c.id);
+    if (!row) throw new Error(`seed: clinic row for ${key} missing`);
+    out[key] = { id: c.id, timezone: row.timezone, openingHours: row.openingHours };
   }
-  return out
+  return out;
 }
 
 function isOpenOn(clinic: ClinicInfo, dateIso: string): boolean {
-  const noon = zonedTimeToUtc(dateIso, '12:00', clinic.timezone)
-  return clinic.openingHours[toZonedParts(noon, clinic.timezone).weekday] !== null
+  const noon = zonedTimeToUtc(dateIso, '12:00', clinic.timezone);
+  return clinic.openingHours[toZonedParts(noon, clinic.timezone).weekday] !== null;
 }
 
 export function businessDayAt(clinic: ClinicInfo, now: Date, n: number, time: string): Date {
-  let date = zonedDateIso(now, clinic.timezone)
-  let remaining = n
+  let date = zonedDateIso(now, clinic.timezone);
+  let remaining = n;
   while (remaining > 0) {
-    date = addDaysIso(date, 1)
-    if (isOpenOn(clinic, date)) remaining--
+    date = addDaysIso(date, 1);
+    if (isOpenOn(clinic, date)) remaining--;
   }
-  return zonedTimeToUtc(date, time, clinic.timezone)
+  return zonedTimeToUtc(date, time, clinic.timezone);
 }
 
 export function dayOffsetAt(clinic: ClinicInfo, now: Date, days: number, time: string): Date {
-  return zonedTimeToUtc(zonedDateIso(addDays(now, days), clinic.timezone), time, clinic.timezone)
+  return zonedTimeToUtc(zonedDateIso(addDays(now, days), clinic.timezone), time, clinic.timezone);
 }
 
 export function appointmentRows(m: Manifest, now: Date): NewAppointment[] {
-  const id = (key: string) => must(m.appointments, key, 'appointments')
-  const pet = (key: string) => must(m.pets, key, 'pets').id
-  const user = (key: string) => must(m.users, key, 'users').id
-  const clinics = clinicsByKey(m)
-  const north = must(clinics, 'northPaws', 'clinics')
-  const south = must(clinics, 'southTails', 'clinics')
+  const id = (key: string) => must(m.appointments, key, 'appointments');
+  const pet = (key: string) => must(m.pets, key, 'pets').id;
+  const user = (key: string) => must(m.users, key, 'users').id;
+  const clinics = clinicsByKey(m);
+  const north = must(clinics, 'northPaws', 'clinics');
+  const south = must(clinics, 'southTails', 'clinics');
 
-  const slot = (startsAt: Date, minutes: number) => ({ startsAt, endsAt: addMinutes(startsAt, minutes) })
+  const slot = (startsAt: Date, minutes: number) => ({ startsAt, endsAt: addMinutes(startsAt, minutes) });
 
   return [
     {
@@ -136,5 +136,5 @@ export function appointmentRows(m: Manifest, now: Date): NewAppointment[] {
       status: 'completed',
       reason: 'Limping',
     },
-  ]
+  ];
 }

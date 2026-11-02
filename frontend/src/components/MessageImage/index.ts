@@ -1,1 +1,1 @@
-export { MessageImage } from './MessageImage'
+export { MessageImage } from './MessageImage';

@@ -1,9 +1,9 @@
-import { formatDay, formatWhen } from '../../../common/notify-text.js'
-import { addDays, zonedTimeHm } from '../../../common/time.js'
-import type { NewAppointment } from '../../schema/appointments.js'
-import type { NewNotification } from '../../schema/notifications.js'
-import type { NewRecord } from '../../schema/records.js'
-import { must, type Manifest } from '../manifest.js'
+import { formatDay, formatWhen } from '../../../common/notify-text.js';
+import { addDays, zonedTimeHm } from '../../../common/time.js';
+import type { NewAppointment } from '../../schema/appointments.js';
+import type { NewNotification } from '../../schema/notifications.js';
+import type { NewRecord } from '../../schema/records.js';
+import { must, type Manifest } from '../manifest.js';
 
 export function notificationRows(
   m: Manifest,
@@ -11,28 +11,28 @@ export function notificationRows(
   appointments: NewAppointment[],
   records: NewRecord[],
 ): NewNotification[] {
-  const id = (key: string) => must(m.notifications, key, 'notifications')
-  const user = (key: string) => must(m.users, key, 'users').id
-  const clinic = (key: string) => must(m.clinics, key, 'clinics').id
-  const pet = (key: string) => must(m.pets, key, 'pets')
+  const id = (key: string) => must(m.notifications, key, 'notifications');
+  const user = (key: string) => must(m.users, key, 'users').id;
+  const clinic = (key: string) => must(m.clinics, key, 'clinics').id;
+  const pet = (key: string) => must(m.pets, key, 'pets');
   const appointment = (key: string) => {
-    const row = appointments.find((a) => a.id === must(m.appointments, key, 'appointments'))
-    if (!row) throw new Error(`seed: appointment ${key} missing`)
-    return row
-  }
+    const row = appointments.find((a) => a.id === must(m.appointments, key, 'appointments'));
+    if (!row) throw new Error(`seed: appointment ${key} missing`);
+    return row;
+  };
   const record = (key: string) => {
-    const row = records.find((r) => r.id === must(m.records, key, 'records'))
-    if (!row) throw new Error(`seed: record ${key} missing`)
-    return row
-  }
-  const dueDay = (r: NewRecord) => formatDay('nextDueAt' in r.data ? (r.data.nextDueAt ?? '') : '')
+    const row = records.find((r) => r.id === must(m.records, key, 'records'));
+    if (!row) throw new Error(`seed: record ${key} missing`);
+    return row;
+  };
+  const dueDay = (r: NewRecord) => formatDay('nextDueAt' in r.data ? (r.data.nextDueAt ?? '') : '');
 
-  const maxFollowUp = appointment('maxFollowUpRequested')
-  const rockyRabiesAppt = appointment('rockyRabiesRequested')
-  const lunaCheckup = appointment('lunaCheckupConfirmed')
-  const maxEar = appointment('maxEarCompleted')
-  const maxRabies = record('maxRabies')
-  const rockyRabies = record('rockyRabies')
+  const maxFollowUp = appointment('maxFollowUpRequested');
+  const rockyRabiesAppt = appointment('rockyRabiesRequested');
+  const lunaCheckup = appointment('lunaCheckupConfirmed');
+  const maxEar = appointment('maxEarCompleted');
+  const maxRabies = record('maxRabies');
+  const rockyRabies = record('rockyRabies');
 
   return [
     {
@@ -115,5 +115,5 @@ export function notificationRows(
       readAt: addDays(now, -13),
       createdAt: addDays(now, -14),
     },
-  ]
+  ];
 }

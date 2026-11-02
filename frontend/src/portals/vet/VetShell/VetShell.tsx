@@ -1,20 +1,20 @@
-import './VetShell.css'
-import { useClinic } from '../../../api/hooks/useClinics'
-import { useAuth } from '../../../auth/useAuth'
-import ScheduleIcon from '@mui/icons-material/CalendarMonthOutlined'
-import PatientsIcon from '@mui/icons-material/PetsOutlined'
-import SettingsIcon from '@mui/icons-material/SettingsOutlined'
-import TodayIcon from '@mui/icons-material/TodayOutlined'
-import BillingIcon from '@mui/icons-material/ReceiptLongOutlined'
-import InboxIcon from '@mui/icons-material/InboxOutlined'
-import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations'
-import { AppShell } from '../../../components/AppShell'
+import './VetShell.css';
+import { useClinic } from '../../../api/hooks/useClinics';
+import { useAuth } from '../../../auth/useAuth';
+import ScheduleIcon from '@mui/icons-material/CalendarMonthOutlined';
+import PatientsIcon from '@mui/icons-material/PetsOutlined';
+import SettingsIcon from '@mui/icons-material/SettingsOutlined';
+import TodayIcon from '@mui/icons-material/TodayOutlined';
+import BillingIcon from '@mui/icons-material/ReceiptLongOutlined';
+import InboxIcon from '@mui/icons-material/InboxOutlined';
+import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations';
+import { AppShell } from '../../../components/AppShell';
 
 export function VetShell() {
-  const { user } = useAuth()
-  const clinic = useClinic(user?.clinicSlug ?? undefined)
-  const unread = useUnreadConversations()
-  useConversationUpdates()
+  const { user } = useAuth();
+  const clinic = useClinic(user?.clinicSlug ?? undefined);
+  const unread = useUnreadConversations();
+  useConversationUpdates();
   return (
     <div className="vet-shell">
       <AppShell
@@ -37,5 +37,5 @@ export function VetShell() {
         ]}
       />
     </div>
-  )
+  );
 }

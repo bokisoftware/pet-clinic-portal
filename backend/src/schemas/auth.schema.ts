@@ -1,7 +1,7 @@
-import { Type } from '@sinclair/typebox'
-import { ClinicSlug, Id, Nullable } from './common.schema.js'
+import { Type } from '@sinclair/typebox';
+import { ClinicSlug, Id, Nullable } from './common.schema.js';
 
-export const RoleSchema = Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')])
+export const RoleSchema = Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]);
 
 export const RegisterBody = Type.Object({
   clinicSlug: ClinicSlug,
@@ -9,7 +9,7 @@ export const RegisterBody = Type.Object({
   password: Type.String({ minLength: 8, maxLength: 128 }),
   displayName: Type.String({ minLength: 1, maxLength: 120 }),
   phone: Type.String({ minLength: 3, maxLength: 40 }),
-})
+});
 
 export const SignupBody = Type.Object({
   clinicName: Type.String({ minLength: 2, maxLength: 120 }),
@@ -18,16 +18,16 @@ export const SignupBody = Type.Object({
   displayName: Type.String({ minLength: 1, maxLength: 120 }),
   email: Type.String({ format: 'email', maxLength: 254 }),
   password: Type.String({ minLength: 8, maxLength: 128 }),
-})
+});
 
-const DateOrderSchema = Type.Union([Type.Literal('dmy'), Type.Literal('mdy'), Type.Literal('ymd')])
-const HourCycleSchema = Type.Union([Type.Literal('h12'), Type.Literal('h23')])
+const DateOrderSchema = Type.Union([Type.Literal('dmy'), Type.Literal('mdy'), Type.Literal('ymd')]);
+const HourCycleSchema = Type.Union([Type.Literal('h12'), Type.Literal('h23')]);
 
 export const PreferencesSchema = Type.Object({
   timeZone: Nullable(Type.String()),
   dateOrder: Nullable(DateOrderSchema),
   hourCycle: Nullable(HourCycleSchema),
-})
+});
 
 export const UpdateProfileBody = Type.Object(
   {
@@ -45,28 +45,28 @@ export const UpdateProfileBody = Type.Object(
     ),
   },
   { minProperties: 1 },
-)
+);
 
 export const ChangePasswordBody = Type.Object({
   currentPassword: Type.String({ minLength: 1, maxLength: 128 }),
   newPassword: Type.String({ minLength: 8, maxLength: 128 }),
-})
+});
 
 export const ActivateBody = Type.Object({
   token: Type.String({ minLength: 20, maxLength: 100 }),
   password: Type.String({ minLength: 8, maxLength: 128 }),
-})
+});
 
 export const LoginBody = Type.Object({
   clinicSlug: Type.Optional(ClinicSlug),
   as: Type.Optional(Type.Union([Type.Literal('vet'), Type.Literal('admin')])),
   email: Type.String({ format: 'email', maxLength: 254 }),
   password: Type.String({ minLength: 1, maxLength: 128 }),
-})
+});
 
 export const SwitchRoleBody = Type.Object({
   role: Type.Union([Type.Literal('vet'), Type.Literal('admin')]),
-})
+});
 
 export const MeResponse = Type.Object(
   {
@@ -83,11 +83,11 @@ export const MeResponse = Type.Object(
     demo: Type.Boolean(),
   },
   { $id: 'Me' },
-)
+);
 
 export const AuthResponse = Type.Object({
   accessToken: Type.String(),
   user: MeResponse,
-})
+});
 
-export const LogoutResponse = Type.Object({ ok: Type.Literal(true) })
+export const LogoutResponse = Type.Object({ ok: Type.Literal(true) });

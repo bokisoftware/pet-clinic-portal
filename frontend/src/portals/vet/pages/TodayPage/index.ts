@@ -1,1 +1,1 @@
-export { TodayPage } from './TodayPage'
+export { TodayPage } from './TodayPage';

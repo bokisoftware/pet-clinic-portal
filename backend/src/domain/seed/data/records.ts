@@ -1,22 +1,22 @@
-import { addDays } from '../../../common/time.js'
-import type { NewRecord } from '../../schema/records.js'
-import { must, type Manifest } from '../manifest.js'
+import { addDays } from '../../../common/time.js';
+import type { NewRecord } from '../../schema/records.js';
+import { must, type Manifest } from '../manifest.js';
 
-const dateOnly = (d: Date) => d.toISOString().slice(0, 10)
+const dateOnly = (d: Date) => d.toISOString().slice(0, 10);
 
 export function recordRows(m: Manifest, now: Date): NewRecord[] {
-  const id = (key: string) => must(m.records, key, 'records')
-  const pet = (key: string) => must(m.pets, key, 'pets')
-  const user = (key: string) => must(m.users, key, 'users').id
-  const clinic = (key: string) => must(m.clinics, key, 'clinics').id
-  const at = (days: number) => addDays(now, days)
+  const id = (key: string) => must(m.records, key, 'records');
+  const pet = (key: string) => must(m.pets, key, 'pets');
+  const user = (key: string) => must(m.users, key, 'users').id;
+  const clinic = (key: string) => must(m.clinics, key, 'clinics').id;
+  const at = (days: number) => addDays(now, days);
 
-  const north = clinic('northPaws')
-  const south = clinic('southTails')
-  const max = pet('max').id
-  const luna = pet('luna').id
-  const rocky = pet('rocky').id
-  const biscuit = pet('biscuit').id
+  const north = clinic('northPaws');
+  const south = clinic('southTails');
+  const max = pet('max').id;
+  const luna = pet('luna').id;
+  const rocky = pet('rocky').id;
+  const biscuit = pet('biscuit').id;
 
   return [
     {
@@ -176,5 +176,5 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       occurredAt: at(-3),
       data: { text: 'Started eating hay again' },
     },
-  ]
+  ];
 }

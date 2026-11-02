@@ -1,51 +1,58 @@
-import bcrypt from 'bcryptjs'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js'
-import { FakeClock } from '../../test/fakes/clock.js'
-import { FakeRateLimitsRepository } from '../../test/fakes/rate-limits.repository.js'
-import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js'
-import { FakeUsersRepository } from '../../test/fakes/users.repository.js'
-import { TokenService } from '../common/auth.js'
+import bcrypt from 'bcryptjs';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js';
+import { FakeClock } from '../../test/fakes/clock.js';
+import { FakeRateLimitsRepository } from '../../test/fakes/rate-limits.repository.js';
+import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js';
+import { FakeUsersRepository } from '../../test/fakes/users.repository.js';
+import { TokenService } from '../common/auth.js';
 import {
   ConflictError,
   ForbiddenError,
   RateLimitError,
   UnauthorizedError,
   ValidationError,
-} from '../common/errors.js'
+} from '../common/errors.js';
 import {
   AuthService,
   FAILED_LOGIN_WINDOW_MS,
   MAX_FAILED_LOGINS,
   MAX_SIGNUPS_PER_WINDOW,
   slugFromName,
-} from './auth.service.js'
+} from './auth.service.js';
 
-const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' }
-const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null }
+const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' };
+const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
 
 describe('AuthService', () => {
-  let users: FakeUsersRepository
-  let owners: FakeOwnersRepository
-  let clinics: FakeClinicsRepository
-  let tokens: TokenService
-  let service: AuthService
-  let clinicA: string
-  let clinicB: string
+  let users: FakeUsersRepository;
+  let owners: FakeOwnersRepository;
+  let clinics: FakeClinicsRepository;
+  let tokens: TokenService;
+  let service: AuthService;
+  let clinicA: string;
+  let clinicB: string;
 
   beforeEach(async () => {
-    users = new FakeUsersRepository()
-    owners = new FakeOwnersRepository(users)
-    clinics = new FakeClinicsRepository()
-    clinics.users = users
-    tokens = new TokenService(jwt)
-    service = new AuthService(users, owners, clinics, tokens, new FakeClock(), new FakeRateLimitsRepository())
+    users = new FakeUsersRepository();
+    owners = new FakeOwnersRepository(users);
+    clinics = new FakeClinicsRepository();
+    clinics.users = users;
+    tokens = new TokenService(jwt);
+    service = new AuthService(
+      users,
+      owners,
+      clinics,
+      tokens,
+      new FakeClock(),
+      new FakeRateLimitsRepository(),
+    );
     clinicA = (
       await clinics.create({ slug: 'a', name: 'A', address: '', timezone: 'UTC', openingHours: hours })
-    ).id
+    ).id;
     clinicB = (
       await clinics.create({ slug: 'b', name: 'B', address: '', timezone: 'UTC', openingHours: hours })
-    ).id
+    ).id;
     await clinics.create({
       slug: 'closed',
       name: 'C',
@@ -53,15 +60,15 @@ describe('AuthService', () => {
       timezone: 'UTC',
       openingHours: hours,
       isActive: false,
-    })
+    });
     await users.create({
       clinicId: null,
       email: 'admin@x.com',
       passwordHash: await bcrypt.hash('Passw0rd!', 4),
       role: 'admin',
       displayName: 'Admin',
-    })
-  })
+    });
+  });
 
   const register = (over: Partial<Parameters<AuthService['register']>[0]> = {}) =>
     service.register({
@@ -71,68 +78,68 @@ describe('AuthService', () => {
       displayName: 'Mia',
       phone: '+1',
       ...over,
-    })
+    });
 
   describe('register', () => {
     it('creates an owner account in the clinic named by slug, with the clinic in the token', async () => {
-      const result = await register()
-      expect(result.user.role).toBe('owner')
-      expect(result.user.clinicId).toBe(clinicA)
-      expect(result.user.clinicSlug).toBe('a')
-      expect(result.user.email).toBe('mia@example.com')
+      const result = await register();
+      expect(result.user.role).toBe('owner');
+      expect(result.user.clinicId).toBe(clinicA);
+      expect(result.user.clinicSlug).toBe('a');
+      expect(result.user.email).toBe('mia@example.com');
       expect(tokens.verifyAccess(result.accessToken)).toEqual({
         sub: result.user.id,
         role: 'owner',
         clinicId: clinicA,
         ver: 0,
-      })
-      expect(owners.rows).toHaveLength(1)
-      expect(owners.rows[0]?.clinicId).toBe(clinicA)
-    })
+      });
+      expect(owners.rows).toHaveLength(1);
+      expect(owners.rows[0]?.clinicId).toBe(clinicA);
+    });
 
     it('the same email at a second clinic creates a separate account', async () => {
-      const first = await register({ clinicSlug: 'a' })
-      const second = await register({ clinicSlug: 'b' })
-      expect(second.user.id).not.toBe(first.user.id)
-      expect(second.user.clinicId).toBe(clinicB)
-    })
+      const first = await register({ clinicSlug: 'a' });
+      const second = await register({ clinicSlug: 'b' });
+      expect(second.user.id).not.toBe(first.user.id);
+      expect(second.user.clinicId).toBe(clinicB);
+    });
 
     it('the same email at the same clinic is rejected with ConflictError', async () => {
-      await register()
-      await expect(register()).rejects.toBeInstanceOf(ConflictError)
-    })
+      await register();
+      await expect(register()).rejects.toBeInstanceOf(ConflictError);
+    });
 
     it('an unknown or inactive clinic is rejected with ValidationError', async () => {
-      await expect(register({ clinicSlug: 'nope' })).rejects.toBeInstanceOf(ValidationError)
-      await expect(register({ clinicSlug: 'closed' })).rejects.toBeInstanceOf(ValidationError)
-    })
+      await expect(register({ clinicSlug: 'nope' })).rejects.toBeInstanceOf(ValidationError);
+      await expect(register({ clinicSlug: 'closed' })).rejects.toBeInstanceOf(ValidationError);
+    });
 
     it('stores a bcrypt hash, never the password', async () => {
-      await register()
-      const stored = users.rows.find((u) => u.email === 'mia@example.com')
-      expect(stored?.passwordHash).not.toBe('Passw0rd!')
-      expect(await bcrypt.compare('Passw0rd!', stored?.passwordHash ?? '')).toBe(true)
-    })
-  })
+      await register();
+      const stored = users.rows.find((u) => u.email === 'mia@example.com');
+      expect(stored?.passwordHash).not.toBe('Passw0rd!');
+      expect(await bcrypt.compare('Passw0rd!', stored?.passwordHash ?? '')).toBe(true);
+    });
+  });
 
   describe('regional preferences', () => {
     it('stores a canonical time zone, a date order and a clock, and clears them again', async () => {
-      const mia = await register()
+      const mia = await register();
       const me = await service.updateProfile(mia.user.id, {
         preferences: { timeZone: 'europe/belgrade', dateOrder: 'dmy', hourCycle: 'h23' },
-      })
-      expect(me.preferences).toEqual({ timeZone: 'Europe/Belgrade', dateOrder: 'dmy', hourCycle: 'h23' })
-      const partly = await service.updateProfile(mia.user.id, { preferences: { timeZone: null } })
-      expect(partly.preferences).toEqual({ timeZone: null, dateOrder: 'dmy', hourCycle: 'h23' })
+      });
+      expect(me.preferences).toEqual({ timeZone: 'Europe/Belgrade', dateOrder: 'dmy', hourCycle: 'h23' });
+      const partly = await service.updateProfile(mia.user.id, { preferences: { timeZone: null } });
+      expect(partly.preferences).toEqual({ timeZone: null, dateOrder: 'dmy', hourCycle: 'h23' });
       const cleared = await service.updateProfile(mia.user.id, {
         preferences: { dateOrder: null, hourCycle: null },
-      })
-      expect(cleared.preferences).toEqual({ timeZone: null, dateOrder: null, hourCycle: null })
+      });
+      expect(cleared.preferences).toEqual({ timeZone: null, dateOrder: null, hourCycle: null });
       await expect(
         service.updateProfile(mia.user.id, { preferences: { timeZone: 'Mars/Olympus' } }),
-      ).rejects.toBeInstanceOf(ValidationError)
-    })
-  })
+      ).rejects.toBeInstanceOf(ValidationError);
+    });
+  });
 
   describe('vet who is also an administrator', () => {
     const addVet = async (isAdmin: boolean) =>
@@ -143,145 +150,145 @@ describe('AuthService', () => {
         role: 'vet',
         displayName: 'Dr. Dual',
         isAdmin,
-      })
+      });
 
     it('logs in as a vet by default and as an admin when asked, and switches both ways', async () => {
-      await addVet(true)
-      const asVet = await service.login({ email: 'dual@x.com', password: 'Passw0rd!' })
-      expect(asVet.user).toMatchObject({ role: 'vet', roles: ['vet', 'admin'], clinicSlug: 'a' })
-      expect(tokens.verifyAccess(asVet.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA })
+      await addVet(true);
+      const asVet = await service.login({ email: 'dual@x.com', password: 'Passw0rd!' });
+      expect(asVet.user).toMatchObject({ role: 'vet', roles: ['vet', 'admin'], clinicSlug: 'a' });
+      expect(tokens.verifyAccess(asVet.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA });
 
-      const asAdmin = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' })
-      expect(asAdmin.user.role).toBe('admin')
+      const asAdmin = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' });
+      expect(asAdmin.user.role).toBe('admin');
       expect(tokens.verifyAccess(asAdmin.accessToken)).toEqual({
         sub: asAdmin.user.id,
         role: 'admin',
         ver: 0,
-      })
-      const refreshed = await service.refresh(asAdmin.refreshToken)
-      expect(refreshed.user.role).toBe('admin')
+      });
+      const refreshed = await service.refresh(asAdmin.refreshToken);
+      expect(refreshed.user.role).toBe('admin');
 
-      const back = await service.switchRole(asAdmin.user.id, 'vet')
-      expect(tokens.verifyAccess(back.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA })
-      expect((await service.refresh(back.refreshToken)).user.role).toBe('vet')
-      expect((await service.me(back.user.id, 'admin')).role).toBe('admin')
-    })
+      const back = await service.switchRole(asAdmin.user.id, 'vet');
+      expect(tokens.verifyAccess(back.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA });
+      expect((await service.refresh(back.refreshToken)).user.role).toBe('vet');
+      expect((await service.me(back.user.id, 'admin')).role).toBe('admin');
+    });
 
     it('refuses the admin role to a plain vet, at login and on a switch', async () => {
-      const vet = await addVet(false)
+      const vet = await addVet(false);
       await expect(
         service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' }),
-      ).rejects.toBeInstanceOf(ForbiddenError)
-      await expect(service.switchRole(vet.id, 'admin')).rejects.toBeInstanceOf(ForbiddenError)
+      ).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(service.switchRole(vet.id, 'admin')).rejects.toBeInstanceOf(ForbiddenError);
       await expect(
         service.login({ email: 'admin@x.com', password: 'Passw0rd!', as: 'vet' }),
-      ).rejects.toBeInstanceOf(ForbiddenError)
-      const vetSession = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'vet' })
-      expect(vetSession.user.roles).toEqual(['vet'])
-    })
-  })
+      ).rejects.toBeInstanceOf(ForbiddenError);
+      const vetSession = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'vet' });
+      expect(vetSession.user.roles).toEqual(['vet']);
+    });
+  });
 
   describe('login', () => {
     it('locks an email out after too many wrong passwords, even the right one', async () => {
-      await register({ clinicSlug: 'a' })
+      await register({ clinicSlug: 'a' });
       const attempt = (password: string) =>
-        service.login({ clinicSlug: 'a', email: 'mia@example.com', password })
+        service.login({ clinicSlug: 'a', email: 'mia@example.com', password });
       for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
-        await expect(attempt('wrong')).rejects.toBeInstanceOf(UnauthorizedError)
-      await expect(attempt('Passw0rd!')).rejects.toBeInstanceOf(RateLimitError)
-    })
+        await expect(attempt('wrong')).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(attempt('Passw0rd!')).rejects.toBeInstanceOf(RateLimitError);
+    });
 
     it('keeps the lockout in the shared store across instances and lifts it after the window', async () => {
-      const clock = new FakeClock()
-      const store = new FakeRateLimitsRepository()
-      const first = new AuthService(users, owners, clinics, tokens, clock, store)
+      const clock = new FakeClock();
+      const store = new FakeRateLimitsRepository();
+      const first = new AuthService(users, owners, clinics, tokens, clock, store);
       await first.register({
         clinicSlug: 'a',
         email: 'kai@example.com',
         password: 'Passw0rd!',
         displayName: 'Kai',
         phone: '+1',
-      })
+      });
       const attempt = (svc: AuthService, password: string) =>
-        svc.login({ clinicSlug: 'a', email: 'kai@example.com', password })
+        svc.login({ clinicSlug: 'a', email: 'kai@example.com', password });
       for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
-        await expect(attempt(first, 'wrong')).rejects.toBeInstanceOf(UnauthorizedError)
-      const restarted = new AuthService(users, owners, clinics, tokens, clock, store)
-      await expect(attempt(restarted, 'Passw0rd!')).rejects.toBeInstanceOf(RateLimitError)
-      clock.advance(FAILED_LOGIN_WINDOW_MS + 1)
-      expect((await attempt(restarted, 'Passw0rd!')).user.email).toBe('kai@example.com')
-      expect(store.hits).toHaveLength(0)
-    })
+        await expect(attempt(first, 'wrong')).rejects.toBeInstanceOf(UnauthorizedError);
+      const restarted = new AuthService(users, owners, clinics, tokens, clock, store);
+      await expect(attempt(restarted, 'Passw0rd!')).rejects.toBeInstanceOf(RateLimitError);
+      clock.advance(FAILED_LOGIN_WINDOW_MS + 1);
+      expect((await attempt(restarted, 'Passw0rd!')).user.email).toBe('kai@example.com');
+      expect(store.hits).toHaveLength(0);
+    });
 
     it('with clinicSlug matches an owner of that clinic only', async () => {
-      await register({ clinicSlug: 'a' })
-      const ok = await service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' })
-      expect(ok.user.clinicSlug).toBe('a')
+      await register({ clinicSlug: 'a' });
+      const ok = await service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' });
+      expect(ok.user.clinicSlug).toBe('a');
       await expect(
         service.login({ clinicSlug: 'b', email: 'mia@example.com', password: 'Passw0rd!' }),
-      ).rejects.toBeInstanceOf(UnauthorizedError)
-    })
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
 
     it('rejects a wrong password with UnauthorizedError', async () => {
-      await register()
+      await register();
       await expect(
         service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'wrong' }),
-      ).rejects.toBeInstanceOf(UnauthorizedError)
-    })
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
 
     it('without clinicSlug matches an admin only', async () => {
-      const admin = await service.login({ email: 'admin@x.com', password: 'Passw0rd!' })
-      expect(admin.user.role).toBe('admin')
-      expect(admin.user.clinicId).toBeNull()
-      expect(tokens.verifyAccess(admin.accessToken)).toEqual({ sub: admin.user.id, role: 'admin', ver: 0 })
-      await register()
+      const admin = await service.login({ email: 'admin@x.com', password: 'Passw0rd!' });
+      expect(admin.user.role).toBe('admin');
+      expect(admin.user.clinicId).toBeNull();
+      expect(tokens.verifyAccess(admin.accessToken)).toEqual({ sub: admin.user.id, role: 'admin', ver: 0 });
+      await register();
       await expect(service.login({ email: 'mia@example.com', password: 'Passw0rd!' })).rejects.toBeInstanceOf(
         UnauthorizedError,
-      )
-    })
+      );
+    });
 
     it('an admin cannot log in through a clinic', async () => {
       await expect(
         service.login({ clinicSlug: 'a', email: 'admin@x.com', password: 'Passw0rd!' }),
-      ).rejects.toBeInstanceOf(UnauthorizedError)
-    })
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
 
     it('an inactive account cannot log in', async () => {
-      const r = await register()
-      await users.update(clinicA, r.user.id, { isActive: false })
+      const r = await register();
+      await users.update(clinicA, r.user.id, { isActive: false });
       await expect(
         service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' }),
-      ).rejects.toBeInstanceOf(UnauthorizedError)
-    })
-  })
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
+  });
 
   describe('refresh', () => {
     it('issues a new pair for a valid refresh token', async () => {
-      const r = await register()
-      const next = await service.refresh(r.refreshToken)
-      expect(next.user.id).toBe(r.user.id)
-      expect(tokens.verifyAccess(next.accessToken).sub).toBe(r.user.id)
-    })
+      const r = await register();
+      const next = await service.refresh(r.refreshToken);
+      expect(next.user.id).toBe(r.user.id);
+      expect(tokens.verifyAccess(next.accessToken).sub).toBe(r.user.id);
+    });
 
     it('rejects an access token used as a refresh token', async () => {
-      const r = await register()
-      await expect(service.refresh(r.accessToken)).rejects.toBeInstanceOf(UnauthorizedError)
-      await expect(service.refresh(undefined)).rejects.toBeInstanceOf(UnauthorizedError)
-    })
+      const r = await register();
+      await expect(service.refresh(r.accessToken)).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(service.refresh(undefined)).rejects.toBeInstanceOf(UnauthorizedError);
+    });
 
     it('rejects a refresh for a deactivated account', async () => {
-      const r = await register()
-      await users.update(clinicA, r.user.id, { isActive: false })
-      await expect(service.refresh(r.refreshToken)).rejects.toBeInstanceOf(UnauthorizedError)
-    })
-  })
+      const r = await register();
+      await users.update(clinicA, r.user.id, { isActive: false });
+      await expect(service.refresh(r.refreshToken)).rejects.toBeInstanceOf(UnauthorizedError);
+    });
+  });
 
   describe('me', () => {
     it('returns the profile with the clinic slug resolved from the database', async () => {
-      const r = await register()
-      expect(await service.me(r.user.id)).toEqual(r.user)
-    })
-  })
+      const r = await register();
+      expect(await service.me(r.user.id)).toEqual(r.user);
+    });
+  });
 
   describe('clinic sign-up', () => {
     const signup = (over: Partial<Parameters<AuthService['signupClinic']>[0]> = {}) =>
@@ -293,21 +300,21 @@ describe('AuthService', () => {
         email: 'Jovana@Test.com',
         password: 'Passw0rd!',
         ...over,
-      })
+      });
 
     it('creates the clinic with default hours and its first vet as manager, logged in', async () => {
-      const result = await signup()
+      const result = await signup();
       expect(result.user).toMatchObject({
         role: 'vet',
         email: 'jovana@test.com',
         clinicSlug: 'happy-tails-clinic',
         isManager: true,
-      })
-      const clinic = await clinics.findBySlug('happy-tails-clinic')
-      expect(clinic?.openingHours.mon).toEqual({ open: '09:00', close: '17:00' })
-      expect(clinic?.openingHours.sun).toBeNull()
-      expect(tokens.verifyRefresh(result.refreshToken)).toEqual({ sub: result.user.id, version: 0 })
-    })
+      });
+      const clinic = await clinics.findBySlug('happy-tails-clinic');
+      expect(clinic?.openingHours.mon).toEqual({ open: '09:00', close: '17:00' });
+      expect(clinic?.openingHours.sun).toBeNull();
+      expect(tokens.verifyRefresh(result.refreshToken)).toEqual({ sub: result.user.id, version: 0 });
+    });
 
     it('finds a free portal address, rejects a taken name, a used vet email and an unknown time zone', async () => {
       await clinics.create({
@@ -316,33 +323,33 @@ describe('AuthService', () => {
         address: '',
         timezone: 'UTC',
         openingHours: hours,
-      })
-      const second = await signup({ clinicName: 'Happy Tails', email: 'x@test.com' })
-      expect(second.user.clinicSlug).toBe('happy-tails-2')
+      });
+      const second = await signup({ clinicName: 'Happy Tails', email: 'x@test.com' });
+      expect(second.user.clinicSlug).toBe('happy-tails-2');
       await expect(signup({ clinicName: 'happy tails', email: 'y@test.com' })).rejects.toBeInstanceOf(
         ConflictError,
-      )
+      );
       await expect(signup({ clinicName: 'New One', email: 'X@test.com' })).rejects.toBeInstanceOf(
         ConflictError,
-      )
+      );
       await expect(signup({ clinicName: 'Admin Clinic', email: 'admin@x.com' })).rejects.toBeInstanceOf(
         ConflictError,
-      )
+      );
       await expect(signup({ clinicName: 'Tz', timezone: 'Mars/Base' })).rejects.toBeInstanceOf(
         ValidationError,
-      )
-    })
+      );
+    });
 
     it('stores the canonical time zone and throttles sign-ups per address', async () => {
       const first = await signup({
         timezone: 'europe/belgrade',
         clinicName: 'Zone Clinic',
         email: 'z@test.com',
-      })
-      expect((await clinics.findBySlug(first.user.clinicSlug ?? ''))?.timezone).toBe('Europe/Belgrade')
+      });
+      expect((await clinics.findBySlug(first.user.clinicSlug ?? ''))?.timezone).toBe('Europe/Belgrade');
       await expect(
         signup({ clinicName: 'Offset', email: 'o@test.com', timezone: '+01:00' }),
-      ).rejects.toBeInstanceOf(ValidationError)
+      ).rejects.toBeInstanceOf(ValidationError);
       for (let i = 0; i < MAX_SIGNUPS_PER_WINDOW; i++)
         await service
           .signupClinic(
@@ -356,7 +363,7 @@ describe('AuthService', () => {
             },
             '203.0.113.9',
           )
-          .catch(() => undefined)
+          .catch(() => undefined);
       await expect(
         service.signupClinic(
           {
@@ -369,21 +376,21 @@ describe('AuthService', () => {
           },
           '203.0.113.9',
         ),
-      ).rejects.toBeInstanceOf(RateLimitError)
-    })
+      ).rejects.toBeInstanceOf(RateLimitError);
+    });
 
     it('turns any name into a portal address', () => {
-      expect(slugFromName('  Šapa & Rep — Beograd!  ')).toBe('sapa-rep-beograd')
-      expect(slugFromName('!!!')).toBe('clinic')
-      expect(slugFromName('a'.repeat(80)).length).toBeLessThanOrEqual(48)
-    })
-  })
+      expect(slugFromName('  Šapa & Rep — Beograd!  ')).toBe('sapa-rep-beograd');
+      expect(slugFromName('!!!')).toBe('clinic');
+      expect(slugFromName('a'.repeat(80)).length).toBeLessThanOrEqual(48);
+    });
+  });
 
   describe('account', () => {
     it('updates the name and an owner phone; a vet has no phone', async () => {
-      const owner = await register()
-      const me = await service.updateProfile(owner.user.id, { displayName: ' Mia W ', phone: ' +44 1 ' })
-      expect(me).toMatchObject({ displayName: 'Mia W', phone: '+44 1' })
+      const owner = await register();
+      const me = await service.updateProfile(owner.user.id, { displayName: ' Mia W ', phone: ' +44 1 ' });
+      expect(me).toMatchObject({ displayName: 'Mia W', phone: '+44 1' });
       const vet = await service.signupClinic({
         clinicName: 'Vet Place',
         address: 'x',
@@ -391,37 +398,37 @@ describe('AuthService', () => {
         displayName: 'V',
         email: 'v@test.com',
         password: 'Passw0rd!',
-      })
+      });
       await expect(
         service.updateProfile(vet.user.id, { displayName: 'Renamed', phone: '+1 2' }),
-      ).rejects.toBeInstanceOf(ValidationError)
-      expect((await service.me(vet.user.id)).displayName).toBe('V')
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect((await service.me(vet.user.id)).displayName).toBe('V');
       await expect(service.updateProfile('missing', { displayName: 'x' })).rejects.toBeInstanceOf(
         UnauthorizedError,
-      )
-    })
+      );
+    });
 
     it('changes the password only with the current one, and never to the same', async () => {
-      const owner = await register()
+      const owner = await register();
       await expect(
         service.changePassword(owner.user.id, { currentPassword: 'wrong-one', newPassword: 'NewPassw0rd!' }),
-      ).rejects.toBeInstanceOf(ValidationError)
+      ).rejects.toBeInstanceOf(ValidationError);
       await expect(
         service.changePassword(owner.user.id, { currentPassword: 'Passw0rd!', newPassword: 'Passw0rd!' }),
-      ).rejects.toBeInstanceOf(ValidationError)
+      ).rejects.toBeInstanceOf(ValidationError);
       await service.changePassword(owner.user.id, {
         currentPassword: 'Passw0rd!',
         newPassword: 'NewPassw0rd!',
-      })
+      });
       await expect(
         service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' }),
-      ).rejects.toBeInstanceOf(UnauthorizedError)
+      ).rejects.toBeInstanceOf(UnauthorizedError);
       const again = await service.login({
         clinicSlug: 'a',
         email: 'mia@example.com',
         password: 'NewPassw0rd!',
-      })
-      expect(again.user.id).toBe(owner.user.id)
-    })
-  })
-})
+      });
+      expect(again.user.id).toBe(owner.user.id);
+    });
+  });
+});

@@ -1,1 +1,1 @@
-export { FileGallery } from './FileGallery'
+export { FileGallery } from './FileGallery';

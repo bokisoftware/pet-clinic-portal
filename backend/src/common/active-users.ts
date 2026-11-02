@@ -1,11 +1,11 @@
-import type { Clock } from './time.js'
+import type { Clock } from './time.js';
 
-export const ACTIVE_USER_TTL_MS = 15_000
+export const ACTIVE_USER_TTL_MS = 15_000;
 
-export type SessionLookup = (userId: string) => Promise<number | null>
+export type SessionLookup = (userId: string) => Promise<number | null>;
 
 export class ActiveUsers {
-  private readonly known = new Map<string, { tokenVersion: number | null; checkedAt: number }>()
+  private readonly known = new Map<string, { tokenVersion: number | null; checkedAt: number }>();
 
   constructor(
     private readonly lookup: SessionLookup,
@@ -14,22 +14,22 @@ export class ActiveUsers {
   ) {}
 
   async isActive(userId: string, tokenVersion = 0): Promise<boolean> {
-    const now = this.clock.now().getTime()
-    const cached = this.known.get(userId)
-    let current: number | null
-    if (cached && now - cached.checkedAt < this.ttlMs) current = cached.tokenVersion
+    const now = this.clock.now().getTime();
+    const cached = this.known.get(userId);
+    let current: number | null;
+    if (cached && now - cached.checkedAt < this.ttlMs) current = cached.tokenVersion;
     else {
-      current = await this.lookup(userId)
-      this.known.set(userId, { tokenVersion: current, checkedAt: now })
+      current = await this.lookup(userId);
+      this.known.set(userId, { tokenVersion: current, checkedAt: now });
     }
-    return current !== null && current === tokenVersion
+    return current !== null && current === tokenVersion;
   }
 
   forget(userId: string): void {
-    this.known.delete(userId)
+    this.known.delete(userId);
   }
 
   clear(): void {
-    this.known.clear()
+    this.known.clear();
   }
 }

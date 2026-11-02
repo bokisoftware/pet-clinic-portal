@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
-import { UpstreamError } from '../../errors.js'
-import { FakeProvider } from '../providers/fake.provider.js'
-import { ReplyAgent, type ReplyContext } from './reply.agent.js'
+import { describe, expect, it } from 'vitest';
+import { UpstreamError } from '../../errors.js';
+import { FakeProvider } from '../providers/fake.provider.js';
+import { ReplyAgent, type ReplyContext } from './reply.agent.js';
 
 const context: ReplyContext = {
   clinicName: 'North Paws',
@@ -11,23 +11,23 @@ const context: ReplyContext = {
     { kind: 'medication', occurredAt: '2026-10-01', data: { name: 'Otic drops', dosage: '5 drops' } },
   ],
   messages: [{ from: 'owner', author: 'Mia', at: '2026-10-02T10:00:00Z', body: 'Still scratching' }],
-}
+};
 
 describe('ReplyAgent', () => {
   it('names the vet and clinic and sends the thread and records to the model', async () => {
-    const provider = new FakeProvider()
-    const draft = await new ReplyAgent(provider).draft(context)
-    expect(draft).toBe('Scripted response (reply-draft)')
-    expect(provider.requests[0]!.system).toContain('Dr. Ana Novak, a vet at North Paws')
-    const sent = JSON.parse(provider.requests[0]!.messages[0]!.content) as { records: unknown[] }
-    expect(sent.records).toHaveLength(1)
-  })
+    const provider = new FakeProvider();
+    const draft = await new ReplyAgent(provider).draft(context);
+    expect(draft).toBe('Scripted response (reply-draft)');
+    expect(provider.requests[0]!.system).toContain('Dr. Ana Novak, a vet at North Paws');
+    const sent = JSON.parse(provider.requests[0]!.messages[0]!.content) as { records: unknown[] };
+    expect(sent.records).toHaveLength(1);
+  });
 
   it('rejects an empty draft', async () => {
-    const provider = new FakeProvider()
-    provider.complete = async () => ({ text: '', usage: { inputTokens: 1, outputTokens: 1 } })
+    const provider = new FakeProvider();
+    provider.complete = async () => ({ text: '', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(new ReplyAgent(provider).draft({ ...context, pet: null })).rejects.toBeInstanceOf(
       UpstreamError,
-    )
-  })
-})
+    );
+  });
+});

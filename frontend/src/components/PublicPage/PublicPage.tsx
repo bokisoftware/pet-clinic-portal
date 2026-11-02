@@ -1,19 +1,19 @@
-import './PublicPage.css'
-import type { ReactNode } from 'react'
-import Card from '@mui/material/Card'
-import Container from '@mui/material/Container'
-import Typography from '@mui/material/Typography'
-import PetsIcon from '@mui/icons-material/PetsOutlined'
-import clsx from 'clsx'
+import './PublicPage.css';
+import type { ReactNode } from 'react';
+import Card from '@mui/material/Card';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
+import PetsIcon from '@mui/icons-material/PetsOutlined';
+import clsx from 'clsx';
 
 type Props = {
-  className: string
-  testId: string
-  width?: 'xs' | 'sm' | 'md' | undefined
-  layout?: 'form' | 'document' | undefined
-  brand?: string | null | undefined
-  children: ReactNode
-}
+  className: string;
+  testId: string;
+  width?: 'xs' | 'sm' | 'md' | undefined;
+  layout?: 'form' | 'document' | undefined;
+  brand?: string | null | undefined;
+  children: ReactNode;
+};
 
 export function PublicPage({
   className,
@@ -37,5 +37,5 @@ export function PublicPage({
         </Card>
       </Container>
     </div>
-  )
+  );
 }

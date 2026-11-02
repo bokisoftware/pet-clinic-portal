@@ -1,11 +1,11 @@
-import { screen, waitFor } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { Route, Routes } from 'react-router'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { clearSession, setSession } from '../../../auth/store'
-import { server } from '../../../test-utils/msw'
-import { renderWithProviders } from '../../../test-utils/render'
-import { RoleGate } from './RoleGate'
+import { screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { Route, Routes } from 'react-router';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { clearSession, setSession } from '../../../auth/store';
+import { server } from '../../../test-utils/msw';
+import { renderWithProviders } from '../../../test-utils/render';
+import { RoleGate } from './RoleGate';
 
 const owner = {
   id: 'u1',
@@ -19,7 +19,7 @@ const owner = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
-}
+};
 
 function renderAt(route: string) {
   return renderWithProviders(
@@ -41,51 +41,51 @@ function renderAt(route: string) {
       <Route path="/admin/login" element={<div data-testid="admin-login">admin login</div>} />
     </Routes>,
     { route },
-  )
+  );
 }
 
 describe('RoleGate', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-  afterEach(() => server.resetHandlers())
-  afterAll(() => server.close())
-  beforeEach(() => clearSession())
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterEach(() => server.resetHandlers());
+  afterAll(() => server.close());
+  beforeEach(() => clearSession());
 
   it('renders the child route for the right role and clinic', () => {
-    setSession('tok', owner)
-    renderAt('/portal/north-paws/pets')
-    expect(screen.getByTestId('pets')).toBeInTheDocument()
-  })
+    setSession('tok', owner);
+    renderAt('/portal/north-paws/pets');
+    expect(screen.getByTestId('pets')).toBeInTheDocument();
+  });
 
   it('redirects an anonymous user to the portal login', () => {
-    renderAt('/portal/north-paws/pets')
-    expect(screen.getByTestId('login')).toBeInTheDocument()
-  })
+    renderAt('/portal/north-paws/pets');
+    expect(screen.getByTestId('login')).toBeInTheDocument();
+  });
 
   it('redirects an anonymous admin visitor to /admin/login', () => {
-    renderAt('/admin/clinics')
-    expect(screen.getByTestId('admin-login')).toBeInTheDocument()
-  })
+    renderAt('/admin/clinics');
+    expect(screen.getByTestId('admin-login')).toBeInTheDocument();
+  });
 
   it('redirects a user with the wrong role to their own home', () => {
-    setSession('tok', owner)
-    renderAt('/clinic/schedule')
-    expect(screen.getByTestId('home')).toBeInTheDocument()
-  })
+    setSession('tok', owner);
+    renderAt('/clinic/schedule');
+    expect(screen.getByTestId('home')).toBeInTheDocument();
+  });
 
   it("logs out and redirects when the URL's clinic is not the token's clinic", async () => {
-    let logoutCalls = 0
+    let logoutCalls = 0;
     server.use(
       http.post('/api/v1/auth/logout', () => {
-        logoutCalls++
-        return HttpResponse.json({ ok: true })
+        logoutCalls++;
+        return HttpResponse.json({ ok: true });
       }),
-    )
-    setSession('tok', owner)
-    renderAt('/portal/south-tails/pets')
-    await waitFor(() => expect(screen.getByTestId('login')).toBeInTheDocument())
-    expect(logoutCalls).toBe(1)
-    expect(screen.queryByTestId('pets')).not.toBeInTheDocument()
-  })
+    );
+    setSession('tok', owner);
+    renderAt('/portal/south-tails/pets');
+    await waitFor(() => expect(screen.getByTestId('login')).toBeInTheDocument());
+    expect(logoutCalls).toBe(1);
+    expect(screen.queryByTestId('pets')).not.toBeInTheDocument();
+  });
 
   it('switches a vet who is also an admin into the admin role when they open an admin page', async () => {
     server.use(
@@ -95,11 +95,11 @@ describe('RoleGate', () => {
           user: { ...owner, role: 'admin', roles: ['vet', 'admin'], clinicSlug: null },
         }),
       ),
-    )
-    setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] })
-    renderAt('/admin/clinics')
-    expect(await screen.findByTestId('admin')).toBeInTheDocument()
-  })
+    );
+    setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] });
+    renderAt('/admin/clinics');
+    expect(await screen.findByTestId('admin')).toBeInTheDocument();
+  });
 
   it('logs out when the role switch is refused', async () => {
     server.use(
@@ -107,9 +107,9 @@ describe('RoleGate', () => {
         HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
       ),
       http.post('/api/v1/auth/logout', () => HttpResponse.json({ ok: true })),
-    )
-    setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] })
-    renderAt('/admin/clinics')
-    expect(await screen.findByTestId('admin-login')).toBeInTheDocument()
-  })
-})
+    );
+    setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] });
+    renderAt('/admin/clinics');
+    expect(await screen.findByTestId('admin-login')).toBeInTheDocument();
+  });
+});

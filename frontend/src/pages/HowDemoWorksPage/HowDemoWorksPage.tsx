@@ -1,11 +1,11 @@
-import './HowDemoWorksPage.css'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import { Link as RouterLink } from 'react-router'
-import { SCENARIOS } from '../../lib/scenarios'
-import { PublicPage } from '../../components/PublicPage'
+import './HowDemoWorksPage.css';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink } from 'react-router';
+import { SCENARIOS } from '../../lib/scenarios';
+import { PublicPage } from '../../components/PublicPage';
 
 const SECTIONS: { title: string; body: string; link?: { to: string; label: string } }[] = [
   {
@@ -33,7 +33,7 @@ const SECTIONS: { title: string; body: string; link?: { to: string; label: strin
     title: 'Data',
     body: "Everything is fictional. Don't enter real personal or medical information. Payments are simulated and no email is sent.",
   },
-]
+];
 
 export function HowDemoWorksPage() {
   return (
@@ -79,5 +79,5 @@ export function HowDemoWorksPage() {
         </Link>
       </Stack>
     </PublicPage>
-  )
+  );
 }

@@ -1,16 +1,16 @@
-import './ActivityBars.css'
-import LinearProgress from '@mui/material/LinearProgress'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
-import clsx from 'clsx'
-import type { Tone } from '../../../../../../../lib/status'
-import { StatusDot } from '../../../../../../../components/StatusDot'
+import './ActivityBars.css';
+import LinearProgress from '@mui/material/LinearProgress';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
+import type { Tone } from '../../../../../../../lib/status';
+import { StatusDot } from '../../../../../../../components/StatusDot';
 
-export type ActivityRow = { id: string; label: string; count: number; tone?: Tone }
+export type ActivityRow = { id: string; label: string; count: number; tone?: Tone };
 
-type Props = { title: string; rows: ActivityRow[]; total: number; testId: string }
+type Props = { title: string; rows: ActivityRow[]; total: number; testId: string };
 
 export function ActivityBars({ title, rows, total, testId }: Props) {
   return (
@@ -41,5 +41,5 @@ export function ActivityBars({ title, rows, total, testId }: Props) {
         ))}
       </List>
     </Stack>
-  )
+  );
 }

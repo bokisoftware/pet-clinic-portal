@@ -1,9 +1,9 @@
-import './EmptyState.css'
-import type { ReactNode } from 'react'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
+import './EmptyState.css';
+import type { ReactNode } from 'react';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
-type Props = { message: string; action?: ReactNode; testId?: string | undefined }
+type Props = { message: string; action?: ReactNode; testId?: string | undefined };
 
 export function EmptyState({ message, action, testId }: Props) {
   return (
@@ -13,5 +13,5 @@ export function EmptyState({ message, action, testId }: Props) {
       </Typography>
       {action}
     </Stack>
-  )
+  );
 }

@@ -1,19 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react';
 
 export function useElementWidth<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [width, setWidth] = useState(0)
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
 
   useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    setWidth(element.clientWidth)
+    const element = ref.current;
+    if (!element) return;
+    setWidth(element.clientWidth);
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(Math.floor(entry.contentRect.width))
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+      if (entry) setWidth(Math.floor(entry.contentRect.width));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
-  return { ref, width }
+  return { ref, width };
 }

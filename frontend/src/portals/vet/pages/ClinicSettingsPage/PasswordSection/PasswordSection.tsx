@@ -1,30 +1,30 @@
-import './PasswordSection.css'
-import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import { useChangePassword } from '../../../../../api/hooks/useAccount'
-import { SettingsSection } from '../../../../../components/SettingsSection'
-import { applyServerErrors } from '../../../../../lib/saveBarForm'
+import './PasswordSection.css';
+import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import { useChangePassword } from '../../../../../api/hooks/useAccount';
+import { SettingsSection } from '../../../../../components/SettingsSection';
+import { applyServerErrors } from '../../../../../lib/saveBarForm';
 
-type Values = { currentPassword: string; newPassword: string; repeat: string }
-const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' }
+type Values = { currentPassword: string; newPassword: string; repeat: string };
+const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' };
 
 export function PasswordSection() {
-  const change = useChangePassword()
-  const form = useForm<Values>({ defaultValues: EMPTY })
-  const [done, setDone] = useState(false)
+  const change = useChangePassword();
+  const form = useForm<Values>({ defaultValues: EMPTY });
+  const [done, setDone] = useState(false);
 
   async function submit(values: Values) {
-    setDone(false)
+    setDone(false);
     try {
-      await change.mutateAsync({ currentPassword: values.currentPassword, newPassword: values.newPassword })
-      form.reset(EMPTY)
-      setDone(true)
+      await change.mutateAsync({ currentPassword: values.currentPassword, newPassword: values.newPassword });
+      form.reset(EMPTY);
+      setDone(true);
     } catch (error) {
-      applyServerErrors(form, error)
+      applyServerErrors(form, error);
     }
   }
 
@@ -83,5 +83,5 @@ export function PasswordSection() {
         </Button>
       </Stack>
     </SettingsSection>
-  )
+  );
 }

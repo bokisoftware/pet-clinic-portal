@@ -1,17 +1,17 @@
-import './RouteError.css'
-import { useEffect } from 'react'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import Typography from '@mui/material/Typography'
-import { isRouteErrorResponse, useRouteError } from 'react-router'
-import { reportError } from '../../lib/errorTracking'
+import './RouteError.css';
+import { useEffect } from 'react';
+import Button from '@mui/material/Button';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
+import { isRouteErrorResponse, useRouteError } from 'react-router';
+import { reportError } from '../../lib/errorTracking';
 
 export function RouteError() {
-  const error = useRouteError()
+  const error = useRouteError();
 
   useEffect(() => {
-    if (!isRouteErrorResponse(error)) reportError(error)
-  }, [error])
+    if (!isRouteErrorResponse(error)) reportError(error);
+  }, [error]);
 
   return (
     <Container className="route-error" maxWidth="sm" data-testid="route-error">
@@ -25,5 +25,5 @@ export function RouteError() {
         Reload
       </Button>
     </Container>
-  )
+  );
 }

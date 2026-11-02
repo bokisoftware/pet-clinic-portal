@@ -1,1 +1,1 @@
-export { AdminGeneralSection } from './AdminGeneralSection'
+export { AdminGeneralSection } from './AdminGeneralSection';

@@ -1,38 +1,38 @@
-import './ActivatePage.css'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import { Controller, useForm } from 'react-hook-form'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { errorMessage } from '../../api/client'
-import { useClinic } from '../../api/hooks/useClinics'
-import { homeFor } from '../../auth/store'
-import { useAuth } from '../../auth/useAuth'
-import { ErrorState } from '../../components/ErrorState'
-import { LoadingState } from '../../components/LoadingState'
-import { PublicPage } from '../../components/PublicPage'
+import './ActivatePage.css';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { Controller, useForm } from 'react-hook-form';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { errorMessage } from '../../api/client';
+import { useClinic } from '../../api/hooks/useClinics';
+import { homeFor } from '../../auth/store';
+import { useAuth } from '../../auth/useAuth';
+import { ErrorState } from '../../components/ErrorState';
+import { LoadingState } from '../../components/LoadingState';
+import { PublicPage } from '../../components/PublicPage';
 
-type Values = { password: string }
+type Values = { password: string };
 
 export function ActivatePage() {
-  const { clinicSlug = '' } = useParams()
-  const [params] = useSearchParams()
-  const token = params.get('token') ?? ''
-  const clinic = useClinic(clinicSlug)
-  const { activate } = useAuth()
-  const navigate = useNavigate()
-  const form = useForm<Values>({ defaultValues: { password: '' } })
-  const rootError = form.formState.errors.root?.message
+  const { clinicSlug = '' } = useParams();
+  const [params] = useSearchParams();
+  const token = params.get('token') ?? '';
+  const clinic = useClinic(clinicSlug);
+  const { activate } = useAuth();
+  const navigate = useNavigate();
+  const form = useForm<Values>({ defaultValues: { password: '' } });
+  const rootError = form.formState.errors.root?.message;
 
   async function submit(values: Values) {
     try {
-      const me = await activate({ token, password: values.password })
-      void navigate(homeFor(me), { replace: true })
+      const me = await activate({ token, password: values.password });
+      void navigate(homeFor(me), { replace: true });
     } catch (err) {
       form.setError('root', {
         message: errorMessage(err, 'Activation failed. Try again.'),
-      })
+      });
     }
   }
 
@@ -95,5 +95,5 @@ export function ActivatePage() {
         </>
       )}
     </PublicPage>
-  )
+  );
 }

@@ -1,1 +1,1 @@
-export { RevenuePanel } from './RevenuePanel'
+export { RevenuePanel } from './RevenuePanel';

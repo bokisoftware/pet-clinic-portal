@@ -120,7 +120,7 @@ test-web: ## frontend unit tests
 E2E_COMPOSE          := $(COMPOSE_TEST) -p pet-portal-e2e --profile e2e
 E2E_PLATFORM_COMPOSE := $(COMPOSE_TEST) -p pet-portal-e2e-platform --profile e2e-platform
 
-.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout hooks
+.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout hooks serve-app
 
 test-e2e: ## playwright against the production images (api + web, fake AI, demo mode), with axe and screenshots
 	mkdir -p e2e/report
@@ -137,6 +137,9 @@ test-e2e-snapshots: ## regenerate the screenshot baselines in tests/visual insid
 	$(E2E_COMPOSE) build api-e2e web-e2e e2e
 	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=visual --project=visual-phone --update-snapshots; \
 	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
+
+serve-app: ## rebuild and restart only the api and web of the serve stack, with the same AI, demo, telemetry and errors switches as make serve
+	$(COMPOSE_SERVE) up --build -d --wait --no-deps api web
 
 test-e2e-layout: ## the geometry gate alone: every page and overlay at desktop and phone size, normal and 10% larger fonts
 	mkdir -p e2e/report

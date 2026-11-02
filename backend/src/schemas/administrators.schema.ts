@@ -1,5 +1,5 @@
-import { Type } from '@sinclair/typebox'
-import { Id, Nullable } from './common.schema.js'
+import { Type } from '@sinclair/typebox';
+import { Id, Nullable } from './common.schema.js';
 
 export const AdministratorResponse = Type.Object(
   {
@@ -9,10 +9,10 @@ export const AdministratorResponse = Type.Object(
     clinicId: Nullable(Id),
   },
   { $id: 'Administrator' },
-)
+);
 
-export const AdministratorListResponse = Type.Array(AdministratorResponse)
+export const AdministratorListResponse = Type.Array(AdministratorResponse);
 
 export const GrantAdministratorBody = Type.Object({
   email: Type.String({ format: 'email', maxLength: 254 }),
-})
+});

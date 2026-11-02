@@ -1,1 +1,1 @@
-export { RecentActivity } from './RecentActivity'
+export { RecentActivity } from './RecentActivity';

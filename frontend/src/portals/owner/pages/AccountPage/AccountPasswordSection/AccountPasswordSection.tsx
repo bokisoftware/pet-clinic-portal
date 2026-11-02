@@ -1,52 +1,52 @@
-import './AccountPasswordSection.css'
-import { useState, type FormEvent } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
-import { errorMessage, fieldErrorsOf } from '../../../../../api/client'
-import { useChangeOwnerPassword } from '../../../../../api/hooks/useOwnerAccount'
-import { SettingsSection } from '../../../../../components/SettingsSection'
+import './AccountPasswordSection.css';
+import { useState, type FormEvent } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import { errorMessage, fieldErrorsOf } from '../../../../../api/client';
+import { useChangeOwnerPassword } from '../../../../../api/hooks/useOwnerAccount';
+import { SettingsSection } from '../../../../../components/SettingsSection';
 
-type Errors = { currentPassword?: string; newPassword?: string; confirm?: string }
+type Errors = { currentPassword?: string; newPassword?: string; confirm?: string };
 
-const MIN_LENGTH = 8
+const MIN_LENGTH = 8;
 
 export function AccountPasswordSection() {
-  const change = useChangeOwnerPassword()
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [errors, setErrors] = useState<Errors>({})
-  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
-  const canSubmit = Boolean(currentPassword && newPassword && confirm) && !change.isPending
+  const change = useChangeOwnerPassword();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const canSubmit = Boolean(currentPassword && newPassword && confirm) && !change.isPending;
 
   async function submit(event: FormEvent) {
-    event.preventDefault()
-    setResult(null)
-    const local: Errors = {}
-    if (newPassword.length < MIN_LENGTH) local.newPassword = `At least ${MIN_LENGTH} characters`
-    if (confirm !== newPassword) local.confirm = 'Does not match'
-    setErrors(local)
-    if (Object.keys(local).length > 0) return
+    event.preventDefault();
+    setResult(null);
+    const local: Errors = {};
+    if (newPassword.length < MIN_LENGTH) local.newPassword = `At least ${MIN_LENGTH} characters`;
+    if (confirm !== newPassword) local.confirm = 'Does not match';
+    setErrors(local);
+    if (Object.keys(local).length > 0) return;
     try {
-      await change.mutateAsync({ currentPassword, newPassword })
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirm('')
-      setResult({ ok: true, message: 'Password changed' })
+      await change.mutateAsync({ currentPassword, newPassword });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirm('');
+      setResult({ ok: true, message: 'Password changed' });
     } catch (err) {
-      const fields: Errors = {}
+      const fields: Errors = {};
       for (const detail of fieldErrorsOf(err)) {
         if (detail.path === 'currentPassword' || detail.path === 'newPassword')
-          fields[detail.path] = detail.message
+          fields[detail.path] = detail.message;
       }
-      setErrors(fields)
+      setErrors(fields);
       if (Object.keys(fields).length === 0) {
         setResult({
           ok: false,
           message: errorMessage(err, 'Password could not be changed.'),
-        })
+        });
       }
     }
   }
@@ -105,5 +105,5 @@ export function AccountPasswordSection() {
         </Button>
       </Box>
     </SettingsSection>
-  )
+  );
 }

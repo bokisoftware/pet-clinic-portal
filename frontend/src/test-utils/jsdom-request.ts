@@ -1,28 +1,28 @@
-const NativeRequest = globalThis.Request
+const NativeRequest = globalThis.Request;
 
 function acceptsSignal(signal: AbortSignal): boolean {
   try {
-    new NativeRequest('http://localhost/', { signal })
-    return true
+    new NativeRequest('http://localhost/', { signal });
+    return true;
   } catch {
-    return false
+    return false;
   }
 }
 
 function compatibleInit(init: RequestInit | undefined): RequestInit | undefined {
-  if (!init?.signal || acceptsSignal(init.signal)) return init
-  const { signal: _signal, ...rest } = init
-  return rest
+  if (!init?.signal || acceptsSignal(init.signal)) return init;
+  const { signal: _signal, ...rest } = init;
+  return rest;
 }
 
 class SignalTolerantRequest extends NativeRequest {
   static override [Symbol.hasInstance](value: unknown): boolean {
-    return value instanceof NativeRequest
+    return value instanceof NativeRequest;
   }
 
   constructor(input: RequestInfo | URL, init?: RequestInit) {
-    super(input, compatibleInit(init))
+    super(input, compatibleInit(init));
   }
 }
 
-globalThis.Request = SignalTolerantRequest
+globalThis.Request = SignalTolerantRequest;

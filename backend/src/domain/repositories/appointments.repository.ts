@@ -1,101 +1,101 @@
-import { and, asc, count, desc, eq, gt, gte, inArray, lt, sql, type SQL } from 'drizzle-orm'
-import { alias } from 'drizzle-orm/pg-core'
-import type { Db } from '../db.js'
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import type { Db } from '../db.js';
 import {
   appointments,
   type Appointment,
   type AppointmentStatus,
   type NewAppointment,
-} from '../schema/appointments.js'
-import { clinics } from '../schema/clinics.js'
-import { owners } from '../schema/owners.js'
-import { pets } from '../schema/pets.js'
-import { users } from '../schema/users.js'
-import { inClinic } from './_scoped.js'
+} from '../schema/appointments.js';
+import { clinics } from '../schema/clinics.js';
+import { owners } from '../schema/owners.js';
+import { pets } from '../schema/pets.js';
+import { users } from '../schema/users.js';
+import { inClinic } from './_scoped.js';
 
-export const OPEN_STATUSES = ['requested', 'confirmed'] as const
+export const OPEN_STATUSES = ['requested', 'confirmed'] as const;
 
 export type AppointmentView = {
-  appointment: Appointment
-  petName: string
-  petSpecies: string
-  ownerId: string
-  ownerUserId: string
-  ownerDisplayName: string
-  vetDisplayName: string
-}
+  appointment: Appointment;
+  petName: string;
+  petSpecies: string;
+  ownerId: string;
+  ownerUserId: string;
+  ownerDisplayName: string;
+  vetDisplayName: string;
+};
 
 export type ConfirmedStarting = {
-  appointmentId: string
-  clinicId: string
-  petId: string
-  petName: string
-  startsAt: Date
-  ownerUserId: string
-  timezone: string
-}
+  appointmentId: string;
+  clinicId: string;
+  petId: string;
+  petName: string;
+  startsAt: Date;
+  ownerUserId: string;
+  timezone: string;
+};
 
 export type AdminFilters = {
-  clinicId?: string | undefined
-  from?: Date | undefined
-  to?: Date | undefined
-  status?: AppointmentStatus | undefined
-}
-export type VetCount = { vetUserId: string; vetDisplayName: string; count: number }
-export type DurationTotal = { count: number; minutes: number }
+  clinicId?: string | undefined;
+  from?: Date | undefined;
+  to?: Date | undefined;
+  status?: AppointmentStatus | undefined;
+};
+export type VetCount = { vetUserId: string; vetDisplayName: string; count: number };
+export type DurationTotal = { count: number; minutes: number };
 
 export type AppointmentFilters = {
-  vetUserId?: string
-  petId?: string
-  status?: AppointmentStatus
-  from?: Date
-  to?: Date
-}
+  vetUserId?: string;
+  petId?: string;
+  status?: AppointmentStatus;
+  from?: Date;
+  to?: Date;
+};
 
 export interface AppointmentsRepo {
-  create(row: NewAppointment): Promise<Appointment>
-  findById(clinicId: string, id: string): Promise<Appointment | undefined>
-  findView(clinicId: string, id: string): Promise<AppointmentView | undefined>
-  findViewInAnyClinic(id: string): Promise<AppointmentView | undefined>
-  listForOwner(clinicId: string, ownerId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
-  listForClinic(clinicId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>
-  update(clinicId: string, id: string, patch: Partial<NewAppointment>): Promise<Appointment | undefined>
+  create(row: NewAppointment): Promise<Appointment>;
+  findById(clinicId: string, id: string): Promise<Appointment | undefined>;
+  findView(clinicId: string, id: string): Promise<AppointmentView | undefined>;
+  findViewInAnyClinic(id: string): Promise<AppointmentView | undefined>;
+  listForOwner(clinicId: string, ownerId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>;
+  listForClinic(clinicId: string, filters?: AppointmentFilters): Promise<AppointmentView[]>;
+  update(clinicId: string, id: string, patch: Partial<NewAppointment>): Promise<Appointment | undefined>;
   transition(
     clinicId: string,
     id: string,
     fromStatuses: readonly Appointment['status'][],
     patch: Partial<NewAppointment>,
-  ): Promise<Appointment | undefined>
-  findOpenForVetBetween(clinicId: string, vetUserId: string, from: Date, to: Date): Promise<Appointment[]>
+  ): Promise<Appointment | undefined>;
+  findOpenForVetBetween(clinicId: string, vetUserId: string, from: Date, to: Date): Promise<Appointment[]>;
   cancelOpenInClinic(
     clinicId: string,
     after: Date,
     cancelledByUserId: string,
     reason: string,
-  ): Promise<Appointment[]>
+  ): Promise<Appointment[]>;
   cancelOpenForVet(
     clinicId: string,
     vetUserId: string,
     after: Date,
     cancelledByUserId: string,
     reason: string,
-  ): Promise<Appointment[]>
+  ): Promise<Appointment[]>;
   cancelFutureForPet(
     clinicId: string,
     petId: string,
     after: Date,
     cancelledByUserId: string,
     reason: string,
-  ): Promise<Appointment[]>
-  findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]>
-  countForAdmin(filters: AdminFilters): Promise<number>
-  noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }>
-  countByVetForAdmin(clinicId: string, from: Date | undefined, to: Date | undefined): Promise<VetCount[]>
-  completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal>
+  ): Promise<Appointment[]>;
+  findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]>;
+  countForAdmin(filters: AdminFilters): Promise<number>;
+  noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }>;
+  countByVetForAdmin(clinicId: string, from: Date | undefined, to: Date | undefined): Promise<VetCount[]>;
+  completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal>;
 }
 
-const vetUsers = alias(users, 'vet_users')
-const ownerUsers = alias(users, 'owner_users')
+const vetUsers = alias(users, 'vet_users');
+const ownerUsers = alias(users, 'owner_users');
 
 function adminClauses(f: AdminFilters): (SQL | undefined)[] {
   return [
@@ -103,7 +103,7 @@ function adminClauses(f: AdminFilters): (SQL | undefined)[] {
     f.status ? eq(appointments.status, f.status) : undefined,
     f.from ? gte(appointments.startsAt, f.from) : undefined,
     f.to ? lt(appointments.startsAt, f.to) : undefined,
-  ]
+  ];
 }
 
 function filterClauses(f: AppointmentFilters): (SQL | undefined)[] {
@@ -113,7 +113,7 @@ function filterClauses(f: AppointmentFilters): (SQL | undefined)[] {
     f.status ? eq(appointments.status, f.status) : undefined,
     f.from ? gte(appointments.startsAt, f.from) : undefined,
     f.to ? lt(appointments.startsAt, f.to) : undefined,
-  ]
+  ];
 }
 
 export class AppointmentsRepository implements AppointmentsRepo {
@@ -134,13 +134,13 @@ export class AppointmentsRepository implements AppointmentsRepo {
       .innerJoin(pets, eq(pets.id, appointments.petId))
       .innerJoin(owners, eq(owners.id, pets.ownerId))
       .innerJoin(ownerUsers, eq(ownerUsers.id, owners.userId))
-      .innerJoin(vetUsers, eq(vetUsers.id, appointments.vetUserId))
+      .innerJoin(vetUsers, eq(vetUsers.id, appointments.vetUserId));
   }
 
   async create(row: NewAppointment): Promise<Appointment> {
-    const [created] = await this.db.insert(appointments).values(row).returning()
-    if (!created) throw new Error('insert returned no row')
-    return created
+    const [created] = await this.db.insert(appointments).values(row).returning();
+    if (!created) throw new Error('insert returned no row');
+    return created;
   }
 
   async findById(clinicId: string, id: string): Promise<Appointment | undefined> {
@@ -148,20 +148,20 @@ export class AppointmentsRepository implements AppointmentsRepo {
       .select()
       .from(appointments)
       .where(inClinic(appointments, clinicId, eq(appointments.id, id)))
-      .limit(1)
-    return row
+      .limit(1);
+    return row;
   }
 
   async findView(clinicId: string, id: string): Promise<AppointmentView | undefined> {
     const [row] = await this.viewQuery()
       .where(inClinic(appointments, clinicId, eq(appointments.id, id)))
-      .limit(1)
-    return row
+      .limit(1);
+    return row;
   }
 
   async findViewInAnyClinic(id: string): Promise<AppointmentView | undefined> {
-    const [row] = await this.viewQuery().where(eq(appointments.id, id)).limit(1)
-    return row
+    const [row] = await this.viewQuery().where(eq(appointments.id, id)).limit(1);
+    return row;
   }
 
   async listForOwner(
@@ -171,13 +171,13 @@ export class AppointmentsRepository implements AppointmentsRepo {
   ): Promise<AppointmentView[]> {
     return this.viewQuery()
       .where(inClinic(appointments, clinicId, eq(pets.ownerId, ownerId), ...filterClauses(filters)))
-      .orderBy(asc(appointments.startsAt), desc(appointments.createdAt))
+      .orderBy(asc(appointments.startsAt), desc(appointments.createdAt));
   }
 
   async listForClinic(clinicId: string, filters: AppointmentFilters = {}): Promise<AppointmentView[]> {
     return this.viewQuery()
       .where(inClinic(appointments, clinicId, ...filterClauses(filters)))
-      .orderBy(asc(appointments.startsAt), desc(appointments.createdAt))
+      .orderBy(asc(appointments.startsAt), desc(appointments.createdAt));
   }
 
   async update(
@@ -189,8 +189,8 @@ export class AppointmentsRepository implements AppointmentsRepo {
       .update(appointments)
       .set(patch)
       .where(inClinic(appointments, clinicId, eq(appointments.id, id)))
-      .returning()
-    return updated
+      .returning();
+    return updated;
   }
 
   async transition(
@@ -210,8 +210,8 @@ export class AppointmentsRepository implements AppointmentsRepo {
           inArray(appointments.status, [...fromStatuses]),
         ),
       )
-      .returning()
-    return updated
+      .returning();
+    return updated;
   }
 
   async findOpenForVetBetween(
@@ -233,7 +233,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
           gt(appointments.endsAt, from),
         ),
       )
-      .orderBy(appointments.startsAt)
+      .orderBy(appointments.startsAt);
   }
 
   async cancelOpenInClinic(
@@ -253,7 +253,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
           gte(appointments.startsAt, after),
         ),
       )
-      .returning()
+      .returning();
   }
 
   async cancelOpenForVet(
@@ -275,7 +275,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
           gte(appointments.startsAt, after),
         ),
       )
-      .returning()
+      .returning();
   }
 
   async cancelFutureForPet(
@@ -297,7 +297,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
           gte(appointments.startsAt, after),
         ),
       )
-      .returning()
+      .returning();
   }
 
   async findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]> {
@@ -322,15 +322,15 @@ export class AppointmentsRepository implements AppointmentsRepo {
           lt(appointments.startsAt, to),
         ),
       )
-      .orderBy(asc(appointments.startsAt))
+      .orderBy(asc(appointments.startsAt));
   }
 
   async countForAdmin(filters: AdminFilters): Promise<number> {
     const [row] = await this.db
       .select({ n: count() })
       .from(appointments)
-      .where(and(...adminClauses(filters)))
-    return row?.n ?? 0
+      .where(and(...adminClauses(filters)));
+    return row?.n ?? 0;
   }
 
   async noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }> {
@@ -343,11 +343,11 @@ export class AppointmentsRepository implements AppointmentsRepo {
           inArray(appointments.status, ['completed', 'no_show']),
         ),
       )
-      .groupBy(appointments.status)
+      .groupBy(appointments.status);
     return {
       completed: rows.find((r) => r.status === 'completed')?.n ?? 0,
       noShow: rows.find((r) => r.status === 'no_show')?.n ?? 0,
-    }
+    };
   }
 
   async countByVetForAdmin(
@@ -361,16 +361,16 @@ export class AppointmentsRepository implements AppointmentsRepo {
       .innerJoin(vetUsers, eq(vetUsers.id, appointments.vetUserId))
       .where(and(...adminClauses({ clinicId, from, to })))
       .groupBy(appointments.vetUserId, vetUsers.displayName)
-      .orderBy(desc(count()), vetUsers.displayName)
-    return rows.map((r) => ({ vetUserId: r.vetUserId, vetDisplayName: r.vetDisplayName, count: r.n }))
+      .orderBy(desc(count()), vetUsers.displayName);
+    return rows.map((r) => ({ vetUserId: r.vetUserId, vetDisplayName: r.vetDisplayName, count: r.n }));
   }
 
   async completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal> {
-    const minutes = sql<number>`coalesce(sum(extract(epoch from (${appointments.endsAt} - ${appointments.startsAt})) / 60), 0)::int`
+    const minutes = sql<number>`coalesce(sum(extract(epoch from (${appointments.endsAt} - ${appointments.startsAt})) / 60), 0)::int`;
     const [row] = await this.db
       .select({ n: count(), minutes })
       .from(appointments)
-      .where(and(...adminClauses({ ...filters, status: 'completed' })))
-    return { count: row?.n ?? 0, minutes: row?.minutes ?? 0 }
+      .where(and(...adminClauses({ ...filters, status: 'completed' })));
+    return { count: row?.n ?? 0, minutes: row?.minutes ?? 0 };
   }
 }

@@ -1,1 +1,1 @@
-export { TodayAppointmentRow } from './TodayAppointmentRow'
+export { TodayAppointmentRow } from './TodayAppointmentRow';

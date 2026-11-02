@@ -1,1 +1,1 @@
-export { StaffFormDialog } from './StaffFormDialog'
+export { StaffFormDialog } from './StaffFormDialog';

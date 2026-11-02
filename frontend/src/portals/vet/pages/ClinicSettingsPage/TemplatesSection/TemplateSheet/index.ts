@@ -1,1 +1,1 @@
-export { TemplateSheet } from './TemplateSheet'
+export { TemplateSheet } from './TemplateSheet';

@@ -1,22 +1,22 @@
-import './PetAvatar.css'
-import PetsIcon from '@mui/icons-material/Pets'
-import clsx from 'clsx'
-import { usePetPhotoUrl, type PhotoRef } from '../../api/hooks/usePetPhoto'
-import type { Pet } from '../../api/types'
-import { useAuth } from '../../auth/useAuth'
+import './PetAvatar.css';
+import PetsIcon from '@mui/icons-material/Pets';
+import clsx from 'clsx';
+import { usePetPhotoUrl, type PhotoRef } from '../../api/hooks/usePetPhoto';
+import type { Pet } from '../../api/types';
+import { useAuth } from '../../auth/useAuth';
 
 type Props = {
-  pet: PhotoRef & Pick<Pet, 'name' | 'species'>
-  size?: 'sm' | 'md' | 'lg' | 'cover'
-  clinicId?: string
-  className?: string
-}
+  pet: PhotoRef & Pick<Pet, 'name' | 'species'>;
+  size?: 'sm' | 'md' | 'lg' | 'cover';
+  clinicId?: string;
+  className?: string;
+};
 
 export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
-  const { user } = useAuth()
-  const scope = user?.role === 'owner' ? 'pets' : 'patients'
-  const photo = usePetPhotoUrl(scope, pet, clinicId)
-  const hasPhoto = pet.photoUpdatedAt !== null && photo.data !== undefined
+  const { user } = useAuth();
+  const scope = user?.role === 'owner' ? 'pets' : 'patients';
+  const photo = usePetPhotoUrl(scope, pet, clinicId);
+  const hasPhoto = pet.photoUpdatedAt !== null && photo.data !== undefined;
   return (
     <div
       className={clsx('pet-avatar', size, pet.species, hasPhoto && 'has-photo', className)}
@@ -31,5 +31,5 @@ export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
         <PetsIcon className="icon" />
       )}
     </div>
-  )
+  );
 }

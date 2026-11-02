@@ -1,30 +1,30 @@
-import { Type, type TSchema } from '@sinclair/typebox'
+import { Type, type TSchema } from '@sinclair/typebox';
 
-export const Id = Type.String({ format: 'uuid' })
+export const Id = Type.String({ format: 'uuid' });
 
 export const AdminClinicId = Type.Optional(
   Type.String({
     format: 'uuid',
     description: 'Admins only: the clinic to act on. Ignored for vets and owners.',
   }),
-)
+);
 
 export const AdminArticleClinicId = Type.Optional(
   Type.Union([Type.String({ format: 'uuid' }), Type.Null()], {
     description: 'The clinic that owns the article, or null for an article every clinic sees.',
   }),
-)
-export const IdParams = Type.Object({ id: Id })
-export const ClinicSlug = Type.String({ minLength: 1, maxLength: 60 })
-export const DateTime = Type.String({ format: 'date-time' })
-export const DateTimeOut = Type.Unsafe<Date | string>({ type: 'string', format: 'date-time' })
-export const DateOnly = Type.String({ format: 'date' })
+);
+export const IdParams = Type.Object({ id: Id });
+export const ClinicSlug = Type.String({ minLength: 1, maxLength: 60 });
+export const DateTime = Type.String({ format: 'date-time' });
+export const DateTimeOut = Type.Unsafe<Date | string>({ type: 'string', format: 'date-time' });
+export const DateOnly = Type.String({ format: 'date' });
 
 export function Nullable<T extends TSchema>(schema: T) {
-  return Type.Union([schema, Type.Null()])
+  return Type.Union([schema, Type.Null()]);
 }
 
-export const FieldErrorSchema = Type.Object({ path: Type.String(), message: Type.String() })
+export const FieldErrorSchema = Type.Object({ path: Type.String(), message: Type.String() });
 
 export const ErrorResponse = Type.Object(
   {
@@ -35,19 +35,19 @@ export const ErrorResponse = Type.Object(
     }),
   },
   { $id: 'ErrorResponse' },
-)
+);
 
-export const NoBody = Type.Unsafe<undefined>({ type: 'null' })
+export const NoBody = Type.Unsafe<undefined>({ type: 'null' });
 
 export const HealthResponse = Type.Object({
   status: Type.Literal('ok'),
   db: Type.Union([Type.Literal('ok'), Type.Literal('fail')]),
-})
+});
 
-export const secured = { security: [{ bearerAuth: [] }] }
+export const secured = { security: [{ bearerAuth: [] }] };
 
 export function errorResponses(...statuses: number[]): Record<number, typeof ErrorResponse> {
-  const out: Record<number, typeof ErrorResponse> = {}
-  for (const s of statuses) out[s] = ErrorResponse
-  return out
+  const out: Record<number, typeof ErrorResponse> = {};
+  for (const s of statuses) out[s] = ErrorResponse;
+  return out;
 }

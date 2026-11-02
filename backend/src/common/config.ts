@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs'
-import { Type, type Static } from '@sinclair/typebox'
-import { Value } from '@sinclair/typebox/value'
-import { EMBEDDING_DIMENSIONS } from './ai/provider.js'
-import { parseDuration } from './time.js'
+import { readFileSync } from 'node:fs';
+import { Type, type Static } from '@sinclair/typebox';
+import { Value } from '@sinclair/typebox/value';
+import { EMBEDDING_DIMENSIONS } from './ai/provider.js';
+import { parseDuration } from './time.js';
 
 const EnvSchema = Type.Object({
   NODE_ENV: Type.Union([Type.Literal('development'), Type.Literal('test'), Type.Literal('production')], {
@@ -79,109 +79,109 @@ const EnvSchema = Type.Object({
   SENTRY_DSN: Type.String({ default: '' }),
   SENTRY_ENVIRONMENT: Type.String({ default: '' }),
   SENTRY_RELEASE: Type.String({ default: '' }),
-})
+});
 
-type Env = Static<typeof EnvSchema>
+type Env = Static<typeof EnvSchema>;
 
-export type JwtConfig = { secret: string; accessTtl: string; refreshTtl: string }
+export type JwtConfig = { secret: string; accessTtl: string; refreshTtl: string };
 export type AiConfig = {
-  provider: 'fake' | 'openai-compatible' | 'openrouter'
-  rerank: boolean
-  embedDimensions: number | null
-  routing: Record<string, unknown> | null
-  baseUrl: string
-  apiKey: string
-  chatModel: string
-  reasoningEffort: 'none' | 'low' | 'medium' | 'high'
-  timeoutMs: number
-  embedBaseUrl: string
-  embedModel: string
-  embedQueryPrefix: string
-  embedDocumentPrefix: string
-  retrievalMaxDistance: number
-  rerankBaseUrl: string
-  rerankModel: string
-  rerankMinScore: number
-}
+  provider: 'fake' | 'openai-compatible' | 'openrouter';
+  rerank: boolean;
+  embedDimensions: number | null;
+  routing: Record<string, unknown> | null;
+  baseUrl: string;
+  apiKey: string;
+  chatModel: string;
+  reasoningEffort: 'none' | 'low' | 'medium' | 'high';
+  timeoutMs: number;
+  embedBaseUrl: string;
+  embedModel: string;
+  embedQueryPrefix: string;
+  embedDocumentPrefix: string;
+  retrievalMaxDistance: number;
+  rerankBaseUrl: string;
+  rerankModel: string;
+  rerankMinScore: number;
+};
 
 export type EventsConfig = {
-  enabled: boolean
-  brokers: string[]
-  outboxPollMs: number
-  outboxBatchSize: number
-}
+  enabled: boolean;
+  brokers: string[];
+  outboxPollMs: number;
+  outboxBatchSize: number;
+};
 
 export type AiBudgets = {
-  sessionCalls: number
-  ipDailyCalls: number
-  dailyCalls: number
-  dailyUsd: number
-}
+  sessionCalls: number;
+  ipDailyCalls: number;
+  dailyCalls: number;
+  dailyUsd: number;
+};
 
 export type DemoConfig = {
-  enabled: boolean
-  leaseMs: number
-  sessionsPerIpHour: number
-  ipSalt: string
-  trustCfIp: boolean
-  replyDelayMs: number
-  budgets: AiBudgets
-  turnstileSiteKey: string
-  turnstileSecret: string
-}
+  enabled: boolean;
+  leaseMs: number;
+  sessionsPerIpHour: number;
+  ipSalt: string;
+  trustCfIp: boolean;
+  replyDelayMs: number;
+  budgets: AiBudgets;
+  turnstileSiteKey: string;
+  turnstileSecret: string;
+};
 
-export type ErrorTrackingConfig = { dsn: string | null; environment: string; release: string }
+export type ErrorTrackingConfig = { dsn: string | null; environment: string; release: string };
 
 export type Config = {
-  env: Env['NODE_ENV']
-  port: number
-  logLevel: Env['LOG_LEVEL']
-  databaseUrl: string
-  jwt: JwtConfig
-  cookieSecure: boolean
-  trustProxy: boolean
-  ai: AiConfig
-  assistantDailyLimit: number
-  jobsEnabled: boolean
-  events: EventsConfig
-  billingUrl: string
-  insightsUrl: string
-  vaccinationReminderDays: number
-  appointmentReminderHours: number
-  demo: DemoConfig
-  errorTracking: ErrorTrackingConfig
-}
+  env: Env['NODE_ENV'];
+  port: number;
+  logLevel: Env['LOG_LEVEL'];
+  databaseUrl: string;
+  jwt: JwtConfig;
+  cookieSecure: boolean;
+  trustProxy: boolean;
+  ai: AiConfig;
+  assistantDailyLimit: number;
+  jobsEnabled: boolean;
+  events: EventsConfig;
+  billingUrl: string;
+  insightsUrl: string;
+  vaccinationReminderDays: number;
+  appointmentReminderHours: number;
+  demo: DemoConfig;
+  errorTracking: ErrorTrackingConfig;
+};
 
 export class ConfigError extends Error {
   constructor(message: string) {
-    super(message)
-    this.name = 'ConfigError'
+    super(message);
+    this.name = 'ConfigError';
   }
 }
 
 export function parseConfig(source: Record<string, string | undefined>): Config {
-  const picked: Record<string, string> = {}
+  const picked: Record<string, string> = {};
   for (const key of Object.keys(EnvSchema.properties)) {
-    const value = source[key]
-    if (value !== undefined && value !== '') picked[key] = value
+    const value = source[key];
+    if (value !== undefined && value !== '') picked[key] = value;
   }
-  const converted = Value.Default(EnvSchema, Value.Convert(EnvSchema, picked))
-  const errors = [...Value.Errors(EnvSchema, converted)]
+  const converted = Value.Default(EnvSchema, Value.Convert(EnvSchema, picked));
+  const errors = [...Value.Errors(EnvSchema, converted)];
   if (errors.length > 0) {
-    const lines = errors.map((e) => `  ${e.path.replace(/^\//, '')}: ${e.message}`)
-    throw new ConfigError(`Invalid configuration:\n${lines.join('\n')}`)
+    const lines = errors.map((e) => `  ${e.path.replace(/^\//, '')}: ${e.message}`);
+    throw new ConfigError(`Invalid configuration:\n${lines.join('\n')}`);
   }
-  const env = Value.Cast(EnvSchema, converted)
+  const env = Value.Cast(EnvSchema, converted);
   if (env.AI_PROVIDER === 'openrouter' && !env.OPENROUTER_API_KEY)
     throw new ConfigError(
       'Invalid configuration:\n  OPENROUTER_API_KEY: required when AI_PROVIDER=openrouter',
-    )
-  const leaseMs = env.DEMO_LEASE_MINUTES * 60 * 1000
+    );
+  const leaseMs = env.DEMO_LEASE_MINUTES * 60 * 1000;
   if (env.DEMO_MODE && parseDuration(env.JWT_ACCESS_TTL) >= leaseMs)
     throw new ConfigError(
       'Invalid configuration:\n  JWT_ACCESS_TTL: must be shorter than DEMO_LEASE_MINUTES in demo mode',
-    )
-  const openRouter = env.AI_PROVIDER === 'openrouter'
+    );
+  const openRouter = env.AI_PROVIDER === 'openrouter';
   return {
     env: env.NODE_ENV,
     port: env.PORT,
@@ -264,34 +264,34 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
       environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV,
       release: env.SENTRY_RELEASE || `pet-portal-api@${packageVersion()}`,
     },
-  }
+  };
 }
 
 function packageVersion(): string {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+    const parsed: unknown = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
     if (
       typeof parsed === 'object' &&
       parsed !== null &&
       'version' in parsed &&
       typeof parsed.version === 'string'
     )
-      return parsed.version
+      return parsed.version;
   } catch {
-    return 'unknown'
+    return 'unknown';
   }
-  return 'unknown'
+  return 'unknown';
 }
 
-export type TelemetryConfig = { endpoint: string | null; serviceName: string }
+export type TelemetryConfig = { endpoint: string | null; serviceName: string };
 
 export function loadTelemetryConfig(): TelemetryConfig {
   return {
     endpoint: process.env['OTEL_EXPORTER_OTLP_ENDPOINT'] || null,
     serviceName: process.env['OTEL_SERVICE_NAME'] || 'api',
-  }
+  };
 }
 
 export function loadConfig(): Config {
-  return parseConfig(process.env)
+  return parseConfig(process.env);
 }

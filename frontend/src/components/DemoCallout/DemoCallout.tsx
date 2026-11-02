@@ -1,19 +1,23 @@
-import './DemoCallout.css'
-import Button from '@mui/material/Button'
-import Link from '@mui/material/Link'
-import Paper from '@mui/material/Paper'
-import Typography from '@mui/material/Typography'
-import RocketIcon from '@mui/icons-material/RocketLaunchOutlined'
-import { Link as RouterLink } from 'react-router'
-import { useDemoConfig } from '../../api/hooks/useDemo'
+import './DemoCallout.css';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import RocketIcon from '@mui/icons-material/RocketLaunchOutlined';
+import { Link as RouterLink } from 'react-router';
+import { useDemoConfig } from '../../api/hooks/useDemo';
 
 export function DemoCallout() {
-  const config = useDemoConfig()
-  if (!config.data?.enabled) return null
+  const config = useDemoConfig();
+  if (!config.data?.enabled) return null;
   return (
     <Paper variant="outlined" className="demo-callout" data-testid="demo-callout">
-      <Typography variant="body2" className="title">
-        New here? Look around in a clinic of your own.
+      <Typography variant="subtitle2" component="p" className="title">
+        New here? Try the demo
+      </Typography>
+      <Typography variant="body2" className="body">
+        Your own private clinic with patients and a year of history, no sign-up. Switch between the vet and
+        the pet owner at any time.
       </Typography>
       <div className="row">
         <Button
@@ -36,5 +40,5 @@ export function DemoCallout() {
         </Link>
       </div>
     </Paper>
-  )
+  );
 }

@@ -1,68 +1,68 @@
-import './InvoiceView.css'
-import { useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableFooter from '@mui/material/TableFooter'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import { formatCents, type InvoiceDetail } from '../../../../api/billing'
-import { errorMessage } from '../../../../api/client'
-import { formatCalendarDate, formatDate } from '../../../../api/format'
+import './InvoiceView.css';
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableFooter from '@mui/material/TableFooter';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import CloseIcon from '@mui/icons-material/Close';
+import { formatCents, type InvoiceDetail } from '../../../../api/billing';
+import { errorMessage } from '../../../../api/client';
+import { formatCalendarDate, formatDate } from '../../../../api/format';
 import {
   useAddInvoiceLine,
   useIssueInvoice,
   useRemoveInvoiceLine,
   useVoidInvoice,
-} from '../../../../api/hooks/useInvoices'
-import { usePriceList } from '../../../../api/hooks/usePriceList'
-import { ConfirmDialog } from '../../../../components/ConfirmDialog'
-import { StatusDot } from '../../../../components/StatusDot'
-import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices'
+} from '../../../../api/hooks/useInvoices';
+import { usePriceList } from '../../../../api/hooks/usePriceList';
+import { ConfirmDialog } from '../../../../components/ConfirmDialog';
+import { StatusDot } from '../../../../components/StatusDot';
+import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices';
 
-type Props = { invoice: InvoiceDetail; showNumber?: boolean }
+type Props = { invoice: InvoiceDetail; showNumber?: boolean };
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
-  const isDraft = invoice.status === 'draft'
-  const canVoid = invoice.status === 'draft' || invoice.status === 'issued'
-  const prices = usePriceList(isDraft)
-  const addLine = useAddInvoiceLine()
-  const removeLine = useRemoveInvoiceLine()
-  const issue = useIssueInvoice()
-  const voidInvoice = useVoidInvoice()
-  const [code, setCode] = useState('')
-  const [quantity, setQuantity] = useState('1')
-  const [error, setError] = useState<string | null>(null)
-  const [voiding, setVoiding] = useState(false)
-  const busy = addLine.isPending || removeLine.isPending || issue.isPending || voidInvoice.isPending
-  const validQuantity = Number.isInteger(Number(quantity)) && Number(quantity) >= 1
+  const isDraft = invoice.status === 'draft';
+  const canVoid = invoice.status === 'draft' || invoice.status === 'issued';
+  const prices = usePriceList(isDraft);
+  const addLine = useAddInvoiceLine();
+  const removeLine = useRemoveInvoiceLine();
+  const issue = useIssueInvoice();
+  const voidInvoice = useVoidInvoice();
+  const [code, setCode] = useState('');
+  const [quantity, setQuantity] = useState('1');
+  const [error, setError] = useState<string | null>(null);
+  const [voiding, setVoiding] = useState(false);
+  const busy = addLine.isPending || removeLine.isPending || issue.isPending || voidInvoice.isPending;
+  const validQuantity = Number.isInteger(Number(quantity)) && Number(quantity) >= 1;
 
   async function run(action: () => Promise<unknown>, fallback: string) {
-    setError(null)
+    setError(null);
     try {
-      await action()
+      await action();
     } catch (err) {
-      setError(errorMessage(err, fallback))
+      setError(errorMessage(err, fallback));
     }
   }
 
   const dates: { label: string; value: string }[] = [
     { label: 'Service date', value: formatCalendarDate(invoice.serviceDate) },
-  ]
-  if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) })
-  if (invoice.paidAt) dates.push({ label: 'Paid', value: formatDate(invoice.paidAt) })
-  if (invoice.voidedAt) dates.push({ label: 'Voided', value: formatDate(invoice.voidedAt) })
-  if (invoice.payment) dates.push({ label: 'Payment', value: invoice.payment.method })
+  ];
+  if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) });
+  if (invoice.paidAt) dates.push({ label: 'Paid', value: formatDate(invoice.paidAt) });
+  if (invoice.voidedAt) dates.push({ label: 'Voided', value: formatDate(invoice.voidedAt) });
+  if (invoice.payment) dates.push({ label: 'Payment', value: invoice.payment.method });
 
   return (
     <Stack className="invoice-view" data-testid="invoice-view">
@@ -160,13 +160,13 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
           component="form"
           className="add-line"
           onSubmit={(event) => {
-            event.preventDefault()
-            if (!code || !validQuantity) return
+            event.preventDefault();
+            if (!code || !validQuantity) return;
             void run(async () => {
-              await addLine.mutateAsync({ invoiceId: invoice.id, code, quantity: Number(quantity) })
-              setCode('')
-              setQuantity('1')
-            }, 'The line could not be added.')
+              await addLine.mutateAsync({ invoiceId: invoice.id, code, quantity: Number(quantity) });
+              setCode('');
+              setQuantity('1');
+            }, 'The line could not be added.');
           }}
         >
           <TextField
@@ -244,11 +244,11 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
         confirmLabel="Void invoice"
         busy={voidInvoice.isPending}
         onConfirm={async () => {
-          await voidInvoice.mutateAsync(invoice.id)
-          setVoiding(false)
+          await voidInvoice.mutateAsync(invoice.id);
+          setVoiding(false);
         }}
         onClose={() => setVoiding(false)}
       />
     </Stack>
-  )
+  );
 }
