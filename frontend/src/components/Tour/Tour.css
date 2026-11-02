@@ -7,9 +7,7 @@
     width: var(--tour-width);
     height: var(--tour-height);
     border-radius: 12px;
-    box-shadow:
-      0 0 0 2px rgb(var(--mui-palette-primary-mainChannel) / 70%),
-      0 0 0 9999px rgb(15 23 42 / 45%);
+    box-shadow: 0 0 0 2px rgb(var(--mui-palette-primary-mainChannel) / 70%);
     pointer-events: none;
     transition:
       top 220ms ease,
@@ -20,10 +18,24 @@
 
   .tour-backdrop {
     position: fixed;
-    z-index: 1400;
+    z-index: 1399;
     inset: 0;
     background: rgb(15 23 42 / 45%);
     pointer-events: none;
+    clip-path: polygon(
+      evenodd,
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 0,
+      var(--hole-left) var(--hole-top),
+      var(--hole-left) var(--hole-bottom),
+      var(--hole-right) var(--hole-bottom),
+      var(--hole-right) var(--hole-top),
+      var(--hole-left) var(--hole-top)
+    );
+    transition: clip-path 220ms ease;
   }
 
   .tour-dock {
@@ -50,8 +62,8 @@
 
   .tour-arrow {
     position: absolute;
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
 
     &::before {
       content: '';
@@ -64,19 +76,19 @@
   }
 
   &[data-popper-placement^='right'] .tour-arrow {
-    left: -7px;
+    left: -9px;
   }
 
   &[data-popper-placement^='left'] .tour-arrow {
-    right: -7px;
+    right: -9px;
   }
 
   &[data-popper-placement^='bottom'] .tour-arrow {
-    top: -7px;
+    top: -9px;
   }
 
   &[data-popper-placement^='top'] .tour-arrow {
-    bottom: -7px;
+    bottom: -9px;
   }
 }
 

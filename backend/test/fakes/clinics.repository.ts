@@ -1,4 +1,4 @@
-import type { ClinicsRepo } from '../../src/domain/repositories/clinics.repository.js'
+import type { ClinicListRow, ClinicsRepo } from '../../src/domain/repositories/clinics.repository.js'
 import type { Clinic, NewClinic } from '../../src/domain/schema/clinics.js'
 import type { NewUser, User } from '../../src/domain/schema/users.js'
 import { baseRow, stripUndefined } from './ids.js'
@@ -35,8 +35,10 @@ export class FakeClinicsRepository implements ClinicsRepo {
   async listActive(): Promise<Clinic[]> {
     return this.rows.filter((c) => c.isActive).sort((a, b) => a.name.localeCompare(b.name))
   }
-  async listAll(): Promise<Clinic[]> {
-    return [...this.rows].sort((a, b) => a.name.localeCompare(b.name))
+  async listAll(): Promise<ClinicListRow[]> {
+    return [...this.rows]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((clinic) => ({ ...clinic, demoSandbox: false }))
   }
   async findBySlug(slug: string): Promise<Clinic | undefined> {
     return this.rows.find((c) => c.slug === slug)

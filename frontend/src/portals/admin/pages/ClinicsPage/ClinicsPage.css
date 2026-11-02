@@ -21,4 +21,22 @@
     min-width: 0;
     font-weight: 600;
   }
+
+  .name-cell {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sandbox-tag {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgb(var(--mui-palette-warning-mainChannel) / 16%);
+    color: var(--mui-palette-text-secondary);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .card-title .sandbox-tag {
+    margin-left: 8px;
+  }
 }

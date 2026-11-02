@@ -1,11 +1,13 @@
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, sql } from 'drizzle-orm'
 import type { Db } from '../db.js'
 import { clinics, type Clinic, type NewClinic } from '../schema/clinics.js'
 import { users, type NewUser, type User } from '../schema/users.js'
 
+export type ClinicListRow = Clinic & { demoSandbox: boolean }
+
 export interface ClinicsRepo {
   listActive(): Promise<Clinic[]>
-  listAll(): Promise<Clinic[]>
+  listAll(): Promise<ClinicListRow[]>
   findBySlug(slug: string): Promise<Clinic | undefined>
   findByName(name: string): Promise<Clinic | undefined>
   findById(id: string): Promise<Clinic | undefined>
@@ -26,8 +28,11 @@ export class ClinicsRepository implements ClinicsRepo {
     return this.db.select().from(clinics).where(eq(clinics.isActive, true)).orderBy(clinics.name)
   }
 
-  async listAll(): Promise<Clinic[]> {
-    return this.db.select().from(clinics).orderBy(sandboxesLast, clinics.name)
+  async listAll(): Promise<ClinicListRow[]> {
+    return this.db
+      .select({ ...getTableColumns(clinics), demoSandbox: sql<boolean>`${sandboxesLast}` })
+      .from(clinics)
+      .orderBy(sandboxesLast, clinics.name)
   }
 
   async findBySlug(slug: string): Promise<Clinic | undefined> {

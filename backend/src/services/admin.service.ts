@@ -7,7 +7,7 @@ import { errorMessage, NotFoundError, ValidationError } from '../common/errors.j
 import { silentLogger, type WarnLogger } from '../common/logger.js'
 import { utcDateIso, type Clock } from '../common/time.js'
 import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js'
-import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js'
+import type { ClinicListRow, ClinicsRepo } from '../domain/repositories/clinics.repository.js'
 import type { KnowledgeRepo } from '../domain/repositories/knowledge.repository.js'
 import type { PetsRepo } from '../domain/repositories/pets.repository.js'
 import type { Clinic } from '../domain/schema/clinics.js'
@@ -39,7 +39,7 @@ export class AdminService {
     this.articleDraft = new ArticleDraftAgent(provider)
   }
 
-  async listClinics(): Promise<Clinic[]> {
+  async listClinics(): Promise<ClinicListRow[]> {
     return this.clinics.listAll()
   }
 

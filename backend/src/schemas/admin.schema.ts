@@ -2,7 +2,9 @@ import { Type } from '@sinclair/typebox'
 import { ClinicResponse } from './clinics.schema.js'
 import { AdminArticleClinicId, AdminClinicId, DateTimeOut, Id, Nullable } from './common.schema.js'
 
-export const AdminClinicListResponse = Type.Array(ClinicResponse)
+export const AdminClinicListResponse = Type.Array(
+  Type.Composite([ClinicResponse, Type.Object({ demoSandbox: Type.Boolean() })]),
+)
 
 export const ArticleResponse = Type.Object(
   {

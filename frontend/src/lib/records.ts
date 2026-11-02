@@ -1,4 +1,4 @@
-import { formatCalendarDate } from '../api/format'
+import { formatCalendarDate, formatKg } from '../api/format'
 import type { RecordItem, RecordKind } from '../api/types'
 
 export const RECORD_KINDS: readonly RecordKind[] = [
@@ -61,7 +61,7 @@ export function describeRecord(record: Pick<RecordItem, 'kind' | 'data'>): strin
   const d = record.data
   switch (record.kind) {
     case 'weight':
-      return 'kg' in d ? `${d.kg} kg` : ''
+      return 'kg' in d ? formatKg(d.kg) : ''
     case 'vaccination':
       if (!('vaccine' in d)) return ''
       return d.nextDueAt ? `${d.vaccine}, next due ${formatCalendarDate(d.nextDueAt)}` : d.vaccine

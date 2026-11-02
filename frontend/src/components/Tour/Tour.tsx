@@ -160,7 +160,16 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
 
   return (
     <div className="tour" data-testid="tour">
-      {!box && !docked && <div className="tour-backdrop" aria-hidden="true" />}
+      <div
+        className="tour-backdrop"
+        aria-hidden="true"
+        ref={cssVars({
+          '--hole-top': `${box ? box.top - SPOTLIGHT_PAD : 0}px`,
+          '--hole-left': `${box ? box.left - SPOTLIGHT_PAD : 0}px`,
+          '--hole-right': `${box ? box.left + box.width + SPOTLIGHT_PAD : 0}px`,
+          '--hole-bottom': `${box ? box.top + box.height + SPOTLIGHT_PAD : 0}px`,
+        })}
+      />
       {box && (
         <div
           className="tour-spotlight"
@@ -182,10 +191,10 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
           placement="right-start"
           className="tour-popper"
           modifiers={[
-            { name: 'offset', options: { offset: [-8, 16] } },
+            { name: 'offset', options: { offset: [-8, 22] } },
             { name: 'flip', options: { fallbackPlacements: ['bottom-start', 'left-start', 'top-start'] } },
             { name: 'preventOverflow', options: { padding: 16 } },
-            { name: 'arrow', options: { element: arrow, padding: 14 } },
+            { name: 'arrow', options: { element: arrow, padding: 18 } },
           ]}
         >
           <span className="tour-arrow" ref={setArrow} />

@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import TrendingDownIcon from '@mui/icons-material/TrendingDown'
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat'
-import { formatDate } from '../../../../../api/format'
+import { formatDate, formatKg } from '../../../../../api/format'
 import { useAppointmentBrief, useAppointmentSynopsis } from '../../../../../api/hooks/useBrief'
 import type { Appointment } from '../../../../../api/types'
 import { EmptyState } from '../../../../../components/EmptyState'
@@ -21,7 +21,7 @@ import { RecordList } from '../../../components/RecordList'
 type Props = { appointment: Appointment }
 
 function signed(kg: number): string {
-  return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${Math.abs(kg)} kg`
+  return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${formatKg(Math.abs(kg))}`
 }
 
 export function BriefPanel({ appointment }: Props) {
@@ -64,7 +64,7 @@ export function BriefPanel({ appointment }: Props) {
               <Stack className="weight" data-testid="brief-weight">
                 <Stack direction="row" className="weight-value">
                   <Typography variant="h5" component="p">
-                    {brief.data.lastWeight.kg} kg
+                    {formatKg(brief.data.lastWeight.kg)}
                   </Typography>
                   {brief.data.lastWeight.trend === 'up' && <TrendingUpIcon className="muted" />}
                   {brief.data.lastWeight.trend === 'down' && <TrendingDownIcon className="muted" />}

@@ -26933,7 +26933,8 @@
                       "address",
                       "timezone",
                       "openingHours",
-                      "isActive"
+                      "isActive",
+                      "demoSandbox"
                     ],
                     "properties": {
                       "id": {
@@ -27135,6 +27136,9 @@
                         }
                       },
                       "isActive": {
+                        "type": "boolean"
+                      },
+                      "demoSandbox": {
                         "type": "boolean"
                       }
                     }

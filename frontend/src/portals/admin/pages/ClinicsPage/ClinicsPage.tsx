@@ -8,7 +8,7 @@ import AddIcon from '@mui/icons-material/Add'
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
 import { useAdminClinics, useCreateClinic } from '../../../../api/hooks/useAdmin'
 import { useAdminActiveVetCounts } from '../../../../api/hooks/useAdminClinicTeam'
-import type { Clinic } from '../../../../api/types'
+import type { AdminClinic, Clinic } from '../../../../api/types'
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog'
 import { DataTable } from '../../../../components/DataTable'
 import type { Column } from '../../../../components/DataTable/DataTable'
@@ -52,22 +52,29 @@ export function ClinicsPage() {
   const status = params.get('status')
   const rows = (clinics.data ?? []).filter((clinic) => !status || (status === 'active') === clinic.isActive)
 
-  const columns: Column<Clinic>[] = [
+  const columns: Column<AdminClinic>[] = [
     {
       key: 'name',
       header: 'Name',
       sortValue: (clinic) => clinic.name,
       render: (clinic) => (
-        <Link
-          component={RouterLink}
-          to={clinicHref(clinic)}
-          className="name-link"
-          onClick={(event) => event.stopPropagation()}
-          data-testid="clinic-link"
-          data-slug={clinic.slug}
-        >
-          {clinic.name}
-        </Link>
+        <Stack direction="row" className="name-cell">
+          <Link
+            component={RouterLink}
+            to={clinicHref(clinic)}
+            className="name-link"
+            onClick={(event) => event.stopPropagation()}
+            data-testid="clinic-link"
+            data-slug={clinic.slug}
+          >
+            {clinic.name}
+          </Link>
+          {clinic.demoSandbox && (
+            <Typography component="span" variant="caption" className="sandbox-tag" data-testid="sandbox-tag">
+              Demo
+            </Typography>
+          )}
+        </Stack>
       ),
     },
     {
@@ -141,6 +148,11 @@ export function ClinicsPage() {
               <Stack direction="row" className="card-head">
                 <Typography className="card-title" data-testid="clinic-link" data-slug={clinic.slug}>
                   {clinic.name}
+                  {clinic.demoSandbox && (
+                    <Typography component="span" variant="caption" className="sandbox-tag">
+                      Demo
+                    </Typography>
+                  )}
                 </Typography>
                 <ClinicStatus clinic={clinic} />
               </Stack>

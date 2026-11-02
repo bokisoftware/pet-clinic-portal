@@ -189,9 +189,9 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE })
     const chart = await screen.findByRole('img', { name: 'Weight history with trend and projection' })
     fireEvent.pointerMove(chart, { clientX: 0 })
-    expect(await screen.findByText('30.0 kg')).toBeInTheDocument()
+    expect(await screen.findByText('30 kg')).toBeInTheDocument()
     fireEvent.pointerLeave(chart)
-    await waitFor(() => expect(screen.queryByText('30.0 kg')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText('30 kg')).not.toBeInTheDocument())
   })
 
   it('books an appointment for this patient and opens it', async () => {

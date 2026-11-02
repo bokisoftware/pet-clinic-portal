@@ -6,6 +6,12 @@ function usesIsoDates(): boolean {
   return getRegional().dateOrder === 'ymd'
 }
 
+const kgFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
+
+export function formatKg(kg: number): string {
+  return `${kgFormat.format(kg)} kg`
+}
+
 export function formatDateTime(iso: string, timeZone?: string): string {
   const zone = displayZone(timeZone)
   const date = new Date(iso)

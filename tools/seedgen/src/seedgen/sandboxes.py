@@ -276,7 +276,8 @@ class SandboxBuilder:
             day = ANCHOR - timedelta(days=SANDBOX_HISTORY_DAYS - 30 - index * 45)
             self.visit(pet, vet, day, "08:00", status=status, reason="Check-up", lead=35)
             if status == "completed":
-                self.gen.record(pet, vet, day, to_minutes("08:10"), "weight", {"kg": 18.4 + index * 0.1})
+                weight = {"kg": round(18.4 + index * 0.1, 1)}
+                self.gen.record(pet, vet, day, to_minutes("08:10"), "weight", weight)
         self.visit(
             pet,
             vet,

@@ -9195,6 +9195,7 @@ export interface paths {
                                 } | null;
                             };
                             isActive: boolean;
+                            demoSandbox: boolean;
                         }[];
                     };
                 };

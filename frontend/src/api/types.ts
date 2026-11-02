@@ -4,6 +4,7 @@ type Json<T> = T extends { content: { 'application/json': infer B } } ? B : neve
 
 export type Me = Json<paths['/api/v1/me']['get']['responses']['200']>
 export type Clinic = Json<paths['/api/v1/clinics/{slug}']['get']['responses']['200']>
+export type AdminClinic = Json<paths['/api/v1/admin/clinics']['get']['responses']['200']>[number]
 export type OpeningHours = Clinic['openingHours']
 export type StaffMember = Json<paths['/api/v1/clinics/{slug}/staff']['get']['responses']['200']>[number]
 export type Role = Me['role']

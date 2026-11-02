@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import clsx from 'clsx'
 import type { WeightTrend } from '../../../../../api/insights'
-import { DAY_MS, formatDate } from '../../../../../api/format'
+import { DAY_MS, formatDate, formatKg } from '../../../../../api/format'
 import { StatusDot } from '../../../../../components/StatusDot'
 import { cssVars } from '../../../../../lib/cssVars'
 
@@ -31,12 +31,6 @@ function useWidth() {
     return () => observer.disconnect()
   }, [])
   return { ref, width }
-}
-
-const kgFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2, minimumFractionDigits: 1 })
-
-function formatKg(kg: number): string {
-  return `${kgFormat.format(kg)} kg`
 }
 
 function formatSlope(kgPerMonth: number): string {

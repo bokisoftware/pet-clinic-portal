@@ -7,7 +7,12 @@
 
   .row {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .row .MuiButton-root {
+    white-space: nowrap;
   }
 
   .draft {

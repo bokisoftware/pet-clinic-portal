@@ -69,7 +69,7 @@ export function ClinicSettingsPage() {
         <SaveBar>
           <Stack direction="row" className="layout">
             <List component="nav" aria-label="Settings sections" className="anchors" dense>
-              {SECTIONS.map(([id, label]) => (
+              {SECTIONS.filter(([id]) => id !== 'password' || !user.demo).map(([id, label]) => (
                 <ListItemButton key={id} component="a" href={`#${id}`} className="anchor">
                   <ListItemText primary={label} />
                 </ListItemButton>
