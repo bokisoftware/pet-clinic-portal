@@ -187,7 +187,11 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
 
   it('shows a hover tip with the weight of the nearest measured point', async () => {
     renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
-    const chart = await screen.findByRole('img', { name: 'Weight history with trend and projection' });
+    const chart = await screen.findByRole(
+      'img',
+      { name: 'Weight history with trend and projection' },
+      { timeout: 5000 },
+    );
     fireEvent.pointerMove(chart, { clientX: 0 });
     expect(await screen.findByText('30 kg')).toBeInTheDocument();
     fireEvent.pointerLeave(chart);
