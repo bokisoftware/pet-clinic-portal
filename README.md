@@ -200,6 +200,8 @@ Sending real email is configuration only: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SE
 `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM_ADDRESS` in the root `.env` and restart. Every
 setting, two worked provider examples, tracking and troubleshooting: [`docs/email.md`](docs/email.md).
 
+![A campaign email caught by Mailpit](docs/images/mailpit.png)
+
 ## Telemetry
 
 `TELEMETRY=1` in the root `.env` makes `make up` and `make serve` also start an OpenTelemetry

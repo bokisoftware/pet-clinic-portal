@@ -1,5 +1,7 @@
 # Email
 
+![A campaign email caught by Mailpit](images/mailpit.png)
+
 How the app sends email, where it ends up, and how to send for real. The design is in
 [ADR 0026](adr/0026-campaigns-service-and-mailpit.md); the campaigns feature as a whole is in
 [plans/campaigns.md](plans/campaigns.md).
