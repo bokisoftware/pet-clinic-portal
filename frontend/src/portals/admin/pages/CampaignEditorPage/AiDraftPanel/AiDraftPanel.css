@@ -1,0 +1,24 @@
+.ai-draft-panel {
+  gap: 12px;
+
+  .row {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .goal {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .draft {
+    flex-shrink: 0;
+  }
+
+  @media (width <= 719px) {
+    .row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

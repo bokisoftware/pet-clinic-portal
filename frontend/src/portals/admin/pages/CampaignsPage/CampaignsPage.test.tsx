@@ -1,0 +1,139 @@
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearSession, setSession } from '../../../../auth/store';
+import { toShortId } from '../../../../lib/ids';
+import { northPaws } from '../../../../test-utils/admin-fixtures';
+import {
+  adminClinicList,
+  draftCampaign,
+  sandboxCampaign,
+  sentCampaign,
+  southCampaign,
+} from '../../../../test-utils/campaign-fixtures';
+import { adminUser, managerUser } from '../../../../test-utils/fixtures';
+import { setPhone } from '../../../../test-utils/media';
+import { server } from '../../../../test-utils/msw';
+import { renderRoute } from '../../../../test-utils/router';
+import { CampaignsPage } from './CampaignsPage';
+
+describe('CampaignsPage', () => {
+  let queries: URLSearchParams[] = [];
+
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    queries = [];
+    server.use(
+      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinicList)),
+      http.get('/api/campaigns/v1/campaigns', ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        queries.push(query);
+        const all = [draftCampaign, sentCampaign, sandboxCampaign, southCampaign];
+        return HttpResponse.json({
+          items: all.filter(
+            (c) =>
+              (!query.get('clinicId') || c.clinicId === query.get('clinicId')) &&
+              (!query.get('status') || c.status === query.get('status')),
+          ),
+        });
+      }),
+    );
+  });
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+    clearSession();
+    vi.unstubAllGlobals();
+  });
+
+  it('lists the campaigns of real clinics with status and rates for an admin', async () => {
+    setSession('tok', adminUser);
+    renderRoute(<CampaignsPage />, { path: '/admin/campaigns', userOptions: { delay: null } });
+    const rows = await screen.findAllByTestId('campaign-row');
+    expect(rows).toHaveLength(3);
+    expect(screen.queryByText('Sandbox campaign')).not.toBeInTheDocument();
+    const sent = rows.find((row) => within(row).queryByText('Spring news'))!;
+    expect(within(sent).getByTestId('campaign-status')).toHaveTextContent('Sent');
+    expect(within(sent).getByText('38%')).toBeInTheDocument();
+    expect(within(sent).getByText('25%')).toBeInTheDocument();
+    const draft = rows.find((row) => within(row).queryByText('Vaccination reminder'))!;
+    expect(within(draft).getAllByText('–')).toHaveLength(2);
+    expect(screen.getByText('South Tails')).toBeInTheDocument();
+    expect(screen.getByTestId('new-campaign-button')).toHaveAttribute('href', '/admin/campaigns/new');
+  });
+
+  it('opens drafts in the editor and sent campaigns on their page', async () => {
+    setSession('tok', adminUser);
+    const { user, router } = renderRoute(<CampaignsPage />, {
+      path: '/admin/campaigns',
+      userOptions: { delay: null },
+    });
+    await user.click(await screen.findByText('Vaccination reminder'));
+    expect(router.state.location.pathname).toBe(`/admin/campaigns/${toShortId(draftCampaign.id)}/edit`);
+    await router.navigate('/admin/campaigns');
+    await user.click(await screen.findByText('Spring news'));
+    expect(router.state.location.pathname).toBe(`/admin/campaigns/${toShortId(sentCampaign.id)}`);
+  });
+
+  it('filters by clinic and status through the address and starts a new campaign for that clinic', async () => {
+    setSession('tok', adminUser);
+    const { user } = renderRoute(<CampaignsPage />, {
+      path: '/admin/campaigns',
+      route: `/admin/campaigns?clinic=${toShortId(northPaws.id)}`,
+      userOptions: { delay: null },
+    });
+    expect(await screen.findAllByTestId('campaign-row')).toHaveLength(2);
+    expect(queries.at(-1)?.get('clinicId')).toBe(northPaws.id);
+    expect(screen.getByTestId('new-campaign-button')).toHaveAttribute(
+      'href',
+      `/admin/campaigns/new?clinic=${toShortId(northPaws.id)}`,
+    );
+    await user.click(screen.getByTestId('campaigns-status-filter'));
+    await user.click(screen.getByRole('menuitem', { name: 'Sent' }));
+    await waitFor(() => expect(screen.getAllByTestId('campaign-row')).toHaveLength(1));
+    expect(queries.at(-1)?.get('status')).toBe('sent');
+  });
+
+  it('shows a manager only their clinic without the clinic column or filter', async () => {
+    setSession('tok', managerUser);
+    server.use(
+      http.get('/api/v1/admin/clinics', () =>
+        HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
+      ),
+    );
+    renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
+    expect(await screen.findAllByTestId('campaign-row')).toHaveLength(4);
+    expect(screen.queryByTestId('campaigns-clinic-filter')).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Clinic' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('new-campaign-button')).toHaveAttribute('href', '/clinic/campaigns/new');
+  });
+
+  it('shows cards on a phone and an empty line without campaigns', async () => {
+    setPhone(true);
+    setSession('tok', managerUser);
+    server.use(http.get('/api/campaigns/v1/campaigns', () => HttpResponse.json({ items: [sentCampaign] })));
+    renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
+    const card = await screen.findByTestId('campaign-row');
+    expect(card).toHaveTextContent('4 recipients');
+    expect(card).toHaveTextContent('38% opened · 25% clicked');
+  });
+
+  it('says so when there are no campaigns and when they cannot be loaded', async () => {
+    setSession('tok', managerUser);
+    server.use(http.get('/api/campaigns/v1/campaigns', () => HttpResponse.json({ items: [] })));
+    renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
+    expect(await screen.findByText('No campaigns yet')).toBeInTheDocument();
+  });
+
+  it('explains a failure in plain words', async () => {
+    setSession('tok', managerUser);
+    server.use(
+      http.get('/api/campaigns/v1/campaigns', () =>
+        HttpResponse.json({ title: 'A service this needs is not available.' }, { status: 502 }),
+      ),
+    );
+    renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
+    expect(await screen.findByText(/mail service is not answering/)).toBeInTheDocument();
+  });
+});

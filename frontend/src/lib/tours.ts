@@ -5,6 +5,7 @@ export type TourStep = {
   body: string;
   inMenu?: boolean;
   demoOnly?: boolean;
+  managerOnly?: boolean;
 };
 
 const nav = (id: string) => `[data-testid="${id}"]`;
@@ -39,6 +40,13 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
       inMenu: true,
       title: 'Billing',
       body: 'Invoices are drafted from completed visits by the billing service and issued a day later.',
+    },
+    {
+      target: nav('nav-campaigns'),
+      inMenu: true,
+      managerOnly: true,
+      title: 'Campaigns',
+      body: 'Write to a group of pet owners by email and in the app, draft it with AI, and see who opened and clicked.',
     },
     {
       target: '[data-testid="notification-bell"]',
@@ -89,6 +97,12 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
       body: 'Ask about your pet’s visits and care. Answers cite the records and articles they come from.',
     },
     {
+      target: nav('nav-mail'),
+      inMenu: true,
+      title: 'Mail',
+      body: 'Email from the clinic arrives here: confirmations, reminders, invoices and its news.',
+    },
+    {
       target: '[data-testid="demo-switch-button"]',
       demoOnly: true,
       title: 'Back to the clinic',
@@ -122,8 +136,8 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
   ],
 };
 
-export function stepsFor(portal: TourPortal, demo: boolean): TourStep[] {
-  return TOURS[portal].filter((step) => demo || !step.demoOnly);
+export function stepsFor(portal: TourPortal, demo: boolean, manager = false): TourStep[] {
+  return TOURS[portal].filter((step) => (demo || !step.demoOnly) && (manager || !step.managerOnly));
 }
 
 const listeners = new Set<(portal: TourPortal) => void>();

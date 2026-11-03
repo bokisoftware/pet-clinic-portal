@@ -1,6 +1,8 @@
 import './DemoBanner.css';
 import { useEffect, useRef, useState } from 'react';
+import Badge from '@mui/material/Badge';
 import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
@@ -14,8 +16,10 @@ import ChecklistIcon from '@mui/icons-material/ChecklistOutlined';
 import InfoIcon from '@mui/icons-material/InfoOutlined';
 import AiIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import EventsIcon from '@mui/icons-material/StreamOutlined';
+import MailIcon from '@mui/icons-material/AlternateEmailOutlined';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
 import { useDemoSession, type DemoRole } from '../../api/hooks/useDemo';
+import { useUnreadMail } from '../../api/hooks/useMailbox';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { markRoute } from '../../lib/scenarios';
@@ -47,6 +51,8 @@ export function DemoBanner() {
   const phone = usePhone();
   const root = useRef<HTMLElement | null>(null);
   const demo = user?.demo === true;
+  const unreadMail = useUnreadMail(demo);
+  const inMail = pathname === '/mail' || pathname.startsWith('/mail/');
 
   useEffect(() => {
     const element = root.current;
@@ -109,6 +115,31 @@ export function DemoBanner() {
         )}
       </Typography>
       <Stack direction="row" className="actions">
+        {!inMail &&
+          (phone ? (
+            <IconButton
+              size="small"
+              component={RouterLink}
+              to="/mail"
+              aria-label={unreadMail > 0 ? `Mail, ${unreadMail} unread` : 'Mail'}
+              className="mail"
+              data-testid="demo-mail-button"
+            >
+              <Badge badgeContent={unreadMail} color="error" invisible={unreadMail === 0}>
+                <MailIcon fontSize="small" />
+              </Badge>
+            </IconButton>
+          ) : (
+            <Button
+              size="small"
+              component={RouterLink}
+              to="/mail"
+              startIcon={<MailIcon />}
+              data-testid="demo-mail-button"
+            >
+              {unreadMail > 0 ? `Mail · ${unreadMail}` : 'Mail'}
+            </Button>
+          ))}
         <Button
           size="small"
           startIcon={<HelpIcon />}

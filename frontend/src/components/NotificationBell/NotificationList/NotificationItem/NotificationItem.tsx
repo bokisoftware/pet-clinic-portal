@@ -3,6 +3,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import type { Notification, NotificationKind } from '../../../../api/types';
+import { firstLine } from '../../../../lib/campaigns';
 
 type Props = { notification: Notification; onSelect: (notification: Notification) => void };
 
@@ -42,8 +43,8 @@ export function NotificationItem({ notification, onSelect }: Props) {
         <Typography className="title" variant="body2">
           {notification.title}
         </Typography>
-        <Typography className="body" variant="caption">
-          {notification.body}
+        <Typography className="body" variant="caption" data-testid="notification-body">
+          {notification.kind === 'campaign.message' ? firstLine(notification.body) : notification.body}
         </Typography>
       </div>
       {unread && <span className="dot" aria-label="unread" />}

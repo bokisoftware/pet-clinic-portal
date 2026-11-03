@@ -5,8 +5,10 @@ import Badge from '@mui/material/Badge';
 import Menu from '@mui/material/Menu';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import { useNavigate } from 'react-router';
+import { recordDeliveryClick } from '../../api/hooks/useCampaigns';
 import type { Notification } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
+import { linkTarget } from '../../lib/campaigns';
 import { notificationLink } from '../../realtime/notificationLink';
 import { useNotifications } from '../../realtime/useNotifications';
 import { NotificationList } from './NotificationList';
@@ -26,10 +28,24 @@ export function NotificationBell() {
   function close() {
     setAnchor(null);
   }
+  async function openCampaignLink(notification: Notification) {
+    const { deliveryId, link } = notification.data;
+    const target = link ? linkTarget(link) : null;
+    if (!link || !target) return;
+    const click = deliveryId ? recordDeliveryClick(deliveryId, link).catch(() => undefined) : undefined;
+    if (target.kind === 'external') {
+      window.open(target.url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    await click;
+    void navigate(target.path);
+  }
+
   function onSelect(notification: Notification) {
     if (!notification.readAt) markRead.mutate(notification.id);
     close();
-    if (user) void navigate(notificationLink(notification, user));
+    if (notification.kind === 'campaign.message') void openCampaignLink(notification);
+    else if (user) void navigate(notificationLink(notification, user));
   }
 
   return (

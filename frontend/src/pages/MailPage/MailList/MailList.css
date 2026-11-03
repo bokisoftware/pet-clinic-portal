@@ -1,0 +1,57 @@
+.mail-list {
+  min-width: 0;
+
+  .skeleton {
+    padding: 12px 16px;
+  }
+
+  .item {
+    align-items: flex-start;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--mui-palette-divider);
+  }
+
+  .text {
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .top {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .from {
+    min-width: 0;
+    color: var(--mui-palette-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .date {
+    flex-shrink: 0;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .subject {
+    overflow-wrap: anywhere;
+  }
+
+  .snippet {
+    color: var(--mui-palette-text-secondary);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .unread {
+    .from,
+    .subject {
+      font-weight: 600;
+      color: var(--mui-palette-text-primary);
+    }
+  }
+}

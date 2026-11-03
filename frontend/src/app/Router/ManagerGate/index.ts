@@ -1,0 +1,1 @@
+export { ManagerGate } from './ManagerGate';

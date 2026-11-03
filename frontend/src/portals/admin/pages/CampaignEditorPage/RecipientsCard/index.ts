@@ -1,0 +1,1 @@
+export { RecipientsCard } from './RecipientsCard';

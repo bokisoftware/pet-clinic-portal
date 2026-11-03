@@ -1,0 +1,14 @@
+.send-panel {
+  gap: 12px;
+
+  .modes {
+    gap: 8px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}

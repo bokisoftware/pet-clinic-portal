@@ -1,0 +1,78 @@
+.campaign-preview {
+  gap: 16px;
+
+  .block {
+    gap: 6px;
+  }
+
+  .caption {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .email,
+  .notification {
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 8px;
+  }
+
+  .email {
+    gap: 4px;
+    padding: 16px;
+  }
+
+  .from {
+    font-weight: 600;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .subject {
+    font-size: 17px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .mail-body {
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .paragraph {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .placeholder {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .cta {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--mui-palette-primary-main);
+    color: var(--mui-palette-primary-contrastText);
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .notification {
+    gap: 2px;
+    padding: 8px 16px;
+  }
+
+  .kind {
+    color: var(--mui-palette-primary-main);
+  }
+
+  .title {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .line {
+    color: var(--mui-palette-text-secondary);
+    overflow-wrap: anywhere;
+  }
+}

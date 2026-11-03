@@ -7,11 +7,15 @@ import SettingsIcon from '@mui/icons-material/SettingsOutlined';
 import TodayIcon from '@mui/icons-material/TodayOutlined';
 import BillingIcon from '@mui/icons-material/ReceiptLongOutlined';
 import InboxIcon from '@mui/icons-material/InboxOutlined';
+import CampaignsIcon from '@mui/icons-material/CampaignOutlined';
+import MailIcon from '@mui/icons-material/AlternateEmailOutlined';
 import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations';
+import { useUnreadMail } from '../../../api/hooks/useMailbox';
 import { AppShell } from '../../../components/AppShell';
 
 export function VetShell() {
-  const { user } = useAuth();
+  const { user, status } = useAuth();
+  const unreadMail = useUnreadMail(status === 'authenticated');
   const clinic = useClinic(user?.clinicSlug ?? undefined);
   const unread = useUnreadConversations();
   useConversationUpdates();
@@ -32,7 +36,18 @@ export function VetShell() {
             icon: <InboxIcon />,
             badge: unread.data?.count,
           },
+          { to: '/mail', label: 'Mail', testId: 'nav-mail', icon: <MailIcon />, badge: unreadMail },
           { to: '/clinic/billing', label: 'Billing', testId: 'nav-billing', icon: <BillingIcon /> },
+          ...(user?.isManager
+            ? [
+                {
+                  to: '/clinic/campaigns',
+                  label: 'Campaigns',
+                  testId: 'nav-campaigns',
+                  icon: <CampaignsIcon />,
+                },
+              ]
+            : []),
           { to: '/clinic/settings', label: 'Settings', testId: 'nav-settings', icon: <SettingsIcon /> },
         ]}
       />

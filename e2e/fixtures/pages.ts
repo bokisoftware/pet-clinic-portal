@@ -1,3 +1,4 @@
+import { CAMPAIGN_DRAFT_ID, CAMPAIGN_SENT_ID, MAIL_ID } from './campaigns.js';
 import { clinic, pet } from './seed.js';
 
 export type PortalPage = { key: string; path: string; ready: string };
@@ -13,6 +14,7 @@ export const PUBLIC: PortalPage[] = [
   { key: 'public/privacy', path: '/privacy', ready: 'privacy-page' },
   { key: 'demo/start', path: '/demo', ready: 'demo-start-page' },
   { key: 'demo/how-it-works', path: '/demo/how-it-works', ready: 'how-demo-works-page' },
+  { key: 'public/mail-login', path: '/mail/login', ready: 'login-button' },
 ];
 
 export const OWNER: PortalPage[] = [
@@ -43,4 +45,28 @@ export const ADMIN: PortalPage[] = [
   { key: 'admin/knowledge', path: '/admin/knowledge', ready: 'admin-shell' },
   { key: 'admin/analytics', path: '/admin/analytics', ready: 'analytics-kpis' },
   { key: 'admin/administrators', path: '/admin/administrators', ready: 'admin-shell' },
+  { key: 'admin/campaigns', path: '/admin/campaigns', ready: 'campaign-row' },
+  { key: 'admin/campaign-new', path: '/admin/campaigns/new', ready: 'campaign-clinic-select' },
+  {
+    key: 'admin/campaign-edit',
+    path: `/admin/campaigns/${CAMPAIGN_DRAFT_ID}/edit`,
+    ready: 'recipients-count',
+  },
+  { key: 'admin/campaign', path: `/admin/campaigns/${CAMPAIGN_SENT_ID}`, ready: 'campaign-funnel' },
+];
+
+export const MANAGER: PortalPage[] = [
+  { key: 'vet/campaigns', path: '/clinic/campaigns', ready: 'campaign-row' },
+  { key: 'vet/campaign-new', path: '/clinic/campaigns/new', ready: 'campaign-name-input' },
+  {
+    key: 'vet/campaign-edit',
+    path: `/clinic/campaigns/${CAMPAIGN_DRAFT_ID}/edit`,
+    ready: 'recipients-count',
+  },
+  { key: 'vet/campaign', path: `/clinic/campaigns/${CAMPAIGN_SENT_ID}`, ready: 'campaign-funnel' },
+];
+
+export const MAIL: PortalPage[] = [
+  { key: 'mail/inbox', path: '/mail', ready: 'mail-item' },
+  { key: 'mail/message', path: `/mail/${MAIL_ID}`, ready: 'mail-frame' },
 ];

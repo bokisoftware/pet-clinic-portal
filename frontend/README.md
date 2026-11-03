@@ -39,6 +39,30 @@ whose follow-up questions go to the question console below, and hand-drawn SVG c
 `Heatmap`). Every chart card switches to a table of its numbers; a refetch keeps the previous
 figures dimmed instead of flashing skeletons.
 
+**Campaigns:** admins (`/admin/campaigns`, real clinics only: campaigns of demo sandboxes are left
+out using the admin clinic list's `demoSandbox` flag, with a clinic and a status filter in the
+address) and clinic managers (`/clinic/campaigns`, behind `ManagerGate`) share the pages in
+`src/portals/admin/pages/Campaign*`: a list with status and open and click rates, an editor
+(`campaigns/new`, `campaigns/<id>/edit`; a `FormSheet` on a phone) and a detail page with the
+funnel, rates, clicks per link and the timeline drawn with the admin chart components. The editor
+writes a draft with AI from a one-line goal (`POST /api/v1/campaigns/draft`), saves the audience on
+its own half a second after it changes so the recipient count and sample stay live, previews the
+email and the notification, sends a test to the signed-in user, and sends now or schedules within
+90 days. The campaigns service (`src/api/campaigns.ts`, `src/api/hooks/useCampaigns.ts`) answers
+with problem details; `lib/campaigns.ts` turns 409, 422, 429 and 502 into plain words and field
+errors land next to their field. A `campaign.message` notification shows its title and first
+line; choosing it records the click (`POST /api/campaigns/v1/deliveries/<id>/click`) and then
+opens the link, an app path with the router and anything else in a new tab.
+
+**Mail:** `/mail` (`src/pages/MailPage`) is its own page outside the portal shells: the signed-in
+user's mailbox from the campaigns service, list on the left and the open message on the right
+(on a phone the list, then the message with a back button), the HTML in a sandboxed iframe
+without scripts whose links open in a new tab, plain text otherwise, unread messages in bold and
+their count in the tab title, refreshed every 30 seconds and on demand. `/mail/login` uses the app
+login: clinic staff and admins as on the clinic login, pet owners with `?clinic=<slug>`, which is
+where signing out of the mail sends them. The vet and owner shells have a Mail item with the unread
+count, and in a demo session the banner has a Mail button.
+
 **Run alone:** `make up` serves it with Vite on port 5173 (`WEB_DEV_PORT`); `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,
 90% branches and 86% functions. `make client` regenerates the API clients after a service's

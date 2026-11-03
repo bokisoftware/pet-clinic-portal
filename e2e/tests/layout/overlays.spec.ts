@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { settle } from '../../fixtures/a11y.js';
+import { contextFor } from '../../fixtures/auth.js';
+import { CAMPAIGN_DRAFT_ID, mockCampaigns } from '../../fixtures/campaigns.js';
 import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js';
 
@@ -80,5 +82,34 @@ test.describe('layout: overlays', () => {
     await settle(page);
     await expectLayoutSound(page, 'assistant-delete-dialog', KNOWN, test.info());
     await page.getByTestId('cancel-button').click();
+  });
+
+  test('the campaign status filter, the send dialog and the cancel dialog', async ({ browser }) => {
+    const context = await contextFor(browser, 'anaNovak');
+    if (wideFonts(test.info())) await widenFonts(context);
+    const page = await context.newPage();
+    await mockCampaigns(page);
+    await page.goto('/clinic/campaigns');
+    await expect(page.getByTestId('campaign-row').first()).toBeVisible();
+    await page.getByTestId('campaigns-status-filter').click();
+    await expect(page.getByTestId('campaigns-status-filter-option').first()).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'campaigns-status-menu', KNOWN, test.info());
+    await page.keyboard.press('Escape');
+    await page.goto(`/clinic/campaigns/${CAMPAIGN_DRAFT_ID}/edit`);
+    await expect(page.getByTestId('recipients-count')).toBeVisible();
+    await page.getByTestId('send-mode-later').click();
+    await expect(page.getByTestId('send-at-input')).toBeVisible();
+    await page.getByTestId('send-campaign-button').click();
+    await expect(page.getByTestId('confirm-dialog')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'campaign-send-dialog', KNOWN, test.info());
+    await page.getByTestId('confirm-dialog').getByTestId('cancel-button').click();
+    await expect(page.getByTestId('confirm-dialog')).toHaveCount(0);
+    await page.getByTestId('cancel-campaign-button').click();
+    await expect(page.getByTestId('confirm-dialog')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'campaign-cancel-dialog', KNOWN, test.info());
+    await context.close();
   });
 });

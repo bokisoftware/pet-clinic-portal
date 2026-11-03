@@ -12,7 +12,7 @@ import { BarChart } from '../../../components/BarChart';
 import { Heatmap } from '../../../components/Heatmap';
 import { LineChart } from '../../../components/LineChart';
 import { RankedBars } from '../../../components/RankedBars';
-import { ChartCard } from '../ChartCard';
+import { ChartCard } from '../../../components/ChartCard';
 import {
   dayLabel,
   formatCount,

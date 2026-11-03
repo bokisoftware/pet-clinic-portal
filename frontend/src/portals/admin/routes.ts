@@ -4,6 +4,9 @@ import { RoleGate } from '../../app/Router/RoleGate';
 import { AdminShell } from './AdminShell';
 import { AdministratorsPage } from './pages/AdministratorsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { CampaignDetailPage } from './pages/CampaignDetailPage';
+import { CampaignEditorPage } from './pages/CampaignEditorPage';
+import { CampaignsPage } from './pages/CampaignsPage';
 import { ArticleEditorPage } from './pages/ArticleEditorPage';
 import { ClinicDetailPage } from './pages/ClinicDetailPage';
 import { ClinicsPage } from './pages/ClinicsPage';
@@ -24,6 +27,10 @@ export const adminRoutes: RouteObject[] = [
           { path: 'knowledge', Component: KnowledgePage },
           { path: 'knowledge/:articleId', Component: ArticleEditorPage },
           { path: 'analytics', Component: AnalyticsPage },
+          { path: 'campaigns', Component: CampaignsPage },
+          { path: 'campaigns/new', Component: CampaignEditorPage },
+          { path: 'campaigns/:campaignId', Component: CampaignDetailPage },
+          { path: 'campaigns/:campaignId/edit', Component: CampaignEditorPage },
           { path: 'administrators', Component: AdministratorsPage },
         ],
       },

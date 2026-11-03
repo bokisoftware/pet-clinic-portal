@@ -1,11 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Notification } from '../../api/types';
 import { clearSession, setSession } from '../../auth/store';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
+import { LocationProbe } from '../../test-utils/router';
 
 type Handler = (...args: unknown[]) => void;
 const { handlers, fakeSocket } = vi.hoisted(() => {
@@ -164,5 +165,106 @@ describe('NotificationBell', () => {
     await userEvent.click(rows[1]!);
     await waitFor(() => expect(screen.queryByTestId('notification-menu')).not.toBeInTheDocument());
     expect(readCalls).toEqual([]);
+  });
+
+  describe('campaign messages', () => {
+    const campaign = (link: string | null) =>
+      n('c1', {
+        kind: 'campaign.message',
+        title: 'Time for a vaccination check',
+        body: 'A vaccination is due.\n\nBook a visit in the portal.',
+        data: { deliveryId: 'd1', campaignId: 'k1', title: 'Time for a vaccination check', body: '', link },
+      });
+    let clicks: { id: string; link: unknown; at: string }[] = [];
+
+    beforeEach(() => {
+      clicks = [];
+      server.use(
+        http.post('/api/campaigns/v1/deliveries/:id/click', async ({ params, request }) => {
+          const body = (await request.json()) as { link: unknown };
+          await delay(50);
+          clicks.push({
+            id: String(params['id']),
+            link: body.link,
+            at: screen.getByTestId('location').textContent ?? '',
+          });
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('shows the title and the first line, records the click, then opens the in-app link', async () => {
+      items = [campaign('/portal/north-paws/appointments/new')];
+      renderWithProviders(
+        <>
+          <NotificationBell />
+          <LocationProbe />
+        </>,
+      );
+      await userEvent.click(screen.getByTestId('notification-bell'));
+      const row = await screen.findByTestId('notification-item');
+      expect(row).toHaveTextContent('From your clinic');
+      expect(row).toHaveTextContent('Time for a vaccination check');
+      expect(screen.getByTestId('notification-body')).toHaveTextContent(/^A vaccination is due\.$/);
+      await userEvent.click(row);
+      await waitFor(() =>
+        expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/appointments/new'),
+      );
+      expect(clicks).toEqual([{ id: 'd1', link: '/portal/north-paws/appointments/new', at: '/' }]);
+      expect(readCalls).toEqual(['c1']);
+    });
+
+    it('opens an external link in a new tab and still records the click', async () => {
+      const open = vi.fn();
+      vi.stubGlobal('open', open);
+      items = [campaign('https://vets.example/news')];
+      renderWithProviders(
+        <>
+          <NotificationBell />
+          <LocationProbe />
+        </>,
+      );
+      await userEvent.click(screen.getByTestId('notification-bell'));
+      await userEvent.click(await screen.findByTestId('notification-item'));
+      expect(open).toHaveBeenCalledWith('https://vets.example/news', '_blank', 'noopener,noreferrer');
+      await waitFor(() => expect(clicks).toHaveLength(1));
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+    });
+
+    it('stays put when the message has no link', async () => {
+      items = [campaign(null)];
+      renderWithProviders(
+        <>
+          <NotificationBell />
+          <LocationProbe />
+        </>,
+      );
+      await userEvent.click(screen.getByTestId('notification-bell'));
+      await userEvent.click(await screen.findByTestId('notification-item'));
+      await waitFor(() => expect(readCalls).toEqual(['c1']));
+      expect(clicks).toEqual([]);
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+    });
+
+    it('navigates even when recording the click fails', async () => {
+      server.use(
+        http.post('/api/campaigns/v1/deliveries/:id/click', () =>
+          HttpResponse.json({ title: 'Forbidden' }, { status: 403 }),
+        ),
+      );
+      items = [campaign('/portal/north-paws/pets')];
+      renderWithProviders(
+        <>
+          <NotificationBell />
+          <LocationProbe />
+        </>,
+      );
+      await userEvent.click(screen.getByTestId('notification-bell'));
+      await userEvent.click(await screen.findByTestId('notification-item'));
+      await waitFor(() =>
+        expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/pets'),
+      );
+    });
   });
 });

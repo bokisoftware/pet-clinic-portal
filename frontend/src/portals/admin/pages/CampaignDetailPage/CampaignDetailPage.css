@@ -1,0 +1,27 @@
+.campaign-detail-page {
+  gap: 16px;
+
+  .facts {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 4px;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (width <= 899px) {
+    .charts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

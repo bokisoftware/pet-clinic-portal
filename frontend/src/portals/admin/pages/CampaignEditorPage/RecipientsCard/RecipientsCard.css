@@ -1,0 +1,28 @@
+.recipients-card {
+  gap: 4px;
+  transition: opacity 160ms ease;
+
+  &.muted,
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  &.stale {
+    opacity: 0.55;
+  }
+
+  .count {
+    font-size: 15px;
+  }
+
+  .number {
+    font-size: 28px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sample .MuiListItemText-primary,
+  .sample .MuiListItemText-secondary {
+    overflow-wrap: anywhere;
+  }
+}

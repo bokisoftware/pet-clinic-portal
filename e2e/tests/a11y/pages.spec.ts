@@ -1,8 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoBlockingViolations, settle, type KnownViolation } from '../../fixtures/a11y.js';
 import { contextFor } from '../../fixtures/auth.js';
+import { mockCampaigns, mockMailbox } from '../../fixtures/campaigns.js';
 import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
-import { ADMIN, OWNER, PUBLIC, VET, northPaws, type PortalPage } from '../../fixtures/pages.js';
+import {
+  ADMIN,
+  MAIL,
+  MANAGER,
+  OWNER,
+  PUBLIC,
+  VET,
+  northPaws,
+  type PortalPage,
+} from '../../fixtures/pages.js';
 
 test.afterEach(({ page }) => endDemo(page));
 
@@ -39,11 +49,34 @@ test.describe('accessibility: vet portal', () => {
     });
 });
 
+test.describe('accessibility: campaigns of a clinic manager', () => {
+  for (const target of MANAGER)
+    test(target.key, async ({ browser }) => {
+      const context = await contextFor(browser, 'anaNovak');
+      const page = await context.newPage();
+      await mockCampaigns(page);
+      await audit(page, target);
+      await context.close();
+    });
+});
+
+test.describe('accessibility: mail', () => {
+  for (const target of MAIL)
+    test(target.key, async ({ browser }) => {
+      const context = await contextFor(browser, 'miaWalker');
+      const page = await context.newPage();
+      await mockMailbox(page);
+      await audit(page, target);
+      await context.close();
+    });
+});
+
 test.describe('accessibility: admin portal', () => {
   for (const target of ADMIN)
     test(target.key, async ({ browser }) => {
       const context = await contextFor(browser, 'admin');
       const page = await context.newPage();
+      await mockCampaigns(page);
       await audit(page, target);
       await context.close();
     });

@@ -8,6 +8,8 @@ import { ClinicLoginPage } from '../../pages/ClinicLoginPage';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { DemoStartPage } from '../../pages/DemoStartPage';
 import { HowDemoWorksPage } from '../../pages/HowDemoWorksPage';
+import { MailLoginPage } from '../../pages/MailLoginPage';
+import { MailPage } from '../../pages/MailPage';
 import { PrivacyPage } from '../../pages/PrivacyPage';
 import { SignupPage } from '../../pages/SignupPage';
 import { adminRoutes } from '../../portals/admin/routes';
@@ -25,6 +27,9 @@ const router = createBrowserRouter([
       { path: '/admin/login', Component: AdminLoginPage },
       { path: '/signup', Component: SignupPage },
       { path: '/privacy', Component: PrivacyPage },
+      { path: '/mail', Component: MailPage },
+      { path: '/mail/login', Component: MailLoginPage },
+      { path: '/mail/:messageId', Component: MailPage },
       { path: '/portal/:clinicSlug', children: ownerRoutes },
       { path: '/clinic', children: vetRoutes },
       { path: '/admin', children: adminRoutes },

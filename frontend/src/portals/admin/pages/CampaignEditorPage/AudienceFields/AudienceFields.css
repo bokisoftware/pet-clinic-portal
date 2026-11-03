@@ -1,0 +1,26 @@
+.audience-fields {
+  gap: 16px;
+
+  .species {
+    gap: 8px;
+  }
+
+  .caption {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .selects {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .selects > .MuiTextField-root {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+}

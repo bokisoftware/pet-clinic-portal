@@ -18,7 +18,8 @@ export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
   const demo = user?.demo === true;
   const session = useDemoSession(demo);
   const queryClient = useQueryClient();
-  const steps = useMemo(() => stepsFor(portal, demo), [portal, demo]);
+  const manager = user?.role === 'vet' && user.isManager;
+  const steps = useMemo(() => stepsFor(portal, demo, manager), [portal, demo, manager]);
   const [index, setIndex] = useState<number | null>(null);
   const decided = useRef<string | null>(null);
   const userId = user?.id ?? '';

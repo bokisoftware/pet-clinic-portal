@@ -15,6 +15,7 @@ type Props = {
   message?: string;
   confirmLabel?: string;
   busy?: boolean;
+  tone?: 'error' | 'primary';
   onConfirm: () => Promise<void> | void;
   onClose: () => void;
 };
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   message,
   confirmLabel = 'Confirm',
   busy = false,
+  tone = 'error',
   onConfirm,
   onClose,
 }: Props) {
@@ -67,7 +69,7 @@ export function ConfirmDialog({
         </Button>
         <Button
           onClick={() => void confirm()}
-          color="error"
+          color={tone}
           variant="contained"
           disabled={busy}
           data-testid="confirm-button"

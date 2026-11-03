@@ -1,0 +1,15 @@
+.editor-section {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--mui-palette-divider);
+
+  .head {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .body {
+    gap: 16px;
+  }
+}

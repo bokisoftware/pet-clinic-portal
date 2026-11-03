@@ -6,9 +6,10 @@ import type { CreateClinicInput, CreateStaffInput, UpdateClinicInput, UpdateStaf
 
 export const ADMIN_CLINICS_KEY = ['admin', 'clinics'] as const;
 
-export function useAdminClinics() {
+export function useAdminClinics(enabled = true) {
   return useQuery({
     queryKey: ADMIN_CLINICS_KEY,
+    enabled,
     queryFn: async () => unwrap(await api.GET('/api/v1/admin/clinics')),
   });
 }

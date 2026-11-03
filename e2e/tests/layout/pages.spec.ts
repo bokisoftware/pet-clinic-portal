@@ -1,9 +1,19 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { settle } from '../../fixtures/a11y.js';
 import { contextFor } from '../../fixtures/auth.js';
+import { mockCampaigns, mockMailbox } from '../../fixtures/campaigns.js';
 import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js';
-import { ADMIN, OWNER, PUBLIC, VET, northPaws, type PortalPage } from '../../fixtures/pages.js';
+import {
+  ADMIN,
+  MAIL,
+  MANAGER,
+  OWNER,
+  PUBLIC,
+  VET,
+  northPaws,
+  type PortalPage,
+} from '../../fixtures/pages.js';
 
 test.afterEach(({ page }) => endDemo(page));
 
@@ -48,10 +58,31 @@ test.describe('layout: vet portal', () => {
     });
 });
 
+test.describe('layout: campaigns of a clinic manager', () => {
+  for (const target of MANAGER)
+    test(target.key, async ({ browser }) => {
+      const page = await pageAs(browser, 'anaNovak');
+      await mockCampaigns(page);
+      await check(page, target);
+      await page.context().close();
+    });
+});
+
+test.describe('layout: mail', () => {
+  for (const target of MAIL)
+    test(target.key, async ({ browser }) => {
+      const page = await pageAs(browser, 'miaWalker');
+      await mockMailbox(page);
+      await check(page, target);
+      await page.context().close();
+    });
+});
+
 test.describe('layout: admin portal', () => {
   for (const target of ADMIN)
     test(target.key, async ({ browser }) => {
       const page = await pageAs(browser, 'admin');
+      await mockCampaigns(page);
       await check(page, target);
       await page.context().close();
     });
@@ -82,6 +113,14 @@ test.describe('layout: demo sandbox', () => {
     await expect(page.getByTestId('patient-detail-page')).toBeVisible();
     await settle(page);
     await expectLayoutSound(page, 'demo/vet/patient', KNOWN, test.info());
+  });
+
+  test('campaigns and mail of a sandbox', async ({ page }) => {
+    await mockCampaigns(page);
+    await mockMailbox(page);
+    await startDemo(page);
+    for (const target of [...MANAGER, ...MAIL])
+      await test.step(target.key, () => check(page, { ...target, key: `demo/${target.key}` }));
   });
 
   test('every owner page of a sandbox', async ({ page }) => {

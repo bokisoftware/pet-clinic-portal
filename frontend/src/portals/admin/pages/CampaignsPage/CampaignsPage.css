@@ -1,0 +1,27 @@
+.campaigns-page {
+  gap: 16px;
+
+  .filters {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .campaign-card {
+    gap: 4px;
+  }
+
+  .line {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

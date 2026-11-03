@@ -86,6 +86,12 @@ export const AI_FEATURES: readonly AiFeature[] = [
     body: 'A full reply drafted from the thread and the pet’s records, edited by the vet before sending.',
   },
   {
+    title: 'Draft a campaign with AI',
+    where: 'Vet › Campaigns',
+    role: 'vet',
+    body: 'A campaign’s name, subject, text and button written from a one-line goal such as “remind owners whose vaccination is due”, for the clinic manager to check before it goes out. Admins have it too.',
+  },
+  {
     title: 'Article drafts',
     where: 'Admin › Knowledge',
     role: 'admin',

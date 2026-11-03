@@ -4,11 +4,11 @@ Playwright end-to-end tests against the production images of the api, web and se
 
 ## Stacks
 
-| Target                    | Compose project           | What runs                                                          | Specs                               |
-| ------------------------- | ------------------------- | ------------------------------------------------------------------ | ----------------------------------- |
-| `make test-e2e`           | `pet-portal-e2e`          | `db-test`, `api-e2e`, `web-e2e`, runner `e2e`                      | everything except `tests/platform/` |
-| `make test-e2e-platform`  | `pet-portal-e2e-platform` | the above plus Kafka, billing, insights, documents and an LLM stub | `tests/platform/` only              |
-| `make test-e2e-snapshots` | `pet-portal-e2e`          | the fast stack                                                     | rewrites the screenshot baselines   |
+| Target                    | Compose project           | What runs                                                                              | Specs                               |
+| ------------------------- | ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------- |
+| `make test-e2e`           | `pet-portal-e2e`          | `db-test`, `api-e2e`, `web-e2e`, runner `e2e`                                          | everything except `tests/platform/` |
+| `make test-e2e-platform`  | `pet-portal-e2e-platform` | the above plus Kafka, billing, campaigns, Mailpit, insights, documents and an LLM stub | `tests/platform/` only              |
+| `make test-e2e-snapshots` | `pet-portal-e2e`          | the fast stack                                                                         | rewrites the screenshot baselines   |
 
 Both stacks use their own compose project name, so they run next to each other, next to `make up`
 and next to `make test-int` (which uses `db-test` in the default project). Each target removes its
@@ -17,19 +17,27 @@ containers and volumes when it ends.
 **Fast stack** (`e2e` profile of `docker-compose.test.yml`): Postgres on tmpfs, the api runtime image
 (migrates, seeds, serves with `DEMO_MODE=true`, `AI_PROVIDER=fake`, jobs and events off), nginx with
 the built SPA, and the runner (the Playwright image with `tests/`, `fixtures/`, `stubs/` and the
-config mounted). Tests that need billing data here mock it with `fixtures/billing.ts`.
+config mounted). Tests that need billing data here mock it with `fixtures/billing.ts`; the campaign
+and mail pages get theirs from `fixtures/campaigns.ts`, since the campaigns service only runs in the
+platform stack.
 
 **Platform stack** (`e2e-platform` profile): the same api with `EVENTS_ENABLED=true`, Kafka on tmpfs,
 billing (scheduler every 5 s, drafts auto-issued without grace, demo auto-pay after 21 days),
-insights, documents, and `llm-e2e`, a Node stub of the OpenAI-compatible chat API (`stubs/llm.ts`).
+campaigns (due campaigns picked up every 2 s, links pointing at `http://web-platform-e2e`) with
+Mailpit, insights, documents, and `llm-e2e`, a Node stub of the OpenAI-compatible chat API (`stubs/llm.ts`).
 Insights has no fake model of its own, so records import talks to the stub: for a document that
 mentions Hillside Animal Hospital and Biscuit it answers with six records from the sample referral
 letter and one record dated 2019-01-01 that the letter never mentions (insights drops it as
 ungrounded, the sheet shows "1 entry skipped"); for anything else it answers with no records.
 Before the runner starts, `outbox-drained-e2e` waits for the api outbox to be empty and
-`consumers-caught-up-e2e` waits until the `api`, `billing`, `insights` and `documents` consumer
+`consumers-caught-up-e2e` waits until the `api`, `billing`, `campaigns`, `insights` and `documents` consumer
 groups have no lag for three checks in a row, so the seeded history (about 30 000 events) is in
 every service. That takes two to three minutes after the stack is up.
+`tests/platform/campaigns.spec.ts` plays the campaigns demo flow: the sandbox manager drafts a
+campaign with AI, saves it, sees Sam Rivera among the recipients and sends it; as Sam the bell shows
+the message and `/mail` the email, whose button (clicked inside the sandboxed frame, it opens a new
+tab through the tracking redirect) lands on the booking page; back as the vet the campaign shows one
+open and one click.
 
 Reports land in `report/` (`report/html`, `report/test-results`) for the fast stack and in
 `report/platform/` for the platform stack.
@@ -43,23 +51,26 @@ page at 1440 and 390 px into `report/tour` (`TOUR_AI=1` also asks the models).
 
 ## Projects
 
-| Project                  | Stack    | Runs                                                                            | Device                                      |
-| ------------------------ | -------- | ------------------------------------------------------------------------------- | ------------------------------------------- |
-| `smoke`                  | fast     | `tests/auth/login.spec.ts`                                                      | Desktop Chrome                              |
-| `chromium`               | fast     | everything else except `phone/`, `a11y/`, `visual/`, `layout/`, `platform/`, after `smoke` | Desktop Chrome                              |
-| `phone`                  | fast     | `tests/phone/`, after `smoke`                                                   | Pixel 7                                     |
-| `a11y`, `a11y-phone`     | fast     | `tests/a11y/`, after `smoke`                                                    | Desktop Chrome, Pixel 7                     |
-| `visual`, `visual-phone` | fast     | `tests/visual/`, after `smoke`                                                  | 1440 × 900, 390 × 844 (Pixel 7), UTC, en-GB |
-| `layout`, `layout-wide`, `layout-phone`, `layout-phone-wide` | fast | `tests/layout/`, after `smoke`; `-wide` sets the root font size to 110% | Desktop Chrome, Pixel 7 |
-| `platform`               | platform | `tests/platform/`                                                               | Desktop Chrome                              |
+| Project                                                      | Stack    | Runs                                                                                       | Device                                      |
+| ------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `smoke`                                                      | fast     | `tests/auth/login.spec.ts`                                                                 | Desktop Chrome                              |
+| `chromium`                                                   | fast     | everything else except `phone/`, `a11y/`, `visual/`, `layout/`, `platform/`, after `smoke` | Desktop Chrome                              |
+| `phone`                                                      | fast     | `tests/phone/`, after `smoke`                                                              | Pixel 7                                     |
+| `a11y`, `a11y-phone`                                         | fast     | `tests/a11y/`, after `smoke`                                                               | Desktop Chrome, Pixel 7                     |
+| `visual`, `visual-phone`                                     | fast     | `tests/visual/`, after `smoke`                                                             | 1440 × 900, 390 × 844 (Pixel 7), UTC, en-GB |
+| `layout`, `layout-wide`, `layout-phone`, `layout-phone-wide` | fast     | `tests/layout/`, after `smoke`; `-wide` sets the root font size to 110%                    | Desktop Chrome, Pixel 7                     |
+| `platform`                                                   | platform | `tests/platform/`                                                                          | Desktop Chrome                              |
 
 Two workers, fully parallel, no retries.
 
 ## Accessibility
 
 `tests/a11y/pages.spec.ts` runs axe (`wcag2a`, `wcag2aa`) on the public pages, the demo entry pages,
-the owner, vet and admin portals (seeded accounts) and a demo sandbox (vet Today, the scenarios
-panel, owner home), at desktop and phone size. A test fails only on `serious` or `critical`
+the owner, vet and admin portals (seeded accounts), the campaign pages of a clinic manager (Dr. Ana
+Novak) and of the admin and the mail pages of an owner (all three with `fixtures/campaigns.ts`), and
+a demo sandbox (vet Today, the scenarios panel, owner home), at desktop and phone size. Sandboxed
+iframes (the email in `/mail`) are left out: axe has to run a script inside a frame, and a frame
+without `allow-scripts` never answers. A test fails only on `serious` or `critical`
 violations. Known ones are listed in `KNOWN` in the spec by rule and page (and project when only
 one size shows it), with the reason; they and every minor or moderate finding are added to the
 test as annotations, and each page's full axe result is attached as JSON in the HTML report. Remove
@@ -67,9 +78,12 @@ an entry when the app is fixed.
 
 ## Layout
 
-`tests/layout/pages.spec.ts` opens every page in `fixtures/pages.ts` (public, owner, vet, admin, a
-demo sandbox as vet and as owner) and `tests/layout/overlays.spec.ts` opens every step of the
-clinic and owner tours, the help menu, the scenarios panel and the events panel;
+`tests/layout/pages.spec.ts` opens every page in `fixtures/pages.ts` (public with the mail login,
+owner, vet, the campaign pages of a clinic manager, mail, admin with its campaign pages, a demo
+sandbox as vet, with its campaign and mail pages, and as owner; campaigns and mail are mocked with
+`fixtures/campaigns.ts`) and `tests/layout/overlays.spec.ts` opens every step of the clinic and owner
+tours, the help menu, the scenarios panel, the events panel, the assistant's chat menu and delete
+dialog, and the campaign status menu with the send and cancel dialogs;
 `tests/layout/phone.spec.ts` (phone projects only) opens the menu drawer.
 After each view `expectLayoutSound` (`fixtures/layout.ts`) walks every visible element and fails
 when one sticks out of its nearest card, dialog, menu, listbox or tooltip by more than a pixel,
@@ -108,6 +122,9 @@ look at the new PNGs and commit them.
   spec that starts a demo calls in `afterEach` so the pool of 40 sandboxes is not used up by one
   run), and layout checks (no horizontal overflow, element in the viewport).
 - `fixtures/billing.ts`: route mocks for the billing endpoints (fast stack only).
+- `fixtures/campaigns.ts`: route mocks for the campaigns service (`mockCampaigns`: a draft and a sent
+  campaign with stats and an audience preview; `mockMailbox`: two messages, one unread, and an HTML
+  email), fast stack only.
 - `fixtures/a11y.ts`: settle a page and run axe with the allow-list.
 - `fixtures/layout.ts`: the geometry check and the wide-font switch.
 - `fixtures/pages.ts`: every portal page with its ready marker, shared by the axe and layout specs.
