@@ -3,7 +3,6 @@ import { clinic } from './seed.js';
 
 export const CAMPAIGN_DRAFT_ID = '0b000000-0000-4000-8000-0000000000d1';
 export const CAMPAIGN_SENT_ID = '0b000000-0000-4000-8000-0000000000d2';
-export const MAIL_ID = 'e2e-mail-1';
 
 const body = [
   'Our records show that a vaccination for your pet is due or overdue. Keeping vaccinations up to date protects your pet and the animals around it.',
@@ -69,32 +68,6 @@ const stats = {
   })),
 };
 
-const mailItems = [
-  {
-    id: MAIL_ID,
-    from: 'North Paws Veterinary Clinic',
-    subject: 'Time for a vaccination check',
-    snippet: 'Our records show that a vaccination for your pet is due or overdue.',
-    receivedAt: '2026-10-30T09:00:00Z',
-    read: false,
-  },
-  {
-    id: 'e2e-mail-2',
-    from: 'North Paws Veterinary Clinic',
-    subject: 'Your appointment is confirmed for Monday at 10:30 with Dr. Ana Novak',
-    snippet: 'See you on Monday. Bring the vaccination booklet if you have one.',
-    receivedAt: '2026-10-28T09:00:00Z',
-    read: true,
-  },
-];
-
-const mailHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Time for a vaccination check</title></head><body style="font-family:sans-serif;margin:0;padding:24px;background:#f4f5f7">
-<div style="max-width:560px;margin:0 auto;background:#fff;padding:24px;border-radius:12px">
-<h1 style="font-size:18px">North Paws Veterinary Clinic</h1>
-<p>Our records show that a vaccination for your pet is due or overdue.</p>
-<p><a href="https://example.com/news" style="background:#1f4e79;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Book a visit</a></p>
-</div></body></html>`;
-
 const preview = {
   count: 42,
   sample: [
@@ -126,19 +99,4 @@ export async function mockCampaigns(page: Page, clinicKey = 'northPaws'): Promis
     json(route, preview),
   );
   await page.route(/\/api\/campaigns\/v1\/audience-preview$/, (route) => json(route, preview));
-}
-
-export async function mockMailbox(page: Page): Promise<void> {
-  await page.route(/\/api\/campaigns\/v1\/mailbox$/, (route) => json(route, { items: mailItems }));
-  await page.route(/\/api\/campaigns\/v1\/mailbox\/[^/]+$/, (route) =>
-    json(route, {
-      id: MAIL_ID,
-      from: 'North Paws Veterinary Clinic',
-      to: 'mia.walker@test.com',
-      subject: 'Time for a vaccination check',
-      receivedAt: '2026-10-30T09:00:00Z',
-      html: mailHtml,
-      text: 'Our records show that a vaccination for your pet is due or overdue.',
-    }),
-  );
 }

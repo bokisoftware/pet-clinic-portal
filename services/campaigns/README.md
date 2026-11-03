@@ -1,10 +1,13 @@
 # Campaigns service
 
 .NET 10 service that sends campaigns (in-app messages and email) from a clinic to a chosen group of
-pet owners, records deliveries, opens, clicks and unsubscribes, sends the transactional emails and
-serves each user's mailbox. It has its own Postgres database (`campaigns`), serves an HTTP API
-under `/api/campaigns`, and reads no other service's data: people come from the api's internal
-endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/plans/campaigns.md`.
+pet owners, records deliveries, opens, clicks and unsubscribes, and sends the transactional emails.
+It has its own Postgres database (`campaigns`), serves an HTTP API under `/api/campaigns`, and
+reads no other service's data: people come from the api's internal endpoints. Email leaves over
+SMTP to whatever server `Mail:*` names; in every stack of this repository that is Mailpit, which
+catches it and shows it to the operator in its own UI. The service never reads mail back and does
+not know Mailpit exists. Design: ADR 0026; spec: `docs/plans/campaigns.md`; environments, the SMTP
+settings, switching to a real provider and troubleshooting: [`docs/email.md`](../../docs/email.md).
 
 ## What it does
 
@@ -29,8 +32,8 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
   deliveries are kept but never counted in stats.
 - **Email**: one inline-styled HTML template (`lang="en"`) plus a text part: clinic name header,
   body paragraphs, call-to-action button in the app's primary colour, footer with the unsubscribe link and, in demo mode, "This is a
-  demo; no real email was sent". From `"<Clinic name>" <no-reply@petportal.local>`, with a
-  `List-Unsubscribe` header. Every link goes through `/t/c`, and the email carries the open pixel.
+  demo; no real email was sent". From `"<Clinic name>" <Mail:FromAddress>` (mail without a clinic
+  uses `Mail:FromName`, or "Pet Portal"), with a `List-Unsubscribe` header. Every link goes through `/t/c`, and the email carries the open pixel.
   Links use `PUBLIC_BASE_URL`.
 - **Tracking** by the delivery's random 32-character token, anonymous:
   `GET /t/o/{token}.gif` records `opened` (email only) and returns a 1×1 GIF with `no-store`;
@@ -50,11 +53,11 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
   `petportal.appointment.reminder.v1` (`petportal.notifications`). Same template, no pixel, no
   unsubscribe; skipped for users without an email or inactive users, and for events older than
   `Campaigns__TransactionalFreshnessDays` (7), so a history replay sends nothing old.
-- **Mailbox**: `GET /v1/mailbox` looks up the caller's email through the api's contact endpoint,
-  searches Mailpit (`/api/v1/search?query=to:"..."`) and keeps messages whose `To` holds exactly
-  that address; `GET /v1/mailbox/{id}` is a 404 unless the message is in that list, then marks it
-  read in Mailpit. Mailpit's snippet starts with the HTML header (clinic name and subject); the
-  mapping strips a leading sender name and subject, whitespace-tolerant, so it starts at the body.
+- **SMTP**: MailKit connects to `Mail:SmtpHost`:`Mail:SmtpPort` with `Mail:SmtpSecurity`
+  (`None`, `StartTls`, `SslOnConnect` or `Auto`), logs in with `Mail:SmtpUsername` and
+  `Mail:SmtpPassword` only when a username is set, sends one message per connection and
+  disconnects. A server that cannot be reached, or that refuses the login, stops the run (the
+  deliveries stay pending for the next one); a recipient the server refuses fails that delivery.
 - **Demo cap**: a caller whose token has a `demo` claim can have at most
   `Campaigns__DemoCampaignLimit` (5) campaigns of that session scheduled, sending or sent; the next
   send is a 429.
@@ -66,11 +69,11 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
 
 ## Who can do what
 
-| Caller | Campaign endpoints | Mailbox and delivery click |
+| Caller | Campaign endpoints | Delivery click |
 |---|---|---|
-| admin | any clinic (`clinicId` required to create) | own mail |
-| vet who manages the clinic (checked through the api's contact endpoint) | own clinic; another clinic's campaign is a 404 | own mail |
-| other vet, owner | 403 | own mail |
+| admin | any clinic (`clinicId` required to create) | own deliveries |
+| vet who manages the clinic (checked through the api's contact endpoint) | own clinic; another clinic's campaign is a 404 | own deliveries |
+| other vet, owner | 403 | own deliveries |
 | service token | 403 | 403 |
 
 ## Endpoints (prefix `/api/campaigns`)
@@ -87,13 +90,12 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
 | `POST /v1/campaigns/{id}/test` | `{ email, inApp }`: what went to the caller |
 | `POST /v1/campaigns/{id}/send` | `{ scheduledAt? }`; 409 not a draft or scheduled, 422 empty audience, 429 demo cap |
 | `GET /v1/campaigns/{id}/stats` | see above |
-| `GET /v1/mailbox`, `GET /v1/mailbox/{id}` | `{ items: [{ id, from, subject, snippet, receivedAt, read }] }`; `{ id, from, to, subject, receivedAt, html, text }` |
 | `POST /v1/deliveries/{id}/click` | `{ link }`, only by the delivery's user (204) |
 | `GET /t/o/{token}.gif`, `GET /t/c/{token}?u=`, `GET`/`POST /t/u/{token}` | tracking, anonymous |
 
 Errors are RFC 7807 problem details: 400 validation, 401/403 auth, 404 not visible, 409 wrong
-status or a concurrent change, 422 empty audience, 429 demo cap, 502 when the api or Mailpit does
-not answer.
+status or a concurrent change, 422 empty audience, 429 demo cap, 502 when the api or the mail server
+does not answer.
 
 ## Events
 
@@ -116,7 +118,7 @@ docker run --rm -p 8082:8080 \
   -e Kafka__BootstrapServers=kafka:9092 \
   -e JWT_SECRET=... \
   -e Campaigns__ApiBaseUrl=http://api:3000 \
-  -e Mail__SmtpHost=mailpit -e Mail__MailpitUrl=http://mailpit:8025 \
+  -e Mail__SmtpHost=mailpit -e Mail__SmtpPort=1025 -e Mail__SmtpSecurity=None \
   -e PUBLIC_BASE_URL=http://localhost:8080 \
   pet-portal-campaigns:dev
 ```
@@ -136,10 +138,12 @@ until Postgres answers. The consumer, relay and dispatcher retry with back-off.
 | `Campaigns__ApiBaseUrl` | `http://api:3000` | The api, for the audience and contact endpoints |
 | `Campaigns__DemoCampaignLimit` | `5` | Campaigns a demo session can schedule or send |
 | `Campaigns__DispatchIntervalSeconds` | `15` | How often due campaigns are picked up |
-| `Campaigns__FromAddress` | `no-reply@petportal.local` | Sender address |
 | `Campaigns__TransactionalFreshnessDays` | `7` | Older appointment and invoice events send no email |
-| `Mail__SmtpHost`, `Mail__SmtpPort` | `mailpit`, `1025` | SMTP server (plain, no TLS) |
-| `Mail__MailpitUrl` | `http://mailpit:8025` | Mailpit's HTTP API, for the mailbox |
+| `Mail__SmtpHost`, `Mail__SmtpPort` | `mailpit`, `1025` | SMTP server (compose: `SMTP_HOST`, `SMTP_PORT`) |
+| `Mail__SmtpSecurity` | `None` | `None`, `StartTls` (587), `SslOnConnect` (465) or `Auto`, case-insensitive (`SMTP_SECURITY`) |
+| `Mail__SmtpUsername`, `Mail__SmtpPassword` | empty | SMTP login, used only when the username is set; both or neither (`SMTP_USERNAME`, `SMTP_PASSWORD`; Kubernetes: the Secret) |
+| `Mail__FromAddress` | `no-reply@petportal.local` | Sender address, a plain address (`MAIL_FROM_ADDRESS`) |
+| `Mail__FromName` | empty | Sender name for mail without a clinic; empty means "Pet Portal" (`MAIL_FROM_NAME`) |
 | `Mail__TimeoutSeconds` | `10` | SMTP timeout |
 | `Kafka__BootstrapServers` | `kafka:9092` | Broker list |
 | `Kafka__ConsumerGroupId` | `campaigns` | Consumer group |
@@ -156,8 +160,10 @@ dotnet test
 ./coverage.sh
 ```
 
-Integration tests start Postgres, Kafka and Mailpit with Testcontainers (Docker must run) and
-replace the api with an in-memory directory; the api's side of the contract is tested in
+Integration tests start Postgres, Kafka and Mailpit with Testcontainers (Docker must run), send
+through Mailpit's SMTP and check what arrived through Mailpit's HTTP API from the test code, and
+replace the api with an in-memory directory; the unit tests check the SMTP login against a small
+in-process SMTP server; the api's side of the contract is tested in
 `backend/test/integration/campaigns.test.ts`. `coverage.sh` fails below `MIN_LINE_COVERAGE`
 (default 90). A unit test fails on any comment in `src/` or `tests/`.
 

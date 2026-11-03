@@ -49,9 +49,10 @@ public sealed class PlatformTests(CampaignsServiceFixture fixture)
     [Fact]
     public async Task Tokens_from_another_secret_are_refused_and_unknown_pixels_still_answer()
     {
-        (await _client.StatusOfAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", TestTokens.Create(Guid.NewGuid(), "owner", Guid.NewGuid(), secret: "a-different-secret-of-enough-length")))
+        var click = $"/api/campaigns/v1/deliveries/{Guid.NewGuid()}/click";
+        (await _client.StatusOfAsync(HttpMethod.Post, click, TestTokens.Create(Guid.NewGuid(), "owner", Guid.NewGuid(), secret: "a-different-secret-of-enough-length"), new { link = "/x" }))
             .ShouldBe(HttpStatusCode.Unauthorized);
-        (await _client.StatusOfAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", TestTokens.Create(Guid.NewGuid(), "janitor", null)))
+        (await _client.StatusOfAsync(HttpMethod.Post, click, TestTokens.Create(Guid.NewGuid(), "janitor", null), new { link = "/x" }))
             .ShouldBe(HttpStatusCode.Forbidden);
         using var pixel = await _client.SendAsync(HttpMethod.Get, $"/api/campaigns/t/o/{new string('x', 80)}.gif", null);
         pixel.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -68,7 +69,7 @@ public sealed class PlatformTests(CampaignsServiceFixture fixture)
         var paths = document["paths"]!.AsObject();
         paths.ContainsKey("/api/campaigns/v1/campaigns").ShouldBeTrue();
         paths.ContainsKey("/api/campaigns/v1/campaigns/{id}/stats").ShouldBeTrue();
-        paths.ContainsKey("/api/campaigns/v1/mailbox/{id}").ShouldBeTrue();
+        paths.Select(path => path.Key).ShouldNotContain(path => path.Contains("mailbox", StringComparison.Ordinal));
         paths.ContainsKey("/api/campaigns/v1/deliveries/{id}/click").ShouldBeTrue();
         paths.Select(path => path.Key).ShouldNotContain(path => path.Contains("/t/", StringComparison.Ordinal));
         var actual = document.ToJsonString(Indented) + "\n";

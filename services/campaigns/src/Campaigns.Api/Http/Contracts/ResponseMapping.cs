@@ -1,5 +1,4 @@
 using Campaigns.Api.Application.Campaigns;
-using Campaigns.Api.Application.Mail;
 using Campaigns.Api.Domain;
 
 namespace Campaigns.Api.Http.Contracts;
@@ -56,24 +55,5 @@ public static class ResponseMapping
             request.Body,
             request.CtaLabel,
             request.CtaUrl);
-    }
-
-    public static MailboxItemResponse ToItem(this MailboxSummary summary)
-    {
-        ArgumentNullException.ThrowIfNull(summary);
-        return new MailboxItemResponse(summary.Id, summary.From, summary.Subject, summary.Snippet, summary.ReceivedAt, summary.Read);
-    }
-
-    public static MailboxMessageResponse ToResponse(this MailboxMessage message)
-    {
-        ArgumentNullException.ThrowIfNull(message);
-        return new MailboxMessageResponse(
-            message.Id,
-            message.From,
-            string.Join(", ", message.To),
-            message.Subject,
-            message.ReceivedAt,
-            message.Html,
-            message.Text);
     }
 }

@@ -1,2 +1,3 @@
 secrets.env
 demo-secrets.env
+mailpit-ui.env

@@ -1,9 +1,0 @@
-.clinic-step {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  .submit {
-    min-height: 42px;
-  }
-}

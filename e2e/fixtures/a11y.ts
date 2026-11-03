@@ -16,10 +16,7 @@ export async function settle(page: Page): Promise<void> {
 }
 
 export async function axeFindings(page: Page): Promise<Finding[]> {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa'])
-    .exclude('iframe[sandbox]')
-    .analyze();
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   return results.violations.map((violation) => ({
     rule: violation.id,
     impact: (violation.impact ?? 'minor') as Impact,

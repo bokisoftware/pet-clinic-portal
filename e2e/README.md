@@ -18,7 +18,7 @@ containers and volumes when it ends.
 (migrates, seeds, serves with `DEMO_MODE=true`, `AI_PROVIDER=fake`, jobs and events off), nginx with
 the built SPA, and the runner (the Playwright image with `tests/`, `fixtures/`, `stubs/` and the
 config mounted). Tests that need billing data here mock it with `fixtures/billing.ts`; the campaign
-and mail pages get theirs from `fixtures/campaigns.ts`, since the campaigns service only runs in the
+pages get theirs from `fixtures/campaigns.ts`, since the campaigns service only runs in the
 platform stack.
 
 **Platform stack** (`e2e-platform` profile): the same api with `EVENTS_ENABLED=true`, Kafka on tmpfs,
@@ -35,15 +35,17 @@ groups have no lag for three checks in a row, so the seeded history (about 30 00
 every service. That takes two to three minutes after the stack is up.
 `tests/platform/campaigns.spec.ts` plays the campaigns demo flow: the sandbox manager drafts a
 campaign with AI, saves it, sees Sam Rivera among the recipients and sends it; as Sam the bell shows
-the message and `/mail` the email, whose button (clicked inside the sandboxed frame, it opens a new
-tab through the tracking redirect) lands on the booking page; back as the vet the campaign shows one
-open and one click.
+the message. The runner then reads the email from Mailpit's HTTP API (`MAILPIT_URL`,
+`http://mailpit-e2e:8025`; the app never talks to Mailpit), checks its recipient, sender and demo
+footer, fetches its open pixel as a mail client would and opens the button's tracking link in
+Sam's browser, which lands on the booking page; back as the vet the campaign shows one open and
+one click.
 
 Reports land in `report/` (`report/html`, `report/test-results`) for the fast stack and in
 `report/platform/` for the platform stack.
 
-`BASE_URL` (default `http://localhost:8080`) and `API_URL` (default `http://localhost:3000`) point
-the tests at another stack, `SEED_MANIFEST` at the seed manifest, and `E2E_STACK=platform` selects
+`BASE_URL` (default `http://localhost:8080`), `API_URL` (default `http://localhost:3000`) and
+`MAILPIT_URL` (default `http://localhost:8025`, platform only) point the tests at another stack, `SEED_MANIFEST` at the seed manifest, and `E2E_STACK=platform` selects
 the platform project. `make typecheck`, `make lint` and `make format` cover this package too.
 
 `make ui-tour` runs `tour/ui-tour.ts` against the running dev stack and saves a screenshot of every
@@ -67,10 +69,8 @@ Two workers, fully parallel, no retries.
 
 `tests/a11y/pages.spec.ts` runs axe (`wcag2a`, `wcag2aa`) on the public pages, the demo entry pages,
 the owner, vet and admin portals (seeded accounts), the campaign pages of a clinic manager (Dr. Ana
-Novak) and of the admin and the mail pages of an owner (all three with `fixtures/campaigns.ts`), and
-a demo sandbox (vet Today, the scenarios panel, owner home), at desktop and phone size. Sandboxed
-iframes (the email in `/mail`) are left out: axe has to run a script inside a frame, and a frame
-without `allow-scripts` never answers. A test fails only on `serious` or `critical`
+Novak) and of the admin (both with `fixtures/campaigns.ts`), and a demo sandbox (vet Today, the
+scenarios panel, owner home), at desktop and phone size. A test fails only on `serious` or `critical`
 violations. Known ones are listed in `KNOWN` in the spec by rule and page (and project when only
 one size shows it), with the reason; they and every minor or moderate finding are added to the
 test as annotations, and each page's full axe result is attached as JSON in the HTML report. Remove
@@ -78,10 +78,9 @@ an entry when the app is fixed.
 
 ## Layout
 
-`tests/layout/pages.spec.ts` opens every page in `fixtures/pages.ts` (public with the mail login,
-owner, vet, the campaign pages of a clinic manager, mail, admin with its campaign pages, a demo
-sandbox as vet, with its campaign and mail pages, and as owner; campaigns and mail are mocked with
-`fixtures/campaigns.ts`) and `tests/layout/overlays.spec.ts` opens every step of the clinic and owner
+`tests/layout/pages.spec.ts` opens every page in `fixtures/pages.ts` (public, owner, vet, the
+campaign pages of a clinic manager, admin with its campaign pages, a demo sandbox as vet, with its
+campaign pages, and as owner; campaigns are mocked with `fixtures/campaigns.ts`) and `tests/layout/overlays.spec.ts` opens every step of the clinic and owner
 tours, the help menu, the scenarios panel, the events panel, the assistant's chat menu and delete
 dialog, and the campaign status menu with the send and cancel dialogs;
 `tests/layout/phone.spec.ts` (phone projects only) opens the menu drawer.
@@ -123,8 +122,10 @@ look at the new PNGs and commit them.
   run), and layout checks (no horizontal overflow, element in the viewport).
 - `fixtures/billing.ts`: route mocks for the billing endpoints (fast stack only).
 - `fixtures/campaigns.ts`: route mocks for the campaigns service (`mockCampaigns`: a draft and a sent
-  campaign with stats and an audience preview; `mockMailbox`: two messages, one unread, and an HTML
-  email), fast stack only.
+  campaign with stats and an audience preview), fast stack only.
+- `fixtures/mailpit.ts`: `waitForEmail` polls Mailpit's search API for an email by recipient and
+  subject and returns it; `linkIn` and `openPixelIn` find a link by its text and the open pixel in
+  its HTML (platform stack only).
 - `fixtures/a11y.ts`: settle a page and run axe with the allow-list.
 - `fixtures/layout.ts`: the geometry check and the wide-font switch.
 - `fixtures/pages.ts`: every portal page with its ready marker, shared by the axe and layout specs.

@@ -1,4 +1,4 @@
-import type { AudiencePreview, Campaign, CampaignStats, MailboxItem, MailboxMessage } from '../api/campaigns';
+import type { AudiencePreview, Campaign, CampaignStats } from '../api/campaigns';
 import type { AdminClinic } from '../api/types';
 import { northPaws, southTails } from './admin-fixtures';
 
@@ -86,35 +86,6 @@ export const stats: CampaignStats = {
     { at: '2026-06-10T10:00:00Z', opened: 1, clicked: 2, read: 0 },
     { at: '2026-06-10T11:00:00Z', opened: 0, clicked: 0, read: 0 },
   ],
-};
-
-export const mailItems: MailboxItem[] = [
-  {
-    id: 'mail-1',
-    from: 'North Paws',
-    subject: 'Time for a vaccination check',
-    snippet: 'A vaccination is due.',
-    receivedAt: '2026-06-15T08:00:00Z',
-    read: false,
-  },
-  {
-    id: 'mail-2',
-    from: 'North Paws',
-    subject: 'Your visit is confirmed',
-    snippet: 'See you on Monday.',
-    receivedAt: '2026-06-12T08:00:00Z',
-    read: true,
-  },
-];
-
-export const mailMessage: MailboxMessage = {
-  id: 'mail-1',
-  from: 'North Paws',
-  to: 'mia@example.com',
-  subject: 'Time for a vaccination check',
-  receivedAt: '2026-06-15T08:00:00Z',
-  html: '<html><head></head><body><p>A vaccination is due.</p><a href="http://localhost/t/c/x">Book a visit</a></body></html>',
-  text: 'A vaccination is due.',
 };
 
 export const adminClinicList: AdminClinic[] = [

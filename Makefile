@@ -23,11 +23,13 @@ PYTHON_TOOL  := docker run --rm -v $(CURDIR):/repo $(PYTHON_IMAGE) sh -c
 SEED_DIR     := backend/src/domain/seed
 TELEMETRY_SERVICES := otel-collector tempo loki prometheus grafana
 ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
+MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
+MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),8025)
 
 .PHONY: help up serve down reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
-        coverage demo-reset mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
+        coverage demo-reset mail mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
         kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
@@ -53,7 +55,7 @@ serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0
 down: ## stop everything
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform down --remove-orphans
 
-reset: backend/.env ## drop the databases, Kafka and the Mailpit mailbox, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events)
+reset: backend/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events)
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans
 	$(COMPOSE_DEV) up -d db
 	$(MAKE) migrate
@@ -166,13 +168,16 @@ coverage: ## coverage with enforced minimums for every package (billing and camp
 	$(MAKE) seedgen-check
 	$(MAKE) meddata-check
 
-demo-reset: ## nightly demo reset: empty the Mailpit mailbox, rebuild every sandbox from the seed and serve again (cron: 0 3 * * * UTC)
+demo-reset: ## nightly demo reset: empty Mailpit, rebuild every sandbox from the seed and serve again (cron: 0 3 * * * UTC)
 	$(MAKE) mail-clear
 	$(MAKE) reset
 	$(MAKE) serve
 
-mail-clear: ## delete every message in the Mailpit mailbox (DELETE /api/v1/messages); a no-op when Mailpit is not running
-	-curl -fsS -X DELETE http://127.0.0.1:$${MAILPIT_PORT:-8025}/api/v1/messages && echo
+mail: ## print the address of the Mailpit UI, where every email the stack sends is caught
+	@echo "Mailpit: $(MAILPIT_URL)$(if $(MAILPIT_UI_AUTH), (basic auth: MAILPIT_UI_AUTH in .env), (no login))"
+
+mail-clear: ## delete every message in Mailpit (DELETE /api/v1/messages, with MAILPIT_UI_AUTH when set); a no-op when Mailpit is not running
+	-curl -fsS $${MAILPIT_UI_AUTH:+-u "$$MAILPIT_UI_AUTH"} -X DELETE $(MAILPIT_URL)/api/v1/messages && echo
 
 campaigns-openapi: ## write services/campaigns/openapi.json from the document the service serves in its integration test host (needs the .NET 10 SDK and Docker)
 	cd services/campaigns && UPDATE_OPENAPI=1 dotnet test tests/Campaigns.IntegrationTests --filter OpenApi_document

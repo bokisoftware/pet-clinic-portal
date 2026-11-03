@@ -58,22 +58,16 @@ public sealed class CampaignFlowTests(CampaignsServiceFixture fixture)
         var sentEvent = await fixture.CampaignsTopic.WaitForAsync(EventTypes.CampaignSent, data => data.GetProperty("campaignId").GetGuid() == id);
         sentEvent.GetProperty("data").GetProperty("recipients").GetInt32().ShouldBe(2);
 
-        var mailbox = await _client.JsonAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", clinic.OwnerToken());
-        var item = mailbox.GetProperty("items").EnumerateArray().Single(entry => entry.GetProperty("subject").GetString() == Subject);
-        item.GetProperty("from").GetString().ShouldBe(clinic.Name);
-        item.GetProperty("snippet").GetString()!.ShouldStartWith("Our records show a vaccination is due.");
-        item.GetProperty("read").GetBoolean().ShouldBeFalse();
-        var messageId = item.GetProperty("id").GetString()!;
-        var opened = await _client.JsonAsync(HttpMethod.Get, $"/api/campaigns/v1/mailbox/{messageId}", clinic.OwnerToken());
-        opened.GetProperty("to").GetString().ShouldBe(sam.Email);
-        opened.GetProperty("text").GetString()!.ShouldContain("Book a visit: http://portal.test/api/campaigns/t/c/");
-        var html = opened.GetProperty("html").GetString()!;
+        var caught = await fixture.Inbox.WaitForAsync(sam.Email, Subject);
+        caught.GetProperty("From").GetProperty("Name").GetString().ShouldBe(clinic.Name);
+        caught.GetProperty("From").GetProperty("Address").GetString().ShouldBe("no-reply@petportal.local");
+        caught.GetProperty("To").EnumerateArray().Select(to => to.GetProperty("Address").GetString()).ShouldBe([sam.Email]);
+        var opened = await fixture.Inbox.MessageAsync(caught.GetProperty("ID").GetString()!);
+        opened.GetProperty("Text").GetString()!.ShouldContain("Book a visit: http://portal.test/api/campaigns/t/c/");
+        var html = opened.GetProperty("HTML").GetString()!;
         html.ShouldContain(CampaignsClientExtensions.DemoNotice);
         var token = MailpitInbox.TokenIn(html);
         token.ShouldNotBeNullOrEmpty();
-        var reread = await _client.JsonAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", clinic.OwnerToken());
-        reread.GetProperty("items").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == messageId).GetProperty("read").GetBoolean().ShouldBeTrue();
-        (await _client.StatusOfAsync(HttpMethod.Get, $"/api/campaigns/v1/mailbox/{messageId}", clinic.OwnerToken(1))).ShouldBe(HttpStatusCode.NotFound);
 
         using (var pixel = await _client.SendAsync(HttpMethod.Get, $"/api/campaigns/t/o/{token}.gif", null))
         {

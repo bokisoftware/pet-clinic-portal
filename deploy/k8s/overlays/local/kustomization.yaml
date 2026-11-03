@@ -8,6 +8,7 @@ resources:
 
 components:
   - ../../components/seed
+  - ../../components/mailpit-ui
 
 images:
   - name: petportal/api
@@ -27,6 +28,8 @@ secretGenerator:
   - name: petportal-secrets
     behavior: replace
     envs: [secrets.dev.env]
+  - name: mailpit-ui
+    envs: [mailpit-ui.dev.env]
 
 configMapGenerator:
   - name: api-config
@@ -37,7 +40,6 @@ configMapGenerator:
 patches:
   - target:
       kind: Ingress
-      name: web
     patch: |-
       - op: add
         path: /spec/ingressClassName

@@ -58,16 +58,9 @@ errors land next to their field. A `campaign.message` notification shows its tit
 line; choosing it records the click (`POST /api/campaigns/v1/deliveries/<id>/click`) and then
 opens the link, an app path with the router and anything else in a new tab.
 
-**Mail:** `/mail` (`src/pages/MailPage`) is its own page outside the portal shells: the signed-in
-user's mailbox from the campaigns service, list on the left and the open message on the right
-(on a phone the list, then the message with a back button), the HTML in a sandboxed iframe
-without scripts whose links open in a new tab, plain text otherwise, unread messages in bold and
-their count in the tab title, refreshed every 30 seconds and on demand. `/mail/login` uses the app
-login: clinic staff and admins as on the clinic login; pet owners turn on "I'm a pet owner" and
-give their clinic (its address name, its name or a pasted portal link), which is looked up with
-`GET /api/v1/clinics/:slug` and shown by name before the login form. `?clinic=<slug>` opens that
-step filled in, and is where signing out of the mail sends owners. The vet and owner shells have a Mail item with the unread
-count, and in a demo session the banner has a Mail button.
+**Email:** the app has no mail page. Campaign and transactional email goes out from the campaigns
+service over SMTP and, in every stack here, lands in Mailpit, which the operator reads in its own UI
+(`../docs/email.md`).
 
 **Run alone:** `make up` serves it with Vite on port 5173 (`WEB_DEV_PORT`); `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,

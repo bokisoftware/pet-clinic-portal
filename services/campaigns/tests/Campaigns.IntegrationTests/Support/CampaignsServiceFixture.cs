@@ -72,7 +72,7 @@ public sealed class CampaignsServiceFixture : IAsyncLifetime, IDisposable
                 ["Campaigns:DispatchIntervalSeconds"] = "1",
                 ["Mail:SmtpHost"] = _mailpit.Hostname,
                 ["Mail:SmtpPort"] = _mailpit.GetMappedPublicPort(SmtpPort).ToString(System.Globalization.CultureInfo.InvariantCulture),
-                ["Mail:MailpitUrl"] = MailpitUrl,
+                ["Mail:SmtpSecurity"] = "None",
             },
             Directory);
         Events = new EventProducer(KafkaBootstrapServers);

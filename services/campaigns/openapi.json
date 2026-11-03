@@ -378,56 +378,6 @@
                     }
                 }
             }
-        },
-        "/api/campaigns/v1/mailbox": {
-            "get": {
-                "tags": [
-                    "Mailbox"
-                ],
-                "operationId": "ListMailbox",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/MailboxListResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/campaigns/v1/mailbox/{id}": {
-            "get": {
-                "tags": [
-                    "Mailbox"
-                ],
-                "operationId": "OpenMailboxMessage",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/MailboxMessageResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     },
     "components": {
@@ -981,88 +931,6 @@
                     }
                 }
             },
-            "MailboxItemResponse": {
-                "required": [
-                    "id",
-                    "from",
-                    "subject",
-                    "snippet",
-                    "receivedAt",
-                    "read"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "from": {
-                        "type": "string"
-                    },
-                    "subject": {
-                        "type": "string"
-                    },
-                    "snippet": {
-                        "type": "string"
-                    },
-                    "receivedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "read": {
-                        "type": "boolean"
-                    }
-                }
-            },
-            "MailboxListResponse": {
-                "required": [
-                    "items"
-                ],
-                "type": "object",
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/MailboxItemResponse"
-                        }
-                    }
-                }
-            },
-            "MailboxMessageResponse": {
-                "required": [
-                    "id",
-                    "from",
-                    "to",
-                    "subject",
-                    "receivedAt",
-                    "html",
-                    "text"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "from": {
-                        "type": "string"
-                    },
-                    "to": {
-                        "type": "string"
-                    },
-                    "subject": {
-                        "type": "string"
-                    },
-                    "receivedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "html": {
-                        "type": "string"
-                    },
-                    "text": {
-                        "type": "string"
-                    }
-                }
-            },
             "PeopleCounts": {
                 "required": [
                     "recipients",
@@ -1306,9 +1174,6 @@
         },
         {
             "name": "Deliveries"
-        },
-        {
-            "name": "Mailbox"
         }
     ]
 }

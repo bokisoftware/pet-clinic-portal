@@ -37,7 +37,7 @@ public static class CampaignsHttp
         app.MapHealthEndpoints(ApiPrefix);
         app.MapGroup(ApiPrefix)
             .MapCampaignEndpoints()
-            .MapMailboxEndpoints()
+            .MapDeliveryEndpoints()
             .MapTrackingEndpoints();
         return app;
     }

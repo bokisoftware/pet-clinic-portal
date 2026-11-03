@@ -30,6 +30,14 @@ public sealed partial class MailpitInbox(HttpClient http)
         return found;
     }
 
+    public async Task<int> CountWithSubjectAsync(string subjectContains)
+    {
+        var query = Uri.EscapeDataString($"subject:\"{subjectContains}\"");
+        var result = await http.GetFromJsonAsync<JsonElement>($"api/v1/search?query={query}&limit=200");
+        return result.GetProperty("messages").EnumerateArray()
+            .Count(message => message.GetProperty("Subject").GetString()!.Contains(subjectContains, StringComparison.Ordinal));
+    }
+
     public async Task<int> CountAsync(string address, string subjectContains) =>
         (await MessagesToAsync(address)).Count(message => message.GetProperty("Subject").GetString()!.Contains(subjectContains, StringComparison.Ordinal));
 

@@ -2,7 +2,6 @@ using Campaigns.Api.Application.Access;
 using Campaigns.Api.Application.Campaigns;
 using Campaigns.Api.Application.Handlers;
 using Campaigns.Api.Application.Mail;
-using Campaigns.Api.Application.Mailbox;
 using Campaigns.Api.Application.Tracking;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -32,13 +31,23 @@ public static class CampaignsApplication
             .Validate(options => options.DemoCampaignLimit > 0, "Campaigns:DemoCampaignLimit must be positive.")
             .Validate(options => options.DispatchIntervalSeconds > 0, "Campaigns:DispatchIntervalSeconds must be positive.")
             .Validate(options => options.TransactionalFreshnessDays > 0, "Campaigns:TransactionalFreshnessDays must be positive.")
-            .Validate(options => options.FromAddress.Contains('@', StringComparison.Ordinal), "Campaigns:FromAddress must be an email address.")
             .ValidateOnStart();
         services.AddOptions<MailOptions>()
             .Bind(configuration.GetSection(MailOptions.SectionName))
-            .Validate(options => !string.IsNullOrWhiteSpace(options.SmtpHost), "Mail:SmtpHost must be set.")
-            .Validate(options => options.SmtpPort is > 0 and <= 65535, "Mail:SmtpPort must be a port number.")
-            .Validate(options => IsWebUrl(options.MailpitUrl), "Mail:MailpitUrl must be an absolute http or https URL.")
+            .Validate(options => !string.IsNullOrWhiteSpace(options.SmtpHost), "Mail:SmtpHost (SMTP_HOST) must be set.")
+            .Validate(options => options.SmtpPort is > 0 and <= 65535, "Mail:SmtpPort (SMTP_PORT) must be a port number between 1 and 65535.")
+            .Validate(
+                options => MailOptions.ParseSecurity(options.SmtpSecurity) is not null,
+                "Mail:SmtpSecurity (SMTP_SECURITY) must be one of None, StartTls, SslOnConnect or Auto.")
+            .Validate(
+                options => options.HasCredentials || string.IsNullOrEmpty(options.SmtpPassword),
+                "Mail:SmtpPassword (SMTP_PASSWORD) is set but Mail:SmtpUsername (SMTP_USERNAME) is empty; set both or neither.")
+            .Validate(
+                options => !options.HasCredentials || !string.IsNullOrEmpty(options.SmtpPassword),
+                "Mail:SmtpUsername (SMTP_USERNAME) is set but Mail:SmtpPassword (SMTP_PASSWORD) is empty; set both or neither.")
+            .Validate(
+                options => MailOptions.IsEmailAddress(options.FromAddress),
+                "Mail:FromAddress (MAIL_FROM_ADDRESS) must be a plain email address such as no-reply@example.com.")
             .Validate(options => options.TimeoutSeconds > 0, "Mail:TimeoutSeconds must be positive.")
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
@@ -50,7 +59,6 @@ public static class CampaignsApplication
         services.AddScoped<CampaignService>();
         services.AddScoped<CampaignDispatcher>();
         services.AddScoped<TrackingService>();
-        services.AddScoped<MailboxService>();
         services.AddScoped<TransactionalMail>();
         services.AddScoped<IntegrationEventProcessor>();
         return services;

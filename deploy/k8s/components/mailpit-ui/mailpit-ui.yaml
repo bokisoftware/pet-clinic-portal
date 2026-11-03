@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailpit
+spec:
+  template:
+    spec:
+      containers:
+        - name: mailpit
+          env:
+            - name: MP_WEBROOT
+              value: mailpit
+            - name: MP_UI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: mailpit-ui
+                  key: MP_UI_AUTH
+          readinessProbe:
+            httpGet:
+              path: /mailpit/readyz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /mailpit/livez
+              port: http

@@ -73,6 +73,18 @@ spec:
                 secretKeyRef:
                   name: petportal-secrets
                   key: JWT_SECRET
+            - name: Mail__SmtpUsername
+              valueFrom:
+                secretKeyRef:
+                  name: petportal-secrets
+                  key: SMTP_USERNAME
+                  optional: true
+            - name: Mail__SmtpPassword
+              valueFrom:
+                secretKeyRef:
+                  name: petportal-secrets
+                  key: SMTP_PASSWORD
+                  optional: true
           startupProbe:
             tcpSocket:
               port: http

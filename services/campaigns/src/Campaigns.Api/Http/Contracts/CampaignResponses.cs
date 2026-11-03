@@ -25,16 +25,3 @@ public sealed record CampaignResponse(
     CampaignSummary Summary);
 
 public sealed record CampaignListResponse(IReadOnlyList<CampaignResponse> Items);
-
-public sealed record MailboxItemResponse(string Id, string From, string Subject, string Snippet, DateTimeOffset ReceivedAt, bool Read);
-
-public sealed record MailboxListResponse(IReadOnlyList<MailboxItemResponse> Items);
-
-public sealed record MailboxMessageResponse(
-    string Id,
-    string From,
-    string To,
-    string Subject,
-    DateTimeOffset ReceivedAt,
-    string Html,
-    string Text);

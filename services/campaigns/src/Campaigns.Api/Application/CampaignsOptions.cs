@@ -16,8 +16,6 @@ public sealed class CampaignsOptions
 
     public int DispatchIntervalSeconds { get; set; } = 15;
 
-    public string FromAddress { get; set; } = "no-reply@petportal.local";
-
     public int TransactionalFreshnessDays { get; set; } = 7;
 
     public Uri PublicBase => new(PublicBaseUrl.TrimEnd('/') + "/");

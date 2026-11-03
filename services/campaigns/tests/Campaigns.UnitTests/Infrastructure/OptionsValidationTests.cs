@@ -34,7 +34,13 @@ public sealed class OptionsValidationTests
         campaigns.DemoCampaignLimit.ShouldBe(5);
         campaigns.DispatchIntervalSeconds.ShouldBe(15);
         campaigns.DemoMode.ShouldBeFalse();
-        services.GetRequiredService<IOptions<MailOptions>>().Value.SmtpPort.ShouldBe(1025);
+        var mail = services.GetRequiredService<IOptions<MailOptions>>().Value;
+        mail.SmtpHost.ShouldBe("mailpit");
+        mail.SmtpPort.ShouldBe(1025);
+        mail.Security.ShouldBe(SmtpSecurityMode.None);
+        mail.HasCredentials.ShouldBeFalse();
+        mail.FromAddress.ShouldBe("no-reply@petportal.local");
+        mail.SenderName.ShouldBeNull();
         services.GetRequiredService<IOptions<KafkaOptions>>().Value.ConsumerGroupId.ShouldBe("campaigns");
         services.GetRequiredService<TimeProvider>().ShouldBe(TimeProvider.System);
     }
@@ -55,7 +61,6 @@ public sealed class OptionsValidationTests
     [InlineData("Campaigns:DemoCampaignLimit", "0")]
     [InlineData("Campaigns:DispatchIntervalSeconds", "0")]
     [InlineData("Campaigns:TransactionalFreshnessDays", "0")]
-    [InlineData("Campaigns:FromAddress", "nobody")]
     public void Invalid_campaign_settings_fail(string key, string value)
     {
         using var services = Services((key, value));
@@ -64,17 +69,69 @@ public sealed class OptionsValidationTests
             .Message.ShouldContain(key);
     }
 
+    [Fact]
+    public void A_provider_over_smtp_binds_from_the_mail_settings()
+    {
+        using var services = Services(
+            ("Mail:SmtpHost", "smtp.postmarkapp.com"),
+            ("Mail:SmtpPort", "587"),
+            ("Mail:SmtpSecurity", "starttls"),
+            ("Mail:SmtpUsername", "server-token"),
+            ("Mail:SmtpPassword", "server-token"),
+            ("Mail:FromAddress", "news@clinic.example"),
+            ("Mail:FromName", " Clinic news "));
+
+        var mail = services.GetRequiredService<IOptions<MailOptions>>().Value;
+        mail.SmtpHost.ShouldBe("smtp.postmarkapp.com");
+        mail.SmtpPort.ShouldBe(587);
+        mail.Security.ShouldBe(SmtpSecurityMode.StartTls);
+        mail.HasCredentials.ShouldBeTrue();
+        mail.SmtpUsername.ShouldBe("server-token");
+        mail.SmtpPassword.ShouldBe("server-token");
+        mail.FromAddress.ShouldBe("news@clinic.example");
+        mail.SenderName.ShouldBe("Clinic news");
+    }
+
     [Theory]
-    [InlineData("Mail:SmtpHost", " ")]
-    [InlineData("Mail:SmtpPort", "0")]
-    [InlineData("Mail:MailpitUrl", "mailpit")]
-    [InlineData("Mail:TimeoutSeconds", "0")]
-    public void Invalid_mail_settings_fail(string key, string value)
+    [InlineData("None", SmtpSecurityMode.None)]
+    [InlineData("StartTls", SmtpSecurityMode.StartTls)]
+    [InlineData("sslonconnect", SmtpSecurityMode.SslOnConnect)]
+    [InlineData(" Auto ", SmtpSecurityMode.Auto)]
+    public void Every_security_setting_is_accepted(string value, SmtpSecurityMode expected)
+    {
+        using var services = Services(("Mail:SmtpSecurity", value));
+
+        services.GetRequiredService<IOptions<MailOptions>>().Value.Security.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Empty_credentials_and_sender_name_from_compose_mean_none()
+    {
+        using var services = Services(("Mail:SmtpUsername", string.Empty), ("Mail:SmtpPassword", string.Empty), ("Mail:FromName", string.Empty));
+
+        var mail = services.GetRequiredService<IOptions<MailOptions>>().Value;
+        mail.HasCredentials.ShouldBeFalse();
+        mail.SenderName.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("Mail:SmtpHost", " ", "Mail:SmtpHost (SMTP_HOST)")]
+    [InlineData("Mail:SmtpPort", "0", "Mail:SmtpPort (SMTP_PORT)")]
+    [InlineData("Mail:SmtpPort", "65536", "Mail:SmtpPort (SMTP_PORT)")]
+    [InlineData("Mail:SmtpSecurity", "Tls", "Mail:SmtpSecurity (SMTP_SECURITY) must be one of None, StartTls, SslOnConnect or Auto")]
+    [InlineData("Mail:SmtpSecurity", "2", "Mail:SmtpSecurity (SMTP_SECURITY)")]
+    [InlineData("Mail:SmtpSecurity", "", "Mail:SmtpSecurity (SMTP_SECURITY)")]
+    [InlineData("Mail:SmtpPassword", "secret", "SMTP_PASSWORD) is set but Mail:SmtpUsername (SMTP_USERNAME) is empty")]
+    [InlineData("Mail:SmtpUsername", "user", "SMTP_USERNAME) is set but Mail:SmtpPassword (SMTP_PASSWORD) is empty")]
+    [InlineData("Mail:FromAddress", "nobody", "Mail:FromAddress (MAIL_FROM_ADDRESS)")]
+    [InlineData("Mail:FromAddress", "Clinic <news@clinic.example>", "Mail:FromAddress (MAIL_FROM_ADDRESS)")]
+    [InlineData("Mail:TimeoutSeconds", "0", "Mail:TimeoutSeconds")]
+    public void Invalid_mail_settings_fail_with_the_variable_to_fix(string key, string value, string message)
     {
         using var services = Services((key, value));
 
         Should.Throw<OptionsValidationException>(() => services.GetRequiredService<IOptions<MailOptions>>().Value)
-            .Message.ShouldContain(key);
+            .Message.ShouldContain(message);
     }
 
     [Theory]

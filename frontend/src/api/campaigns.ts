@@ -12,8 +12,6 @@ export type CampaignStats = Schemas['CampaignStats'];
 export type CreateCampaignInput = Schemas['CreateCampaignRequest'];
 export type UpdateCampaignInput = Schemas['UpdateCampaignRequest'];
 export type TestSendResult = Schemas['TestSendResult'];
-export type MailboxItem = Schemas['MailboxItemResponse'];
-export type MailboxMessage = Schemas['MailboxMessageResponse'];
 
 export const campaignsApi = createClient<paths>({
   baseUrl: window.location.origin,

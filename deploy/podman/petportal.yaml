@@ -197,6 +197,10 @@ spec:
       env:
         - name: MP_MAX_MESSAGES
           value: "5000"
+      ports:
+        - containerPort: 8025
+          hostPort: 8025
+          hostIP: 127.0.0.1
     - name: campaigns
       image: petportal/campaigns:local
       imagePullPolicy: IfNotPresent
@@ -218,8 +222,10 @@ spec:
           value: http://127.0.0.1:3000
         - name: Mail__SmtpHost
           value: 127.0.0.1
-        - name: Mail__MailpitUrl
-          value: http://127.0.0.1:8025
+        - name: Mail__SmtpPort
+          value: "1025"
+        - name: Mail__SmtpSecurity
+          value: None
         - name: PUBLIC_BASE_URL
           value: http://localhost:8088
         - name: ConnectionStrings__Campaigns

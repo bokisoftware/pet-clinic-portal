@@ -8,7 +8,7 @@ Five services share data only through Kafka events and HTTP APIs:
 | `billing` (`services/billing/`) | .NET 10, ASP.NET Core | price lists, invoices, payments |
 | `insights` (`services/insights/`) | Python 3.12, FastAPI | no-show risk, weight trends, demand forecasts, records import |
 | `documents` (`services/documents/`) | Python 3.12, FastAPI | uploaded files and scans, letterheads, PDF templates, PDF invoices and visit reports |
-| `campaigns` (`services/campaigns/`) | .NET 10, ASP.NET Core | campaigns, deliveries, delivery events (opens, clicks), unsubscribes; sends all email through Mailpit |
+| `campaigns` (`services/campaigns/`) | .NET 10, ASP.NET Core | campaigns, deliveries, delivery events (opens, clicks), unsubscribes; sends all email over SMTP (to Mailpit in every stack here) |
 
 No service reads another service's database.
 

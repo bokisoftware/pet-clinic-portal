@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mailpit
+  labels:
+    app.kubernetes.io/name: mailpit
+    app.kubernetes.io/instance: petportal
+    app.kubernetes.io/component: mail
+    app.kubernetes.io/part-of: petportal
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  rules:
+    - host: petportal.localtest.me
+      http:
+        paths:
+          - path: /mailpit
+            pathType: Prefix
+            backend:
+              service:
+                name: mailpit
+                port:
+                  name: http

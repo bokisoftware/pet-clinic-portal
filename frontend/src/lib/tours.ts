@@ -97,12 +97,6 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
       body: 'Ask about your pet’s visits and care. Answers cite the records and articles they come from.',
     },
     {
-      target: nav('nav-mail'),
-      inMenu: true,
-      title: 'Mail',
-      body: 'Email from the clinic arrives here: confirmations, reminders, invoices and its news.',
-    },
-    {
       target: '[data-testid="demo-switch-button"]',
       demoOnly: true,
       title: 'Back to the clinic',

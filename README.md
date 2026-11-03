@@ -72,7 +72,7 @@ flowchart LR
   kafka --> campaigns
   campaigns -->|service token| api
   campaigns --> kafka
-  campaigns -->|SMTP, HTTP| mailpit[Mailpit]
+  campaigns -->|SMTP| mailpit[Mailpit]
   campaigns --> campaignsdb[(campaigns db)]
   billing --> kafka
   insights --> kafka
@@ -89,9 +89,10 @@ flowchart LR
 | `api` (`backend/`) | TypeScript, Fastify 5, Drizzle | clinics, users, pets, appointments, records, knowledge, notifications, the AI assistant and agents |
 | `web` (`frontend/`) | React 19, MUI 7, TanStack Query | the three portals |
 | `billing` (`services/billing/`) | C#, ASP.NET Core minimal API, EF Core | price lists, invoices, payments |
-| `campaigns` (`services/campaigns/`) | C#, ASP.NET Core minimal API, EF Core, MailKit | campaigns to pet owners (in-app and email), deliveries, opens and clicks, unsubscribes, transactional email, each user's mailbox in Mailpit |
+| `campaigns` (`services/campaigns/`) | C#, ASP.NET Core minimal API, EF Core, MailKit | campaigns to pet owners (in-app and email), deliveries, opens and clicks, unsubscribes, transactional email; sends over SMTP only |
 | `insights` (`services/insights/`) | Python, FastAPI, scikit-learn | no-show risk, weight trends, demand forecasts, records import from PDF |
 | `documents` (`services/documents/`) | Python, FastAPI, WeasyPrint, pydicom | uploaded photos, PDFs and DICOM scans with previews, clinic letterheads and PDF templates, PDF invoices and visit reports |
+| `mailpit` (container `axllent/mailpit`) | ready-made image | catches every email campaigns sends, with a web UI for the operator; nothing is delivered |
 
 No service reads another service's database. The api writes domain events in the same
 transaction as the change (Postgres triggers into an outbox table) and a relay publishes them to
@@ -99,8 +100,11 @@ Kafka as CloudEvents. Billing turns completed visits into invoices; insights bui
 projection and trains its models from the same events; documents projects pets and appointments
 to decide who may see which file or PDF. Their events (`invoice.issued`,
 `insight.weight_anomaly`, `insight.no_show_risk`, `campaign.message`) come back to the api as
-notifications. Campaigns sends every email through Mailpit, so no mail leaves the machine, and
-each user reads their own mail in the app at `/mail`. The contract, with JSON Schemas that all
+notifications. Campaigns sends every email over SMTP to Mailpit, a mail catcher with its own web
+UI, so no mail leaves the machine and the operator sees everything the app sent; pointing
+`SMTP_HOST` and its friends in the root `.env` at a real provider is all it takes to send for real
+([`docs/email.md`](docs/email.md)). The app itself has no mail page.
+The contract, with JSON Schemas that all
 three languages test against, is in `contracts/`.
 
 ## First run
@@ -118,7 +122,7 @@ make up                 # db, Kafka, the services, local models, api (watch) and
 | API docs | http://localhost:3000/api/docs |
 | Billing API docs | http://localhost:5173/api/billing/openapi.json |
 | Campaigns API docs | http://localhost:5173/api/campaigns/openapi.json |
-| Mailpit (every email, operator only) | http://127.0.0.1:8025 (SMTP on 127.0.0.1:1025) |
+| Mailpit UI (every email the app sends, operator only; `make mail`) | http://localhost:8025 (`MAILPIT_PORT`; SMTP on localhost:1025, `MAILPIT_SMTP_PORT`) |
 | Insights API docs | http://localhost:5173/api/insights/docs |
 | Documents API docs | http://localhost:5173/api/documents/docs |
 | Kafka UI | http://localhost:8085 |
@@ -169,6 +173,21 @@ switch between the vet and the owner view, and a Help menu with the portal tour,
 and how the demo works. AI calls are budgeted per session, per network and per day. How to run it
 and the budgets: [`docs/demo-mode.md`](docs/demo-mode.md).
 
+## Email
+
+The app sends campaign email and three transactional emails (appointment confirmed, appointment
+reminder, invoice issued), all from the campaigns service over SMTP. In development, in the test
+stacks and in the self-hosted stack (`make serve`), the SMTP server is Mailpit: it catches every
+email, delivers none, and shows them in its web UI at http://localhost:8025 (`make mail` prints the
+address; `make mail-clear` empties it). Its UI asks for a login when `MAILPIT_UI_AUTH=user:password`
+is set in the root `.env`, which it must be whenever `BIND_ADDR` is not 127.0.0.1. On Kubernetes:
+`kubectl -n petportal port-forward svc/mailpit 8025:8025`. The app itself has no mail page; demo
+visitors see the in-app messages and the operator sees the emails.
+
+Sending real email is configuration only: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`,
+`SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM_ADDRESS` in the root `.env` and restart. Every
+setting, two worked provider examples, tracking and troubleshooting: [`docs/email.md`](docs/email.md).
+
 ## Telemetry
 
 `TELEMETRY=1` in the root `.env` makes `make up` and `make serve` also start an OpenTelemetry
@@ -197,8 +216,10 @@ sends request bodies, headers, query strings or IP addresses. With empty DSNs no
 
 Every password, key and secret, where it lives and how to change it:
 [`docs/credentials-and-secrets.md`](docs/credentials-and-secrets.md). Every published port except
-the web app binds to `BIND_ADDR` (127.0.0.1 by default), so the databases, Kafka, the model
-servers, Grafana, GlitchTip and the debugger are not reachable from other machines.
+the web app binds to `BIND_ADDR` (127.0.0.1 by default), so the databases, Kafka, Mailpit, the
+model servers, Grafana, GlitchTip and the debugger are not reachable from other machines. Mailpit
+holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0.0.1, set
+`MAILPIT_UI_AUTH=<user>:<password>` in `.env` (basic auth on its UI and API).
 
 ## What each portal does
 
@@ -274,7 +295,10 @@ latest file. Contains public sector information licensed under the Open Governme
 - **Production images on the tailnet:** `make serve` runs the built frontend behind nginx and the
   API with `NODE_ENV=production` on `0.0.0.0:${WEB_PORT}`; any device on the tailnet opens
   `http://<tailscale-ip>:${WEB_PORT}`. The connection is plain HTTP inside WireGuard, so
-  `docker-compose.serve.yml` sets `COOKIE_SECURE=false`. `make up` switches back.
+  `docker-compose.serve.yml` sets `COOKIE_SECURE=false`. `make up` switches back. Every email goes
+  to Mailpit on `BIND_ADDR`:`MAILPIT_PORT` (`make mail` prints it); a self-hosted deployment that
+  exposes it must set `MAILPIT_UI_AUTH`, and one that should send real mail sets the `SMTP_*` and
+  `MAIL_FROM_*` variables instead ([`docs/email.md`](docs/email.md)).
 - **Kubernetes:** `deploy/k8s` (kustomize). Needs `kubectl` (1.37) and `kind` (0.33) on the host.
   `make kube-up` builds the images, creates a kind cluster with ingress-nginx and deploys the
   overlay named by `KUBE_OVERLAY` (`local` by default; `local-demo` for demo mode, `local-telemetry`
@@ -327,7 +351,7 @@ Run `make help` for the full list.
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
 | `make demo-reset` / `make demo-assets` | the nightly reset (`make mail-clear`, `make reset`, then `make serve`); render the sample referral letter offered for records import |
-| `make mail-clear` | delete every message in Mailpit |
+| `make mail` / `make mail-clear` | print the Mailpit UI address; delete every message in Mailpit (with `MAILPIT_UI_AUTH` when set) |
 | `make campaigns-openapi` | rewrite `services/campaigns/openapi.json` from the service (needs the .NET 10 SDK and Docker) |
 | `make seedgen` / `make meddata` | regenerate the seed data; rebuild the medication list |
 | `make lock` / `make clean-deps` | regenerate lockfiles; drop the `node_modules` volumes after a lockfile change |

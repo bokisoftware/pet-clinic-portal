@@ -1,4 +1,4 @@
-import { CAMPAIGN_DRAFT_ID, CAMPAIGN_SENT_ID, MAIL_ID } from './campaigns.js';
+import { CAMPAIGN_DRAFT_ID, CAMPAIGN_SENT_ID } from './campaigns.js';
 import { clinic, pet } from './seed.js';
 
 export type PortalPage = { key: string; path: string; ready: string };
@@ -14,9 +14,6 @@ export const PUBLIC: PortalPage[] = [
   { key: 'public/privacy', path: '/privacy', ready: 'privacy-page' },
   { key: 'demo/start', path: '/demo', ready: 'demo-start-page' },
   { key: 'demo/how-it-works', path: '/demo/how-it-works', ready: 'how-demo-works-page' },
-  { key: 'public/mail-login', path: '/mail/login', ready: 'login-button' },
-  { key: 'public/mail-login-owner', path: `/mail/login?clinic=${northPaws}`, ready: 'mail-clinic-name' },
-  { key: 'public/mail-login-clinic', path: '/mail/login?clinic=no-such-clinic', ready: 'mail-clinic-step' },
 ];
 
 export const OWNER: PortalPage[] = [
@@ -66,9 +63,4 @@ export const MANAGER: PortalPage[] = [
     ready: 'recipients-count',
   },
   { key: 'vet/campaign', path: `/clinic/campaigns/${CAMPAIGN_SENT_ID}`, ready: 'campaign-funnel' },
-];
-
-export const MAIL: PortalPage[] = [
-  { key: 'mail/inbox', path: '/mail', ready: 'mail-item' },
-  { key: 'mail/message', path: `/mail/${MAIL_ID}`, ready: 'mail-frame' },
 ];

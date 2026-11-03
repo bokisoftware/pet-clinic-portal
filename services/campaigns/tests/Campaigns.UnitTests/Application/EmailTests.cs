@@ -60,7 +60,7 @@ public sealed class EmailTests
         campaign.RecordClinicName("North Paws");
         var delivery = Delivery.Create(campaign.Id, Guid.NewGuid(), "sam@example.test", "Sam Rivera", DeliveryChannel.Email, isTest: true);
 
-        var email = new CampaignMail(links, Microsoft.Extensions.Options.Options.Create(Options)).Compose(campaign, delivery);
+        var email = new CampaignMail(links, Microsoft.Extensions.Options.Options.Create(Options), Microsoft.Extensions.Options.Options.Create(new MailOptions())).Compose(campaign, delivery);
 
         email.Subject.ShouldBe("[Test] Time for a vaccination check");
         email.FromName.ShouldBe("North Paws");
@@ -76,7 +76,7 @@ public sealed class EmailTests
     [Fact]
     public void Transactional_mail_has_no_pixel_and_no_unsubscribe()
     {
-        var mail = new CampaignMail(Links(), Microsoft.Extensions.Options.Options.Create(Options));
+        var mail = new CampaignMail(Links(), Microsoft.Extensions.Options.Options.Create(Options), Microsoft.Extensions.Options.Options.Create(new MailOptions()));
 
         var email = mail.Transactional(null, "sam@example.test", "Sam", "Invoice NP-1", "Ready.");
 
@@ -85,6 +85,26 @@ public sealed class EmailTests
         email.Html.ShouldNotContain("/t/o/");
         email.Html.ShouldNotContain("Unsubscribe");
         email.Html.ShouldContain("href=\"https://portal.example/app/\"");
+    }
+
+    [Fact]
+    public void The_sender_address_and_fallback_name_come_from_the_mail_settings()
+    {
+        var settings = new MailOptions { FromAddress = " news@clinic.example ", FromName = " Clinic Mail " };
+        var mail = new CampaignMail(Links(), Microsoft.Extensions.Options.Options.Create(Options), Microsoft.Extensions.Options.Options.Create(settings));
+        var campaign = TestCampaigns.Draft();
+        var delivery = Delivery.Create(campaign.Id, Guid.NewGuid(), "sam@example.test", "Sam Rivera", DeliveryChannel.Email, isTest: false);
+
+        var unnamed = mail.Transactional(null, "sam@example.test", "Sam", "Invoice NP-1", "Ready.");
+        var named = mail.Transactional("North Paws", "sam@example.test", "Sam", "Invoice NP-1", "Ready.");
+        var campaignMail = mail.Compose(campaign, delivery);
+
+        unnamed.FromAddress.ShouldBe("news@clinic.example");
+        unnamed.FromName.ShouldBe("Clinic Mail");
+        unnamed.Html.ShouldContain(CampaignMail.FallbackClinicName);
+        named.FromName.ShouldBe("North Paws");
+        campaignMail.FromAddress.ShouldBe("news@clinic.example");
+        campaignMail.FromName.ShouldBe("Clinic Mail");
     }
 
     [Fact]

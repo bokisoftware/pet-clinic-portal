@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { endDemo, startDemo, switchTo } from '../../fixtures/demo.js';
+import { linkIn, openPixelIn, waitForEmail } from '../../fixtures/mailpit.js';
 import { EVENT_TIMEOUT, getAs, session } from '../../fixtures/platform.js';
 
 test.afterEach(({ page }) => endDemo(page));
 
 type Stats = { email: { opened: number; clicked: number } };
-type Mailbox = { items: { id: string; subject: string }[] };
 type Notifications = { items: { kind: string; title: string; data: { campaignId?: string } }[] };
 
 const GOAL = 'remind owners whose vaccination is due';
 
-test.describe('platform: campaigns and mail', () => {
-  test('the manager drafts a campaign with AI and sends it; the owner gets the notification and the email, opens it and clicks; the stats show both', async ({
+test.describe('platform: campaigns and email', () => {
+  test('the manager drafts a campaign with AI and sends it; the owner gets the notification and the email in Mailpit, opens it and clicks; the stats show both', async ({
     page,
   }) => {
     test.setTimeout(300_000);
@@ -83,35 +83,17 @@ test.describe('platform: campaigns and mail', () => {
     await expect(bellItem).toContainText(subject);
     await page.keyboard.press('Escape');
 
-    let mailId = '';
-    await expect
-      .poll(
-        async () => {
-          const mailbox = (await (await getAs(page, owner, '/api/campaigns/v1/mailbox')).json()) as Mailbox;
-          mailId = mailbox.items.find((item) => item.subject === subject)?.id ?? '';
-          return mailId;
-        },
-        { message: 'the email reaches Mailpit', timeout: EVENT_TIMEOUT },
-      )
-      .not.toBe('');
-    await page.getByTestId('nav-mail').click();
-    await expect(page).toHaveURL(/\/mail$/);
-    const item = page.getByTestId('mail-item').filter({ hasText: subject });
-    await expect(item).toHaveAttribute('data-unread', 'true');
-    const snippet = (await item.locator('.snippet').innerText()).trim();
-    expect(snippet, 'the snippet starts at the body text').not.toContain(subject);
-    expect(snippet.length).toBeGreaterThan(0);
-    await item.click();
-    await expect(page.getByTestId('mail-subject')).toHaveText(subject);
-    const frame = page.frameLocator('[data-testid="mail-frame"]');
-    const button = frame.getByRole('link', { name: ctaLabel });
-    await expect(button).toBeVisible();
-    const popup = page.context().waitForEvent('page');
-    await button.click();
-    const tab = await popup;
-    await tab.waitForURL(/\/appointments\/new/);
-    await tab.close();
-    await expect(item).toHaveAttribute('data-unread', 'false');
+    const email = await waitForEmail(owner.email, subject, EVENT_TIMEOUT);
+    expect(email.to).toEqual([owner.email]);
+    expect(email.fromAddress).toBe('no-reply@petportal.local');
+    expect(email.html).toContain('This is a demo; no real email was sent.');
+    const pixel = await page.request.get(openPixelIn(email.html));
+    expect(pixel.headers()['content-type']).toBe('image/gif');
+    const cta = linkIn(email.html, ctaLabel);
+    expect(cta, 'the call to action goes through click tracking').toContain('/api/campaigns/t/c/');
+    await page.goto(cta);
+    await expect(page).toHaveURL(/\/appointments\/new/);
+    await expect(page.getByTestId('book-appointment-page')).toBeVisible();
 
     await switchTo(page, 'vet');
     await expect

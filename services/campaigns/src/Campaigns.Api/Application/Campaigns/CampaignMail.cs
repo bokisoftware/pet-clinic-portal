@@ -5,12 +5,14 @@ using Microsoft.Extensions.Options;
 
 namespace Campaigns.Api.Application.Campaigns;
 
-public sealed class CampaignMail(TrackingLinks links, IOptions<CampaignsOptions> options)
+public sealed class CampaignMail(TrackingLinks links, IOptions<CampaignsOptions> options, IOptions<MailOptions> mail)
 {
     public const string FallbackClinicName = "Pet Portal";
     public const string TestPrefix = "[Test] ";
 
     private readonly CampaignsOptions _options = options.Value;
+
+    private readonly MailOptions _mail = mail.Value;
 
     public static string TitleFor(Campaign campaign, Delivery delivery)
     {
@@ -37,8 +39,8 @@ public sealed class CampaignMail(TrackingLinks links, IOptions<CampaignsOptions>
             _options.DemoMode);
         var rendered = EmailTemplate.Render(content, link => links.Click(delivery.Token, link).AbsoluteUri);
         return new OutgoingEmail(
-            clinicName,
-            _options.FromAddress,
+            SenderName(campaign.ClinicName),
+            FromAddress,
             delivery.Email ?? string.Empty,
             delivery.DisplayName,
             subject,
@@ -52,6 +54,11 @@ public sealed class CampaignMail(TrackingLinks links, IOptions<CampaignsOptions>
         var name = string.IsNullOrWhiteSpace(clinicName) ? FallbackClinicName : clinicName;
         var content = new EmailContent(name, subject, body, "Open Pet Portal", links.Home.AbsoluteUri, null, null, _options.DemoMode);
         var rendered = EmailTemplate.Render(content, link => link);
-        return new OutgoingEmail(name, _options.FromAddress, toAddress, toName, subject, rendered.Html, rendered.Text);
+        return new OutgoingEmail(SenderName(clinicName), FromAddress, toAddress, toName, subject, rendered.Html, rendered.Text);
     }
+
+    private string FromAddress => _mail.FromAddress.Trim();
+
+    private string SenderName(string? clinicName) =>
+        string.IsNullOrWhiteSpace(clinicName) ? _mail.SenderName ?? FallbackClinicName : clinicName;
 }

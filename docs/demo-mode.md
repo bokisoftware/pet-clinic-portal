@@ -80,19 +80,19 @@ runs.
   run does not use up the pool; a new visitor gets the least recently used free sandbox.
 - `make demo-reset` is the nightly reset (cron `0 3 * * *` in UTC on the host).
 
-## Campaigns and mail
+## Campaigns and email
 
 Dr. Maya Lindqvist manages every sandbox, so the visitor can run campaigns for it: Campaigns →
 Draft with AI → the audience preview lists Sam Rivera and others → send. Switching to Sam shows
-the message in the bell and the email at `/mail`; opening it and clicking the button shows up as one
-open and one click on the campaign. Appointment confirmations, reminders and issued invoices also
-send email, so the sandbox users have mail from the start.
+the campaign message in the bell; choosing it opens its link and counts as a click.
 
-All email goes to Mailpit (`make up` and `make serve` start it; its UI is on
-http://127.0.0.1:8025 for the operator only). Each user sees only mail addressed to their own
-email, through the campaigns service. `make demo-reset` empties Mailpit (`make mail-clear`) before
-it rebuilds the sandboxes. Links in the mail point at `PUBLIC_BASE_URL` (default
-`http://localhost:${WEB_PORT}`); set it to the public address of a hosted demo.
+Visitors see only the in-app messages. The emails (the campaign's, and the appointment
+confirmations, reminders and invoices the sandbox produces) go to Mailpit, where only the operator
+sees them (`make mail` prints its address; set `MAILPIT_UI_AUTH` when it is reachable from other
+machines). No email leaves the machine. `make demo-reset` empties Mailpit (`make mail-clear`)
+before it rebuilds the sandboxes. Links in the email point at `PUBLIC_BASE_URL` (default
+`http://localhost:${WEB_PORT}`); set it to the public address of a hosted demo. More in
+[email.md](email.md).
 
 ## Limits and budgets
 

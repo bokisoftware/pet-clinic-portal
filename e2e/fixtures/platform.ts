@@ -1,6 +1,12 @@
 import { expect, type APIResponse, type Page } from '@playwright/test';
 
-export type Session = { token: string; userId: string; clinicId: string | null; clinicSlug: string | null };
+export type Session = {
+  token: string;
+  userId: string;
+  email: string;
+  clinicId: string | null;
+  clinicSlug: string | null;
+};
 
 export type Invoice = {
   id: string;
@@ -19,11 +25,12 @@ export async function session(page: Page): Promise<Session> {
   expect(res.status(), 'the page has a refresh cookie').toBe(200);
   const body = (await res.json()) as {
     accessToken: string;
-    user: { id: string; clinicId: string | null; clinicSlug: string | null };
+    user: { id: string; email: string; clinicId: string | null; clinicSlug: string | null };
   };
   return {
     token: body.accessToken,
     userId: body.user.id,
+    email: body.user.email,
     clinicId: body.user.clinicId,
     clinicSlug: body.user.clinicSlug,
   };

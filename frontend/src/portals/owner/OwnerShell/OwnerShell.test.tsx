@@ -44,7 +44,6 @@ describe('OwnerShell', () => {
       http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
       http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
       http.get('/api/v1/conversations/unread-count', () => HttpResponse.json({ count: 2 })),
-      http.get('/api/campaigns/v1/mailbox', () => HttpResponse.json({ items: [] })),
       http.post('/api/v1/auth/logout', () => {
         logouts++;
         return HttpResponse.json({ ok: true });
@@ -65,7 +64,6 @@ describe('OwnerShell', () => {
     expect(await screen.findByTitle('North Paws')).toBeInTheDocument();
     expect(screen.getByTestId('nav-pets')).toHaveAttribute('href', '/portal/north-paws/pets');
     expect(screen.getByTestId('nav-account')).toHaveAttribute('href', '/portal/north-paws/account');
-    expect(screen.getByTestId('nav-mail')).toHaveAttribute('href', '/mail');
     expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Mia Owner');
     expect(screen.getByTestId('footer-hours')).toHaveTextContent('Open today 08:00–17:00');
   });

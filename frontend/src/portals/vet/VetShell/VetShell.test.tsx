@@ -38,36 +38,6 @@ describe('VetShell', () => {
       http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
       http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
       http.get('/api/v1/conversations/unread-count', () => HttpResponse.json({ count: 2 })),
-      http.get('/api/campaigns/v1/mailbox', () =>
-        HttpResponse.json({
-          items: [
-            {
-              id: 'm1',
-              from: 'North Paws',
-              subject: 'A',
-              snippet: '',
-              receivedAt: '2026-06-15T09:00:00Z',
-              read: false,
-            },
-            {
-              id: 'm2',
-              from: 'North Paws',
-              subject: 'B',
-              snippet: '',
-              receivedAt: '2026-06-14T09:00:00Z',
-              read: false,
-            },
-            {
-              id: 'm3',
-              from: 'North Paws',
-              subject: 'C',
-              snippet: '',
-              receivedAt: '2026-06-13T09:00:00Z',
-              read: true,
-            },
-          ],
-        }),
-      ),
       http.post('/api/v1/auth/logout', () => {
         loggedOut++;
         return HttpResponse.json({ ok: true });
@@ -106,8 +76,6 @@ describe('VetShell', () => {
       expect(screen.getByTestId(id)).toBeInTheDocument();
     expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ana Vet');
     expect(await within(screen.getByTestId('nav-inbox-badge')).findByText('2')).toBeInTheDocument();
-    expect(screen.getByTestId('nav-mail')).toHaveAttribute('href', '/mail');
-    expect(await within(screen.getByTestId('nav-mail-badge')).findByText('2')).toBeInTheDocument();
     expect(screen.queryByTestId('nav-campaigns')).not.toBeInTheDocument();
   });
 

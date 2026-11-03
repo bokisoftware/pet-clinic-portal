@@ -51,11 +51,6 @@ public static class CampaignsInfrastructure
             http.BaseAddress = new Uri(provider.GetRequiredService<IOptions<CampaignsOptions>>().Value.ApiBaseUrl.TrimEnd('/') + "/");
             http.Timeout = UpstreamTimeout;
         });
-        services.AddHttpClient<IMailbox, MailpitMailbox>((provider, http) =>
-        {
-            http.BaseAddress = new Uri(provider.GetRequiredService<IOptions<MailOptions>>().Value.MailpitUrl.TrimEnd('/') + "/");
-            http.Timeout = UpstreamTimeout;
-        });
         services.AddSingleton<IMailSender, MailKitSender>();
 
         services.AddHostedService<DatabaseMigrator>();

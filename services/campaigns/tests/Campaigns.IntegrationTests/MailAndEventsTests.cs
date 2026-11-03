@@ -103,14 +103,8 @@ public sealed class MailAndEventsTests(CampaignsServiceFixture fixture)
         });
 
         await fixture.Inbox.WaitForAsync(clinic.Owners[0].Email, "Reminder: Loud");
-        (await _client.JsonAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", TestTokens.Create(silent.UserId, "owner", clinic.ClinicId)))
-            .GetProperty("items").GetArrayLength().ShouldBe(0);
-        (await _client.StatusOfAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox/abc", TestTokens.Create(silent.UserId, "owner", clinic.ClinicId)))
-            .ShouldBe(HttpStatusCode.NotFound);
-        (await _client.StatusOfAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox/bad%20id", clinic.OwnerToken())).ShouldBe(HttpStatusCode.NotFound);
-        (await _client.JsonAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", TestTokens.Create(Guid.NewGuid(), "owner", clinic.ClinicId)))
-            .GetProperty("items").GetArrayLength().ShouldBe(0);
-        (await _client.StatusOfAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", TestTokens.Create(Guid.NewGuid(), "service", null)))
+        (await fixture.Inbox.CountWithSubjectAsync("Reminder: Silent")).ShouldBe(0);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/campaigns/v1/deliveries/{Guid.NewGuid()}/click", TestTokens.Create(Guid.NewGuid(), "service", null), new { link = "/x" }))
             .ShouldBe(HttpStatusCode.Forbidden);
     }
 }

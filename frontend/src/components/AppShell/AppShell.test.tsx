@@ -56,20 +56,6 @@ describe('AppShell', () => {
     server.use(
       http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
       http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
-      http.get('/api/campaigns/v1/mailbox', () =>
-        HttpResponse.json({
-          items: [
-            {
-              id: 'm1',
-              from: 'Riverside Vets',
-              subject: 'Time for a vaccination check',
-              snippet: 'Our records show',
-              receivedAt: '2026-06-15T09:00:00Z',
-              read: false,
-            },
-          ],
-        }),
-      ),
       http.post('/api/v1/auth/logout', () => {
         logoutCalls++;
         return HttpResponse.json({ ok: true });
@@ -201,9 +187,6 @@ describe('AppShell', () => {
     const { user } = renderShell();
     const banner = await screen.findByTestId('demo-banner');
     expect(banner).toHaveTextContent('Demo');
-    const mail = within(banner).getByTestId('demo-mail-button');
-    expect(mail).toHaveAttribute('href', '/mail');
-    expect(await within(banner).findByText('Mail · 1')).toBeInTheDocument();
     expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('37 AI requests left');
     await user.click(within(banner).getByTestId('scenarios-button'));
     expect(await screen.findByTestId('help-tour')).toBeInTheDocument();
@@ -214,30 +197,6 @@ describe('AppShell', () => {
     await user.click(within(banner).getByTestId('demo-switch-button'));
     await waitFor(() => expect(switched).toEqual({ role: 'owner' }));
     await waitFor(() => expect(getAuthState().user?.role).toBe('owner'));
-  });
-
-  it('fits the demo mail button into the phone banner as an icon with the unread count', async () => {
-    setPhone(true);
-    setSession('tok', { ...vetUser, demo: true });
-    server.use(
-      http.get('/api/v1/demo/session', () =>
-        HttpResponse.json({
-          clinicName: 'Riverside Vets',
-          clinicSlug: 'demo-01',
-          expiresAt: '2026-06-15T12:00:00.000Z',
-          resetsAt: '2026-06-16T03:00:00.000Z',
-          aiCallsLeft: 37,
-          aiExhausted: false,
-          tutorial: { vet: 'finished' },
-        }),
-      ),
-    );
-    renderShell();
-    const banner = await screen.findByTestId('demo-banner');
-    expect(await within(banner).findByRole('link', { name: 'Mail, 1 unread' })).toHaveAttribute(
-      'href',
-      '/mail',
-    );
   });
 
   it('keeps the vet signed in and says so when switching to the owner fails', async () => {

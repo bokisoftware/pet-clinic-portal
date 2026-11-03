@@ -10,9 +10,8 @@ describe('tours', () => {
     expect(campaigns).toMatchObject({ target: '[data-testid="nav-campaigns"]', inMenu: true });
   });
 
-  it('shows the owner where their mail is, from the menu on a phone', () => {
-    const mail = stepsFor('owner', false).find((step) => step.title === 'Mail');
-    expect(mail).toMatchObject({ target: '[data-testid="nav-mail"]', inMenu: true });
+  it('shows the owner the demo steps only in the demo', () => {
     expect(stepsFor('owner', false).some((step) => step.demoOnly)).toBe(false);
+    expect(stepsFor('owner', true).some((step) => step.demoOnly)).toBe(true);
   });
 });

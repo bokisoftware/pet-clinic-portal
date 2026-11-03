@@ -10,7 +10,7 @@ uses:
   telemetry pods. Its `kustomization.yaml` turns the files into ConfigMaps.
 
 Both run the same nine workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
-campaigns, Mailpit (catches every email; reachable only inside the cluster), insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
+campaigns, Mailpit (catches every email campaigns sends over SMTP; its UI is for the operator, see Mail below), insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
 runs with `AI_PROVIDER=fake`, so nothing needs a GPU. Insights AI features (records import) and
 the api assistant need the local models, which are optional.
 Links in campaign emails use `PUBLIC_BASE_URL` from `base/campaigns.env`
@@ -37,8 +37,9 @@ With Podman: `make podman-images`.
 | `k8s/components/local-models` | llm, embed and rerank (llama.cpp, CUDA) and the api settings that point at them |
 | `k8s/components/api-scaling` | HorizontalPodAutoscaler (2 to 4) and PodDisruptionBudget for the api |
 | `k8s/components/demo` | Public demo mode for the api: `DEMO_MODE`, `TRUST_PROXY`, `JWT_ACCESS_TTL=15m` (shorter than the 120 minute lease), the `DEMO_*` limits, and Turnstile keys and the IP salt from the Secret `petportal-demo` |
+| `k8s/components/mailpit-ui` | The Mailpit UI behind an Ingress path `/mailpit` with Mailpit's own basic auth (`MP_UI_AUTH` from the Secret `mailpit-ui`) |
 | `k8s/components/telemetry` | OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana (configs from `telemetry/`), and the `OTEL_*` settings for api, billing, campaigns, insights and documents |
-| `k8s/overlays/local` | kind: images `:local`, seed, ingress-nginx, one web replica, `COOKIE_SECURE=false`, dev secrets |
+| `k8s/overlays/local` | kind: images `:local`, seed, the Mailpit UI at `/mailpit`, ingress-nginx, one web replica, `COOKIE_SECURE=false`, dev secrets |
 | `k8s/overlays/local-demo` | `local` plus the demo component and a dev `petportal-demo` Secret (no Turnstile) |
 | `k8s/overlays/local-telemetry` | `local` plus the telemetry component |
 | `k8s/overlays/cluster` | Template for a real cluster: registry images, real secrets, real host |
@@ -91,6 +92,9 @@ kubectl -n petportal wait --for=condition=complete job/migrate job/seed --timeou
 Open http://petportal.localtest.me:18080 (`localtest.me` resolves to 127.0.0.1; the kind config
 maps host port 18080 to the ingress controller). Without the ingress:
 `kubectl -n petportal port-forward svc/web 8088:80` and open http://localhost:8088.
+Every email the stack sends is in Mailpit at http://petportal.localtest.me:18080/mailpit/
+(`operator` / `dev-only-mailpit-password`), or with
+`kubectl -n petportal port-forward svc/mailpit 8025:8025` at http://localhost:8025/mailpit/.
 
 Billing and insights build their data from the seed's Kafka events; invoices appear within a
 minute of the seed finishing.
@@ -153,10 +157,70 @@ The `migrate` Job deletes itself an hour after it finishes, so the next `kubectl
 migrations again (they are idempotent). Before a new image tag, delete a finished Job that still
 exists: `kubectl -n petportal delete job migrate --ignore-not-found`.
 
+## Mail
+
+Campaigns sends every email over SMTP. The base points it at the `mailpit` Service
+(`base/campaigns.env`: `Mail__SmtpHost=mailpit`, `Mail__SmtpPort=1025`, `Mail__SmtpSecurity=None`,
+`Mail__FromAddress`, `Mail__FromName`), so nothing leaves the cluster and the operator reads every
+email in Mailpit's UI:
+
+```sh
+kubectl -n petportal port-forward svc/mailpit 8025:8025
+```
+
+and open http://localhost:8025 (http://localhost:8025/mailpit/ when the `mailpit-ui` component is
+in the overlay). The `local` overlay includes that component, so on kind the UI is also at
+http://petportal.localtest.me:18080/mailpit/ with `operator` / `dev-only-mailpit-password`
+(`overlays/local/mailpit-ui.dev.env`). To expose it on another cluster, add
+`../../components/mailpit-ui` under `components:`, set the Ingress `mailpit` host the way the
+cluster overlay does for `web`, and generate the Secret from a git-ignored file:
+
+```yaml
+secretGenerator:
+  - name: mailpit-ui
+    envs: [mailpit-ui.env]
+```
+
+with `MP_UI_AUTH=<user>:<password>` (no spaces in the password; several `user:password` pairs are
+separated by spaces). The component sets `MP_WEBROOT=mailpit` and moves the probes under it.
+
+| Setting | Where | Default | Meaning |
+|---|---|---|---|
+| `Mail__SmtpHost` | `base/campaigns.env` | `mailpit` | SMTP server |
+| `Mail__SmtpPort` | `base/campaigns.env` | `1025` | its port |
+| `Mail__SmtpSecurity` | `base/campaigns.env` | `None` | `None`, `StartTls`, `SslOnConnect` or `Auto` |
+| `Mail__FromAddress` | `base/campaigns.env` | `no-reply@petportal.local` | sender address |
+| `Mail__FromName` | `base/campaigns.env` | empty | sender name for mail without a clinic |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Secret `petportal-secrets`, mapped to `Mail__SmtpUsername` and `Mail__SmtpPassword` in `base/campaigns.yaml` | empty | SMTP login, used only when the username is set |
+| `MP_UI_AUTH` | Secret `mailpit-ui` (only with the `mailpit-ui` component) | | Mailpit UI login, `user:password` |
+
+Compose uses the same settings under the names `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`,
+`SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME`
+([`../docs/email.md`](../docs/email.md)).
+
+To send real mail instead, merge the provider into `campaigns-config` in the overlay and put the
+SMTP login into the Secret:
+
+```yaml
+configMapGenerator:
+  - name: campaigns-config
+    behavior: merge
+    literals:
+      - Mail__SmtpHost=smtp.postmarkapp.com
+      - Mail__SmtpPort=587
+      - Mail__SmtpSecurity=StartTls
+      - Mail__FromAddress=no-reply@clinic.example
+```
+
+and `SMTP_USERNAME=` / `SMTP_PASSWORD=` in `overlays/cluster/secrets.env`. The service checks the
+values when it starts and refuses to start with a message naming the setting that is wrong.
+
 ## Secrets
 
 The Secret `petportal-secrets` holds `POSTGRES_PASSWORD`, `JWT_SECRET` (at least 16 characters;
-the same value signs and verifies tokens in api, billing, campaigns, insights and documents) and `AI_API_KEY` (optional).
+the same value signs and verifies tokens in api, billing, campaigns, insights and documents),
+`AI_API_KEY` (optional) and `SMTP_USERNAME` and `SMTP_PASSWORD` (empty for Mailpit; campaigns logs
+in to the SMTP server only when a username is set).
 The base generates it from `k8s/base/secrets.env.example`, which holds placeholders. Each overlay
 replaces it with `secretGenerator` and `behavior: replace`: `overlays/local/secrets.dev.env` holds
 the dev values used by compose, `overlays/cluster/secrets.env` is created by hand and never

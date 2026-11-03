@@ -2,15 +2,15 @@
 
 A new .NET service, `services/campaigns`, lets admins (any clinic) and clinic managers (their own
 clinic) send in-app notifications and email to a chosen group of pet owners, now or on a schedule,
-and see how many were delivered, opened and clicked. It also sends a few transactional emails, so
-every user has mail to read. No email leaves the machine: Mailpit catches all of it, and each user
-reads their own mail in the web app.
+and see how many were delivered, opened and clicked. It also sends a few transactional emails. The
+app has no mailbox of its own and never reads mail back: the service only speaks SMTP. In every
+stack we run, the SMTP server is Mailpit, which catches every email and shows it to the operator in
+its own web UI; sending through a real provider is a change of configuration (see Mail below).
 
 ## Pieces
 
-- **Mailpit** (`axllent/mailpit`, MIT) in compose: SMTP on 1025, web UI and API on 8025, both bound
-  to `BIND_ADDR` (127.0.0.1 by default). Its UI is for the operator only; visitors never reach it.
-  The nightly demo reset deletes every message (`DELETE /api/v1/messages`).
+- **Mailpit** (`axllent/mailpit`, MIT) in every stack: SMTP on 1025, web UI and API on 8025. It is
+  the operator's mail client for everything the app sends; visitors and users never reach it.
 - **campaigns** (.NET 10, ASP.NET Core minimal API, EF Core, Postgres database `campaigns`), laid out
   and wired like `services/billing`: same JWT verification, OpenTelemetry, outbox to Kafka with the
   trace context, health endpoints, OpenAPI document, unit and integration tests, `coverage.sh` with
@@ -19,20 +19,21 @@ reads their own mail in the web app.
 - **api** additions: an internal audience endpoint, a contact lookup, a `campaign.message`
   notification kind, a Kafka consumer for in-app campaign messages, a `notification.read` event and
   an AI draft endpoint.
-- **web**: Campaigns pages for admins and clinic managers, campaign notifications in the bell, and
-  the Mail app at `/mail`.
+- **web**: Campaigns pages for admins and clinic managers and campaign notifications in the bell.
+  There is no mail page in the app.
 
 nginx routes `/api/campaigns/` to the service, like `/api/billing/`.
 
 ## Who can do what
 
-| Actor | Campaigns | Mailbox |
-|---|---|---|
-| admin | create, send and read stats for any real clinic | own mail |
-| vet with `isManager` | the same for their own clinic | own mail |
-| other vet | none (403) | own mail |
-| owner | none (403) | own mail |
-| demo session | the sandbox manager runs campaigns for the sandbox; at most 5 sent campaigns per demo session | own mail |
+| Actor | Campaigns |
+|---|---|
+| admin | create, send and read stats for any real clinic |
+| vet with `isManager` | the same for their own clinic |
+| other vet | none (403) |
+| owner | none (403); receives the messages and the email |
+| demo session | the sandbox manager runs campaigns for the sandbox; at most 5 sent campaigns per demo session |
+| operator | reads every email in the Mailpit UI |
 
 ## Data (campaigns database)
 
@@ -111,13 +112,6 @@ Staff, bearer token:
 
 Recipients, bearer token:
 
-- `GET /v1/mailbox` → `{ items: [{ id, from, subject, snippet, receivedAt, read }] }`: messages in
-  Mailpit addressed to the caller's email (looked up from the token's user through the contact
-  endpoint), newest first. Mailpit builds its snippet from the HTML, which starts with the clinic
-  name and the subject; the service strips a leading sender name and subject (whitespace-tolerant),
-  so the snippet starts at the body text.
-- `GET /v1/mailbox/{id}` → `{ id, from, to, subject, receivedAt, html, text }`, 404 unless the
-  message is addressed to the caller. Marks it read in Mailpit.
 - `POST /v1/deliveries/{id}/click` body `{ link }`: the in-app click, only by the delivery's user.
 
 Tracking, anonymous, by delivery token:
@@ -148,7 +142,17 @@ name, body paragraphs, a button for the call to action in the app's primary colo
 `frontend/src/app/theme.ts`, footer with the unsubscribe link and "This is a demo; no real email was
 sent" in demo mode) plus a plain-text part. Amounts in transactional email read like the web app's:
 the symbol before the amount for EUR, GBP and USD (`€45.00`), otherwise the ISO code (`CHF 45.00`). From: `"<Clinic name>"
-<no-reply@petportal.local>`.
+<MAIL_FROM_ADDRESS>`; mail without a clinic uses `MAIL_FROM_NAME`, or "Pet Portal" when that is empty.
+
+## Mail
+
+The campaigns service sends over SMTP with MailKit and does nothing else with mail: no mailbox, no
+reading back, no Mailpit API. Every stack runs Mailpit as the SMTP server, which catches every
+email and shows it to the operator in its own UI (`make mail` prints the address; `MAILPIT_UI_AUTH`
+puts a login on it). Sending through a real provider is a change of the `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME`
+variables, validated when the service starts. Environments, every variable, worked provider
+examples, tracking and troubleshooting: [docs/email.md](../email.md).
 
 ## Web
 
@@ -165,24 +169,18 @@ the symbol before the amount for EUR, GBP and USD (`€45.00`), otherwise the IS
   Opened and Clicked columns are people as a share of the recipients.
 - **Bell**: a `campaign.message` notification shows the title and opens its link; the click goes to
   `POST /v1/deliveries/{id}/click` first.
-- **Mail** at `/mail`: its own page with a login form (`/mail/login`, the app's email and password;
-  an already signed-in user goes straight in). Staff log in as is; an "I'm a pet owner" switch asks
-  for the clinic first (its slug, its name as typed, or a pasted portal link), looks it up with the
-  public `GET /api/v1/clinics/:slug`, shows its name and logs in with that clinic; `?clinic=<slug>`
-  opens that step already filled. Desktop: list on the left, the open message on the
-  right; phones: list, then the message. HTML is shown in a sandboxed iframe (`sandbox` without
-  scripts; links open in a new tab and still go through tracking). Unread messages in bold, a count in
-  the title. The demo banner gets a "Mail" button with the unread count; the vet and owner shells get
-  a Mail item in the user menu.
-- Tours: the clinic tour gets a Campaigns step for managers; the owner tour a Mail step.
+- Tours: the clinic tour gets a Campaigns step for managers.
 - `/demo/ai` and `docs/demo-mode.md` list "Draft a campaign with AI"; the start page's AI step stays
   as it is.
 
 ## Demo flow to support
 
 Start the demo (manager vet) → Campaigns → "Draft with AI": "remind owners whose vaccination is due"
-→ preview shows Sam Rivera and others → send → switch to Sam → bell shows the message, Mail shows the
-email → open it, click "Book a visit" → switch back → the campaign shows one open and one click.
+→ preview shows Sam Rivera and others → send → switch to Sam → bell shows the message; the email is
+in Mailpit (opening it there loads the pixel, its "Book a visit" goes through the click redirect) →
+switch back → the campaign shows one open and one click. The platform test reads the email from
+Mailpit's API in the test runner, fetches the pixel, opens the button's tracking link in Sam's
+browser and checks the stats.
 
 ## Gates
 
