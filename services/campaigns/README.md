@@ -27,8 +27,8 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
   reachable the run stops and the next one carries on.
 - **Test send** (`POST .../test`) mails and messages the caller only, marked `[Test]`. Test
   deliveries are kept but never counted in stats.
-- **Email**: one inline-styled HTML template plus a text part: clinic name header, body
-  paragraphs, call-to-action button, footer with the unsubscribe link and, in demo mode, "This is a
+- **Email**: one inline-styled HTML template (`lang="en"`) plus a text part: clinic name header,
+  body paragraphs, call-to-action button in the app's primary colour, footer with the unsubscribe link and, in demo mode, "This is a
   demo; no real email was sent". From `"<Clinic name>" <no-reply@petportal.local>`, with a
   `List-Unsubscribe` header. Every link goes through `/t/c`, and the email carries the open pixel.
   Links use `PUBLIC_BASE_URL`.
@@ -40,9 +40,11 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
   arrives; transactional email ignores it).
 - **In-app** reads come from the api: `petportal.notification.read.v1` (one or read-all) records
   `opened` once per delivery. Clicks in the bell call `POST /v1/deliveries/{id}/click`.
-- **Stats** per campaign: recipients; email sent, failed, opened, clicked, unsubscribed; in-app
-  sent, read, clicked (each counted once per delivery); rates; clicks and unique clickers per
-  link; a timeline from the send time, hourly for 48 hours, then daily (at most 90 days).
+- **Stats** per campaign: recipients; people (recipients, delivered, opened or read, clicked, each
+  person counted once across both channels); email sent, failed, opened, clicked, unsubscribed;
+  in-app sent, read, clicked (each counted once per delivery); rates of messages; clicks and unique
+  clickers per link; a timeline from the send time, hourly for 48 hours, then daily (at most 90
+  days).
 - **Transactional email** from Kafka: `petportal.appointment.confirmed.v1` (topic
   `petportal.appointments`), `petportal.invoice.issued.v1` (`petportal.billing`) and
   `petportal.appointment.reminder.v1` (`petportal.notifications`). Same template, no pixel, no
@@ -51,7 +53,8 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
 - **Mailbox**: `GET /v1/mailbox` looks up the caller's email through the api's contact endpoint,
   searches Mailpit (`/api/v1/search?query=to:"..."`) and keeps messages whose `To` holds exactly
   that address; `GET /v1/mailbox/{id}` is a 404 unless the message is in that list, then marks it
-  read in Mailpit.
+  read in Mailpit. Mailpit's snippet starts with the HTML header (clinic name and subject); the
+  mapping strips a leading sender name and subject, whitespace-tolerant, so it starts at the body.
 - **Demo cap**: a caller whose token has a `demo` claim can have at most
   `Campaigns__DemoCampaignLimit` (5) campaigns of that session scheduled, sending or sent; the next
   send is a 429.
@@ -76,10 +79,11 @@ endpoints, mail goes to and comes from Mailpit. Design: ADR 0026; spec: `docs/pl
 |---|---|
 | `GET /health`, `GET /api/campaigns/health` | database and Kafka; Kafka down is `Degraded` |
 | `GET /openapi.json` | OpenAPI document (tracking routes are not in it) |
-| `GET /v1/campaigns?clinicId=&status=` | newest first (200 at most), each with `summary { recipients, delivered, opened, clicked }` |
+| `GET /v1/campaigns?clinicId=&status=` | newest first (200 at most), each with `summary { recipients, delivered, opened, clicked, people { recipients, delivered, opened, clicked } }` (messages, then people) |
 | `POST /v1/campaigns` | create a draft: `{ clinicId?, name, audience, channels { inApp, email }, subject, body, ctaLabel?, ctaUrl? }` (201) |
 | `GET /v1/campaigns/{id}` / `PATCH` / `DELETE` | read; edit (any subset; an empty `ctaLabel`/`ctaUrl` clears the call to action); cancel |
 | `POST /v1/campaigns/{id}/audience-preview` | `{ count, sample: [{ displayName, email }] }` (first five) |
+| `POST /v1/audience-preview` | `{ clinicId?, audience }` → the same for an unsaved campaign; admin any clinic (`clinicId` required), manager their own |
 | `POST /v1/campaigns/{id}/test` | `{ email, inApp }`: what went to the caller |
 | `POST /v1/campaigns/{id}/send` | `{ scheduledAt? }`; 409 not a draft or scheduled, 422 empty audience, 429 demo cap |
 | `GET /v1/campaigns/{id}/stats` | see above |

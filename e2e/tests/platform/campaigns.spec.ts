@@ -29,10 +29,17 @@ test.describe('platform: campaigns and mail', () => {
     const ctaLabel = await page.getByTestId('campaign-ctaLabel-input').inputValue();
     const name = await page.getByTestId('campaign-name-input').inputValue();
     await expect(page.getByTestId('preview-email')).toContainText(subject);
+    await expect(page.getByTestId('audience-vaccination')).toHaveValue('yes');
+    await expect(page.getByTestId('recipients-card')).toHaveAttribute('aria-busy', 'false', {
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('recipients-card')).toContainText('Sam Rivera');
+    await expect(page.getByTestId('recipients-count')).not.toHaveText('0');
+    const counted = await page.getByTestId('recipients-count').innerText();
 
     await page.getByTestId('save-campaign-button').click();
     await expect(page).toHaveURL(/\/clinic\/campaigns\/[^/]+\/edit$/);
-    await expect(page.getByTestId('recipients-count')).not.toHaveText('0');
+    await expect(page.getByTestId('recipients-count')).toHaveText(counted);
     await expect(page.getByTestId('recipients-card')).toContainText('Sam Rivera');
 
     await page.getByTestId('send-campaign-button').click();
@@ -91,6 +98,9 @@ test.describe('platform: campaigns and mail', () => {
     await expect(page).toHaveURL(/\/mail$/);
     const item = page.getByTestId('mail-item').filter({ hasText: subject });
     await expect(item).toHaveAttribute('data-unread', 'true');
+    const snippet = (await item.locator('.snippet').innerText()).trim();
+    expect(snippet, 'the snippet starts at the body text').not.toContain(subject);
+    expect(snippet.length).toBeGreaterThan(0);
     await item.click();
     await expect(page.getByTestId('mail-subject')).toHaveText(subject);
     const frame = page.frameLocator('[data-testid="mail-frame"]');
@@ -119,6 +129,13 @@ test.describe('platform: campaigns and mail', () => {
     const rates = page.getByTestId('campaign-rates-row');
     await expect(rates.filter({ hasText: 'Email opened' })).toContainText('1 ·');
     await expect(rates.filter({ hasText: 'Email clicked' })).toContainText('1 ·');
-    await expect(page.getByTestId('campaign-funnel-row').filter({ hasText: 'Clicked' })).toContainText('1 ·');
+    const funnel = page.getByTestId('campaign-funnel-row');
+    await expect(funnel.filter({ hasText: 'Recipients' })).toContainText(`${counted} · 100%`);
+    await expect(funnel.filter({ hasText: 'Delivered' })).toContainText(`${counted} · 100%`);
+    await expect(funnel.filter({ hasText: 'Opened or read' })).toContainText('1 ·');
+    await expect(funnel.filter({ hasText: 'Clicked' })).toContainText('1 ·');
+    const link = page.getByTestId('campaign-links-row').first();
+    await expect(link).toContainText('/appointments/new');
+    await expect(link).not.toContainText('http');
   });
 });

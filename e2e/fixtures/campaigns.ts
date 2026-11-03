@@ -30,13 +30,26 @@ function campaign(clinicId: string, id: string, status: 'draft' | 'sent') {
     updatedAt: '2026-10-30T09:00:00Z',
     summary:
       status === 'sent'
-        ? { recipients: 42, delivered: 84, opened: 31, clicked: 12 }
-        : { recipients: 0, delivered: 0, opened: 0, clicked: 0 },
+        ? {
+            recipients: 42,
+            delivered: 84,
+            opened: 31,
+            clicked: 12,
+            people: { recipients: 42, delivered: 42, opened: 25, clicked: 10 },
+          }
+        : {
+            recipients: 0,
+            delivered: 0,
+            opened: 0,
+            clicked: 0,
+            people: { recipients: 0, delivered: 0, opened: 0, clicked: 0 },
+          },
   };
 }
 
 const stats = {
   recipients: 42,
+  people: { recipients: 42, delivered: 42, opened: 25, clicked: 10 },
   email: { sent: 41, failed: 1, opened: 22, clicked: 9, unsubscribed: 1 },
   inApp: { sent: 42, read: 9, clicked: 3 },
   rates: { emailOpen: 0.5366, emailClick: 0.2195, inAppRead: 0.2143, inAppClick: 0.0714 },
@@ -82,6 +95,18 @@ const mailHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><ti
 <p><a href="https://example.com/news" style="background:#1f4e79;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Book a visit</a></p>
 </div></body></html>`;
 
+const preview = {
+  count: 42,
+  sample: [
+    { displayName: 'Sam Rivera', email: 'sam.rivera@example.com' },
+    { displayName: 'Jordan Blake', email: 'jordan.blake@example.com' },
+    {
+      displayName: 'Alexandra Konstantinopoulou-Whitfield',
+      email: 'alexandra.konstantinopoulou.whitfield@example.com',
+    },
+  ],
+};
+
 function json(route: Route, value: unknown): Promise<void> {
   return route.fulfill({ json: value });
 }
@@ -98,18 +123,9 @@ export async function mockCampaigns(page: Page, clinicKey = 'northPaws'): Promis
   );
   await page.route(/\/api\/campaigns\/v1\/campaigns\/[0-9a-f-]{36}\/stats$/, (route) => json(route, stats));
   await page.route(/\/api\/campaigns\/v1\/campaigns\/[0-9a-f-]{36}\/audience-preview$/, (route) =>
-    json(route, {
-      count: 42,
-      sample: [
-        { displayName: 'Sam Rivera', email: 'sam.rivera@example.com' },
-        { displayName: 'Jordan Blake', email: 'jordan.blake@example.com' },
-        {
-          displayName: 'Alexandra Konstantinopoulou-Whitfield',
-          email: 'alexandra.konstantinopoulou.whitfield@example.com',
-        },
-      ],
-    }),
+    json(route, preview),
   );
+  await page.route(/\/api\/campaigns\/v1\/audience-preview$/, (route) => json(route, preview));
 }
 
 export async function mockMailbox(page: Page): Promise<void> {

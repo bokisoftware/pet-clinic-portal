@@ -14,9 +14,11 @@ import type {
 } from '../domain/repositories/campaign-audience.repository.js';
 import type { ClinicsRepo } from '../domain/repositories/clinics.repository.js';
 import type { UsersRepo } from '../domain/repositories/users.repository.js';
+import { petSpecies, type PetSpecies } from '../domain/schema/pets.js';
 import type { UserRole } from '../domain/schema/users.js';
 
 export const VACCINATION_DUE_WINDOW_DAYS = 30;
+export const DRAFT_NO_VISIT_MONTHS = [3, 6, 12, 24] as const;
 
 export type Audience = { clinicName: string; recipients: AudienceRecipient[] };
 
@@ -96,7 +98,7 @@ export class CampaignsService {
     };
   }
 
-  async draft(actor: Actor, clinicId: string, goal: string): Promise<CampaignDraft> {
+  async draft(actor: Actor, clinicId: string, goal: string): Promise<CampaignDraft<PetSpecies>> {
     await this.requireCampaignManager(actor, clinicId);
     const clinic = await this.clinics.findById(clinicId);
     if (!clinic) throw new NotFoundError('Clinic not found');
@@ -104,6 +106,7 @@ export class CampaignsService {
       clinicName: clinic.name,
       goal: goal.trim(),
       paths: ownerPortalPaths(clinic.slug),
+      audience: { species: petSpecies.enumValues, noVisitForMonths: DRAFT_NO_VISIT_MONTHS },
     });
   }
 

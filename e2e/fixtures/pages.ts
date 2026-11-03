@@ -15,6 +15,8 @@ export const PUBLIC: PortalPage[] = [
   { key: 'demo/start', path: '/demo', ready: 'demo-start-page' },
   { key: 'demo/how-it-works', path: '/demo/how-it-works', ready: 'how-demo-works-page' },
   { key: 'public/mail-login', path: '/mail/login', ready: 'login-button' },
+  { key: 'public/mail-login-owner', path: `/mail/login?clinic=${northPaws}`, ready: 'mail-clinic-name' },
+  { key: 'public/mail-login-clinic', path: '/mail/login?clinic=no-such-clinic', ready: 'mail-clinic-step' },
 ];
 
 export const OWNER: PortalPage[] = [

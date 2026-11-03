@@ -32,6 +32,7 @@ public sealed class StatsCalculatorTests
         var stats = CampaignStatsCalculator.Calculate([samEmail, miaEmail, samInApp, miaInApp], events, SentAt, SentAt.AddDays(4));
 
         stats.Recipients.ShouldBe(2);
+        stats.People.ShouldBe(new PeopleCounts(2, 2, 1, 2));
         stats.Email.ShouldBe(new EmailStats(1, 1, 1, 1, 1));
         stats.InApp.ShouldBe(new InAppStats(2, 1, 2));
         stats.Rates.ShouldBe(new StatsRates(1, 1, 0.5, 1));
@@ -42,6 +43,57 @@ public sealed class StatsCalculatorTests
         stats.Timeline.Count(point => point.At < start.AddHours(48)).ShouldBe(48);
         stats.Timeline[48].ShouldBe(new TimelinePoint(start.AddHours(48), 0, 1, 0));
         stats.Timeline[^1].At.ShouldBe(start.AddHours(48).AddDays(2));
+    }
+
+    [Fact]
+    public void People_are_counted_once_across_both_channels()
+    {
+        var sam = Guid.NewGuid();
+        var email = new DeliveryFacts(Guid.NewGuid(), sam, DeliveryChannel.Email, DeliveryStatus.Sent);
+        var inApp = new DeliveryFacts(Guid.NewGuid(), sam, DeliveryChannel.InApp, DeliveryStatus.Sent);
+        var pending = new DeliveryFacts(Guid.NewGuid(), Guid.NewGuid(), DeliveryChannel.Email, DeliveryStatus.Pending);
+        EventFacts[] events =
+        [
+            new(email.Id, DeliveryEventKind.Opened, null, SentAt),
+            new(email.Id, DeliveryEventKind.Clicked, "https://a.example", SentAt),
+            new(inApp.Id, DeliveryEventKind.Opened, null, SentAt),
+            new(inApp.Id, DeliveryEventKind.Clicked, "/portal/x", SentAt),
+            new(Guid.NewGuid(), DeliveryEventKind.Clicked, "/portal/x", SentAt),
+        ];
+
+        var stats = CampaignStatsCalculator.Calculate([email, inApp], events, SentAt, SentAt.AddHours(1));
+
+        stats.People.ShouldBe(new PeopleCounts(1, 1, 1, 1));
+        stats.Email.Sent.ShouldBe(1);
+        stats.InApp.Sent.ShouldBe(1);
+        PeopleCounts.Of([email, inApp, pending], events).ShouldBe(new PeopleCounts(2, 1, 1, 1));
+        PeopleCounts.Of([], []).ShouldBe(PeopleCounts.Empty);
+    }
+
+    [Fact]
+    public void Counts_an_app_link_once_whether_it_was_clicked_as_a_full_address_or_a_path()
+    {
+        var sam = Guid.NewGuid();
+        var email = new DeliveryFacts(Guid.NewGuid(), sam, DeliveryChannel.Email, DeliveryStatus.Sent);
+        var inApp = new DeliveryFacts(Guid.NewGuid(), sam, DeliveryChannel.InApp, DeliveryStatus.Sent);
+        EventFacts[] events =
+        [
+            new(email.Id, DeliveryEventKind.Clicked, "http://localhost:5175/portal/demo-13/appointments/new", SentAt),
+            new(inApp.Id, DeliveryEventKind.Clicked, "/portal/demo-13/appointments/new", SentAt),
+            new(inApp.Id, DeliveryEventKind.Clicked, "https://example.com/news", SentAt),
+        ];
+
+        var stats = CampaignStatsCalculator.Calculate([email, inApp], events, SentAt, SentAt.AddHours(1), "http://localhost:5175");
+
+        stats.Links.ShouldBe(
+        [
+            new LinkStats("/portal/demo-13/appointments/new", 2, 1),
+            new LinkStats("https://example.com/news", 1, 1),
+        ]);
+        CampaignStatsCalculator.SameLink("http://localhost:8080/portal/x", "http://localhost:5175").ShouldBe("http://localhost:8080/portal/x");
+        CampaignStatsCalculator.SameLink("http://localhost:5175/portal/x?a=1#b", "http://localhost:5175/").ShouldBe("/portal/x?a=1#b");
+        CampaignStatsCalculator.SameLink("/portal/x", null).ShouldBe("/portal/x");
+        CampaignStatsCalculator.SameLink("http://localhost:5175/portal/x", "not a url").ShouldBe("http://localhost:5175/portal/x");
     }
 
     [Fact]

@@ -89,7 +89,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     title: 'Draft a campaign with AI',
     where: 'Vet › Campaigns',
     role: 'vet',
-    body: 'A campaign’s name, subject, text and button written from a one-line goal such as “remind owners whose vaccination is due”, for the clinic manager to check before it goes out. Admins have it too.',
+    body: 'A campaign’s name, subject, text, button and audience written from a one-line goal such as “remind owners whose vaccination is due”, for the clinic manager to check before it goes out. Admins have it too.',
   },
   {
     title: 'Article drafts',

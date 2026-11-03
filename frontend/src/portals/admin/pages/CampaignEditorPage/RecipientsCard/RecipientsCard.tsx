@@ -11,17 +11,17 @@ import type { AudiencePreview } from '../../../../../api/campaigns';
 
 type Props = {
   preview: AudiencePreview | undefined;
-  unsaved: boolean;
+  hint: string | null;
   loading: boolean;
   stale: boolean;
   error: string | null;
 };
 
-export function RecipientsCard({ preview, unsaved, loading, stale, error }: Props) {
-  if (unsaved) {
+export function RecipientsCard({ preview, hint, loading, stale, error }: Props) {
+  if (hint) {
     return (
-      <Typography variant="body2" className="recipients-card muted" data-testid="recipients-unsaved">
-        Counted once the draft is saved.
+      <Typography variant="body2" className="recipients-card muted" data-testid="recipients-hint">
+        {hint}
       </Typography>
     );
   }

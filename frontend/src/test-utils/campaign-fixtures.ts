@@ -21,7 +21,13 @@ export const draftCampaign: Campaign = {
   createdBy: '44444444-4444-4444-8444-444444444444',
   createdAt: '2026-06-14T10:00:00Z',
   updatedAt: '2026-06-14T10:00:00Z',
-  summary: { recipients: 0, delivered: 0, opened: 0, clicked: 0 },
+  summary: {
+    recipients: 0,
+    delivered: 0,
+    opened: 0,
+    clicked: 0,
+    people: { recipients: 0, delivered: 0, opened: 0, clicked: 0 },
+  },
 };
 
 export const sentCampaign: Campaign = {
@@ -30,7 +36,13 @@ export const sentCampaign: Campaign = {
   name: 'Spring news',
   status: 'sent',
   sentAt: '2026-06-10T09:00:00Z',
-  summary: { recipients: 4, delivered: 8, opened: 3, clicked: 2 },
+  summary: {
+    recipients: 4,
+    delivered: 8,
+    opened: 3,
+    clicked: 2,
+    people: { recipients: 4, delivered: 4, opened: 2, clicked: 1 },
+  },
 };
 
 export const sandboxCampaign: Campaign = {
@@ -61,11 +73,12 @@ export const preview: AudiencePreview = {
 
 export const stats: CampaignStats = {
   recipients: 4,
+  people: { recipients: 4, delivered: 4, opened: 2, clicked: 1 },
   email: { sent: 4, failed: 1, opened: 2, clicked: 1, unsubscribed: 1 },
   inApp: { sent: 4, read: 1, clicked: 1 },
   rates: { emailOpen: 0.5, emailClick: 0.25, inAppRead: 0.25, inAppClick: 0.25 },
   links: [
-    { url: 'http://localhost/portal/north-paws/appointments/new', clicks: 3, uniqueClickers: 2 },
+    { url: `${window.location.origin}/portal/north-paws/appointments/new`, clicks: 3, uniqueClickers: 2 },
     { url: 'https://example.com/news', clicks: 1, uniqueClickers: 1 },
   ],
   timeline: [

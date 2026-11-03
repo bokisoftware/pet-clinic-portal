@@ -51,7 +51,8 @@ banner's Help menu) lists every AI feature, where it is and which role sees it:
     the tile or chart it rests on, cached per clinic, period and day).
 16. Draft a campaign with AI: vet (the sandbox manager) › Campaigns › Draft with AI, and admin ›
     Campaigns. The `campaign-draft` agent turns a goal such as "remind owners whose vaccination is
-    due" into a name, subject, body and call to action that links to a page of the owner portal.
+    due" into a name, subject, body, call to action that links to a page of the owner portal, and
+    the audience (here: vaccination due).
 
 The page also says which model runs where: local llama.cpp in development, OpenRouter in the hosted
 demo, a per-session budget, canned answers as the fallback, and the prompts in

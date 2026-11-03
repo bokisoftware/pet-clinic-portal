@@ -59,7 +59,7 @@ public sealed class MailAndEventsTests(CampaignsServiceFixture fixture)
             currency = "EUR",
             issuedAt = DateTimeOffset.UtcNow,
         });
-        await fixture.Inbox.WaitForAsync(owner.Email, "Invoice NP-2026-000123: 60.50 EUR");
+        await fixture.Inbox.WaitForAsync(owner.Email, "Invoice NP-2026-000123: €60.50");
 
         await fixture.Events.PublishAsync(EventTopics.Notifications, EventTypes.AppointmentReminder, appointmentId.ToString(), DateTimeOffset.UtcNow, Appointment("Biscuit"));
         await fixture.Inbox.WaitForAsync(owner.Email, "Reminder: Biscuit, Thu 3 Dec at 10:00");

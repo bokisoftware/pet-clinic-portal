@@ -201,6 +201,7 @@ describe('campaign audience, contacts and AI drafts', () => {
       body: expect.stringContaining('\n\n'),
       ctaLabel: 'Book a visit',
       ctaPath: `/portal/${seedClinic('northPaws').slug}/appointments/new`,
+      audience: { vaccinationDue: true },
     });
     const manager = await app.inject({
       method: 'POST',
@@ -209,7 +210,10 @@ describe('campaign audience, contacts and AI drafts', () => {
       payload: { clinicId: north(), goal: 'summer news' },
     });
     expect(manager.statusCode).toBe(200);
-    expect(manager.json()).toMatchObject({ ctaPath: `/portal/${seedClinic('northPaws').slug}/pets` });
+    expect(manager.json()).toMatchObject({
+      ctaPath: `/portal/${seedClinic('northPaws').slug}/pets`,
+      audience: {},
+    });
 
     const status = async (user: string, payload: Record<string, unknown>) =>
       (await app.inject({ method: 'POST', url, headers: authHeader(app, user), payload })).statusCode;

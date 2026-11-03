@@ -11,7 +11,8 @@ public static class CampaignStatsCalculator
         IReadOnlyCollection<DeliveryFacts> deliveries,
         IReadOnlyCollection<EventFacts> events,
         DateTimeOffset? sentAt,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        string? publicBaseUrl = null)
     {
         ArgumentNullException.ThrowIfNull(deliveries);
         ArgumentNullException.ThrowIfNull(events);
@@ -37,7 +38,7 @@ public static class CampaignStatsCalculator
             Ratio(inAppStats.Clicked, inAppStats.Sent));
         var links = known
             .Where(item => item.Kind == DeliveryEventKind.Clicked && item.Link is not null)
-            .GroupBy(item => item.Link!, StringComparer.Ordinal)
+            .GroupBy(item => SameLink(item.Link!, publicBaseUrl), StringComparer.Ordinal)
             .Select(group => new LinkStats(group.Key, group.Count(), group.Select(item => byId[item.DeliveryId].UserId).Distinct().Count()))
             .OrderByDescending(link => link.Clicks)
             .ThenBy(link => link.Url, StringComparer.Ordinal)
@@ -45,11 +46,26 @@ public static class CampaignStatsCalculator
 
         return new CampaignStats(
             deliveries.Select(delivery => delivery.UserId).Distinct().Count(),
+            PeopleCounts.Of(deliveries, known),
             emailStats,
             inAppStats,
             rates,
             links,
             sentAt is { } start ? Timeline(known, byId, start, now) : []);
+    }
+
+    public static string SameLink(string link, string? publicBaseUrl)
+    {
+        ArgumentNullException.ThrowIfNull(link);
+        if (publicBaseUrl is null
+            || !Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var origin)
+            || !Uri.TryCreate(link, UriKind.Absolute, out var target)
+            || !Uri.Compare(origin, target, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase).Equals(0))
+        {
+            return link;
+        }
+
+        return target.PathAndQuery + target.Fragment;
     }
 
     public static double Ratio(int part, int whole) => whole == 0 ? 0 : Math.Round((double)part / whole, 4);

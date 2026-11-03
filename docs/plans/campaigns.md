@@ -74,36 +74,48 @@ stores the recipients as deliveries at send time.
   `petportal.notification.read.v1` `{ notificationId, userId, deliveryId, at }` to its outbox.
 - `POST /api/v1/campaigns/draft` (admin or clinic manager): body `{ clinicId, goal }` (goal: free
   text, up to 300 characters, e.g. "remind owners whose vaccination is due"); returns
-  `{ name, subject, body, ctaLabel, ctaPath }` from a new `campaign-draft` agent with a prompt in
-  `common/ai/prompts`, TypeBox-validated, budgeted like the other agents, and a deterministic answer
-  from the fake provider. `ctaPath` must be one of the app paths the agent is given (book a visit,
-  pets, appointments, invoices, messages, assistant).
+  `{ name, subject, body, ctaLabel, ctaPath, audience }` from a new `campaign-draft` agent with a
+  prompt in `common/ai/prompts`, TypeBox-validated, budgeted like the other agents, and a
+  deterministic answer from the fake provider. `ctaPath` must be one of the app paths the agent is
+  given (book a visit, pets, appointments, invoices, messages, assistant). `audience` has the fields
+  of the audience filter (`species`, `vaccinationDue`, `noVisitForMonths`, `upcomingAppointment`),
+  each only when the goal asks for it; the agent is given the allowed species and month counts (3,
+  6, 12, 24), and anything else the model returns is dropped, never an error.
 
 ## campaigns service HTTP (prefix `/api/campaigns`)
 
 Staff, bearer token:
 
 - `GET /v1/campaigns?clinicId=&status=` list, newest first, with summary counts (recipients,
-  delivered, opened, clicked).
+  delivered, opened, clicked; delivered, opened and clicked count messages) and `people
+  { recipients, delivered, opened, clicked }`, the same counted once per person (below).
 - `POST /v1/campaigns` create a draft. `GET /v1/campaigns/{id}`. `PATCH /v1/campaigns/{id}` (draft or
   scheduled only). `DELETE /v1/campaigns/{id}` (draft or scheduled; sets `cancelled`).
 - `POST /v1/campaigns/{id}/audience-preview` → `{ count, sample: [{ displayName, email }] }` (first
   five).
+- `POST /v1/audience-preview` body `{ clinicId?, audience }` → the same, for a campaign that is not
+  saved yet. Same access as creating a campaign: an admin names any clinic, a manager gets their own
+  (another clinic is a 403); an invalid audience is a 400.
 - `POST /v1/campaigns/{id}/test` sends the email and the in-app message to the caller only, marked
   `[Test]`, not counted in stats.
 - `POST /v1/campaigns/{id}/send` body `{ scheduledAt? }`: now (status `sending`, then `sent`) or later
   (`scheduled`). 409 when not a draft or scheduled; 422 when the audience is empty; 429 past the demo
   cap.
-- `GET /v1/campaigns/{id}/stats` → `{ recipients, email: { sent, failed, opened, clicked,
-  unsubscribed }, inApp: { sent, read, clicked }, rates: { emailOpen, emailClick, inAppRead,
-  inAppClick }, links: [{ url, clicks, uniqueClickers }], timeline: [{ at, opened, clicked, read }] }`
-  (timeline hourly for the first 48 hours, then daily).
+- `GET /v1/campaigns/{id}/stats` → `{ recipients, people: { recipients, delivered, opened, clicked },
+  email: { sent, failed, opened, clicked, unsubscribed }, inApp: { sent, read, clicked }, rates: {
+  emailOpen, emailClick, inAppRead, inAppClick }, links: [{ url, clicks, uniqueClickers }], timeline:
+  [{ at, opened, clicked, read }] }` (timeline hourly for the first 48 hours, then daily). `people`
+  counts each recipient once: delivered is someone with at least one sent delivery, opened is someone
+  who opened the email or read the notification, clicked is someone who clicked in either channel.
+  The email and in-app blocks and the rates count messages.
 
 Recipients, bearer token:
 
 - `GET /v1/mailbox` → `{ items: [{ id, from, subject, snippet, receivedAt, read }] }`: messages in
   Mailpit addressed to the caller's email (looked up from the token's user through the contact
-  endpoint), newest first.
+  endpoint), newest first. Mailpit builds its snippet from the HTML, which starts with the clinic
+  name and the subject; the service strips a leading sender name and subject (whitespace-tolerant),
+  so the snippet starts at the body text.
 - `GET /v1/mailbox/{id}` → `{ id, from, to, subject, receivedAt, html, text }`, 404 unless the
   message is addressed to the caller. Marks it read in Mailpit.
 - `POST /v1/deliveries/{id}/click` body `{ link }`: the in-app click, only by the delivery's user.
@@ -131,23 +143,33 @@ unsubscribe link. Links point at the public base URL (`PUBLIC_BASE_URL`, default
 
 ## Email
 
-HTML from one Razor-free string template with inline styles (header with the clinic name, body
-paragraphs, a button for the call to action, footer with the unsubscribe link and "This is a demo;
-no real email was sent" in demo mode) plus a plain-text part. From: `"<Clinic name>"
+HTML (`lang="en"`) from one Razor-free string template with inline styles (header with the clinic
+name, body paragraphs, a button for the call to action in the app's primary colour `#1f6b62` from
+`frontend/src/app/theme.ts`, footer with the unsubscribe link and "This is a demo; no real email was
+sent" in demo mode) plus a plain-text part. Amounts in transactional email read like the web app's:
+the symbol before the amount for EUR, GBP and USD (`€45.00`), otherwise the ISO code (`CHF 45.00`). From: `"<Clinic name>"
 <no-reply@petportal.local>`.
 
 ## Web
 
 - **Campaigns** in the admin portal (all real clinics, clinic filter) and in the vet portal for
   managers (their clinic): list with status and rates; an editor as a full page (a FormSheet on
-  phones) with name, audience filter and a live recipient count with sample, channels, subject, body,
-  call to action, "Draft with AI" (goal field), preview of the email and the notification, test send,
-  send now or schedule; a detail page with a funnel (recipients, delivered, opened, clicked), rates,
-  per-link clicks and the timeline chart, reusing the admin chart components.
+  phones) with name, audience filter and a live recipient count with sample (from the first
+  keystroke: a new campaign is counted through `POST /v1/audience-preview`, a saved one through its
+  own preview after the audience is saved, both debounced), channels, subject, body, call to action,
+  "Draft with AI" (goal field; fills the text and the audience, and asks first when either already
+  has something), preview of the email and the notification, test send, send now or schedule; a
+  detail page with a funnel of people (recipients, delivered, opened or read, clicked, each as a
+  share of the recipients), per-channel rates of messages, per-link clicks (app links on the same
+  origin shown as their path) and the timeline chart, reusing the admin chart components. The list's
+  Opened and Clicked columns are people as a share of the recipients.
 - **Bell**: a `campaign.message` notification shows the title and opens its link; the click goes to
   `POST /v1/deliveries/{id}/click` first.
 - **Mail** at `/mail`: its own page with a login form (`/mail/login`, the app's email and password;
-  an already signed-in user goes straight in). Desktop: list on the left, the open message on the
+  an already signed-in user goes straight in). Staff log in as is; an "I'm a pet owner" switch asks
+  for the clinic first (its slug, its name as typed, or a pasted portal link), looks it up with the
+  public `GET /api/v1/clinics/:slug`, shows its name and logs in with that clinic; `?clinic=<slug>`
+  opens that step already filled. Desktop: list on the left, the open message on the
   right; phones: list, then the message. HTML is shown in a sandboxed iframe (`sandbox` without
   scripts; links open in a new tab and still go through tracking). Unread messages in bold, a count in
   the title. The demo banner gets a "Mail" button with the unread count; the vet and owner shells get

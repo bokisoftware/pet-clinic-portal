@@ -36,6 +36,10 @@ public sealed class EmailTests
 
         var rendered = EmailTemplate.Render(content, link => "https://track.example/?u=" + Uri.EscapeDataString(link));
 
+        rendered.Html.ShouldStartWith("<!DOCTYPE html><html lang=\"en\">");
+        rendered.Html.ShouldContain($"background:{EmailTemplate.PrimaryColor};color:#ffffff;");
+        rendered.Html.ShouldContain($"bgcolor=\"{EmailTemplate.PrimaryColor}\"");
+        rendered.Html.ShouldNotContain("#2563eb");
         rendered.Html.ShouldContain("North &lt;Paws&gt;");
         rendered.Html.ShouldContain("Hi &lt;b&gt;there&lt;/b&gt;<br>second line");
         rendered.Html.ShouldContain("href=\"https://track.example/?u=https%3A%2F%2Fexample.org%2Fa\"");
@@ -91,7 +95,20 @@ public sealed class EmailTests
         TransactionalMail.LocalTime(at, "Europe/Berlin").ShouldBe("Tue 3 Nov at 10:00");
         TransactionalMail.LocalTime(at, "Mars/Olympus").ShouldBe("Tue 3 Nov at 09:00");
         TransactionalMail.LocalTime(at, null).ShouldBe("Tue 3 Nov at 09:00");
-        TransactionalMail.Amount(6050, "EUR").ShouldBe("60.50 EUR");
+        TransactionalMail.Amount(6050, "EUR").ShouldBe("€60.50");
+        TransactionalMail.Amount(4500, "eur").ShouldBe("€45.00");
+        TransactionalMail.Amount(123456, "GBP").ShouldBe("£1,234.56");
+        TransactionalMail.Amount(5, "USD").ShouldBe("$0.05");
+        TransactionalMail.Amount(-2500, "USD").ShouldBe("-$25.00");
+        TransactionalMail.Amount(4500, "CHF").ShouldBe("CHF 45.00");
+    }
+
+    [Fact]
+    public void The_button_colour_is_the_app_primary_colour()
+    {
+        var theme = File.ReadAllText(Path.Combine(RepositoryPaths.CampaignsRootDirectory, "..", "..", "frontend", "src", "app", "theme.ts"));
+
+        theme.ShouldContain($"primary: {{ main: '{EmailTemplate.PrimaryColor}'");
     }
 
     [Fact]

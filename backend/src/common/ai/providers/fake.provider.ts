@@ -325,6 +325,7 @@ export class FakeProvider implements ModelProvider {
             body: 'Our records show that a vaccination for your pet is due or overdue. Keeping vaccinations up to date protects your pet and the animals around it.\n\nBook a visit in the portal and we will check what is needed.',
             ctaLabel: 'Book a visit',
             ctaPath: pathOf(0),
+            audience: { vaccinationDue: true },
           }
         : {
             name: 'Clinic news',
@@ -332,6 +333,7 @@ export class FakeProvider implements ModelProvider {
             body: 'We have a few updates for you and your pet this month.\n\nOpen the portal to see your pets and their records.',
             ctaLabel: 'See your pets',
             ctaPath: pathOf(1),
+            audience: {},
           };
       return { text: JSON.stringify(json), json, usage };
     }

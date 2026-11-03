@@ -2,6 +2,7 @@ namespace Campaigns.Api.Application.Campaigns;
 
 public sealed record CampaignStats(
     int Recipients,
+    PeopleCounts People,
     EmailStats Email,
     InAppStats InApp,
     StatsRates Rates,

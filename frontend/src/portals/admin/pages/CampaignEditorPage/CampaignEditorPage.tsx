@@ -11,11 +11,12 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError, errorMessage } from '../../../../api/client';
-import type { Campaign, TestSendResult } from '../../../../api/campaigns';
+import type { AudienceFilter, Campaign, TestSendResult } from '../../../../api/campaigns';
 import { formatDateTime } from '../../../../api/format';
 import { useAdminClinics } from '../../../../api/hooks/useAdmin';
 import {
   useAudiencePreview,
+  useAudiencePreviewFor,
   useCampaign,
   useCampaignDraft,
   useCancelCampaign,
@@ -40,6 +41,7 @@ import {
   audienceInput,
   audienceKey,
   audienceOf,
+  audienceValues,
   changed,
   createInput,
   defaultScheduleInput,
@@ -61,6 +63,8 @@ import { SendPanel } from './SendPanel';
 import type { SendMode } from './SendPanel/SendPanel';
 
 export const AUDIENCE_SYNC_MS = 500;
+
+const EVERYONE_KEY = audienceKey({});
 
 function testNotice(result: TestSendResult): string {
   if (result.email && result.inApp) return `Test sent to ${result.email} and to your notifications`;
@@ -124,8 +128,14 @@ export function CampaignEditorPage() {
   const savedKey = data ? audienceKey(data.audience) : null;
   const audienceRef = useRef(formAudience);
   audienceRef.current = formAudience;
-  const synced = data !== undefined && formKey === savedKey;
-  const preview = useAudiencePreview(data?.id, savedKey ?? '', data !== undefined && editable);
+  const [counted, setCounted] = useState<{ audience: AudienceFilter; key: string }>(() => ({
+    audience: formAudience,
+    key: formKey,
+  }));
+  const synced = isNew ? formKey === counted.key : data !== undefined && formKey === savedKey;
+  const savedPreview = useAudiencePreview(data?.id, savedKey ?? '', data !== undefined && editable);
+  const newPreview = useAudiencePreviewFor(values.clinicId, counted.audience, counted.key, isNew);
+  const preview = isNew ? newPreview : savedPreview;
   const syncMutate = syncAudience.mutate;
   const busy =
     create.isPending || update.isPending || sendCampaign.isPending || cancel.isPending || test.isPending;
@@ -155,6 +165,15 @@ export function CampaignEditorPage() {
     }, AUDIENCE_SYNC_MS);
     return () => clearTimeout(timer);
   }, [data, editable, loadedId, formKey, savedKey, syncMutate]);
+
+  useEffect(() => {
+    if (!isNew || formKey === counted.key) return;
+    const timer = setTimeout(
+      () => setCounted({ audience: audienceRef.current, key: formKey }),
+      AUDIENCE_SYNC_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [isNew, formKey, counted.key]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -265,7 +284,7 @@ export function CampaignEditorPage() {
 
   function requestDraft() {
     if (!goal.trim()) return;
-    if (values.subject.trim() || values.body.trim()) setConfirmDraft(true);
+    if (values.subject.trim() || values.body.trim() || formKey !== EVERYONE_KEY) setConfirmDraft(true);
     else void writeDraft();
   }
 
@@ -284,6 +303,7 @@ export function CampaignEditorPage() {
         body: result.body,
         ctaLabel: result.ctaLabel,
         ctaUrl: result.ctaPath,
+        ...audienceValues(result.audience),
       });
     } catch (error) {
       setDraftError(errorMessage(error, 'The draft could not be written. Try again.'));
@@ -445,7 +465,7 @@ export function CampaignEditorPage() {
         <EditorSection flat={phone} id="campaign-recipients" title="Recipients">
           <RecipientsCard
             preview={preview.data}
-            unsaved={data === undefined}
+            hint={values.clinicId ? null : 'Choose a clinic to count the recipients.'}
             loading={preview.isFetching}
             stale={!synced || preview.isPlaceholderData}
             error={
@@ -503,8 +523,9 @@ export function CampaignEditorPage() {
     <>
       <ConfirmDialog
         open={confirmDraft}
-        title="Replace the text with an AI draft?"
-        confirmLabel="Replace text"
+        title="Replace what you wrote with an AI draft?"
+        message="The draft replaces the name, subject, message, button and audience."
+        confirmLabel="Replace"
         onConfirm={writeDraft}
         onClose={() => setConfirmDraft(false)}
       />

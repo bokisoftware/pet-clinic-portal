@@ -49,9 +49,9 @@ describe('CampaignDetailPage', () => {
     const rows = within(funnel).getAllByTestId('campaign-funnel-row');
     expect(rows.map((row) => row.textContent)).toEqual([
       'Recipients4 · 100%',
-      'Delivered8 · 100%',
-      'Opened or read3 · 38%',
-      'Clicked2 · 25%',
+      'Delivered4 · 100%',
+      'Opened or read2 · 50%',
+      'Clicked1 · 25%',
     ]);
     expect(screen.getByText('1 email failed · 1 unsubscribed')).toBeInTheDocument();
     const rates = within(screen.getByTestId('campaign-rates')).getAllByTestId('campaign-rates-row');
@@ -59,12 +59,14 @@ describe('CampaignDetailPage', () => {
     expect(rates[3]).toHaveTextContent('Notification clicked1 · 25%');
     expect(
       within(screen.getByTestId('campaign-links')).getAllByTestId('campaign-links-row')[0],
-    ).toHaveTextContent('http://localhost/portal/north-paws/appointments/new3 · 75%');
+    ).toHaveTextContent('/portal/north-paws/appointments/new3 · 75%');
+    expect(screen.queryByText(/localhost/)).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Opens, reads and clicks over time' })).toBeInTheDocument();
     await user.click(screen.getByTestId('chart-campaign-links-table-toggle'));
     const table = screen.getByTestId('chart-campaign-links-table');
     expect(within(table).getByText('People')).toBeInTheDocument();
     expect(within(table).getByText('https://example.com/news')).toBeInTheDocument();
+    expect(within(table).getByText('/portal/north-paws/appointments/new')).toBeInTheDocument();
   });
 
   it('offers to edit a draft and says the numbers come after sending', async () => {

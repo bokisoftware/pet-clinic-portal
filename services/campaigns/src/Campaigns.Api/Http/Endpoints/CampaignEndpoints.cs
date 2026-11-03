@@ -22,6 +22,10 @@ public static class CampaignEndpoints
         campaigns.MapPost("/{id:guid}/test", TestAsync).WithName("SendCampaignTest");
         campaigns.MapPost("/{id:guid}/send", SendAsync).WithName("SendCampaign");
         campaigns.MapGet("/{id:guid}/stats", StatsAsync).WithName("GetCampaignStats");
+        api.MapPost("/v1/audience-preview", PreviewAudienceAsync)
+            .WithName("PreviewAudience")
+            .WithTags("Campaigns")
+            .RequireAuthorization(CampaignsPolicies.Staff);
         return api;
     }
 
@@ -74,6 +78,13 @@ public static class CampaignEndpoints
         CampaignService service,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.PreviewAsync(user.ToCaller(), id, cancellationToken));
+
+    private static async Task<Ok<AudiencePreview>> PreviewAudienceAsync(
+        AudiencePreviewRequest request,
+        ClaimsPrincipal user,
+        CampaignService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.PreviewAudienceAsync(user.ToCaller(), request.ClinicId, request.Audience, cancellationToken));
 
     private static async Task<Ok<TestSendResult>> TestAsync(
         Guid id,

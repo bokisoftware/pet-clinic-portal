@@ -1,7 +1,12 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Campaign, CreateCampaignInput, UpdateCampaignInput } from '../../../../api/campaigns';
+import type {
+  AudienceFilter,
+  Campaign,
+  CreateCampaignInput,
+  UpdateCampaignInput,
+} from '../../../../api/campaigns';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { northPaws } from '../../../../test-utils/admin-fixtures';
@@ -49,6 +54,7 @@ describe('CampaignEditorPage', () => {
   let sent: { scheduledAt: string | null }[] = [];
   let drafts: { clinicId: string; goal: string }[] = [];
   let previews = 0;
+  let newPreviews: { clinicId: string | null; audience: AudienceFilter | null }[] = [];
   let tests = 0;
   let cancelled = 0;
 
@@ -61,6 +67,7 @@ describe('CampaignEditorPage', () => {
     sent = [];
     drafts = [];
     previews = 0;
+    newPreviews = [];
     tests = 0;
     cancelled = 0;
     setSession('tok', managerUser);
@@ -99,6 +106,13 @@ describe('CampaignEditorPage', () => {
         previews++;
         return HttpResponse.json(preview);
       }),
+      http.post('/api/campaigns/v1/audience-preview', async ({ request }) => {
+        const body = (await request.json()) as { clinicId: string | null; audience: AudienceFilter | null };
+        newPreviews.push(body);
+        return HttpResponse.json(
+          body.audience?.vaccinationDue ? { count: 2, sample: preview.sample } : preview,
+        );
+      }),
       http.post('/api/campaigns/v1/campaigns/:id/send', async ({ request }) => {
         const body = (await request.json()) as { scheduledAt: string | null };
         sent.push(body);
@@ -125,6 +139,7 @@ describe('CampaignEditorPage', () => {
           body: 'A vaccination is due.\n\nBook a visit in the portal.',
           ctaLabel: 'Book a visit',
           ctaPath: '/portal/north-paws/appointments/new',
+          audience: { vaccinationDue: true },
         });
       }),
     );
@@ -139,7 +154,7 @@ describe('CampaignEditorPage', () => {
   it('asks for the name, subject and message before saving a new draft', async () => {
     const { user } = renderEditor('/clinic/campaigns/new');
     expect(await screen.findByRole('heading', { name: 'New campaign' })).toBeInTheDocument();
-    expect(screen.getByTestId('recipients-unsaved')).toBeInTheDocument();
+    expect(await screen.findByTestId('recipients-count')).toHaveTextContent('7');
     expect(screen.queryByTestId('section-campaign-send')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('save-campaign-button'));
     expect(await screen.findByText('Give the campaign a name.')).toBeInTheDocument();
@@ -167,6 +182,12 @@ describe('CampaignEditorPage', () => {
     ]);
     expect(screen.getByTestId('campaign-name-input')).toHaveValue('Vaccination reminder');
     expect(screen.getByTestId('campaign-ctaUrl-input')).toHaveValue('/portal/north-paws/appointments/new');
+    expect(screen.getByTestId('audience-vaccination')).toHaveValue('yes');
+    expect(screen.getByTestId('audience-no-visit')).toHaveValue('');
+    expect(screen.getByTestId('audience-upcoming')).toHaveValue('any');
+    await waitFor(() => expect(screen.getByTestId('recipients-count')).toHaveTextContent('2'), {
+      timeout: 3000,
+    });
     const email = screen.getByTestId('preview-email');
     expect(within(email).getByText('North Paws')).toBeInTheDocument();
     expect(within(email).getByText('Book a visit in the portal.')).toBeInTheDocument();
@@ -184,7 +205,7 @@ describe('CampaignEditorPage', () => {
     expect(created[0]).toMatchObject({
       clinicId: null,
       name: 'Vaccination reminder',
-      audience: { species: ['dog'] },
+      audience: { species: ['dog'], vaccinationDue: true },
       channels: { inApp: true, email: true },
       ctaLabel: 'Book a visit',
     });
@@ -202,9 +223,55 @@ describe('CampaignEditorPage', () => {
     );
     const { user } = renderEditor(`/clinic/campaigns/${SHORT}/edit`);
     await user.type(await screen.findByTestId('campaign-goal-input'), 'news{Enter}');
-    expect(await screen.findByText('Replace the text with an AI draft?')).toBeInTheDocument();
+    expect(await screen.findByText('Replace what you wrote with an AI draft?')).toBeInTheDocument();
     await user.click(screen.getByTestId('confirm-button'));
     expect(await screen.findByTestId('campaign-draft-error')).toHaveTextContent('The AI is busy.');
+  });
+
+  it('asks before an AI draft replaces a chosen audience, and keeps it when told no', async () => {
+    const { user } = renderEditor('/clinic/campaigns/new');
+    await user.click(await screen.findByTestId('audience-species-cat'));
+    await user.selectOptions(screen.getByTestId('audience-upcoming'), 'no');
+    await user.type(screen.getByTestId('campaign-goal-input'), 'vaccines{Enter}');
+    const dialog = await screen.findByTestId('confirm-dialog');
+    expect(dialog).toHaveTextContent('The draft replaces the name, subject, message, button and audience.');
+    await user.click(within(dialog).getByTestId('cancel-button'));
+    expect(drafts).toEqual([]);
+    expect(screen.getByTestId('audience-upcoming')).toHaveValue('no');
+    await user.click(screen.getByTestId('campaign-draft-button'));
+    await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'));
+    await waitFor(() => expect(screen.getByTestId('audience-vaccination')).toHaveValue('yes'));
+    expect(screen.getByTestId('audience-upcoming')).toHaveValue('any');
+    expect(screen.getByTestId('audience-species-cat')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('counts the recipients of a new campaign before it is saved, after the audience settles', async () => {
+    const { user } = renderEditor('/clinic/campaigns/new');
+    expect(await screen.findByTestId('recipients-count')).toHaveTextContent('7');
+    expect(newPreviews).toEqual([{ clinicId: managerUser.clinicId, audience: {} }]);
+    await user.click(screen.getByTestId('audience-species-dog'));
+    await user.selectOptions(screen.getByTestId('audience-vaccination'), 'yes');
+    expect(screen.getByTestId('recipients-card')).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(screen.getByTestId('recipients-count')).toHaveTextContent('2'), {
+      timeout: 3000,
+    });
+    await waitFor(() => expect(screen.getByTestId('recipients-card')).toHaveAttribute('aria-busy', 'false'));
+    expect(newPreviews).toEqual([
+      { clinicId: managerUser.clinicId, audience: {} },
+      { clinicId: managerUser.clinicId, audience: { species: ['dog'], vaccinationDue: true } },
+    ]);
+    expect(previews).toBe(0);
+    expect(created).toEqual([]);
+  });
+
+  it('explains a failed count of a new campaign', async () => {
+    server.use(
+      http.post('/api/campaigns/v1/audience-preview', () =>
+        problem(502, 'A service this needs is not available.'),
+      ),
+    );
+    renderEditor('/clinic/campaigns/new');
+    expect(await screen.findByTestId('recipients-error')).toHaveTextContent(/mail service is not answering/);
   });
 
   it('saves the audience on its own and recounts the recipients', async () => {
@@ -334,6 +401,9 @@ describe('CampaignEditorPage', () => {
     const { user } = renderEditor('/admin/campaigns/new', '/admin/campaigns');
     const select = await screen.findByTestId('campaign-clinic-select');
     await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(3));
+    expect(screen.getByTestId('recipients-hint')).toHaveTextContent(
+      'Choose a clinic to count the recipients.',
+    );
     expect(within(select).queryByText('Riverside Vets')).not.toBeInTheDocument();
     await user.type(screen.getByTestId('campaign-goal-input'), 'news');
     await user.click(screen.getByTestId('campaign-draft-button'));
@@ -341,6 +411,10 @@ describe('CampaignEditorPage', () => {
     await user.selectOptions(select, northPaws.id);
     await user.click(screen.getByTestId('campaign-draft-button'));
     await waitFor(() => expect(drafts).toEqual([{ clinicId: northPaws.id, goal: 'news' }]));
+    await waitFor(() => expect(screen.getByTestId('recipients-count')).toHaveTextContent('2'), {
+      timeout: 3000,
+    });
+    expect(newPreviews.at(-1)).toEqual({ clinicId: northPaws.id, audience: { vaccinationDue: true } });
     await user.click(screen.getByTestId('save-campaign-button'));
     await waitFor(() => expect(created).toHaveLength(1));
     expect(created[0]?.clinicId).toBe(northPaws.id);

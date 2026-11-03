@@ -87,10 +87,13 @@ notification for that user in that clinic (data `{ deliveryId, campaignId, title
 pushed over the socket like the other kinds; messages older than seven days, for unknown or
 inactive users, and `petportal.campaign.sent.v1` are skipped. `POST /api/v1/campaigns/draft`
 (`{ clinicId, goal }`, goal up to 300 characters; administrators for any clinic, managers for their
-own) asks the `campaign-draft` agent for `{ name, subject, body, ctaLabel, ctaPath }`. The agent is
-given the clinic's owner-portal pages (book a visit, pets, appointments, invoices, messages,
-assistant); a path it was not given becomes the booking page, Markdown is stripped and every field
-is capped (80, 120, 2000 and 40 characters). In the demo it counts against the AI budget and falls
+own) asks the `campaign-draft` agent for `{ name, subject, body, ctaLabel, ctaPath, audience }`. The
+agent is given the clinic's owner-portal pages (book a visit, pets, appointments, invoices, messages,
+assistant) and the values an audience may use (the pet species and 3, 6, 12 or 24 months without a
+visit); a path it was not given becomes the booking page, Markdown is stripped and every field is
+capped (80, 120, 2000 and 40 characters). `audience` has the campaign filter's fields (`species`,
+`vaccinationDue`, `noVisitForMonths`, `upcomingAppointment`); unknown fields and values are
+dropped, never an error, so it may be `{}` (every owner). In the demo it counts against the AI budget and falls
 back to the fake provider's fixed draft.
 
 **Run alone:** `make up` starts the dev stack with the api in watch mode on port 3000

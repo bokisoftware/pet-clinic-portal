@@ -3,6 +3,7 @@ import {
   campaignsApi,
   ensureOk,
   unwrapCampaigns,
+  type AudienceFilter,
   type Campaign,
   type CampaignStatus,
   type CreateCampaignInput,
@@ -71,6 +72,23 @@ export function useAudiencePreview(id: string | undefined, audienceKey: string, 
         await campaignsApi.POST('/api/campaigns/v1/campaigns/{id}/audience-preview', {
           params: { path: { id: id ?? '' } },
         }),
+      ),
+  });
+}
+
+export function useAudiencePreviewFor(
+  clinicId: string,
+  audience: AudienceFilter,
+  audienceKey: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...CAMPAIGNS_KEY, 'preview', 'new', clinicId, audienceKey],
+    enabled: enabled && clinicId !== '',
+    placeholderData: keepPreviousData,
+    queryFn: async () =>
+      unwrapCampaigns(
+        await campaignsApi.POST('/api/campaigns/v1/audience-preview', { body: { clinicId, audience } }),
       ),
   });
 }

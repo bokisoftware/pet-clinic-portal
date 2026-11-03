@@ -22,7 +22,15 @@ import { toShortId, toUuid } from '../../../../lib/ids';
 import { BarChart } from '../../components/BarChart';
 import { ChartCard } from '../../components/ChartCard';
 import { RankedBars } from '../../components/RankedBars';
-import { funnelItems, funnelOf, hasActivity, linkItems, rateItems, timelineOf } from './campaignStats';
+import {
+  funnelItems,
+  funnelOf,
+  hasActivity,
+  linkItems,
+  linkLabel,
+  rateItems,
+  timelineOf,
+} from './campaignStats';
 
 const NOT_SENT = 'Numbers appear once the campaign is sent.';
 
@@ -169,7 +177,7 @@ export function CampaignDetailPage() {
               columns: ['Link', 'Clicks', 'People'],
               rows: s.links.map((link) => ({
                 key: link.url,
-                cells: [link.url, count(Number(link.clicks)), count(Number(link.uniqueClickers))],
+                cells: [linkLabel(link.url), count(Number(link.clicks)), count(Number(link.uniqueClickers))],
               })),
             }}
           >

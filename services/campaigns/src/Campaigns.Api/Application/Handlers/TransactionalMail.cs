@@ -8,6 +8,13 @@ namespace Campaigns.Api.Application.Handlers;
 
 public sealed class TransactionalMail(IPortalDirectory directory, IMailSender sender, CampaignMail composer)
 {
+    private static readonly Dictionary<string, string> Symbols = new(StringComparer.Ordinal)
+    {
+        ["EUR"] = "€",
+        ["GBP"] = "£",
+        ["USD"] = "$",
+    };
+
     public Task<bool> AppointmentConfirmedAsync(AppointmentEventData data, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -52,8 +59,14 @@ public sealed class TransactionalMail(IPortalDirectory directory, IMailSender se
         return TimeZoneInfo.ConvertTime(at, zone).ToString("ddd d MMM 'at' HH:mm", CultureInfo.InvariantCulture);
     }
 
-    public static string Amount(long cents, string currency) =>
-        string.Create(CultureInfo.InvariantCulture, $"{cents / 100m:0.00} {currency}");
+    public static string Amount(long cents, string currency)
+    {
+        ArgumentNullException.ThrowIfNull(currency);
+        var code = currency.Trim().ToUpperInvariant();
+        var sign = cents < 0 ? "-" : string.Empty;
+        var number = (Math.Abs((decimal)cents) / 100m).ToString("#,##0.00", CultureInfo.InvariantCulture);
+        return Symbols.TryGetValue(code, out var symbol) ? $"{sign}{symbol}{number}" : $"{sign}{code} {number}";
+    }
 
     private async Task<bool> SendAsync(Guid userId, string? clinicName, string subject, string body, CancellationToken cancellationToken)
     {

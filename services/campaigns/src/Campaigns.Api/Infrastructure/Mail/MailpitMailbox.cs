@@ -21,7 +21,7 @@ public sealed class MailpitMailbox(HttpClient http) : IMailbox
             Display(message.From),
             Addresses(message.To),
             message.Subject ?? string.Empty,
-            message.Snippet ?? string.Empty,
+            MailpitSnippet.WithoutHeading(message.Snippet ?? string.Empty, message.From?.Name ?? string.Empty, message.Subject ?? string.Empty),
             message.Created,
             message.Read)).ToList();
     }

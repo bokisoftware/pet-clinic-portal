@@ -11538,6 +11538,12 @@ export interface paths {
                             body: string;
                             ctaLabel: string;
                             ctaPath: string;
+                            audience: {
+                                species?: ("dog" | "cat" | "rabbit" | "bird" | "reptile" | "other")[];
+                                vaccinationDue?: boolean;
+                                noVisitForMonths?: number;
+                                upcomingAppointment?: boolean;
+                            };
                         };
                     };
                 };

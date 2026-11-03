@@ -50,13 +50,32 @@ public sealed class MailTests
         await Should.ThrowAsync<UpstreamUnavailableException>(() => new MailpitMailbox(slowHttp).FindAsync("abc", CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("Elm Street Vets Your pet’s vaccination is due – schedule a visit It’s time to keep…", "It’s time to keep…")]
+    [InlineData("  Elm  Street Vets\n\tYour pet’s vaccination  is due – schedule a visit   It’s time", "It’s time")]
+    [InlineData("Elm Street VetsYour pet’s vaccination is due – schedule a visit It’s time", "It’s time")]
+    [InlineData("Your pet’s vaccination is due – schedule a visit It’s time", "It’s time")]
+    [InlineData("Elm Street Vets It’s time", "It’s time")]
+    [InlineData("Elm Street Vets Your pet’s vaccination is due – schedule a visit", "")]
+    [InlineData("Elm Street Vetsworth says hi", "Elm Street Vetsworth says hi")]
+    [InlineData("It’s time to keep your pet protected", "It’s time to keep your pet protected")]
+    public void Snippets_start_at_the_body_text(string snippet, string expected) =>
+        MailpitSnippet.WithoutHeading(snippet, "Elm Street Vets", "Your pet’s vaccination is due – schedule a visit").ShouldBe(expected);
+
+    [Fact]
+    public void Snippets_without_a_sender_or_subject_stay_as_they_are()
+    {
+        MailpitSnippet.WithoutHeading(" Hello there ", string.Empty, string.Empty).ShouldBe("Hello there");
+        MailpitSnippet.WithoutHeading("a.b (c) Rest", "a.b", "(c)").ShouldBe("Rest");
+    }
+
     [Fact]
     public async Task Search_results_map_names_and_addresses()
     {
         using var http = new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(
-                """{"messages":[{"ID":"m1","From":{"Name":"","Address":"no-reply@petportal.local"},"To":[{"Name":"Sam","Address":"sam@example.test"},{"Name":"","Address":""}],"Subject":null,"Snippet":"Hi","Created":"2026-11-02T09:00:00Z","Read":true},{"ID":"m2","From":null,"To":null,"Subject":"S","Snippet":null,"Created":"2026-11-02T08:00:00Z","Read":false}]}""",
+                """{"messages":[{"ID":"m1","From":{"Name":"","Address":"no-reply@petportal.local"},"To":[{"Name":"Sam","Address":"sam@example.test"},{"Name":"","Address":""}],"Subject":null,"Snippet":"Hi","Created":"2026-11-02T09:00:00Z","Read":true},{"ID":"m2","From":{"Name":"North Paws","Address":"no-reply@petportal.local"},"To":null,"Subject":"S","Snippet":"North Paws S Body text","Created":"2026-11-02T08:00:00Z","Read":false},{"ID":"m3","From":null,"To":null,"Subject":"S","Snippet":null,"Created":"2026-11-02T08:00:00Z","Read":false}]}""",
                 Encoding.UTF8,
                 "application/json"),
         }))
@@ -64,12 +83,15 @@ public sealed class MailTests
 
         var found = await new MailpitMailbox(http).SearchByRecipientAsync("sam@example.test", CancellationToken.None);
 
-        found.Count.ShouldBe(2);
+        found.Count.ShouldBe(3);
         found[0].From.ShouldBe("no-reply@petportal.local");
         found[0].To.ShouldBe(["sam@example.test"]);
         found[0].Subject.ShouldBe(string.Empty);
         found[0].Read.ShouldBeTrue();
-        found[1].From.ShouldBe(string.Empty);
-        found[1].To.ShouldBeEmpty();
+        found[0].Snippet.ShouldBe("Hi");
+        found[1].Snippet.ShouldBe("Body text");
+        found[2].From.ShouldBe(string.Empty);
+        found[2].To.ShouldBeEmpty();
+        found[2].Snippet.ShouldBe(string.Empty);
     }
 }

@@ -61,6 +61,7 @@ public sealed class CampaignFlowTests(CampaignsServiceFixture fixture)
         var mailbox = await _client.JsonAsync(HttpMethod.Get, "/api/campaigns/v1/mailbox", clinic.OwnerToken());
         var item = mailbox.GetProperty("items").EnumerateArray().Single(entry => entry.GetProperty("subject").GetString() == Subject);
         item.GetProperty("from").GetString().ShouldBe(clinic.Name);
+        item.GetProperty("snippet").GetString()!.ShouldStartWith("Our records show a vaccination is due.");
         item.GetProperty("read").GetBoolean().ShouldBeFalse();
         var messageId = item.GetProperty("id").GetString()!;
         var opened = await _client.JsonAsync(HttpMethod.Get, $"/api/campaigns/v1/mailbox/{messageId}", clinic.OwnerToken());
@@ -124,6 +125,7 @@ public sealed class CampaignFlowTests(CampaignsServiceFixture fixture)
             return stats.GetProperty("inApp").GetProperty("read").GetInt32() == 1;
         });
         stats.GetProperty("recipients").GetInt32().ShouldBe(2);
+        PeopleOf(stats).ShouldBe([2, 2, 1, 1]);
         stats.GetProperty("email").GetProperty("sent").GetInt32().ShouldBe(2);
         stats.GetProperty("email").GetProperty("opened").GetInt32().ShouldBe(1);
         stats.GetProperty("email").GetProperty("clicked").GetInt32().ShouldBe(1);
@@ -131,8 +133,9 @@ public sealed class CampaignFlowTests(CampaignsServiceFixture fixture)
         stats.GetProperty("inApp").GetProperty("clicked").GetInt32().ShouldBe(1);
         stats.GetProperty("rates").GetProperty("emailOpen").GetDouble().ShouldBe(0.5);
         stats.GetProperty("rates").GetProperty("inAppRead").GetDouble().ShouldBe(0.5);
-        stats.GetProperty("links").EnumerateArray().Select(link => link.GetProperty("url").GetString())
-            .ShouldBe([cta, "/portal/north-paws/appointments/new", "https://example.org/vaccines"], ignoreOrder: true);
+        stats.GetProperty("links").EnumerateArray()
+            .Select(link => (link.GetProperty("url").GetString(), link.GetProperty("clicks").GetInt32()))
+            .ShouldBe([("/portal/north-paws/appointments/new", 2), ("https://example.org/vaccines", 1)], ignoreOrder: true);
         stats.GetProperty("timeline").GetArrayLength().ShouldBeGreaterThan(0);
 
         var list = await _client.JsonAsync(HttpMethod.Get, $"{Campaigns}?status=sent", manager);
@@ -141,6 +144,7 @@ public sealed class CampaignFlowTests(CampaignsServiceFixture fixture)
         summary.GetProperty("delivered").GetInt32().ShouldBe(4);
         summary.GetProperty("opened").GetInt32().ShouldBe(2);
         summary.GetProperty("clicked").GetInt32().ShouldBe(2);
+        PeopleOf(summary).ShouldBe([2, 2, 1, 1]);
         (await fixture.Inbox.CountAsync(mia.Email, Subject)).ShouldBe(1);
     }
 
@@ -205,6 +209,13 @@ public sealed class CampaignFlowTests(CampaignsServiceFixture fixture)
         stats.GetProperty("email").GetProperty("sent").GetInt32().ShouldBe(1);
         stats.GetProperty("email").GetProperty("failed").GetInt32().ShouldBe(1);
         stats.GetProperty("inApp").GetProperty("sent").GetInt32().ShouldBe(0);
+        PeopleOf(stats).ShouldBe([2, 1, 0, 0]);
+    }
+
+    private static int[] PeopleOf(JsonElement counts)
+    {
+        var people = counts.GetProperty("people");
+        return [.. new[] { "recipients", "delivered", "opened", "clicked" }.Select(name => people.GetProperty(name).GetInt32())];
     }
 }
 

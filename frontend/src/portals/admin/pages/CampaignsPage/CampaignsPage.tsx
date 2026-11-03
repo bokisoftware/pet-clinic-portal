@@ -33,11 +33,12 @@ function when(campaign: Campaign): string {
 }
 
 function rates(campaign: Campaign): { opened: number; clicked: number; delivered: number } {
-  const delivered = Number(campaign.summary.delivered);
+  const people = campaign.summary.people;
+  const recipients = Number(people.recipients);
   return {
-    delivered,
-    opened: ratio(Number(campaign.summary.opened), delivered),
-    clicked: ratio(Number(campaign.summary.clicked), delivered),
+    delivered: Number(people.delivered),
+    opened: ratio(Number(people.opened), recipients),
+    clicked: ratio(Number(people.clicked), recipients),
   };
 }
 

@@ -9,6 +9,8 @@ public static partial class EmailTemplate
 {
     public const string DemoNotice = "This is a demo; no real email was sent.";
 
+    public const string PrimaryColor = "#1f6b62";
+
     private const string Font = "font-family:Helvetica,Arial,sans-serif;";
 
     public static IReadOnlyList<string> Paragraphs(string body)
@@ -32,7 +34,7 @@ public static partial class EmailTemplate
         ArgumentNullException.ThrowIfNull(link);
         var html = new StringBuilder();
         var text = new StringBuilder();
-        html.Append(CultureInfo.InvariantCulture, $"<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>{Encode(content.Subject)}</title></head>");
+        html.Append(CultureInfo.InvariantCulture, $"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{Encode(content.Subject)}</title></head>");
         html.Append(CultureInfo.InvariantCulture, $"<body style=\"margin:0;padding:0;background:#f4f5f7;{Font}\">");
         html.Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f5f7;padding:24px 0;\"><tr><td align=\"center\">");
         html.Append("<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;width:100%;background:#ffffff;border-radius:8px;\">");
@@ -49,7 +51,7 @@ public static partial class EmailTemplate
         if (content.CtaLabel is { } label && content.CtaLink is { } target)
         {
             var href = link(target);
-            html.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:24px 0 8px;\"><a href=\"{Encode(href)}\" style=\"display:inline-block;padding:12px 24px;background:#2563eb;color:#ffffff;text-decoration:none;border-radius:6px;{Font}font-size:16px;font-weight:600;\">{Encode(label)}</a></p>");
+            html.Append(CultureInfo.InvariantCulture, $"<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:24px 0 8px;\"><tr><td bgcolor=\"{PrimaryColor}\" style=\"background:{PrimaryColor};border-radius:6px;\"><a href=\"{Encode(href)}\" style=\"display:inline-block;padding:12px 24px;background:{PrimaryColor};color:#ffffff;text-decoration:none;border-radius:6px;{Font}font-size:16px;font-weight:600;\">{Encode(label)}</a></td></tr></table>");
             text.AppendLine(CultureInfo.InvariantCulture, $"{label}: {href}").AppendLine();
         }
 
@@ -88,7 +90,7 @@ public static partial class EmailTemplate
         foreach (Match match in WebLink().Matches(paragraph))
         {
             html.Append(EncodeLines(paragraph[position..match.Index]));
-            html.Append(CultureInfo.InvariantCulture, $"<a href=\"{Encode(link(match.Value))}\" style=\"color:#2563eb;\">{Encode(match.Value)}</a>");
+            html.Append(CultureInfo.InvariantCulture, $"<a href=\"{Encode(link(match.Value))}\" style=\"color:{PrimaryColor};\">{Encode(match.Value)}</a>");
             position = match.Index + match.Length;
         }
 

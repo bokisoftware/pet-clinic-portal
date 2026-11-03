@@ -100,6 +100,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/v1/audience-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewAudience"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/v1/deliveries/{id}/click": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordDeliveryClick"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/v1/mailbox": {
         parameters: {
             query?: never;
@@ -132,22 +164,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/campaigns/v1/deliveries/{id}/click": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["RecordDeliveryClick"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -163,6 +179,11 @@ export interface components {
             /** Format: int32 */
             count: number | string;
             sample: components["schemas"]["AudienceSample"][];
+        };
+        AudiencePreviewRequest: {
+            /** Format: uuid */
+            clinicId: null | string;
+            audience: null | components["schemas"]["AudienceFilter"];
         };
         AudienceSample: {
             displayName: string;
@@ -200,6 +221,7 @@ export interface components {
         CampaignStats: {
             /** Format: int32 */
             recipients: number | string;
+            people: components["schemas"]["PeopleCounts"];
             email: components["schemas"]["EmailStats"];
             inApp: components["schemas"]["InAppStats"];
             rates: components["schemas"]["StatsRates"];
@@ -217,6 +239,7 @@ export interface components {
             opened: number | string;
             /** Format: int32 */
             clicked: number | string;
+            people: components["schemas"]["PeopleCounts"];
         };
         ChannelsBody: {
             inApp: null | boolean;
@@ -288,6 +311,16 @@ export interface components {
             receivedAt: string;
             html: string;
             text: string;
+        };
+        PeopleCounts: {
+            /** Format: int32 */
+            recipients: number | string;
+            /** Format: int32 */
+            delivered: number | string;
+            /** Format: int32 */
+            opened: number | string;
+            /** Format: int32 */
+            clicked: number | string;
         };
         SendCampaignRequest: {
             /** Format: date-time */
@@ -544,6 +577,54 @@ export interface operations {
             };
         };
     };
+    PreviewAudience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudiencePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudiencePreview"];
+                };
+            };
+        };
+    };
+    RecordDeliveryClick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["DeliveryClickRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListMailbox: {
         parameters: {
             query?: never;
@@ -583,30 +664,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MailboxMessageResponse"];
                 };
-            };
-        };
-    };
-    RecordDeliveryClick: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": null | components["schemas"]["DeliveryClickRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

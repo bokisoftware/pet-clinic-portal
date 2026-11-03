@@ -55,7 +55,7 @@ describe('CampaignsPage', () => {
     expect(screen.queryByText('Sandbox campaign')).not.toBeInTheDocument();
     const sent = rows.find((row) => within(row).queryByText('Spring news'))!;
     expect(within(sent).getByTestId('campaign-status')).toHaveTextContent('Sent');
-    expect(within(sent).getByText('38%')).toBeInTheDocument();
+    expect(within(sent).getByText('50%')).toBeInTheDocument();
     expect(within(sent).getByText('25%')).toBeInTheDocument();
     const draft = rows.find((row) => within(row).queryByText('Vaccination reminder'))!;
     expect(within(draft).getAllByText('–')).toHaveLength(2);
@@ -116,7 +116,26 @@ describe('CampaignsPage', () => {
     renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
     const card = await screen.findByTestId('campaign-row');
     expect(card).toHaveTextContent('4 recipients');
-    expect(card).toHaveTextContent('38% opened · 25% clicked');
+    expect(card).toHaveTextContent('50% opened · 25% clicked');
+  });
+
+  it('counts people, not messages, for one owner reached on both channels', async () => {
+    setSession('tok', managerUser);
+    const one = {
+      ...sentCampaign,
+      summary: {
+        recipients: 1,
+        delivered: 2,
+        opened: 1,
+        clicked: 1,
+        people: { recipients: 1, delivered: 1, opened: 1, clicked: 1 },
+      },
+    };
+    server.use(http.get('/api/campaigns/v1/campaigns', () => HttpResponse.json({ items: [one] })));
+    renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
+    const row = await screen.findByTestId('campaign-row');
+    expect(within(row).getAllByText('100%')).toHaveLength(2);
+    expect(within(row).queryByText('50%')).not.toBeInTheDocument();
   });
 
   it('says so when there are no campaigns and when they cannot be loaded', async () => {

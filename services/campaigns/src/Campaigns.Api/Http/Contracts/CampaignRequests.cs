@@ -23,6 +23,8 @@ public sealed record UpdateCampaignRequest(
     string? CtaLabel,
     string? CtaUrl);
 
+public sealed record AudiencePreviewRequest(Guid? ClinicId, AudienceFilter? Audience);
+
 public sealed record SendCampaignRequest(DateTimeOffset? ScheduledAt);
 
 public sealed record DeliveryClickRequest(string? Link);

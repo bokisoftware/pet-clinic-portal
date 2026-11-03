@@ -4,12 +4,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { NO_VISIT_MONTHS, SPECIES, type CampaignFormValues, type TriState } from '../campaignForm';
-
-type AudienceValues = Pick<
-  CampaignFormValues,
-  'species' | 'vaccinationDue' | 'noVisitForMonths' | 'upcomingAppointment'
->;
+import { NO_VISIT_MONTHS, SPECIES, type AudienceValues, type TriState } from '../campaignForm';
 
 type Props = {
   values: AudienceValues;

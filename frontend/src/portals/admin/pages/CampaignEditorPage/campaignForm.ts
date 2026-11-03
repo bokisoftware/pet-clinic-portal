@@ -71,10 +71,26 @@ function boolOf(value: TriState): boolean | undefined {
 }
 
 export function valuesOf(campaign: Campaign): CampaignFormValues {
-  const { audience } = campaign;
   return {
     clinicId: campaign.clinicId,
     name: campaign.name,
+    ...audienceValues(campaign.audience),
+    inApp: campaign.channels.inApp,
+    email: campaign.channels.email,
+    subject: campaign.subject,
+    body: campaign.body,
+    ctaLabel: campaign.ctaLabel ?? '',
+    ctaUrl: campaign.ctaUrl ?? '',
+  };
+}
+
+export type AudienceValues = Pick<
+  CampaignFormValues,
+  'species' | 'vaccinationDue' | 'noVisitForMonths' | 'upcomingAppointment'
+>;
+
+export function audienceValues(audience: AudienceFilter): AudienceValues {
+  return {
     species: SPECIES.map((s) => s.value).filter((value) => audience.species?.includes(value)),
     vaccinationDue: triOf(audience.vaccinationDue),
     noVisitForMonths:
@@ -82,12 +98,6 @@ export function valuesOf(campaign: Campaign): CampaignFormValues {
         ? ''
         : String(audience.noVisitForMonths),
     upcomingAppointment: triOf(audience.upcomingAppointment),
-    inApp: campaign.channels.inApp,
-    email: campaign.channels.email,
-    subject: campaign.subject,
-    body: campaign.body,
-    ctaLabel: campaign.ctaLabel ?? '',
-    ctaUrl: campaign.ctaUrl ?? '',
   };
 }
 

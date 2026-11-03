@@ -309,6 +309,76 @@
                 }
             }
         },
+        "/api/campaigns/v1/audience-preview": {
+            "post": {
+                "tags": [
+                    "Campaigns"
+                ],
+                "operationId": "PreviewAudience",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AudiencePreviewRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AudiencePreview"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/campaigns/v1/deliveries/{id}/click": {
+            "post": {
+                "tags": [
+                    "Deliveries"
+                ],
+                "operationId": "RecordDeliveryClick",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "type": "null"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/DeliveryClickRequest"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/api/campaigns/v1/mailbox": {
             "get": {
                 "tags": [
@@ -355,46 +425,6 @@
                                 }
                             }
                         }
-                    }
-                }
-            }
-        },
-        "/api/campaigns/v1/deliveries/{id}/click": {
-            "post": {
-                "tags": [
-                    "Deliveries"
-                ],
-                "operationId": "RecordDeliveryClick",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "oneOf": [
-                                    {
-                                        "type": "null"
-                                    },
-                                    {
-                                        "$ref": "#/components/schemas/DeliveryClickRequest"
-                                    }
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "description": "No Content"
                     }
                 }
             }
@@ -457,6 +487,32 @@
                         "items": {
                             "$ref": "#/components/schemas/AudienceSample"
                         }
+                    }
+                }
+            },
+            "AudiencePreviewRequest": {
+                "required": [
+                    "clinicId",
+                    "audience"
+                ],
+                "type": "object",
+                "properties": {
+                    "clinicId": {
+                        "type": [
+                            "null",
+                            "string"
+                        ],
+                        "format": "uuid"
+                    },
+                    "audience": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AudienceFilter"
+                            }
+                        ]
                     }
                 }
             },
@@ -589,6 +645,7 @@
             "CampaignStats": {
                 "required": [
                     "recipients",
+                    "people",
                     "email",
                     "inApp",
                     "rates",
@@ -604,6 +661,9 @@
                             "string"
                         ],
                         "format": "int32"
+                    },
+                    "people": {
+                        "$ref": "#/components/schemas/PeopleCounts"
                     },
                     "email": {
                         "$ref": "#/components/schemas/EmailStats"
@@ -642,7 +702,8 @@
                     "recipients",
                     "delivered",
                     "opened",
-                    "clicked"
+                    "clicked",
+                    "people"
                 ],
                 "type": "object",
                 "properties": {
@@ -677,6 +738,9 @@
                             "string"
                         ],
                         "format": "int32"
+                    },
+                    "people": {
+                        "$ref": "#/components/schemas/PeopleCounts"
                     }
                 }
             },
@@ -999,6 +1063,49 @@
                     }
                 }
             },
+            "PeopleCounts": {
+                "required": [
+                    "recipients",
+                    "delivered",
+                    "opened",
+                    "clicked"
+                ],
+                "type": "object",
+                "properties": {
+                    "recipients": {
+                        "pattern": "^-?(?:0|[1-9]\\d*)$",
+                        "type": [
+                            "integer",
+                            "string"
+                        ],
+                        "format": "int32"
+                    },
+                    "delivered": {
+                        "pattern": "^-?(?:0|[1-9]\\d*)$",
+                        "type": [
+                            "integer",
+                            "string"
+                        ],
+                        "format": "int32"
+                    },
+                    "opened": {
+                        "pattern": "^-?(?:0|[1-9]\\d*)$",
+                        "type": [
+                            "integer",
+                            "string"
+                        ],
+                        "format": "int32"
+                    },
+                    "clicked": {
+                        "pattern": "^-?(?:0|[1-9]\\d*)$",
+                        "type": [
+                            "integer",
+                            "string"
+                        ],
+                        "format": "int32"
+                    }
+                }
+            },
             "SendCampaignRequest": {
                 "required": [
                     "scheduledAt"
@@ -1198,10 +1305,10 @@
             "name": "Campaigns"
         },
         {
-            "name": "Mailbox"
+            "name": "Deliveries"
         },
         {
-            "name": "Deliveries"
+            "name": "Mailbox"
         }
     ]
 }

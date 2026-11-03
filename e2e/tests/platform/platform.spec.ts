@@ -63,6 +63,16 @@ test.describe('platform: billing', () => {
   test('the vet billing page draws the revenue chart from the real invoices', async ({ page }) => {
     await startDemo(page);
     const vet = await session(page);
+    await expect
+      .poll(
+        async () => {
+          const res = await getAs(page, vet, '/api/billing/summary');
+          const data = (await res.json()) as { totals: { outstandingCents: number | string }[] };
+          return data.totals.some((t) => Number(t.outstandingCents) > 0);
+        },
+        { message: 'billing has caught up with the replayed invoices', timeout: 60_000 },
+      )
+      .toBe(true);
     const summary = page.waitForResponse((r) => r.url().includes('/api/billing/summary') && r.ok());
     await page.goto('/clinic/billing');
     const body = (await (await summary).json()) as {

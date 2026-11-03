@@ -90,9 +90,14 @@ public sealed class CampaignService(
         var campaign = await ManagedAsync(caller, id, cancellationToken);
         var audience = await ResolveAsync(campaign, cancellationToken);
         await store.SaveChangesAsync(cancellationToken);
-        return new AudiencePreview(
-            audience.Recipients.Count,
-            audience.Recipients.Take(SampleSize).Select(recipient => new AudienceSample(recipient.DisplayName, recipient.Email)).ToList());
+        return PreviewOf(audience);
+    }
+
+    public async Task<AudiencePreview> PreviewAudienceAsync(Caller caller, Guid? clinicId, AudienceFilter? audience, CancellationToken cancellationToken)
+    {
+        var clinic = await access.ClinicForNewCampaignAsync(caller, clinicId, cancellationToken);
+        var filter = (audience ?? AudienceFilter.Everyone).Normalized();
+        return PreviewOf(await directory.ResolveAudienceAsync(clinic, filter, cancellationToken));
     }
 
     public async Task<TestSendResult> SendTestAsync(Caller caller, Guid id, CancellationToken cancellationToken)
@@ -174,8 +179,13 @@ public sealed class CampaignService(
                 where delivery.CampaignId == campaign.Id && !delivery.IsTest
                 select new EventFacts(item.DeliveryId, item.Kind, item.Link, item.At))
             .ToListAsync(cancellationToken);
-        return CampaignStatsCalculator.Calculate(deliveries, events, campaign.SentAt, timeProvider.GetUtcNow());
+        return CampaignStatsCalculator.Calculate(deliveries, events, campaign.SentAt, timeProvider.GetUtcNow(), options.Value.PublicBaseUrl);
     }
+
+    private static AudiencePreview PreviewOf(AudienceResult audience) =>
+        new(
+            audience.Recipients.Count,
+            audience.Recipients.Take(SampleSize).Select(recipient => new AudienceSample(recipient.DisplayName, recipient.Email)).ToList());
 
     private async Task EnsureDemoAllowanceAsync(Caller caller, Campaign campaign, CancellationToken cancellationToken)
     {
@@ -224,7 +234,7 @@ public sealed class CampaignService(
 
         var deliveries = await store.Deliveries.AsNoTracking()
             .Where(delivery => campaignIds.Contains(delivery.CampaignId) && !delivery.IsTest)
-            .Select(delivery => new { delivery.CampaignId, delivery.UserId, delivery.Status })
+            .Select(delivery => new { delivery.CampaignId, delivery.Id, delivery.UserId, delivery.Channel, delivery.Status })
             .ToListAsync(cancellationToken);
         var reached = await (
                 from item in store.DeliveryEvents.AsNoTracking()
@@ -237,10 +247,23 @@ public sealed class CampaignService(
             .ToListAsync(cancellationToken);
         return campaignIds.ToDictionary(
             id => id,
-            id => new CampaignSummary(
-                deliveries.Where(delivery => delivery.CampaignId == id).Select(delivery => delivery.UserId).Distinct().Count(),
-                deliveries.Count(delivery => delivery.CampaignId == id && delivery.Status == DeliveryStatus.Sent),
-                reached.Count(item => item.CampaignId == id && item.Kind == DeliveryEventKind.Opened),
-                reached.Count(item => item.CampaignId == id && item.Kind == DeliveryEventKind.Clicked)));
+            id =>
+            {
+                var facts = deliveries
+                    .Where(delivery => delivery.CampaignId == id)
+                    .Select(delivery => new DeliveryFacts(delivery.Id, delivery.UserId, delivery.Channel, delivery.Status))
+                    .ToList();
+                var events = reached
+                    .Where(item => item.CampaignId == id)
+                    .Select(item => new EventFacts(item.DeliveryId, item.Kind, null, DateTimeOffset.MinValue))
+                    .ToList();
+                var people = PeopleCounts.Of(facts, events);
+                return new CampaignSummary(
+                    people.Recipients,
+                    facts.Count(delivery => delivery.Status == DeliveryStatus.Sent),
+                    events.Count(item => item.Kind == DeliveryEventKind.Opened),
+                    events.Count(item => item.Kind == DeliveryEventKind.Clicked),
+                    people);
+            });
     }
 }

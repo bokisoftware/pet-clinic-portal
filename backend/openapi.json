@@ -33275,7 +33275,8 @@
                     "subject",
                     "body",
                     "ctaLabel",
-                    "ctaPath"
+                    "ctaPath",
+                    "audience"
                   ],
                   "properties": {
                     "name": {
@@ -33292,6 +33293,63 @@
                     },
                     "ctaPath": {
                       "type": "string"
+                    },
+                    "audience": {
+                      "type": "object",
+                      "properties": {
+                        "species": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "dog"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "cat"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "rabbit"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "bird"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "reptile"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "other"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "vaccinationDue": {
+                          "type": "boolean"
+                        },
+                        "noVisitForMonths": {
+                          "type": "integer"
+                        },
+                        "upcomingAppointment": {
+                          "type": "boolean"
+                        }
+                      }
                     }
                   }
                 }
