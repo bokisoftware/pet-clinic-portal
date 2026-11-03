@@ -11,9 +11,9 @@ test.describe('entry points', () => {
     await expect(root).toContainText('Log in');
     await expect(root).not.toContainText(clinic('northPaws').name);
     await expect(root).not.toContainText(/admin|API|Database/i);
-    const c = credentials('weiChen');
+    const c = credentials('williamClark');
     await submitLogin(page, c.email, c.password);
-    await expect(page).toHaveURL(homeUrl('weiChen'));
+    await expect(page).toHaveURL(homeUrl('williamClark'));
     await expect(page.getByTestId('vet-shell')).toContainText(clinic('southTails').name);
   });
 
@@ -29,7 +29,7 @@ test.describe('entry points', () => {
   }) => {
     await page.goto(`/portal/${clinic('northPaws').slug}`);
     await expect(page.getByTestId('login-clinic-name')).toHaveText(clinic('northPaws').name);
-    const vet = credentials('anaNovak');
+    const vet = credentials('annJames');
     await submitLogin(page, vet.email, vet.password);
     await expect(page.getByTestId('login-error')).toBeVisible();
     await page.goto('/portal/nope-clinic');

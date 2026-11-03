@@ -1,9 +1,9 @@
 import './PetAvatar.css';
-import PetsIcon from '@mui/icons-material/Pets';
 import clsx from 'clsx';
 import { usePetPhotoUrl, type PhotoRef } from '../../api/hooks/usePetPhoto';
 import type { Pet } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
+import { SpeciesIcon } from '../SpeciesIcon';
 
 type Props = {
   pet: PhotoRef & Pick<Pet, 'name' | 'species'>;
@@ -28,7 +28,7 @@ export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
       {hasPhoto ? (
         <img className="img" src={photo.data} alt="" data-testid="pet-photo-img" />
       ) : (
-        <PetsIcon className="icon" />
+        <SpeciesIcon species={pet.species} className="icon" />
       )}
     </div>
   );

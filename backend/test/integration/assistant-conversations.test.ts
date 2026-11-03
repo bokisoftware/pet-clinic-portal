@@ -151,7 +151,7 @@ describe('assistant conversations API', () => {
     expect(
       (await ask('miaWalker', seedPet('max').id, 'q', '00000000-0000-4000-8000-000000000000')).statusCode,
     ).toBe(404);
-    for (const key of ['anaNovak', 'admin']) {
+    for (const key of ['annJames', 'admin']) {
       expect((await list(key)).statusCode, key).toBe(403);
       expect((await open(key, id)).statusCode, key).toBe(403);
       expect((await remove(key, id)).statusCode, key).toBe(403);

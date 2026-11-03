@@ -41,7 +41,16 @@ describe('PetAvatar', () => {
     const avatar = screen.getByRole('img', { name: 'No photo of Max' });
     expect(avatar).toHaveClass('pet-avatar', 'sm', 'dog', 'extra');
     expect(avatar).toHaveAttribute('data-has-photo', 'false');
+    expect(avatar.querySelector('svg')).toHaveAttribute('data-glyph', 'dog');
+    expect(screen.queryByTestId('pet-photo-img')).not.toBeInTheDocument();
     expect(requests).toEqual([]);
+  });
+
+  it('shows the paw when the species is other', () => {
+    setSession('tok', ownerUser);
+    renderRoute(<PetAvatar pet={{ ...pet, species: 'other', photoUpdatedAt: null }} />);
+    const avatar = screen.getByRole('img', { name: 'No photo of Max' });
+    expect(avatar.querySelector('svg')).toHaveAttribute('data-glyph', 'paw');
   });
 
   it('loads an owner pet photo from the pets endpoint', async () => {
@@ -49,6 +58,7 @@ describe('PetAvatar', () => {
     renderRoute(<PetAvatar pet={pet} />);
     expect(await screen.findByRole('img', { name: 'Photo of Max' })).toHaveClass('has-photo');
     expect(screen.getByTestId('pet-photo-img')).toHaveAttribute('src', 'blob:max-photo');
+    expect(screen.getByTestId('pet-avatar').querySelector('svg')).toBeNull();
     expect(requests[0]).toMatch(/\/api\/v1\/pets\/p1\/photo$/);
   });
 

@@ -37,7 +37,7 @@ describe('record explanations API', () => {
         occurredAt: new Date(Date.now() - 3_600_000).toISOString(),
         data: { test: 'ALT', result: '140', unit: 'U/L', referenceRange: '10-100', flag: 'high' },
       },
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(res.statusCode).toBe(201);
     return (res.json() as { id: string }).id;
@@ -62,7 +62,7 @@ describe('record explanations API', () => {
     expect(cached).toEqual([expect.objectContaining({ recordId, text, model: 'fake' })]);
 
     for (const [key, extra] of [
-      ['anaNovak', ''],
+      ['annJames', ''],
       ['admin', `?clinicId=${seedClinic('northPaws').id}`],
     ] as const) {
       const again = await app.inject({
@@ -96,7 +96,7 @@ describe('record explanations API', () => {
     const recordId = await addLab();
     for (const [key, status] of [
       ['samRiversSouth', 404],
-      ['weiChen', 404],
+      ['williamClark', 404],
       ['samRiversNorth', 403],
     ] as const) {
       const res = await app.inject({
@@ -109,7 +109,7 @@ describe('record explanations API', () => {
     const otherPet = await app.inject({
       method: 'GET',
       url: `/api/v1/pets/${seedPet('luna').id}/records/${recordId}/explanation`,
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(otherPet.statusCode).toBe(404);
     expect((await app.inject({ method: 'GET', url: explanationUrl(recordId) })).statusCode).toBe(401);

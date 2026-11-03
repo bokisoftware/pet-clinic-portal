@@ -36,9 +36,9 @@ export function notificationRows(
 
   return [
     {
-      id: id('anaRequested'),
+      id: id('annRequested'),
       clinicId: clinic('northPaws'),
-      recipientUserId: user('anaNovak'),
+      recipientUserId: user('annJames'),
       kind: 'appointment.requested',
       title: `New booking: ${pet('max').name}, ${formatWhen(maxFollowUp.startsAt, 'Europe/Berlin')}`,
       body: `Mia Walker requested an appointment for Max: ${maxFollowUp.reason}`,
@@ -47,9 +47,9 @@ export function notificationRows(
       createdAt: addDays(now, -1),
     },
     {
-      id: id('weiRequested'),
+      id: id('williamRequested'),
       clinicId: clinic('southTails'),
-      recipientUserId: user('weiChen'),
+      recipientUserId: user('williamClark'),
       kind: 'appointment.requested',
       title: `New booking: ${pet('rocky').name}, ${formatWhen(rockyRabiesAppt.startsAt, 'America/New_York')}`,
       body: `Noah Reed requested an appointment for Rocky: ${rockyRabiesAppt.reason}`,
@@ -110,7 +110,7 @@ export function notificationRows(
       recipientUserId: user('miaWalker'),
       kind: 'appointment.completed',
       title: `Visit summary for ${pet('max').name} is ready`,
-      body: 'Dr. Ana Novak completed the visit for Max.',
+      body: 'Dr. Ann James completed the visit for Max.',
       data: { petId: pet('max').id, appointmentId: maxEar.id! },
       readAt: addDays(now, -13),
       createdAt: addDays(now, -14),

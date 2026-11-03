@@ -24,19 +24,19 @@ describe('AdministratorsService', () => {
     vetId = (
       await users.create({
         clinicId: 'c1',
-        email: 'ana@test.com',
+        email: 'ann@test.com',
         passwordHash: 'h',
         role: 'vet',
-        displayName: 'Ana',
+        displayName: 'Ann',
       })
     ).id;
   });
 
   it('grants a vet admin access by email, lists them, and revokes it again', async () => {
-    const granted = await service.grant(admin, ' ANA@test.com ');
+    const granted = await service.grant(admin, ' ANN@test.com ');
     expect(granted).toMatchObject({ id: vetId, isAdmin: true, tokenVersion: 1 });
-    expect((await service.list(admin)).map((u) => u.displayName)).toEqual(['Ana', 'Root']);
-    await expect(service.grant(admin, 'ana@test.com')).rejects.toBeInstanceOf(ConflictError);
+    expect((await service.list(admin)).map((u) => u.displayName)).toEqual(['Ann', 'Root']);
+    await expect(service.grant(admin, 'ann@test.com')).rejects.toBeInstanceOf(ConflictError);
     await service.revoke(admin, vetId);
     expect((await service.list(admin)).map((u) => u.displayName)).toEqual(['Root']);
   });
@@ -47,7 +47,7 @@ describe('AdministratorsService', () => {
       ForbiddenError,
     );
     await expect(service.revoke(admin, admin.sub)).rejects.toBeInstanceOf(ConflictError);
-    await service.grant(admin, 'ana@test.com');
+    await service.grant(admin, 'ann@test.com');
     await expect(service.revoke(admin, admin.sub)).rejects.toBeInstanceOf(NotFoundError);
     users.rows = users.rows.map((u) => (u.id === admin.sub ? { ...u, isActive: false } : u));
     await expect(service.revoke(admin, vetId)).rejects.toBeInstanceOf(ConflictError);

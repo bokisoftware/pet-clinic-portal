@@ -51,7 +51,7 @@ test.describe('pet photos', () => {
   });
 
   test('staff see the photo in the patient list and on the patient page', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.getByTestId('nav-patients').click();
     await page.getByTestId('patient-search-input').fill('Mia Walker');
     const row = page.getByTestId('patient-item').filter({ hasText: pet('max').name });

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
-import { adminClinics, articles, northPaws } from '../../../../test-utils/admin-fixtures';
+import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
 import { adminUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
@@ -26,7 +26,7 @@ describe('KnowledgePage', () => {
     setSession('tok', adminUser);
     server.use(
       http.get('/api/v1/admin/knowledge', () => HttpResponse.json(articles)),
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinics)),
+      http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])),
     );
   });
   afterEach(() => {
@@ -62,6 +62,7 @@ describe('KnowledgePage', () => {
     const { user } = renderPage();
     await screen.findAllByTestId('article-item');
     await user.click(screen.getByTestId('scope-filter'));
+    expect(screen.queryByRole('menuitem', { name: demoClinic.name })).not.toBeInTheDocument();
     await user.click(screen.getByRole('menuitem', { name: 'Global' }));
     expect(titles()).toEqual(['Vaccination schedule for puppies']);
     await user.click(screen.getByTestId('scope-filter'));

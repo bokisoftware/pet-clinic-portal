@@ -13,7 +13,7 @@ TELEMETRY=1            # collector, Tempo, Loki, Prometheus, Grafana (ADR 0025)
 sandboxes are seeded either way; demo mode only offers them.
 
 ```sh
-make reset             # rebuild every database and Kafka, seed the 40 sandboxes
+make reset             # rebuild every database and Kafka, seed the 10 sandboxes
 WEB_PORT=5175 make serve
 ```
 
@@ -64,27 +64,44 @@ runs.
 
 ## Sandbox pool
 
-- `tools/seedgen` writes 40 identical sandboxes into `generated.json` under `sandboxes`: Riverside
-  Vets, Willow Lane Vets and 38 more (slugs `demo-01` to `demo-40`), each with two vets (Dr. Maya
-  Lindqvist manages), five owners, six pets and a year of history. Sam Rivera owns Biscuit (weight
-  jumped about 10% three days ago) and Miso (FVRCP booster a month overdue, a booster requested for
-  the day after tomorrow, an unread thread). Jordan Blake's Pepper has missed five of seven visits
-  and is booked for 08:00 tomorrow. The sample referral letter for records import is
+- `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Riverside
+  Vets, Willow Lane Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
+  Johnson manages, Dr. Thomas Brown), about eight owners, 13 pets and a year of history, a visit
+  for each vet today and one or two a day for the rest of the week. Susan Davis owns Biscuit (four
+  visits; his weight jumped about 10% three days ago, and a saved assistant chat asks about it) and
+  Miso (FVRCP booster a month overdue, a booster requested for the day after tomorrow, an unread
+  thread). Each of her pets has paid invoices, one issued invoice to pay, a vaccination certificate
+  and a lab or X-ray report under Files, a thread and a saved chat. Robert Wilson's Pepper has
+  missed five of seven visits and is booked for 08:00 tomorrow. A few more owners wrote to the
+  clinic in the last weeks. The sample referral letter for records import is
   `frontend/public/samples/referral-letter.pdf` (`make demo-assets` renders it).
 - The seed shifts sandbox dates by whole days so "tomorrow" stays tomorrow; billing and insights
-  build their invoices, weight anomalies and no-show scores from the replayed events, which takes a
-  few minutes after a reset.
+  build their invoices, weight anomalies and no-show scores from the replayed events, which takes
+  about ten minutes after a reset (billing waits ten minutes before it issues a replayed draft, so
+  records published on the other topic land on it). Billing in the compose stack issues drafts 48
+  hours after the visit, pays issued invoices a day later and leaves the invoices listed in
+  `services/billing/demo-billing.json` open, so a vet has the last two days' visits to issue and
+  Susan has one invoice per pet to pay. `make seed-documents` (part of `make serve`) stores the
+  sandbox files; `make seed-report` prints what each sandbox, vet and account holds once billing
+  and documents have settled.
+- In the admin portal the sandboxes are listed only under Clinics › Demo clinics; the overview,
+  analytics, campaigns and knowledge views leave them out.
 - `demo_sandboxes` holds the pool and each lease; `demo_sessions` holds the visitor's session, AI
   call count and tour progress. Leases slide while the visitor is active and end after two idle
   hours, or at once with `POST /demo/end`, which the end-to-end suite calls after every test so one
   run does not use up the pool; a new visitor gets the least recently used free sandbox.
-- `make demo-reset` is the nightly reset (cron `0 3 * * *` in UTC on the host).
+- `make demo-reset` is the nightly reset (cron `0 3 * * *` in UTC on the host). Its `make serve`
+  ends with `make seed-campaigns`, which gives every sandbox one campaign sent eight days ago with
+  opens, clicks and reads (see [email.md](email.md#seeded-campaigns)), and `make seed-documents`.
 
 ## Campaigns and email
 
-Dr. Maya Lindqvist manages every sandbox, so the visitor can run campaigns for it: Campaigns →
-Draft with AI → the audience preview lists Sam Rivera and others → send. Switching to Sam shows
-the campaign message in the bell; choosing it opens its link and counts as a click.
+Dr. Mary Johnson manages every sandbox, so the visitor can run campaigns for it: Campaigns →
+Draft with AI → the audience preview lists Susan Davis and others → send. Switching to Susan shows
+the campaign message in the bell; choosing it opens its link and counts as a click. Each sandbox
+already has one campaign, "Senior pet check-ups", sent eight days before the reset with a few opens,
+clicks and reads, so the campaign list and stats are not empty. Its in-app messages are older than
+the bell's seven-day window, so they do not show in the bell.
 
 Visitors see only the in-app messages. The emails (the campaign's, and the appointment
 confirmations, reminders and invoices the sandbox produces) go to Mailpit, where only the operator

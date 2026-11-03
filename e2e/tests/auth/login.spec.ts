@@ -31,7 +31,7 @@ test.describe('seeded credentials', () => {
   });
 
   test('a session survives a reload through the refresh cookie', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.reload();
     await expect(page.getByTestId('vet-shell')).toBeVisible();
   });

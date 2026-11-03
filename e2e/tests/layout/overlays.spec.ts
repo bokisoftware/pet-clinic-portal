@@ -85,7 +85,7 @@ test.describe('layout: overlays', () => {
   });
 
   test('the campaign status filter, the send dialog and the cancel dialog', async ({ browser }) => {
-    const context = await contextFor(browser, 'anaNovak');
+    const context = await contextFor(browser, 'annJames');
     if (wideFonts(test.info())) await widenFonts(context);
     const page = await context.newPage();
     await mockCampaigns(page);

@@ -28,7 +28,7 @@ describe('medication search', () => {
     app.inject({ method: 'GET', url: `/api/v1/medications?${query}`, headers: authHeader(app, user) });
 
   it('finds products by name or active substance, with the pet species first, for vets and owners', async () => {
-    const byName = await search('anaNovak', 'q=metacam&species=dog');
+    const byName = await search('annJames', 'q=metacam&species=dog');
     expect(byName.statusCode).toBe(200);
     const names = byName.json<Medication[]>();
     expect(names.length).toBeGreaterThan(0);
@@ -44,9 +44,9 @@ describe('medication search', () => {
     ).toBe(true);
     expect(bySubstance.length).toBeLessThanOrEqual(15);
 
-    const typo = (await search('anaNovak', 'q=amoxicilin')).json<Medication[]>();
+    const typo = (await search('annJames', 'q=amoxicilin')).json<Medication[]>();
     expect(typo.some((m) => m.activeSubstances.some((s) => /amoxicillin/i.test(s)))).toBe(true);
-    expect((await search('anaNovak', 'q=x')).json()).toEqual([]);
+    expect((await search('annJames', 'q=x')).json()).toEqual([]);
     expect((await search('admin', 'q=meloxicam')).statusCode).toBe(403);
   });
 });

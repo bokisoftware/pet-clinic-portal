@@ -24,7 +24,7 @@ describe('GET /clinics/:slug/availability viewer', () => {
   const firstSlot = async (headers: Record<string, string> = {}) => {
     const res = await app.inject({
       method: 'GET',
-      url: `/api/v1/clinics/${seedClinic('northPaws').slug}/availability?vetUserId=${seedUser('anaNovak').id}&date=2030-01-07&durationMinutes=30`,
+      url: `/api/v1/clinics/${seedClinic('northPaws').slug}/availability?vetUserId=${seedUser('annJames').id}&date=2030-01-07&durationMinutes=30`,
       headers,
     });
     expect(res.statusCode).toBe(200);
@@ -35,7 +35,7 @@ describe('GET /clinics/:slug/availability viewer', () => {
     const anonymous = await firstSlot();
     expect(anonymous).toBe('2030-01-07T09:15:00.000Z');
     expect(await firstSlot(authHeader(app, 'benCarter'))).toBe('2030-01-07T08:15:00.000Z');
-    expect(await firstSlot(authHeader(app, 'weiChen'))).toBe(anonymous);
+    expect(await firstSlot(authHeader(app, 'williamClark'))).toBe(anonymous);
     expect(await firstSlot({ authorization: 'Bearer not-a-token' })).toBe(anonymous);
   });
 

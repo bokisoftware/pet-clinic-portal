@@ -43,7 +43,7 @@
   }
 
   .delta.good {
-    color: var(--mui-palette-success-main);
+    color: var(--mui-palette-success-dark);
   }
 
   .delta.bad {

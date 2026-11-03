@@ -1,6 +1,6 @@
 {% extends "base.html.j2" %}
 {% block content %}
-  <h1>Visit report</h1>
+  <h1>{{ heading }}</h1>
   <p class="subtitle">{{ visit.when }}</p>
   <div class="facts">
     <div class="fact"><span class="label">Patient</span><span class="value">{{ pet.name }}</span></div>

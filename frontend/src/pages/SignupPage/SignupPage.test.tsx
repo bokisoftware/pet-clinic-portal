@@ -54,8 +54,8 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     const { user } = renderSignup();
     await user.type(screen.getByTestId('signup-clinicName-input'), '  Happy Tails ');
     await user.type(screen.getByTestId('signup-address-input'), ' Main 2 ');
-    await user.type(screen.getByTestId('signup-displayName-input'), ' Dr Ana ');
-    await user.type(screen.getByTestId('signup-email-input'), ' ana@test.com ');
+    await user.type(screen.getByTestId('signup-displayName-input'), ' Dr Ann ');
+    await user.type(screen.getByTestId('signup-email-input'), ' ann@test.com ');
     await user.type(screen.getByTestId('signup-password-input'), 'Passw0rd!');
     await user.click(screen.getByTestId('signup-button'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/clinic/today'));
@@ -63,8 +63,8 @@ describe('SignupPage', { timeout: 20_000 }, () => {
       clinicName: 'Happy Tails',
       address: 'Main 2',
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      displayName: 'Dr Ana',
-      email: 'ana@test.com',
+      displayName: 'Dr Ann',
+      email: 'ann@test.com',
       password: 'Passw0rd!',
     });
     expect(getAuthState().user?.email).toBe(managerUser.email);
@@ -88,8 +88,8 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     const { user } = renderSignup();
     await user.type(screen.getByTestId('signup-clinicName-input'), 'Happy Tails');
     await user.type(screen.getByTestId('signup-address-input'), 'Main 2');
-    await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ana');
-    await user.type(screen.getByTestId('signup-email-input'), 'ana@test.com');
+    await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ann');
+    await user.type(screen.getByTestId('signup-email-input'), 'ann@test.com');
     await user.type(screen.getByTestId('signup-password-input'), 'Passw0rd!');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findByText('This email is already registered')).toBeInTheDocument();
@@ -109,8 +109,8 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     const { user } = renderSignup();
     await user.type(screen.getByTestId('signup-clinicName-input'), 'Happy Tails');
     await user.type(screen.getByTestId('signup-address-input'), 'Main 2');
-    await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ana');
-    await user.type(screen.getByTestId('signup-email-input'), 'ana@test.com');
+    await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ann');
+    await user.type(screen.getByTestId('signup-email-input'), 'ann@test.com');
     await user.type(screen.getByTestId('signup-password-input'), 'Passw0rd!');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findByTestId('signup-error')).toHaveTextContent(

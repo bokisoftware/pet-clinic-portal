@@ -35,7 +35,7 @@ describe('admin briefing', () => {
     const ids = new Set(body.facts.map((fact) => fact.id));
     expect([...ids]).toEqual(expect.arrayContaining(['revenue_30d', 'drafts', 'lapsed_clients']));
     expect(body.items.every((item) => item.facts.every((id) => ids.has(id)))).toBe(true);
-    expect((await app.inject({ method: 'GET', url, headers: authHeader(app, 'anaNovak') })).statusCode).toBe(
+    expect((await app.inject({ method: 'GET', url, headers: authHeader(app, 'annJames') })).statusCode).toBe(
       403,
     );
     const missing = await app.inject({

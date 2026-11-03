@@ -1,9 +1,12 @@
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
-from seedgen.catalog import BREEDS, FIRST_NAMES, LAST_NAMES, PET_NAMES, SPECIES_WEIGHTS
+from seedgen.catalog import BREEDS, FIRST_NAMES, LAST_NAMES, SPECIES_WEIGHTS
+from seedgen.content import CHATS, SANDBOX_CAMPAIGN, SANDBOX_CHAT, THREADS
+from seedgen.extras import Extras, Participants
+from seedgen.fixed import SANDBOX_BISCUIT, SANDBOX_MISO
 from seedgen.generate import (
     ANCHOR,
     EMAIL_DOMAIN,
@@ -11,32 +14,36 @@ from seedgen.generate import (
     Generator,
     Hours,
     Ids,
+    OwnerState,
     PetState,
     Vet,
+    clinic_row,
+    person_name,
+    pick_count,
     pick_weighted,
     to_minutes,
 )
+from seedgen.people import DEMO_OWNER, MANAGER, SECOND_VET, UNRELIABLE_OWNER, Person
 
-SANDBOX_COUNT = 40
+SANDBOX_COUNT = 10
 SANDBOX_HISTORY_DAYS = 365
-SANDBOX_RANDOM_OWNERS = 3
+SANDBOX_PETS = 13
+SANDBOX_EVERY_VET_DAYS = 1
+SANDBOX_FUTURE_DAYS = 7
+SANDBOX_THREADS = 3
+SANDBOX_BISCUIT_THREAD = "Weight plan"
 SANDBOX_TIMEZONE = "Europe/London"
+DEMO_CHAT_MINUTES = 2 * 24 * 60 + 5 * 60
+MISO_CHAT_MINUTES = 5 * 24 * 60
 DAILY_HOURS: Hours = {day: ("08:00", "18:00") for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun")}
 PEPPER_OUTCOMES = ("no_show", "completed", "no_show", "no_show", "completed", "no_show", "no_show")
-BISCUIT_WEIGHTS = (12.3, 12.5, 12.4, 12.6, 12.4, 12.5)
 BISCUIT_ANOMALY_KG = 13.8
 
 
-@dataclass(frozen=True)
-class Person:
-    first: str
-    last: str
-
-
-MANAGER = Person("Maya", "Lindqvist")
-SECOND_VET = Person("Tomas", "Ortega")
-DEMO_OWNER = Person("Sam", "Rivera")
-UNRELIABLE_OWNER = Person("Jordan", "Blake")
+@dataclass
+class SandboxPlans:
+    unpaid: list[str] = field(default_factory=list)
+    files: list[dict[str, str]] = field(default_factory=list)
 
 
 SANDBOX_NAMES = (
@@ -50,36 +57,6 @@ SANDBOX_NAMES = (
     "Meadowview Vets",
     "Cedar Park Vets",
     "Lakeside Pet Care",
-    "Northgate Vets",
-    "Elm Street Vets",
-    "Fox Hollow Vets",
-    "Kingsbridge Vets",
-    "Ashford Animal Clinic",
-    "Bramble Vets",
-    "Clover Hill Vets",
-    "Seaview Vets",
-    "Pinewood Vets",
-    "Rosemary Lane Vets",
-    "Stonebridge Vets",
-    "Thistle Vets",
-    "Wren Valley Vets",
-    "Juniper Vets",
-    "Bluebell Vets",
-    "Orchard Road Vets",
-    "Hazelmere Animal Clinic",
-    "Kestrel Vets",
-    "Linden Pet Clinic",
-    "Moorfield Vets",
-    "Nettlebed Vets",
-    "Oak Hill Animal Hospital",
-    "Primrose Vets",
-    "Quayside Vets",
-    "Redbrook Pet Care",
-    "Saltmarsh Vets",
-    "Tanglewood Vets",
-    "Upton Animal Clinic",
-    "Valley Road Vets",
-    "Westbury Vets",
 )
 
 
@@ -105,12 +82,15 @@ class SandboxBuilder:
         self.gen.plans = {self.plan.key: self.plan}
         self.gen.new_clinic_ids = {self.plan.key: ids.next("clinics")}
         self.clinic_id = self.gen.new_clinic_ids[self.plan.key]
+        self.extras = Extras(self.gen)
+        self.campaigns: dict[str, Any] = {}
 
     def email(self, person: Person) -> str:
         return f"{person.first}.{person.last}+demo{self.number:02d}@{EMAIL_DOMAIN}".lower()
 
     def add_vet(self, person: Person, *, manager: bool, specialties: list[str]) -> Vet:
         vet = Vet(self.gen.ids.next("users"), self.plan.key)
+        self.gen.vets_by_clinic[self.plan.key].append(vet)
         self.gen.output["vets"].append(
             {
                 "id": vet.id,
@@ -202,6 +182,7 @@ class SandboxBuilder:
         manager = self.add_vet(MANAGER, manager=True, specialties=["general", "surgery"])
         second = self.add_vet(SECOND_VET, manager=False, specialties=["dermatology", "general"])
         vets = [manager, second]
+        by_role = {"manager": manager, "second": second}
         demo_owner = self.add_owner(DEMO_OWNER)
         biscuit = self.add_pet(
             demo_owner, vets, name="Biscuit", species="dog", breed="Beagle", sex="male", base_kg=12.4
@@ -215,8 +196,18 @@ class SandboxBuilder:
             sex="female",
             base_kg=4.2,
         )
-        self.weight_anomaly(biscuit, manager)
-        self.overdue_vaccination(miso, manager)
+        for pet, script in ((biscuit, SANDBOX_BISCUIT), (miso, SANDBOX_MISO)):
+            for scripted in script:
+                self.gen.book_scripted(pet, by_role[scripted.vet], scripted)
+        self.visit(
+            miso,
+            manager,
+            ANCHOR + timedelta(days=2),
+            "10:30",
+            status="requested",
+            reason="Booster vaccination",
+            lead=1,
+        )
         unreliable = self.add_owner(UNRELIABLE_OWNER)
         pepper = self.add_pet(
             unreliable,
@@ -229,7 +220,16 @@ class SandboxBuilder:
             reliability=0.4,
         )
         self.likely_no_show(pepper, manager)
-        self.random_owners(vets)
+        self.random_owners(vets, SANDBOX_PETS - 3)
+        self.gen.add_recent_activity(self.plan, SANDBOX_EVERY_VET_DAYS, SANDBOX_FUTURE_DAYS)
+        self.extras.add_threads(self.plan, SANDBOX_THREADS)
+        demo = OwnerState(demo_owner[0], demo_owner[1], DEMO_OWNER.first, self.plan.key, lapsed=False)
+        thread = next(t for t in THREADS if t.subject == SANDBOX_BISCUIT_THREAD)
+        self.extras.add_thread(self.plan, thread, Participants(demo, biscuit, manager.id))
+        self.extras.add_chat(self.plan, demo, biscuit, SANDBOX_CHAT, DEMO_CHAT_MINUTES)
+        vaccination_chat = next(c for c in CHATS if self.extras.fits(miso, c) and "vaccination" in c.question)
+        self.extras.add_chat(self.plan, demo, miso, vaccination_chat, MISO_CHAT_MINUTES)
+        self.campaigns = self.extras.sandbox_campaigns(self.plan, manager.id, SANDBOX_CAMPAIGN)
         return {
             "clinicId": self.clinic_id,
             "slug": self.plan.slug,
@@ -239,37 +239,6 @@ class SandboxBuilder:
             "threadPetId": miso.id,
             "anomalyPetId": biscuit.id,
         }
-
-    def weight_anomaly(self, pet: PetState, vet: Vet) -> None:
-        for index, kg in enumerate(BISCUIT_WEIGHTS):
-            day = ANCHOR - timedelta(days=SANDBOX_HISTORY_DAYS - 20 - index * 58)
-            self.visit(pet, vet, day, "10:00", status="completed", reason="Weight check")
-            self.gen.record(pet, vet, day, to_minutes("10:10"), "weight", {"kg": kg})
-        recent = ANCHOR - timedelta(days=3)
-        self.visit(pet, vet, recent, "11:00", status="completed", reason="Weight check", lead=5)
-        self.gen.record(pet, vet, recent, to_minutes("11:10"), "weight", {"kg": BISCUIT_ANOMALY_KG})
-        note = {"text": "Owner reports a bigger appetite over the last month. Recheck weight in four weeks."}
-        self.gen.record(pet, vet, recent, to_minutes("11:12"), "note", note)
-
-    def overdue_vaccination(self, pet: PetState, vet: Vet) -> None:
-        first = ANCHOR - timedelta(days=395)
-        self.visit(pet, vet, first, "09:30", status="completed", reason="Annual vaccination")
-        self.gen.record(pet, vet, first, to_minutes("09:40"), "weight", {"kg": 4.1})
-        due = (ANCHOR - timedelta(days=30)).isoformat()
-        vaccine = {"vaccine": "FVRCP", "nextDueAt": due}
-        self.gen.record(pet, vet, first, to_minutes("09:42"), "vaccination", vaccine)
-        checkup = ANCHOR - timedelta(days=180)
-        self.visit(pet, vet, checkup, "14:00", status="completed", reason="Dental check")
-        self.gen.record(pet, vet, checkup, to_minutes("14:10"), "weight", {"kg": 4.3})
-        self.visit(
-            pet,
-            vet,
-            ANCHOR + timedelta(days=2),
-            "10:30",
-            status="requested",
-            reason="Booster vaccination",
-            lead=1,
-        )
 
     def likely_no_show(self, pet: PetState, vet: Vet) -> None:
         for index, status in enumerate(PEPPER_OUTCOMES):
@@ -288,46 +257,47 @@ class SandboxBuilder:
             lead=60,
         )
 
-    def random_owners(self, vets: list[Vet]) -> None:
+    def random_owners(self, vets: list[Vet], pets: int) -> None:
         rng = self.gen.rng
-        for _ in range(SANDBOX_RANDOM_OWNERS):
-            person = Person(rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES))
-            owner = self.add_owner(person)
-            species = pick_weighted(rng, SPECIES_WEIGHTS)
-            breed, low, high = rng.choice(BREEDS[species])
-            pet = self.add_pet(
-                owner,
-                vets,
-                name=rng.choice(PET_NAMES),
-                species=species,
-                breed=breed,
-                sex=rng.choice(("male", "female")),
-                base_kg=rng.uniform(low, high),
-            )
-            self.gen.add_history(pet, vets)
-            if rng.random() < 0.6:
-                self.gen.add_future_visit(pet, vets)
+        while pets > 0:
+            name = person_name(rng, FIRST_NAMES, LAST_NAMES, self.gen.taken_names)
+            self.gen.taken_names.add(name)
+            first, last = name.split(" ")
+            owner = self.add_owner(Person(first, last))
+            state = OwnerState(owner[0], owner[1], first, self.plan.key, lapsed=False)
+            self.gen.owners_by_clinic[self.plan.key].append(state)
+            count = min(pick_count(rng), pets)
+            pets -= count
+            for _ in range(count):
+                species = pick_weighted(rng, SPECIES_WEIGHTS)
+                breed, low, high = rng.choice(BREEDS[species])
+                pet = self.add_pet(
+                    owner,
+                    vets,
+                    name=self.gen.pet_name(self.plan.key),
+                    species=species,
+                    breed=breed,
+                    sex=rng.choice(("male", "female")),
+                    base_kg=rng.uniform(low, high),
+                )
+                state.pets.append(pet)
+                self.gen.add_history(pet, vets)
 
 
-def generate_sandboxes(manifest: dict[str, Any], seed: int, ids: Ids) -> dict[str, Any]:
+def generate_sandboxes(
+    manifest: dict[str, Any], seed: int, ids: Ids
+) -> tuple[dict[str, Any], list[dict[str, Any]], SandboxPlans]:
     output: dict[str, list[dict[str, Any]]] = defaultdict(list)
     pool: list[dict[str, str]] = []
+    campaigns: list[dict[str, Any]] = []
+    plans = SandboxPlans()
     for number in range(1, SANDBOX_COUNT + 1):
         builder = SandboxBuilder(manifest, seed, ids, number)
         pool.append(builder.build())
-        output["clinics"].append(
-            {
-                "id": builder.clinic_id,
-                "slug": builder.plan.slug,
-                "name": builder.plan.name,
-                "address": builder.plan.address,
-                "timezone": builder.plan.timezone,
-                "openingHours": {
-                    day: None if span is None else {"open": span[0], "close": span[1]}
-                    for day, span in builder.plan.hours.items()
-                },
-            }
-        )
+        campaigns.append(builder.campaigns)
+        plans.unpaid.extend(builder.gen.unpaid)
+        plans.files.extend(builder.gen.files)
+        output["clinics"].append(clinic_row(builder.clinic_id, builder.plan))
         for key, rows in builder.gen.output.items():
             output[key].extend(rows)
-    return {"anchor": ANCHOR.isoformat(), "pool": pool, **output}
+    return {"anchor": ANCHOR.isoformat(), "pool": pool, **output}, campaigns, plans

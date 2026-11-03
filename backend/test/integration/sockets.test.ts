@@ -89,11 +89,11 @@ describe('Socket.IO notifications', () => {
   });
 
   it('pushes go to the recipient only: another vet’s socket stays silent', async () => {
-    const ana = client(tokenFor(app, 'anaNovak'));
-    await waitFor(ana, 'connect');
-    let anaGotNew = false;
-    ana.on('notification:new', () => {
-      anaGotNew = true;
+    const ann = client(tokenFor(app, 'annJames'));
+    await waitFor(ann, 'connect');
+    let annGotNew = false;
+    ann.on('notification:new', () => {
+      annGotNew = true;
     });
     const res = await app.inject({
       method: 'POST',
@@ -102,6 +102,6 @@ describe('Socket.IO notifications', () => {
     });
     expect(res.statusCode).toBe(200);
     await new Promise((r) => setTimeout(r, 300));
-    expect(anaGotNew).toBe(false);
+    expect(annGotNew).toBe(false);
   });
 });

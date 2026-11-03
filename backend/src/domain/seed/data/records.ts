@@ -59,7 +59,7 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       id: id('maxRabies'),
       petId: max,
       clinicId: north,
-      authorUserId: user('anaNovak'),
+      authorUserId: user('annJames'),
       kind: 'vaccination',
       occurredAt: at(-360),
       data: { vaccine: 'Rabies', nextDueAt: dateOnly(at(5)) },
@@ -68,7 +68,7 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       id: id('maxDhpp'),
       petId: max,
       clinicId: north,
-      authorUserId: user('anaNovak'),
+      authorUserId: user('annJames'),
       kind: 'vaccination',
       occurredAt: at(-300),
       data: { vaccine: 'DHPP', nextDueAt: dateOnly(at(65)) },
@@ -77,7 +77,7 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       id: id('maxVisit'),
       petId: max,
       clinicId: north,
-      authorUserId: user('anaNovak'),
+      authorUserId: user('annJames'),
       kind: 'visit',
       occurredAt: at(-14),
       data: {
@@ -86,7 +86,7 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
         followUpAt: dateOnly(at(14)),
       },
       summary:
-        'Max has a mild outer-ear infection (otitis externa). Dr. Novak prescribed ear drops: 5 drops in each ear, twice a day, for 7 days. Keep his ears dry after swimming and come back in two weeks so we can check they have cleared up.',
+        'Max has a mild outer-ear infection (otitis externa). Dr. James prescribed ear drops: 5 drops in each ear, twice a day, for 7 days. Keep his ears dry after swimming and come back in two weeks so we can check they have cleared up.',
     },
     {
       id: id('maxNote'),
@@ -137,7 +137,7 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       id: id('rockyRabies'),
       petId: rocky,
       clinicId: south,
-      authorUserId: user('weiChen'),
+      authorUserId: user('williamClark'),
       kind: 'vaccination',
       occurredAt: at(-358),
       data: { vaccine: 'Rabies', nextDueAt: dateOnly(at(8)) },
@@ -146,7 +146,7 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
       id: id('rockyVisit'),
       petId: rocky,
       clinicId: south,
-      authorUserId: user('weiChen'),
+      authorUserId: user('williamClark'),
       kind: 'visit',
       occurredAt: at(-40),
       data: {
@@ -156,7 +156,7 @@ export function recordRows(m: Manifest, now: Date): NewRecord[] {
         ],
       },
       summary:
-        'Rocky strained a muscle in his left front leg. Dr. Chen prescribed a short course of anti-inflammatory tablets (one a day with food for 5 days) and rest: short lead walks only, no jumping, for two weeks.',
+        'Rocky strained a muscle in his left front leg. Dr. Clark prescribed a short course of anti-inflammatory tablets (one a day with food for 5 days) and rest: short lead walks only, no jumping, for two weeks.',
     },
     {
       id: id('biscuitWeight'),

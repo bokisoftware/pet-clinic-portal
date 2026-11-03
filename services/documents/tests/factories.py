@@ -273,7 +273,7 @@ def report_data(**over: Any) -> dict[str, Any]:
             "email": "mia@test.com",
             "phone": "+49 30 1",
         },
-        "vet": {"id": str(VET_USER_ID), "displayName": "Dr. Ana Novak"},
+        "vet": {"id": str(VET_USER_ID), "displayName": "Dr. Ann James"},
         "records": [
             {
                 "kind": "visit",

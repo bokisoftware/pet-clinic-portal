@@ -10,7 +10,7 @@ namespace Billing.UnitTests.Support;
 
 internal sealed class BillingHarness
 {
-    public BillingHarness(BillingOptions? options = null, DateTimeOffset? now = null)
+    public BillingHarness(BillingOptions? options = null, DateTimeOffset? now = null, DemoPaymentPlan? demoPlan = null)
     {
         Clock = new FakeTimeProvider(now ?? new DateTimeOffset(2026, 10, 31, 12, 0, 0, TimeSpan.Zero));
         var provisioner = new PriceListProvisioner(Store);
@@ -19,7 +19,11 @@ internal sealed class BillingHarness
             new AppointmentBillingHandler(Store, provisioner, Clock),
             new RecordBillingHandler(Store, Clock),
             Clock);
-        Scheduler = new InvoiceScheduler(Store, Options.Create(options ?? new BillingOptions()), Clock);
+        Scheduler = new InvoiceScheduler(
+            Store,
+            Options.Create(options ?? new BillingOptions()),
+            demoPlan ?? DemoPaymentPlan.None,
+            Clock);
         Commands = new InvoiceCommandService(Store, Clock);
         PriceLists = new PriceListService(Store, Clock);
     }

@@ -21,7 +21,7 @@ describe('patients API (vet, admin)', () => {
     const res = await app.inject({
       method: 'GET',
       url: '/api/v1/patients',
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(res.statusCode).toBe(200);
     const names = res
@@ -74,7 +74,7 @@ describe('patients API (vet, admin)', () => {
         await app.inject({
           method: 'GET',
           url: `/api/v1/patients/${max}`,
-          headers: authHeader(app, 'weiChen'),
+          headers: authHeader(app, 'williamClark'),
         })
       ).statusCode,
     ).toBe(404);
@@ -111,13 +111,13 @@ describe('patients API (vet, admin)', () => {
     const hidden = await app.inject({
       method: 'GET',
       url: '/api/v1/patients',
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(hidden.json().map((r: { pet: { name: string } }) => r.pet.name)).toEqual([seedPet('luna').name]);
     const shown = await app.inject({
       method: 'GET',
       url: '/api/v1/patients?includeArchived=true',
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(shown.json()).toHaveLength(2);
   });

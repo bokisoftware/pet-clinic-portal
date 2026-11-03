@@ -133,8 +133,9 @@ services:
     environment:
       ConnectionStrings__Billing: Host=db;Database=billing;Username=pet_portal;Password=pet_portal
       Kafka__BootstrapServers: kafka:9092
-      Billing__AutoIssueAfterHours: "24"
-      Billing__AutoPayIssuedOlderThanDays: "${BILLING_AUTO_PAY_DAYS:-21}"
+      Billing__AutoIssueAfterHours: "48"
+      Billing__AutoPayIssuedOlderThanDays: "${BILLING_AUTO_PAY_DAYS:-1}"
+      Billing__DemoPlanPath: /app/demo-billing.json
     expose: ["8080"]
     healthcheck:
       test: ["CMD", "dotnet", "Billing.Api.dll", "--health"]

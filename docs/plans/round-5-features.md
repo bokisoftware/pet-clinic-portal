@@ -37,7 +37,7 @@ Messaging stays in the Node api, which already owns realtime (socket.io) and not
 - The admin login accepts a vet who is also an admin; the clinic login accepts the same person as
   a vet. The shell's account menu switches between the clinic and the admin console.
 - Admin console: an Administrators page (grant to a vet by email, revoke; never the last admin).
-- Seed: Ana Novak is also an admin.
+- Seed: Ann James is also an admin.
 
 ## Phase 2: time zones and formats per person
 

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { CreateStaffInput, UpdateStaffInput } from '../../../../../api/types';
 import { clearSession, setSession } from '../../../../../auth/store';
-import { northPaws, southTails, team, vetAna } from '../../../../../test-utils/admin-fixtures';
+import { northPaws, southTails, team, vetAnn } from '../../../../../test-utils/admin-fixtures';
 import { adminUser } from '../../../../../test-utils/fixtures';
 import { setPhone } from '../../../../../test-utils/media';
 import { server } from '../../../../../test-utils/msw';
@@ -44,11 +44,11 @@ describe('TeamTab', () => {
       http.patch('/api/v1/clinics/:id/staff/:userId', async ({ request, params }) => {
         const body = (await request.json()) as UpdateStaffInput;
         calls.push({ method: 'update', userId: String(params['userId']), body });
-        return HttpResponse.json({ ...vetAna, ...body });
+        return HttpResponse.json({ ...vetAnn, ...body });
       }),
       http.post('/api/v1/clinics/:id/staff/:userId/deactivate', ({ params }) => {
         calls.push({ method: 'deactivate', userId: String(params['userId']) });
-        return HttpResponse.json({ ...vetAna, isActive: false });
+        return HttpResponse.json({ ...vetAnn, isActive: false });
       }),
     );
   });
@@ -60,13 +60,13 @@ describe('TeamTab', () => {
   it('lists the team by name with role, specialties and status', async () => {
     renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
-    expect(names()).toEqual(['Dr Ana Vet', 'Dr Marko Manager', 'Dr Zoran Former']);
-    expect(within(rowOf('Ana')).getByTestId('staff-role')).toHaveTextContent('Vet');
-    expect(rowOf('Ana')).toHaveTextContent('surgery, dentistry');
-    expect(within(rowOf('Marko')).getByTestId('staff-role')).toHaveTextContent('Manager');
-    expect(rowOf('Marko')).toHaveTextContent('–');
-    expect(within(rowOf('Zoran')).getByTestId('staff-status')).toHaveTextContent('inactive');
-    expect(within(rowOf('Zoran')).queryByTestId('staff-actions-button')).not.toBeInTheDocument();
+    expect(names()).toEqual(['Dr Ann Vet', 'Dr George Former', 'Dr Mark Manager']);
+    expect(within(rowOf('Ann')).getByTestId('staff-role')).toHaveTextContent('Vet');
+    expect(rowOf('Ann')).toHaveTextContent('surgery, dentistry');
+    expect(within(rowOf('Mark')).getByTestId('staff-role')).toHaveTextContent('Manager');
+    expect(rowOf('Mark')).toHaveTextContent('–');
+    expect(within(rowOf('George')).getByTestId('staff-status')).toHaveTextContent('inactive');
+    expect(within(rowOf('George')).queryByTestId('staff-actions-button')).not.toBeInTheDocument();
   });
 
   it('filters by role and status and says when nothing matches', async () => {
@@ -74,13 +74,13 @@ describe('TeamTab', () => {
     await screen.findAllByTestId('staff-item');
     await user.click(screen.getByTestId('role-filter'));
     await user.click(screen.getByRole('menuitem', { name: 'Manager' }));
-    expect(names()).toEqual(['Dr Marko Manager']);
+    expect(names()).toEqual(['Dr Mark Manager']);
     await user.click(screen.getByTestId('status-filter'));
     await user.click(screen.getByRole('menuitem', { name: 'Inactive' }));
     expect(await screen.findByTestId('team-table-empty')).toHaveTextContent('No vets match.');
     await user.click(screen.getByTestId('role-filter'));
     await user.click(screen.getByTestId('role-filter-all'));
-    expect(names()).toEqual(['Dr Zoran Former']);
+    expect(names()).toEqual(['Dr George Former']);
   });
 
   it('says the clinic has no vets yet when the team is empty', async () => {
@@ -103,7 +103,7 @@ describe('TeamTab', () => {
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
     await user.click(screen.getByTestId('create-staff-button'));
-    await user.type(screen.getByTestId('staff-name-input'), 'Dr Nina New');
+    await user.type(screen.getByTestId('staff-name-input'), 'Dr Nancy New');
     await user.type(screen.getByTestId('staff-email-input'), 'nina@test.com');
     await user.type(screen.getByTestId('staff-password-input'), 'Passw0rd!long');
     await user.type(screen.getByTestId('staff-specialties-input'), 'exotics, birds');
@@ -112,7 +112,7 @@ describe('TeamTab', () => {
     expect(calls[0]).toEqual({
       method: 'create',
       body: {
-        displayName: 'Dr Nina New',
+        displayName: 'Dr Nancy New',
         email: 'nina@test.com',
         password: 'Passw0rd!long',
         specialties: ['exotics', 'birds'],
@@ -130,32 +130,32 @@ describe('TeamTab', () => {
   it('edits a vet’s name and specialties', async () => {
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
-    await user.click(within(rowOf('Ana')).getByTestId('staff-actions-button'));
+    await user.click(within(rowOf('Ann')).getByTestId('staff-actions-button'));
     await user.click(await screen.findByTestId('edit-staff-button'));
     const name = await screen.findByTestId('staff-name-input');
-    expect(name).toHaveValue('Dr Ana Vet');
+    expect(name).toHaveValue('Dr Ann Vet');
     await user.clear(name);
-    await user.type(name, 'Dr Ana Vetovic');
+    await user.type(name, 'Dr Ann Baker');
     await user.click(screen.getByTestId('save-staff-button'));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0]).toEqual({
       method: 'update',
-      userId: vetAna.id,
-      body: { displayName: 'Dr Ana Vetovic', specialties: ['surgery', 'dentistry'] },
+      userId: vetAnn.id,
+      body: { displayName: 'Dr Ann Baker', specialties: ['surgery', 'dentistry'] },
     });
   });
 
   it('promotes a vet to manager after confirming', async () => {
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
-    await user.click(within(rowOf('Ana')).getByTestId('staff-actions-button'));
+    await user.click(within(rowOf('Ann')).getByTestId('staff-actions-button'));
     expect(await screen.findByTestId('toggle-manager-button')).toHaveTextContent('Make manager');
     await user.click(screen.getByTestId('toggle-manager-button'));
     const dialog = await screen.findByTestId('manager-dialog');
-    expect(dialog).toHaveTextContent('Make Dr Ana Vet a manager?');
+    expect(dialog).toHaveTextContent('Make Dr Ann Vet a manager?');
     await user.click(within(dialog).getByTestId('confirm-button'));
     await waitFor(() =>
-      expect(calls).toEqual([{ method: 'update', userId: vetAna.id, body: { isManager: true } }]),
+      expect(calls).toEqual([{ method: 'update', userId: vetAnn.id, body: { isManager: true } }]),
     );
     await waitFor(() => expect(screen.queryByTestId('manager-dialog')).not.toBeInTheDocument());
   });
@@ -171,10 +171,10 @@ describe('TeamTab', () => {
     );
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
-    await user.click(within(rowOf('Marko')).getByTestId('staff-actions-button'));
+    await user.click(within(rowOf('Mark')).getByTestId('staff-actions-button'));
     await user.click(await screen.findByTestId('toggle-manager-button'));
     const dialog = await screen.findByTestId('manager-dialog');
-    expect(dialog).toHaveTextContent('Remove Dr Marko Manager as manager?');
+    expect(dialog).toHaveTextContent('Remove Dr Mark Manager as manager?');
     await user.click(within(dialog).getByTestId('confirm-button'));
     expect(await within(dialog).findByTestId('confirm-error')).toHaveTextContent(
       'A clinic needs at least one manager',
@@ -186,19 +186,19 @@ describe('TeamTab', () => {
   it('deactivates a vet after confirming', async () => {
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
-    await user.click(within(rowOf('Ana')).getByTestId('staff-actions-button'));
+    await user.click(within(rowOf('Ann')).getByTestId('staff-actions-button'));
     await user.click(await screen.findByTestId('deactivate-staff-button'));
     const dialog = await screen.findByTestId('confirm-dialog');
-    expect(dialog).toHaveTextContent('Deactivate Dr Ana Vet?');
+    expect(dialog).toHaveTextContent('Deactivate Dr Ann Vet?');
     await user.click(within(dialog).getByTestId('confirm-button'));
-    await waitFor(() => expect(calls).toEqual([{ method: 'deactivate', userId: vetAna.id }]));
+    await waitFor(() => expect(calls).toEqual([{ method: 'deactivate', userId: vetAnn.id }]));
   });
 
   it('shows members as cards with their menu on a phone', async () => {
     setPhone(true);
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     const cards = await screen.findAllByTestId('staff-item');
-    expect(cards[0]).toHaveTextContent('Vet · ana@test.com');
+    expect(cards[0]).toHaveTextContent('Vet · ann@test.com');
     await user.click(within(cards[0]!).getByTestId('staff-actions-button'));
     expect(await screen.findByTestId('edit-staff-button')).toBeInTheDocument();
   });

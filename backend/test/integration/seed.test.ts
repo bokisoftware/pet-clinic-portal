@@ -38,10 +38,15 @@ describe('seed runner', () => {
 
   it('loads the generated demo data on top of the fixtures without double-booking any vet', async () => {
     const result = await runSeed(app.deps.db, new FakeProvider());
-    expect(result.appointments).toBeGreaterThan(3000);
-    expect(result.records).toBeGreaterThan(5000);
-    expect(result.clinics).toBe(44);
-    expect(result.demo_sandboxes).toBe(40);
+    expect(result.appointments).toBeGreaterThan(800);
+    expect(result.appointments).toBeLessThan(1300);
+    expect(result.records).toBeGreaterThan(1500);
+    expect(result.clinics).toBe(14);
+    expect(result.conversations).toBeGreaterThan(55);
+    expect(result.assistant_conversations).toBeGreaterThan(35);
+    expect(result.assistant_messages).toBe(result.assistant_conversations * 2);
+    expect(result.notifications).toBeGreaterThan(150);
+    expect(result.demo_sandboxes).toBe(10);
     const overlaps = await app.deps.db.execute(sql`
       select count(*)::int as n from appointments a
       join appointments b on a.vet_user_id = b.vet_user_id and a.id < b.id
@@ -51,7 +56,7 @@ describe('seed runner', () => {
     const managers = await app.deps.db.execute(
       sql`select count(distinct clinic_id)::int as n from users where is_manager and role = 'vet'`,
     );
-    expect(managers.rows[0]).toEqual({ n: 44 });
+    expect(managers.rows[0]).toEqual({ n: 14 });
     const sandboxStates = await app.deps.db.execute(sql`
       select
         count(*) filter (where exists (
@@ -65,7 +70,7 @@ describe('seed runner', () => {
         count(*) filter (where exists (
           select 1 from conversations c where c.clinic_id = s.clinic_id and c.status = 'open'))::int as threads
       from demo_sandboxes s`);
-    expect(sandboxStates.rows[0]).toEqual({ requested: 40, soon: 40, overdue: 40, threads: 40 });
+    expect(sandboxStates.rows[0]).toEqual({ requested: 10, soon: 10, overdue: 10, threads: 10 });
     const [sandboxVet] = await app.deps.db
       .execute<{ email: string }>(
         sql`select u.email from demo_sandboxes s join users u on u.id = s.vet_user_id limit 1`,
@@ -81,6 +86,45 @@ describe('seed runner', () => {
       sql`select count(*)::int as n from appointments where status in ('completed', 'no_show') and starts_at > now()`,
     );
     expect(futureHistory.rows[0]).toEqual({ n: 0 });
+    const perClinic = await app.deps.db.execute<{ pets: number; appointments: number; threads: number }>(sql`
+      select
+        (select count(*) from pets p where p.clinic_id = c.id)::int as pets,
+        (select count(*) from appointments a where a.clinic_id = c.id)::int as appointments,
+        (select count(*) from conversations t where t.clinic_id = c.id)::int as threads
+      from clinics c where not exists (select 1 from demo_sandboxes s where s.clinic_id = c.id)`);
+    expect(perClinic.rows).toHaveLength(4);
+    for (const row of perClinic.rows) {
+      expect(row.pets).toBe(14);
+      expect(row.appointments).toBeLessThan(100);
+      expect(row.threads).toBeGreaterThanOrEqual(5);
+      expect(row.threads).toBeLessThanOrEqual(8);
+    }
+    const sandboxThreads = await app.deps.db.execute(sql`
+      select count(*)::int as n from demo_sandboxes s
+      where (select count(*) from conversations c where c.clinic_id = s.clinic_id) = 5`);
+    expect(sandboxThreads.rows[0]).toEqual({ n: 10 });
+    const chats = await app.deps.db.execute(sql`
+      select count(*)::int as n from assistant_messages where role = 'assistant' and jsonb_array_length(citations) = 0`);
+    expect(chats.rows[0]).toEqual({ n: 0 });
+    for (const [key, u] of Object.entries(loadManifest().users)) {
+      const [row] = await app.deps.db
+        .select({ n: count() })
+        .from(schema.notifications)
+        .where(and(eq(schema.notifications.recipientUserId, u.id), isNull(schema.notifications.readAt)));
+      expect(row?.n, key).toBe(u.expectedUnread);
+    }
+    const kinds = await app.deps.db.execute<{ kind: string }>(
+      sql`select distinct kind::text as kind from notifications order by 1`,
+    );
+    expect(kinds.rows.map((r) => r.kind)).toEqual(
+      expect.arrayContaining([
+        'appointment.completed',
+        'appointment.confirmed',
+        'appointment.requested',
+        'message.received',
+        'vaccination.due',
+      ]),
+    );
     await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false });
   }, 60_000);
 

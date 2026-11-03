@@ -56,7 +56,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
           conversation(OTHER_CONVERSATION_ID, {
             subject: 'Vaccines',
             pet: null,
-            owner: { id: 'o2', displayName: 'Petar' },
+            owner: { id: 'o2', displayName: 'Peter' },
           }),
         ];
         return HttpResponse.json(query.get('status') === 'closed' ? [] : rows);
@@ -74,7 +74,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
         return HttpResponse.json(current.messages, { status: 201 });
       }),
       http.post('/api/v1/conversations/:id/draft-reply', () =>
-        HttpResponse.json({ draft: 'Head shaking can mean the ear is still sore. Book a recheck. Ana' }),
+        HttpResponse.json({ draft: 'Head shaking can mean the ear is still sore. Book a recheck. Ann' }),
       ),
       http.post('/api/v1/conversations/:id/quick-replies', () =>
         HttpResponse.json({ suggestions: ['Could you send a photo of the ear?'] }),
@@ -140,7 +140,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
     await user.click(screen.getByTestId('draft-reply-button'));
     await waitFor(() =>
       expect(screen.getByTestId('reply-input')).toHaveValue(
-        'Head shaking can mean the ear is still sore. Book a recheck. Ana',
+        'Head shaking can mean the ear is still sore. Book a recheck. Ann',
       ),
     );
     await user.clear(screen.getByTestId('reply-input'));

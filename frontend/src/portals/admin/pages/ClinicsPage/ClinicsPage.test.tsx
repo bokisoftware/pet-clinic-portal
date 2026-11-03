@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import type { Clinic, CreateClinicInput } from '../../../../api/types';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
-import { adminClinics, northPaws, southTails, team } from '../../../../test-utils/admin-fixtures';
+import { adminClinics, demoClinic, northPaws, southTails, team } from '../../../../test-utils/admin-fixtures';
 import { adminUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
@@ -32,7 +32,7 @@ describe('ClinicsPage', () => {
     setPhone(false);
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinics)),
+      http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])),
       http.get('/api/v1/clinics/:id/team', ({ params }) =>
         HttpResponse.json(params['id'] === northPaws.id ? team : []),
       ),
@@ -58,6 +58,29 @@ describe('ClinicsPage', () => {
     expect(within(rows[1]!).getByTestId('clinic-status')).toHaveTextContent('inactive');
     await waitFor(() => expect(within(rows[0]!).getByText('2')).toBeInTheDocument());
     expect(within(rows[1]!).getByText('0')).toBeInTheDocument();
+  });
+
+  it('keeps the demo clinics out of the main list and shows them on their own tab', async () => {
+    const { user } = renderPage();
+    await screen.findAllByTestId('clinic-item');
+    expect(screen.queryByText('Willow Lane Vets')).not.toBeInTheDocument();
+    expect(screen.getByTestId('clinics-tab')).toHaveTextContent('Clinics (2)');
+    expect(screen.getByTestId('demo-clinics-tab')).toHaveTextContent('Demo clinics (1)');
+    expect(screen.queryByTestId('demo-clinics-note')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('demo-clinics-tab'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics?view=demo'));
+    const rows = screen.getAllByTestId('clinic-item');
+    expect(rows.map((row) => within(row).getByTestId('clinic-link').textContent)).toEqual([
+      'Willow Lane Vets',
+    ]);
+    expect(screen.getByTestId('demo-clinics-note')).toHaveTextContent('Try the demo');
+    await user.click(screen.getByTestId('clinics-tab'));
+    await waitFor(() => expect(screen.getAllByTestId('clinic-item')).toHaveLength(2));
+  });
+
+  it('opens on the demo clinics tab from the URL', async () => {
+    renderPage('/admin/clinics?view=demo&q=nowhere');
+    expect(await screen.findByTestId('clinics-table-empty')).toHaveTextContent('No demo clinics match.');
   });
 
   it('narrows the list by the search box and keeps the query in the URL', async () => {
@@ -133,7 +156,7 @@ describe('ClinicsPage', () => {
     );
     const { user } = renderPage();
     expect(await screen.findByText('Clinics could not be loaded.')).toBeInTheDocument();
-    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinics)));
+    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])));
     await user.click(screen.getByTestId('retry-button'));
     expect(await screen.findAllByTestId('clinic-item')).toHaveLength(2);
   });

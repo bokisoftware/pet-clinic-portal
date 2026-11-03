@@ -36,9 +36,9 @@ def test_valid_snippets_pass_and_bad_ones_name_the_problem() -> None:
 async def test_snippets_escape_html_and_keep_line_breaks() -> None:
     rendered, blank, missing = await render_snippets(
         ["<b>Hi</b> {{ owner.name }}\n\n{{ vet.name }}", "   ", "{{ pet.missing }}x"],
-        {"owner": {"name": "<Mia>"}, "vet": {"name": "Ana"}, "pet": {}},
+        {"owner": {"name": "<Mia>"}, "vet": {"name": "Ann"}, "pet": {}},
     )
-    assert rendered == Markup("&lt;b&gt;Hi&lt;/b&gt; &lt;Mia&gt;<br><br>Ana")
+    assert rendered == Markup("&lt;b&gt;Hi&lt;/b&gt; &lt;Mia&gt;<br><br>Ann")
     assert blank == Markup("")
     assert missing == Markup("x")
 

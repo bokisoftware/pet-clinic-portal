@@ -176,10 +176,10 @@ examples, tracking and troubleshooting: [docs/email.md](../email.md).
 ## Demo flow to support
 
 Start the demo (manager vet) → Campaigns → "Draft with AI": "remind owners whose vaccination is due"
-→ preview shows Sam Rivera and others → send → switch to Sam → bell shows the message; the email is
+→ preview shows Susan Davis and others → send → switch to Susan → bell shows the message; the email is
 in Mailpit (opening it there loads the pixel, its "Book a visit" goes through the click redirect) →
 switch back → the campaign shows one open and one click. The platform test reads the email from
-Mailpit's API in the test runner, fetches the pixel, opens the button's tracking link in Sam's
+Mailpit's API in the test runner, fetches the pixel, opens the button's tracking link in Susan's
 browser and checks the stats.
 
 ## Gates

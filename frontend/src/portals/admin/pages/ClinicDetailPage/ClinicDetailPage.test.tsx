@@ -6,6 +6,7 @@ import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import {
   adminClinics,
+  demoClinic,
   forecast,
   northPaws,
   noShowStats,
@@ -127,6 +128,14 @@ describe('ClinicDetailPage', () => {
     expect(await screen.findByTestId('clinic-name')).toHaveTextContent('North Paws');
   });
 
+  it('leads a demo clinic back to the demo clinics tab', async () => {
+    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])));
+    renderPage('', toShortId(demoClinic.id));
+    expect(await screen.findByTestId('clinic-name')).toHaveTextContent('Willow Lane Vets');
+    expect(screen.getByTestId('back-to-clinics-link')).toHaveAttribute('href', '/admin/clinics?view=demo');
+    expect(screen.getByTestId('back-to-clinics-link')).toHaveTextContent('Demo clinics');
+  });
+
   it('says so when no clinic has the id', async () => {
     renderPage('', 'nope');
     expect(await screen.findByText('No clinic with this id.')).toBeInTheDocument();
@@ -146,7 +155,7 @@ describe('ClinicDetailPage', () => {
     const byStatus = within(activity).getAllByTestId('activity-by-status-row');
     expect(byStatus.map((row) => row.textContent)).toEqual(['completed2', 'no show1']);
     const byVet = within(activity).getAllByTestId('activity-by-vet-row');
-    expect(byVet.map((row) => row.textContent)).toEqual(['Dr Ana Vet2', 'Dr Marko Manager1']);
+    expect(byVet.map((row) => row.textContent)).toEqual(['Dr Ann Vet2', 'Dr Mark Manager1']);
 
     const revenuePanel = screen.getByTestId('revenue-panel');
     expect(

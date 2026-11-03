@@ -153,7 +153,7 @@ describe('pet photos', () => {
     const asAna = await app.inject({
       method: 'GET',
       url: `/api/v1/patients/${max}/photo`,
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(asAna.statusCode).toBe(200);
     expect(asAna.headers['content-type']).toBe('image/avif');
@@ -161,7 +161,7 @@ describe('pet photos', () => {
     const asWei = await app.inject({
       method: 'GET',
       url: `/api/v1/patients/${max}/photo`,
-      headers: authHeader(app, 'weiChen'),
+      headers: authHeader(app, 'williamClark'),
     });
     expect(asWei.statusCode).toBe(404);
 
@@ -176,7 +176,7 @@ describe('pet photos', () => {
     const vetReplaces = await app.inject({
       method: 'PUT',
       url: `/api/v1/patients/${max}/photo`,
-      headers: { ...authHeader(app, 'anaNovak'), ...upload.headers },
+      headers: { ...authHeader(app, 'annJames'), ...upload.headers },
       payload: upload.payload,
     });
     expect(vetReplaces.statusCode).toBe(200);

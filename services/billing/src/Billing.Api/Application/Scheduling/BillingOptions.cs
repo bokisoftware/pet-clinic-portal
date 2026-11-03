@@ -10,6 +10,8 @@ public sealed class BillingOptions
 
     public int? AutoPayIssuedOlderThanDays { get; set; }
 
+    public string? DemoPlanPath { get; set; }
+
     public int SchedulerIntervalSeconds { get; set; } = 60;
 
     public int SchedulerBatchSize { get; set; } = 200;

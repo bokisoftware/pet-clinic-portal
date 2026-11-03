@@ -43,7 +43,7 @@ test.describe('accessibility: vet portal', () => {
 test.describe('accessibility: campaigns of a clinic manager', () => {
   for (const target of MANAGER)
     test(target.key, async ({ browser }) => {
-      const context = await contextFor(browser, 'anaNovak');
+      const context = await contextFor(browser, 'annJames');
       const page = await context.newPage();
       await mockCampaigns(page);
       await audit(page, target);

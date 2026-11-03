@@ -15,7 +15,7 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
     {
       target: null,
       title: 'Welcome to the clinic portal',
-      body: 'You are Dr. Maya Lindqvist, the manager of this clinic. Here is where everything lives.',
+      body: 'You are Dr. Mary Johnson, the manager of this clinic. Here is where everything lives.',
     },
     {
       target: nav('nav-today'),
@@ -57,14 +57,14 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
       target: '[data-testid="demo-switch-button"]',
       demoOnly: true,
       title: 'Play the pet owner',
-      body: 'Switch to Sam Rivera, who owns Biscuit and Miso, to see the clinic from the other side.',
+      body: 'Switch to Susan Davis, who owns Biscuit and Miso, to see the clinic from the other side.',
     },
   ],
   owner: [
     {
       target: null,
       title: 'Welcome to the pet owner portal',
-      body: 'You are Sam Rivera. Biscuit and Miso are registered at this clinic.',
+      body: 'You are Susan Davis. Biscuit and Miso are registered at this clinic.',
     },
     {
       target: nav('nav-home'),

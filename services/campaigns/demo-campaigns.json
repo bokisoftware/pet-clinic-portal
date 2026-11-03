@@ -1,0 +1,476 @@
+{
+  "clinics": [
+    {
+      "clinicId": "00000000-0000-4000-8000-000100000001",
+      "createdBy": "00000000-0000-4000-8000-000200000002",
+      "campaigns": [
+        {
+          "name": "Dental health month",
+          "subject": "Free dental check for North Paws Veterinary Clinic patients this month",
+          "body": "Bad breath, red gums and dropping food are often the first signs of a sore mouth.\n\nOur vets check teeth for free at any visit this month. Book a time that suits you and bring any questions about brushing or dental chews.",
+          "ctaLabel": "Book a dental check",
+          "ctaUrl": "/portal/north-paws/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 9,
+          "engagement": {
+            "emailOpened": 0.5,
+            "emailClicked": 0.18,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 1
+          }
+        },
+        {
+          "name": "Vaccinations due",
+          "subject": "Your pet's vaccination is due soon",
+          "body": "Our records show a vaccination coming up for your pet.\n\nBoosters keep the protection going. Book a short visit and we will check everything else while you are here.",
+          "ctaLabel": "Book the vaccination",
+          "ctaUrl": "/portal/north-paws/appointments/new",
+          "audience": {
+            "vaccinationDue": true
+          },
+          "inApp": true,
+          "email": true,
+          "state": "scheduled",
+          "daysAhead": 3
+        },
+        {
+          "name": "We miss you",
+          "subject": "It has been a while since your last visit",
+          "body": "A yearly check-up catches small problems before they become big ones.\n\nBook a check-up and we will look at weight, teeth, skin and vaccinations in one visit.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/north-paws/appointments/new",
+          "audience": {
+            "noVisitForMonths": 12
+          },
+          "inApp": true,
+          "email": true,
+          "state": "draft",
+          "daysAgo": 2
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000100000002",
+      "createdBy": "00000000-0000-4000-8000-000200000004",
+      "campaigns": [
+        {
+          "name": "Flea and tick reminder",
+          "subject": "Fleas are active all year",
+          "body": "Warm homes keep fleas going in every season, and ticks are out on any mild day.\n\nA monthly treatment keeps your pet and your home free of them. Ask us which product suits your pet at the next visit.",
+          "ctaLabel": "Book a visit",
+          "ctaUrl": "/portal/south-tails/appointments/new",
+          "audience": {
+            "species": [
+              "dog",
+              "cat"
+            ]
+          },
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 10,
+          "engagement": {
+            "emailOpened": 0.5,
+            "emailClicked": 0.18,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 1
+          }
+        },
+        {
+          "name": "Vaccinations due",
+          "subject": "Your pet's vaccination is due soon",
+          "body": "Our records show a vaccination coming up for your pet.\n\nBoosters keep the protection going. Book a short visit and we will check everything else while you are here.",
+          "ctaLabel": "Book the vaccination",
+          "ctaUrl": "/portal/south-tails/appointments/new",
+          "audience": {
+            "vaccinationDue": true
+          },
+          "inApp": true,
+          "email": true,
+          "state": "scheduled",
+          "daysAhead": 4
+        },
+        {
+          "name": "We miss you",
+          "subject": "It has been a while since your last visit",
+          "body": "A yearly check-up catches small problems before they become big ones.\n\nBook a check-up and we will look at weight, teeth, skin and vaccinations in one visit.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/south-tails/appointments/new",
+          "audience": {
+            "noVisitForMonths": 12
+          },
+          "inApp": true,
+          "email": true,
+          "state": "draft",
+          "daysAgo": 2
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000001",
+      "createdBy": "00000000-0000-4000-8000-000210000001",
+      "campaigns": [
+        {
+          "name": "Dental health month",
+          "subject": "Free dental check for Canal Street Vets patients this month",
+          "body": "Bad breath, red gums and dropping food are often the first signs of a sore mouth.\n\nOur vets check teeth for free at any visit this month. Book a time that suits you and bring any questions about brushing or dental chews.",
+          "ctaLabel": "Book a dental check",
+          "ctaUrl": "/portal/canal-street/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 11,
+          "engagement": {
+            "emailOpened": 0.5,
+            "emailClicked": 0.18,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 1
+          }
+        },
+        {
+          "name": "Vaccinations due",
+          "subject": "Your pet's vaccination is due soon",
+          "body": "Our records show a vaccination coming up for your pet.\n\nBoosters keep the protection going. Book a short visit and we will check everything else while you are here.",
+          "ctaLabel": "Book the vaccination",
+          "ctaUrl": "/portal/canal-street/appointments/new",
+          "audience": {
+            "vaccinationDue": true
+          },
+          "inApp": true,
+          "email": true,
+          "state": "scheduled",
+          "daysAhead": 5
+        },
+        {
+          "name": "We miss you",
+          "subject": "It has been a while since your last visit",
+          "body": "A yearly check-up catches small problems before they become big ones.\n\nBook a check-up and we will look at weight, teeth, skin and vaccinations in one visit.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/canal-street/appointments/new",
+          "audience": {
+            "noVisitForMonths": 12
+          },
+          "inApp": true,
+          "email": true,
+          "state": "draft",
+          "daysAgo": 2
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000002",
+      "createdBy": "00000000-0000-4000-8000-000210000003",
+      "campaigns": [
+        {
+          "name": "Flea and tick reminder",
+          "subject": "Fleas are active all year",
+          "body": "Warm homes keep fleas going in every season, and ticks are out on any mild day.\n\nA monthly treatment keeps your pet and your home free of them. Ask us which product suits your pet at the next visit.",
+          "ctaLabel": "Book a visit",
+          "ctaUrl": "/portal/prairie-animal/appointments/new",
+          "audience": {
+            "species": [
+              "dog",
+              "cat"
+            ]
+          },
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 12,
+          "engagement": {
+            "emailOpened": 0.5,
+            "emailClicked": 0.18,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 1
+          }
+        },
+        {
+          "name": "Vaccinations due",
+          "subject": "Your pet's vaccination is due soon",
+          "body": "Our records show a vaccination coming up for your pet.\n\nBoosters keep the protection going. Book a short visit and we will check everything else while you are here.",
+          "ctaLabel": "Book the vaccination",
+          "ctaUrl": "/portal/prairie-animal/appointments/new",
+          "audience": {
+            "vaccinationDue": true
+          },
+          "inApp": true,
+          "email": true,
+          "state": "scheduled",
+          "daysAhead": 6
+        },
+        {
+          "name": "We miss you",
+          "subject": "It has been a while since your last visit",
+          "body": "A yearly check-up catches small problems before they become big ones.\n\nBook a check-up and we will look at weight, teeth, skin and vaccinations in one visit.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/prairie-animal/appointments/new",
+          "audience": {
+            "noVisitForMonths": 12
+          },
+          "inApp": true,
+          "email": true,
+          "state": "draft",
+          "daysAgo": 2
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000003",
+      "createdBy": "00000000-0000-4000-8000-000210000033",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-01/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000004",
+      "createdBy": "00000000-0000-4000-8000-000210000042",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-02/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000005",
+      "createdBy": "00000000-0000-4000-8000-000210000051",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-03/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000006",
+      "createdBy": "00000000-0000-4000-8000-000210000060",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-04/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000007",
+      "createdBy": "00000000-0000-4000-8000-000210000069",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-05/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000008",
+      "createdBy": "00000000-0000-4000-8000-000210000078",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-06/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000009",
+      "createdBy": "00000000-0000-4000-8000-000210000087",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-07/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000010",
+      "createdBy": "00000000-0000-4000-8000-000210000096",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-08/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000011",
+      "createdBy": "00000000-0000-4000-8000-000210000105",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-09/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    },
+    {
+      "clinicId": "00000000-0000-4000-8000-000110000012",
+      "createdBy": "00000000-0000-4000-8000-000210000114",
+      "campaigns": [
+        {
+          "name": "Senior pet check-ups",
+          "subject": "A check-up for your older pet",
+          "body": "Older pets hide stiff joints, sore teeth and weight changes well.\n\nBook a check-up and we will look at weight, joints and teeth, and plan the next vaccinations.",
+          "ctaLabel": "Book a check-up",
+          "ctaUrl": "/portal/demo-10/appointments/new",
+          "audience": {},
+          "inApp": true,
+          "email": true,
+          "state": "sent",
+          "daysAgo": 8,
+          "engagement": {
+            "emailOpened": 0.6,
+            "emailClicked": 0.2,
+            "inAppRead": 0.6,
+            "inAppClicked": 0.2,
+            "unsubscribed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

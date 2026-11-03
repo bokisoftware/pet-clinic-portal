@@ -68,7 +68,7 @@ describe('appointments home-care API', () => {
         .statusCode,
     ).toBe(403);
     expect(
-      (await app.inject({ method: 'POST', url: url(completedId), headers: authHeader(app, 'weiChen') }))
+      (await app.inject({ method: 'POST', url: url(completedId), headers: authHeader(app, 'williamClark') }))
         .statusCode,
     ).toBe(404);
     expect(

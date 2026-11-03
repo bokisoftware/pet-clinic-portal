@@ -67,6 +67,13 @@ settings, switching to a real provider and troubleshooting: [`docs/email.md`](..
   or campaign id, advisory lock `hashtext('petportal.campaigns.outbox.relay')`, back-off, dead rows
   after 6 non-transient failures, the `traceparent` of the writing span).
 
+- **Demo seed**: `dotnet Campaigns.Api.dll --seed-demo` reads a plan (JSON, `demo-campaigns.json`
+  from `tools/seedgen`) from standard input and, holding the dispatcher's lock, creates for each
+  clinic without campaigns the planned sent, scheduled and draft campaigns. Sent ones resolve their
+  audience through the api, mail every recipient now and record deliveries, events, opens, clicks,
+  in-app reads and unsubscribes with times backdated to the planned send (`Application/Seeding`).
+  `make seed-campaigns` runs it in the running container; more in `docs/email.md`.
+
 ## Who can do what
 
 | Caller | Campaign endpoints | Delivery click |

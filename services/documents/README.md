@@ -27,6 +27,17 @@ timeout, a 256 MB memory cap and at most 20000 output characters. Saving a snipp
 limit with sample data is 400; one that breaks it with real data makes the PDF request 422. Two vets
 making different templates the default at the same moment get 409 for the one that loses.
 
+**Demo files:** `python -m documents.demo_seed` stores a few PDFs for the demo's fixed pets so owners
+and vets see files in the portal. It reads a plan from stdin, `{"files": [{"appointmentId": "...",
+"kind": "lab" | "imaging" | "vaccination"}]}` (`services/documents/demo-files.json`, written by
+`tools/seedgen`), asks the api for each visit's report data and renders lab results, an imaging (X-ray)
+report or a vaccination certificate with the clinic's letterhead. Each file is attached to its visit,
+uploaded by the visit's vet at the end of the visit, and has an id derived from the appointment and the
+kind, so running it again skips what is there. A visit the api does not know is skipped; an api that
+cannot be reached ends the run with exit code 1. `make seed-documents` runs it in the documents
+container of the running stack and retries until the api answers; it prints the created, skipped and
+missing counts.
+
 **Configuration:** `DATABASE_URL` (default `postgresql+psycopg://pet_portal:pet_portal@db:5432/documents`),
 `JWT_SECRET` (required), `KAFKA_BOOTSTRAP_SERVERS` (`kafka:9092`), `KAFKA_ENABLED` (`true`),
 `KAFKA_GROUP_ID` (`documents`), `API_BASE_URL` (`http://api:3000`), `BILLING_BASE_URL`

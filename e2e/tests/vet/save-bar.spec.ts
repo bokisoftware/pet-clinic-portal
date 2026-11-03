@@ -3,7 +3,7 @@ import { loginViaUi } from '../../fixtures/auth.js';
 
 test.describe('settings save bar', () => {
   test('appears on a change, guards navigation, discards and saves', async ({ page }) => {
-    await loginViaUi(page, 'luciaRomero');
+    await loginViaUi(page, 'lauraMiller');
     await page.getByTestId('nav-settings').click();
     await expect(page.getByTestId('clinic-settings-page')).toBeVisible();
     await expect(page.getByTestId('save-bar')).toHaveCount(0);

@@ -34,11 +34,16 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     app.activeUsers.clear();
   });
 
-  const lena = { displayName: 'Lena Park', email: 'lena.park@test.com', phone: '+49 30 1234' };
+  const linda = { displayName: 'Linda Parker', email: 'linda.parker@test.com', phone: '+49 30 1234' };
 
   it('a vet adds a client and a patient, books a confirmed visit, and the client activates portal access', async () => {
     const vet = authHeader(app, 'benCarter');
-    const created = await app.inject({ method: 'POST', url: '/api/v1/clients', headers: vet, payload: lena });
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/v1/clients',
+      headers: vet,
+      payload: linda,
+    });
     expect(created.statusCode).toBe(201);
     const client = created.json<{ id: string; portalActive: boolean; petCount: number }>();
     expect(client).toMatchObject({ portalActive: false, petCount: 0 });
@@ -52,7 +57,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     expect(patient.statusCode).toBe(201);
     const petId = patient.json<{ pet: { id: string } }>().pet.id;
     expect(patient.json()).toMatchObject({
-      owner: { id: client.id, displayName: 'Lena Park', portalActive: false },
+      owner: { id: client.id, displayName: 'Linda Parker', portalActive: false },
     });
 
     const booked = await app.inject({
@@ -61,7 +66,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
       headers: vet,
       payload: {
         petId,
-        vetUserId: seedUser('anaNovak').id,
+        vetUserId: seedUser('annJames').id,
         startsAt: nextWednesdayBerlin(11),
         durationMinutes: 30,
         reason: 'First visit, booked by phone',
@@ -71,7 +76,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     expect(booked.json()).toMatchObject({
       status: 'confirmed',
       petName: 'Bo',
-      ownerDisplayName: 'Lena Park',
+      ownerDisplayName: 'Linda Parker',
     });
 
     const list = await app.inject({ method: 'GET', url: '/api/v1/clients', headers: vet });
@@ -82,7 +87,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     const blocked = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: { clinicSlug: seedClinic('northPaws').slug, email: lena.email, password: 'Passw0rd!' },
+      payload: { clinicSlug: seedClinic('northPaws').slug, email: linda.email, password: 'Passw0rd!' },
     });
     expect(blocked.statusCode).toBe(401);
 
@@ -128,7 +133,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
       403,
     );
     expect(
-      (await app.inject({ method: 'POST', url: '/api/v1/clients', headers: owner, payload: lena }))
+      (await app.inject({ method: 'POST', url: '/api/v1/clients', headers: owner, payload: linda }))
         .statusCode,
     ).toBe(403);
     expect(
@@ -141,7 +146,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
         })
       ).statusCode,
     ).toBe(403);
-    const south = authHeader(app, 'weiChen');
+    const south = authHeader(app, 'williamClark');
     const foreignPatient = await app.inject({
       method: 'POST',
       url: '/api/v1/patients',
@@ -155,7 +160,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
       headers: south,
       payload: {
         petId: seedPet('max').id,
-        vetUserId: seedUser('weiChen').id,
+        vetUserId: seedUser('williamClark').id,
         startsAt: nextWednesdayBerlin(11),
         durationMinutes: 30,
         reason: 'x',
@@ -165,8 +170,8 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     const duplicate = await app.inject({
       method: 'POST',
       url: '/api/v1/clients',
-      headers: authHeader(app, 'anaNovak'),
-      payload: { ...lena, email: seedUser('miaWalker').email },
+      headers: authHeader(app, 'annJames'),
+      payload: { ...linda, email: seedUser('miaWalker').email },
     });
     expect(duplicate.statusCode).toBe(409);
   });

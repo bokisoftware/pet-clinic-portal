@@ -56,7 +56,9 @@ export function KnowledgePage() {
     id === null ? 'Global' : (clinics.data?.find((c) => c.id === id)?.name ?? '…');
   const scopeOptions = [
     { value: 'global', label: 'Global' },
-    ...(clinics.data ?? []).map((clinic) => ({ value: toShortId(clinic.id), label: clinic.name })),
+    ...(clinics.data ?? [])
+      .filter((clinic) => !clinic.demoSandbox)
+      .map((clinic) => ({ value: toShortId(clinic.id), label: clinic.name })),
   ];
   const rows = (articles.data ?? []).filter(
     (article) =>

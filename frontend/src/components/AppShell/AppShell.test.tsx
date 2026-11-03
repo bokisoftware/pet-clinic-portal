@@ -75,7 +75,7 @@ describe('AppShell', () => {
     expect(screen.getByTestId('vet-shell')).toBeInTheDocument();
     const navigation = screen.getByRole('navigation', { name: 'Portal navigation' });
     expect(within(navigation).getByRole('link', { name: /Today/ })).toHaveClass('active');
-    expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ana Vet');
+    expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ann Vet');
     expect(screen.getByText('Today page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-footer')).toHaveTextContent('Bulevar 1, Novi Sad');
     expect(screen.getByTestId('footer-hours')).toHaveTextContent('Open today 08:00–17:00');

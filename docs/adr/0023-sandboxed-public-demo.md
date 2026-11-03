@@ -44,8 +44,8 @@ small machine.
   spent the request is answered by the fake provider and flagged with `x-ai-fallback`, and the
   banner says so.
 - **Reset.** `make demo-reset` at 03:00 UTC rebuilds everything, the same way `make reset` does.
-  During the day a returned sandbox is handed on as it is; with 40 sandboxes and least recently used
-  first, that happens only after 40 sessions.
+  During the day a returned sandbox is handed on as it is; with 10 sandboxes and least recently used
+  first, that happens only after 10 sessions.
 
 ## Consequences
 

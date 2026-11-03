@@ -52,7 +52,7 @@ test.describe('layout: vet portal', () => {
 test.describe('layout: campaigns of a clinic manager', () => {
   for (const target of MANAGER)
     test(target.key, async ({ browser }) => {
-      const page = await pageAs(browser, 'anaNovak');
+      const page = await pageAs(browser, 'annJames');
       await mockCampaigns(page);
       await check(page, target);
       await page.context().close();

@@ -64,17 +64,17 @@ test.describe('clinic settings', () => {
   });
 
   test('a vet cannot edit another clinic; the portal name must be unique', async () => {
-    const ana = await apiAs('anaNovak');
+    const ann = await apiAs('annJames');
     expect(
-      (await ana.patch(`/api/v1/clinics/${clinic('southTails').id}`, { data: { name: 'x' } })).status(),
+      (await ann.patch(`/api/v1/clinics/${clinic('southTails').id}`, { data: { name: 'x' } })).status(),
     ).toBe(403);
     expect(
       (
-        await ana.patch(`/api/v1/clinics/${clinic('northPaws').id}`, {
+        await ann.patch(`/api/v1/clinics/${clinic('northPaws').id}`, {
           data: { slug: clinic('southTails').slug },
         })
       ).status(),
     ).toBe(409);
-    await ana.dispose();
+    await ann.dispose();
   });
 });

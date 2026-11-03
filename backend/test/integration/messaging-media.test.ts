@@ -70,7 +70,7 @@ describe('messaging: photos, read receipts, events and who may see what', () => 
 
     expect((await get('miaWalker', url)).statusCode).toBe(200);
     expect((await get('samRiversNorth', url)).statusCode).toBe(404);
-    expect((await get('weiChen', url)).statusCode).toBe(404);
+    expect((await get('williamClark', url)).statusCode).toBe(404);
     expect((await get('admin', url)).statusCode).toBe(403);
   });
 
@@ -86,13 +86,13 @@ describe('messaging: photos, read receipts, events and who may see what', () => 
 
   it("keeps owners out of other owners' threads and vets out of other clinics' threads", async () => {
     expect((await get('samRiversNorth', `/api/v1/conversations/${MAX_THREAD}`)).statusCode).toBe(404);
-    expect((await get('weiChen', `/api/v1/conversations/${MAX_THREAD}`)).statusCode).toBe(404);
+    expect((await get('williamClark', `/api/v1/conversations/${MAX_THREAD}`)).statusCode).toBe(404);
     expect((await get('benCarter', `/api/v1/conversations/${ROCKY_THREAD}`)).statusCode).toBe(404);
     expect((await sendPhoto('noahReed', MAX_THREAD, photo)).statusCode).toBe(404);
     const reply = await app.inject({
       method: 'POST',
       url: `/api/v1/conversations/${MAX_THREAD}/messages`,
-      headers: authHeader(app, 'weiChen'),
+      headers: authHeader(app, 'williamClark'),
       payload: { body: 'hello from another clinic' },
     });
     expect(reply.statusCode).toBe(404);

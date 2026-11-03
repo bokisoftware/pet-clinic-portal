@@ -115,7 +115,7 @@ await step('owner portal', async () => {
 });
 
 await step('vet portal', async () => {
-  await logIn('/', 'ana.novak@test.com');
+  await logIn('/', 'ann.james@test.com');
   await page.goto(baseUrl + '/clinic/today');
   await shoot(page, 'vet-today');
   await page.goto(baseUrl + '/clinic/schedule?view=day&scope=clinic');

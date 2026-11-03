@@ -57,8 +57,8 @@ describe('clinics API', () => {
       const res = await app.inject({ method: 'GET', url: `/api/v1/clinics/${north().slug}/staff` });
       expect(res.statusCode).toBe(200);
       const ids = res.json().map((s: { id: string }) => s.id);
-      expect(ids.sort()).toEqual([seedUser('anaNovak').id, seedUser('benCarter').id].sort());
-      expect(ids).not.toContain(seedUser('weiChen').id);
+      expect(ids.sort()).toEqual([seedUser('annJames').id, seedUser('benCarter').id].sort());
+      expect(ids).not.toContain(seedUser('williamClark').id);
       expect((await app.inject({ method: 'GET', url: '/api/v1/clinics/nope/staff' })).statusCode).toBe(404);
     });
   });
@@ -114,7 +114,7 @@ describe('clinics API', () => {
             method: 'POST',
             url: '/api/v1/clinics',
             payload: body,
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(403);
@@ -162,7 +162,7 @@ describe('clinics API', () => {
         {
           petId: seedPet('max').id,
           clinicId: north().id,
-          vetUserId: seedUser('anaNovak').id,
+          vetUserId: seedUser('annJames').id,
           startsAt: at(9),
           endsAt: at(10),
           status: 'requested',
@@ -171,7 +171,7 @@ describe('clinics API', () => {
         {
           petId: seedPet('rocky').id,
           clinicId: south().id,
-          vetUserId: seedUser('weiChen').id,
+          vetUserId: seedUser('williamClark').id,
           startsAt: at(9),
           endsAt: at(10),
           status: 'confirmed',
@@ -224,7 +224,7 @@ describe('clinics API', () => {
           await app.inject({
             method: 'POST',
             url: `/api/v1/clinics/${north().id}/deactivate`,
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(403);
@@ -270,7 +270,7 @@ describe('clinics API', () => {
           await app.inject({
             method: 'POST',
             url: `/api/v1/clinics/${north().id}/staff`,
-            payload: { ...body, email: seedUser('anaNovak').email },
+            payload: { ...body, email: seedUser('annJames').email },
             headers: authHeader(app, 'admin'),
           })
         ).statusCode,
@@ -312,32 +312,32 @@ describe('clinics API', () => {
     const url = (clinicId: string, userId: string) => `/api/v1/clinics/${clinicId}/staff/${userId}`;
 
     it('200 for the admin and for the vet themself', async () => {
-      const ana = seedUser('anaNovak');
+      const ann = seedUser('annJames');
       const byAdmin = await app.inject({
         method: 'PATCH',
-        url: url(north().id, ana.id),
-        payload: { displayName: 'Dr Ana N.' },
+        url: url(north().id, ann.id),
+        payload: { displayName: 'Dr Ann J.' },
         headers: authHeader(app, 'admin'),
       });
       expect(byAdmin.statusCode).toBe(200);
-      expect(byAdmin.json().displayName).toBe('Dr Ana N.');
+      expect(byAdmin.json().displayName).toBe('Dr Ann J.');
       const bySelf = await app.inject({
         method: 'PATCH',
-        url: url(north().id, ana.id),
+        url: url(north().id, ann.id),
         payload: { specialties: ['general'] },
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
       });
       expect(bySelf.statusCode).toBe(200);
       expect(bySelf.json().specialties).toEqual(['general']);
     });
 
     it('403 for another vet of the same clinic; 403 for an owner; 404 for an owner id', async () => {
-      const ana = seedUser('anaNovak');
+      const ann = seedUser('annJames');
       expect(
         (
           await app.inject({
             method: 'PATCH',
-            url: url(north().id, ana.id),
+            url: url(north().id, ann.id),
             payload: { displayName: 'x' },
             headers: authHeader(app, 'benCarter'),
           })
@@ -347,7 +347,7 @@ describe('clinics API', () => {
         (
           await app.inject({
             method: 'PATCH',
-            url: url(north().id, ana.id),
+            url: url(north().id, ann.id),
             payload: { displayName: 'x' },
             headers: authHeader(app, 'miaWalker'),
           })
@@ -368,16 +368,16 @@ describe('clinics API', () => {
     it('cross-clinic: a south-tails vet cannot touch a north-paws staff record (403)', async () => {
       const res = await app.inject({
         method: 'PATCH',
-        url: url(north().id, seedUser('anaNovak').id),
+        url: url(north().id, seedUser('annJames').id),
         payload: { displayName: 'x' },
-        headers: authHeader(app, 'weiChen'),
+        headers: authHeader(app, 'williamClark'),
       });
       expect(res.statusCode).toBe(403);
       const own = await app.inject({
         method: 'PATCH',
-        url: url(north().id, seedUser('weiChen').id),
+        url: url(north().id, seedUser('williamClark').id),
         payload: { displayName: 'x' },
-        headers: authHeader(app, 'weiChen'),
+        headers: authHeader(app, 'williamClark'),
       });
       expect(own.statusCode).toBe(403);
     });
@@ -385,7 +385,7 @@ describe('clinics API', () => {
 
   describe('POST /clinics/:id/staff/:userId/deactivate (admin)', () => {
     it('200 deactivates the vet, cancels their open appointments, and removes them from the public staff list', async () => {
-      const ana = seedUser('anaNovak');
+      const ann = seedUser('annJames');
       await app.deps.db
         .update(schema.users)
         .set({ isManager: true })
@@ -395,7 +395,7 @@ describe('clinics API', () => {
         {
           petId: seedPet('max').id,
           clinicId: north().id,
-          vetUserId: ana.id,
+          vetUserId: ann.id,
           startsAt: at(9),
           endsAt: at(10),
           status: 'confirmed',
@@ -413,26 +413,26 @@ describe('clinics API', () => {
       ]);
       const res = await app.inject({
         method: 'POST',
-        url: `/api/v1/clinics/${north().id}/staff/${ana.id}/deactivate`,
+        url: `/api/v1/clinics/${north().id}/staff/${ann.id}/deactivate`,
         headers: authHeader(app, 'admin'),
       });
       expect(res.statusCode).toBe(200);
-      expect(res.json()).toMatchObject({ staff: { id: ana.id, isActive: false }, cancelledAppointments: 2 });
+      expect(res.json()).toMatchObject({ staff: { id: ann.id, isActive: false }, cancelledAppointments: 2 });
       const rows = await app.deps.db.select().from(schema.appointments);
       expect(
         rows
-          .filter((a) => a.vetUserId === ana.id)
+          .filter((a) => a.vetUserId === ann.id)
           .every((a) => a.status !== 'requested' && a.status !== 'confirmed'),
       ).toBe(true);
       expect(
         rows.filter((a) => a.vetUserId === seedUser('benCarter').id).some((a) => a.status === 'confirmed'),
       ).toBe(true);
       const staff = await app.inject({ method: 'GET', url: `/api/v1/clinics/${north().slug}/staff` });
-      expect(staff.json().map((s: { id: string }) => s.id)).not.toContain(ana.id);
+      expect(staff.json().map((s: { id: string }) => s.id)).not.toContain(ann.id);
       const login = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
-        payload: { email: ana.email, password: 'Passw0rd!' },
+        payload: { email: ann.email, password: 'Passw0rd!' },
       });
       expect(login.statusCode).toBe(401);
     });
@@ -442,7 +442,7 @@ describe('clinics API', () => {
         (
           await app.inject({
             method: 'POST',
-            url: `/api/v1/clinics/${north().id}/staff/${seedUser('weiChen').id}/deactivate`,
+            url: `/api/v1/clinics/${north().id}/staff/${seedUser('williamClark').id}/deactivate`,
             headers: authHeader(app, 'admin'),
           })
         ).statusCode,
@@ -461,11 +461,11 @@ describe('clinics API', () => {
 
   describe('GET /clinics/:slug/availability (public)', () => {
     it('200 with slots inside opening hours minus open bookings', async () => {
-      const ana = seedUser('anaNovak');
+      const ann = seedUser('annJames');
       await app.deps.db.insert(schema.appointments).values({
         petId: seedPet('max').id,
         clinicId: north().id,
-        vetUserId: ana.id,
+        vetUserId: ann.id,
         startsAt: new Date('2030-01-07T09:00:00.000Z'),
         endsAt: new Date('2030-01-07T09:30:00.000Z'),
         status: 'requested',
@@ -473,7 +473,7 @@ describe('clinics API', () => {
       });
       const res = await app.inject({
         method: 'GET',
-        url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${ana.id}&date=2030-01-07&durationMinutes=30`,
+        url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${ann.id}&date=2030-01-07&durationMinutes=30`,
       });
       expect(res.statusCode).toBe(200);
       const starts: string[] = res.json().slots.map((s: { startsAt: string }) => s.startsAt);
@@ -487,7 +487,7 @@ describe('clinics API', () => {
     it('200 with no slots on a closed day (Sunday)', async () => {
       const res = await app.inject({
         method: 'GET',
-        url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('anaNovak').id}&date=2030-01-06`,
+        url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('annJames').id}&date=2030-01-06`,
       });
       expect(res.statusCode).toBe(200);
       expect(res.json().slots).toEqual([]);
@@ -498,7 +498,7 @@ describe('clinics API', () => {
         (
           await app.inject({
             method: 'GET',
-            url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('weiChen').id}&date=2030-01-07`,
+            url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('williamClark').id}&date=2030-01-07`,
           })
         ).statusCode,
       ).toBe(404);
@@ -506,7 +506,7 @@ describe('clinics API', () => {
         (
           await app.inject({
             method: 'GET',
-            url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('anaNovak').id}&date=tomorrow`,
+            url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('annJames').id}&date=tomorrow`,
           })
         ).statusCode,
       ).toBe(400);
@@ -514,7 +514,7 @@ describe('clinics API', () => {
         (
           await app.inject({
             method: 'GET',
-            url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('anaNovak').id}&date=2030-01-07&durationMinutes=45`,
+            url: `/api/v1/clinics/${north().slug}/availability?vetUserId=${seedUser('annJames').id}&date=2030-01-07&durationMinutes=45`,
           })
         ).statusCode,
       ).toBe(400);

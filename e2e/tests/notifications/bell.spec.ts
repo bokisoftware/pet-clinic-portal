@@ -48,7 +48,7 @@ test.describe('notification bell', () => {
   });
 
   test('mark all read clears the badge', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await expect(page.getByTestId('notification-badge')).toBeVisible();
     await page.getByTestId('notification-bell').click();
     await page.getByTestId('notification-mark-all-read').click();

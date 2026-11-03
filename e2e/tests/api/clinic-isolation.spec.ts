@@ -4,21 +4,21 @@ import { clinic, manifest, pet, user } from '../../fixtures/seed.js';
 
 test.describe('api: clinic isolation', () => {
   test('south-tails accounts cannot reach north-paws data', async () => {
-    const wei = await apiAs('weiChen');
+    const william = await apiAs('williamClark');
     const noah = await apiAs('noahReed');
     const max = pet('max').id;
     const maxAppt = manifest().appointments['maxFollowUpRequested']!;
     const maxRecord = manifest().records['maxRabies']!;
 
-    expect((await wei.get(`/api/v1/patients/${max}`)).status()).toBe(404);
-    expect((await wei.get(`/api/v1/pets/${max}/records`)).status()).toBe(404);
-    expect((await wei.get(`/api/v1/records/${maxRecord}`)).status()).toBe(404);
-    expect((await wei.get(`/api/v1/appointments/${maxAppt}`)).status()).toBe(404);
-    expect((await wei.post(`/api/v1/appointments/${maxAppt}/confirm`)).status()).toBe(404);
-    expect((await wei.get(`/api/v1/appointments/${maxAppt}/brief`)).status()).toBe(404);
+    expect((await william.get(`/api/v1/patients/${max}`)).status()).toBe(404);
+    expect((await william.get(`/api/v1/pets/${max}/records`)).status()).toBe(404);
+    expect((await william.get(`/api/v1/records/${maxRecord}`)).status()).toBe(404);
+    expect((await william.get(`/api/v1/appointments/${maxAppt}`)).status()).toBe(404);
+    expect((await william.post(`/api/v1/appointments/${maxAppt}/confirm`)).status()).toBe(404);
+    expect((await william.get(`/api/v1/appointments/${maxAppt}/brief`)).status()).toBe(404);
     expect(
       (
-        await wei.post(`/api/v1/pets/${max}/records`, {
+        await william.post(`/api/v1/pets/${max}/records`, {
           data: { kind: 'weight', occurredAt: new Date(Date.now() - 60_000).toISOString(), data: { kg: 1 } },
         })
       ).status(),
@@ -33,7 +33,7 @@ test.describe('api: clinic isolation', () => {
         await noah.post('/api/v1/appointments', {
           data: {
             petId: max,
-            vetUserId: user('anaNovak').id,
+            vetUserId: user('annJames').id,
             startsAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
             durationMinutes: 30,
             reason: 'x',
@@ -42,9 +42,11 @@ test.describe('api: clinic isolation', () => {
       ).status(),
     ).toBe(404);
 
-    const weiPatients = (await (await wei.get('/api/v1/patients')).json()) as { pet: { id: string } }[];
-    expect(weiPatients.map((p) => p.pet.id)).not.toContain(max);
-    await wei.dispose();
+    const williamPatients = (await (await william.get('/api/v1/patients')).json()) as {
+      pet: { id: string };
+    }[];
+    expect(williamPatients.map((p) => p.pet.id)).not.toContain(max);
+    await william.dispose();
     await noah.dispose();
   });
 

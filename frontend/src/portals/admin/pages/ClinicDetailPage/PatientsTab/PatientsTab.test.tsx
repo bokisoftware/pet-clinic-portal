@@ -49,7 +49,7 @@ describe('PatientsTab', () => {
   it('searches by owner and microchip', async () => {
     const { user } = renderRoute(<PatientsTab clinicId={northPaws.id} />);
     await screen.findAllByTestId('patient-item');
-    await user.type(screen.getByTestId('patients-search'), 'petrovic');
+    await user.type(screen.getByTestId('patients-search'), 'price');
     await waitFor(() => expect(petNames()).toEqual(['Luna']));
     await user.clear(screen.getByTestId('patients-search'));
     await user.type(screen.getByTestId('patients-search'), '94100000001');
@@ -94,7 +94,7 @@ describe('PatientsTab', () => {
     setPhone(true);
     renderRoute(<PatientsTab clinicId={northPaws.id} />);
     const cards = await screen.findAllByTestId('patient-item');
-    expect(cards[0]).toHaveTextContent('Bird · Jelena Jovic');
+    expect(cards[0]).toHaveTextContent('Bird · Jennifer Jones');
     expect(cards[0]).toHaveTextContent('archived');
   });
 });

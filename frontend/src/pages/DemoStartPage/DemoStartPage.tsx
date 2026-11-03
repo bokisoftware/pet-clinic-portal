@@ -19,11 +19,11 @@ import { PublicPage } from '../../components/PublicPage';
 const STEPS: { title: string; body: string }[] = [
   {
     title: 'You start as the vet',
-    body: 'You are Dr. Maya Lindqvist, who runs the clinic. A short tour shows where everything is.',
+    body: 'You are Dr. Mary Johnson, who runs the clinic. A short tour shows where everything is.',
   },
   {
     title: 'Switch to the pet owner',
-    body: 'Sam Rivera owns Biscuit and Miso. One click in the top bar, and you book visits, pay invoices and message the clinic as Sam.',
+    body: 'Susan Davis owns Biscuit and Miso. One click in the top bar, and you book visits, pay invoices and message the clinic as Susan.',
   },
   {
     title: 'Follow a scenario',

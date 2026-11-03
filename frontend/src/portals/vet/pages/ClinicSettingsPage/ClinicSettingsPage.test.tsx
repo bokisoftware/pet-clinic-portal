@@ -341,11 +341,11 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     await sectionLoaded();
     const name = await screen.findByTestId('profile-name-input');
     await user.clear(name);
-    await user.type(name, ' Dr Ana Novak ');
+    await user.type(name, ' Dr Ann James ');
     await user.click(await screen.findByTestId('save-bar-save'));
     await waitFor(() =>
       expect(calls.staffPatches).toEqual([
-        { userId: vetUser.id, body: { displayName: 'Dr Ana Novak', specialties: ['general'] } },
+        { userId: vetUser.id, body: { displayName: 'Dr Ann James', specialties: ['general'] } },
       ]),
     );
   });
@@ -355,22 +355,22 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     await sectionLoaded();
     const rows = screen.getAllByTestId('team-row');
     expect(rows.map((r) => within(r).getAllByRole('cell')[0]!.textContent)).toEqual([
-      expect.stringContaining('Dr Ana Vet'),
-      expect.stringContaining('Dr Marko Manager'),
+      expect.stringContaining('Dr Ann Vet'),
+      expect.stringContaining('Dr Mark Manager'),
       expect.stringContaining('Dr Old Timer'),
     ]);
     expect(within(rows[1]!).getByText('You')).toBeInTheDocument();
     expect(within(rows[2]!).getByTestId('manager-switch').querySelector('input')).toBeDisabled();
-    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }));
+    await user.click(screen.getByRole('switch', { name: 'Dr Ann Vet is a manager' }));
     await waitFor(() =>
       expect(calls.staffPatches).toEqual([{ userId: vetUser.id, body: { isManager: true } }]),
     );
-    await user.click(screen.getByRole('button', { name: 'Actions for Dr Ana Vet' }));
+    await user.click(screen.getByRole('button', { name: 'Actions for Dr Ann Vet' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }));
-    expect(await screen.findByText('Deactivate Dr Ana Vet?')).toBeInTheDocument();
+    expect(await screen.findByText('Deactivate Dr Ann Vet?')).toBeInTheDocument();
     await user.click(screen.getByTestId('confirm-button'));
     await waitFor(() => expect(calls.deactivated).toEqual([vetUser.id]));
-    expect(screen.queryByRole('button', { name: 'Actions for Dr Marko Manager' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actions for Dr Mark Manager' })).not.toBeInTheDocument();
   });
 
   it('shows why a manager role change failed', async () => {
@@ -384,7 +384,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     );
     const { user } = renderAs(managerUser);
     await sectionLoaded();
-    await user.click(screen.getByRole('switch', { name: 'Dr Ana Vet is a manager' }));
+    await user.click(screen.getByRole('switch', { name: 'Dr Ann Vet is a manager' }));
     expect(await screen.findByTestId('team-role-error')).toHaveTextContent('Keep at least one manager');
   });
 

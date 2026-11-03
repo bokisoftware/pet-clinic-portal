@@ -14,10 +14,10 @@ const root: Administrator = {
   email: 'admin@test.com',
   clinicId: null,
 };
-const ana: Administrator = {
+const ann: Administrator = {
   id: '33333333-3333-4333-8333-333333333333',
-  displayName: 'Dr. Ana Novak',
-  email: 'ana.novak@test.com',
+  displayName: 'Dr. Ann James',
+  email: 'ann.james@test.com',
   clinicId: clinic.id,
 };
 
@@ -50,8 +50,8 @@ describe('AdministratorsPage', () => {
             },
             { status: 400 },
           );
-        list = [root, ana];
-        return HttpResponse.json(ana, { status: 201 });
+        list = [root, ann];
+        return HttpResponse.json(ann, { status: 201 });
       }),
       http.delete('/api/v1/admin/administrators/:id', ({ params }) => {
         revoked.push(String(params['id']));
@@ -75,17 +75,17 @@ describe('AdministratorsPage', () => {
     await user.click(screen.getByTestId('save-admin-button'));
     expect(await screen.findByText('Not an active vet')).toBeInTheDocument();
     await user.clear(screen.getByTestId('admin-email-input'));
-    await user.type(screen.getByTestId('admin-email-input'), 'ana.novak@test.com');
+    await user.type(screen.getByTestId('admin-email-input'), 'ann.james@test.com');
     await user.click(screen.getByTestId('save-admin-button'));
     await waitFor(() => expect(screen.getAllByTestId('administrator-item')).toHaveLength(2));
-    const anaRow = screen
+    const annRow = screen
       .getAllByTestId('administrator-item')
-      .find((row) => row.textContent?.includes('Ana'))!;
-    expect(within(anaRow).getByText(clinic.name)).toBeInTheDocument();
-    await user.click(within(anaRow).getByTestId('revoke-admin-button'));
+      .find((row) => row.textContent?.includes('Ann'))!;
+    expect(within(annRow).getByText(clinic.name)).toBeInTheDocument();
+    await user.click(within(annRow).getByTestId('revoke-admin-button'));
     await user.click(await screen.findByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(screen.getAllByTestId('administrator-item')).toHaveLength(1));
-    expect(revoked).toEqual([ana.id]);
+    expect(revoked).toEqual([ann.id]);
     expect(granted).toHaveLength(2);
   });
 });

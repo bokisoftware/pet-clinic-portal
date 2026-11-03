@@ -24,12 +24,12 @@
       "displayName": "Portal Admin",
       "expectedUnread": 0
     },
-    "anaNovak": {
+    "annJames": {
       "id": "00000000-0000-4000-8000-000200000002",
-      "email": "ana.novak@test.com",
+      "email": "ann.james@test.com",
       "role": "vet",
       "clinic": "northPaws",
-      "displayName": "Dr. Ana Novak",
+      "displayName": "Dr. Ann James",
       "isAdmin": true,
       "expectedUnread": 1
     },
@@ -41,20 +41,20 @@
       "displayName": "Dr. Ben Carter",
       "expectedUnread": 0
     },
-    "weiChen": {
+    "williamClark": {
       "id": "00000000-0000-4000-8000-000200000004",
-      "email": "wei.chen@test.com",
+      "email": "william.clark@test.com",
       "role": "vet",
       "clinic": "southTails",
-      "displayName": "Dr. Wei Chen",
+      "displayName": "Dr. William Clark",
       "expectedUnread": 1
     },
-    "luciaRomero": {
+    "lauraMiller": {
       "id": "00000000-0000-4000-8000-000200000005",
-      "email": "lucia.romero@test.com",
+      "email": "laura.miller@test.com",
       "role": "vet",
       "clinic": "southTails",
-      "displayName": "Dr. Lucia Romero",
+      "displayName": "Dr. Laura Miller",
       "expectedUnread": 0
     },
     "miaWalker": {
@@ -176,8 +176,8 @@
     "rabbitGutStasis": "00000000-0000-4000-8000-000700000011"
   },
   "notifications": {
-    "anaRequested": "00000000-0000-4000-8000-000800000001",
-    "weiRequested": "00000000-0000-4000-8000-000800000002",
+    "annRequested": "00000000-0000-4000-8000-000800000001",
+    "williamRequested": "00000000-0000-4000-8000-000800000002",
     "miaVaccinationDue": "00000000-0000-4000-8000-000800000003",
     "noahVaccinationDue": "00000000-0000-4000-8000-000800000004",
     "samNorthConfirmed": "00000000-0000-4000-8000-000800000005",

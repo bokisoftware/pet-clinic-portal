@@ -5,9 +5,15 @@ using Microsoft.Extensions.Options;
 
 namespace Billing.Api.Application.Scheduling;
 
-public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOptions> options, TimeProvider timeProvider)
+public sealed class InvoiceScheduler(
+    IBillingStore store,
+    IOptions<BillingOptions> options,
+    DemoPaymentPlan demoPlan,
+    TimeProvider timeProvider)
 {
     private readonly BillingOptions _options = options.Value;
+
+    private readonly Guid[] _keptUnpaid = [.. demoPlan.UnpaidAppointmentIds];
 
     private TimeSpan AutoIssueDelay => TimeSpan.FromHours(_options.AutoIssueAfterHours);
 
@@ -48,7 +54,11 @@ public sealed class InvoiceScheduler(IBillingStore store, IOptions<BillingOption
         return await store.InTransactionAsync(
             async token =>
             {
-                var invoices = await store.Invoices.ListIssuedBeforeAsync(now - payDelay, _options.SchedulerBatchSize, token);
+                var invoices = await store.Invoices.ListIssuedBeforeAsync(
+                    now - payDelay,
+                    _keptUnpaid,
+                    _options.SchedulerBatchSize,
+                    token);
                 foreach (var invoice in invoices)
                 {
                     var paidAt = invoice.IssuedAt!.Value + payDelay;

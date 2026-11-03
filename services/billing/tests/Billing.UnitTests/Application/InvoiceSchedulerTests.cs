@@ -161,4 +161,43 @@ public sealed class InvoiceSchedulerTests
         harness.Store.InvoiceRows.ShouldAllBe(invoice => invoice.Status == InvoiceStatus.Paid);
         harness.Store.OutboxRows.Count.ShouldBe(10);
     }
+
+    [Fact]
+    public async Task Auto_pay_keeps_invoices_of_the_demo_plan_issued()
+    {
+        var kept = Guid.NewGuid();
+        var harness = new BillingHarness(
+            new BillingOptions { AutoPayIssuedOlderThanDays = 1 },
+            now: VisitStart.AddDays(20),
+            demoPlan: new DemoPaymentPlan([kept]));
+        await harness.ProcessAsync(
+            TestEvents.Appointment("no_show", kept, VisitStart),
+            TestEvents.Appointment("no_show", Guid.NewGuid(), VisitStart.AddDays(1)));
+
+        await harness.Scheduler.RunUntilIdleAsync(CancellationToken.None);
+
+        harness.Store.InvoiceRows.Single(invoice => invoice.AppointmentId == kept).Status.ShouldBe(InvoiceStatus.Issued);
+        harness.Store.InvoiceRows.Single(invoice => invoice.AppointmentId != kept).Status.ShouldBe(InvoiceStatus.Paid);
+    }
+
+    [Fact]
+    public async Task A_full_batch_of_kept_invoices_does_not_stop_the_others_from_being_paid()
+    {
+        var kept = Enumerable.Range(0, 3).Select(_ => Guid.NewGuid()).ToList();
+        var harness = new BillingHarness(
+            new BillingOptions { AutoPayIssuedOlderThanDays = 1, SchedulerBatchSize = 2 },
+            now: VisitStart.AddDays(30),
+            demoPlan: new DemoPaymentPlan(kept));
+        for (var index = 0; index < kept.Count; index++)
+        {
+            await harness.ProcessAsync(TestEvents.Appointment("no_show", kept[index], VisitStart.AddHours(index)));
+        }
+
+        await harness.ProcessAsync(TestEvents.Appointment("no_show", Guid.NewGuid(), VisitStart.AddDays(2)));
+
+        await harness.Scheduler.RunUntilIdleAsync(CancellationToken.None);
+
+        harness.Store.InvoiceRows.Count(invoice => invoice.Status == InvoiceStatus.Issued).ShouldBe(3);
+        harness.Store.InvoiceRows.Count(invoice => invoice.Status == InvoiceStatus.Paid).ShouldBe(1);
+    }
 }

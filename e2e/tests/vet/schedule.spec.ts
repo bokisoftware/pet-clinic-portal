@@ -11,7 +11,7 @@ async function nextWeek(page: Page): Promise<void> {
 
 test.describe('vet schedule', () => {
   test('shows my appointments for the week and the whole clinic on request', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.getByTestId('nav-schedule').click();
     await expect(page.getByTestId('schedule-page')).toBeVisible();
     await page.getByTestId('view-week-button').click();
@@ -42,7 +42,7 @@ test.describe('vet schedule', () => {
   });
 
   test('day view navigates one day at a time', async ({ page }) => {
-    await loginViaUi(page, 'weiChen');
+    await loginViaUi(page, 'williamClark');
     await page.getByTestId('nav-schedule').click();
     await page.getByTestId('view-day-button').click();
     await expect(page.getByTestId('day-view')).toHaveCount(1);

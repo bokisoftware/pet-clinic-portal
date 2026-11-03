@@ -71,8 +71,8 @@ const stats = {
 const preview = {
   count: 42,
   sample: [
-    { displayName: 'Sam Rivera', email: 'sam.rivera@example.com' },
-    { displayName: 'Jordan Blake', email: 'jordan.blake@example.com' },
+    { displayName: 'Susan Davis', email: 'susan.davis@example.com' },
+    { displayName: 'Robert Wilson', email: 'robert.wilson@example.com' },
     {
       displayName: 'Alexandra Konstantinopoulou-Whitfield',
       email: 'alexandra.konstantinopoulou.whitfield@example.com',

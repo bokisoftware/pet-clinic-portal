@@ -61,7 +61,11 @@ export function ClinicDetailPage() {
       {clinic && (
         <SaveBar>
           <ObjectHeader
-            back={{ to: '/admin/clinics', label: 'Clinics', testId: 'back-to-clinics-link' }}
+            back={
+              clinic.demoSandbox
+                ? { to: '/admin/clinics?view=demo', label: 'Demo clinics', testId: 'back-to-clinics-link' }
+                : { to: '/admin/clinics', label: 'Clinics', testId: 'back-to-clinics-link' }
+            }
             title={
               <Box component="span" data-testid="clinic-name">
                 {clinic.name}

@@ -94,7 +94,7 @@ describe('notification emission', () => {
       email: 'v@x',
       passwordHash: 'h',
       role: 'vet',
-      displayName: 'Dr. Novak',
+      displayName: 'Dr. James',
     });
     vet = { sub: v.id, role: 'vet', clinicId };
     maxId = (await pets.create({ ownerId: m.owner.id, clinicId, name: 'Max', species: 'dog', sex: 'male' }))
@@ -127,7 +127,7 @@ describe('notification emission', () => {
     const a = await book();
     await appointmentsService.confirm(vet, a.appointment.id, undefined);
     expect(last()).toMatchObject({ kind: 'appointment.confirmed', recipientUserId: miaUserId });
-    expect(last()?.title).toBe('Confirmed: Max, Mon 10:00 with Dr. Novak');
+    expect(last()?.title).toBe('Confirmed: Max, Mon 10:00 with Dr. James');
   });
 
   it('appointment.cancelled → the vet when the owner cancels, → the owner when staff cancel', async () => {

@@ -135,10 +135,21 @@ Host ports move with the variables in the root `.env` (see `.env.example`).
 
 ## Demo data and accounts
 
-`make reset` loads two years of history for four showcase clinics: 14 vets, about 490 owners, 740
-pets, 8,900 appointments and 18,000 records, generated deterministically by `tools/seedgen`
-(Python), plus the 40 small sandbox clinics of the demo. Replaying those events gives billing about
-8,500 invoices and gives insights its training data.
+`make reset` loads a year of history for four showcase clinics, sized so every person's view stays
+readable: two vets, about eight owners and 14 pets per clinic, three to five visits per pet over the
+year with a few records each, a visit for every vet on each of the coming days, five to eight owner
+conversations per clinic, a recent handful of notifications per person and saved assistant chats.
+The fixed accounts (Mia Walker, both Sam Rivers, Noah Reed) get a scripted history per pet: two to
+four visits with a lab or X-ray result, a message thread and a saved chat. It is generated
+deterministically by `tools/seedgen` (Python), plus the 10 sandbox clinics of the demo (13 pets
+each). Replaying those events gives billing its invoices: visits older than two days are issued and
+paid, except one open invoice per fixed account's pet and one or two per clinic
+(`services/billing/demo-billing.json`), and the last two days are drafts for the vets to issue.
+Insights gets its training data and Mailpit the week's confirmation, reminder and invoice emails.
+The next `make up` or `make serve` runs `make seed-campaigns` (three campaigns per showcase clinic,
+one per sandbox, with opens, clicks and reads) and `make seed-documents` (lab results, X-ray
+reports and vaccination certificates for the fixed accounts' pets, rendered from their visits).
+`make seed-report` prints what each clinic, vet and fixed account then holds.
 The login pages have a "Try a demo account" button (`VITE_DEMO_ACCOUNTS=false` hides it; the admin
 entry appears only with `VITE_DEMO_ADMIN=true`, which the dev stack sets). Every seeded password
 is `Passw0rd!`; sandbox users get a random password at every seed, so a sandbox is reached only
@@ -147,10 +158,10 @@ through Try the demo.
 | Role | Log in at | Email |
 |---|---|---|
 | admin | `/admin/login` | `admin@test.com` |
-| vet, clinic manager (North Paws) and administrator | `/` or `/admin/login` | `ana.novak@test.com` |
+| vet, clinic manager (North Paws) and administrator | `/` or `/admin/login` | `ann.james@test.com` |
 | vet (North Paws) | `/` | `ben.carter@test.com` |
-| vet, clinic manager (South Tails) | `/` | `wei.chen@test.com` |
-| vet (South Tails) | `/` | `lucia.romero@test.com` |
+| vet, clinic manager (South Tails) | `/` | `william.clark@test.com` |
+| vet (South Tails) | `/` | `laura.miller@test.com` |
 | owner (Max, Pepper) | `/portal/north-paws` | `mia.walker@test.com` |
 | owner (Luna) | `/portal/north-paws` | `sam.rivers@test.com` |
 | owner (Rocky, Kiwi) | `/portal/south-tails` | `noah.reed@test.com` |
@@ -160,7 +171,8 @@ Anyone can create a clinic at `/signup` and becomes its manager; owners sign up 
 portal. A client the clinic added has no password until they open the invite link a vet creates on
 the patient page (`/portal/<clinic>/activate`, valid 7 days, one use); signing up with that email
 instead is refused, so knowing someone's email is not enough to see their pet's records.
-`make seedgen` regenerates `backend/src/domain/seed/generated.json` after a generator change.
+`make seedgen` regenerates `backend/src/domain/seed/generated.json` and
+`services/campaigns/demo-campaigns.json` after a generator change (then `make format`).
 
 ## Demo mode
 
@@ -350,7 +362,8 @@ Run `make help` for the full list.
 | `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, campaigns, insights and documents (`make -C services/insights openapi`, `make -C services/documents openapi` or `make campaigns-openapi` first after changing that service) |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
-| `make demo-reset` / `make demo-assets` | the nightly reset (`make mail-clear`, `make reset`, then `make serve`); render the sample referral letter offered for records import |
+| `make demo-reset` / `make demo-assets` | the nightly reset (`make mail-clear`, `make reset`, then `make serve`, which seeds the campaigns); render the sample referral letter offered for records import |
+| `make seed-campaigns` | seed the demo campaigns into the running campaigns service (`make up` and `make serve` run it; clinics that already have campaigns are skipped) |
 | `make mail` / `make mail-clear` | print the Mailpit UI address; delete every message in Mailpit (with `MAILPIT_UI_AUTH` when set) |
 | `make campaigns-openapi` | rewrite `services/campaigns/openapi.json` from the service (needs the .NET 10 SDK and Docker) |
 | `make seedgen` / `make meddata` | regenerate the seed data; rebuild the medication list |

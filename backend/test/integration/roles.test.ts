@@ -26,8 +26,8 @@ describe('one account, two roles', () => {
       payload: { email, password: seedPassword(), ...(as ? { as } : {}) },
     });
 
-  it('Ana logs in as a vet, switches to the admin console and back, and the refresh keeps the role', async () => {
-    const vet = await login(seedUser('anaNovak').email);
+  it('Ann logs in as a vet, switches to the admin console and back, and the refresh keeps the role', async () => {
+    const vet = await login(seedUser('annJames').email);
     expect(vet.json()).toMatchObject({ user: { role: 'vet', roles: ['vet', 'admin'] } });
     const bearer = { authorization: `Bearer ${vet.json<{ accessToken: string }>().accessToken}` };
 
@@ -78,7 +78,7 @@ describe('one account, two roles', () => {
         .json<{ email: string }[]>()
         .map((a) => a.email)
         .sort(),
-    ).toEqual([seedUser('admin').email, seedUser('anaNovak').email, seedUser('benCarter').email].sort());
+    ).toEqual([seedUser('admin').email, seedUser('annJames').email, seedUser('benCarter').email].sort());
     const revoked = await app.inject({
       method: 'DELETE',
       url: `/api/v1/admin/administrators/${seedUser('benCarter').id}`,
@@ -89,7 +89,7 @@ describe('one account, two roles', () => {
     const byVet = await app.inject({
       method: 'GET',
       url: '/api/v1/admin/administrators',
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(byVet.statusCode).toBe(403);
   });

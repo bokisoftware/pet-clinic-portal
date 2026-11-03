@@ -178,9 +178,11 @@ spec:
         - name: Kafka__BootstrapServers
           value: 127.0.0.1:9092
         - name: Billing__AutoIssueAfterHours
-          value: "24"
+          value: "48"
         - name: Billing__AutoPayIssuedOlderThanDays
-          value: "21"
+          value: "1"
+        - name: Billing__DemoPlanPath
+          value: /app/demo-billing.json
         - name: ConnectionStrings__Billing
           valueFrom:
             secretKeyRef:

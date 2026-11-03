@@ -8,6 +8,9 @@ from seedgen.build import generate
 
 REPO = Path(__file__).resolve().parents[3]
 MANIFEST_PATH = REPO / "backend" / "src" / "domain" / "seed" / "manifest.json"
+CAMPAIGNS_PATH = REPO / "services" / "campaigns" / "demo-campaigns.json"
+BILLING_PATH = REPO / "services" / "billing" / "demo-billing.json"
+DOCUMENTS_PATH = REPO / "services" / "documents" / "demo-files.json"
 
 
 @pytest.fixture(scope="session")

@@ -66,8 +66,8 @@ export const southCampaign: Campaign = {
 export const preview: AudiencePreview = {
   count: 7,
   sample: [
-    { displayName: 'Sam Rivera', email: 'sam@example.com' },
-    { displayName: 'Jordan Blake', email: 'jordan@example.com' },
+    { displayName: 'Susan Davis', email: 'sam@example.com' },
+    { displayName: 'Robert Wilson', email: 'robert@example.com' },
   ],
 };
 

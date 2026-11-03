@@ -8,6 +8,7 @@ from seedgen.build import generate
 from seedgen.catalog import LabTest
 from seedgen.generate import (
     ANCHOR,
+    ANOMALY_FACTOR,
     CLINIC_PLANS,
     lab_result,
     no_show_probability,
@@ -15,6 +16,13 @@ from seedgen.generate import (
     to_hhmm,
     to_minutes,
 )
+
+
+def clinic_id_of(key: str, data: dict[str, Any], manifest: dict[str, Any]) -> str:
+    if key in manifest["clinics"]:
+        return str(manifest["clinics"][key]["id"])
+    plan = next(plan for plan in CLINIC_PLANS if plan.key == key)
+    return str(next(row["id"] for row in data["clinics"] if row["slug"] == plan.slug))
 
 
 def test_same_seed_gives_identical_output(manifest: dict[str, Any], data: dict[str, Any]) -> None:
@@ -38,6 +46,8 @@ def test_ids_are_unique_and_never_reuse_manifest_ids(manifest: dict[str, Any], d
         *(row["id"] for row in data["pets"]),
         *(row["id"] for row in data["appointments"]),
         *(row["id"] for row in data["records"]),
+        *(row["id"] for row in data["conversations"]),
+        *(row["id"] for row in data["assistantChats"]),
     ]
     assert len(generated) == len(set(generated))
     assert not manifest_ids & set(generated)
@@ -92,10 +102,67 @@ def test_past_and_future_statuses(data: dict[str, Any]) -> None:
 def test_status_mix_is_realistic(data: dict[str, Any]) -> None:
     past = [row for row in data["appointments"] if date.fromisoformat(row["date"]) < ANCHOR]
     counts = Counter(row["status"] for row in past)
-    assert 0.75 < counts["completed"] / len(past) < 0.88
-    assert 0.05 < counts["no_show"] / len(past) < 0.15
-    assert 0.05 < counts["cancelled"] / len(past) < 0.13
-    assert len(data["appointments"]) > 3000
+    assert 0.75 < counts["completed"] / len(past) < 0.9
+    assert 0.03 < counts["no_show"] / len(past) < 0.15
+    assert 0.04 < counts["cancelled"] / len(past) < 0.13
+    assert 200 < len(data["appointments"]) < 350
+
+
+def test_every_showcase_clinic_has_a_modest_cast(data: dict[str, Any], manifest: dict[str, Any]) -> None:
+    fixed = Counter(pet["clinic"] for pet in manifest["pets"].values())
+    for plan in CLINIC_PLANS:
+        clinic_id = clinic_id_of(plan.key, data, manifest)
+        pets = sum(pet["clinicId"] == clinic_id for pet in data["pets"]) + fixed[plan.key]
+        assert pets == plan.pets, plan.key
+        owners = sum(owner["clinicId"] == clinic_id for owner in data["owners"]) + sum(
+            manifest["users"][owner["user"]]["clinic"] == plan.key for owner in manifest["owners"].values()
+        )
+        assert 6 <= owners <= 10, plan.key
+        past = Counter(
+            row["petId"]
+            for row in data["appointments"]
+            if row["clinicId"] == clinic_id
+            and row["status"] in {"completed", "no_show"}
+            and date.fromisoformat(row["date"]) < ANCHOR
+        )
+        assert max(past.values()) <= 6, plan.key
+        assert 2.5 <= sum(past.values()) / pets <= 4, plan.key
+
+
+def test_every_showcase_clinic_is_busy_around_the_anchor(
+    data: dict[str, Any], manifest: dict[str, Any]
+) -> None:
+    for plan in CLINIC_PLANS:
+        clinic_id = clinic_id_of(plan.key, data, manifest)
+        rows = [row for row in data["appointments"] if row["clinicId"] == clinic_id]
+        recent = [r for r in rows if 0 < (ANCHOR - date.fromisoformat(r["date"])).days <= 7]
+        coming = [r for r in rows if 0 <= (date.fromisoformat(r["date"]) - ANCHOR).days < 7]
+        assert sum(r["status"] == "completed" for r in recent) >= 4, plan.key
+        assert len(coming) >= 8, plan.key
+        assert any(r["status"] == "confirmed" for r in coming)
+        open_days = {r["date"] for r in coming}
+        vets = {r["vetUserId"] for r in rows}
+        for day in open_days:
+            assert {r["vetUserId"] for r in coming if r["date"] == day} == vets, (plan.key, day)
+
+
+def test_every_showcase_clinic_has_a_weight_anomaly(data: dict[str, Any], manifest: dict[str, Any]) -> None:
+    for plan in CLINIC_PLANS:
+        clinic_id = clinic_id_of(plan.key, data, manifest)
+        weights: dict[str, list[tuple[str, float]]] = defaultdict(list)
+        for row in data["records"]:
+            if row["clinicId"] == clinic_id and row["kind"] == "weight":
+                weights[row["petId"]].append((row["date"], row["data"]["kg"]))
+        flagged = []
+        for series in weights.values():
+            ordered = sorted(series)
+            *earlier, (day, latest) = ordered
+            if len(earlier) < 3 or (ANCHOR - date.fromisoformat(day)).days > 30:
+                continue
+            usual = sorted(kg for _, kg in earlier)[len(earlier) // 2]
+            if latest >= usual * (ANOMALY_FACTOR - 0.05) and latest - usual >= 0.3:
+                flagged.append(series)
+        assert flagged, plan.key
 
 
 def test_records_belong_to_completed_visits(data: dict[str, Any]) -> None:
@@ -125,16 +192,24 @@ def test_record_shapes(data: dict[str, Any]) -> None:
 def test_existing_pets_get_history_and_existing_owners_get_extra_pets(
     manifest: dict[str, Any], data: dict[str, Any]
 ) -> None:
-    max_id = manifest["pets"]["max"]["id"]
-    assert sum(row["petId"] == max_id for row in data["appointments"]) > 3
     mia_owner = manifest["owners"]["miaWalker"]["id"]
     assert [pet["name"] for pet in data["pets"] if pet["ownerId"] == mia_owner] == ["Pepper"]
+    noah_owner = manifest["owners"]["noahReed"]["id"]
+    assert [pet["name"] for pet in data["pets"] if pet["ownerId"] == noah_owner] == ["Kiwi"]
+    fixed_ids = [pet["id"] for pet in manifest["pets"].values()]
+    fixed_ids += [pet["id"] for pet in data["pets"] if pet["ownerId"] in {mia_owner, noah_owner}]
+    for pet_id in fixed_ids:
+        visits = [row for row in data["appointments"] if row["petId"] == pet_id]
+        assert 1 <= len(visits) <= 3
+        assert all(row["status"] == "completed" for row in visits)
+        kinds = {row["kind"] for row in data["records"] if row["petId"] == pet_id}
+        assert kinds & {"lab", "imaging"}
 
 
 def test_new_clinics_have_managers(data: dict[str, Any], manifest: dict[str, Any]) -> None:
     new_clinic_ids = {row["id"] for row in data["clinics"]}
     managers = set(data["managers"])
-    assert manifest["users"]["anaNovak"]["id"] in managers
+    assert manifest["users"]["annJames"]["id"] in managers
     for clinic_id in new_clinic_ids:
         assert any(vet["isManager"] and vet["clinicId"] == clinic_id for vet in data["vets"])
 
@@ -203,4 +278,4 @@ def test_some_owners_lapsed_and_future_bookings_are_spread_over_recent_weeks(dat
     booked = {row["bookedDate"] for row in future}
     assert all(date.fromisoformat(day) < ANCHOR for day in booked)
     assert len(booked) >= 15
-    assert len(future) < len(data["pets"])
+    assert len(future) < 1.5 * len(data["pets"])

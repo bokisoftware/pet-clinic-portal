@@ -25,7 +25,7 @@ describe('records API', () => {
   it('GET /pets/:id/records: 200 newest first with the seeded records for the owner, a same-clinic vet and the admin', async () => {
     for (const [key, extra] of [
       ['miaWalker', ''],
-      ['anaNovak', ''],
+      ['annJames', ''],
       ['admin', `?clinicId=${seedClinic('northPaws').id}`],
     ] as const) {
       const res = await app.inject({
@@ -59,7 +59,7 @@ describe('records API', () => {
         await app.inject({
           method: 'GET',
           url: `/api/v1/pets/${max()}/records`,
-          headers: authHeader(app, 'weiChen'),
+          headers: authHeader(app, 'williamClark'),
         })
       ).statusCode,
     ).toBe(404);
@@ -167,7 +167,7 @@ describe('records API', () => {
           method: 'POST',
           url: `/api/v1/pets/${max()}/records`,
           payload: body,
-          headers: authHeader(app, 'weiChen'),
+          headers: authHeader(app, 'williamClark'),
         })
       ).statusCode,
     ).toBe(404);
@@ -188,7 +188,7 @@ describe('records API', () => {
       method: 'POST',
       url: `/api/v1/pets/${max()}/visit-notes/structure`,
       payload: { rawNotes: 'Mild otitis externa, left ear\nDrops twice daily' },
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({
@@ -211,7 +211,7 @@ describe('records API', () => {
           method: 'POST',
           url: `/api/v1/pets/${max()}/visit-notes/structure`,
           payload: { rawNotes: 'x' },
-          headers: authHeader(app, 'weiChen'),
+          headers: authHeader(app, 'williamClark'),
         })
       ).statusCode,
     ).toBe(404);
@@ -221,7 +221,7 @@ describe('records API', () => {
           method: 'POST',
           url: `/api/v1/pets/${max()}/visit-notes/structure`,
           payload: { rawNotes: '' },
-          headers: authHeader(app, 'anaNovak'),
+          headers: authHeader(app, 'annJames'),
         })
       ).statusCode,
     ).toBe(400);
@@ -239,7 +239,7 @@ describe('records API', () => {
           medications: [{ name: 'Otic drops', dosage: '5 drops', durationDays: 7 }],
         },
       },
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(res.statusCode).toBe(201);
     expect(res.json().summary).toContain('Max was seen today');
@@ -261,7 +261,7 @@ describe('records API', () => {
         await app.inject({
           method: 'GET',
           url: `/api/v1/records/${id}`,
-          headers: authHeader(app, 'anaNovak'),
+          headers: authHeader(app, 'annJames'),
         })
       ).json(),
     ).toMatchObject({ kind: 'vaccination', data: { vaccine: 'Rabies' } });
@@ -279,7 +279,7 @@ describe('records API', () => {
         await app.inject({
           method: 'GET',
           url: `/api/v1/records/${id}`,
-          headers: authHeader(app, 'luciaRomero'),
+          headers: authHeader(app, 'lauraMiller'),
         })
       ).statusCode,
     ).toBe(404);

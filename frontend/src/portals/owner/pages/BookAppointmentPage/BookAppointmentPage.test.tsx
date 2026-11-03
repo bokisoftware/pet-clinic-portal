@@ -87,7 +87,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
 
     expect(screen.getByTestId('booking-next-button')).toBeDisabled();
     const vets = screen.getAllByTestId('staff-item');
-    expect(vets[0]).toHaveTextContent('AN');
+    expect(vets[0]).toHaveTextContent('AJ');
     expect(vets[0]).toHaveTextContent('Surgery, dentistry');
     await user.click(vets[1]!);
     await user.click(screen.getByTestId('booking-next-button'));

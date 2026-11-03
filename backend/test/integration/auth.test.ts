@@ -114,10 +114,10 @@ describe('auth API', () => {
   describe('POST /auth/login', () => {
     it('200: every seeded owner (at their portal) and vet (by email alone) logs in with the clinic in the token', async () => {
       for (const key of [
-        'anaNovak',
+        'annJames',
         'benCarter',
-        'weiChen',
-        'luciaRomero',
+        'williamClark',
+        'lauraMiller',
         'miaWalker',
         'samRiversNorth',
         'noahReed',
@@ -171,7 +171,7 @@ describe('auth API', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
-        payload: { clinicSlug: south().slug, email: seedUser('anaNovak').email, password: seedPassword() },
+        payload: { clinicSlug: south().slug, email: seedUser('annJames').email, password: seedPassword() },
       });
       expect(res.statusCode).toBe(401);
     });
@@ -209,9 +209,17 @@ describe('auth API', () => {
 
   describe('GET /me', () => {
     it('200 with a token; 401 without', async () => {
-      const res = await app.inject({ method: 'GET', url: '/api/v1/me', headers: authHeader(app, 'weiChen') });
+      const res = await app.inject({
+        method: 'GET',
+        url: '/api/v1/me',
+        headers: authHeader(app, 'williamClark'),
+      });
       expect(res.statusCode).toBe(200);
-      expect(res.json()).toMatchObject({ id: seedUser('weiChen').id, role: 'vet', clinicSlug: south().slug });
+      expect(res.json()).toMatchObject({
+        id: seedUser('williamClark').id,
+        role: 'vet',
+        clinicSlug: south().slug,
+      });
       expect((await app.inject({ method: 'GET', url: '/api/v1/me' })).statusCode).toBe(401);
     });
   });

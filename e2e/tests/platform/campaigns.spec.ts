@@ -33,14 +33,14 @@ test.describe('platform: campaigns and email', () => {
     await expect(page.getByTestId('recipients-card')).toHaveAttribute('aria-busy', 'false', {
       timeout: 15_000,
     });
-    await expect(page.getByTestId('recipients-card')).toContainText('Sam Rivera');
+    await expect(page.getByTestId('recipients-card')).toContainText('Susan Davis');
     await expect(page.getByTestId('recipients-count')).not.toHaveText('0');
     const counted = await page.getByTestId('recipients-count').innerText();
 
     await page.getByTestId('save-campaign-button').click();
     await expect(page).toHaveURL(/\/clinic\/campaigns\/[^/]+\/edit$/);
     await expect(page.getByTestId('recipients-count')).toHaveText(counted);
-    await expect(page.getByTestId('recipients-card')).toContainText('Sam Rivera');
+    await expect(page.getByTestId('recipients-card')).toContainText('Susan Davis');
 
     await page.getByTestId('send-campaign-button').click();
     await page.getByTestId('confirm-dialog').getByTestId('confirm-button').click();

@@ -6,7 +6,7 @@ test.describe('visit notes', () => {
   test('draft from notes, edit, save; owner sees the summary', async ({ browser }) => {
     const vetContext = await browser.newContext();
     const vetPage = await vetContext.newPage();
-    await loginViaUi(vetPage, 'weiChen');
+    await loginViaUi(vetPage, 'williamClark');
     await vetPage.goto(`/clinic/appointments/${manifest().appointments['rockyLimpingCompleted']}`);
     await vetPage.getByTestId('tab-visit-notes').click();
     await expect(vetPage).toHaveURL(/tab=visit-notes/);
@@ -30,7 +30,7 @@ test.describe('visit notes', () => {
     const ownerContext = await browser.newContext();
     const ownerPage = await ownerContext.newPage();
     await loginViaUi(ownerPage, 'noahReed');
-    await ownerPage.goto(`/portal/${clinic('southTails').slug}/pets/${pet('rocky').id}`);
+    await ownerPage.goto(`/portal/${clinic('southTails').slug}/pets/${pet('rocky').id}?tab=records`);
     const visit = ownerPage
       .getByTestId('record-item')
       .filter({ hasText: 'Soft-tissue strain, right foreleg' });

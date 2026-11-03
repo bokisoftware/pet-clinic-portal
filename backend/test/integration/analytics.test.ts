@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp } from '../helpers/app.js';
@@ -43,7 +44,7 @@ describe('admin analytics API and sources', () => {
           method: 'POST',
           url: '/api/v1/admin/ask',
           payload: { question: 'x' },
-          headers: authHeader(app, 'anaNovak'),
+          headers: authHeader(app, 'annJames'),
         })
       ).statusCode,
     ).toBe(403);
@@ -69,8 +70,8 @@ describe('admin analytics API and sources', () => {
       noShow: 1,
     });
     const byVet = await repo.countByVetForAdmin(seedClinic('northPaws').id, undefined, undefined);
-    expect(byVet.find((v) => v.vetUserId === seedUser('anaNovak').id)).toMatchObject({
-      vetDisplayName: 'Dr. Ana Novak',
+    expect(byVet.find((v) => v.vetUserId === seedUser('annJames').id)).toMatchObject({
+      vetDisplayName: 'Dr. Ann James',
       count: 3,
     });
     expect(await repo.completedMinutesForAdmin({})).toEqual({ count: 2, minutes: 60 });
@@ -79,5 +80,20 @@ describe('admin analytics API and sources', () => {
       ['North Paws Veterinary Clinic', 2],
       ['South Tails Animal Hospital', 2],
     ]);
+  });
+
+  it('leaves demo sandboxes out of the admin question tools when no clinic is chosen', async () => {
+    const south = seedClinic('southTails').id;
+    await app.deps.db.execute(
+      sql`insert into demo_sandboxes (clinic_id, vet_user_id, owner_user_id) values (${south}, ${seedUser('williamClark').id}, ${seedUser('noahReed').id})`,
+    );
+    const repo = app.deps.repos.appointments;
+    const all = Object.keys(manifest().appointments).length;
+    expect(await repo.countForAdmin({})).toBe(all - 3);
+    expect(await repo.countForAdmin({ clinicId: south })).toBe(3);
+    expect(await repo.noShowTotalsForAdmin({})).toEqual({ completed: 1, noShow: 1 });
+    expect(await repo.completedMinutesForAdmin({})).toEqual({ count: 1, minutes: 30 });
+    const patients = await app.deps.repos.pets.countByClinicForAdmin(undefined, undefined);
+    expect(patients.map((p) => p.clinicName)).toEqual(['North Paws Veterinary Clinic']);
   });
 });

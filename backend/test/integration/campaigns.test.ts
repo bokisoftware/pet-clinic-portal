@@ -99,7 +99,7 @@ describe('campaign audience, contacts and AI drafts', () => {
     await app.deps.db.insert(schema.records).values({
       clinicId: north(),
       petId: seedPet('max').id,
-      authorUserId: seedUser('anaNovak').id,
+      authorUserId: seedUser('annJames').id,
       kind: 'vaccination',
       occurredAt: new Date(),
       data: { vaccine: 'rabies', nextDueAt: '2099-01-01' },
@@ -171,7 +171,7 @@ describe('campaign audience, contacts and AI drafts', () => {
     });
     const manager = await app.inject({
       method: 'GET',
-      url: url(seedUser('anaNovak').id),
+      url: url(seedUser('annJames').id),
       headers: service(),
     });
     expect(manager.json()).toMatchObject({ role: 'vet', isManager: true });
@@ -206,7 +206,7 @@ describe('campaign audience, contacts and AI drafts', () => {
     const manager = await app.inject({
       method: 'POST',
       url,
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
       payload: { clinicId: north(), goal: 'summer news' },
     });
     expect(manager.statusCode).toBe(200);
@@ -219,7 +219,7 @@ describe('campaign audience, contacts and AI drafts', () => {
       (await app.inject({ method: 'POST', url, headers: authHeader(app, user), payload })).statusCode;
     expect(await status('benCarter', { clinicId: north(), goal })).toBe(403);
     expect(await status('miaWalker', { clinicId: north(), goal })).toBe(403);
-    expect(await status('anaNovak', { clinicId: seedClinic('southTails').id, goal })).toBe(403);
+    expect(await status('annJames', { clinicId: seedClinic('southTails').id, goal })).toBe(403);
     expect(await status('admin', { clinicId: UNKNOWN, goal })).toBe(404);
     expect(await status('admin', { clinicId: north(), goal: '' })).toBe(400);
     expect(await status('admin', { clinicId: north(), goal: '   ' })).toBe(400);
@@ -241,7 +241,7 @@ describe('campaign audience in a demo sandbox', () => {
     await app.close();
   });
 
-  it('includes Sam Rivera among the owners whose vaccination is due', async () => {
+  it('includes Susan Davis among the owners whose vaccination is due', async () => {
     const [clinic] = await app.deps.db
       .select()
       .from(schema.clinics)
@@ -255,6 +255,6 @@ describe('campaign audience in a demo sandbox', () => {
     expect(res.statusCode, res.body).toBe(200);
     const body = res.json<Audience>();
     expect(body.clinicName).toBe(clinic?.name);
-    expect(body.recipients.map((r) => r.displayName)).toContain('Sam Rivera');
+    expect(body.recipients.map((r) => r.displayName)).toContain('Susan Davis');
   });
 });

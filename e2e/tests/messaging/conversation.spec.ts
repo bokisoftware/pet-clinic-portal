@@ -18,7 +18,7 @@ test.describe('messaging', () => {
     await sheet.getByTestId('send-new-message-button').click();
     await expect(owner.getByTestId('conversation-subject')).toHaveText(subject);
 
-    const vetContext = await contextFor(browser, 'anaNovak');
+    const vetContext = await contextFor(browser, 'annJames');
     const vet = await vetContext.newPage();
     await vet.goto('/clinic/inbox?unread=1');
     await vet.getByTestId('conversation-item').filter({ hasText: subject }).click();

@@ -28,10 +28,10 @@ clinics; a public deployment must change these passwords or skip the showcase us
 | Role | Email | Logs in at |
 |---|---|---|
 | admin | `admin@test.com` | `/admin/login` |
-| vet, manager of North Paws, also administrator | `ana.novak@test.com` | `/` or `/admin/login` |
+| vet, manager of North Paws, also administrator | `ann.james@test.com` | `/` or `/admin/login` |
 | vet, North Paws | `ben.carter@test.com` | `/` |
-| vet, manager of South Tails | `wei.chen@test.com` | `/` |
-| vet, South Tails | `lucia.romero@test.com` | `/` |
+| vet, manager of South Tails | `william.clark@test.com` | `/` |
+| vet, South Tails | `laura.miller@test.com` | `/` |
 | owner, North Paws | `mia.walker@test.com` | `/portal/north-paws` |
 | owner, North Paws | `sam.rivers@test.com` | `/portal/north-paws` |
 | owner, South Tails | `noah.reed@test.com` | `/portal/south-tails` |

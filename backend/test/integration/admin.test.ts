@@ -40,7 +40,7 @@ describe('admin API', () => {
         await app.inject({
           method: 'GET',
           url: '/api/v1/admin/clinics',
-          headers: authHeader(app, 'anaNovak'),
+          headers: authHeader(app, 'annJames'),
         })
       ).statusCode,
     ).toBe(403);

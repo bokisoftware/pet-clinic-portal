@@ -35,7 +35,7 @@ test.describe('api: authorization matrix', () => {
         note: 'public clinic read',
       },
       { actor: 'miaWalker', method: 'get', path: '/api/v1/pets', expect: 200, note: 'owner lists own pets' },
-      { actor: 'anaNovak', method: 'get', path: '/api/v1/pets', expect: 403, note: 'vet has no /pets' },
+      { actor: 'annJames', method: 'get', path: '/api/v1/pets', expect: 403, note: 'vet has no /pets' },
       {
         actor: 'miaWalker',
         method: 'get',
@@ -44,7 +44,7 @@ test.describe('api: authorization matrix', () => {
         note: 'owner has no /patients',
       },
       {
-        actor: 'anaNovak',
+        actor: 'annJames',
         method: 'get',
         path: '/api/v1/patients',
         expect: 200,
@@ -86,14 +86,14 @@ test.describe('api: authorization matrix', () => {
         note: 'admins get no brief',
       },
       {
-        actor: 'anaNovak',
+        actor: 'annJames',
         method: 'post',
         path: `/api/v1/pets/${max}/assistant`,
         expect: 403,
         note: 'assistant is owner-only',
         data: { question: 'q' },
       },
-      { actor: 'anaNovak', method: 'get', path: '/api/v1/admin/clinics', expect: 403, note: 'admin routes' },
+      { actor: 'annJames', method: 'get', path: '/api/v1/admin/clinics', expect: 403, note: 'admin routes' },
       {
         actor: 'miaWalker',
         method: 'post',

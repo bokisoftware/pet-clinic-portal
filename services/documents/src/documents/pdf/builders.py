@@ -264,6 +264,7 @@ async def report_context(data: dict[str, Any], spec: TemplateSpec, today: date) 
     intro, closing = await snippets(spec, context)
     return {
         "title": f"Visit report, {text(pet.get('name'))}",
+        "heading": "Visit report",
         "visit": {
             "when": f"{when:%A} {day_label(when.date())}, {when:%H:%M}" if when else "",
             "reason": text(appointment.get("reason")),
@@ -344,7 +345,7 @@ SAMPLE_REPORT: Final[dict[str, Any]] = {
     "clinic": {"name": PLACEHOLDER_CLINIC_NAME, "timezone": FALLBACK_TIMEZONE},
     "pet": {"name": "Max", "species": "dog", "breed": "Labrador Retriever", "microchip": "985112010000001"},
     "owner": {"displayName": "Mia Walker"},
-    "vet": {"displayName": "Dr. Ana Novak"},
+    "vet": {"displayName": "Dr. Ann James"},
     "records": [
         {
             "kind": "visit",

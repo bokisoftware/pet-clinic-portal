@@ -19,6 +19,11 @@ then, without personal data, breadcrumbs or query strings. In a demo session the
 also opens "Under the hood": the sandbox's latest outbox events, refreshed every three seconds, and
 "AI features" (`/demo/ai`, `src/pages/AiFeaturesPage`), a map of every AI feature by role.
 
+**Pet pictures:** `PetAvatar` (`src/components/PetAvatar`) shows the pet's photo, or without one
+the `SpeciesIcon` glyph for its species on the species tint: a dog, cat or rabbit face, a bird or
+a turtle for reptiles. `other` and any species the app does not know get the clinic's paw (the MUI
+`Pets` icon). Every place that shows a pet's picture goes through `PetAvatar`.
+
 **Browser-only features:** dictation into the vet's raw visit notes uses the browser's speech
 recognition through `src/lib/useDictation.ts` (feature-detected, continuous, interim results, stops
 when the tab is hidden); the button only renders when the api exists. Owners get an "Explain"
@@ -70,3 +75,7 @@ OpenAPI document changes. End-to-end tests are in `e2e/` (`make test-e2e`).
 **Worth reading:** `src/components/AppShell/AppShell.tsx`, `src/api/client.ts` (token refresh and
 the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/Tour/Tour.tsx`,
 `src/portals/vet/pages/TodayPage/`, `src/portals/vet/pages/AppointmentPage/HomeCareSheet/` (an AI draft the vet edits in a `FormSheet` before it is filed as a record) and `src/portals/owner/components/PrepDialog/` (the owner's how-to-prepare checklist).
+
+**Third-party:** the dog, cat, rabbit, bird and turtle glyphs come from Material Design Icons by
+Pictogrammers (`@mdi/js`), icons under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0); the package's licence file is `node_modules/@mdi/js/LICENSE`.

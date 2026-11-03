@@ -8,7 +8,7 @@ test.describe('public sign-up and demo accounts', () => {
     await expect(page).toHaveURL('/signup');
     await page.getByTestId('signup-clinicName-input').fill(`Harbour Vets ${stamp}`);
     await page.getByTestId('signup-address-input').fill('7 Quay Street');
-    await page.getByTestId('signup-displayName-input').fill('Dr. Iva Horvat');
+    await page.getByTestId('signup-displayName-input').fill('Dr. Amy Hill');
     await page.getByTestId('signup-email-input').fill(`iva.${stamp}@test.com`);
     await page.getByTestId('signup-password-input').fill('short');
     await page.getByTestId('signup-button').click();
@@ -17,7 +17,7 @@ test.describe('public sign-up and demo accounts', () => {
     await page.getByTestId('signup-button').click();
 
     await expect(page).toHaveURL('/clinic/today');
-    await expect(page.getByTestId('shell-user-name')).toHaveText('Dr. Iva Horvat');
+    await expect(page.getByTestId('shell-user-name')).toHaveText('Dr. Amy Hill');
     await page.getByTestId('nav-settings').click();
     await expect(page.getByTestId('clinic-name-input')).toHaveValue(`Harbour Vets ${stamp}`);
     await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`harbour-vets-${stamp}`);
@@ -30,7 +30,7 @@ test.describe('public sign-up and demo accounts', () => {
     await page.getByTestId('signup-clinicName-input').fill(`Duplicate ${Date.now()}`);
     await page.getByTestId('signup-address-input').fill('1 Road');
     await page.getByTestId('signup-displayName-input').fill('Dr. Copy');
-    await page.getByTestId('signup-email-input').fill('ana.novak@test.com');
+    await page.getByTestId('signup-email-input').fill('ann.james@test.com');
     await page.getByTestId('signup-password-input').fill('Passw0rd!');
     await page.getByTestId('signup-button').click();
     await expect(page.getByText('Already in use')).toBeVisible();

@@ -180,7 +180,11 @@ export function ArticleEditorPage() {
                 </Alert>
               )}
             </Paper>
-            <ArticleDetails control={form.control} clinics={clinics.data ?? []} article={article} />
+            <ArticleDetails
+              control={form.control}
+              clinics={(clinics.data ?? []).filter((c) => !c.demoSandbox || c.id === article?.clinicId)}
+              article={article}
+            />
           </div>
         )}
       </form>

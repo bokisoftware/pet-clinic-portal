@@ -44,7 +44,7 @@ describe('assistant API', () => {
     expect((await ask('samRiversNorth', seedPet('luna').id, 'c')).statusCode).toBe(429);
     expect((await ask('samRiversNorth', seedPet('max').id)).statusCode).toBe(403);
     expect((await ask('noahReed', seedPet('max').id)).statusCode).toBe(404);
-    expect((await ask('anaNovak', seedPet('max').id)).statusCode).toBe(403);
+    expect((await ask('annJames', seedPet('max').id)).statusCode).toBe(403);
     expect((await ask('miaWalker', seedPet('max').id, '')).statusCode).toBe(400);
     expect(
       (

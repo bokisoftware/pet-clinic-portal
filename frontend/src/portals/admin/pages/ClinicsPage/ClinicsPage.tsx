@@ -16,6 +16,7 @@ import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { StatusDot } from '../../../../components/StatusDot';
+import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
 import { toShortId } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 
@@ -23,6 +24,21 @@ const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
 ];
+
+type View = 'clinics' | 'demo';
+
+function tabsFor(clinics: AdminClinic[] | undefined): TabItem<View>[] {
+  const demo = clinics?.filter((clinic) => clinic.demoSandbox).length;
+  const real = clinics === undefined || demo === undefined ? undefined : clinics.length - demo;
+  return [
+    { value: 'clinics', label: real === undefined ? 'Clinics' : `Clinics (${real})`, testId: 'clinics-tab' },
+    {
+      value: 'demo',
+      label: demo === undefined ? 'Demo clinics' : `Demo clinics (${demo})`,
+      testId: 'demo-clinics-tab',
+    },
+  ];
+}
 
 function hasId(value: unknown): value is { id: string } {
   return typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string';
@@ -49,8 +65,13 @@ export function ClinicsPage() {
   const [params] = useSearchParams();
   const [creating, setCreating] = useState(false);
   const vetCounts = useAdminActiveVetCounts((clinics.data ?? []).map((clinic) => clinic.id));
+  const tabs = tabsFor(clinics.data);
+  const view = useTab(tabs, 'view');
+  const demo = view === 'demo';
   const status = params.get('status');
-  const rows = (clinics.data ?? []).filter((clinic) => !status || (status === 'active') === clinic.isActive);
+  const rows = (clinics.data ?? []).filter(
+    (clinic) => clinic.demoSandbox === demo && (!status || (status === 'active') === clinic.isActive),
+  );
 
   const columns: Column<AdminClinic>[] = [
     {
@@ -69,11 +90,6 @@ export function ClinicsPage() {
           >
             {clinic.name}
           </Link>
-          {clinic.demoSandbox && (
-            <Typography component="span" variant="caption" className="sandbox-tag" data-testid="sandbox-tag">
-              Demo
-            </Typography>
-          )}
         </Stack>
       ),
     },
@@ -123,7 +139,15 @@ export function ClinicsPage() {
             New clinic
           </Button>
         }
-      />
+      >
+        <TabBar tabs={tabs} param="view" label="Clinic lists" />
+      </PageHeader>
+      {clinics.isSuccess && demo && (
+        <Typography variant="body2" className="muted demo-note" data-testid="demo-clinics-note">
+          The sandboxes behind Try the demo. Each visitor gets one; they are rebuilt every night and left out
+          of the overview, analytics and campaigns.
+        </Typography>
+      )}
       {clinics.isPending && <LoadingState label="Loading clinics" />}
       {clinics.isError && (
         <ErrorState message="Clinics could not be loaded." onRetry={() => void clinics.refetch()} />
@@ -140,7 +164,7 @@ export function ClinicsPage() {
             <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
           }
           defaultSort={{ key: 'name', direction: 'asc' }}
-          emptyMessage="No clinics match."
+          emptyMessage={demo ? 'No demo clinics match.' : 'No clinics match.'}
           testId="clinics-table"
           rowTestId="clinic-item"
           phoneCard={(clinic) => (
@@ -148,11 +172,6 @@ export function ClinicsPage() {
               <Stack direction="row" className="card-head">
                 <Typography className="card-title" data-testid="clinic-link" data-slug={clinic.slug}>
                   {clinic.name}
-                  {clinic.demoSandbox && (
-                    <Typography component="span" variant="caption" className="sandbox-tag">
-                      Demo
-                    </Typography>
-                  )}
                 </Typography>
                 <ClinicStatus clinic={clinic} />
               </Stack>

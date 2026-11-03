@@ -40,7 +40,7 @@ test.describe('owner booking', () => {
       pet('biscuit').id,
     );
     await page.getByTestId('booking-next-button').click();
-    await chooseVetAndDay(page, 'weiChen');
+    await chooseVetAndDay(page, 'williamClark');
     await page.getByTestId('duration-select').selectOption('30');
     const slots = page.getByTestId('slot-item');
     await expect(slots.first()).toBeVisible();
@@ -70,7 +70,7 @@ test.describe('owner booking', () => {
     await loginViaUi(page, 'miaWalker');
     await page.goto(`/portal/${clinic('northPaws').slug}/appointments/new`);
     await page.getByTestId('booking-next-button').click();
-    await chooseVetAndDay(page, 'anaNovak');
+    await chooseVetAndDay(page, 'annJames');
     const slot = page.getByTestId('slot-item').nth(2);
     await expect(slot).toBeVisible();
     const startsAt = await slot.getAttribute('data-starts-at');
@@ -80,7 +80,7 @@ test.describe('owner booking', () => {
 
     await page.getByTestId('new-appointment-button').click();
     await page.getByTestId('booking-next-button').click();
-    await chooseVetAndDay(page, 'anaNovak');
+    await chooseVetAndDay(page, 'annJames');
     await expect(page.getByTestId('slot-item').first()).toBeVisible();
     await expect(page.locator(`[data-testid="slot-item"][data-starts-at="${startsAt}"]`)).toHaveCount(0);
   });

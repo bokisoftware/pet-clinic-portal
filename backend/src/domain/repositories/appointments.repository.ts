@@ -99,7 +99,9 @@ const ownerUsers = alias(users, 'owner_users');
 
 function adminClauses(f: AdminFilters): (SQL | undefined)[] {
   return [
-    f.clinicId ? eq(appointments.clinicId, f.clinicId) : undefined,
+    f.clinicId
+      ? eq(appointments.clinicId, f.clinicId)
+      : sql`${appointments.clinicId} not in (select clinic_id from demo_sandboxes)`,
     f.status ? eq(appointments.status, f.status) : undefined,
     f.from ? gte(appointments.startsAt, f.from) : undefined,
     f.to ? lt(appointments.startsAt, f.to) : undefined,

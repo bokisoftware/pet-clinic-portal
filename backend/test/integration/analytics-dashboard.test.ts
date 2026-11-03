@@ -150,7 +150,7 @@ describe('admin analytics dashboard and AI analysis', () => {
     expect(kpi(all, 'ai_requests')?.platformWide).toBe(false);
     await app.deps.db.insert(demoSandboxes).values({
       clinicId: south,
-      vetUserId: seedUser('weiChen').id,
+      vetUserId: seedUser('williamClark').id,
       ownerUserId: seedUser('noahReed').id,
     });
     summaries.length = 0;
@@ -162,7 +162,7 @@ describe('admin analytics dashboard and AI analysis', () => {
     ).json<Dashboard>();
     expect(kpi(southOnly, 'appointments')?.value).toBe(1);
 
-    for (const user of ['anaNovak', 'miaWalker']) {
+    for (const user of ['annJames', 'miaWalker']) {
       expect((await get('/api/v1/admin/analytics/dashboard', user)).statusCode).toBe(403);
       expect((await get('/api/v1/admin/analytics/insights', user)).statusCode).toBe(403);
     }

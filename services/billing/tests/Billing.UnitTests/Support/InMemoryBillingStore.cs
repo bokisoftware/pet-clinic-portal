@@ -91,9 +91,15 @@ internal sealed class InMemoryBillingStore : IBillingStore
                 .Take(limit)
                 .ToList());
 
-        public Task<IReadOnlyList<Invoice>> ListIssuedBeforeAsync(DateTimeOffset issuedBefore, int limit, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<Invoice>> ListIssuedBeforeAsync(
+            DateTimeOffset issuedBefore,
+            IReadOnlyCollection<Guid> exceptAppointmentIds,
+            int limit,
+            CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Invoice>>(store.InvoiceRows
-                .Where(invoice => invoice.Status == InvoiceStatus.Issued && invoice.IssuedAt <= issuedBefore)
+                .Where(invoice => invoice.Status == InvoiceStatus.Issued
+                    && invoice.IssuedAt <= issuedBefore
+                    && !exceptAppointmentIds.Contains(invoice.AppointmentId))
                 .OrderBy(invoice => invoice.IssuedAt)
                 .Take(limit)
                 .ToList());

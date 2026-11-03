@@ -115,7 +115,7 @@ end-to-end suite, axe accessibility checks and screenshot comparisons.
 Changed on the way (ADR 0023): demo mode is optional. Sign-up, invite activation and password login
 stay on, the login, sign-up and register pages offer "Try the demo" next to them, and the showcase
 clinics are not read only. Sandbox users get a random password at every seed, so a sandbox is only
-reachable through a lease. The pool grew to 40 sandboxes. The banner shows the AI requests left,
+reachable through a lease. The pool settled at 10 sandboxes. The banner shows the AI requests left,
 the vet/owner switch and a Help menu (tour, guided scenarios, under the hood, how the demo works);
 the nightly reset is explained on `/demo/how-it-works`.
 

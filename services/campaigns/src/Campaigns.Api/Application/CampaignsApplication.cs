@@ -2,6 +2,7 @@ using Campaigns.Api.Application.Access;
 using Campaigns.Api.Application.Campaigns;
 using Campaigns.Api.Application.Handlers;
 using Campaigns.Api.Application.Mail;
+using Campaigns.Api.Application.Seeding;
 using Campaigns.Api.Application.Tracking;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -61,6 +62,7 @@ public static class CampaignsApplication
         services.AddScoped<TrackingService>();
         services.AddScoped<TransactionalMail>();
         services.AddScoped<IntegrationEventProcessor>();
+        services.AddScoped<DemoSeeder>();
         return services;
     }
 

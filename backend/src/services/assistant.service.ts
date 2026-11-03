@@ -5,6 +5,7 @@ import { retrieve, type RetrievalSources } from '../common/ai/retrieval.js';
 import { NO_INVOICES, type InvoiceSource } from '../common/billing-client.js';
 import { errorMessage, ForbiddenError, NotFoundError, RateLimitError } from '../common/errors.js';
 import { silentLogger, type WarnLogger } from '../common/logger.js';
+import { recordCitationLabel } from '../common/notify-text.js';
 import { utcDateIso, zonedDateIso, type Clock } from '../common/time.js';
 import type {
   AssistantConversationsRepo,
@@ -18,7 +19,6 @@ import type { RecordsRepo } from '../domain/repositories/records.repository.js';
 import type { AssistantConversation, AssistantMessage } from '../domain/schema/assistant.js';
 import type { Owner } from '../domain/schema/owners.js';
 import type { Pet } from '../domain/schema/pets.js';
-import type { RecordKind } from '../domain/schema/records.js';
 
 export type Citation = { recordId?: string; articleId?: string; label: string };
 export type AssistantAnswer = {
@@ -35,21 +35,6 @@ export const TITLE_LENGTH = 80;
 
 const RETRIEVED_PASSAGES = 5;
 const SUGGESTED_VISIT_MINUTES = 30;
-
-const RECORD_LABEL: Record<string, string> = {
-  weight: 'Weight',
-  vaccination: 'Vaccination',
-  medication: 'Medication',
-  visit: 'Visit',
-  note: 'Note',
-  lab: 'Lab result',
-  imaging: 'Imaging',
-  procedure: 'Procedure',
-  allergy: 'Allergy',
-} satisfies Record<RecordKind, string>;
-
-const CITATION_DATE = (timeZone: string) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone });
 
 export class AssistantService {
   private readonly agent: AssistantAgent;
@@ -190,7 +175,7 @@ export class AssistantService {
         if (record && !citations.some((existing) => existing.recordId === citation.recordId))
           citations.push({
             recordId: citation.recordId,
-            label: `${RECORD_LABEL[record.kind] ?? 'Record'}, ${CITATION_DATE(timeZone).format(new Date(record.occurredAt))}`,
+            label: recordCitationLabel(record.kind, new Date(record.occurredAt), timeZone),
           });
       }
     }

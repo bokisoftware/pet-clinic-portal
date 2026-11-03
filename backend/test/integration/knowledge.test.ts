@@ -37,7 +37,7 @@ describe('knowledge API and search', () => {
         await app.inject({
           method: 'GET',
           url: '/api/v1/admin/knowledge',
-          headers: authHeader(app, 'anaNovak'),
+          headers: authHeader(app, 'annJames'),
         })
       ).statusCode,
     ).toBe(403);

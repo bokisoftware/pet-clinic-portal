@@ -58,7 +58,7 @@ public sealed class EmailTests
         var links = Links();
         var campaign = TestCampaigns.Draft();
         campaign.RecordClinicName("North Paws");
-        var delivery = Delivery.Create(campaign.Id, Guid.NewGuid(), "sam@example.test", "Sam Rivera", DeliveryChannel.Email, isTest: true);
+        var delivery = Delivery.Create(campaign.Id, Guid.NewGuid(), "sam@example.test", "Susan Davis", DeliveryChannel.Email, isTest: true);
 
         var email = new CampaignMail(links, Microsoft.Extensions.Options.Options.Create(Options), Microsoft.Extensions.Options.Options.Create(new MailOptions())).Compose(campaign, delivery);
 
@@ -93,7 +93,7 @@ public sealed class EmailTests
         var settings = new MailOptions { FromAddress = " news@clinic.example ", FromName = " Clinic Mail " };
         var mail = new CampaignMail(Links(), Microsoft.Extensions.Options.Options.Create(Options), Microsoft.Extensions.Options.Options.Create(settings));
         var campaign = TestCampaigns.Draft();
-        var delivery = Delivery.Create(campaign.Id, Guid.NewGuid(), "sam@example.test", "Sam Rivera", DeliveryChannel.Email, isTest: false);
+        var delivery = Delivery.Create(campaign.Id, Guid.NewGuid(), "sam@example.test", "Susan Davis", DeliveryChannel.Email, isTest: false);
 
         var unnamed = mail.Transactional(null, "sam@example.test", "Sam", "Invoice NP-1", "Ready.");
         var named = mail.Transactional("North Paws", "sam@example.test", "Sam", "Invoice NP-1", "Ready.");

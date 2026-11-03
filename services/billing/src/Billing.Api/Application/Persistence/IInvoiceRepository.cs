@@ -20,7 +20,11 @@ public interface IInvoiceRepository
         int limit,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Invoice>> ListIssuedBeforeAsync(DateTimeOffset issuedBefore, int limit, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Invoice>> ListIssuedBeforeAsync(
+        DateTimeOffset issuedBefore,
+        IReadOnlyCollection<Guid> exceptAppointmentIds,
+        int limit,
+        CancellationToken cancellationToken);
 
     void Add(Invoice invoice);
 }

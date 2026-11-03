@@ -46,7 +46,10 @@ reads no other service's data.
   during a history replay still land on it. `issuedAt` is `endsAt + AutoIssueAfterHours` (for a
   follow-up, not before its record), so replayed history gets historical dates. Drafts that have
   no lines left are voided instead. With `AutoPayIssuedOlderThanDays` set, issued invoices older
-  than that are marked paid with method `demo` and `paidAt = issuedAt + days`.
+  than that are marked paid with method `demo` and `paidAt = issuedAt + days`. With
+  `DemoPlanPath` set, the demo plan (`demo-billing.json`, written by `tools/seedgen` and copied into
+  the image at `/app/demo-billing.json`) lists appointments whose invoices are never paid this way,
+  so the seeded owners always have an issued invoice to pay.
 - The CloudEvents `time` of an invoice event is when billing processed it if the fact
   (`issuedAt`, `paidAt`, void time) is less than 7 days old, so owners are notified after a
   billing outage; older facts keep their own time, so a history replay does not notify anyone.
@@ -95,6 +98,7 @@ variables.
 | `Billing__AutoIssueAfterHours` | `24` | Hours after `endsAt` when drafts are issued |
 | `Billing__AutoIssueGraceMinutes` | `10` | Minimum time a draft exists before auto-issue |
 | `Billing__AutoPayIssuedOlderThanDays` | unset (off) | Demo: pay issued invoices older than this |
+| `Billing__DemoPlanPath` | unset (off) | Demo: JSON file `{"unpaidAppointmentIds": [...]}` whose invoices auto-pay leaves issued; billing does not start when it cannot be read |
 | `Billing__SchedulerIntervalSeconds` | `60` | How often the scheduler runs |
 | `Billing__SchedulerBatchSize` | `200` | Invoices the scheduler issues or pays per step |
 | `Kafka__ConsumerGroupId` | `billing` | Consumer group |

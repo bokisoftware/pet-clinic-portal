@@ -28,9 +28,9 @@ test.describe('clinic isolation', () => {
   });
 
   test('a vet opening the admin portal is sent to the vet home', async ({ page }) => {
-    await loginViaUi(page, 'weiChen');
+    await loginViaUi(page, 'williamClark');
     await page.goto('/admin/clinics');
-    await expect(page).toHaveURL(homeUrl('weiChen'));
+    await expect(page).toHaveURL(homeUrl('williamClark'));
   });
 
   test('registering at a clinic lands on that clinic’s owner portal', async ({ page }) => {

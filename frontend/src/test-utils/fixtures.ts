@@ -19,7 +19,7 @@ export const vetUser: Me = {
   email: 'vet@test.com',
   role: 'vet',
   roles: ['vet'],
-  displayName: 'Dr Ana Vet',
+  displayName: 'Dr Ann Vet',
   clinicId: '22222222-2222-4222-8222-222222222222',
   clinicSlug: 'north-paws',
   isManager: false,
@@ -32,7 +32,7 @@ export const managerUser: Me = {
   ...vetUser,
   id: '44444444-4444-4444-8444-444444444444',
   email: 'boss@test.com',
-  displayName: 'Dr Marko Manager',
+  displayName: 'Dr Mark Manager',
   isManager: true,
 };
 

@@ -24,11 +24,11 @@ test.describe('clinic desk', () => {
   }) => {
     const stamp = Date.now().toString(36);
     const petName = `Pip ${stamp}`;
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.goto('/clinic/patients');
     await page.getByTestId('add-patient-button').click();
     const form = page.getByTestId('patient-form-dialog');
-    await form.getByTestId('client-input').fill(`Ivo ${stamp}`);
+    await form.getByTestId('client-input').fill(`Brian ${stamp}`);
     await page.getByTestId('new-client-option').click();
     await form.getByTestId('client-email-input').fill(`ivo.${stamp}@test.com`);
     await form.getByTestId('client-phone-input').fill('+49 30 5550');

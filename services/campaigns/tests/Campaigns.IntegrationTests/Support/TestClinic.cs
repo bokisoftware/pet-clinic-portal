@@ -24,7 +24,7 @@ public sealed class TestClinic
     {
         var clinic = new TestClinic(Guid.NewGuid(), name);
         var tag = Guid.NewGuid().ToString("N")[..10];
-        clinic.Manager = clinic.AddContact(directory, $"manager-{tag}@example.test", "Dr. Maya Lindqvist", "vet", isManager: true);
+        clinic.Manager = clinic.AddContact(directory, $"manager-{tag}@example.test", "Dr. Mary Johnson", "vet", isManager: true);
         clinic.Vet = clinic.AddContact(directory, $"vet-{tag}@example.test", "Dr. Ben Carter", "vet", isManager: false);
         for (var index = 0; index < owners; index++)
         {

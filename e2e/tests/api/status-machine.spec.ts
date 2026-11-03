@@ -36,7 +36,7 @@ test.describe('api: appointment status machine', () => {
 
   test('requested → cancelled by the owner; staff cancellation needs a reason', async () => {
     const mia = await apiAs('miaWalker');
-    const ana = await apiAs('anaNovak');
+    const ann = await apiAs('annJames');
     const booked = await mia.post('/api/v1/appointments', {
       data: {
         petId: pet('max').id,
@@ -48,12 +48,12 @@ test.describe('api: appointment status machine', () => {
     });
     expect(booked.status()).toBe(201);
     const { id } = (await booked.json()) as { id: string };
-    expect((await ana.post(`/api/v1/appointments/${id}/cancel`, { data: {} })).status()).toBe(400);
+    expect((await ann.post(`/api/v1/appointments/${id}/cancel`, { data: {} })).status()).toBe(400);
     const cancelled = await mia.post(`/api/v1/appointments/${id}/cancel`, { data: {} });
     expect(cancelled.status()).toBe(200);
     expect(((await cancelled.json()) as { status: string }).status).toBe('cancelled');
-    expect((await ana.post(`/api/v1/appointments/${id}/confirm`)).status()).toBe(409);
+    expect((await ann.post(`/api/v1/appointments/${id}/confirm`)).status()).toBe(409);
     await mia.dispose();
-    await ana.dispose();
+    await ann.dispose();
   });
 });

@@ -15,7 +15,7 @@ const patients: Patient[] = [
   patient(
     'd0000000-0000-4000-8000-000000000002',
     { name: 'Mittens', species: 'cat', breed: null, archivedAt: '2026-01-01T00:00:00Z', microchip: null },
-    { displayName: 'Petar Petrovic', email: 'petar@example.com', phone: '+381 64 999 0000' },
+    { displayName: 'Peter Phillips', email: 'peter@example.com', phone: '+381 64 999 0000' },
   ),
   patient('d0000000-0000-4000-8000-000000000003', { name: 'Bunny', species: 'rabbit', breed: 'Lop' }),
 ];
@@ -44,7 +44,7 @@ describe('PatientsPage', () => {
     expect(names()).toEqual(['Bunny', 'Mittens', 'Rex']);
     const mittens = screen.getAllByTestId('patient-item')[1]!;
     expect(within(mittens).getByText('cat', { selector: '.breed' })).toBeInTheDocument();
-    expect(mittens).toHaveTextContent('Petar Petrovic');
+    expect(mittens).toHaveTextContent('Peter Phillips');
     expect(mittens).toHaveTextContent('archived');
   });
 

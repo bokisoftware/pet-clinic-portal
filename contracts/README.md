@@ -45,7 +45,7 @@ Rules for every consumer:
   table written in the same transaction as the effect).
 - Events can arrive out of order across topics (a visit record can arrive before the
   appointment's `completed` event). Consumers handle both orders.
-- `time` is when the fact happened, not when it was published. Seeding publishes two years of
+- `time` is when the fact happened, not when it was published. Seeding publishes a year of
   history, so consumers must not assume `time` is recent.
 - Unknown `type` values on a known topic are skipped, not failed.
 - Consumer group ids: `billing`, `insights`, `api`, `documents`, `campaigns`.

@@ -6,7 +6,7 @@ const url = (key: string) => `/clinic/appointments/${manifest().appointments[key
 
 test.describe('vet appointment actions', () => {
   test('confirm a requested appointment, then complete it', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.goto(url('maxFollowUpRequested'));
     await expect(page.getByTestId('appointment-status')).toHaveText('requested');
     await expect(page.getByTestId('appointment-triage-note')).toBeVisible();
@@ -22,7 +22,7 @@ test.describe('vet appointment actions', () => {
   });
 
   test('only the assigned vet can complete; a colleague can still mark no-show', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.goto(url('lunaCheckupConfirmed'));
     await expect(page.getByTestId('appointment-status')).toHaveText('confirmed');
     await expect(page.getByTestId('complete-button')).toHaveCount(0);
@@ -32,7 +32,7 @@ test.describe('vet appointment actions', () => {
   });
 
   test('cancelling as staff requires a reason and shows it', async ({ page }) => {
-    await loginViaUi(page, 'luciaRomero');
+    await loginViaUi(page, 'lauraMiller');
     await page.goto(`/clinic/appointments/${manifest().appointments['biscuitDentalConfirmed']}`);
     await page.getByTestId('cancel-button').click();
     await expect(page.getByTestId('confirm-cancel-button')).toBeDisabled();
@@ -44,7 +44,7 @@ test.describe('vet appointment actions', () => {
   });
 
   test('opens the patient from the appointment header', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.goto(url('maxFollowUpRequested'));
     await page.getByTestId('patient-link').click();
     await expect(page.getByTestId('patient-detail-page')).toBeVisible();
@@ -52,7 +52,7 @@ test.describe('vet appointment actions', () => {
   });
 
   test("a vet from another clinic cannot open this clinic's appointment", async ({ page }) => {
-    await loginViaUi(page, 'weiChen');
+    await loginViaUi(page, 'williamClark');
     await page.goto(`/clinic/appointments/${manifest().appointments['maxFollowUpRequested']}`);
     await expect(page.getByTestId('error-state')).toBeVisible();
     await expect(page.getByTestId('appointment-pet-name')).toHaveCount(0);

@@ -53,10 +53,13 @@ internal sealed class EfInvoiceRepository(BillingDbContext db) : IInvoiceReposit
 
     public async Task<IReadOnlyList<Invoice>> ListIssuedBeforeAsync(
         DateTimeOffset issuedBefore,
+        IReadOnlyCollection<Guid> exceptAppointmentIds,
         int limit,
         CancellationToken cancellationToken) =>
         await InvoicesWithDetails
-            .Where(invoice => invoice.Status == InvoiceStatus.Issued && invoice.IssuedAt <= issuedBefore)
+            .Where(invoice => invoice.Status == InvoiceStatus.Issued
+                && invoice.IssuedAt <= issuedBefore
+                && !exceptAppointmentIds.Contains(invoice.AppointmentId))
             .OrderBy(invoice => invoice.IssuedAt)
             .Take(limit)
             .ToListAsync(cancellationToken);

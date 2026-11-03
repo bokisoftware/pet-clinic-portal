@@ -2,10 +2,10 @@ import type { NewUser } from '../../schema/users.js';
 import { must, type Manifest } from '../manifest.js';
 
 const SPECIALTIES: Record<string, string[]> = {
-  anaNovak: ['general', 'surgery'],
+  annJames: ['general', 'surgery'],
   benCarter: ['dentistry'],
-  weiChen: ['general'],
-  luciaRomero: ['exotics'],
+  williamClark: ['general'],
+  lauraMiller: ['exotics'],
 };
 
 export function userRows(

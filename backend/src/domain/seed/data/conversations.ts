@@ -57,16 +57,16 @@ const THREADS: Thread[] = [
     owner: 'samRiversNorth',
     pet: 'luna',
     subject: "Luna's teeth",
-    assigned: 'anaNovak',
+    assigned: 'annJames',
     status: 'open',
     lines: [
       {
-        by: 'anaNovak',
+        by: 'annJames',
         hoursAgo: 20,
         body: "Hi Sam, Luna's teeth looked good at her check-up. We would like to see her again in six months for a dental look.",
       },
     ],
-    readUpTo: { anaNovak: 20 },
+    readUpTo: { annJames: 20 },
   },
   {
     id: '00000000-0000-4000-8000-000900000003',
@@ -74,7 +74,7 @@ const THREADS: Thread[] = [
     owner: 'noahReed',
     pet: 'rocky',
     subject: 'Booster before our trip',
-    assigned: 'weiChen',
+    assigned: 'williamClark',
     status: 'closed',
     lines: [
       {
@@ -83,13 +83,13 @@ const THREADS: Thread[] = [
         body: 'Can Rocky have his booster early? We leave for three weeks next month.',
       },
       {
-        by: 'weiChen',
+        by: 'williamClark',
         hoursAgo: 137,
         body: 'Yes, up to four weeks early is fine. Book any slot before you go and bring his passport.',
       },
       { by: 'noahReed', hoursAgo: 136, body: 'Great, thank you!' },
     ],
-    readUpTo: { noahReed: 136, weiChen: 136 },
+    readUpTo: { noahReed: 136, williamClark: 136 },
   },
 ];
 

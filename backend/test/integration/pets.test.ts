@@ -54,7 +54,7 @@ describe('pets API (owner)', () => {
   it('GET /pets: 401 without a token; 403 for a vet', async () => {
     expect((await app.inject({ method: 'GET', url: '/api/v1/pets' })).statusCode).toBe(401);
     expect(
-      (await app.inject({ method: 'GET', url: '/api/v1/pets', headers: authHeader(app, 'anaNovak') }))
+      (await app.inject({ method: 'GET', url: '/api/v1/pets', headers: authHeader(app, 'annJames') }))
         .statusCode,
     ).toBe(403);
   });
@@ -154,7 +154,7 @@ describe('pets API (owner)', () => {
       {
         petId: max,
         clinicId: seedClinic('northPaws').id,
-        vetUserId: seedUser('anaNovak').id,
+        vetUserId: seedUser('annJames').id,
         startsAt: future,
         endsAt: new Date(future.getTime() + 1_800_000),
         status: 'requested',
@@ -163,7 +163,7 @@ describe('pets API (owner)', () => {
       {
         petId: max,
         clinicId: seedClinic('northPaws').id,
-        vetUserId: seedUser('anaNovak').id,
+        vetUserId: seedUser('annJames').id,
         startsAt: past,
         endsAt: new Date(past.getTime() + 1_800_000),
         status: 'completed',

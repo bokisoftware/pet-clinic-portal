@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, isNull, lt } from 'drizzle-orm';
+import { and, count, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm';
 import type { Db } from '../db.js';
 import { clinics } from '../schema/clinics.js';
 import { owners, type Owner } from '../schema/owners.js';
@@ -125,6 +125,7 @@ export class PetsRepository implements PetsRepo {
           to ? lt(pets.createdAt, to) : undefined,
         ),
       )
+      .where(sql`${clinics.id} not in (select clinic_id from demo_sandboxes)`)
       .groupBy(clinics.id, clinics.name)
       .orderBy(clinics.name);
     return rows.map((r) => ({ clinicId: r.clinicId, clinicName: r.clinicName, count: r.n }));

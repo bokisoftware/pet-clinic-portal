@@ -9,8 +9,8 @@ test.describe('triage', () => {
     const booked = await mia.post('/api/v1/appointments', {
       data: {
         petId: pet('max').id,
-        vetUserId: user('anaNovak').id,
-        startsAt: await freeSlotStart(mia, clinic('northPaws').slug, user('anaNovak').id, 30, 1),
+        vetUserId: user('annJames').id,
+        startsAt: await freeSlotStart(mia, clinic('northPaws').slug, user('annJames').id, 30, 1),
         durationMinutes: 30,
         reason: 'Coughing and short of breath',
       },
@@ -24,7 +24,7 @@ test.describe('triage', () => {
     expect(appointment.urgency).toBe('urgent');
     await mia.dispose();
 
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.goto(`/clinic/appointments/${appointment.id}`);
     await expect(page.getByTestId('appointment-urgency')).toHaveText('urgent');
     await expect(page.getByTestId('appointment-triage-note')).toContainText('breathing');

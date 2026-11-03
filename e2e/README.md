@@ -34,11 +34,11 @@ Before the runner starts, `outbox-drained-e2e` waits for the api outbox to be em
 groups have no lag for three checks in a row, so the seeded history (about 30 000 events) is in
 every service. That takes two to three minutes after the stack is up.
 `tests/platform/campaigns.spec.ts` plays the campaigns demo flow: the sandbox manager drafts a
-campaign with AI, saves it, sees Sam Rivera among the recipients and sends it; as Sam the bell shows
+campaign with AI, saves it, sees Susan Davis among the recipients and sends it; as Susan the bell shows
 the message. The runner then reads the email from Mailpit's HTTP API (`MAILPIT_URL`,
 `http://mailpit-e2e:8025`; the app never talks to Mailpit), checks its recipient, sender and demo
 footer, fetches its open pixel as a mail client would and opens the button's tracking link in
-Sam's browser, which lands on the booking page; back as the vet the campaign shows one open and
+Susan's browser, which lands on the booking page; back as the vet the campaign shows one open and
 one click.
 
 Reports land in `report/` (`report/html`, `report/test-results`) for the fast stack and in
@@ -68,8 +68,8 @@ Two workers, fully parallel, no retries.
 ## Accessibility
 
 `tests/a11y/pages.spec.ts` runs axe (`wcag2a`, `wcag2aa`) on the public pages, the demo entry pages,
-the owner, vet and admin portals (seeded accounts), the campaign pages of a clinic manager (Dr. Ana
-Novak) and of the admin (both with `fixtures/campaigns.ts`), and a demo sandbox (vet Today, the
+the owner, vet and admin portals (seeded accounts), the campaign pages of a clinic manager (Dr. Ann
+James) and of the admin (both with `fixtures/campaigns.ts`), and a demo sandbox (vet Today, the
 scenarios panel, owner home), at desktop and phone size. A test fails only on `serious` or `critical`
 violations. Known ones are listed in `KNOWN` in the spec by rule and page (and project when only
 one size shows it), with the reason; they and every minor or moderate finding are added to the
@@ -118,7 +118,7 @@ look at the new PNGs and commit them.
 - `fixtures/api.ts`: `apiAs(userKey)` for an API request context with a bearer token, and
   `freeSlotStart` to find a bookable slot.
 - `fixtures/demo.ts`: start a demo sandbox, switch role, end the session (`endDemo`, which every
-  spec that starts a demo calls in `afterEach` so the pool of 40 sandboxes is not used up by one
+  spec that starts a demo calls in `afterEach` so the pool of 10 sandboxes is not used up by one
   run), and layout checks (no horizontal overflow, element in the viewport).
 - `fixtures/billing.ts`: route mocks for the billing endpoints (fast stack only).
 - `fixtures/campaigns.ts`: route mocks for the campaigns service (`mockCampaigns`: a draft and a sent
@@ -142,9 +142,10 @@ look at the new PNGs and commit them.
 - No shared mutable state: tests run in parallel against one seeded database, so a test that
   changes data creates its own (a clinic, owner, pet or booking with a unique name or free slot)
   or uses a demo sandbox, and never edits seed rows other tests read.
-- The seed has 25 demo sandboxes and a lease lasts two idle hours, so one fast run can start at
-  most 25 demo sessions; it starts 24 today. Reuse a session within a test (switch roles, visit
-  several pages) instead of starting another one.
+- The seed has 10 demo sandboxes and a lease lasts two idle hours unless the session is ended, so
+  every spec that starts a demo ends it in `afterEach`; with two workers at most two are leased at
+  once. Reuse a session within a test (switch roles, visit several pages) instead of starting
+  another one.
 - Wait for events (Kafka, billing, the scenario checklist) with `expect.poll` on the api or the
   service, never with fixed sleeps.
 - One spec file per feature, grouped by portal (`owner/`, `vet/`, `admin/`), plus `api/` for

@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import type { CreateArticleInput, KnowledgeArticle } from '../../../../api/types';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
-import { adminClinics, articles, northPaws } from '../../../../test-utils/admin-fixtures';
+import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
 import { adminUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
@@ -47,7 +47,7 @@ describe('ArticleEditorPage', () => {
     setSession('tok', adminUser);
     server.use(
       http.get('/api/v1/admin/knowledge', () => HttpResponse.json(stored)),
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinics)),
+      http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])),
       http.post('/api/v1/admin/knowledge', async ({ request }) => {
         created.push((await request.json()) as CreateArticleInput);
         stored = [...stored, createdArticle];
@@ -86,6 +86,7 @@ describe('ArticleEditorPage', () => {
     const { user } = renderEditor('new');
     await user.type(await screen.findByTestId('article-title-input'), '  Cat dental care ');
     await user.type(screen.getByTestId('article-body-input'), 'Brush weekly.');
+    expect(screen.queryByRole('option', { name: demoClinic.name })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByTestId('article-clinic-select'), northPaws.id);
     await user.type(screen.getByTestId('article-species-input'), 'Cat{Enter}');
     await user.click(screen.getByTestId('article-published-switch').querySelector('input')!);

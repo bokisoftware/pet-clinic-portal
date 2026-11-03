@@ -5,7 +5,7 @@ import { ReplyAgent, type ReplyContext } from './reply.agent.js';
 
 const context: ReplyContext = {
   clinicName: 'North Paws',
-  vetName: 'Dr. Ana Novak',
+  vetName: 'Dr. Ann James',
   pet: { name: 'Max', species: 'dog', ageYears: 7 },
   records: [
     { kind: 'medication', occurredAt: '2026-10-01', data: { name: 'Otic drops', dosage: '5 drops' } },
@@ -18,7 +18,7 @@ describe('ReplyAgent', () => {
     const provider = new FakeProvider();
     const draft = await new ReplyAgent(provider).draft(context);
     expect(draft).toBe('Scripted response (reply-draft)');
-    expect(provider.requests[0]!.system).toContain('Dr. Ana Novak, a vet at North Paws');
+    expect(provider.requests[0]!.system).toContain('Dr. Ann James, a vet at North Paws');
     const sent = JSON.parse(provider.requests[0]!.messages[0]!.content) as { records: unknown[] };
     expect(sent.records).toHaveLength(1);
   });

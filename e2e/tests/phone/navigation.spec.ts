@@ -34,7 +34,7 @@ test.describe('phone layout', () => {
   });
 
   test('the vet calendar becomes an agenda on a phone', async ({ page }) => {
-    await loginViaUi(page, 'anaNovak');
+    await loginViaUi(page, 'annJames');
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByTestId('nav-schedule').click();
     await expect(page.getByTestId('schedule-page')).toBeVisible();

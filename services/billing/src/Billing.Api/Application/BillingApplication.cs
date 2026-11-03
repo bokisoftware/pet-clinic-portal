@@ -3,6 +3,7 @@ using Billing.Api.Application.Invoices;
 using Billing.Api.Application.PriceLists;
 using Billing.Api.Application.Scheduling;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace Billing.Api.Application;
 
@@ -16,6 +17,9 @@ public static class BillingApplication
             .Validate(options => options.AutoIssueGraceMinutes >= 0, "Billing:AutoIssueGraceMinutes must be zero or more.")
             .Validate(options => options.AutoPayIssuedOlderThanDays is null or >= 0, "Billing:AutoPayIssuedOlderThanDays must be zero or more.")
             .Validate(options => options.SchedulerBatchSize > 0, "Billing:SchedulerBatchSize must be positive.")
+            .Validate(
+                options => DemoPaymentPlan.CanLoad(options.DemoPlanPath),
+                "Billing:DemoPlanPath must name a readable JSON file with an unpaidAppointmentIds array of ids.")
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<PriceListProvisioner>();
@@ -24,6 +28,7 @@ public static class BillingApplication
         services.AddScoped<IntegrationEventProcessor>();
         services.AddScoped<InvoiceCommandService>();
         services.AddScoped<PriceListService>();
+        services.AddSingleton(provider => DemoPaymentPlan.Load(provider.GetRequiredService<IOptions<BillingOptions>>().Value.DemoPlanPath));
         services.AddScoped<InvoiceScheduler>();
         return services;
     }

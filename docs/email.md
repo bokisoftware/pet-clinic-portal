@@ -199,6 +199,35 @@ leaves the machine and every footer says it is a demo. The nightly `make demo-re
 Mailpit (`make mail-clear`) before it rebuilds the sandboxes. Leave `SMTP_HOST` at Mailpit for a
 public demo: the sandbox owners' addresses are made up.
 
+## Seeded campaigns
+
+After `make reset` the campaigns database is empty. `make seed-campaigns` fills it from
+`services/campaigns/demo-campaigns.json`, which `make seedgen` writes next to the api seed: it pipes
+the file into `dotnet Campaigns.Api.dll --seed-demo` inside the running campaigns container, which
+holds the dispatcher's advisory lock while it works. `make up` and `make serve` (and so
+`make demo-reset`) run it at the end; it retries for about three minutes while the campaigns service
+or the api is still starting. A clinic that already has a campaign is skipped, so running it again
+changes nothing.
+
+| Clinic | Campaigns |
+|---|---|
+| each showcase clinic | one sent 9 to 12 days before the seed (all owners, or dogs and cats), one scheduled 3 to 6 days ahead (vaccination due), one draft (no visit for 12 months) |
+| each sandbox | "Senior pet check-ups", sent 8 days before the seed to every owner |
+
+A sent campaign goes through the real path with the clock set back: the audience comes from the
+api's internal endpoint, every email goes to the SMTP server (Mailpit) now, and the deliveries,
+the `campaign.message` and `campaign.sent` events and the stats carry the old send time. Opens,
+clicks and in-app reads are recorded for a fixed share of the recipients in user-id order (showcase:
+50% of the emails opened, 18% clicked, 60% of the in-app messages read, 20% clicked, one
+unsubscribe; sandboxes: 60%, 20%, 60%, 20%, none), spread over the six days after the send, so
+the counts are the same after every reset. The in-app messages are older than the api's
+seven-day notification window, so they do not show in the bell.
+
+The transactional email comes from the replayed seed events: confirmations for the confirmed
+appointments booked in the last seven days, reminders for the seeded and the job's reminder
+notifications, and the invoices billing issues for the visits of the last week (older events send
+nothing, see `TransactionalFreshnessDays`).
+
 ## Troubleshooting
 
 | Symptom | Check |

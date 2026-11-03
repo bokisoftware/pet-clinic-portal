@@ -3,7 +3,9 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-type EventSource = Literal["/petportal/api", "/petportal/billing", "/petportal/insights"]
+type EventSource = Literal[
+    "/petportal/api", "/petportal/billing", "/petportal/insights", "/petportal/campaigns"
+]
 
 
 class CloudEvent(BaseModel):

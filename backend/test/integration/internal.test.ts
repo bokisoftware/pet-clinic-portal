@@ -55,7 +55,7 @@ describe('internal report data for other services', () => {
     const id = manifest().appointments['maxEarCompleted'] ?? '';
     expect((await app.inject({ method: 'GET', url: url(id) })).statusCode).toBe(401);
     expect(
-      (await app.inject({ method: 'GET', url: url(id), headers: authHeader(app, 'anaNovak') })).statusCode,
+      (await app.inject({ method: 'GET', url: url(id), headers: authHeader(app, 'annJames') })).statusCode,
     ).toBe(403);
     expect(
       (await app.inject({ method: 'GET', url: url(id), headers: authHeader(app, 'admin') })).statusCode,

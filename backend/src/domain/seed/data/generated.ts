@@ -155,6 +155,41 @@ const rowFields = {
   ),
 };
 
+const Conversation = Type.Object({
+  id: Id,
+  clinicId: Id,
+  ownerId: Id,
+  petId: Id,
+  subject: Type.String(),
+  status: Type.Union([Type.Literal('open'), Type.Literal('closed')]),
+  assignedVetUserId: Id,
+  messages: Type.Array(
+    Type.Object({ authorUserId: Id, minutesAgo: Type.Integer({ minimum: 1 }), body: Type.String() }),
+  ),
+  reads: Type.Array(Type.Object({ userId: Id, minutesAgo: Type.Integer({ minimum: 1 }) })),
+});
+
+const AssistantChat = Type.Object({
+  id: Id,
+  clinicId: Id,
+  ownerId: Id,
+  petId: Id,
+  title: Type.String(),
+  messages: Type.Array(
+    Type.Object({
+      role: Type.Union([Type.Literal('user'), Type.Literal('assistant')]),
+      content: Type.String(),
+      minutesAgo: Type.Integer({ minimum: 1 }),
+      citations: Type.Array(Type.Union([Type.Object({ articleId: Id }), Type.Object({ recordId: Id })])),
+    }),
+  ),
+});
+
+const extraFields = {
+  conversations: Type.Array(Conversation),
+  assistantChats: Type.Array(AssistantChat),
+};
+
 const SandboxEntry = Type.Object({
   clinicId: Id,
   slug: Type.String(),
@@ -165,19 +200,27 @@ const SandboxEntry = Type.Object({
   anomalyPetId: Id,
 });
 
-const SandboxesSchema = Type.Object({ anchor: IsoDate, pool: Type.Array(SandboxEntry), ...rowFields });
+const SandboxesSchema = Type.Object({
+  anchor: IsoDate,
+  pool: Type.Array(SandboxEntry),
+  ...rowFields,
+  ...extraFields,
+});
 
 const GeneratedSchema = Type.Object({
   anchor: IsoDate,
   managers: Type.Array(Id),
   ...rowFields,
+  ...extraFields,
   sandboxes: SandboxesSchema,
 });
 
 export type GeneratedData = Static<typeof GeneratedSchema>;
 export type SandboxData = Static<typeof SandboxesSchema>;
 export type SandboxEntry = Static<typeof SandboxEntry>;
-type RowData = Omit<SandboxData, 'anchor' | 'pool'>;
+export type GeneratedConversation = Static<typeof Conversation>;
+export type GeneratedAssistantChat = Static<typeof AssistantChat>;
+type RowData = Omit<SandboxData, 'anchor' | 'pool' | 'conversations' | 'assistantChats'>;
 
 export type GeneratedRows = {
   clinics: NewClinic[];
@@ -208,6 +251,10 @@ function shiftRecordData(data: GeneratedRecordData, shift: number): RecordData {
   if ('diagnosis' in data && data.followUpAt !== undefined)
     return { ...data, followUpAt: addDaysIso(data.followUpAt, shift) };
   return data;
+}
+
+export function passedStatus(id: string): 'completed' | 'no_show' {
+  return Number.parseInt(id.slice(-2), 16) % 10 === 0 ? 'no_show' : 'completed';
 }
 
 function overlaps(a: { startsAt: Date; endsAt: Date }, b: { startsAt: Date; endsAt: Date }): boolean {
@@ -261,7 +308,8 @@ function shiftedRows(
     const startsAt = at(a.clinicId, a.date, a.time);
     const span = { startsAt, endsAt: addMinutes(startsAt, a.minutes) };
     const isFuture = a.status === 'requested' || a.status === 'confirmed';
-    if (isFuture && span.startsAt <= now) continue;
+    const inProgress = isFuture && span.startsAt <= now && span.endsAt > now;
+    const status = isFuture && span.endsAt <= now ? passedStatus(a.id) : inProgress ? 'confirmed' : a.status;
     if ((fixedByVet.get(a.vetUserId) ?? []).some((fixed) => overlaps(fixed, span))) continue;
     const bookedAt = at(a.clinicId, a.bookedDate, a.bookedTime);
     appointments.push({
@@ -270,7 +318,7 @@ function shiftedRows(
       clinicId: a.clinicId,
       vetUserId: a.vetUserId,
       ...span,
-      status: a.status,
+      status,
       reason: a.reason,
       urgency: a.urgency,
       cancelReason: a.cancelReason,

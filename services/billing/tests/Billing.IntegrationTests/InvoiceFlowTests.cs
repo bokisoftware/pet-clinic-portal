@@ -1,8 +1,10 @@
 using System.Net;
 using Billing.Api.Application.Events;
+using Billing.Api.Application.Persistence;
 using Billing.Api.Domain;
 using Billing.Api.Http.Contracts;
 using Billing.IntegrationTests.Support;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Billing.IntegrationTests;
 
@@ -210,5 +212,25 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         summary.Totals.ShouldHaveSingleItem().IssuedCents.ShouldBe(4500);
         summary.Months.ShouldHaveSingleItem().Month.ShouldBe("2024-11");
         summary.CountsByStatus.Issued.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Issued_invoices_of_kept_appointments_are_left_out_of_the_auto_pay_query()
+    {
+        var clinic = TestClinic.Create();
+        var kept = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        var start = new DateTimeOffset(2025, 3, 3, 9, 0, 0, TimeSpan.Zero);
+        await fixture.Events.AppointmentAsync(clinic, "no_show", kept, start);
+        await fixture.Events.AppointmentAsync(clinic, "no_show", other, start.AddHours(1));
+        await WaitForDetailAsync(kept, TestTokens.Vet(clinic), detail => detail.Status == InvoiceStatus.Issued);
+        await WaitForDetailAsync(other, TestTokens.Vet(clinic), detail => detail.Status == InvoiceStatus.Issued);
+
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        var store = scope.ServiceProvider.GetRequiredService<IBillingStore>();
+        var due = await store.Invoices.ListIssuedBeforeAsync(start.AddDays(1), [kept], 1000, CancellationToken.None);
+
+        due.ShouldContain(invoice => invoice.AppointmentId == other);
+        due.ShouldNotContain(invoice => invoice.AppointmentId == kept);
     }
 }

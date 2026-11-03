@@ -21,6 +21,9 @@ PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 PYTHON_IMAGE := python:3.12-slim
 PYTHON_TOOL  := docker run --rm -v $(CURDIR):/repo $(PYTHON_IMAGE) sh -c
 SEED_DIR     := backend/src/domain/seed
+CAMPAIGNS_PLAN := services/campaigns/demo-campaigns.json
+BILLING_PLAN := services/billing/demo-billing.json
+DOCUMENTS_PLAN := services/documents/demo-files.json
 TELEMETRY_SERVICES := otel-collector tempo loki prometheus grafana
 ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
 MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
@@ -29,7 +32,7 @@ MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),8025)
 .PHONY: help up serve down reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
-        coverage demo-reset mail mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
+        coverage demo-reset seed-campaigns seed-documents seed-report mail mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
         kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
@@ -42,6 +45,8 @@ up: backend/.env ## db + kafka + local models + api (watch) + web (vite); TELEME
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d $(ERRORS_SERVICES))
 	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank api web
+	-$(MAKE) seed-campaigns
+	-$(MAKE) seed-documents
 	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
@@ -50,12 +55,14 @@ serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web
+	-$(MAKE) seed-campaigns
+	-$(MAKE) seed-documents
 	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
 
 down: ## stop everything
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform down --remove-orphans
 
-reset: backend/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events)
+reset: backend/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events; the next make up or make serve seeds the demo campaigns and files)
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans
 	$(COMPOSE_DEV) up -d db
 	$(MAKE) migrate
@@ -168,10 +175,25 @@ coverage: ## coverage with enforced minimums for every package (billing and camp
 	$(MAKE) seedgen-check
 	$(MAKE) meddata-check
 
-demo-reset: ## nightly demo reset: empty Mailpit, rebuild every sandbox from the seed and serve again (cron: 0 3 * * * UTC)
+demo-reset: ## nightly demo reset: empty Mailpit, rebuild every sandbox from the seed, serve again and seed the demo campaigns and files (cron: 0 3 * * * UTC)
 	$(MAKE) mail-clear
 	$(MAKE) reset
 	$(MAKE) serve
+
+seed-campaigns: ## seed the demo campaigns of $(CAMPAIGNS_PLAN) into the running campaigns service (sent with opens and clicks, scheduled, draft); skips clinics that already have campaigns
+	@for attempt in $$(seq 1 40); do \
+	  $(COMPOSE_BASE) --profile platform exec -T campaigns dotnet Campaigns.Api.dll --seed-demo < $(CAMPAIGNS_PLAN) && exit 0; \
+	  echo "campaigns or the api is not ready yet, retrying in 5 s"; sleep 5; \
+	done; exit 1
+
+seed-documents: ## store the demo files of $(DOCUMENTS_PLAN) (lab results, X-ray reports, vaccination certificates rendered from the visits) in the running documents service; skips files it already has
+	@for attempt in $$(seq 1 40); do \
+	  $(COMPOSE_BASE) --profile platform exec -T documents python -m documents.demo_seed < $(DOCUMENTS_PLAN) && exit 0; \
+	  echo "documents or the api is not ready yet, retrying in 5 s"; sleep 5; \
+	done; exit 1
+
+seed-report: ## print what every showcase clinic, sandbox, vet and fixed account holds in the running databases (waits up to SEED_REPORT_WAIT minutes, default 25, for billing and documents to settle after a reset)
+	python3 scripts/seed-report.py --wait $${SEED_REPORT_WAIT:-25}
 
 mail: ## print the address of the Mailpit UI, where every email the stack sends is caught
 	@echo "Mailpit: $(MAILPIT_URL)$(if $(MAILPIT_UI_AUTH), (basic auth: MAILPIT_UI_AUTH in .env), (no login))"
@@ -185,8 +207,8 @@ campaigns-openapi: ## write services/campaigns/openapi.json from the document th
 demo-assets: ## render the sample referral letter the demo offers for records import
 	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
 
-seedgen: ## regenerate backend/src/domain/seed/generated.json from tools/seedgen
-	$(PYTHON_TOOL) "cd /repo/tools/seedgen && PYTHONPATH=src python -m seedgen --manifest /repo/$(SEED_DIR)/manifest.json --out /repo/$(SEED_DIR)/generated.json && chown $(UID):$(GID) /repo/$(SEED_DIR)/generated.json"
+seedgen: ## regenerate generated.json and the demo plans of campaigns, billing and documents from tools/seedgen (then make format)
+	$(PYTHON_TOOL) "cd /repo/tools/seedgen && PYTHONPATH=src python -m seedgen --manifest /repo/$(SEED_DIR)/manifest.json --out /repo/$(SEED_DIR)/generated.json --campaigns-out /repo/$(CAMPAIGNS_PLAN) --billing-out /repo/$(BILLING_PLAN) --documents-out /repo/$(DOCUMENTS_PLAN) && chown $(UID):$(GID) /repo/$(SEED_DIR)/generated.json /repo/$(CAMPAIGNS_PLAN) /repo/$(BILLING_PLAN) /repo/$(DOCUMENTS_PLAN)"
 
 seedgen-check: ## lint, typecheck and test tools/seedgen
 	$(PYTHON_TOOL) "/repo/tools/seedgen/check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"

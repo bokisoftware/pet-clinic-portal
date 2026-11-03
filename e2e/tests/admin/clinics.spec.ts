@@ -84,6 +84,22 @@ test.describe('admin clinics', () => {
     await expect(clinicRow(page, clinic('northPaws').slug)).toHaveCount(0);
   });
 
+  test('keeps the demo sandboxes on their own tab', async ({ page }) => {
+    await loginViaUi(page, 'admin');
+    await expect(page.getByTestId('clinics-page')).toBeVisible();
+    await expect(await findClinic(page, 'demo-01')).toHaveCount(0);
+    await page.getByTestId('demo-clinics-tab').click();
+    await expect(page).toHaveURL(/view=demo/);
+    await expect(page.getByTestId('demo-clinics-note')).toBeVisible();
+    await expect(await findClinic(page, 'demo-01')).toBeVisible();
+    await expect(await findClinic(page, clinic('northPaws').slug)).toHaveCount(0);
+    await clinicRow(page, 'demo-01').getByTestId('clinic-link').click();
+    await expect(page.getByTestId('back-to-clinics-link')).toHaveAttribute(
+      'href',
+      '/admin/clinics?view=demo',
+    );
+  });
+
   test('creates a clinic with Saturday hours and opens it', async ({ page }) => {
     await loginViaUi(page, 'admin');
     const slug = unique('east-wing');

@@ -34,9 +34,9 @@ export const pepperPet: Pet = {
   microchip: null,
 };
 
-export const vetAna: StaffMember = {
+export const vetAnn: StaffMember = {
   id: '77777777-7777-4777-8777-777777777771',
-  displayName: 'Dr. Ana Novak',
+  displayName: 'Dr. Ann James',
   specialties: ['surgery', 'dentistry'],
 };
 
@@ -52,7 +52,7 @@ function appointment(
   return {
     petId: maxPet.id,
     clinicId: clinic.id,
-    vetUserId: vetAna.id,
+    vetUserId: vetAnn.id,
     status: 'confirmed',
     reason: 'Annual check-up',
     urgency: null,
@@ -64,7 +64,7 @@ function appointment(
     petSpecies: 'dog',
     ownerId: ownerUser.id,
     ownerDisplayName: ownerUser.displayName,
-    vetDisplayName: vetAna.displayName,
+    vetDisplayName: vetAnn.displayName,
     ...over,
   };
 }
@@ -115,7 +115,7 @@ function record(
   return {
     petId: maxPet.id,
     clinicId: clinic.id,
-    authorUserId: vetAna.id,
+    authorUserId: vetAnn.id,
     summary: null,
     createdAt: over.occurredAt,
     ...over,
@@ -293,7 +293,7 @@ export function ownerData(): OwnerData {
     pets: [maxPet, pepperPet],
     appointments: [...ownerAppointments],
     records: { [maxPet.id]: maxRecords, [pepperPet.id]: pepperRecords },
-    staff: [vetAna, vetBen],
+    staff: [vetAnn, vetBen],
     invoices: [issuedInvoice, paidInvoice],
   };
 }

@@ -83,28 +83,34 @@ describe('ClientsService', () => {
     vetB = { sub: b.id, role: 'vet', clinicId: clinicB };
   });
 
-  const addLena = () =>
-    service.create(vetA, { displayName: ' Lena Park ', email: ' Lena@Test.com ', phone: ' +1 555 ' });
+  const addLinda = () =>
+    service.create(vetA, { displayName: ' Linda Parker ', email: ' Linda@Test.com ', phone: ' +1 555 ' });
 
   it('a vet adds a client without portal access; the list shows them with their pet count', async () => {
-    const lena = await addLena();
-    expect(lena).toMatchObject({
-      displayName: 'Lena Park',
-      email: 'lena@test.com',
+    const linda = await addLinda();
+    expect(linda).toMatchObject({
+      displayName: 'Linda Parker',
+      email: 'linda@test.com',
       portalActive: false,
       petCount: 0,
     });
-    expect(lena.owner.phone).toBe('+1 555');
-    await pets.create({ ownerId: lena.owner.id, clinicId: clinicA, name: 'Bo', species: 'dog', sex: 'male' });
+    expect(linda.owner.phone).toBe('+1 555');
+    await pets.create({
+      ownerId: linda.owner.id,
+      clinicId: clinicA,
+      name: 'Bo',
+      species: 'dog',
+      sex: 'male',
+    });
     const list = await service.list(vetA, undefined);
-    expect(list.map((c) => [c.displayName, c.petCount])).toEqual([['Lena Park', 1]]);
+    expect(list.map((c) => [c.displayName, c.petCount])).toEqual([['Linda Parker', 1]]);
     expect(await service.list(vetB, undefined)).toEqual([]);
     expect(await service.list({ sub: 'admin', role: 'admin' }, clinicA)).toHaveLength(1);
   });
 
   it('refuses a duplicate email at the clinic, and owners or admins adding clients', async () => {
-    await addLena();
-    await expect(addLena()).rejects.toBeInstanceOf(ConflictError);
+    await addLinda();
+    await expect(addLinda()).rejects.toBeInstanceOf(ConflictError);
     await expect(
       service.create(
         { sub: 'admin', role: 'admin' },
@@ -114,35 +120,35 @@ describe('ClientsService', () => {
   });
 
   it('the client cannot log in until they open the invite link; the link works once and expires', async () => {
-    const lena = await addLena();
-    const login = () => auth.login({ clinicSlug: 'north', email: 'lena@test.com', password: 'Passw0rd!' });
+    const linda = await addLinda();
+    const login = () => auth.login({ clinicSlug: 'north', email: 'linda@test.com', password: 'Passw0rd!' });
     await expect(login()).rejects.toBeInstanceOf(UnauthorizedError);
     await expect(
       auth.register({
         clinicSlug: 'north',
-        email: 'lena@test.com',
+        email: 'linda@test.com',
         password: 'Passw0rd!',
         displayName: 'L',
         phone: '123',
       }),
     ).rejects.toThrow('ask them for an invite link');
 
-    const invite = await service.invite(vetA, lena.owner.id);
+    const invite = await service.invite(vetA, linda.owner.id);
     expect(invite.path).toMatch(/^\/portal\/north\/activate\?token=[\w-]{43}$/);
     expect(invite.expiresAt.getTime()).toBe(clock.now().getTime() + INVITE_TTL_MS);
     const token = new URL(invite.path, 'http://x').searchParams.get('token') ?? '';
 
     const activated = await auth.activate({ token, password: 'Passw0rd!' });
-    expect(activated.user).toMatchObject({ email: 'lena@test.com', clinicSlug: 'north', role: 'owner' });
+    expect(activated.user).toMatchObject({ email: 'linda@test.com', clinicSlug: 'north', role: 'owner' });
     await expect(login()).resolves.toBeTruthy();
     await expect(auth.activate({ token, password: 'Another1!' })).rejects.toBeInstanceOf(ValidationError);
-    await expect(service.invite(vetA, lena.owner.id)).rejects.toBeInstanceOf(ConflictError);
+    await expect(service.invite(vetA, linda.owner.id)).rejects.toBeInstanceOf(ConflictError);
   });
 
   it('an invite expires after its lifetime, a newer one replaces it, and only the own clinic can invite', async () => {
-    const lena = await addLena();
-    const first = await service.invite(vetA, lena.owner.id);
-    const second = await service.invite(vetA, lena.owner.id);
+    const linda = await addLinda();
+    const first = await service.invite(vetA, linda.owner.id);
+    const second = await service.invite(vetA, linda.owner.id);
     const tokenOf = (path: string) => new URL(path, 'http://x').searchParams.get('token') ?? '';
     await expect(auth.activate({ token: tokenOf(first.path), password: 'Passw0rd!' })).rejects.toBeInstanceOf(
       ValidationError,
@@ -151,6 +157,6 @@ describe('ClientsService', () => {
     await expect(
       auth.activate({ token: tokenOf(second.path), password: 'Passw0rd!' }),
     ).rejects.toBeInstanceOf(ValidationError);
-    await expect(service.invite(vetB, lena.owner.id)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(service.invite(vetB, linda.owner.id)).rejects.toBeInstanceOf(NotFoundError);
   });
 });

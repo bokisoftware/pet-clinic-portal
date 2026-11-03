@@ -43,7 +43,7 @@ describe('messaging between owners and their clinic', () => {
       (await get('miaWalker', '/api/v1/conversations')).json<Conversation[]>().map((c) => c.subject),
     ).toEqual(['Max still scratching his ear']);
     expect((await get('samRiversNorth', '/api/v1/conversations/unread-count')).json()).toEqual({ count: 1 });
-    expect((await get('weiChen', '/api/v1/conversations?status=open')).json()).toEqual([]);
+    expect((await get('williamClark', '/api/v1/conversations?status=open')).json()).toEqual([]);
     expect((await get('benCarter', '/api/v1/conversations?mine=true')).json<Conversation[]>()).toHaveLength(
       1,
     );
@@ -59,9 +59,9 @@ describe('messaging between owners and their clinic', () => {
     expect(started.statusCode).toBe(201);
     const id = started.json<{ conversation: { id: string } }>().conversation.id;
 
-    const inbox = await get('anaNovak', '/api/v1/conversations?unread=true');
+    const inbox = await get('annJames', '/api/v1/conversations?unread=true');
     expect(inbox.json<Conversation[]>().map((c) => c.id)).toContain(id);
-    const thread = await get('anaNovak', `/api/v1/conversations/${id}`);
+    const thread = await get('annJames', `/api/v1/conversations/${id}`);
     expect(thread.json()).toMatchObject({
       conversation: {
         subject: 'Max not eating',
@@ -70,13 +70,13 @@ describe('messaging between owners and their clinic', () => {
       },
       messages: [{ body: 'Max skipped breakfast and dinner.', author: { fromClinic: false } }],
     });
-    expect((await post('anaNovak', `/api/v1/conversations/${id}/read`)).json<{ count: number }>().count).toBe(
+    expect((await post('annJames', `/api/v1/conversations/${id}/read`)).json<{ count: number }>().count).toBe(
       1,
     );
 
-    const draft = await post('anaNovak', `/api/v1/conversations/${id}/draft-reply`);
+    const draft = await post('annJames', `/api/v1/conversations/${id}/draft-reply`);
     expect(draft.json<{ draft: string }>().draft.length).toBeGreaterThan(0);
-    const replied = await post('anaNovak', `/api/v1/conversations/${id}/messages`, {
+    const replied = await post('annJames', `/api/v1/conversations/${id}/messages`, {
       body: 'Please bring her in today.',
     });
     expect(replied.json<{ author: { fromClinic: boolean } }[]>().at(-1)?.author.fromClinic).toBe(true);
@@ -101,16 +101,16 @@ describe('messaging between owners and their clinic', () => {
     const closed = await app.inject({
       method: 'PATCH',
       url: `/api/v1/conversations/${id}`,
-      headers: authHeader(app, 'anaNovak'),
-      payload: { status: 'closed', assignedVetUserId: seedUser('anaNovak').id },
+      headers: authHeader(app, 'annJames'),
+      payload: { status: 'closed', assignedVetUserId: seedUser('annJames').id },
     });
-    expect(closed.json()).toMatchObject({ status: 'closed', assignedVet: { displayName: 'Dr. Ana Novak' } });
+    expect(closed.json()).toMatchObject({ status: 'closed', assignedVet: { displayName: 'Dr. Ann James' } });
     await post('miaWalker', `/api/v1/conversations/${id}/messages`, { body: 'One more question.' });
-    expect((await get('anaNovak', `/api/v1/conversations/${id}`)).json()).toMatchObject({
+    expect((await get('annJames', `/api/v1/conversations/${id}`)).json()).toMatchObject({
       conversation: { status: 'open' },
     });
 
-    expect((await get('weiChen', `/api/v1/conversations/${id}`)).statusCode).toBe(404);
+    expect((await get('williamClark', `/api/v1/conversations/${id}`)).statusCode).toBe(404);
     expect((await get('samRiversNorth', `/api/v1/conversations/${id}`)).statusCode).toBe(404);
     const ownerPatch = await app.inject({
       method: 'PATCH',
@@ -122,8 +122,8 @@ describe('messaging between owners and their clinic', () => {
     const foreignVet = await app.inject({
       method: 'PATCH',
       url: `/api/v1/conversations/${id}`,
-      headers: authHeader(app, 'anaNovak'),
-      payload: { assignedVetUserId: seedUser('weiChen').id },
+      headers: authHeader(app, 'annJames'),
+      payload: { assignedVetUserId: seedUser('williamClark').id },
     });
     expect(foreignVet.statusCode).toBe(400);
     expect((await post('miaWalker', '/api/v1/conversations', { subject: ' ', body: 'x' })).statusCode).toBe(
@@ -138,15 +138,15 @@ describe('messaging between owners and their clinic', () => {
         })
       ).statusCode,
     ).toBe(400);
-    expect((await post('anaNovak', '/api/v1/conversations', { subject: 'x', body: 'y' })).statusCode).toBe(
+    expect((await post('annJames', '/api/v1/conversations', { subject: 'x', body: 'y' })).statusCode).toBe(
       400,
     );
-    const byVet = await post('anaNovak', '/api/v1/conversations', {
+    const byVet = await post('annJames', '/api/v1/conversations', {
       subject: 'Vaccination reminder',
       body: 'Max is due for his booster.',
       ownerId: seedOwner('miaWalker').id,
     });
-    expect(byVet.json()).toMatchObject({ conversation: { assignedVet: { displayName: 'Dr. Ana Novak' } } });
+    expect(byVet.json()).toMatchObject({ conversation: { assignedVet: { displayName: 'Dr. Ann James' } } });
   });
 
   it('triages an owner message for the clinic only; the owner never sees it', async () => {
@@ -162,12 +162,12 @@ describe('messaging between owners and their clinic', () => {
     await expect
       .poll(
         async () =>
-          (await get('anaNovak', `/api/v1/conversations/${id}`)).json<{ conversation: Conversation }>()
+          (await get('annJames', `/api/v1/conversations/${id}`)).json<{ conversation: Conversation }>()
             .conversation.triage,
         { timeout: 5000 },
       )
       .toMatchObject({ urgency: 'soon', suggestedAction: 'book' });
-    const listed = (await get('anaNovak', '/api/v1/conversations'))
+    const listed = (await get('annJames', '/api/v1/conversations'))
       .json<Conversation[]>()
       .find((c) => c.id === id);
     expect(listed?.triage?.reason.length).toBeGreaterThan(0);
@@ -186,7 +186,7 @@ describe('messaging between owners and their clinic', () => {
 
   it('suggests quick replies for the viewer and hides threads of other clinics', async () => {
     const id = '00000000-0000-4000-8000-000900000001';
-    const forVet = await post('anaNovak', `/api/v1/conversations/${id}/quick-replies`);
+    const forVet = await post('annJames', `/api/v1/conversations/${id}/quick-replies`);
     expect(forVet.statusCode).toBe(200);
     const vetSuggestions = forVet.json<{ suggestions: string[] }>().suggestions;
     expect(vetSuggestions.length).toBeGreaterThan(0);
@@ -195,7 +195,7 @@ describe('messaging between owners and their clinic', () => {
     const forOwner = await post('miaWalker', `/api/v1/conversations/${id}/quick-replies`);
     expect(forOwner.statusCode).toBe(200);
     expect(forOwner.json<{ suggestions: string[] }>().suggestions).not.toEqual(vetSuggestions);
-    expect((await post('weiChen', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404);
+    expect((await post('williamClark', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404);
     expect((await post('samRiversNorth', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404);
     expect((await post('admin', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(403);
   });

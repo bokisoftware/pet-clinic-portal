@@ -217,7 +217,7 @@ describe('SchedulePage', () => {
     expect(cards).toHaveLength(1);
     expect(cards[0]).toHaveAttribute('data-appointment-id', mine[0]!.id);
     expect(cards[0]).toHaveTextContent('Rex (dog)');
-    expect(cards[0]).toHaveTextContent('Mia Owner · Dr Ana Vet');
+    expect(cards[0]).toHaveTextContent('Mia Owner · Dr Ann Vet');
     expect(within(cards[0]!).getByTestId('appointment-urgency')).toHaveTextContent('urgent');
     expect(screen.getAllByTestId('day-view')).toHaveLength(1);
   });

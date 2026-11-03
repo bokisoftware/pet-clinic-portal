@@ -11,7 +11,8 @@ import { createDb, type Db } from '../db.js';
 import * as schema from '../schema/index.js';
 import { appointmentRows } from './data/appointments.js';
 import { clinicRows } from './data/clinics.js';
-import { conversationRows } from './data/conversations.js';
+import { conversationRows, type ConversationSeed } from './data/conversations.js';
+import { assistantChatRows, generatedConversationRows, generatedNotificationRows } from './data/extras.js';
 import { generatedRows, loadGenerated, sandboxRows } from './data/generated.js';
 import { knowledgeRows } from './data/knowledge.js';
 import { medicationRows } from './data/medications.js';
@@ -37,6 +38,8 @@ const TABLES_IN_ORDER = [
   'knowledge_chunks',
   'conversations',
   'messages',
+  'assistant_conversations',
+  'assistant_messages',
   'demo_sandboxes',
 ] as const;
 
@@ -112,17 +115,47 @@ export async function runSeed(
   );
   const records = [...recordRows(manifest, now), ...bulk.records, ...sandbox.records];
   const appointments = [...fixedAppointments, ...bulk.appointments, ...sandbox.appointments];
-  const notifications = notificationRows(manifest, now, appointments, records);
   const articles = knowledgeRows(manifest);
-  const fixedThreads = conversationRows(manifest, now);
-  const sandboxThreads = options.bulk
-    ? sandboxConversationRows(generated.sandboxes, now)
-    : { conversations: [], messages: [], reads: [] };
-  const threads = {
-    conversations: [...fixedThreads.conversations, ...sandboxThreads.conversations],
-    messages: [...fixedThreads.messages, ...sandboxThreads.messages],
-    reads: [...fixedThreads.reads, ...sandboxThreads.reads],
+  const empty: ConversationSeed = { conversations: [], messages: [], reads: [] };
+  const threadSeeds = [
+    conversationRows(manifest, now),
+    options.bulk ? sandboxConversationRows(generated.sandboxes, now) : empty,
+    options.bulk
+      ? generatedConversationRows([...generated.conversations, ...generated.sandboxes.conversations], now)
+      : empty,
+  ];
+  const threads: ConversationSeed = {
+    conversations: threadSeeds.flatMap((t) => t.conversations),
+    messages: threadSeeds.flatMap((t) => t.messages),
+    reads: threadSeeds.flatMap((t) => t.reads),
   };
+  const fixedNotifications = notificationRows(manifest, now, appointments, records);
+  const notifications = [
+    ...fixedNotifications,
+    ...(options.bulk
+      ? generatedNotificationRows({
+          users,
+          owners,
+          pets,
+          clinics,
+          appointments,
+          records,
+          conversations: threads,
+          existing: fixedNotifications,
+          fixedUserIds: new Set(Object.values(manifest.users).map((u) => u.id)),
+          now,
+        })
+      : []),
+  ];
+  const chats = options.bulk
+    ? assistantChatRows(
+        [...generated.assistantChats, ...generated.sandboxes.assistantChats],
+        now,
+        new Map(articles.map((a) => [a.id ?? '', a.title])),
+        new Map(records.map((r) => [r.id ?? '', r])),
+        timezoneOf,
+      )
+    : { conversations: [], messages: [] };
   const drugs = medicationRows();
   const chunkRows: schema.NewKnowledgeChunk[] = [];
   for (const article of articles) {
@@ -145,10 +178,12 @@ export async function runSeed(
     await tx.insert(schema.petPhotos).values(photos);
     await insertInChunks(tx, schema.records, records);
     await insertInChunks(tx, schema.appointments, appointments);
-    await tx.insert(schema.notifications).values(notifications);
+    await insertInChunks(tx, schema.notifications, notifications);
     await insertInChunks(tx, schema.conversations, threads.conversations);
     await insertInChunks(tx, schema.messages, threads.messages);
-    await tx.insert(schema.conversationReads).values(threads.reads);
+    await insertInChunks(tx, schema.conversationReads, threads.reads);
+    await insertInChunks(tx, schema.assistantConversations, chats.conversations);
+    await insertInChunks(tx, schema.assistantMessages, chats.messages);
     if (pool.length > 0) await tx.insert(schema.demoSandboxes).values(pool);
     const [{ known } = { known: 0 }] = await tx.select({ known: count() }).from(schema.medications);
     if (known !== drugs.length) {
@@ -172,6 +207,8 @@ export async function runSeed(
     knowledge_chunks: chunkRows.length,
     conversations: threads.conversations.length,
     messages: threads.messages.length,
+    assistant_conversations: chats.conversations.length,
+    assistant_messages: chats.messages.length,
     demo_sandboxes: pool.length,
   };
 }

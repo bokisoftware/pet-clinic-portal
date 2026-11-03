@@ -88,7 +88,7 @@ describe('notifications API', () => {
       (
         await app.inject({
           method: 'POST',
-          url: url(`/${manifest().notifications['anaRequested']}/read`),
+          url: url(`/${manifest().notifications['annRequested']}/read`),
           headers: authHeader(app, 'miaWalker'),
         })
       ).statusCode,
@@ -108,18 +108,22 @@ describe('notifications API', () => {
     const res = await app.inject({
       method: 'POST',
       url: url('/read-all'),
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ marked: 1 });
     expect(
       (
-        await app.inject({ method: 'GET', url: url('/unread-count'), headers: authHeader(app, 'anaNovak') })
+        await app.inject({ method: 'GET', url: url('/unread-count'), headers: authHeader(app, 'annJames') })
       ).json().count,
     ).toBe(0);
     expect(
       (
-        await app.inject({ method: 'GET', url: url('/unread-count'), headers: authHeader(app, 'weiChen') })
+        await app.inject({
+          method: 'GET',
+          url: url('/unread-count'),
+          headers: authHeader(app, 'williamClark'),
+        })
       ).json().count,
     ).toBe(1);
   });

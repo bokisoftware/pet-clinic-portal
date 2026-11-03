@@ -21,3 +21,20 @@ export function formatDay(dateIso: string): string {
   const date = new Date(Date.UTC(y, m - 1, d));
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(date);
 }
+
+const RECORD_LABEL: Record<string, string> = {
+  weight: 'Weight',
+  vaccination: 'Vaccination',
+  medication: 'Medication',
+  visit: 'Visit',
+  note: 'Note',
+  lab: 'Lab result',
+  imaging: 'Imaging',
+  procedure: 'Procedure',
+  allergy: 'Allergy',
+};
+
+export function recordCitationLabel(kind: string, occurredAt: Date, timeZone: string): string {
+  const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone });
+  return `${RECORD_LABEL[kind] ?? 'Record'}, ${day.format(occurredAt)}`;
+}

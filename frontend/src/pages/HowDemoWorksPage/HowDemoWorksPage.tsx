@@ -14,7 +14,7 @@ const SECTIONS: { title: string; body: string; link?: { to: string; label: strin
   },
   {
     title: 'Both sides',
-    body: 'You start as Dr. Maya Lindqvist, the vet. Switch to Sam Rivera, who owns Biscuit and Miso, from the bar at the top, and back again.',
+    body: 'You start as Dr. Mary Johnson, the vet. Switch to Susan Davis, who owns Biscuit and Miso, from the bar at the top, and back again.',
   },
   {
     title: 'Help on the way',

@@ -39,7 +39,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
       },
       {
         clinicId: seedClinic('southTails').id,
-        vetUserId: seedUser('weiChen').id,
+        vetUserId: seedUser('williamClark').id,
         ownerUserId: seedUser('noahReed').id,
       },
     ]);
@@ -162,11 +162,11 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
       { method: 'POST' as const, url: '/api/v1/auth/role', payload: { role: 'admin' } },
       {
         method: 'POST' as const,
-        url: `/api/v1/clinics/${clinic}/staff/${seedUser('anaNovak').id}/deactivate`,
+        url: `/api/v1/clinics/${clinic}/staff/${seedUser('annJames').id}/deactivate`,
       },
       {
         method: 'PATCH' as const,
-        url: `/api/v1/clinics/${clinic}/staff/${seedUser('anaNovak').id}`,
+        url: `/api/v1/clinics/${clinic}/staff/${seedUser('annJames').id}`,
         payload: { isManager: false },
       },
     ];

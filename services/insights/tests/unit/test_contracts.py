@@ -29,6 +29,10 @@ SCHEMA_FOR_TYPE = {
     NO_SHOW_RISK_TYPE: "insight.no_show_risk.v1.schema.json",
     "petportal.invoice.issued.v1": "invoice.v1.schema.json",
     "petportal.message.sent.v1": "message.sent.v1.schema.json",
+    "petportal.appointment.reminder.v1": "appointment.reminder.v1.schema.json",
+    "petportal.campaign.message.v1": "campaign.message.v1.schema.json",
+    "petportal.campaign.sent.v1": "campaign.sent.v1.schema.json",
+    "petportal.notification.read.v1": "notification.read.v1.schema.json",
 }
 
 
@@ -38,6 +42,8 @@ def schema(name: str) -> dict[str, Any]:
 
 
 def data_schema_for(event_type: str) -> dict[str, Any]:
+    if event_type in SCHEMA_FOR_TYPE:
+        return schema(SCHEMA_FOR_TYPE[event_type])
     if event_type.startswith("petportal.appointment."):
         return schema("appointment.v1.schema.json")
     if event_type.startswith("petportal.pet."):

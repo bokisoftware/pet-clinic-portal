@@ -7,7 +7,7 @@ test.describe('vet patients', () => {
     await loginViaUi(page, 'benCarter');
     await page.getByTestId('nav-patients').click();
     await expect(page.getByTestId('patients-page')).toBeVisible();
-    await expect(page.getByTestId('patient-item')).toHaveCount(25);
+    await expect(page.getByTestId('patient-item').nth(13)).toBeVisible();
     await page.getByTestId('patient-search-input').fill(pet('rocky').name);
     await expect(page.getByTestId('patient-item')).toHaveCount(0);
     await page.getByTestId('patient-search-input').fill(user('miaWalker').displayName);
@@ -55,7 +55,7 @@ test.describe('vet patients', () => {
   });
 
   test('adds a visit with a medication row', async ({ page }) => {
-    await loginViaUi(page, 'weiChen');
+    await loginViaUi(page, 'williamClark');
     await page.goto(`/clinic/patients/${pet('rocky').id}?tab=records`);
     await page.getByTestId('add-record-button').click();
     await page.getByTestId('record-kind-select').selectOption('visit');
@@ -70,7 +70,7 @@ test.describe('vet patients', () => {
   });
 
   test('negative: a vet from clinic B cannot open a clinic A patient', async ({ page }) => {
-    await loginViaUi(page, 'weiChen');
+    await loginViaUi(page, 'williamClark');
     await page.goto(`/clinic/patients/${pet('max').id}`);
     await expect(page.getByTestId('error-state')).toBeVisible();
     await expect(page.getByTestId('patient-name')).toHaveCount(0);

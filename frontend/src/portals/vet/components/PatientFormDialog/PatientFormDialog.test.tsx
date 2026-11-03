@@ -17,10 +17,10 @@ const mia: Client = {
   portalActive: true,
   petCount: 2,
 };
-const lena: Client = {
+const linda: Client = {
   id: '12121212-1212-4121-8121-121212121212',
-  displayName: 'Lena Park',
-  email: 'lena@test.com',
+  displayName: 'Linda Parker',
+  email: 'linda@test.com',
   phone: '+49 30 1234',
   portalActive: false,
   petCount: 0,
@@ -47,12 +47,12 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     patientResponse = () =>
       HttpResponse.json(patient('d0000000-0000-4000-8000-000000000009', { name: 'Bo' }), { status: 201 });
     server.use(
-      http.get('/api/v1/clients', () => HttpResponse.json([lena, mia])),
+      http.get('/api/v1/clients', () => HttpResponse.json([linda, mia])),
       http.post('/api/v1/clients', async ({ request }) => {
         const body = (await request.json()) as CreateClientInput;
         clientPosts.push(body);
         if (body.email === mia.email) return conflict('email', 'Already registered at this clinic');
-        return HttpResponse.json({ ...lena, ...body, id: lena.id }, { status: 201 });
+        return HttpResponse.json({ ...linda, ...body, id: linda.id }, { status: 201 });
       }),
       http.post('/api/v1/patients', async ({ request }) => {
         patientPosts.push((await request.json()) as CreatePatientInput);
@@ -96,20 +96,22 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
 
   it('adds a new client from what was typed, then the patient', async () => {
     const { user, onCreated } = renderDialog();
-    await user.type(screen.getByTestId('client-input'), 'Ivo Horvat');
+    await user.type(screen.getByTestId('client-input'), 'Brian Hill');
     const create = await screen.findByTestId('new-client-option');
-    expect(create).toHaveTextContent('Add "Ivo Horvat" as a new client');
+    expect(create).toHaveTextContent('Add "Brian Hill" as a new client');
     await user.click(create);
-    expect(screen.getByTestId('client-name-input')).toHaveValue('Ivo Horvat');
+    expect(screen.getByTestId('client-name-input')).toHaveValue('Brian Hill');
     await user.click(screen.getByTestId('save-patient-button'));
     expect(await screen.findByText('Email is required')).toBeInTheDocument();
-    await user.type(screen.getByTestId('client-email-input'), 'ivo@test.com');
+    await user.type(screen.getByTestId('client-email-input'), 'brian@test.com');
     await user.type(screen.getByTestId('client-phone-input'), '+385 1 234');
     await user.type(screen.getByTestId('pet-name-input'), 'Bo');
     await user.click(screen.getByTestId('save-patient-button'));
     await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
-    expect(clientPosts).toEqual([{ displayName: 'Ivo Horvat', email: 'ivo@test.com', phone: '+385 1 234' }]);
-    expect(patientPosts[0]?.ownerId).toBe(lena.id);
+    expect(clientPosts).toEqual([
+      { displayName: 'Brian Hill', email: 'brian@test.com', phone: '+385 1 234' },
+    ]);
+    expect(patientPosts[0]?.ownerId).toBe(linda.id);
   });
 
   it('shows a taken email on the email field and adds nothing', async () => {
@@ -128,9 +130,9 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
   it('keeps a client it already added when the patient fails, so a retry does not add them twice', async () => {
     patientResponse = () => conflict('microchip', 'Already registered at this clinic');
     const { user, onCreated } = renderDialog();
-    await user.type(screen.getByTestId('client-input'), 'Ivo');
+    await user.type(screen.getByTestId('client-input'), 'Brian');
     await user.click(await screen.findByTestId('new-client-option'));
-    await user.type(screen.getByTestId('client-email-input'), 'ivo@test.com');
+    await user.type(screen.getByTestId('client-email-input'), 'brian@test.com');
     await user.type(screen.getByTestId('client-phone-input'), '+385 1 234');
     await user.type(screen.getByTestId('pet-name-input'), 'Bo');
     await user.type(screen.getByTestId('pet-microchip-input'), '941');
@@ -142,7 +144,7 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     await user.click(screen.getByTestId('save-patient-button'));
     expect(await screen.findByTestId('patient-form-error')).toHaveTextContent('Server unavailable');
     expect(clientPosts).toHaveLength(1);
-    expect(patientPosts.map((p) => p.ownerId)).toEqual([lena.id, lena.id]);
+    expect(patientPosts.map((p) => p.ownerId)).toEqual([linda.id, linda.id]);
     expect(onCreated).not.toHaveBeenCalled();
   });
 });

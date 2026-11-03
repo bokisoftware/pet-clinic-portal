@@ -99,7 +99,7 @@ describe('domain events through the transactional outbox', () => {
     const confirm = await app.inject({
       method: 'POST',
       url: `/api/v1/appointments/${id}/confirm`,
-      headers: authHeader(app, 'anaNovak'),
+      headers: authHeader(app, 'annJames'),
     });
     expect(confirm.statusCode).toBe(200);
     const after = await outbox();

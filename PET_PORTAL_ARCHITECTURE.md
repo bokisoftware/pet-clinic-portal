@@ -676,7 +676,7 @@ export class SocketIoPublisher implements NotificationPublisher {         // io.
 | kind | recipient | trigger | title (example) | dedupe_key |
 |---|---|---|---|---|
 | `appointment.requested` | assigned vet | owner creates an appointment | "New booking: Max, Tue 10:00" | — |
-| `appointment.confirmed` | pet's owner | vet/admin confirms | "Confirmed: Max, Tue 10:00 with Dr. Novak" | — |
+| `appointment.confirmed` | pet's owner | vet/admin confirms | "Confirmed: Max, Tue 10:00 with Dr. James" | — |
 | `appointment.cancelled` | the other party | owner cancels → vet; vet/admin cancels → owner | "Cancelled: Max, Tue 10:00" | — |
 | `appointment.completed` | pet's owner | vet completes | "Visit summary for Max is ready" | — |
 | `appointment.reminder` | pet's owner | job: confirmed appointment starts within 24h | "Reminder: Max tomorrow at 10:00" | `appointment.reminder:{appointmentId}` |
@@ -816,10 +816,10 @@ Dev stack (`make up`): frontend at `http://localhost:5173`, API at `http://local
 | # | Role | Clinic | Email | Password | Login URL (dev) | Lands on |
 |---|---|---|---|---|---|---|
 | 1 | admin | — | `admin@test.com` | `Passw0rd!` | `/admin/login` | `/admin/clinics` |
-| 2 | vet | north-paws | `ana.novak@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 2 | vet | north-paws | `ann.james@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
 | 3 | vet | north-paws | `ben.carter@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
-| 4 | vet | south-tails | `wei.chen@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
-| 5 | vet | south-tails | `lucia.romero@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 4 | vet | south-tails | `william.clark@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
+| 5 | vet | south-tails | `laura.miller@test.com` | `Passw0rd!` | `/` | `/clinic/schedule` |
 | 6 | owner | north-paws | `mia.walker@test.com` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
 | 7 | owner | north-paws | `sam.rivers@test.com` | `Passw0rd!` | `/portal/north-paws` | `/portal/north-paws/pets` |
 | 8 | owner | south-tails | `noah.reed@test.com` | `Passw0rd!` | `/portal/south-tails` | `/portal/south-tails/pets` |
@@ -835,7 +835,7 @@ Expected unread badge right after seeding: #2 → 1, #4 → 1, #6 → 1, #8 → 
 - `north-paws` — North Paws Veterinary Clinic, 12 Birch Street, `Europe/Berlin`, Mon–Fri 08:00–18:00, Sat 09:00–13:00, Sun closed.
 - `south-tails` — South Tails Animal Hospital, 8 Harbor Road, `America/New_York`, Mon–Fri 09:00–17:00, Sat–Sun closed.
 
-**Users** (`0002…0001` through `0009`, in table order above): admin; Dr. Ana Novak (`general`, `surgery`); Dr. Ben Carter (`dentistry`); Dr. Wei Chen (`general`); Dr. Lucia Romero (`exotics`); Mia Walker; Sam Rivers (north-paws); Noah Reed; Sam Rivers (south-tails). One `owners` row per owner user with a phone number.
+**Users** (`0002…0001` through `0009`, in table order above): admin; Dr. Ann James (`general`, `surgery`); Dr. Ben Carter (`dentistry`); Dr. William Clark (`general`); Dr. Laura Miller (`exotics`); Mia Walker; Sam Rivers (north-paws); Noah Reed; Sam Rivers (south-tails). One `owners` row per owner user with a phone number.
 
 **Pets**
 | id | name | species | breed | sex | born | neutered | microchip | owner | clinic |
@@ -846,22 +846,22 @@ Expected unread badge right after seeding: #2 → 1, #4 → 1, #6 → 1, #8 → 
 | …0004 | Biscuit | rabbit | Holland Lop | female | 2023-03-30 | no | — | Sam (south) | south-tails |
 
 **Records**
-- Max: weights 30.2 kg (−90d), 31.0 (−60d), 31.8 (−30d), 32.5 (−7d), author Mia. Vaccination Rabies (occurred −360d, `nextDueAt` +5d, author Ana) → triggers the due reminder. Vaccination DHPP (−300d, due +65d). Visit (−14d, author Ana): diagnosis "Mild otitis externa", medications `[{ name: "Otic drops", dosage: "5 drops per ear, twice daily", durationDays: 7 }]`, `followUpAt` +14d, `summary` filled with a plain-language paragraph. Note by Mia (−16d): "Scratches ears after swimming".
+- Max: weights 30.2 kg (−90d), 31.0 (−60d), 31.8 (−30d), 32.5 (−7d), author Mia. Vaccination Rabies (occurred −360d, `nextDueAt` +5d, author Ann) → triggers the due reminder. Vaccination DHPP (−300d, due +65d). Visit (−14d, author Ann): diagnosis "Mild otitis externa", medications `[{ name: "Otic drops", dosage: "5 drops per ear, twice daily", durationDays: 7 }]`, `followUpAt` +14d, `summary` filled with a plain-language paragraph. Note by Mia (−16d): "Scratches ears after swimming".
 - Luna: weight 4.1 kg (−30d). Vaccination FVRCP (−240d, due +120d). Vaccination Rabies (−355d, due +9d, author Ben) with **no** seeded `vaccination.due` row, so `make job-vaccination-reminders` creates exactly one notification on a fresh seed (section 22.10).
-- Rocky: weight 12.4 kg (−20d). Vaccination Rabies (−358d, due +8d, author Wei) → reminder. Visit (−40d, author Wei) with summary.
+- Rocky: weight 12.4 kg (−20d). Vaccination Rabies (−358d, due +8d, author William) → reminder. Visit (−40d, author William) with summary.
 - Biscuit: weight 1.6 kg (−10d). Note by Sam: "Started eating hay again".
 
 **Appointments** (times are clinic-local, snapped to opening hours)
 | id | pet | vet | status | when | duration | reason | urgency |
 |---|---|---|---|---|---|---|---|
-| …0001 | Max | Ana | requested | next business day 10:00 | 30 | Follow-up on ear infection | soon |
+| …0001 | Max | Ann | requested | next business day 10:00 | 30 | Follow-up on ear infection | soon |
 | …0002 | Luna | Ben | confirmed | +3 business days 11:30 | 30 | Annual check-up | routine |
-| …0003 | Max | Ana | completed | −14d 10:00 | 30 | Ear scratching | — |
-| …0004 | Luna | Ana | cancelled | −5d 09:00, cancelled by Sam, reason "Travelling" | 15 | Nail trim | — |
+| …0003 | Max | Ann | completed | −14d 10:00 | 30 | Ear scratching | — |
+| …0004 | Luna | Ann | cancelled | −5d 09:00, cancelled by Sam, reason "Travelling" | 15 | Nail trim | — |
 | …0005 | Max | Ben | no_show | −21d 14:00 | 30 | Dental check | — |
-| …0006 | Rocky | Wei | requested | next business day 09:30 | 15 | Rabies booster | routine |
-| …0007 | Biscuit | Lucia | confirmed | +2 business days 14:00 | 60 | Dental check | routine |
-| …0008 | Rocky | Wei | completed | −40d 11:00 | 30 | Limping | — |
+| …0006 | Rocky | William | requested | next business day 09:30 | 15 | Rabies booster | routine |
+| …0007 | Biscuit | Laura | confirmed | +2 business days 14:00 | 60 | Dental check | routine |
+| …0008 | Rocky | William | completed | −40d 11:00 | 30 | Limping | — |
 
 **Knowledge articles** (published; 3–5 paragraphs of general care information each, written by the agent, no dosages or drug names)
 - …0001 north-paws, "Caring for your dog's ears", species `[dog]`
@@ -872,8 +872,8 @@ Chunks and embeddings are produced by the configured provider at seed time (`fak
 **Notifications**
 | id | recipient | kind | about | read |
 |---|---|---|---|---|
-| …0001 | Ana | appointment.requested | appointment …0001 | no |
-| …0002 | Wei | appointment.requested | appointment …0006 | no |
+| …0001 | Ann | appointment.requested | appointment …0001 | no |
+| …0002 | William | appointment.requested | appointment …0006 | no |
 | …0003 | Mia | vaccination.due (dedupe key set) | Max Rabies, record id | no |
 | …0004 | Noah | vaccination.due (dedupe key set) | Rocky Rabies, record id | no |
 | …0005 | Sam (north) | appointment.confirmed | appointment …0002 | yes |

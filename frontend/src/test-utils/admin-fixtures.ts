@@ -4,6 +4,7 @@ import type { DemandForecast, NoShowStats } from '../api/insights';
 import type { paths } from '../api/client.generated';
 import type {
   AdminAnswer,
+  AdminClinic,
   AnalyticsDashboard,
   AnalyticsInsights,
   Clinic,
@@ -36,21 +37,33 @@ export const southTails: Clinic = {
   isActive: false,
 };
 
-export const adminClinics: Clinic[] = [southTails, northPaws];
+export const adminClinics: AdminClinic[] = [
+  { ...southTails, demoSandbox: false },
+  { ...northPaws, demoSandbox: false },
+];
 
-export const vetAna: TeamMember = {
+export const demoClinic: AdminClinic = {
+  ...northPaws,
+  id: 'dddddddd-dddd-4ddd-8ddd-dddddddd0002',
+  slug: 'demo-02',
+  name: 'Willow Lane Vets',
+  address: '12 River Lane',
+  demoSandbox: true,
+};
+
+export const vetAnn: TeamMember = {
   id: '33333333-3333-4333-8333-333333333333',
-  displayName: 'Dr Ana Vet',
+  displayName: 'Dr Ann Vet',
   specialties: ['surgery', 'dentistry'],
-  email: 'ana@test.com',
+  email: 'ann@test.com',
   isActive: true,
   isManager: false,
   clinicId: northPaws.id,
 };
 
-export const vetMarko: TeamMember = {
+export const vetMark: TeamMember = {
   id: '44444444-4444-4444-8444-444444444444',
-  displayName: 'Dr Marko Manager',
+  displayName: 'Dr Mark Manager',
   specialties: [],
   email: 'marko@test.com',
   isActive: true,
@@ -60,7 +73,7 @@ export const vetMarko: TeamMember = {
 
 export const vetFormer: TeamMember = {
   id: '77777777-7777-4777-8777-777777777777',
-  displayName: 'Dr Zoran Former',
+  displayName: 'Dr George Former',
   specialties: ['exotics'],
   email: 'zoran@test.com',
   isActive: false,
@@ -68,7 +81,7 @@ export const vetFormer: TeamMember = {
   clinicId: northPaws.id,
 };
 
-export const team: TeamMember[] = [vetMarko, vetAna, vetFormer];
+export const team: TeamMember[] = [vetMark, vetAnn, vetFormer];
 
 export function patientRow(
   id: string,
@@ -105,12 +118,12 @@ export function patientRow(
 
 export const patients: PatientRow[] = [
   patientRow('88888888-8888-4888-8888-888888880001', 'Rex', 'dog', 'Mia Owner'),
-  patientRow('88888888-8888-4888-8888-888888880002', 'Luna', 'cat', 'Ivan Petrovic'),
+  patientRow('88888888-8888-4888-8888-888888880002', 'Luna', 'cat', 'Kevin Price'),
   patientRow(
     '88888888-8888-4888-8888-888888880003',
     'Kiki',
     'bird',
-    'Jelena Jovic',
+    'Jennifer Jones',
     '2026-05-01T08:00:00.000Z',
   ),
 ];
@@ -144,9 +157,9 @@ export function appointmentRow(
 }
 
 export const recentAppointments: AppointmentRow[] = [
-  appointmentRow('99999999-9999-4999-8999-999999990001', 'completed', vetAna, '2026-10-20T09:00:00.000Z'),
-  appointmentRow('99999999-9999-4999-8999-999999990002', 'completed', vetAna, '2026-10-21T09:00:00.000Z'),
-  appointmentRow('99999999-9999-4999-8999-999999990003', 'no_show', vetMarko, '2026-10-22T09:00:00.000Z'),
+  appointmentRow('99999999-9999-4999-8999-999999990001', 'completed', vetAnn, '2026-10-20T09:00:00.000Z'),
+  appointmentRow('99999999-9999-4999-8999-999999990002', 'completed', vetAnn, '2026-10-21T09:00:00.000Z'),
+  appointmentRow('99999999-9999-4999-8999-999999990003', 'no_show', vetMark, '2026-10-22T09:00:00.000Z'),
 ];
 
 export const revenue: RevenueSummary = {

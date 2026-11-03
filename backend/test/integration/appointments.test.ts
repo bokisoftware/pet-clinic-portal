@@ -97,7 +97,7 @@ describe('appointments API', () => {
       const wrongVet = await app.inject({
         method: 'POST',
         url: url(),
-        payload: { ...body(), vetUserId: seedUser('weiChen').id },
+        payload: { ...body(), vetUserId: seedUser('williamClark').id },
         headers: authHeader(app, 'miaWalker'),
       });
       expect(wrongVet.statusCode).toBe(400);
@@ -180,7 +180,7 @@ describe('appointments API', () => {
       const res = await app.inject({
         method: 'GET',
         url: `/api/v1/appointments?petId=${seedPet('max').id}`,
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
       });
       expect(res.statusCode).toBe(200);
       const rows = res.json<{ petId: string }[]>();
@@ -197,16 +197,16 @@ describe('appointments API', () => {
           .map((a: { id: string }) => a.id)
           .sort(),
       ).toEqual([appt('maxFollowUpRequested'), appt('maxEarCompleted'), appt('maxDentalNoShow')].sort());
-      const ana = await app.inject({
+      const ann = await app.inject({
         method: 'GET',
         url: url('?mine=true'),
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
       });
-      expect(ana.json().every((a: { vetUserId: string }) => a.vetUserId === seedUser('anaNovak').id)).toBe(
+      expect(ann.json().every((a: { vetUserId: string }) => a.vetUserId === seedUser('annJames').id)).toBe(
         true,
       );
-      expect(ana.json()).toHaveLength(3);
-      const all = await app.inject({ method: 'GET', url: url(), headers: authHeader(app, 'anaNovak') });
+      expect(ann.json()).toHaveLength(3);
+      const all = await app.inject({ method: 'GET', url: url(), headers: authHeader(app, 'annJames') });
       expect(all.json()).toHaveLength(5);
       expect(
         (await app.inject({ method: 'GET', url: url(), headers: authHeader(app, 'admin') })).statusCode,
@@ -244,7 +244,7 @@ describe('appointments API', () => {
           .statusCode,
       ).toBe(403);
       expect(
-        (await app.inject({ method: 'GET', url: url(`/${id}`), headers: authHeader(app, 'weiChen') }))
+        (await app.inject({ method: 'GET', url: url(`/${id}`), headers: authHeader(app, 'williamClark') }))
           .statusCode,
       ).toBe(404);
     });
@@ -272,8 +272,13 @@ describe('appointments API', () => {
           .statusCode,
       ).toBe(403);
       expect(
-        (await app.inject({ method: 'GET', url: url(`/${id}/brief`), headers: authHeader(app, 'weiChen') }))
-          .statusCode,
+        (
+          await app.inject({
+            method: 'GET',
+            url: url(`/${id}/brief`),
+            headers: authHeader(app, 'williamClark'),
+          })
+        ).statusCode,
       ).toBe(404);
       expect(
         (await app.inject({ method: 'GET', url: url(`/${id}/brief`), headers: authHeader(app, 'admin') }))
@@ -297,7 +302,7 @@ describe('appointments API', () => {
           await app.inject({
             method: 'POST',
             url: url(`/${id}/confirm`),
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(409);
@@ -315,7 +320,7 @@ describe('appointments API', () => {
           await app.inject({
             method: 'POST',
             url: url(`/${appt('rockyRabiesRequested')}/confirm`),
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(404);
@@ -328,7 +333,7 @@ describe('appointments API', () => {
           await app.inject({
             method: 'POST',
             url: url(`/${luna}/complete`),
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(403);
@@ -337,7 +342,7 @@ describe('appointments API', () => {
           await app.inject({
             method: 'POST',
             url: url(`/${appt('maxFollowUpRequested')}/complete`),
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(409);
@@ -366,7 +371,7 @@ describe('appointments API', () => {
           await app.inject({
             method: 'POST',
             url: url(`/${appt('rockyRabiesRequested')}/no-show`),
-            headers: authHeader(app, 'weiChen'),
+            headers: authHeader(app, 'williamClark'),
           })
         ).statusCode,
       ).toBe(409);
@@ -408,7 +413,7 @@ describe('appointments API', () => {
             method: 'POST',
             url: url(`/${max}/cancel`),
             payload: { reason: 'x' },
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(409);
@@ -419,7 +424,7 @@ describe('appointments API', () => {
             method: 'POST',
             url: url(`/${luna}/cancel`),
             payload: {},
-            headers: authHeader(app, 'anaNovak'),
+            headers: authHeader(app, 'annJames'),
           })
         ).statusCode,
       ).toBe(400);
@@ -427,7 +432,7 @@ describe('appointments API', () => {
         method: 'POST',
         url: url(`/${luna}/cancel`),
         payload: { reason: 'Vet unavailable' },
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
       });
       expect(vet.statusCode).toBe(200);
       expect(vet.json()).toMatchObject({ status: 'cancelled', cancelReason: 'Vet unavailable' });
@@ -440,7 +445,7 @@ describe('appointments API', () => {
             method: 'POST',
             url: url(`/${appt('lunaCheckupConfirmed')}/cancel`),
             payload: { reason: 'x' },
-            headers: authHeader(app, 'luciaRomero'),
+            headers: authHeader(app, 'lauraMiller'),
           })
         ).statusCode,
       ).toBe(404);

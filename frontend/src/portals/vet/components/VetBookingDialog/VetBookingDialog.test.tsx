@@ -13,7 +13,7 @@ const rex = patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex' });
 const bella = patient(
   'd0000000-0000-4000-8000-000000000002',
   { name: 'Bella' },
-  { displayName: 'Lena Park' },
+  { displayName: 'Linda Parker' },
 );
 const archived = patient('d0000000-0000-4000-8000-000000000003', {
   name: 'Ghost',
@@ -115,9 +115,9 @@ describe('VetBookingDialog', { timeout: 20_000 }, () => {
     const { user } = renderDialog({ date: '2026-06-17' });
     await screen.findAllByTestId('slot-item');
     expect(availability.at(-1)?.get('date')).toBe('2026-06-17');
-    await user.type(screen.getByTestId('booking-patient-input'), 'Lena');
+    await user.type(screen.getByTestId('booking-patient-input'), 'Linda');
     const options = within(await screen.findByRole('listbox')).getAllByRole('option');
-    expect(options.map((o) => o.textContent)).toEqual(['Bella · Lena Park']);
+    expect(options.map((o) => o.textContent)).toEqual(['Bella · Linda Parker']);
     await user.click(options[0]!);
     await user.selectOptions(screen.getByTestId('booking-vet-select'), managerUser.id);
     await waitFor(() => expect(availability.at(-1)?.get('vetUserId')).toBe(managerUser.id));

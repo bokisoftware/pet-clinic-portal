@@ -23,7 +23,7 @@ describe('accounts API', () => {
     clinicName: 'Riverbank Animal Care',
     address: '5 River Road',
     timezone: 'Europe/Belgrade',
-    displayName: 'Dr. Mila Ilic',
+    displayName: 'Dr. Emily Moore',
     email: 'mila@test.com',
     password: 'Passw0rd!',
   };
@@ -62,7 +62,7 @@ describe('accounts API', () => {
       const taken = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/signup',
-        payload: { ...signupBody, email: seedUser('anaNovak').email },
+        payload: { ...signupBody, email: seedUser('annJames').email },
       });
       expect(taken.statusCode).toBe(409);
       const zone = await app.inject({
@@ -82,12 +82,12 @@ describe('accounts API', () => {
 
   describe('/me', () => {
     it('GET shows manager and phone; PATCH updates name and an owner phone', async () => {
-      const ana = await app.inject({
+      const ann = await app.inject({
         method: 'GET',
         url: '/api/v1/me',
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
       });
-      expect(ana.json()).toMatchObject({ isManager: true, phone: null });
+      expect(ann.json()).toMatchObject({ isManager: true, phone: null });
       const ben = await app.inject({
         method: 'GET',
         url: '/api/v1/me',
@@ -107,14 +107,14 @@ describe('accounts API', () => {
       const vetPhone = await app.inject({
         method: 'PATCH',
         url: '/api/v1/me',
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
         payload: { phone: '+1' },
       });
       expect(vetPhone.statusCode).toBe(400);
       const empty = await app.inject({
         method: 'PATCH',
         url: '/api/v1/me',
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
         payload: {},
       });
       expect(empty.statusCode).toBe(400);
@@ -197,13 +197,13 @@ describe('accounts API', () => {
       expect(team.statusCode).toBe(200);
       const members = team.json<{ email: string; isManager: boolean }[]>();
       expect(members.map((m) => m.email).sort()).toEqual(
-        [seedUser('anaNovak').email, seedUser('benCarter').email].sort(),
+        [seedUser('annJames').email, seedUser('benCarter').email].sort(),
       );
-      expect(members.find((m) => m.email === seedUser('anaNovak').email)?.isManager).toBe(true);
+      expect(members.find((m) => m.email === seedUser('annJames').email)?.isManager).toBe(true);
       const other = await app.inject({
         method: 'GET',
         url: `/api/v1/clinics/${north.id}/team`,
-        headers: authHeader(app, 'weiChen'),
+        headers: authHeader(app, 'williamClark'),
       });
       expect(other.statusCode).toBe(403);
       const owner = await app.inject({
@@ -226,21 +226,21 @@ describe('accounts API', () => {
       const created = await app.inject({
         method: 'POST',
         url: `/api/v1/clinics/${north.id}/staff`,
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
         payload: { email: 'nurse@test.com', password: 'Passw0rd!', displayName: 'Dr. New' },
       });
       expect(created.statusCode).toBe(201);
       const promoted = await app.inject({
         method: 'PATCH',
         url: `/api/v1/clinics/${north.id}/staff/${created.json<{ id: string }>().id}`,
-        headers: authHeader(app, 'anaNovak'),
+        headers: authHeader(app, 'annJames'),
         payload: { isManager: true },
       });
       expect(promoted.json()).toMatchObject({ isManager: true });
       const lastManager = await app.inject({
         method: 'PATCH',
-        url: `/api/v1/clinics/${seedClinic('southTails').id}/staff/${seedUser('weiChen').id}`,
-        headers: authHeader(app, 'weiChen'),
+        url: `/api/v1/clinics/${seedClinic('southTails').id}/staff/${seedUser('williamClark').id}`,
+        headers: authHeader(app, 'williamClark'),
         payload: { isManager: false },
       });
       expect(lastManager.statusCode).toBe(400);

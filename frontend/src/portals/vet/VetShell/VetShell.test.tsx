@@ -74,7 +74,7 @@ describe('VetShell', () => {
     expect(screen.getByTestId('today-outlet')).toBeInTheDocument();
     for (const id of ['nav-today', 'nav-schedule', 'nav-patients', 'nav-billing', 'nav-settings'])
       expect(screen.getByTestId(id)).toBeInTheDocument();
-    expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ana Vet');
+    expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ann Vet');
     expect(await within(screen.getByTestId('nav-inbox-badge')).findByText('2')).toBeInTheDocument();
     expect(screen.queryByTestId('nav-campaigns')).not.toBeInTheDocument();
   });
