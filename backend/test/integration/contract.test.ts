@@ -40,7 +40,7 @@ describe('the contract the web app is generated from', () => {
     expect(schemas['PetSpecies']?.enum).toEqual(['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other']);
     expect(schemas['AppointmentStatus']?.enum).toContain('no_show');
     expect(schemas['RecordKind']?.enum).toContain('allergy');
-    expect(Object.keys(schemas)).toEqual(expect.arrayContaining(['Pet', 'Appointment', 'Record', 'Meta']));
+    expect(Object.keys(schemas)).toEqual(expect.arrayContaining(['Pet', 'Appointment', 'PetRecord', 'Meta']));
     expect(JSON.stringify(document.paths)).not.toMatch(/"anyOf":\[\{"type":"string","enum":\["/);
   });
 
