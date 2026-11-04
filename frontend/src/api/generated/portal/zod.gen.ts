@@ -486,7 +486,7 @@ export const zClinic = z.object({
 });
 
 export const zCreateClinicBody = z.object({
-    slug: z.string().min(2).max(60),
+    slug: z.string().min(2).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     name: z.string().min(1).max(120),
     address: z.string().min(1).max(240),
     timezone: z.string().min(1).max(64),
@@ -920,7 +920,7 @@ export const zUnreadNotificationCount = z.object({
 });
 
 export const zUpdateClinicBody = z.object({
-    slug: z.string().min(2).max(60).optional(),
+    slug: z.string().min(2).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
     name: z.string().min(1).max(120).optional(),
     address: z.string().min(1).max(240).optional(),
     timezone: z.string().min(1).max(64).optional(),

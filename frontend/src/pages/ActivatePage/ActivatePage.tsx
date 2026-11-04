@@ -13,6 +13,8 @@ import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { PublicPage } from '../../components/PublicPage';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zActivateAccountBody } from '../../api/generated/portal/zod.gen';
 
 type Values = { password: string };
 
@@ -26,7 +28,10 @@ export function ActivatePage() {
   });
   const { activate } = useAuth();
   const navigate = useNavigate();
-  const form = useForm<Values>({ defaultValues: { password: '' } });
+  const form = useForm<Values>({
+    defaultValues: { password: '' },
+    resolver: bodyResolver(zActivateAccountBody, (values) => ({ token, password: values.password })),
+  });
   const rootError = form.formState.errors.root?.message;
 
   async function submit(values: Values) {
@@ -60,10 +65,6 @@ export function ActivatePage() {
               <Controller
                 name="password"
                 control={form.control}
-                rules={{
-                  required: 'Password is required',
-                  minLength: { value: 8, message: 'At least 8 characters' },
-                }}
                 render={({ field, fieldState }) => (
                   <TextField
                     {...field}

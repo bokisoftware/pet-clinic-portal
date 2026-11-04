@@ -718,7 +718,7 @@ export const fakeClinic = (options?: Options): Clinic => {
 export const fakeCreateClinicBody = (options?: Options): CreateClinicBody => {
     const f = options?.faker ?? faker;
     return {
-        slug: f.lorem.slug(),
+        slug: f.helpers.fromRegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$'),
         name: f.string.alpha({ length: { min: 1, max: 120 } }),
         address: f.location.streetAddress(),
         timezone: f.location.timeZone(),
@@ -1354,7 +1354,7 @@ export const fakeUnreadNotificationCount = (options?: Options): UnreadNotificati
 export const fakeUpdateClinicBody = (options?: Options): UpdateClinicBody => {
     const f = options?.faker ?? faker;
     return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { slug: f.lorem.slug() },
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { slug: f.helpers.fromRegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$') },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { name: f.string.alpha({ length: { min: 1, max: 120 } }) },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { address: f.location.streetAddress() },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { timezone: f.location.timeZone() },

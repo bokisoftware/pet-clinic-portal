@@ -9,6 +9,8 @@ import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
 import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zCreateClinicBody } from '../../api/generated/portal/zod.gen';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 type Day = (typeof DAYS)[number];
@@ -83,7 +85,10 @@ type Props = {
 };
 
 export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
-  const form = useForm<ClinicFormValues>({ defaultValues: toValues(clinic) });
+  const form = useForm<ClinicFormValues>({
+    defaultValues: toValues(clinic),
+    resolver: bodyResolver(zCreateClinicBody, toClinicInput),
+  });
   const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {
@@ -118,7 +123,6 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
     <Controller
       name={name}
       control={form.control}
-      rules={{ required: `${label} is required` }}
       render={({ field, fieldState }) => (
         <TextField
           {...field}

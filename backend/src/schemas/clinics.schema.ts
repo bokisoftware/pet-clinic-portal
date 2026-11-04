@@ -34,7 +34,7 @@ export const SlugParams = Type.Object({ slug: ClinicSlug });
 export const StaffParams = Type.Object({ id: Id, userId: Id });
 
 const ClinicFields = Type.Object({
-  slug: Type.String({ minLength: 2, maxLength: 60 }),
+  slug: Type.String({ minLength: 2, maxLength: 60, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }),
   name: Type.String({ minLength: 1, maxLength: 120 }),
   address: Type.String({ minLength: 1, maxLength: 240 }),
   timezone: Type.String({ minLength: 1, maxLength: 64 }),

@@ -84,8 +84,7 @@ describe('ArticleEditorPage', () => {
     expect(save).toHaveTextContent('Create article');
     expect(screen.getByRole('heading', { name: 'New article' })).toBeInTheDocument();
     await user.click(save);
-    expect(await screen.findByText('Title is required')).toBeInTheDocument();
-    expect(screen.getByText('Body is required')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(2);
     expect(created).toEqual([]);
   });
 

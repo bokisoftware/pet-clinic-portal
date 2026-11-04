@@ -14,11 +14,23 @@ import { useAuth } from '../../auth/useAuth';
 import { applyServerErrors } from '../../lib/saveBarForm';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zSignUpClinicBody } from '../../api/generated/portal/zod.gen';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
 function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+function trimmed(values: SignUpClinicBody): SignUpClinicBody {
+  return {
+    ...values,
+    clinicName: values.clinicName.trim(),
+    address: values.address.trim(),
+    displayName: values.displayName.trim(),
+    email: values.email.trim(),
+  };
 }
 
 export function SignupPage() {
@@ -33,17 +45,12 @@ export function SignupPage() {
       email: '',
       password: '',
     },
+    resolver: bodyResolver(zSignUpClinicBody, trimmed),
   });
 
   async function submit(values: SignUpClinicBody) {
     try {
-      const me = await signup({
-        ...values,
-        clinicName: values.clinicName.trim(),
-        address: values.address.trim(),
-        displayName: values.displayName.trim(),
-        email: values.email.trim(),
-      });
+      const me = await signup(trimmed(values));
       void navigate(homeFor(me), { replace: true });
     } catch (error) {
       applyServerErrors(form, error);
@@ -58,10 +65,6 @@ export function SignupPage() {
     <Controller
       name={name}
       control={form.control}
-      rules={{
-        required: `${label} is required`,
-        ...(name === 'password' ? { minLength: { value: 8, message: 'At least 8 characters' } } : {}),
-      }}
       render={({ field, fieldState }) => (
         <TextField
           {...field}

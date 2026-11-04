@@ -27,6 +27,8 @@ import {
   listAdministratorsOptions,
   removeAdministratorMutation,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { bodyResolver } from '../../../../lib/bodyResolver';
+import { zAddAdministratorBody } from '../../../../api/generated/portal/zod.gen';
 
 type GrantValues = { email: string };
 
@@ -38,7 +40,10 @@ export function AdministratorsPage() {
   const revoke = useMutation(removeAdministratorMutation());
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Administrator | null>(null);
-  const form = useForm<GrantValues>({ defaultValues: { email: '' } });
+  const form = useForm<GrantValues>({
+    defaultValues: { email: '' },
+    resolver: bodyResolver(zAddAdministratorBody, (values) => ({ email: values.email.trim() })),
+  });
   const rootError = form.formState.errors.root?.message;
   const clinicName = new Map((clinics.data ?? []).map((clinic) => [clinic.id, clinic.name]));
 
@@ -162,7 +167,6 @@ export function AdministratorsPage() {
         <Controller
           name="email"
           control={form.control}
-          rules={{ required: 'Email is required' }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}

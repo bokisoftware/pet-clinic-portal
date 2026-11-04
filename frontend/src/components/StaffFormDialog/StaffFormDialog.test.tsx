@@ -46,9 +46,7 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
     );
     expect(screen.getByRole('heading', { name: 'New staff member' })).toBeInTheDocument();
     await user.click(screen.getByTestId('save-staff-button'));
-    expect(await screen.findByText('Name is required')).toBeInTheDocument();
-    expect(screen.getByText('Email is required')).toBeInTheDocument();
-    expect(screen.getByText('Password is required')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(3);
     await user.type(screen.getByTestId('staff-name-input'), 'Dr New');
     await user.type(screen.getByTestId('staff-email-input'), 'new@test.com');
     await user.type(screen.getByTestId('staff-password-input'), 'short');

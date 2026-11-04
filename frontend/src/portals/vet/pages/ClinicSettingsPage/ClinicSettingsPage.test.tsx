@@ -325,7 +325,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     await user.clear(slug);
     await user.type(slug, 'Bad Slug');
     await user.click(await screen.findByTestId('save-bar-save'));
-    expect(await screen.findByText('Lowercase letters, numbers and dashes')).toBeInTheDocument();
+    expect(await screen.findByText('Not in the expected format')).toBeInTheDocument();
     expect(calls.clinicPatches).toEqual([]);
   });
 

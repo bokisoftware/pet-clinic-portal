@@ -45,8 +45,7 @@ describe('LoginForm', () => {
     const onSubmit = vi.fn();
     renderWithProviders(<LoginForm onSubmit={onSubmit} />);
     await userEvent.click(screen.getByTestId('login-button'));
-    expect(await screen.findByText('Email is required')).toBeInTheDocument();
-    expect(screen.getByText('Password is required')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(2);
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -64,7 +63,7 @@ describe('LoginForm', () => {
   it('shows a friendly message on 401 and a generic one otherwise', async () => {
     const onSubmit = vi.fn().mockRejectedValueOnce(new ApiError(401, 'UNAUTHORIZED', 'Invalid credentials'));
     renderWithProviders(<LoginForm onSubmit={onSubmit} />);
-    await userEvent.type(screen.getByTestId('email-input'), 'a@b.c');
+    await userEvent.type(screen.getByTestId('email-input'), 'a@b.co');
     await userEvent.type(screen.getByTestId('password-input'), 'x');
     await userEvent.click(screen.getByTestId('login-button'));
     expect(await screen.findByTestId('login-error')).toHaveTextContent('Invalid credentials');

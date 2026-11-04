@@ -17,6 +17,8 @@ import {
   createPatientMutation,
   listClientsOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { bodyResolver } from '../../../../lib/bodyResolver';
+import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/portal/zod.gen';
 
 type Props = {
   open: boolean;
@@ -55,8 +57,14 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
   const clients = useQuery({ ...listClientsOptions(), enabled: open });
   const createClient = useMutation(addClientMutation());
   const createPatient = useMutation(createPatientMutation());
-  const petForm = useForm<PetFormValues>({ defaultValues: petFormValues() });
-  const clientForm = useForm<AddClientBody>({ defaultValues: EMPTY_CLIENT });
+  const petForm = useForm<PetFormValues>({
+    defaultValues: petFormValues(),
+    resolver: bodyResolver(zCreatePetBody, toPetInput),
+  });
+  const clientForm = useForm<AddClientBody>({
+    defaultValues: EMPTY_CLIENT,
+    resolver: bodyResolver(zAddClientBody),
+  });
   const [client, setClient] = useState<ClientOption | null>(null);
   const [clientError, setClientError] = useState<string | undefined>();
   const [rootError, setRootError] = useState<string | undefined>();
@@ -169,7 +177,6 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
             key={f.name}
             name={f.name}
             control={clientForm.control}
-            rules={{ required: `${f.label} is required` }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}

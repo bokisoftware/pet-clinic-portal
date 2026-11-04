@@ -106,8 +106,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
   it('requires every registration field', async () => {
     const { user } = renderAt('/portal/north-paws/register');
     await user.click(await screen.findByTestId('register-button'));
-    expect(await screen.findByText('Name is required')).toBeInTheDocument();
-    expect(screen.getByText('Phone is required')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(4);
   });
 
   it('shows field errors and a general message from a failed registration', async () => {

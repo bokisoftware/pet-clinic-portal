@@ -15,6 +15,8 @@ import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zRegisterOwnerBody } from '../../api/generated/portal/zod.gen';
 
 type Values = { email: string; password: string; displayName: string; phone: string };
 
@@ -45,7 +47,10 @@ export function RegisterPage() {
   });
   const { register } = useAuth();
   const navigate = useNavigate();
-  const form = useForm<Values>({ defaultValues: { email: '', password: '', displayName: '', phone: '' } });
+  const form = useForm<Values>({
+    defaultValues: { email: '', password: '', displayName: '', phone: '' },
+    resolver: bodyResolver(zRegisterOwnerBody, (values) => ({ clinicSlug, ...values })),
+  });
   const rootError = form.formState.errors.root?.message;
 
   async function submit(values: Values) {
@@ -87,7 +92,6 @@ export function RegisterPage() {
                 key={f.name}
                 name={f.name}
                 control={form.control}
-                rules={{ required: `${f.label} is required` }}
                 render={({ field, fieldState }) => (
                   <TextField
                     {...field}

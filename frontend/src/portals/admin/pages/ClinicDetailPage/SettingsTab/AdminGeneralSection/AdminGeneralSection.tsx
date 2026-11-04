@@ -12,6 +12,8 @@ import { useSaveBarSection } from '../../../../../../lib/saveBar';
 import { generalValuesOf, isGeneralField, timeZones, toGeneralInput, type GeneralValues } from './general';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { bodyResolver } from '../../../../../../lib/bodyResolver';
+import { zUpdateClinicBody } from '../../../../../../api/generated/portal/zod.gen';
 
 const TIME_ZONES = timeZones();
 
@@ -19,7 +21,10 @@ type Props = { clinic: Clinic };
 
 export function AdminGeneralSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());
-  const form = useForm<GeneralValues>({ defaultValues: generalValuesOf(clinic) });
+  const form = useForm<GeneralValues>({
+    defaultValues: generalValuesOf(clinic),
+    resolver: bodyResolver(zUpdateClinicBody, toGeneralInput),
+  });
   const { isDirty } = form.formState;
   const rootError = form.formState.errors.root?.message;
 
@@ -52,7 +57,6 @@ export function AdminGeneralSection({ clinic }: Props) {
     <Controller
       name={name}
       control={form.control}
-      rules={{ required: `${label} is required` }}
       render={({ field, fieldState }) => (
         <TextField
           {...field}
@@ -73,10 +77,6 @@ export function AdminGeneralSection({ clinic }: Props) {
         <Controller
           name="slug"
           control={form.control}
-          rules={{
-            required: 'Portal name is required',
-            pattern: { value: /^[a-z0-9]+(-[a-z0-9]+)*$/i, message: 'Letters, digits and dashes only' },
-          }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
@@ -95,7 +95,6 @@ export function AdminGeneralSection({ clinic }: Props) {
         <Controller
           name="timezone"
           control={form.control}
-          rules={{ required: 'Time zone is required' }}
           render={({ field, fieldState }) => (
             <Autocomplete
               options={TIME_ZONES.includes(field.value) ? TIME_ZONES : [field.value, ...TIME_ZONES]}

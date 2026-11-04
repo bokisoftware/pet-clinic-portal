@@ -9,6 +9,9 @@ import { startConversationMutation } from '../../api/generated/portal/@tanstack/
 import type { ConversationDetail } from '../../api/generated/portal';
 import { applyServerErrors } from '../../lib/saveBarForm';
 import { FormSheet } from '../FormSheet';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zStartConversationBody } from '../../api/generated/portal/zod.gen';
+import { type StartConversationBody } from '../../api/generated/portal';
 
 type Props = {
   open: boolean;
@@ -24,8 +27,20 @@ type Values = { subject: string; petId: string; body: string };
 
 export function NewConversationSheet({ open, title, pets, petId, ownerId, onClose, onStarted }: Props) {
   const start = useMutation(startConversationMutation());
-  const form = useForm<Values>({ defaultValues: { subject: '', petId: petId ?? '', body: '' } });
+  const form = useForm<Values>({
+    defaultValues: { subject: '', petId: petId ?? '', body: '' },
+    resolver: bodyResolver(zStartConversationBody, toBody),
+  });
   const rootError = form.formState.errors.root?.message;
+
+  function toBody(values: Values): StartConversationBody {
+    return {
+      subject: values.subject.trim(),
+      body: values.body.trim(),
+      ...(values.petId ? { petId: values.petId } : {}),
+      ...(ownerId ? { ownerId } : {}),
+    };
+  }
 
   useEffect(() => {
     if (open) form.reset({ subject: '', petId: petId ?? '', body: '' });
@@ -33,14 +48,7 @@ export function NewConversationSheet({ open, title, pets, petId, ownerId, onClos
 
   async function submit(values: Values) {
     try {
-      const detail = await start.mutateAsync({
-        body: {
-          subject: values.subject.trim(),
-          body: values.body.trim(),
-          ...(values.petId ? { petId: values.petId } : {}),
-          ...(ownerId ? { ownerId } : {}),
-        },
-      });
+      const detail = await start.mutateAsync({ body: toBody(values) });
       onStarted(detail);
     } catch (err) {
       applyServerErrors(form, err);
@@ -63,7 +71,6 @@ export function NewConversationSheet({ open, title, pets, petId, ownerId, onClos
       <Controller
         name="subject"
         control={form.control}
-        rules={{ required: 'Subject is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -101,7 +108,6 @@ export function NewConversationSheet({ open, title, pets, petId, ownerId, onClos
       <Controller
         name="body"
         control={form.control}
-        rules={{ required: 'Write a message' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}

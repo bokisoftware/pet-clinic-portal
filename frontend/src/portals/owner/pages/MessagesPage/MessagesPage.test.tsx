@@ -108,7 +108,7 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
     const sheet = await screen.findByTestId('new-conversation-sheet');
     expect(within(sheet).getByRole('heading', { name: `Message ${clinic.name}` })).toBeInTheDocument();
     await user.click(within(sheet).getByTestId('send-new-message-button'));
-    expect(await within(sheet).findByText('Subject is required')).toBeInTheDocument();
+    expect(await within(sheet).findAllByText('Required')).toHaveLength(2);
     await user.type(within(sheet).getByTestId('message-subject-input'), 'Pepper not eating');
     await user.click(within(within(sheet).getByTestId('message-pet-select')).getByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: pepperPet.name }));

@@ -8,6 +8,8 @@ import Switch from '@mui/material/Switch';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
 import type { CreateStaffMemberBody, StaffMember, UpdateStaffMemberBody } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zCreateStaffMemberBody, zUpdateStaffMemberBody } from '../../api/generated/portal/zod.gen';
 
 export type StaffFormValues = {
   email: string;
@@ -49,6 +51,9 @@ type Props = {
 export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Props) {
   const form = useForm<StaffFormValues>({
     defaultValues: { email: '', password: '', displayName: '', specialties: '', isManager: false },
+    resolver: staff
+      ? bodyResolver(zUpdateStaffMemberBody, toUpdateStaffInput)
+      : bodyResolver(zCreateStaffMemberBody, toCreateStaffInput),
   });
   const rootError = form.formState.errors.root?.message;
 
@@ -97,7 +102,6 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
       <Controller
         name="displayName"
         control={form.control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -114,7 +118,6 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
           <Controller
             name="email"
             control={form.control}
-            rules={{ required: 'Email is required' }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
@@ -130,10 +133,6 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
           <Controller
             name="password"
             control={form.control}
-            rules={{
-              required: 'Password is required',
-              minLength: { value: 8, message: 'At least 8 characters' },
-            }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}

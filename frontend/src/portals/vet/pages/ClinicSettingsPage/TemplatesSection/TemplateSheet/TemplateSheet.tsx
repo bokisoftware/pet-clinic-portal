@@ -18,6 +18,9 @@ import {
   createTemplateMutation,
   updateTemplateMutation,
 } from '../../../../../../api/generated/documents/@tanstack/react-query.gen';
+import { bodyResolver } from '../../../../../../lib/bodyResolver';
+import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/documents/zod.gen';
+import { type TemplateBody, type TemplatePatch } from '../../../../../../api/generated/documents';
 
 type Props = {
   open: boolean;
@@ -57,10 +60,29 @@ function toValues(template: TemplateResponse | null): Values {
       };
 }
 
+function toBody(values: Values): TemplateBody {
+  return {
+    kind: values.kind,
+    name: values.name.trim(),
+    isDefault: values.isDefault,
+    intro: values.intro,
+    closing: values.closing,
+    sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
+  };
+}
+
+function toPatch(values: Values): TemplatePatch {
+  const { kind: _kind, ...patch } = toBody(values);
+  return patch;
+}
+
 export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
   const create = useMutation(createTemplateMutation());
   const update = useMutation(updateTemplateMutation());
-  const form = useForm<Values>({ defaultValues: toValues(template) });
+  const form = useForm<Values>({
+    defaultValues: toValues(template),
+    resolver: template ? bodyResolver(zTemplatePatch, toPatch) : bodyResolver(zTemplateBody, toBody),
+  });
   const kind = form.watch('kind');
   const rootError = form.formState.errors.root?.message;
 
@@ -70,15 +92,8 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
 
   async function submit(values: Values) {
     try {
-      const body = {
-        name: values.name.trim(),
-        isDefault: values.isDefault,
-        intro: values.intro,
-        closing: values.closing,
-        sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
-      };
-      if (template) await update.mutateAsync({ path: { template_id: template.id }, body });
-      else await create.mutateAsync({ path: { clinic_id: clinicId }, body: { ...body, kind: values.kind } });
+      if (template) await update.mutateAsync({ path: { template_id: template.id }, body: toPatch(values) });
+      else await create.mutateAsync({ path: { clinic_id: clinicId }, body: toBody(values) });
       onClose();
     } catch (err) {
       applyServerErrors(form, err);
@@ -124,7 +139,6 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
       <Controller
         name="name"
         control={form.control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}

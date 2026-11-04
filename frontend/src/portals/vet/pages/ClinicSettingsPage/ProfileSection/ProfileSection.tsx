@@ -8,6 +8,8 @@ import TextField from '@mui/material/TextField';
 import type { StaffDetail, UpdateStaffMemberBody } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
+import { bodyResolver } from '../../../../../lib/bodyResolver';
+import { zUpdateStaffMemberBody } from '../../../../../api/generated/portal/zod.gen';
 
 type Values = { displayName: string; specialties: string[] };
 
@@ -27,6 +29,10 @@ type Props = { me: StaffDetail; onSave: (patch: UpdateStaffMemberBody) => Promis
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({
     defaultValues: { displayName: me.displayName, specialties: me.specialties },
+    resolver: bodyResolver(zUpdateStaffMemberBody, (values) => ({
+      displayName: values.displayName.trim(),
+      specialties: values.specialties,
+    })),
   });
 
   useEffect(() => {
@@ -42,7 +48,6 @@ export function ProfileSection({ me, onSave }: Props) {
       <Controller
         name="displayName"
         control={form.control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}

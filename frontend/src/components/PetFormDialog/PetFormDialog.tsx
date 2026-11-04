@@ -7,6 +7,8 @@ import type { CreatePetBody, Pet } from '../../api/generated/portal';
 import { petFormValues, toPetInput, type PetFormValues } from '../../lib/petForm';
 import { FormSheet } from '../FormSheet';
 import { PetFields } from '../PetFields';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zCreatePetBody } from '../../api/generated/portal/zod.gen';
 
 type Props = {
   open: boolean;
@@ -16,7 +18,10 @@ type Props = {
 };
 
 export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
-  const form = useForm<PetFormValues>({ defaultValues: petFormValues(pet) });
+  const form = useForm<PetFormValues>({
+    defaultValues: petFormValues(pet),
+    resolver: bodyResolver(zCreatePetBody, toPetInput),
+  });
   const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {

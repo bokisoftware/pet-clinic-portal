@@ -19,7 +19,6 @@ export function PetFields({ control }: Props) {
       <Controller
         name="name"
         control={control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}

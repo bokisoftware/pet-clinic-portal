@@ -51,7 +51,7 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
     const onClose = vi.fn();
     renderWithProviders(<PetFormDialog open onSubmit={onSubmit} onClose={onClose} />);
     await userEvent.click(screen.getByTestId('save-pet-button'));
-    expect(await screen.findByText('Name is required')).toBeInTheDocument();
+    expect(await screen.findByText('Required')).toBeInTheDocument();
     await userEvent.type(screen.getByTestId('pet-name-input'), 'Pixel');
     await userEvent.selectOptions(screen.getByTestId('pet-species-select'), 'cat');
     await userEvent.click(screen.getByTestId('save-pet-button'));

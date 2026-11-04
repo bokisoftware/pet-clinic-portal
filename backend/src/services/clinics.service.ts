@@ -69,7 +69,6 @@ export type DeactivationResult = {
 };
 export type StaffDeactivationResult = { staff: StaffDetail; cancelledAppointments: Appointment[] };
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export class ClinicsService {
   constructor(
@@ -326,8 +325,6 @@ export class ClinicsService {
 
 function validateClinicFields(input: Partial<CreateClinicInput>): void {
   const details: FieldError[] = [];
-  if (input.slug !== undefined && !SLUG.test(input.slug))
-    details.push({ path: 'slug', message: 'Use lowercase letters, digits and dashes' });
   if (input.timezone !== undefined && canonicalTimeZone(input.timezone) === null)
     details.push({ path: 'timezone', message: 'Not an IANA time zone' });
   if (input.openingHours !== undefined) {

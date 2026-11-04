@@ -25,6 +25,8 @@ import {
   updateKnowledgeArticleMutation,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
+import { bodyResolver } from '../../../../lib/bodyResolver';
+import { zCreateKnowledgeArticleBody } from '../../../../api/generated/portal/zod.gen';
 
 const FIELD_PATHS = ['title', 'body', 'clinicId'] as const;
 
@@ -43,7 +45,10 @@ export function ArticleEditorPage() {
   const update = useMutation(updateKnowledgeArticleMutation());
   const draft = useMutation({ ...draftKnowledgeArticleMutation(), meta: NO_REFRESH });
   const article = articles.data?.find((a) => a.id === articleId);
-  const form = useForm<ArticleFormValues>({ defaultValues: articleValuesOf(undefined) });
+  const form = useForm<ArticleFormValues>({
+    defaultValues: articleValuesOf(undefined),
+    resolver: bodyResolver(zCreateKnowledgeArticleBody, toArticleInput),
+  });
   const { isDirty, isSubmitting } = form.formState;
   const rootError = form.formState.errors.root?.message;
   const title = form.watch('title');
@@ -141,7 +146,6 @@ export function ArticleEditorPage() {
               <Controller
                 name="title"
                 control={form.control}
-                rules={{ required: 'Title is required' }}
                 render={({ field, fieldState }) => (
                   <TextField
                     {...field}
@@ -158,7 +162,6 @@ export function ArticleEditorPage() {
               <Controller
                 name="body"
                 control={form.control}
-                rules={{ required: 'Body is required' }}
                 render={({ field, fieldState }) => (
                   <ArticleBodyEditor
                     value={field.value}

@@ -12,6 +12,8 @@ import type { LoginCredentials } from './LoginForm.types';
 import { useQuery } from '@tanstack/react-query';
 import { listDemoAccountsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { type DemoAccountPortal } from '../../api/generated/portal';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zLogInBody } from '../../api/generated/portal/zod.gen';
 
 type Props = {
   onSubmit: (values: LoginCredentials) => Promise<void>;
@@ -31,7 +33,10 @@ export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }
       account.portal === demoPortal && (demoPortal !== 'owner' || account.clinicSlug === clinicSlug),
   );
   const [demoMenu, setDemoMenu] = useState<HTMLElement | null>(null);
-  const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } });
+  const form = useForm<LoginCredentials>({
+    defaultValues: { email: '', password: '' },
+    resolver: bodyResolver(zLogInBody),
+  });
   const rootError = form.formState.errors.root?.message;
 
   async function submit(values: LoginCredentials) {
@@ -51,7 +56,6 @@ export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }
       <Controller
         name="email"
         control={form.control}
-        rules={{ required: 'Email is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -68,7 +72,6 @@ export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }
       <Controller
         name="password"
         control={form.control}
-        rules={{ required: 'Password is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}

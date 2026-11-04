@@ -1412,6 +1412,7 @@
           "slug": {
             "minLength": 2,
             "maxLength": 60,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
             "type": "string"
           },
           "name": {
@@ -4241,6 +4242,7 @@
           "slug": {
             "minLength": 2,
             "maxLength": 60,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
             "type": "string"
           },
           "name": {

@@ -10,16 +10,23 @@ import { applyServerErrors } from '../../../../../lib/saveBarForm';
 import { useMutation } from '@tanstack/react-query';
 import { changePasswordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { setSession } from '../../../../../auth/store';
+import { bodyResolver } from '../../../../../lib/bodyResolver';
+import { zChangePasswordBody } from '../../../../../api/generated/portal/zod.gen';
+import * as z from 'zod';
 
 type Values = { currentPassword: string; newPassword: string; repeat: string };
 const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' };
+
+const PASSWORD_FORM = zChangePasswordBody
+  .extend({ repeat: z.string() })
+  .refine((values) => values.repeat === values.newPassword, { path: ['repeat'], message: 'Does not match' });
 
 export function PasswordSection() {
   const change = useMutation({
     ...changePasswordMutation(),
     onSuccess: (session) => setSession(session.accessToken, session.user),
   });
-  const form = useForm<Values>({ defaultValues: EMPTY });
+  const form = useForm<Values>({ defaultValues: EMPTY, resolver: bodyResolver(PASSWORD_FORM) });
   const [done, setDone] = useState(false);
 
   async function submit(values: Values) {
@@ -41,7 +48,6 @@ export function PasswordSection() {
         <Controller
           name="currentPassword"
           control={form.control}
-          rules={{ required: 'Required' }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
@@ -56,7 +62,6 @@ export function PasswordSection() {
         <Controller
           name="newPassword"
           control={form.control}
-          rules={{ minLength: { value: 8, message: 'At least 8 characters' }, required: 'Required' }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
@@ -71,7 +76,6 @@ export function PasswordSection() {
         <Controller
           name="repeat"
           control={form.control}
-          rules={{ validate: (repeat, values) => repeat === values.newPassword || 'Does not match' }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}

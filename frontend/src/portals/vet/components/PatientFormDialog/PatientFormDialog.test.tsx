@@ -95,7 +95,7 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     const { user } = renderDialog();
     await user.click(screen.getByTestId('save-patient-button'));
     expect(await screen.findByText('Choose a client or add a new one')).toBeInTheDocument();
-    expect(screen.getByText('Name is required')).toBeInTheDocument();
+    expect(screen.getByText('Required')).toBeInTheDocument();
     expect(patientPosts).toEqual([]);
   });
 
@@ -107,7 +107,7 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     await user.click(create);
     expect(screen.getByTestId('client-name-input')).toHaveValue('Brian Hill');
     await user.click(screen.getByTestId('save-patient-button'));
-    expect(await screen.findByText('Email is required')).toBeInTheDocument();
+    expect((await screen.findAllByText('Required')).length).toBeGreaterThan(0);
     await user.type(screen.getByTestId('client-email-input'), 'brian@test.com');
     await user.type(screen.getByTestId('client-phone-input'), '+385 1 234');
     await user.type(screen.getByTestId('pet-name-input'), 'Bo');

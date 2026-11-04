@@ -36,10 +36,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     const { user } = renderSignup();
     await user.type(screen.getByTestId('signup-password-input'), 'short');
     await user.click(screen.getByTestId('signup-button'));
-    expect(await screen.findByText('Clinic name is required')).toBeInTheDocument();
-    expect(screen.getByText('Address is required')).toBeInTheDocument();
-    expect(screen.getByText('Your name is required')).toBeInTheDocument();
-    expect(screen.getByText('Email is required')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(4);
     expect(screen.getByText('At least 8 characters')).toBeInTheDocument();
     expect(calls).toBe(0);
   });

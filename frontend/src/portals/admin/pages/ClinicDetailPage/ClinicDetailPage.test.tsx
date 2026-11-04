@@ -307,7 +307,7 @@ describe('ClinicDetailPage', () => {
     await user.clear(slug);
     await user.type(slug, 'bad slug!');
     await user.click(await screen.findByTestId('save-bar-save'));
-    expect(await screen.findByText('Letters, digits and dashes only')).toBeInTheDocument();
+    expect(await screen.findByText('Not in the expected format')).toBeInTheDocument();
     expect(screen.getByTestId('save-bar')).toHaveTextContent('Some changes could not be saved');
     expect(patches).toEqual([]);
   });

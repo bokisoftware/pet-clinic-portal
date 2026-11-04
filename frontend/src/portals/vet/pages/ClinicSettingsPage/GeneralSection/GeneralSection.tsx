@@ -11,6 +11,8 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopyOutlined';
 import type { Clinic, UpdateClinicBody } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
+import { bodyResolver } from '../../../../../lib/bodyResolver';
+import { zUpdateClinicBody } from '../../../../../api/generated/portal/zod.gen';
 
 type Values = { name: string; address: string; timezone: string; slug: string };
 
@@ -21,8 +23,6 @@ type Props = {
 };
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
 function toValues(clinic: Clinic): Values {
   return { name: clinic.name, address: clinic.address, timezone: clinic.timezone, slug: clinic.slug };
 }
@@ -37,7 +37,15 @@ export function changedFields(before: Values, after: Values): UpdateClinicBody {
 }
 
 export function GeneralSection({ clinic, canEdit, onSave }: Props) {
-  const form = useForm<Values>({ defaultValues: toValues(clinic) });
+  const form = useForm<Values>({
+    defaultValues: toValues(clinic),
+    resolver: bodyResolver(zUpdateClinicBody, (values) => ({
+      name: values.name.trim(),
+      address: values.address.trim(),
+      timezone: values.timezone,
+      slug: values.slug,
+    })),
+  });
   const [copied, setCopied] = useState(false);
   const slug = form.watch('slug');
   const portalUrl = `${window.location.origin}/portal/${clinic.slug}`;
@@ -66,7 +74,6 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
       <Controller
         name="name"
         control={form.control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -82,7 +89,6 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
       <Controller
         name="address"
         control={form.control}
-        rules={{ required: 'Address is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -121,10 +127,6 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
         <Controller
           name="slug"
           control={form.control}
-          rules={{
-            required: 'Portal address is required',
-            pattern: { value: SLUG_PATTERN, message: 'Lowercase letters, numbers and dashes' },
-          }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
