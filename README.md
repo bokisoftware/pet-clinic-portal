@@ -116,6 +116,61 @@ make reset              # databases and Kafka from scratch, migrate, seed
 make up                 # db, Kafka, the services, local models, api (watch) and web (vite)
 ```
 
+### Ports
+
+Every port the stack publishes sits in one block, 7400 to 7450, so it stays clear of other
+projects on the same machine. Each moves with the variable in brackets in the root `.env` (see
+`.env.example`).
+
+**Production build (`make serve`)**
+
+| What | Address |
+|---|---|
+| Web, reachable from other devices | http://localhost:7400 (`WEB_PORT`) |
+| API docs | http://localhost:7400/api/docs (the api has no host port; nginx proxies `/api`) |
+| Billing, campaigns, insights, documents API docs | http://localhost:7400/api/billing/openapi.json, `/api/campaigns/openapi.json`, `/api/insights/docs`, `/api/documents/docs` |
+
+**Dev (`make up`)**
+
+| What | Address |
+|---|---|
+| Web (Vite, hot reload), reachable from other devices | http://localhost:7401 (`WEB_DEV_PORT`) |
+| api (watch) and its docs | http://localhost:7402, http://localhost:7402/api/docs (`API_DEV_PORT`) |
+| api debugger | 127.0.0.1:7403 (`INSPECT_PORT`) |
+
+**Shared by both**
+
+| What | Address |
+|---|---|
+| Postgres | 127.0.0.1:7410 (`DB_PORT`), user/password `pet_portal`; databases `pet_portal`, `billing`, `campaigns`, `insights`, `documents` |
+| Kafka broker, Kafka UI | 127.0.0.1:7411 (`KAFKA_PORT`), http://localhost:7412 (`KAFKA_UI_PORT`) |
+| Mailpit UI (`make mail`), SMTP | http://localhost:7420 (`MAILPIT_PORT`), 127.0.0.1:7421 (`MAILPIT_SMTP_PORT`) |
+| Local models: chat, embeddings, reranker | 127.0.0.1:7430, :7431, :7432 (`LLM_PORT`, `EMBED_PORT`, `RERANK_PORT`) |
+| Grafana (`TELEMETRY=1`) | http://127.0.0.1:7440 (`GRAFANA_PORT`) |
+| GlitchTip (`ERRORS=1`) | http://127.0.0.1:7450 (`GLITCHTIP_PORT`) |
+
+Everything except the two web apps binds to `BIND_ADDR`, 127.0.0.1 by default.
+
+### What is running, and stopping it
+
+Run these from the repo root.
+
+| To | Command |
+|---|---|
+| See every container of this app, with status and ports | `docker compose ps` |
+| See only the names and ports | `docker compose ps --format 'table {{.Name}}\t{{.Status}}\t{{.Ports}}'` |
+| See everything Docker runs on the machine (other projects too) | `docker ps` |
+| Follow the logs of both apis and both web apps | `make logs` |
+| Follow one service | `docker compose logs -f api-dev` (or `api`, `web`, `billing`, …) |
+| Stop only the dev app (`make up`) | `make dev-stop` |
+| Stop only the production app (`make serve`) | `docker compose stop api web` |
+| Stop only the local models and free the GPU | `make ai-down` |
+| Stop everything (both apps and all shared services; data stays) | `make down` |
+| Find what holds a port | `docker ps --filter publish=7401` or `ss -ltnp 'sport = :7401'` |
+
+To restart the production app, use `make serve-app`, not `docker compose up`. A bare
+`docker compose up` drops the AI, demo, telemetry and errors switches from the root `.env`.
+
 ### Production and dev side by side
 
 Two copies of the app can run at the same time on the same database, Kafka, services, local
@@ -123,8 +178,8 @@ models and Mailpit:
 
 | | Start | Web | Picks up a change |
 |---|---|---|---|
-| Production build | `make serve` | `http://localhost:${WEB_PORT}` (8080 by default) | only after `make serve-app` (api and web, about a minute) or `make serve` (everything) |
-| Dev | `make up` | `http://localhost:${WEB_DEV_PORT}` (5173 by default) | at once: Vite hot-reloads `frontend/src`, the api restarts on every save in `backend/src` |
+| Production build | `make serve` | http://localhost:7400 (`WEB_PORT`) | only after `make serve-app` (api and web, about a minute) or `make serve` (everything) |
+| Dev | `make up` | http://localhost:7401 (`WEB_DEV_PORT`) | at once: Vite hot-reloads `frontend/src`, the api restarts on every save in `backend/src` |
 
 The dev pair are their own containers, `api-dev` and `web-dev` (compose profile `dev`), so neither
 command replaces the other. `make up` starts the shared services only when they are not already
@@ -147,24 +202,6 @@ What sharing means in practice:
 - **The other services run once.** Billing, campaigns, insights and documents are shared images;
   after changing one of them, rebuild it with `make serve`. Campaign email links point at
   `PUBLIC_BASE_URL`, the production URL when `make serve` started campaigns.
-
-| What | URL |
-|---|---|
-| Web (dev, `make up`) | http://localhost:5173 (`WEB_DEV_PORT`) |
-| Web (production build, `make serve`) | http://localhost:8080 (`WEB_PORT`) |
-| API docs | http://localhost:3000/api/docs |
-| Billing API docs | http://localhost:5173/api/billing/openapi.json |
-| Campaigns API docs | http://localhost:5173/api/campaigns/openapi.json |
-| Mailpit UI (every email the app sends, operator only; `make mail`) | http://localhost:8025 (`MAILPIT_PORT`; SMTP on localhost:1025, `MAILPIT_SMTP_PORT`) |
-| Insights API docs | http://localhost:5173/api/insights/docs |
-| Documents API docs | http://localhost:5173/api/documents/docs |
-| Kafka UI | http://localhost:8085 |
-| Postgres | localhost:5432, user/password `pet_portal`; databases `pet_portal`, `billing`, `campaigns`, `insights`, `documents` |
-| Local models | chat 127.0.0.1:8180, embeddings :8181, reranker :8182 |
-| Grafana (`TELEMETRY=1`) | http://127.0.0.1:3001 |
-| api debugger | 127.0.0.1:9229 |
-
-Host ports move with the variables in the root `.env` (see `.env.example`).
 
 ## Demo data and accounts
 
@@ -223,10 +260,10 @@ and the budgets: [`docs/demo-mode.md`](docs/demo-mode.md).
 The app sends campaign email and three transactional emails (appointment confirmed, appointment
 reminder, invoice issued), all from the campaigns service over SMTP. In development, in the test
 stacks and in the self-hosted stack (`make serve`), the SMTP server is Mailpit: it catches every
-email, delivers none, and shows them in its web UI at http://localhost:8025 (`make mail` prints the
+email, delivers none, and shows them in its web UI at http://localhost:7420 (`make mail` prints the
 address; `make mail-clear` empties it). Its UI asks for a login when `MAILPIT_UI_AUTH=user:password`
 is set in the root `.env`, which it must be whenever `BIND_ADDR` is not 127.0.0.1. On Kubernetes:
-`kubectl -n petportal port-forward svc/mailpit 8025:8025`. The app itself has no mail page; demo
+`kubectl -n petportal port-forward svc/mailpit 7420:8025`. The app itself has no mail page; demo
 visitors see the in-app messages and the operator sees the emails.
 
 Sending real email is configuration only: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`,
@@ -238,7 +275,7 @@ setting, two worked provider examples, tracking and troubleshooting: [`docs/emai
 ## Telemetry
 
 `TELEMETRY=1` in the root `.env` makes `make up` and `make serve` also start an OpenTelemetry
-Collector, Tempo, Loki, Prometheus and Grafana (ADR 0025). Grafana is on http://127.0.0.1:3001
+Collector, Tempo, Loki, Prometheus and Grafana (ADR 0025). Grafana is on http://127.0.0.1:7440
 with a provisioned Pet Portal dashboard. The api, billing, campaigns, insights and documents export traces,
 metrics and logs whenever `OTEL_EXPORTER_OTLP_ENDPOINT` is set, in development and production
 images. Trace context travels through each service's outbox and the Kafka `traceparent` header, so
@@ -246,14 +283,14 @@ a booking is one trace from the api through billing and insights and back.
 
 ## Error tracking
 
-`ERRORS=1` in the root `.env` adds GlitchTip (Sentry-compatible) on http://127.0.0.1:8010
+`ERRORS=1` in the root `.env` adds GlitchTip (Sentry-compatible) on http://127.0.0.1:7450
 (`GLITCHTIP_PORT`), with its own Postgres and Valkey. Register (the first account is the admin),
 create an organisation and one project for the api and one for the web, and put the DSNs in
 `.env`:
 
 - `SENTRY_DSN` for the api. The api runs in Docker, so use the container name as the host:
   `http://<key>@glitchtip:8000/<id>`.
-- `VITE_SENTRY_DSN` for the web app, as GlitchTip shows it (`http://<key>@localhost:8010/<id>`).
+- `VITE_SENTRY_DSN` for the web app, as GlitchTip shows it (`http://<key>@localhost:7450/<id>`).
   It is a build argument, so rebuild the web image after changing it.
 
 The api reports server errors (5xx, except "demo is busy") and the web app reports crashes; neither
@@ -413,9 +450,9 @@ then `make clean-deps && make up`.
 ## Debugging
 
 - **API:** the dev container runs `tsx watch --inspect=0.0.0.0:9229`, published on
-  127.0.0.1:9229 only; attach with `localRoot: ${workspaceFolder}/backend/src`,
+  127.0.0.1:7403 only; attach with `localRoot: ${workspaceFolder}/backend/src`,
   `remoteRoot: /app/src`.
-- **Events:** Kafka UI at http://localhost:8085 shows topics, messages and consumer lag; the api's
+- **Events:** Kafka UI at http://localhost:7412 shows topics, messages and consumer lag; the api's
   `outbox_events` table shows what is waiting to be published.
 - **Playwright:** traces for failed tests are in `e2e/report/test-results/`, the HTML report in
   `e2e/report/html/`.

@@ -71,7 +71,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { outputFolder: `${report}/html`, open: 'never' }]],
   outputDir: `${report}/test-results`,
   use: {
-    baseURL: process.env['BASE_URL'] ?? 'http://localhost:8080',
+    baseURL: process.env['BASE_URL'] ?? 'http://localhost:7400',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

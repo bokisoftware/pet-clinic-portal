@@ -36,7 +36,7 @@ visitors and app users never reach it.
 
 | Environment | SMTP for campaigns | Mailpit UI |
 |---|---|---|
-| `make up` (dev) | `mailpit:1025` | http://127.0.0.1:8025 (`BIND_ADDR`:`MAILPIT_PORT`); `make mail` prints it |
+| `make up` (dev) | `mailpit:1025` | http://127.0.0.1:7420 (`BIND_ADDR`:`MAILPIT_PORT`); `make mail` prints it |
 | `make serve` (self-hosted) | `mailpit:1025` unless `SMTP_HOST` says otherwise | `BIND_ADDR`:`MAILPIT_PORT`, with a login from `MAILPIT_UI_AUTH` |
 | Integration tests | a Mailpit container started by Testcontainers | none; the tests read Mailpit's HTTP API |
 | `make test-e2e-platform` | `mailpit-e2e:1025` | not published; the runner reads `http://mailpit-e2e:8025` (`MAILPIT_URL`) |

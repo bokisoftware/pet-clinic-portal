@@ -27,7 +27,7 @@ DOCUMENTS_PLAN := services/documents/demo-files.json
 TELEMETRY_SERVICES := otel-collector tempo loki prometheus grafana
 ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
 MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
-MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),8025)
+MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)
 
 .PHONY: help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
@@ -48,7 +48,7 @@ up: backend/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload
 	$(COMPOSE_DEV) --profile dev up --build -d api-dev web-dev
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
-	@echo "dev web: http://localhost:$${WEB_DEV_PORT:-5173}  dev api: http://localhost:$${API_DEV_PORT:-3000}  (make serve keeps running on WEB_PORT)"
+	@echo "dev web: http://localhost:$${WEB_DEV_PORT:-7401}  dev api: http://localhost:$${API_DEV_PORT:-7402}  (make serve keeps running on WEB_PORT)"
 
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
@@ -59,7 +59,7 @@ serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0
 	$(COMPOSE_SERVE) up --build -d --wait api web
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
-	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
+	@echo "web: http://localhost:$${WEB_PORT:-7400}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-7400}"
 
 down: ## stop everything, the production app and the dev app
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform --profile dev down --remove-orphans
@@ -167,7 +167,7 @@ hooks: ## point git at .githooks (pre-push runs the static gate and the geometry
 ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px into e2e/report/tour (TOUR_AI=1 also asks the models)
 	$(COMPOSE_TEST) build e2e
 	mkdir -p e2e/report/tour
-	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-5173} -e TOUR_AI=$${TOUR_AI:-0} \
+	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-7401} -e TOUR_AI=$${TOUR_AI:-0} \
 		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
 
 coverage: ## coverage with enforced minimums for every package (billing and campaigns need the .NET 10 SDK, insights and documents need uv)

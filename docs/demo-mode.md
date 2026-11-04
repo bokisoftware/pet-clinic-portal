@@ -58,7 +58,7 @@ The page also says which model runs where: local llama.cpp in development, OpenR
 demo, a per-session budget, canned answers as the fallback, and the prompts in
 `backend/src/common/ai/prompts`.
 
-Grafana is on http://127.0.0.1:3001 (localhost only); the dashboard is under Dashboards → Pet
+Grafana is on http://127.0.0.1:7440 (localhost only); the dashboard is under Dashboards → Pet
 Portal. Only the api sends telemetry so far, and only from the production image that `make serve`
 runs.
 

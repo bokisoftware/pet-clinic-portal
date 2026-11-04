@@ -76,11 +76,11 @@ Changing `JWT_SECRET` logs everyone out; it must be the same for the api and eve
 
 | Tool | Access |
 |---|---|
-| Grafana (`TELEMETRY=1`) | http://127.0.0.1:3001, anonymous viewer; admin login is Grafana's default `admin` / `admin` until changed |
-| GlitchTip (`ERRORS=1`) | http://127.0.0.1:8010 (`GLITCHTIP_PORT`); the first account you register is the admin; `GLITCHTIP_SECRET_KEY` defaults to a development value and must be set before exposing it |
+| Grafana (`TELEMETRY=1`) | http://127.0.0.1:7440, anonymous viewer; admin login is Grafana's default `admin` / `admin` until changed |
+| GlitchTip (`ERRORS=1`) | http://127.0.0.1:7450 (`GLITCHTIP_PORT`); the first account you register is the admin; `GLITCHTIP_SECRET_KEY` defaults to a development value and must be set before exposing it |
 | Kafka and kafka-ui | no authentication; bound to `BIND_ADDR` (127.0.0.1 by default) |
-| Mailpit | web UI and API on `BIND_ADDR`:`MAILPIT_PORT` (127.0.0.1:8025), SMTP on `BIND_ADDR`:`MAILPIT_SMTP_PORT` (1025); no login unless `MAILPIT_UI_AUTH` (`user:password`, Mailpit's `MP_UI_AUTH`, no spaces in the password) is set in the root `.env`, which is required whenever `BIND_ADDR` is not 127.0.0.1 because it holds every email the app sends; on Kubernetes the optional `mailpit-ui` component reads it from the Secret `mailpit-ui` (kind dev value: `operator` / `dev-only-mailpit-password`) |
-| Node debugger (`make up`) | 127.0.0.1:9229 |
+| Mailpit | web UI and API on `BIND_ADDR`:`MAILPIT_PORT` (127.0.0.1:7420), SMTP on `BIND_ADDR`:`MAILPIT_SMTP_PORT` (7421); no login unless `MAILPIT_UI_AUTH` (`user:password`, Mailpit's `MP_UI_AUTH`, no spaces in the password) is set in the root `.env`, which is required whenever `BIND_ADDR` is not 127.0.0.1 because it holds every email the app sends; on Kubernetes the optional `mailpit-ui` component reads it from the Secret `mailpit-ui` (kind dev value: `operator` / `dev-only-mailpit-password`) |
+| Node debugger (`make up`) | 127.0.0.1:7403 |
 
 Every published port except the web app binds to `BIND_ADDR`, 127.0.0.1 by default, so nothing
 else on the network can reach the databases, Kafka, Mailpit, the model servers, Grafana, GlitchTip or

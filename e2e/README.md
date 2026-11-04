@@ -44,8 +44,8 @@ one click.
 Reports land in `report/` (`report/html`, `report/test-results`) for the fast stack and in
 `report/platform/` for the platform stack.
 
-`BASE_URL` (default `http://localhost:8080`), `API_URL` (default `http://localhost:3000`) and
-`MAILPIT_URL` (default `http://localhost:8025`, platform only) point the tests at another stack, `SEED_MANIFEST` at the seed manifest, and `E2E_STACK=platform` selects
+`BASE_URL` (default `http://localhost:7400`), `API_URL` (default `http://localhost:7402`) and
+`MAILPIT_URL` (default `http://localhost:7420`, platform only) point the tests at another stack, `SEED_MANIFEST` at the seed manifest, and `E2E_STACK=platform` selects
 the platform project. `make typecheck`, `make lint` and `make format` cover this package too.
 
 `make ui-tour` runs `tour/ui-tour.ts` against the running dev stack and saves a screenshot of every

@@ -2,7 +2,7 @@ x-glitchtip-env: &glitchtip-env
   DATABASE_URL: postgres://glitchtip:glitchtip@glitchtip-db:5432/glitchtip
   VALKEY_URL: redis://glitchtip-valkey:6379
   SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-dev-only-glitchtip-secret-key-change-me}
-  GLITCHTIP_DOMAIN: http://localhost:${GLITCHTIP_PORT:-8010}
+  GLITCHTIP_DOMAIN: http://localhost:${GLITCHTIP_PORT:-7450}
   DEFAULT_FROM_EMAIL: glitchtip@localhost
   EMAIL_URL: consolemail://
   ENABLE_USER_REGISTRATION: "true"
@@ -63,7 +63,7 @@ services:
     command: ./bin/run-all-in-one.sh
     environment: *glitchtip-env
     ports:
-      - "${BIND_ADDR:-127.0.0.1}:${GLITCHTIP_PORT:-8010}:8000"
+      - "${BIND_ADDR:-127.0.0.1}:${GLITCHTIP_PORT:-7450}:8000"
     volumes:
       - glitchtip_uploads:/code/uploads
     depends_on:

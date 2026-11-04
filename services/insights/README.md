@@ -122,7 +122,7 @@ Scores the api assistant's knowledge citations: logs in as each case's owner, as
 for the named pet and finds the expected article title among the cited articles.
 
 ```sh
-uv run python -m insights.eval retrieval --base-url http://localhost:3000 --cases evals/retrieval_cases.yaml
+uv run python -m insights.eval retrieval --base-url http://localhost:7402 --cases evals/retrieval_cases.yaml
 ```
 
 Prints hit@1, hit@3, hit@5 and MRR and writes the per-case results to `--out`

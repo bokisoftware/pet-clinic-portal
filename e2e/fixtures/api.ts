@@ -1,7 +1,7 @@
 import { request, type APIRequestContext } from '@playwright/test';
 import { credentials } from './seed.js';
 
-export const API_URL = process.env['API_URL'] ?? 'http://localhost:3000';
+export const API_URL = process.env['API_URL'] ?? 'http://localhost:7402';
 
 export async function apiAs(userKey: string): Promise<APIRequestContext> {
   const c = credentials(userKey);

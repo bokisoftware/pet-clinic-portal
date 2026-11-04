@@ -2,7 +2,7 @@ import { chromium, type Page } from '@playwright/test';
 
 type Shot = { name: string; widths: number[] };
 
-const baseUrl = process.env['BASE_URL'] ?? 'http://localhost:5173';
+const baseUrl = process.env['BASE_URL'] ?? 'http://localhost:7401';
 const outDir = process.argv[2] ?? 'report/tour';
 const withAi = process.env['TOUR_AI'] === '1';
 const password = 'Passw0rd!';

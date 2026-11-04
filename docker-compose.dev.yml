@@ -48,13 +48,13 @@ services:
   api-dev:
     <<: *api-dev-volumes
     ports:
-      - "${BIND_ADDR:-127.0.0.1}:${API_DEV_PORT:-3000}:3000"
-      - "127.0.0.1:${INSPECT_PORT:-9229}:9229"
+      - "${BIND_ADDR:-127.0.0.1}:${API_DEV_PORT:-7402}:3000"
+      - "127.0.0.1:${INSPECT_PORT:-7403}:9229"
 
   web-dev:
     <<: *web-dev-volumes
     ports:
-      - "${WEB_DEV_PORT:-5173}:5173"
+      - "${WEB_DEV_PORT:-7401}:5173"
     environment:
       VITE_API_PROXY: "http://api-dev:3000"
       VITE_BILLING_PROXY: "http://billing:8080"
@@ -62,7 +62,7 @@ services:
       VITE_INSIGHTS_PROXY: "http://insights:8000"
       VITE_DOCUMENTS_PROXY: "http://documents:8000"
       VITE_DEMO_ADMIN: "true"
-      VITE_HMR_CLIENT_PORT: "${WEB_DEV_PORT:-5173}"
+      VITE_HMR_CLIENT_PORT: "${WEB_DEV_PORT:-7401}"
 
   migrate:
     build: { target: dev }
@@ -82,7 +82,7 @@ services:
 
   campaigns:
     environment:
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:${WEB_DEV_PORT:-5173}}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:${WEB_DEV_PORT:-7401}}
 
 volumes:
   api_node_modules:
