@@ -103,7 +103,7 @@ disposable Postgres, `make coverage` both with minimums (92% lines and statement
 85% branches). `make migrate`, `make seed` and `make generate` (new Drizzle migration) work on the
 dev database. OpenAPI docs are at `/api/docs`. Every route has a verb-first `operationId` and every
 enum and reused object a `title`, because the web client is generated from this document with Hey
-API (ADR 0027): `make contract` exports `openapi.json` and regenerates the client, and during
+API (ADR 0028): `make contract` exports `openapi.json` and regenerates the client, and during
 `make up` the `openapi-watch` service rewrites `openapi.json` on every save.
 
 **Worth reading:** `src/domain/migrations/0006_event_triggers.sql` (outbox triggers; `0026` adds the

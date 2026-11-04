@@ -27,7 +27,7 @@ show how the seams are cut and tested, not because the load demands them.
 |---|---|
 | TypeScript api | `backend/src/app.ts` (wiring), `backend/src/services/appointments.service.ts`, `backend/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
-| Web contract | `frontend/openapi-ts.config.ts`, `frontend/src/api/client.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADR 0027 |
+| Web contract | `frontend/openapi-ts.config.ts`, `frontend/src/api/client.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADR 0028 |
 | .NET billing | `services/billing/src/Billing.Api/Application/Handlers/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs` |
 | .NET campaigns | `services/campaigns/src/Campaigns.Api/Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |

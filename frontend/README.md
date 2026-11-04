@@ -2,7 +2,7 @@
 
 React 19, MUI 7, TanStack Query, React Router and react-hook-form, served by nginx in production.
 
-**The contract is generated (ADR 0027).** Hey API reads the OpenAPI document of each backend and
+**The contract is generated (ADR 0028).** Hey API reads the OpenAPI document of each backend and
 writes `src/api/generated/<service>/` (`portal`, `billing`, `campaigns`, `insights`,
 `documents`): the types with enums as runtime objects, the SDK, TanStack Query options, keys and
 mutations, Zod schemas, faker data and MSW handlers. Components call those options with

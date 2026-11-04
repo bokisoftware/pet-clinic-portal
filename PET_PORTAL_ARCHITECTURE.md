@@ -44,7 +44,7 @@ The codebase is also a teaching codebase: conventional layering, explicit over c
 | Containers | Docker + Docker Compose | everything runs in containers: API, Postgres, migrations, seed, tests, lint, typecheck, audits. See section 19 |
 | AI provider | behind an interface; adapters `fake`, `openai-compatible`, `openrouter` | local models in Docker by default (ADR 0012), OpenRouter by configuration (ADR 0022) |
 
-Frontend: React 19, Vite, TypeScript, React Router, TanStack Query, MUI v7 (path imports, CSS-variables theme), react-hook-form, Hey API (`@hey-api/openapi-ts`) for the generated contract (types, SDK, TanStack Query options, Zod schemas, MSW handlers; ADR 0027), `socket.io-client`, `short-uuid`, Vitest + Testing Library + MSW.
+Frontend: React 19, Vite, TypeScript, React Router, TanStack Query, MUI v7 (path imports, CSS-variables theme), react-hook-form, Hey API (`@hey-api/openapi-ts`) for the generated contract (types, SDK, TanStack Query options, Zod schemas, MSW handlers; ADR 0028), `socket.io-client`, `short-uuid`, Vitest + Testing Library + MSW.
 
 Services: billing and campaigns are .NET 10 (ASP.NET Core minimal API, EF Core, Npgsql, Confluent.Kafka); insights and documents are Python 3.12 (FastAPI, SQLAlchemy, Alembic, aiokafka) and share `services/shared`.
 
@@ -829,7 +829,7 @@ lock / lock-api / lock-web / lock-e2e / clean-deps
 `make help` prints every target with its description. `make up` starts the shared services only if they are not running. Restart the API or web of the running production stack with `make serve-app`, which keeps the AI, demo, telemetry and errors overrides.
 
 ### Client generation contract
-`backend/openapi.json`, the four service OpenAPI documents and `frontend/src/api/generated` are committed. `make contract` exports the five documents in containers and regenerates the client with Hey API; `make contract-check` does the same and fails when anything differs, as the first step of `make check`. During `make up`, `openapi-watch` rewrites `backend/openapi.json` on every api save and `client-watch` regenerates the portal client from it. ADR 0027.
+`backend/openapi.json`, the four service OpenAPI documents and `frontend/src/api/generated` are committed. `make contract` exports the five documents in containers and regenerates the client with Hey API; `make contract-check` does the same and fails when anything differs, as the first step of `make check`. During `make up`, `openapi-watch` rewrites `backend/openapi.json` on every api save and `client-watch` regenerates the portal client from it. ADR 0028.
 
 ### Kubernetes and Podman
 `deploy/k8s` (kustomize) runs the stack in a kind cluster with ingress-nginx (`make kube-up`, `http://petportal.localtest.me:18080`); `make kube-check` renders and validates the overlays. `deploy/podman` runs it as one pod with `podman kube play` (`make podman-up`, `http://localhost:8088`). ADR 0018.
