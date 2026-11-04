@@ -39,7 +39,12 @@ async def upload(
 async def test_owner_uploads_a_photo_and_both_sides_see_it_with_a_preview(api: ApiHarness) -> None:
     await known_pet(api)
     created = await upload(
-        api, owner(), image_bytes("JPEG"), "../Max's paw?.jpg", title="Paw", appointment_id=str(APPOINTMENT_ID)
+        api,
+        owner(),
+        image_bytes("JPEG"),
+        "../Max's paw?.jpg",
+        title="Paw",
+        appointment_id=str(APPOINTMENT_ID),
     )
     assert created.status_code == 201, created.text
     body = created.json()
