@@ -5,9 +5,6 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import ClinicIcon from '@mui/icons-material/LocalHospitalOutlined';
-import ResetIcon from '@mui/icons-material/RestartAltOutlined';
-import ShieldIcon from '@mui/icons-material/ShieldOutlined';
 import { Link as RouterLink, Navigate, useNavigate } from 'react-router';
 import { errorMessage } from '../../api/client';
 import { useQuery } from '@tanstack/react-query';
@@ -65,7 +62,7 @@ export function DemoStartPage() {
   const facts = [
     {
       title: 'A clinic of your own',
-      body: 'You get acceess to two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
+      body: 'You get access to two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
     },
     {
       title: `Yours for ${leaseHours} hours`,
