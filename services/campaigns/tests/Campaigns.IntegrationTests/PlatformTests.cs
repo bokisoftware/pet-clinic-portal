@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Campaigns.Api.Http.OpenApi;
 using Campaigns.Api.Infrastructure.Persistence;
 using Campaigns.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -13,13 +13,6 @@ namespace Campaigns.IntegrationTests;
 [Collection(CampaignsServiceGroup.Name)]
 public sealed class PlatformTests(CampaignsServiceFixture fixture)
 {
-    private static readonly JsonSerializerOptions Indented = new()
-    {
-        WriteIndented = true,
-        IndentSize = 4,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
-
     private readonly CampaignsClient _client = new(fixture.Factory.CreateClient());
 
     [Theory]
@@ -60,27 +53,23 @@ public sealed class PlatformTests(CampaignsServiceFixture fixture)
     }
 
     [Fact]
-    public async Task OpenApi_document_matches_the_checked_in_snapshot()
+    public async Task OpenApi_document_matches_the_checked_in_snapshot_and_the_export()
     {
         using var response = await _client.SendAsync(HttpMethod.Get, "/api/campaigns/openapi.json", null);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var document = JsonNode.Parse(await response.Content.ReadAsStringAsync())!.AsObject();
-        document.Remove("servers");
+        var served = OpenApiExport.Normalize(await response.Content.ReadAsStringAsync());
+        var document = JsonNode.Parse(served)!.AsObject();
         var paths = document["paths"]!.AsObject();
         paths.ContainsKey("/api/campaigns/v1/campaigns").ShouldBeTrue();
         paths.ContainsKey("/api/campaigns/v1/campaigns/{id}/stats").ShouldBeTrue();
         paths.Select(path => path.Key).ShouldNotContain(path => path.Contains("mailbox", StringComparison.Ordinal));
         paths.ContainsKey("/api/campaigns/v1/deliveries/{id}/click").ShouldBeTrue();
         paths.Select(path => path.Key).ShouldNotContain(path => path.Contains("/t/", StringComparison.Ordinal));
-        var actual = document.ToJsonString(Indented) + "\n";
+        paths["/api/campaigns/v1/campaigns"]!["get"]!["operationId"]!.GetValue<string>().ShouldBe("listCampaigns");
 
+        (await OpenApiExport.RenderAsync(fixture.Factory.Services, CancellationToken.None)).ShouldBe(served);
         var snapshot = Path.Combine(ServiceRoot(), "openapi.json");
-        if (Environment.GetEnvironmentVariable("UPDATE_OPENAPI") == "1" || !File.Exists(snapshot))
-        {
-            await File.WriteAllTextAsync(snapshot, actual);
-        }
-
-        (await File.ReadAllTextAsync(snapshot)).ShouldBe(actual, "services/campaigns/openapi.json is stale; run UPDATE_OPENAPI=1 dotnet test --filter OpenApi");
+        (await File.ReadAllTextAsync(snapshot)).ShouldBe(served, "services/campaigns/openapi.json is stale; run make openapi");
     }
 
     private static string ServiceRoot()

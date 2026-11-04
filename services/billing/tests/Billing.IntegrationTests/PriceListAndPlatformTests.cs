@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Billing.Api.Domain;
 using Billing.Api.Http.Contracts;
+using Billing.Api.Http.OpenApi;
 using Billing.Api.Infrastructure.Persistence;
 using Billing.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -114,5 +116,34 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         paths.TryGetProperty("/api/billing/invoices/{id}/pay", out _).ShouldBeTrue();
         paths.TryGetProperty("/api/billing/price-list", out _).ShouldBeTrue();
         document.GetProperty("components").GetProperty("securitySchemes").TryGetProperty("Bearer", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task OpenApi_document_matches_the_checked_in_snapshot_and_the_export()
+    {
+        using var response = await _client.SendAsync(HttpMethod.Get, "/api/billing/openapi.json", null);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var served = OpenApiExport.Normalize(await response.Content.ReadAsStringAsync());
+        var list = JsonNode.Parse(served)!["paths"]!["/api/billing/invoices"]!["get"]!;
+        list["operationId"]!.GetValue<string>().ShouldBe("listInvoices");
+        list["parameters"]!.AsArray().Single(parameter => parameter!["name"]!.GetValue<string>() == "status")!["schema"]!["$ref"]!
+            .GetValue<string>().ShouldBe("#/components/schemas/InvoiceStatus");
+
+        (await OpenApiExport.RenderAsync(fixture.Factory.Services, CancellationToken.None)).ShouldBe(served);
+        var snapshot = Path.Combine(ServiceRoot(), "openapi.json");
+        (await File.ReadAllTextAsync(snapshot)).ShouldBe(served, "services/billing/openapi.json is stale; run make openapi");
+    }
+
+    private static string ServiceRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "Billing.sln")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new DirectoryNotFoundException("Billing.sln was not found.");
     }
 }

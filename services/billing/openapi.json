@@ -4,24 +4,19 @@
         "title": "Pet Portal billing",
         "version": "v1"
     },
-    "servers": [
-        {
-            "url": "http://localhost:5174/"
-        }
-    ],
     "paths": {
         "/api/billing/invoices": {
             "get": {
                 "tags": [
                     "Invoices"
                 ],
-                "operationId": "ListInvoices",
+                "operationId": "listInvoices",
                 "parameters": [
                     {
                         "name": "status",
                         "in": "query",
                         "schema": {
-                            "type": "string"
+                            "$ref": "#/components/schemas/InvoiceStatus"
                         }
                     },
                     {
@@ -84,7 +79,7 @@
                 "tags": [
                     "Invoices"
                 ],
-                "operationId": "GetInvoice",
+                "operationId": "getInvoice",
                 "parameters": [
                     {
                         "name": "id",
@@ -115,7 +110,7 @@
                 "tags": [
                     "Invoices"
                 ],
-                "operationId": "IssueInvoice",
+                "operationId": "issueInvoice",
                 "parameters": [
                     {
                         "name": "id",
@@ -146,7 +141,7 @@
                 "tags": [
                     "Invoices"
                 ],
-                "operationId": "VoidInvoice",
+                "operationId": "voidInvoice",
                 "parameters": [
                     {
                         "name": "id",
@@ -177,7 +172,7 @@
                 "tags": [
                     "Invoices"
                 ],
-                "operationId": "PayInvoice",
+                "operationId": "payInvoice",
                 "parameters": [
                     {
                         "name": "id",
@@ -218,7 +213,7 @@
                 "tags": [
                     "Invoices"
                 ],
-                "operationId": "AddInvoiceLine",
+                "operationId": "addInvoiceLine",
                 "parameters": [
                     {
                         "name": "id",
@@ -259,7 +254,7 @@
                 "tags": [
                     "Invoices"
                 ],
-                "operationId": "RemoveInvoiceLine",
+                "operationId": "removeInvoiceLine",
                 "parameters": [
                     {
                         "name": "id",
@@ -299,7 +294,7 @@
                 "tags": [
                     "Price list"
                 ],
-                "operationId": "GetPriceList",
+                "operationId": "getPriceList",
                 "parameters": [
                     {
                         "name": "clinicId",
@@ -327,7 +322,7 @@
                 "tags": [
                     "Price list"
                 ],
-                "operationId": "ReplacePriceList",
+                "operationId": "replacePriceList",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -357,7 +352,7 @@
                 "tags": [
                     "Summary"
                 ],
-                "operationId": "GetRevenueSummary",
+                "operationId": "getRevenueSummary",
                 "parameters": [
                     {
                         "name": "from",

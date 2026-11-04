@@ -13,7 +13,7 @@ public static class DeliveryEndpoints
         ArgumentNullException.ThrowIfNull(api);
         api.MapPost("/v1/deliveries/{id:guid}/click", ClickAsync)
             .WithTags("Deliveries")
-            .WithName("RecordDeliveryClick")
+            .WithName("recordDeliveryClick")
             .RequireAuthorization(CampaignsPolicies.AnyUser);
         return api;
     }
