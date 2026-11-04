@@ -1,4 +1,5 @@
 import type { AppointmentRisk } from '../../../api/generated/insights';
+import { queryOptions } from '@tanstack/react-query';
 import { listAppointmentRisksOptions } from '../../../api/generated/insights/@tanstack/react-query.gen';
 import { listInvoices, type InvoiceSummaryResponse } from '../../../api/generated/billing';
 import { listInvoicesQueryKey } from '../../../api/generated/billing/@tanstack/react-query.gen';
@@ -11,12 +12,12 @@ function toRiskMap(risks: AppointmentRisk[]): Map<string, AppointmentRisk> {
 
 export function appointmentRisksQuery(appointmentIds: string[]) {
   const ids = [...new Set(appointmentIds)].sort();
-  return {
+  return queryOptions({
     ...listAppointmentRisksOptions({ query: { ids: ids.join(',') } }),
     enabled: ids.length > 0,
     staleTime: 5 * 60_000,
     select: toRiskMap,
-  };
+  });
 }
 
 export function petInvoicesQuery(petId: string) {

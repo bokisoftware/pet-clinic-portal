@@ -48,7 +48,7 @@ import { EditorSection } from './EditorSection';
 import { RecipientsCard } from './RecipientsCard';
 import { SendPanel } from './SendPanel';
 import type { SendMode } from './SendPanel/SendPanel';
-import { useQuery, keepPreviousData, useMutation } from '@tanstack/react-query';
+import { useQuery, keepPreviousData, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,
   draftCampaignMutation,
@@ -61,6 +61,7 @@ import {
   sendCampaignMutation,
   sendCampaignTestMutation,
   updateCampaignMutation,
+  getCampaignQueryKey,
 } from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
 import { previewAudience, previewCampaignAudience } from '../../../../api/generated/campaigns';
 import { NO_REFRESH } from '../../../../api/queryClient';
@@ -94,6 +95,7 @@ export function CampaignEditorPage() {
   const phone = usePhone();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const queryClient = useQueryClient();
   const campaign = useQuery({ ...getCampaignOptions({ path: { id: id ?? '' } }), enabled: id !== undefined });
   const clinics = useQuery({ ...listAllClinicsOptions(), enabled: admin });
   const ownClinic = useQuery({
@@ -102,7 +104,11 @@ export function CampaignEditorPage() {
   });
   const create = useMutation(createCampaignMutation());
   const update = useMutation(updateCampaignMutation());
-  const syncAudience = useMutation(updateCampaignMutation());
+  const syncAudience = useMutation({
+    ...updateCampaignMutation(),
+    meta: NO_REFRESH,
+    onSuccess: (saved) => queryClient.setQueryData(getCampaignQueryKey({ path: { id: saved.id } }), saved),
+  });
   const cancel = useMutation(cancelCampaignMutation());
   const sendCampaign = useMutation(sendCampaignMutation());
   const test = useMutation({ ...sendCampaignTestMutation(), meta: NO_REFRESH });

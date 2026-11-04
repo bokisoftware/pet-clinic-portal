@@ -18,7 +18,6 @@ import {
 } from '../../../../test-utils/owner-fixtures';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { PetDetailPage } from './PetDetailPage';
-import { EXPLAINABLE_KINDS } from '../../../../api/hooks/useRecords';
 
 function renderPet(id: string, search = '') {
   return renderRoute(null, {
@@ -150,6 +149,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
       occurredAt: '2026-05-10T08:00:00.000Z',
       data: { test: 'ALT', result: '140', unit: 'U/L', referenceRange: '10-100', flag: 'high' as const },
       summary: null,
+      explainable: true,
     };
     const records = [...maxRecords, lab];
     server.use(
@@ -160,7 +160,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     );
     const { user } = renderPet(maxPet.id, '?tab=records');
     const buttons = await screen.findAllByTestId('explain-record-button');
-    expect(buttons).toHaveLength(records.filter((r) => EXPLAINABLE_KINDS.has(r.kind) && !r.summary).length);
+    expect(buttons).toHaveLength(records.filter((r) => r.explainable && !r.summary).length);
     const items = screen.getAllByTestId('record-item');
     const visitItem = items.find((item) => item.dataset['kind'] === 'visit')!;
     expect(within(visitItem).queryByTestId('explain-record-button')).not.toBeInTheDocument();

@@ -1,48 +1,41 @@
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../auth/store';
 import { server } from '../test-utils/msw';
 import { vetUser } from '../test-utils/fixtures';
-import { api, ApiError, errorMessage, fieldErrorsOf, refreshSession, unwrap } from './client';
-
-function result(status: number, error?: unknown, data?: unknown) {
-  return { data, error, response: new Response(null, { status }) };
-}
+import { getMe, logIn, updateMe } from './generated/portal';
+import { handleGetMe, handleLogIn, handleRefreshSession, handleUpdateMe } from './generated/portal/msw.gen';
+import { ApiError, errorMessage, fieldErrorsOf, refreshSession, toApiError } from './client';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
 
-describe('unwrap', () => {
-  it('returns the data of a successful response', () => {
-    expect(unwrap({ data: { id: 1 }, response: new Response(null, { status: 200 }) })).toEqual({ id: 1 });
-  });
+const unauthorized = () =>
+  HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'expired' } }, { status: 401 });
 
-  it('turns an API error body into an ApiError with code, message and details', () => {
+describe('toApiError', () => {
+  it('reads the api error body: code, message and field details', () => {
     const details = [{ path: 'email', message: 'taken' }];
-    try {
-      unwrap(result(409, { error: { code: 'CONFLICT', message: 'Email taken', details } }));
-      expect.unreachable();
-    } catch (error) {
-      expect(error).toBeInstanceOf(ApiError);
-      expect(error).toMatchObject({ status: 409, code: 'CONFLICT', message: 'Email taken', details });
-      expect((error as ApiError).name).toBe('ApiError');
-    }
+    const error = toApiError({ error: { code: 'CONFLICT', message: 'Email taken', details } }, 409);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 409, code: 'CONFLICT', message: 'Email taken', details });
+    expect(error.name).toBe('ApiError');
   });
 
-  it('turns RFC 7807 problem details into an ApiError preferring detail over title', () => {
-    expect(() => unwrap(result(402, { title: 'Payment', detail: 'Card declined' }))).toThrow('Card declined');
-    expect(() => unwrap(result(404, { title: 'Not found' }))).toThrow('Not found');
-    try {
-      unwrap(result(404, { title: 'Not found' }));
-    } catch (error) {
-      expect(error).toMatchObject({ status: 404, code: 'PROBLEM' });
-    }
+  it('reads problem details, preferring detail over title', () => {
+    expect(toApiError({ title: 'Payment', detail: 'Card declined' }, 402).message).toBe('Card declined');
+    expect(toApiError({ title: 'Not found' }, 404)).toMatchObject({ status: 404, code: 'PROBLEM' });
   });
 
-  it('falls back to a status message for unknown bodies and for missing data', () => {
-    expect(() => unwrap(result(500, 'boom'))).toThrow('Request failed with status 500');
-    expect(() => unwrap(result(500, { error: null }))).toThrow('Request failed with status 500');
-    expect(() => unwrap(result(200))).toThrow(ApiError);
+  it('turns validation problems into field errors', () => {
+    const error = toApiError({ title: 'Invalid', errors: { Name: ['Required'] } }, 400);
+    expect(error).toMatchObject({ code: 'VALIDATION', message: 'Required' });
+    expect(fieldErrorsOf(error)).toEqual([{ path: 'Name', message: 'Required' }]);
+  });
+
+  it('falls back to the status for anything else', () => {
+    expect(toApiError('boom', 500).message).toBe('Request failed with status 500');
+    expect(toApiError({ error: null }, 500).code).toBe('UNKNOWN');
   });
 });
 
@@ -71,20 +64,20 @@ describe('refreshSession', () => {
 
   it('clears the session when the refresh is rejected', async () => {
     setSession('old', vetUser);
-    server.use(http.post('*/api/v1/auth/refresh', () => HttpResponse.json({}, { status: 401 })));
+    server.use(handleRefreshSession(() => HttpResponse.json({}, { status: 401 })));
     expect(await refreshSession()).toBe(false);
     expect(getAuthState().status).toBe('anonymous');
   });
 
   it('treats 204 No Content as no session', async () => {
-    server.use(http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 204 })));
+    server.use(handleRefreshSession(() => new HttpResponse(null, { status: 204 })));
     expect(await refreshSession()).toBe(false);
     expect(getAuthState().status).toBe('anonymous');
   });
 
   it('clears the session when the network fails', async () => {
     setSession('old', vetUser);
-    server.use(http.post('*/api/v1/auth/refresh', () => HttpResponse.error()));
+    server.use(handleRefreshSession(() => HttpResponse.error()));
     expect(await refreshSession()).toBe(false);
     expect(getAuthState().accessToken).toBeNull();
   });
@@ -92,7 +85,7 @@ describe('refreshSession', () => {
   it('shares one in-flight refresh between concurrent callers', async () => {
     let calls = 0;
     server.use(
-      http.post('*/api/v1/auth/refresh', () => {
+      handleRefreshSession(() => {
         calls += 1;
         return HttpResponse.json({ accessToken: 'fresh', user: vetUser });
       }),
@@ -104,73 +97,67 @@ describe('refreshSession', () => {
   });
 });
 
-describe('auth middleware', () => {
+describe('the generated clients', () => {
   afterEach(() => {
     server.resetHandlers();
     clearSession();
   });
 
-  it('sends the access token as a bearer header', async () => {
+  it('send the access token as a bearer header', async () => {
     setSession('tok-1', vetUser);
     let seen: string | null = null;
     server.use(
-      http.get('*/api/v1/me', ({ request }) => {
+      handleGetMe(({ request }) => {
         seen = request.headers.get('authorization');
         return HttpResponse.json(vetUser);
       }),
     );
-    const res = await api.GET('/api/v1/me');
-    expect(res.data).toEqual(vetUser);
+    const { data } = await getMe();
+    expect(data).toEqual(vetUser);
     expect(seen).toBe('Bearer tok-1');
   });
 
-  it('refreshes after a 401 and retries the request with the new token', async () => {
+  it('refresh after a 401 and retry the request with the new token', async () => {
     setSession('expired', vetUser);
     const seen: (string | null)[] = [];
     let bodies: unknown[] = [];
     server.use(
-      http.patch('*/api/v1/me', async ({ request }) => {
+      handleUpdateMe(async ({ request }) => {
         seen.push(request.headers.get('authorization'));
         bodies = [...bodies, await request.json()];
-        if (request.headers.get('authorization') === 'Bearer expired')
-          return HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'expired' } }, { status: 401 });
+        if (request.headers.get('authorization') === 'Bearer expired') return unauthorized();
         return HttpResponse.json({ ...vetUser, displayName: 'Dr New' });
       }),
-      http.post('*/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'renewed', user: vetUser })),
+      handleRefreshSession({ body: { accessToken: 'renewed', user: vetUser } }),
     );
-    const res = await api.PATCH('/api/v1/me', { body: { displayName: 'Dr New' } });
-    expect(res.data?.displayName).toBe('Dr New');
+    const { data } = await updateMe({ body: { displayName: 'Dr New' } });
+    expect(data.displayName).toBe('Dr New');
     expect(seen).toEqual(['Bearer expired', 'Bearer renewed']);
     expect(bodies).toEqual([{ displayName: 'Dr New' }, { displayName: 'Dr New' }]);
   });
 
-  it('returns the original 401 when the refresh fails', async () => {
+  it('throw the original 401 as an ApiError when the refresh fails', async () => {
     setSession('expired', vetUser);
     server.use(
-      http.get('*/api/v1/me', () =>
-        HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'expired' } }, { status: 401 }),
-      ),
-      http.post('*/api/v1/auth/refresh', () => HttpResponse.json({}, { status: 401 })),
+      handleGetMe(unauthorized),
+      handleRefreshSession(() => HttpResponse.json({}, { status: 401 })),
     );
-    const res = await api.GET('/api/v1/me');
-    expect(res.response.status).toBe(401);
-    expect(() => unwrap(res)).toThrow('expired');
+    await expect(getMe()).rejects.toMatchObject({ status: 401, message: 'expired' });
     expect(getAuthState().status).toBe('anonymous');
   });
 
-  it('never tries to refresh a failing auth endpoint', async () => {
+  it('never try to refresh a failing auth endpoint', async () => {
     let refreshes = 0;
     server.use(
-      http.post('*/api/v1/auth/login', () =>
+      handleLogIn(() =>
         HttpResponse.json({ error: { code: 'INVALID', message: 'Wrong password' } }, { status: 401 }),
       ),
-      http.post('*/api/v1/auth/refresh', () => {
+      handleRefreshSession(() => {
         refreshes += 1;
         return HttpResponse.json({}, { status: 401 });
       }),
     );
-    const res = await api.POST('/api/v1/auth/login', { body: { email: 'a@b.c', password: 'x' } });
-    expect(res.response.status).toBe(401);
+    await expect(logIn({ body: { email: 'a@b.c', password: 'x' } })).rejects.toBeInstanceOf(ApiError);
     expect(refreshes).toBe(0);
   });
 });

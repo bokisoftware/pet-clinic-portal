@@ -72,7 +72,14 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       http.get('/api/documents/clinics/:id/templates', () => HttpResponse.json(templates)),
       http.post('/api/documents/clinics/:id/templates', async ({ request }) => {
         const body = (await request.json()) as TemplateBody;
-        const created = { ...body, id: 't0000000-0000-4000-8000-000000000001', clinicId: clinic.id };
+        const created = {
+          intro: '',
+          closing: '',
+          isDefault: false,
+          ...body,
+          id: 't0000000-0000-4000-8000-000000000001',
+          clinicId: clinic.id,
+        };
         templates = [created];
         return HttpResponse.json(created, { status: 201 });
       }),

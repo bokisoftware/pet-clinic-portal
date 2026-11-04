@@ -30,7 +30,10 @@ export function useNotifications() {
           ? { ...page, items: [notification, ...page.items.filter((n) => n.id !== notification.id)] }
           : page,
       );
-      void refreshServerData(queryClient);
+      void refreshServerData(queryClient, [
+        listNotificationsQueryKey(),
+        getUnreadNotificationCountQueryKey(),
+      ]);
     };
     const onCount = ({ count }: { count: number }) => {
       queryClient.setQueryData(getUnreadNotificationCountQueryKey(), { count });

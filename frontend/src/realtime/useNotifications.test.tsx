@@ -9,6 +9,10 @@ import { server } from '../test-utils/msw';
 import { createTestQueryClient, TestProviders } from '../test-utils/router';
 import { socket } from './socket';
 import { useNotifications } from './useNotifications';
+import {
+  getUnreadNotificationCountQueryKey,
+  listNotificationsQueryKey,
+} from '../api/generated/portal/@tanstack/react-query.gen';
 
 function notification(id: string, over: Partial<Notification> = {}): Notification {
   return {
@@ -90,7 +94,7 @@ describe('useNotifications', () => {
     expect(result.current.isError).toBe(false);
   });
 
-  it('prepends live notifications without duplicates and refreshes the affected lists', async () => {
+  it('prepends live notifications without duplicates and refreshes the server data on screen', async () => {
     setSession('tok', vetUser);
     const { result, invalidate } = setup();
     await waitFor(() => expect(result.current.items).toHaveLength(2));
@@ -98,10 +102,7 @@ describe('useNotifications', () => {
     act(() => fire('notification:new', { notification: notification('3', { title: 'Updated' }) }));
     await waitFor(() => expect(result.current.items.map((n) => n.id)).toEqual(['3', '1', '2']));
     expect(result.current.items[0]?.title).toBe('Updated');
-    expect(invalidatedKeys(invalidate)).toContainEqual(['appointments']);
-    invalidate.mockClear();
-    act(() => fire('notification:new', { notification: notification('4', { kind: 'record.created' }) }));
-    expect(invalidatedKeys(invalidate)).toEqual([['pets'], ['patients']]);
+    expect(invalidate).toHaveBeenCalledWith({ predicate: expect.any(Function) });
   });
 
   it('takes the live unread count and refetches everything after a reconnect', async () => {
@@ -112,8 +113,8 @@ describe('useNotifications', () => {
     await waitFor(() => expect(result.current.unreadCount).toBe(7));
     act(() => fire('connect'));
     expect(invalidatedKeys(invalidate)).toEqual([
-      ['notifications', 'list'],
-      ['notifications', 'unread-count'],
+      listNotificationsQueryKey(),
+      getUnreadNotificationCountQueryKey(),
     ]);
   });
 
@@ -122,7 +123,7 @@ describe('useNotifications', () => {
     const { result } = setup();
     await waitFor(() => expect(result.current.items).toHaveLength(2));
     await act(async () => {
-      await result.current.markRead.mutateAsync('1');
+      await result.current.markRead.mutateAsync({ path: { id: '1' } });
     });
     expect(reads).toEqual(['1']);
     await waitFor(() => expect(result.current.items[0]?.readAt).toBe('2026-10-31T08:00:00.000Z'));
@@ -133,7 +134,7 @@ describe('useNotifications', () => {
     const { result } = setup();
     await waitFor(() => expect(result.current.unreadCount).toBe(1));
     await act(async () => {
-      await result.current.markAllRead.mutateAsync();
+      await result.current.markAllRead.mutateAsync({});
     });
     expect(readAll).toBe(1);
     await waitFor(() => expect(result.current.unreadCount).toBe(0));

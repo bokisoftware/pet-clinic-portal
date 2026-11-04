@@ -9,14 +9,12 @@ import type {
   StaffDetail,
 } from '../api/generated/portal';
 import type { ForecastResponse, NoShowStatsResponse } from '../api/generated/insights';
-import type { paths } from '../api/client.generated';
 
 import { clinic } from './fixtures';
+import { type Appointment, type Patient } from '../api/generated/portal';
 
-type Json<T> = T extends { content: { 'application/json': infer B } } ? B : never;
-
-export type PatientRow = Json<paths['/api/v1/patients']['get']['responses']['200']>[number];
-export type AppointmentRow = Json<paths['/api/v1/appointments']['get']['responses']['200']>[number];
+export type PatientRow = Patient;
+export type AppointmentRow = Appointment;
 
 export const northPaws: Clinic = clinic;
 

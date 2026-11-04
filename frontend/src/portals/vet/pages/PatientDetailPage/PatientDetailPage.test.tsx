@@ -34,6 +34,7 @@ function record(id: string, over: Partial<PetRecord>): PetRecord {
     occurredAt: '2026-03-01T10:00:00Z',
     data: { text: 'Friendly' },
     summary: null,
+    explainable: false,
     createdAt: '2026-03-01T10:00:00Z',
     ...over,
   };
@@ -110,7 +111,11 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       records: [
         { kind: 'weight', occurredAt: '2025-02-01', data: { kg: 28.2 } },
         { kind: 'vaccination', occurredAt: '2025-03-01', data: { vaccine: 'DHPP' } },
-        { kind: 'unknown', occurredAt: '2025-03-01', data: {} },
+        {
+          kind: 'unknown',
+          occurredAt: '2025-03-01',
+          data: {},
+        } as unknown as ExtractResponse['records'][number],
       ],
       dropped: 1,
       sourceChars: 1200,

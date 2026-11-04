@@ -1,7 +1,16 @@
-import { MutationCache, QueryClient, type DefaultOptions } from '@tanstack/react-query';
+import {
+  matchQuery,
+  MutationCache,
+  QueryClient,
+  type DefaultOptions,
+  type QueryKey,
+} from '@tanstack/react-query';
 
-export function refreshServerData(queryClient: QueryClient): Promise<void> {
-  return queryClient.invalidateQueries({ predicate: (query) => query.meta?.refresh !== 'manual' });
+export function refreshServerData(queryClient: QueryClient, keep: readonly QueryKey[] = []): Promise<void> {
+  return queryClient.invalidateQueries({
+    predicate: (query) =>
+      query.meta?.refresh !== 'manual' && !keep.some((queryKey) => matchQuery({ queryKey }, query)),
+  });
 }
 
 export function createQueryClient(defaultOptions: DefaultOptions): QueryClient {

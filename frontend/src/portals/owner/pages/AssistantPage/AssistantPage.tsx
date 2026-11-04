@@ -33,8 +33,10 @@ import {
   getAssistantConversationOptions,
   getAssistantConversationQueryKey,
   listAssistantConversationsOptions,
+  listAssistantConversationsQueryKey,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { type AssistantThread } from '../../../../api/generated/portal';
+import { NO_REFRESH } from '../../../../api/queryClient';
 
 type Pending = { key: string; question: string };
 type Failure = { key: string; question: string; message: string };
@@ -60,11 +62,14 @@ export function AssistantPage() {
   });
   const ask = useMutation({
     ...askAssistantMutation(),
-    onSuccess: (reply, { path, body }) =>
+    meta: NO_REFRESH,
+    onSuccess: (reply, { path, body }) => {
       queryClient.setQueryData(
         getAssistantConversationQueryKey({ path: { id: reply.conversationId } }),
         (current: AssistantThread | undefined) => threadAfterAnswer(current, path.id, body.question, reply),
-      ),
+      );
+      return queryClient.invalidateQueries({ queryKey: listAssistantConversationsQueryKey() });
+    },
   });
   const remove = useMutation({
     ...deleteAssistantConversationMutation(),

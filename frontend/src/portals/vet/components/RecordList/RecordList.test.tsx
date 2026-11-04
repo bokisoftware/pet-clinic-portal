@@ -13,6 +13,7 @@ function record(id: string, over: Partial<PetRecord>): PetRecord {
     occurredAt: '2026-03-01T10:00:00Z',
     data: { text: 'Friendly' },
     summary: null,
+    explainable: false,
     createdAt: '2026-03-01T10:00:00Z',
     ...over,
   };

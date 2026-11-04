@@ -20,6 +20,7 @@ function rec(kind: PetRecord['kind'], data: object): PetRecord {
     occurredAt: '2026-03-01T10:00:00Z',
     data: data as PetRecord['data'],
     summary: null,
+    explainable: false,
     createdAt: '2026-03-01T10:00:00Z',
   };
 }

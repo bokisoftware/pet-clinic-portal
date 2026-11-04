@@ -45,6 +45,7 @@ function brief(of: Appointment): AppointmentBrief {
         occurredAt: '2026-05-01T10:00:00Z',
         data: { text: 'Shy with strangers' },
         summary: null,
+        explainable: false,
         createdAt: '2026-05-01T10:00:00Z',
       },
     ],
