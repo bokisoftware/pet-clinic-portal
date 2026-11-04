@@ -24,7 +24,7 @@ import { appendSpeech, useDictation, type Transcript } from '../../../../../lib/
 type Medication = { name: string; dosage: string; durationDays: string };
 type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string };
 
-type Props = { appointment: Appointment; onSaved: (record: RecordItem) => void };
+type Props = { appointment: Appointment };
 
 export function toDraft(d: VisitDraft): Draft {
   return {
@@ -40,7 +40,7 @@ export function toDraft(d: VisitDraft): Draft {
 
 const EMPTY_DRAFT: Draft = { diagnosis: '', medications: [], followUpAt: '' };
 
-export function VisitNotesEditor({ appointment, onSaved }: Props) {
+export function VisitNotesEditor({ appointment }: Props) {
   const queryClient = useQueryClient();
   const structure = useStructureVisitNotes(appointment.petId);
   const createRecord = useCreateRecord(appointment.petId);
@@ -78,7 +78,6 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       });
       setSaved(record);
       setNotes('');
-      onSaved(record);
     } catch (err) {
       setError(errorMessage(err, SAVE_FAILED));
     }
@@ -126,7 +125,6 @@ export function VisitNotesEditor({ appointment, onSaved }: Props) {
       setSaved(record);
       setDraft(null);
       setNotes('');
-      onSaved(record);
     } catch (err) {
       setError(errorMessage(err, SAVE_FAILED));
     }

@@ -45,7 +45,7 @@ visitors and app users never reach it.
 | Podman pod | `127.0.0.1:1025` inside the pod | http://127.0.0.1:8025 |
 
 Compose binds Mailpit's UI and SMTP port to `BIND_ADDR`, 127.0.0.1 by default, so only the host
-reaches them. SMTP on `MAILPIT_SMTP_PORT` (1025) is there for trying a mail client against it; the
+reaches them. SMTP on `MAILPIT_SMTP_PORT` (7421) is there for trying a mail client against it; the
 campaigns service uses the compose network.
 
 ### Login
@@ -90,8 +90,8 @@ Unset or empty means the default, which is Mailpit.
 | `MAIL_FROM_ADDRESS` | `Mail:FromAddress` | `no-reply@petportal.local` | sender address, a plain address without a name |
 | `MAIL_FROM_NAME` | `Mail:FromName` | empty | sender name for mail without a clinic; empty means "Pet Portal" |
 | `MAILPIT_UI_AUTH` | Mailpit's `MP_UI_AUTH` | empty | login for the Mailpit UI and API |
-| `MAILPIT_PORT`, `MAILPIT_SMTP_PORT` | | `8025`, `1025` | host ports of the Mailpit UI and SMTP |
-| `PUBLIC_BASE_URL` | `Campaigns:PublicBaseUrl` | `http://localhost:${WEB_PORT}` | base of every link in an email (below) |
+| `MAILPIT_PORT`, `MAILPIT_SMTP_PORT` | | `7420`, `7421` | host ports of the Mailpit UI and SMTP |
+| `PUBLIC_BASE_URL` | `Campaigns:PublicBaseUrl` | `http://localhost:${WEB_PORT}` (7400); `http://localhost:${WEB_DEV_PORT}` (7401) when `make up` started campaigns | base of every link in an email (below) |
 
 `Mail__TimeoutSeconds` (10) is the SMTP timeout; compose does not map it.
 
@@ -197,9 +197,9 @@ open. Clicks are more reliable, though link scanners at some companies click eve
 
 Demo visitors see campaign messages in the app: the bell shows them and a click opens their link.
 The emails, campaign and transactional, go to Mailpit, where only the operator sees them; no email
-leaves the machine and every footer says it is a demo. The nightly `make demo-reset` empties
-Mailpit (`make mail-clear`) before it rebuilds the sandboxes. Leave `SMTP_HOST` at Mailpit for a
-public demo: the sandbox owners' addresses are made up.
+leaves the machine and every footer says it is a demo. `make demo-reset` empties Mailpit
+(`make mail-clear`) before it rebuilds the sandboxes. Leave `SMTP_HOST` at Mailpit with `DEMO=1`:
+the sandbox owners' addresses are made up.
 
 ## Seeded campaigns
 

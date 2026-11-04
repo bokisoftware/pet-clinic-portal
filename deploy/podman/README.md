@@ -39,7 +39,7 @@ appear within a minute, after the seed's events pass through Kafka.
   `telemetry.yaml` on it (one pod each for otel-collector, Tempo, Loki, Prometheus and Grafana,
   with the files in `../telemetry` mounted by `hostPath`; `up.sh` writes the absolute path into a
   temporary copy), then plays the app pod on the same network with `--configmap
-  telemetry-env.yaml`, which points api, billing, insights and documents at
+  telemetry-env.yaml`, which points api, billing, campaigns, insights and documents at
   `http://otel-collector:4318`. Grafana is published on http://127.0.0.1:3001. The telemetry pods
   are separate because Tempo and the collector both listen on 4317. Their data is in `emptyDir`
   and goes with the pods. `down.sh` removes them too.
@@ -54,19 +54,3 @@ this anywhere else; the connection strings in the same Secret repeat the Postgre
 
 The api runs with `AI_PROVIDER=fake`. The local models are not part of the pod; insights points
 at `http://127.0.0.1:8180/v1`, which nothing serves here.
-
-## Compose under Podman
-
-`podman compose` hands the compose files to `podman-compose` when docker-compose is not
-installed. With podman-compose 1.6.0, `podman compose config` accepts the compose files, but the
-merged result of `docker-compose.yml` with `docker-compose.dev.yml` differs from Docker
-Compose in two places:
-
-- web `ports: !override` keeps the literal `${WEB_DEV_PORT:-5173}:5173`; the variable is not
-  interpolated.
-- web `healthcheck.test` is the base test and the dev test concatenated into one list instead of
-  the dev test replacing the base one.
-
-Only `config` was run; the compose stack itself was not started under Podman. With docker-compose
-installed, `podman compose` uses it instead of podman-compose; that path was not tested. The pod
-in this folder does not use the compose files.

@@ -25,7 +25,7 @@ more often than written, and must obey the same clinic and owner scoping as the 
 - **Validation.** The image type comes from the magic bytes (JPEG, PNG, WebP, AVIF); the declared MIME
   type and file name are ignored. SVG is refused: it can carry scripts.
 - **Serving.** The bytes go out with `Content-Type`, `Content-Length`, a strong `ETag` (the SHA-256) and
-  `Cache-Control: private, max-age=31536000`; a matching `If-None-Match` returns 304. Because the API
+  `Cache-Control: private, no-cache`, so the browser revalidates; a matching `If-None-Match` returns 304. Because the API
   uses bearer tokens, the browser cannot load the image through a plain `<img src>`; the frontend fetches
   it with the API client (`parseAs: 'blob'`) and shows an object URL, cached per `photoUpdatedAt`.
 - **Seed.** `backend/src/domain/seed/assets/` holds `dog.avif` (Max) and `cat.jpg` (Luna); the seed
@@ -33,9 +33,8 @@ more often than written, and must obey the same clinic and owner scoping as the 
 
 ## Consequences
 
-- Moving to an object store later means swapping `PetPhotosRepository` for one that stores a key and
-  streams from the bucket; routes, service rules and the client do not change. Signed URLs would then
-  replace the blob fetch.
+- Storage sits behind `PetPhotosRepository`; routes, service rules and the client do not depend on
+  where the bytes live.
 - Database size grows with photos; the 5 MB cap and one-per-pet rule bound it. Backups include photos.
 - Access control is inherited from `PetsService` (`getMine` / `getPatient`), so there is no second
   authorisation path to keep in sync.

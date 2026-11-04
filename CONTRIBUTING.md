@@ -9,23 +9,24 @@
    api's data access, `make test-e2e` when you touched a page. Services and tools have their own:
    `make -C services/insights check`, `make -C services/documents check`,
    `cd services/billing && ./coverage.sh`, `cd services/campaigns && ./coverage.sh`, `make seedgen-check`, `make meddata-check`.
-4. Open a pull request. CI runs the same gates plus end to end, coverage and security scans (the
-   three workflows in `.github/workflows/`); ask the area's owner (see the team table in the
-   README) for a review.
+4. Open a pull request.
+   `make coverage` checks the line minimums of every package and `make test-e2e-platform` runs the
+   whole platform end to end.
 5. A decision that changes the architecture, a contract or a security property gets an ADR in
    `docs/adr/` in the same pull request (copy the format of the latest one).
 
-## Conventions CI enforces
+## Conventions the gates enforce
 
 - **No comments in code** (ADR 0013). Names and small functions carry the meaning; the why goes in
-  the commit message or an ADR. ESLint, Stylelint, an audit script and the Python tests reject them.
+  the commit message or an ADR. ESLint, Stylelint, the audit script and the .NET and Python tests
+  reject them.
 - **Layers in the api** (ADR 0003): controllers import services, schemas and common; services
   import repositories and common, never other services; the domain imports nothing above it.
-  `dependency-cruiser` fails the build otherwise.
+  `dependency-cruiser` fails `make check` otherwise.
 - **The audit** (`make audit`, `scripts/audit.sh`) forbids `any`, `as unknown as` and `console.*` in the
   api, `process.env` outside `backend/src/common/config.ts`, `fetch` outside
   `frontend/src/api/`, inline styles in the frontend, `.only`/`.skip` in tests, `waitForTimeout` in
-  end-to-end tests, and TODO/FIXME (known gaps go in `docs/PROGRESS.md`).
+  end-to-end tests, and TODO/FIXME.
 - **Frontend:** one component per folder with its own CSS file nested under the component's root
   class, MUI components, no inline styles, every page usable at 390 px.
 - **Python:** ruff, ruff format and mypy strict; tests with Testcontainers in the services;
@@ -34,7 +35,7 @@
 - **Contracts:** event payloads change only through `contracts/events/`; every producer and
   consumer tests against the schemas.
 - **Migrations:** `make generate`, then rename the file to say what it does and update
-  `meta/_journal.json`.
+  `backend/src/domain/migrations/meta/_journal.json`.
 
 ## Commits
 

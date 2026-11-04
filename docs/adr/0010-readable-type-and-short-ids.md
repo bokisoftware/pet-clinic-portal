@@ -4,8 +4,8 @@ Date: 2026-10-18
 
 ## Status
 
-Accepted. Refines section 18.2 (theme) and the route shapes of section 3. The type scale and the
-phone header were replaced by ADR 0014.
+Accepted. Refines section 18.2 (theme) and the route shapes of section 3. ADR 0014 replaces the
+type scale and the phone header.
 
 ## Context
 
@@ -20,17 +20,15 @@ text), and no all-caps for anything longer than a label.
 
 ## Decision
 
-- `frontend/src/app/theme.ts` is the single source of the type scale: 16px base, `body1` 1rem/1.5,
-  `body2` 0.9375rem, `caption` 0.875rem, headings 1.125–2.75rem at line-height 1.15–1.3, buttons and
-  toggles in sentence case at weight 600. `text.secondary` is `#4b5553` (7.4:1 on white). Table cells,
-  inputs, chips and alerts are bumped to the same scale through `components` overrides so no component
-  falls back to a 12–13px default. `global.css` caps `p` and `.measure` at 72ch.
-- Layouts must work at 390px: the AppShell toolbar wraps into a title row and a scrollable navigation row
-  below 760px; every `Table` sits in a `TableContainer.table-scroll`; toolbars use `flex-wrap`.
-- Schedule: the toolbar carries the visible range ("Sunday, October 18, 2026" or "Oct 12 – 18, 2026")
-  with the appointment count, a native date input (`date-input`), previous/next and a Today button that
-  is disabled when already on today. Day view renders an empty-state panel; week view renders a seven-row
-  table with the day in the first column and "No appointments" inline.
+- `frontend/src/app/theme.ts` is the single source of the type scale (its values are in ADR 0014).
+  Buttons and toggles are in sentence case. `global.css` caps `p` and `.measure` at 72ch.
+- Layouts must work at 390px: every `Table` sits in a `TableContainer.table-scroll`; toolbars use
+  `flex-wrap`.
+- Schedule: the toolbar carries Today (disabled when the visible range already includes today),
+  previous and next, the visible range ("Sunday, October 18, 2026" or "Oct 12 – 18, 2026") and a native
+  date input (`date-input`). On a desktop the schedule is a time grid: the clinic's day view has one
+  column per vet, the week view one column per day. On a phone it is an agenda list that says
+  "No appointments" for an empty day.
 - Ids in URLs are flickrBase58 short ids produced by `short-uuid` (`frontend/src/lib/ids.ts`,
   `consistentLength: false`): `/portal/north-paws/pets/4Ay6byquhDXTdV` instead of a 36-character UUID.
   Links encode with `toShortId`; pages decode route params and `petId` query params with `toUuid` before

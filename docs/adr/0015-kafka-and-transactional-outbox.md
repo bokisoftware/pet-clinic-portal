@@ -18,10 +18,13 @@ back. Appointments and records are written from services, jobs and the seed.
 - Kafka 4.1 in KRaft mode (one node in compose, a StatefulSet in Kubernetes).
 - Postgres triggers on `appointments` (insert, status change) and `records` (insert) write a
   CloudEvents 1.0 envelope into `outbox_events` in the same transaction as the change. Every write
-  path is covered without touching the services, and a rolled-back change leaves no event.
-- A relay in the api reads unpublished rows in `sequence` order with `FOR UPDATE SKIP LOCKED`,
-  publishes them with kafkajs and marks them published in the same transaction. Failures keep the
-  rows, count attempts and back off up to 30 seconds.
+  path is covered without touching the services, and a rolled-back change leaves no event. Later
+  triggers on `pets`, `messages` and notifications (ADRs 0020, 0024 and 0026) follow the same pattern.
+- A relay in the api takes a transaction-level advisory lock, so only one relay publishes at a time,
+  reads unpublished rows in `sequence` order, publishes them with kafkajs and marks them published in
+  the same transaction. Failures keep the rows, count attempts and back off up to 30 seconds. After
+  three failed attempts a batch is published one event at a time, and an event that keeps failing
+  for a non-transient reason is set aside (`dead_at`) after six.
 - Topics are keyed by the aggregate (appointment id, pet id) so one aggregate's events stay
   ordered within a partition.
 - Consumers are idempotent on the envelope id and tolerate out-of-order arrival across topics.

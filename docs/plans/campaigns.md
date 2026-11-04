@@ -14,7 +14,7 @@ its own web UI; sending through a real provider is a change of configuration (se
 - **campaigns** (.NET 10, ASP.NET Core minimal API, EF Core, Postgres database `campaigns`), laid out
   and wired like `services/billing`: same JWT verification, OpenTelemetry, outbox to Kafka with the
   trace context, health endpoints, OpenAPI document, unit and integration tests, `coverage.sh` with
-  the same minimum, CI job, Dockerfile, compose service, Kubernetes manifests, README. Mail goes out
+  the same minimum, Dockerfile, compose service, Kubernetes manifests, README. Mail goes out
   with MailKit (MIT). Due campaigns are picked up by a hosted background service every 15 seconds.
 - **api** additions: an internal audience endpoint, a contact lookup, a `campaign.message`
   notification kind, a Kafka consumer for in-app campaign messages, a `notification.read` event and
@@ -184,6 +184,7 @@ browser and checks the stats.
 
 ## Gates
 
-`make check`, `make test-int` (with `flock /tmp/petportal-test-int.lock`), `cd services/campaigns &&
-./coverage.sh`, `make test-e2e` including the geometry gate for the new pages, `make kube-check`,
-and the platform suite (`make test-e2e-platform`) gets one test for the demo flow above.
+All local: `make check`, `make test-int`, `cd services/campaigns && ./coverage.sh` (also part of
+`make coverage`), `make test-e2e` including the geometry gate for the new pages, `make kube-check`,
+and the platform suite (`make test-e2e-platform`), whose `tests/platform/campaigns.spec.ts` covers
+the demo flow above.

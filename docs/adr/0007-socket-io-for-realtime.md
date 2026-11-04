@@ -30,6 +30,7 @@ persisted first and pushed second; a failed push is logged and never fails the r
 
 - The frontend proxies `/socket.io` through vite (dev) and nginx (runtime), so the browser talks
   to one origin and CORS is never configured.
-- A single API instance is assumed. Scaling out needs the Socket.IO Redis adapter so a push
-  from one instance reaches sockets on another; not in scope.
-- The transport can carry owner↔clinic message threads later on the same table design.
+- Several api instances share their sockets through the Socket.IO Postgres adapter, so a push
+  from one instance reaches sockets on another (ADR 0024).
+- Owner and clinic message threads use the same transport with a `message:new` event
+  (ADR 0024).

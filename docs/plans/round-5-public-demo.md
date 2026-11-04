@@ -2,33 +2,30 @@
 
 Branch `round-5-public-demo`. Source: the "Round 5: Public Demo" brief. Same rules as before: no
 comments, MUI everywhere, one component per folder, every page checked at 390 px and on a desktop,
-README and ADRs updated as we go, every phase ends with its checks green and a commit. The live
-deployment (laptop, tunnel, domain) is the next round; everything here runs on the local stack.
+README and ADRs updated as we went, every phase ended with its checks green and a commit.
+Everything here runs on the local stack.
 
-## Phase 1: OpenRouter provider (done)
+## Phase 1: OpenRouter provider
 
 `AI=openrouter` switches chat and embeddings to OpenRouter, with privacy routing, 768-dimension
 embeddings, no reranker and usage recorded per day in `ai_usage`. ADR 0022.
 
 ## Phase 2: demo mode
 
-- `DEMO_MODE=true` (api config, exposed by `GET /demo/config` for the web app).
-- Off in demo mode: owner registration, clinic sign-up, invite activation and password login for
-  owners and vets (visitors come in through "Try the demo"). Admin login stays for the operator,
-  who puts it behind Cloudflare Access when deploying.
-- Showcase clinics are read only: a hook refuses writes from any session that is neither a demo
-  session nor an admin.
-- Guard rails for demo sessions: password and profile email changes, role switch to admin,
-  clinic deactivation, staff changes that would leave a clinic without a manager. No code path
-  sends email (there is none); the README says so.
+- `DEMO_MODE=true` (api config, exposed by `GET /demo/config` for the web app). Demo mode is
+  optional: sign-up, invite activation and password login stay on, and the login, sign-up and
+  register pages offer "Try the demo" next to them.
+- Guard rails for demo sessions: password changes, role switch to admin, clinic creation and
+  deactivation, staff deactivation and changes that would leave a clinic without a manager.
 - Payments are labelled as simulated everywhere ("Simulate payment", no card fields).
 
 ## Phase 3: sandbox pool and leasing
 
-- `tools/seedgen` adds 25 small sandbox clinics (manager vet, second vet, five owners, about a
+- `tools/seedgen` adds 10 small sandbox clinics (manager vet, second vet, seven owners, about a
   year of history) with the seeded states: an overdue vaccination, a weight anomaly, an unpaid
   invoice, a likely no-show tomorrow, a pending booking request, a referral PDF ready for records
-  import and an unread message thread.
+  import and an unread message thread. Sandbox users get a random password at every seed, so a
+  sandbox is only reachable through a lease.
 - `demo_sandboxes` (clinic, vet user, owner user, leased until, last leased) and `demo_sessions`
   (sandbox, hashed IP group, AI calls, tutorial progress).
 - `POST /demo/start` (Turnstile when configured, at most a few sessions per IP group per hour)
@@ -36,25 +33,26 @@ embeddings, no reranker and usage recorded per day in `ai_usage`. ADR 0022.
   expiry, and signs the visitor in as the sandbox vet with the demo session id in both tokens.
   503 "demo is busy" when every sandbox is leased.
 - `POST /demo/switch` moves between the sandbox vet and owner in one click.
-- Every refresh slides the lease; an expired lease ends the session.
-- Nightly reset: `make demo-reset` (the same full reset as `make reset`, run by cron at 03:00 UTC
-  on the host). Sandboxes are reused least recently used first during the day.
-- ADR: the sandbox design.
+- Requests slide the lease; an expired lease ends the session.
+- Reset: `make demo-reset` (Mailpit emptied, then the same full reset as `make reset`). Sandboxes
+  are reused least recently used first between resets.
+- ADR 0023.
 
 ## Phase 4: AI budgets
 
 - Request context (AsyncLocalStorage) carries the demo session and IP group.
 - A budgeted provider wraps the real one: per session, per IP group per day and global per day
   (calls and dollars). When any budget is spent it answers from the fake provider and the response
-  says so; the banner shows AI requests left.
-- Records import in insights uses its own OpenRouter key with a credit limit set on OpenRouter.
+  says so (`x-ai-fallback`); the banner shows the AI requests left.
 
 ## Phase 5: labelling and privacy
 
-- Banner on every page: private demo clinic, fictional data, resets nightly at 03:00 UTC, payments
-  simulated, AI requests left. The same notice on the login pages, the footer and the README.
+- A demo banner with the AI requests left, the vet/owner switch and a Help menu (tour, guided
+  scenarios, under the hood, how the demo works); the reset and the fictional data are explained
+  on `/demo/how-it-works`.
 - Warnings on the assistant, visit notes, refine, records import and messaging.
-- Privacy notice page linked from the footer and the login pages. No analytics, no tracking cookies.
+- A privacy notice page linked from the footer and the login pages. No analytics, no tracking
+  cookies.
 - Logs: hashed IPs, no request bodies. MIT license.
 
 ## Phase 6: messaging additions
@@ -63,8 +61,8 @@ embeddings, no reranker and usage recorded per day in `ai_usage`. ADR 0022.
   photos), read receipts shown to the sender, `petportal.message.sent.v1` written to the outbox.
 - In demo mode, an owner message gets a reply from the sandbox vet after a short delay (the AI
   reply agent within budget, a scripted reply otherwise).
-- Authorisation tests over every endpoint and the socket.
-- ADR: real-time fan-out across api instances (Postgres LISTEN/NOTIFY).
+- Authorisation tests over the messaging endpoints and the socket.
+- ADR 0024: real-time fan-out across api instances (Postgres LISTEN/NOTIFY).
 
 ## Phase 7: tutorials and guided scenarios
 
@@ -74,55 +72,30 @@ embeddings, no reranker and usage recorded per day in `ai_usage`. ADR 0022.
   session (per user outside demo mode).
 - Scenarios panel with five checklists that tick themselves off from the sandbox's data: visit to
   invoice, records import, insights, messaging, ask the assistant.
-- Optional "under the hood": the sandbox's recent outbox events.
+- "Under the hood": the sandbox's recent outbox events.
 
 ## Phase 8: telemetry
 
-- OpenTelemetry in the api (Node), billing (.NET), insights and documents (Python), exported to an
-  OpenTelemetry Collector; Tempo for traces, Loki for logs, Prometheus for metrics, Grafana with
-  dashboards provisioned from the repo, GlitchTip for errors. A `telemetry` compose profile.
-- Trace context in the outbox row and the Kafka headers, so a booking is one trace from the api to
-  billing and back.
-- ADR: telemetry choices.
+- OpenTelemetry in the api (Node), billing and campaigns (.NET), insights and documents (Python),
+  exported to an OpenTelemetry Collector; Tempo for traces, Loki for logs, Prometheus for metrics,
+  Grafana with a dashboard provisioned from the repo. `TELEMETRY=1` adds the stack.
+- Trace context in the outbox rows and the Kafka headers, so a booking is one trace from the api
+  to billing and back.
+- GlitchTip for errors from the api and the web app (`ERRORS=1`).
+- ADR 0025.
 
-## Phase 9: CI
+## Phase 9: tests
 
-- GitHub Actions: checks, integration, services (billing, insights, documents, seedgen, meddata),
-  end to end on the compose stack with the fake provider, coverage, CodeQL, Trivy, Dependabot, an
-  OWASP ZAP baseline. Playwright report as an artifact on every run and on GitHub Pages from main.
-- New tests: sandbox isolation, lease expiry and pool exhaustion, guard rails, budget fallback,
-  messaging authorisation, tutorials, axe, visual regression at 1440 and 390 px.
+- Sandbox isolation, lease expiry and pool exhaustion, guard rails, budget fallback, messaging
+  authorisation, tutorials, axe accessibility checks, and screenshot comparisons at 1440 and
+  390 px.
+- A full-platform end-to-end suite (`make test-e2e-platform`) over api, web, Kafka, billing,
+  insights and documents (campaigns and Mailpit joined it with the campaigns round).
+- Every gate runs locally: `make check`, `make test-int`, `make test-e2e` and the pre-push hook.
 
 ## Phase 10: documentation
 
 - README for a reviewer with two minutes; `docs/design-questions.md`; `CONTRIBUTING.md`;
-  `SECURITY.md` and a threat model; a README per service; running demo mode locally.
-- A gitleaks scan over the history.
-
-## Needs the owner
-
-Publishing (organisation, branch protection, CODEOWNERS, project board), the Turnstile keys,
-Cloudflare Access for the admin console, a separate OpenRouter key with a credit limit for records
-import, the video, and the legal-notice question.
-
-## Status
-
-Done: every phase, including telemetry in all four services (traces, metrics and logs, trace
-context through each outbox and the Kafka headers, collector, Tempo, Loki, Prometheus, a provisioned
-Grafana dashboard), GlitchTip error tracking, the "under the hood" events panel, a full-platform
-end-to-end suite, axe accessibility checks and screenshot comparisons.
-
-Changed on the way (ADR 0023): demo mode is optional. Sign-up, invite activation and password login
-stay on, the login, sign-up and register pages offer "Try the demo" next to them, and the showcase
-clinics are not read only. Sandbox users get a random password at every seed, so a sandbox is only
-reachable through a lease. The pool settled at 10 sandboxes. The banner shows the AI requests left,
-the vet/owner switch and a Help menu (tour, guided scenarios, under the hood, how the demo works);
-the nightly reset is explained on `/demo/how-it-works`.
-
-Still open:
-
-- Alerts on the global AI budget and on a service being down.
-- Isolation tests through billing and documents for two leased sandboxes.
-- Owner-approved estimates (left over from round 5 features).
-- Publishing steps that need the owner: organisation, branch protection, CODEOWNERS, Turnstile and
-  Cloudflare Access, the video.
+  `SECURITY.md` and a threat model; a README per service; running demo mode locally
+  (`docs/demo-mode.md`).
+- A gitleaks scan over the history; `.gitleaksignore` lists the two accepted test fixtures.

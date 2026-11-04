@@ -4,16 +4,10 @@ A veterinary practice management platform: an owner portal, a clinic portal and 
 over five services in three languages, joined by Kafka.
 
 > **A non-commercial portfolio project and demo.** Every clinic, person and pet is fictional. The
-> demo needs no sign-up, the app sends no email and payments are only simulated. Please don't enter
-> real personal or medical information.
+> demo needs no sign-up, no email leaves the machine and payments are only simulated. Please don't
+> enter real personal or medical information.
 
-[![ci](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/ci.yml)
-[![e2e](https://github.com/bojandevelops/petportal/actions/workflows/e2e.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/e2e.yml)
-[![security](https://github.com/bojandevelops/petportal/actions/workflows/security.yml/badge.svg)](https://github.com/bojandevelops/petportal/actions/workflows/security.yml)
-
-- Latest end-to-end report: https://bojandevelops.github.io/petportal/html/
-- Video walkthrough: coming with the live demo
-- License: MIT
+License: MIT ([`LICENSE`](LICENSE)).
 
 | Clinic portal | Owner portal on a phone | Tour | Telemetry |
 |---|---|---|---|
@@ -39,18 +33,9 @@ show how the seams are cut and tested, not because the load demands them.
 | Python documents | `services/documents/README.md` and its PDF rendering |
 | AI | `backend/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
 | Demo sandbox | `backend/src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing), `backend/src/common/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py`, ADR 0023 |
-| Platform and CI | `docker-compose*.yml`, `Makefile`, `.github/workflows/`, `deploy/` |
+| Platform and quality gates | `docker-compose*.yml`, `Makefile`, `.githooks/pre-push`, `deploy/` |
 | Security | `SECURITY.md`, `docs/threat-model.md` |
 | Design questions | `docs/design-questions.md`: outbox, delivery, ordering, failures, contracts, the monolith trade-off |
-
-## Team
-
-| Area | Owner | Supported by |
-|---|---|---|
-| Architecture, api, AI, sandbox, telemetry, docs | Lead developer | Everyone for their areas |
-| AI budgets, guard rails, privacy, threat model, security scanning | Security developer | Lead developer |
-| CI, end-to-end, accessibility and visual tests, tutorials | QA engineer | Lead developer |
-| Messaging | Security developer and QA engineer | Lead developer (review) |
 
 ## Architecture
 
@@ -248,7 +233,7 @@ instead is refused, so knowing someone's email is not enough to see their pet's 
 
 `DEMO=1` in the root `.env` turns on the public demo (ADR 0023). It is optional: sign-up and
 password login keep working, and the login, sign-up and register pages show a "Try the demo"
-callout. `/demo` starts it and `/demo/how-it-works` explains it. Each visitor leases one of 25
+callout. `/demo` starts it and `/demo/how-it-works` explains it. Each visitor leases one of 10
 private sandbox clinics (Riverside Vets, Willow Lane Vets and so on) until two hours after their
 last request and plays both the vet and the pet owner. A banner shows the AI requests left, a
 switch between the vet and the owner view, and a Help menu with the portal tour, guided scenarios
@@ -332,8 +317,8 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
 
 ## Local AI
 
-In development all model work runs on this machine (ADR 0012). The hosted demo uses OpenRouter
-instead (ADR 0022): put `AI=openrouter` and `OPENROUTER_API_KEY` in the root `.env`, then
+By default all model work runs on this machine (ADR 0012). OpenRouter can take its place
+(ADR 0022): put `AI=openrouter` and `OPENROUTER_API_KEY` in the root `.env`, then
 `make reset` or `make reindex-knowledge`. Only OpenRouter providers that neither store nor train on
 prompts are used, and the api records tokens and cost per day in `ai_usage`.
 
@@ -363,9 +348,10 @@ hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.f16.gguf -
 hf download gpustack/bge-reranker-v2-m3-GGUF bge-reranker-v2-m3-FP16.gguf --local-dir ~/models
 ```
 
-They take about 14 GB of VRAM; `make ai-down` frees the GPU and the stack keeps working without
-them. `AI_PROVIDER=fake` in `backend/.env` switches to the offline provider the tests use.
-`make eval-retrieval` (in `services/insights`) scores the assistant's retrieval: hit@k and MRR.
+They take about 14 GB of VRAM; `make ai-down` frees the GPU, and everything except the AI features
+keeps working without them. `AI_PROVIDER=fake` in `backend/.env` switches to the offline provider
+the tests use. `make -C services/insights eval-retrieval BASE_URL=http://localhost:7402` scores the
+assistant's retrieval against the dev api: hit@k and MRR.
 
 ## Reference data
 
@@ -388,7 +374,8 @@ latest file. Contains public sector information licensed under the Open Governme
   `make kube-up` builds the images, creates a kind cluster with ingress-nginx and deploys the
   overlay named by `KUBE_OVERLAY` (`local` by default; `local-demo` for demo mode, `local-telemetry`
   for the telemetry stack) at http://petportal.localtest.me:18080; every run re-seeds.
-  `make kube-check` validates all overlays with kubeconform; `make kube-down` deletes the cluster.
+  `make kube-check` validates the three local overlays with kubeconform; `make kube-down` deletes
+  the cluster.
   All three local overlays have been deployed and smoke-tested on kind (web, api, login, billing,
   insights and documents health, invoices from events, the demo, Grafana). Any other cluster:
   `deploy/k8s/overlays/cluster`. Details in `deploy/README.md`.
@@ -417,11 +404,8 @@ Insights: `make -C services/insights check` (ruff, mypy --strict, pytest with Te
 Documents: `make -C services/documents check` (same tools; PDF tests need Pango on the host, which
 the image ships).
 
-CI (`.github/workflows/`): `ci` runs `make check`, `make test-int`, api and web coverage, billing,
-campaigns, insights, documents, the shared Python package, seedgen and meddata; `e2e` runs e2e typecheck and
-lint, `make test-e2e` (report published to GitHub Pages from `main`) and, on `main` and nightly,
-`make test-e2e-platform`; `security` runs CodeQL (TypeScript, Python, C#), gitleaks over the
-history, Trivy on the production images and an OWASP ZAP baseline against the end-to-end stack.
+All gates run locally. After `make hooks`, every push runs `make check` and `make test-e2e-layout`
+first.
 
 ## Commands
 
@@ -437,7 +421,7 @@ Run `make help` for the full list.
 | `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, campaigns, insights and documents (`make -C services/insights openapi`, `make -C services/documents openapi` or `make campaigns-openapi` first after changing that service) |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
-| `make demo-reset` / `make demo-assets` | the nightly reset (`make mail-clear`, `make reset`, then `make serve`, which seeds the campaigns); render the sample referral letter offered for records import |
+| `make demo-reset` / `make demo-assets` | the demo reset (`make mail-clear`, `make reset`, then `make serve`, which seeds the campaigns); render the sample referral letter offered for records import |
 | `make seed-campaigns` | seed the demo campaigns into the running campaigns service (`make up` and `make serve` run it; clinics that already have campaigns are skipped) |
 | `make mail` / `make mail-clear` | print the Mailpit UI address; delete every message in Mailpit (with `MAILPIT_UI_AUTH` when set) |
 | `make campaigns-openapi` | rewrite `services/campaigns/openapi.json` from the service (needs the .NET 10 SDK and Docker) |

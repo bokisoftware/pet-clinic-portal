@@ -120,17 +120,19 @@ Schemas and examples: `contracts/events/`; the unit tests validate produced even
 
 ```sh
 docker build -t pet-portal-campaigns:dev -f src/Campaigns.Api/Dockerfile .
-docker run --rm -p 8082:8080 \
+docker run --rm --network pet-portal_default -p 8082:8080 \
   -e ConnectionStrings__Campaigns="Host=db;Database=campaigns;Username=pet_portal;Password=pet_portal" \
   -e Kafka__BootstrapServers=kafka:9092 \
   -e JWT_SECRET=... \
   -e Campaigns__ApiBaseUrl=http://api:3000 \
   -e Mail__SmtpHost=mailpit -e Mail__SmtpPort=1025 -e Mail__SmtpSecurity=None \
-  -e PUBLIC_BASE_URL=http://localhost:8080 \
+  -e PUBLIC_BASE_URL=http://localhost:7400 \
   pet-portal-campaigns:dev
 ```
 
-The image listens on 8080 as a non-root user; `dotnet Campaigns.Api.dll --health` is its
+`pet-portal_default` is the compose stack's network, where `db`, `kafka`, `api` and `mailpit`
+resolve; `http://localhost:7400` is the stack's web (`WEB_PORT`). The image listens on 8080 as a
+non-root user; `dotnet Campaigns.Api.dll --health` is its
 `HEALTHCHECK`. On start it creates the database if missing and applies the migrations, retrying
 until Postgres answers. The consumer, relay and dispatcher retry with back-off.
 

@@ -29,7 +29,7 @@ openapi:
 	$(RUN) python -m insights.openapi_export openapi.json
 
 eval-retrieval:
-	$(RUN) python -m insights.eval retrieval --base-url $(or $(BASE_URL),http://localhost:3000) --cases evals/retrieval_cases.yaml --out evals/results/retrieval.json
+	$(RUN) python -m insights.eval retrieval --base-url $(or $(BASE_URL),http://localhost:7402) --cases evals/retrieval_cases.yaml --out evals/results/retrieval.json
 
 image:
 	docker build -t pet-portal-insights:dev -f Dockerfile ..

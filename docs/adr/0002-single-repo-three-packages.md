@@ -5,7 +5,8 @@ Date: 2026-10-13
 ## Status
 
 Accepted. Amended by ADR 0016, ADR 0017, ADR 0020 and ADR 0026, which add `services/billing`,
-`services/insights`, `services/documents` and `services/campaigns` as further packages.
+`services/insights`, `services/documents` and `services/campaigns` as further packages, with
+`services/shared` holding the Python code insights and documents share.
 
 ## Context
 
@@ -26,7 +27,9 @@ except:
 - `backend/openapi.json`, consumed by the frontend client generator,
 - `backend/src/domain/seed/manifest.json`, consumed by the e2e fixtures.
 
-Nothing runs on the host except `docker`, `docker compose`, `make` and `git`.
+Building, testing and running the three packages needs nothing on the host except `docker`,
+`docker compose`, `make` and `git`. The kind and Podman targets need `kind`, `kubectl` and
+`podman`, and `make coverage` needs the .NET 10 SDK and `uv` for the services.
 
 ## Consequences
 

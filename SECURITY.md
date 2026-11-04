@@ -2,9 +2,8 @@
 
 ## Reporting a problem
 
-Please report vulnerabilities privately through GitHub's "Report a vulnerability" on this
-repository, not in a public issue. Expect an answer within a week. This is a non-commercial demo
-with fictional data; there is no bounty.
+Please report vulnerabilities privately to the repository owner, not in an issue. This is a
+non-commercial demo with fictional data; there is no bounty.
 
 ## What protects what
 
@@ -18,15 +17,15 @@ with fictional data; there is no bounty.
 - **Uploads:** size limits, magic-byte checks, images re-encoded without metadata, PDFs and DICOM
   rendered server side.
 - **Public demo:** a guard on account-changing routes for demo sessions, Turnstile, per-network
-  limits on hashed networks (IPv4 address or IPv6 /64), AI budgets with a fallback, nightly reset
-  (ADR 0023).
-- **Seeded accounts:** every seeded account, including the admin and the sandbox users, has the
-  password the README publishes, and password login stays on. That is deliberate for the showcase
-  clinics, which hold only fictional data and reset nightly; what it leaves open is listed in the
-  threat model.
-- **Secrets:** only in untracked `.env` files; gitleaks runs over the whole history in CI.
-- **Supply chain and code:** CodeQL for TypeScript, Python and C#, Trivy on the production images,
-  Dependabot, an OWASP ZAP baseline against the end-to-end stack (production images of the api and
-  web with demo mode on).
+  limits on hashed networks (IPv4 address or IPv6 /64), AI budgets with a fallback, a full reset
+  with `make demo-reset` (ADR 0023).
+- **Seeded accounts:** every seeded account except the sandbox users, including the admin, has the
+  password the README publishes, and password login stays on. Sandbox users get a random password
+  at every seed, so a sandbox is reached only through a lease. That is deliberate for the showcase
+  clinics, which hold only fictional data and are rebuilt by every reset; what it leaves open is
+  listed in the threat model.
+- **Secrets:** real values live only in untracked `.env` files and the git-ignored
+  `deploy/k8s/overlays/cluster/secrets.env`; tracked files hold placeholders or local development
+  values ([`docs/credentials-and-secrets.md`](docs/credentials-and-secrets.md)).
 
 The threat model is in [`docs/threat-model.md`](docs/threat-model.md).

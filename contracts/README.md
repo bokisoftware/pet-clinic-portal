@@ -14,7 +14,7 @@ No service reads another service's database.
 
 ## Kafka
 
-Broker: `kafka:9092` inside compose (`localhost:9094` from the host). Every message value is a
+Broker: `kafka:9092` inside compose (`localhost:7411`, `KAFKA_PORT`, from the host). Every message value is a
 CloudEvents 1.0 structured JSON envelope (`events/envelope.schema.json`); the `data` member
 matches the schema for its `type`. The message key is the `subject`.
 
@@ -23,7 +23,7 @@ matches the schema for its `type`. The message key is the `subject`.
 | `petportal.appointments` | api | billing, insights, documents, campaigns | `petportal.appointment.{requested,confirmed,completed,cancelled,no_show}.v1` | appointmentId |
 | `petportal.records` | api | billing, insights | `petportal.record.created.v1` | petId |
 | `petportal.pets` | api | documents | `petportal.pet.{created,updated}.v1` | petId |
-| `petportal.messages` | api | none yet | `petportal.message.sent.v1` (ids and length, never the text) | conversationId |
+| `petportal.messages` | api | none | `petportal.message.sent.v1` (ids and length, never the text) | conversationId |
 | `petportal.billing` | billing | api, campaigns | `petportal.invoice.{issued,paid,void}.v1` | invoiceId |
 | `petportal.insights` | insights | api | `petportal.insight.weight_anomaly.v1`, `petportal.insight.no_show_risk.v1` | petId / appointmentId |
 | `petportal.notifications` | api | campaigns | `petportal.notification.read.v1` (a `campaign.message` notification was read), `petportal.appointment.reminder.v1` (an appointment reminder went out) | notificationId / appointmentId |

@@ -1,6 +1,6 @@
 # Running the demo mode locally
 
-The public demo is the normal stack with three switches in the root `.env`:
+Demo mode is the normal stack with three switches in the root `.env`:
 
 ```sh
 AI=openrouter          # or local: hosted models need OPENROUTER_API_KEY (ADR 0022)
@@ -14,12 +14,12 @@ sandboxes are seeded either way; demo mode only offers them.
 
 ```sh
 make reset             # rebuild every database and Kafka, seed the 10 sandboxes
-WEB_PORT=5175 make serve
+make serve
 ```
 
-Open http://localhost:5175 and press **Try the demo** on the login, sign-up or register page (or
+Open http://localhost:7400 and press **Try the demo** on the login, sign-up or register page (or
 go to `/demo`); `/demo/how-it-works` explains the demo. Logging in and signing up work as usual next
-to it. `make up` works too, on the dev port.
+to it. `make up` works too, on http://localhost:7401.
 
 Inside the demo, the banner shows the AI requests left, a button to view the sandbox as the vet or
 as the pet owner, and a Help menu: a tour of the current portal, the guided scenarios (checklists
@@ -31,11 +31,10 @@ that tick themselves off from the sandbox's data), how the demo works and the AI
 banner's Help menu) lists every AI feature, where it is and which role sees it:
 
 1. Assistant with sources: owner › Assistant. Chats are saved per pet (`assistant_conversations`)
-   and stay in the sandbox, like the rest of its data, until the nightly reset.
+   and stay in the sandbox, like the rest of its data, until the next reset.
 2. Pre-visit preparation: owner › Appointments.
-3. Explain a record: owner › Pet › Records (lab, imaging and visit records;
-   cached per
-   record in `record_explanations`).
+3. Explain a record: owner › Pet › Records (lab, imaging and visit records; cached per record in
+   `record_explanations`).
 4. Booking triage: the api, on every booking.
 5. Patient history summary: vet › Patient and the appointment brief.
 6. Refine and draft visit notes: vet › Appointment › Visit notes.
@@ -54,19 +53,18 @@ banner's Help menu) lists every AI feature, where it is and which role sees it:
     due" into a name, subject, body, call to action that links to a page of the owner portal, and
     the audience (here: vaccination due).
 
-The page also says which model runs where: local llama.cpp in development, OpenRouter in the hosted
-demo, a per-session budget, canned answers as the fallback, and the prompts in
-`backend/src/common/ai/prompts`.
+The page also says which model runs where (local llama.cpp or OpenRouter), the per-session budget,
+the canned answers as the fallback, and where the prompts are (`backend/src/common/ai/prompts`).
 
-Grafana is on http://127.0.0.1:7440 (localhost only); the dashboard is under Dashboards → Pet
-Portal. Only the api sends telemetry so far, and only from the production image that `make serve`
-runs.
+Grafana is on http://127.0.0.1:7440 (localhost only); the dashboard is under Dashboards → "Pet
+Portal: demo health, events and AI". The api (production and dev), billing, campaigns, insights and
+documents all send telemetry.
 
 ## Sandbox pool
 
 - `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Riverside
   Vets, Willow Lane Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
-  Johnson manages, Dr. Thomas Brown), about eight owners, 13 pets and a year of history, a visit
+  Johnson manages, Dr. Thomas Brown), seven owners, 13 pets and a year of history, a visit
   for each vet today and one or two a day for the rest of the week. Susan Davis owns Biscuit (four
   visits; his weight jumped about 10% three days ago, and a saved assistant chat asks about it) and
   Miso (FVRCP booster a month overdue, a booster requested for the day after tomorrow, an unread
@@ -90,9 +88,18 @@ runs.
   call count and tour progress. Leases slide while the visitor is active and end after two idle
   hours, or at once with `POST /demo/end`, which the end-to-end suite calls after every test so one
   run does not use up the pool; a new visitor gets the least recently used free sandbox.
-- `make demo-reset` is the nightly reset (cron `0 3 * * *` in UTC on the host). Its `make serve`
-  ends with `make seed-campaigns`, which gives every sandbox one campaign sent eight days ago with
-  opens, clicks and reads (see [email.md](email.md#seeded-campaigns)), and `make seed-documents`.
+- `make demo-reset` is the reset: it empties Mailpit, runs `make reset` and then `make serve`. On
+  the machine that hosts the demo, cron runs it at 03:00 UTC every day (the entry fires hourly and
+  acts only in the UTC hour 03, so it holds across daylight saving):
+
+  ```
+  0 * * * * [ "$(date -u +\%H)" = 03 ] && cd /home/bojan/projects/petportal && /usr/bin/flock -n /tmp/petportal-demo-reset.lock /usr/bin/make demo-reset >> /home/bojan/.cache/petportal-demo-reset.log 2>&1
+  ```
+
+  cron fires only while the machine (and WSL) is awake; a missed night is skipped. The
+  reset's `make serve` ends with `make seed-campaigns`, which gives every sandbox one
+  campaign sent eight days ago with opens, clicks and reads (see
+  [email.md](email.md#seeded-campaigns)), and `make seed-documents`.
 
 ## Campaigns and email
 
@@ -108,7 +115,7 @@ confirmations, reminders and invoices the sandbox produces) go to Mailpit, where
 sees them (`make mail` prints its address; set `MAILPIT_UI_AUTH` when it is reachable from other
 machines). No email leaves the machine. `make demo-reset` empties Mailpit (`make mail-clear`)
 before it rebuilds the sandboxes. Links in the email point at `PUBLIC_BASE_URL` (default
-`http://localhost:${WEB_PORT}`); set it to the public address of a hosted demo. More in
+`http://localhost:${WEB_PORT}`); set it to the address people open the app at. More in
 [email.md](email.md).
 
 ## Limits and budgets
@@ -129,12 +136,13 @@ before it rebuilds the sandboxes. Links in the email point at `PUBLIC_BASE_URL` 
 
 When a budget is spent, AI features answer from the fake provider; responses carry
 `x-ai-fallback: budget` and the banner says the AI is used up. Records import runs in the insights
-service outside these budgets. With `AI=openrouter` it uses the same `OPENROUTER_API_KEY`; a public
-deployment should give it its own key with a credit limit set on OpenRouter.
+service outside these budgets. With `AI=openrouter` it uses the same `OPENROUTER_API_KEY`, so only
+a credit limit set on that key at OpenRouter caps it.
 
 ## What is switched off
 
 For demo sessions: password and role changes, creating or deactivating a clinic, deactivating staff
 and manager changes. Sign-up and password login stay on for everyone else, and the seeded accounts
-keep the password the README publishes (see the threat model). No email leaves the machine: campaigns and transactional email go to Mailpit, and the footer of every email says it is a demo. Payments
-are simulated everywhere.
+keep the password the README publishes (see the [threat model](threat-model.md)). No email leaves
+the machine: campaigns and transactional email go to Mailpit, and the footer of every email says it
+is a demo. Payments are simulated everywhere.

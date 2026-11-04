@@ -126,5 +126,6 @@ uv run python -m insights.eval retrieval --base-url http://localhost:7402 --case
 ```
 
 Prints hit@1, hit@3, hit@5 and MRR and writes the per-case results to `--out`
-(`retrieval-results.json` by default; `make eval-retrieval` writes `evals/results/retrieval.json`).
+(`retrieval-results.json` by default; `make eval-retrieval BASE_URL=http://localhost:7402` writes
+`evals/results/retrieval.json`).
 Each question counts against that owner's daily assistant limit.

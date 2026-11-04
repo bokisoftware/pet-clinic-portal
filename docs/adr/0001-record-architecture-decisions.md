@@ -24,4 +24,5 @@ in its first paragraph.
 
 - Every decision that changes layering, a dependency choice, or a cross-cutting rule gets an
   ADR before or with the commit that lands it.
-- ADRs are never edited after acceptance; a change gets a new ADR that supersedes the old one.
+- An ADR describes the system as built. A later change to a decision is recorded in a dated
+  "Changed" section of the same ADR, or in a new ADR that supersedes it.

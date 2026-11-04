@@ -21,9 +21,10 @@ not advertised.
   `/clinic/*` with no slug in the URL; the clinic comes from the token.
 - `/portal/<clinicname>` is the owner login for that clinic (and `/portal/<clinicname>/register`); the owner
   portal lives under `/portal/<clinicname>/*`. `POST /auth/login` with `clinicSlug` matches owners only.
-- `<clinicname>` is the clinic's slug, configurable by the clinic's staff on `/clinic/settings` together with
-  name, address and hours; the page shows the portal link to hand to owners. `PATCH /clinics/:id` therefore
-  accepts vets of that clinic and a slug change (unique, kebab-case). Admins keep full control.
+- `<clinicname>` is the clinic's slug, configurable by the clinic's manager on `/clinic/settings` together
+  with name, address and hours; the page shows the portal link to hand to owners. `PATCH /clinics/:id`
+  therefore accepts the manager of that clinic and a slug change (unique, kebab-case). Admins keep full
+  control.
 - No public clinic directory (`GET /clinics` removed) and no link to `/admin/login` anywhere. Seeded
   credentials live in `README.md`.
 

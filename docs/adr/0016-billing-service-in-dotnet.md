@@ -18,8 +18,9 @@ second runtime in the platform.
   database `billing`, Confluent.Kafka.
 - Invoices are built from events: a completed appointment opens a draft with a consultation line
   and the medications and vaccinations recorded for that pet that day; records that arrive later
-  for the same day are appended while the invoice is a draft. Drafts are issued automatically
-  after 24 hours; a no-show gets a fee invoice.
+  for the same day are appended while the invoice is a draft and go on a follow-up invoice once it
+  is issued. Drafts are issued automatically 24 hours after the appointment
+  (`Billing:AutoIssueAfterHours`) plus a short grace period; a no-show gets a fee invoice.
 - Invoice numbers use the clinic's initials and a yearly sequence (`NP-2026-000123`).
 - The service validates the api's JWT itself (HS256, shared secret). Owners see their own issued
   invoices, vets their clinic's, admins and the api's service token everything.
@@ -30,5 +31,7 @@ second runtime in the platform.
 ## Consequences
 
 - The browser calls billing directly through nginx (`/api/billing/`); the api calls it
-  server-to-server only for the assistant's invoice context.
-- Money is integer cents with an ISO currency taken from the clinic's time zone region.
+  server-to-server with its service token for the assistant's invoice context, the admin briefings
+  and analytics, and the demo's scenarios.
+- Money is integer cents with an ISO currency taken from the clinic's time zone: USD for an
+  `America/` zone, EUR otherwise.

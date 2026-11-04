@@ -180,7 +180,7 @@ coverage: ## coverage with enforced minimums for every package (billing and camp
 	$(MAKE) seedgen-check
 	$(MAKE) meddata-check
 
-demo-reset: ## nightly demo reset: empty Mailpit, rebuild every sandbox from the seed, serve again and seed the demo campaigns and files (cron: 0 3 * * * UTC)
+demo-reset: ## demo reset: empty Mailpit, rebuild every sandbox from the seed, serve again and seed the demo campaigns and files
 	$(MAKE) mail-clear
 	$(MAKE) reset
 	$(MAKE) serve
@@ -224,7 +224,7 @@ meddata: ## rebuild backend/src/domain/seed/medications.json from the latest UK 
 meddata-check: ## lint, typecheck and test tools/meddata
 	$(PYTHON_TOOL) "/repo/tools/meddata/check.sh && chown -R $(UID):$(GID) /repo/tools/meddata"
 
-test-all: test test-int test-web test-e2e ## everything
+test-all: test test-int test-web test-e2e ## backend unit and integration tests, frontend unit tests and the e2e suite
 
 typecheck: ## tsc in all three packages
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm typecheck
@@ -242,7 +242,7 @@ depcruise: ## backend layer rules
 components: ## frontend folder-structure check
 	$(TOOLS) node scripts/check-components.mjs
 
-audit: ## mechanical rule checks (section 22.9)
+audit: ## mechanical rule checks (section 20)
 	$(TOOLS) sh scripts/audit.sh
 
 check: typecheck lint depcruise components audit test test-web ## the full static gate

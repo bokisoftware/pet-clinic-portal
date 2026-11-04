@@ -4,8 +4,9 @@ The questions an interviewer usually asks about this system, answered from the c
 
 ## How does a change in the api become an event?
 
-Through a transactional outbox (ADR 0015). Postgres triggers on `appointments`, `records`, `pets`
-and `messages` (`backend/src/domain/migrations/0006_event_triggers.sql`, `0016`, `0020`) call
+Through a transactional outbox (ADR 0015). Postgres triggers on `appointments`, `records`, `pets`,
+`messages` and `notifications` (`backend/src/domain/migrations/0006_event_triggers.sql`, `0016`,
+`0020`, `0026`) call
 `petportal_enqueue_event`, which inserts a CloudEvents envelope into `outbox_events` in the same
 transaction as the change. Either both commit or neither does, so there is no window where the row
 changed but the event was lost, or the event went out for a change that rolled back. Putting the
@@ -20,7 +21,7 @@ same transaction.
 
 At least once. A crash after Kafka acknowledged a batch but before the transaction committed sends
 that batch again. Every consumer is idempotent by event id: the api records handled ids in
-`consumed_events`, billing and insights in their own `processed_events`, documents likewise. A
+`consumed_events`, billing, campaigns, insights and documents in their own `processed_events`. A
 replay of the whole history after `make reset` is the same mechanism at scale.
 
 ## How is ordering handled?
@@ -36,8 +37,8 @@ whatever state arrives and orders by event time; insights rebuilds its projectio
 
 ## Consumer groups
 
-Each service has its own group (`api`, `billing`, `insights`, `documents`), so every service sees
-every event; instances of one service share their group's partitions. Groups start from the
+Each service has its own group (`api`, `billing`, `campaigns`, `insights`, `documents`), so every
+service sees every event; instances of one service share their group's partitions. Groups start from the
 earliest offset, which is what lets a fresh billing database rebuild itself from history.
 
 ## What happens when something fails?
@@ -58,8 +59,8 @@ earliest offset, which is what lets a fresh billing database rebuild itself from
 ## How do contracts evolve?
 
 Every event type carries its version (`petportal.appointment.completed.v1`). JSON Schemas in
-`contracts/events/` describe the envelope and each payload, and the api, billing, insights and
-documents each test what they produce and consume against them in their own language. Adding an
+`contracts/events/` describe the envelope and each payload, and the api, billing, campaigns,
+insights and documents each test what they produce and consume against them in their own language. Adding an
 optional field is backward compatible; renaming or removing one means a `.v2` type published next
 to `.v1` until every consumer has moved. Trace context travels in a Kafka header rather than the
 envelope because the Python consumers reject unknown envelope fields, which is the strictness the
@@ -68,8 +69,9 @@ contract wants.
 ## Who owns which data?
 
 No service reads another's database. The api owns clinics, users, pets, appointments, records,
-messages and knowledge; billing owns invoices and payments; insights owns its projection, models and
-risk scores; documents owns files and templates. When documents needs invoice lines or visit data
+messages and knowledge; billing owns invoices and payments; campaigns owns campaigns, deliveries
+and unsubscribes; insights owns its projection, models and risk scores; documents owns files and
+templates. When documents needs invoice lines or visit data
 for a PDF, it asks billing and the api over HTTP with a short-lived service token (`role: service`)
 rather than reaching into their tables. Every service checks tenancy itself from the clinic in the
 user's token.
@@ -82,12 +84,12 @@ with controllers, services and repositories kept apart by dependency rules. The 
 exist to show the seams (an outbox, contracts, idempotent consumers, three runtimes, independent
 databases) and to have something real to trace, test and talk about. The cost shows up exactly
 where you would expect: eventual consistency (an invoice appears seconds after a visit is
-completed), more moving parts in CI, and a reset that has to rebuild four databases.
+completed), more moving parts to test, and a reset that has to rebuild five databases.
 
 ## How do AI features fail safely?
 
 Every model call goes through one provider interface (ADR 0006). In tests it is a fake; locally it
-is llama.cpp; in the hosted demo it is OpenRouter with providers that neither store nor train on
+is llama.cpp; with `AI=openrouter` it is OpenRouter with providers that neither store nor train on
 prompts (ADR 0022). Each call records tokens and cost per day. In demo mode a budgeted provider
 answers from the fake model once a session, network or global budget is spent, and says so, instead
 of failing. AI output never changes data on its own: refined notes, drafted replies and imported

@@ -9,8 +9,8 @@ Accepted. Extends ADR 0007 (socket.io for real-time). Changed 2026-11-04: fan-ou
 ## Context
 
 Owners send photos of a sore ear or a rash; both sides want to know a message was read. Messages
-should reach notifications and telemetry the same way other domain events do. The api runs as one
-instance today, but the demo and Kubernetes manifests can run more.
+should appear in the event stream the same way other domain events do. More than one api instance
+can run against one database (ADR 0018, and the Changed section below).
 
 ## Decision
 
@@ -26,13 +26,12 @@ instance today, but the demo and Kubernetes manifests can run more.
   transaction as the message, on topic `petportal.messages`, keyed by conversation. It carries ids,
   who wrote it (clinic or owner) and the length, never the text.
 - **Fan-out across api instances.** Sockets are held in memory by the instance a browser is
-  connected to, so an event raised on instance A would miss a browser on instance B. When more than
-  one api instance runs, add the socket.io Postgres adapter (`@socket.io/postgres-adapter`), which
-  relays emits between instances with `LISTEN/NOTIFY` on the database every instance already uses.
-  Kafka was considered: a `petportal.messages` consumer per instance would work, but every instance
-  would need its own consumer group to see every message, and the delivery path would depend on the
-  broker for something that must feel instant. Postgres adds no new moving part. Until then the
-  deployment runs one api instance.
+  connected to, so an event raised on instance A would miss a browser on instance B. The socket.io
+  Postgres adapter (`@socket.io/postgres-adapter`) relays emits between instances with
+  `LISTEN/NOTIFY` on the database every instance already uses. Kafka was considered: a
+  `petportal.messages` consumer per instance would work, but every instance would need its own
+  consumer group to see every message, and the delivery path would depend on the broker for
+  something that must feel instant. Postgres adds no new moving part.
 
 ## Consequences
 

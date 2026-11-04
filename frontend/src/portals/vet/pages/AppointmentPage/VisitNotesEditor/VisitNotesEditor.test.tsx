@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { SpeechRecognitionLike } from '../../../../../lib/useDictation';
 import { renderWithProviders } from '../../../../../test-utils/render';
 import { appointment } from '../../../../../test-utils/vet-fixtures';
@@ -55,14 +55,14 @@ describe('VisitNotesEditor', () => {
   });
 
   it('hides the dictation button when the browser has no speech recognition', () => {
-    renderWithProviders(<VisitNotesEditor appointment={appointment('a1')} onSaved={vi.fn()} />);
+    renderWithProviders(<VisitNotesEditor appointment={appointment('a1')} />);
     expect(screen.queryByTestId('dictate-button')).not.toBeInTheDocument();
     expect(screen.getByTestId('visit-notes-input')).toBeInTheDocument();
   });
 
   it('dictates into the raw notes after what was typed, shows Listening, and stops on the second press', async () => {
     window.SpeechRecognition = StubRecognition;
-    renderWithProviders(<VisitNotesEditor appointment={appointment('a1')} onSaved={vi.fn()} />);
+    renderWithProviders(<VisitNotesEditor appointment={appointment('a1')} />);
     const user = userEvent.setup();
     await user.type(screen.getByTestId('visit-notes-input'), 'Day 2.');
     await user.click(screen.getByTestId('dictate-button'));
@@ -85,7 +85,7 @@ describe('VisitNotesEditor', () => {
 
   it('tells the vet when the microphone was refused', async () => {
     window.SpeechRecognition = StubRecognition;
-    renderWithProviders(<VisitNotesEditor appointment={appointment('a1')} onSaved={vi.fn()} />);
+    renderWithProviders(<VisitNotesEditor appointment={appointment('a1')} />);
     await userEvent.setup().click(screen.getByTestId('dictate-button'));
     StubRecognition.instances[0]!.onerror?.({ error: 'not-allowed' });
     expect(await screen.findByTestId('dictation-error')).toHaveTextContent('Microphone access was refused.');

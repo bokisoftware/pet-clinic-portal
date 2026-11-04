@@ -67,7 +67,7 @@ opens the link, an app path with the router and anything else in a new tab.
 service over SMTP and, in every stack here, lands in Mailpit, which the operator reads in its own UI
 (`../docs/email.md`).
 
-**Run alone:** `make up` serves it with Vite on port 5173 (`WEB_DEV_PORT`); `make test-web` runs the
+**Run alone:** `make up` serves it from `web-dev` with Vite on host port 7401 (`WEB_DEV_PORT`); `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,
 90% branches and 86% functions. `make client` regenerates the API clients after a service's
 OpenAPI document changes. End-to-end tests are in `e2e/` (`make test-e2e`).

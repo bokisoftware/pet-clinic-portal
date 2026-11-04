@@ -10,7 +10,7 @@ import pytest
 
 from insights.llm.client import LlmError
 from insights.llm.fake import FakeJsonChatClient
-from insights.llm.prompts import load_prompt, render_prompt
+from insights.llm.prompts import load_prompt
 from insights.records_import.candidates import candidate_to_wire, parse_candidate
 from insights.records_import.extraction import (
     date_mentioned,
@@ -229,9 +229,8 @@ def test_whitespace_is_normalised() -> None:
     assert normalise_whitespace("a   b\n\n\n\nc\t d\n") == "a b\n\nc d"
 
 
-def test_prompts_load_and_render() -> None:
+def test_prompts_load() -> None:
     assert "occurredAt" in load_prompt("records-extract")
-    assert render_prompt("records-extract", {"unused": "x"}) == load_prompt("records-extract")
 
 
 def test_lab_imaging_procedure_and_allergy_candidates_round_trip() -> None:

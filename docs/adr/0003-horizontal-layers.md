@@ -32,7 +32,7 @@ Deliberate allowances, each visible as a named rule in the config:
   jobs (section 12.6, the only callers outside `domain/repositories/`), and `*ForAdmin` for the
   admin analytics tools, which take an optional `clinicId` because the admin role is the one that
   names a clinic explicitly (section 8). `scripts/audit.sh` enforces the first; the second is
-  only ever called from `services/admin.service.ts`.
+  called only from the admin-facing services (`admin`, `analytics`, `briefing`).
 
 ## Consequences
 

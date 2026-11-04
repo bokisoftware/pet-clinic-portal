@@ -65,16 +65,6 @@ export async function invoicesFor(page: Page, s: Session, petId: string): Promis
   return ((await res.json()) as { items: Invoice[] }).items;
 }
 
-export async function ownerInvoices(page: Page, s: Session): Promise<Invoice[]> {
-  const res = await getAs(page, s, '/api/billing/invoices?pageSize=50');
-  if (!res.ok()) return [];
-  return ((await res.json()) as { items: Invoice[] }).items;
-}
-
-export async function documentsKnowsPet(page: Page, s: Session, petId: string): Promise<number> {
-  return (await getAs(page, s, `/api/documents/pets/${petId}/files`)).status();
-}
-
 export async function scenarioProgress(page: Page, s: Session): Promise<Record<string, boolean>> {
   const res = await getAs(page, s, '/api/v1/demo/scenarios');
   expect(res.ok()).toBe(true);

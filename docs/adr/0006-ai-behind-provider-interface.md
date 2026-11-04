@@ -14,8 +14,9 @@ free. Agent frameworks hide the control flow the team wants to read.
 
 ## Decision
 
-`common/ai/provider.ts` defines `ModelProvider` (`complete`, `embed`) and `createProvider(config)`.
-Two adapters live in `common/ai/providers/`: `openai-compatible` (plain `fetch` against any server
+`common/ai/provider.ts` defines `ModelProvider` (`complete`, `embed`, and an optional `rerank`), and
+`common/ai/create-provider.ts` defines `createProvider(config)`. Two adapters live in
+`common/ai/providers/`: `openai-compatible` (plain `fetch` against any server
 speaking the OpenAI chat/embeddings API) and `fake` (offline, deterministic: hashed bag-of-words
 embeddings, scripted completions keyed by the `# agent:` header of the prompt). No vendor SDK is
 imported anywhere else. Every agent is a plain class with `run(input)`; prompts are markdown files
@@ -32,4 +33,5 @@ configured provider, so dev and test databases have usable vectors without a key
 
 - Swapping vendors is a new adapter plus config; agents and services do not change.
 - The fake provider's scripts are part of the contract: e2e tests assert on them.
-- The analytics agent's tool loop is a visible `for` loop with a hard cap, not a framework callback.
+- The analytics agent's tool loop is a visible loop capped at five tool calls, not a framework
+  callback.

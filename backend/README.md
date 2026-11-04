@@ -96,8 +96,8 @@ capped (80, 120, 2000 and 40 characters). `audience` has the campaign filter's f
 dropped, never an error, so it may be `{}` (every owner). In the demo it counts against the AI budget and falls
 back to the fake provider's fixed draft.
 
-**Run alone:** `make up` starts the dev stack with the api in watch mode on port 3000
-(`API_DEV_PORT`); it needs `backend/.env` (copy `backend/.env.example`). `make test` runs the unit
+**Run alone:** `make up` starts the dev app beside the production build, with `api-dev` in watch
+mode on host port 7402 (`API_DEV_PORT`); it needs `backend/.env` (copy `backend/.env.example`). `make test` runs the unit
 tests (`src/**/*.test.ts`), `make test-int` the integration tests in `test/integration/` against a
 disposable Postgres, `make coverage` both with minimums (92% lines and statements, 90% functions,
 85% branches). `make migrate`, `make seed` and `make generate` (new Drizzle migration) work on the

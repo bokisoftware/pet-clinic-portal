@@ -72,7 +72,7 @@ reads no other service's data.
 
 ```sh
 docker build -t pet-portal-billing:dev -f src/Billing.Api/Dockerfile .
-docker run --rm -p 8080:8080 \
+docker run --rm --network pet-portal_default -p 8080:8080 \
   -e ConnectionStrings__Billing="Host=db;Database=billing;Username=pet_portal;Password=pet_portal" \
   -e Kafka__BootstrapServers=kafka:9092 \
   -e JWT_SECRET=... \
@@ -85,8 +85,11 @@ success (Kafka down is still healthy, the database is not). On start the service
 database if it is missing and applies the migrations, retrying until Postgres answers. The Kafka consumer and relay retry
 with backoff until the broker is reachable; the HTTP API works meanwhile.
 
-Locally: `dotnet run --project src/Billing.Api` with the same settings as environment
-variables.
+The `pet-portal_default` network is the compose stack's, where `db` and `kafka` resolve. On the
+host: `dotnet run --project src/Billing.Api` with the same settings as environment variables,
+pointed at the stack's published ports
+(`Host=localhost;Port=7410;Database=billing;Username=pet_portal;Password=pet_portal`,
+`Kafka__BootstrapServers=localhost:7411`).
 
 ## Configuration
 

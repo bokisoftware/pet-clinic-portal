@@ -45,7 +45,7 @@ The model is bad at date arithmetic: it called a 7-day course from two weeks ago
 vaccine due in five days overdue. Records therefore reach it with "14 days ago" and "due in 5 days"
 already computed (`common/ai/record-facts.ts`), and it is told to use those words.
 
-Tests, CI and the e2e stack keep `AI_PROVIDER=fake`.
+Tests and the e2e stack keep `AI_PROVIDER=fake`.
 
 ## Consequences
 

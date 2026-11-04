@@ -27,11 +27,12 @@ Migrations are applied by `domain/migrate.ts` (`make migrate`), never on applica
 Drizzle numbers migrations from `0000`; the first migration is `0000_initial_schema`, which is
 what the architecture document calls "migration 0001".
 
-Seeding is separate (`domain/seed/`): a truncate-and-reload runner driven by
-`manifest.json`, which is the only place fixed ids and credentials live.
+Seeding is separate (`domain/seed/`): a truncate-and-reload runner. `manifest.json` holds the
+fixed ids and credentials of the hand-written fixtures; `generated.json`, written by
+`tools/seedgen`, holds the generated clinics and the demo sandboxes.
 
 ## Consequences
 
 - Row types come from `$inferSelect`/`$inferInsert`; repositories return them unchanged.
 - A committed migration is never edited; schema changes add a new one (`make generate`).
-- Custom SQL in a migration is marked with a comment naming the spec section it serves.
+- Migrations carry no comments (ADR 0013); the reason for custom SQL is recorded in this ADR.

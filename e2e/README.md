@@ -106,8 +106,8 @@ facts. Animations are disabled, reduced motion is on, the caret is hidden; the t
 pixels with a per-pixel threshold of 0.2.
 
 Baselines live in `tests/visual/__screenshots__/<project>/` and are generated only inside the
-Playwright image, the same one CI runs: after an intended UI change run `make test-e2e-snapshots`,
-look at the new PNGs and commit them.
+Playwright image, the same one `make test-e2e` runs: after an intended UI change run
+`make test-e2e-snapshots`, look at the new PNGs and commit them.
 
 ## Fixtures
 

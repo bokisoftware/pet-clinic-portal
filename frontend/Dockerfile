@@ -19,6 +19,7 @@ FROM deps AS build
 COPY --chown=node:node index.html vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json ./
 COPY --chown=node:node src ./src
 COPY --chown=node:node public ./public
+ARG VITE_SENTRY_DSN=""
 RUN pnpm build
 
 FROM nginx:alpine AS runtime

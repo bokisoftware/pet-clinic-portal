@@ -282,7 +282,7 @@ export function AppointmentPage() {
           )}
 
           {tab === 'brief' && <BriefPanel appointment={a} />}
-          {tab === 'visit-notes' && <VisitNotesEditor appointment={a} onSaved={() => undefined} />}
+          {tab === 'visit-notes' && <VisitNotesEditor appointment={a} />}
           {tab === 'invoice' && <AppointmentInvoice appointmentId={a.id} petId={a.petId} />}
           {tab === 'files' && (
             <FileGallery

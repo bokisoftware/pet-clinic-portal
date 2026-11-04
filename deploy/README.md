@@ -120,7 +120,7 @@ scrapes the collector, and Grafana loads its datasources and dashboard
 
 ## Run on another cluster
 
-1. Push the five images to a registry and set their names and tags in
+1. Push the six images to a registry and set their names and tags in
    `k8s/overlays/cluster/kustomization.yaml`.
 2. `cp deploy/k8s/overlays/cluster/secrets.env.example deploy/k8s/overlays/cluster/secrets.env`
    and fill in real values. `secrets.env` is git-ignored.
@@ -231,11 +231,13 @@ URL or an Npgsql connection string.
 
 ## Scaling
 
-The api runs one replica. Socket.io has no cross-instance adapter and the browser client starts
-with long polling, so more replicas need sticky sessions and an adapter before realtime
-notifications work everywhere. `components/api-scaling` adds the HPA, a PDB and
-`sessionAffinity: ClientIP` on the api Service for when that is in place; the HPA needs
-metrics-server. Billing, campaigns and insights run one replica each: all three run schedulers (campaigns' dispatcher also holds an advisory lock, so a second replica would wait) and insights trains
+The base runs one api replica. Pushes reach a browser connected to any api instance through the
+socket.io Postgres adapter (ADR 0024). `components/api-scaling` adds an HPA (2 to 4 replicas, needs
+metrics-server), a PDB and `sessionAffinity: ClientIP` on the api Service. The browser client starts
+with long polling, which needs every request of a session on the same api pod; the api Service sees
+the address of the web pod that proxied the request, not the browser's, so with two web replicas
+that is not guaranteed. No checked overlay includes the component; it renders and validates on top
+of `overlays/local`. Billing, campaigns and insights run one replica each: all three run schedulers (campaigns' dispatcher also holds an advisory lock, so a second replica would wait) and insights trains
 its model in process. Postgres and Kafka are single instances.
 
 ## Local models
@@ -251,7 +253,8 @@ components:
   - ../../components/local-models
 ```
 
-This component renders and validates but was not run on a cluster.
+No checked overlay includes it; it renders and validates on top of `overlays/local` but has not
+been run on a cluster.
 
 ## Check the manifests
 
@@ -271,10 +274,11 @@ and validates them with kubeconform (pinned in the Makefile). Without a local ku
 | `telemetry/prometheus.yml` | Scrapes the collector; compose keeps 3 days |
 | `telemetry/grafana/` | Datasources and the dashboard in `grafana/dashboards/petportal.json` |
 
-Grafana listens on http://127.0.0.1:3001 (`GRAFANA_PORT`), anonymous read-only. The overlay
+Grafana listens on http://127.0.0.1:7440 (`GRAFANA_PORT`), anonymous read-only. The compose file
 sets `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318`,
 `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`
-on api, billing, insights and documents, so it works the same with `make up` and `make serve`.
+on api, api-dev, billing, campaigns, insights and documents, so it works the same with `make up`
+and `make serve`.
 
 Kubernetes: add `../../components/telemetry` to an overlay (`overlays/local-telemetry` does). The
 five workloads keep their data in `emptyDir`, so traces, logs and metrics are lost when a pod

@@ -40,7 +40,7 @@ need data owned by two other services: invoices live in billing, visits in the a
 ## Consequences
 
 - One more image (about 500 MB because of Pango and fonts) and one more database.
-- Files in Postgres keep backups and tenancy simple; object storage would be the next step for
-  large volumes.
+- Files in Postgres keep backups and tenancy simple; the 25 MB limit bounds the database's
+  growth.
 - In the Podman pod every container shares localhost, so documents listens on 8001 there; the web
   image takes `DOCUMENTS_PORT`.

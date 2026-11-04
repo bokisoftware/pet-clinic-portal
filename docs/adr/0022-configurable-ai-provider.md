@@ -8,8 +8,9 @@ Accepted. Amends ADR 0012 (local models only), which still holds for development
 
 ## Context
 
-The public demo runs on a spare laptop without a 16 GB GPU, so the hosted demo cannot use the
-local llama.cpp models. Development keeps running them; tests keep the fake provider.
+A machine without a 16 GB GPU cannot run the local llama.cpp models, so the stack needs a hosted
+option for the public demo. Development keeps running the local models; tests keep the fake
+provider.
 
 ## Decision
 

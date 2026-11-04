@@ -3,7 +3,7 @@
 Every password, key and secret the project uses, where it lives and how to change it. Values
 written here are local development values only. Real secrets (the OpenRouter key, Turnstile keys,
 production database and JWT secrets) are never written into the repository: they live in untracked
-`.env` files or in Kubernetes Secrets, and gitleaks runs over the whole history in CI.
+`.env` files or in Kubernetes Secrets generated from git-ignored files.
 
 ## Where secrets live
 
@@ -13,17 +13,19 @@ production database and JWT secrets) are never written into the repository: they
 | `.env.example` | yes | every root variable with a safe empty or default value |
 | `backend/.env` | no | api settings for development (database URL, `JWT_SECRET`, AI endpoints) |
 | `backend/.env.example` | yes | the same with local values |
-| `deploy/k8s/base/secrets.env` | no | Kubernetes Secret for `POSTGRES_PASSWORD`, `JWT_SECRET`, `AI_API_KEY`, `SMTP_USERNAME`, `SMTP_PASSWORD` |
-| `deploy/k8s/base/secrets.env.example` | yes | the same with `change-me` values |
+| `deploy/k8s/base/secrets.env.example` | yes | the base Kubernetes Secret `petportal-secrets`: `POSTGRES_PASSWORD`, `JWT_SECRET`, `AI_API_KEY`, `SMTP_USERNAME`, `SMTP_PASSWORD` with `change-me` or empty values |
+| `deploy/k8s/overlays/local/secrets.dev.env` | yes | the same Secret with the local development values, for kind |
+| `deploy/k8s/overlays/cluster/secrets.env` | no (`deploy/k8s/overlays/cluster/.gitignore`) | the same Secret with real values, copied from `secrets.env.example` in that folder |
 
-Never commit a file without `.example` in its name that holds a key. If a real key ever lands in a
-commit, rotate it at the provider first, then remove it from history.
+Never commit a real key. If one ever lands in a commit, rotate it at the provider first, then
+remove it from history.
 
 ## Seeded accounts
 
 `make reset` seeds these accounts. All share the password **`Passw0rd!`** (from
 `backend/src/domain/seed/manifest.json`). They exist for development, tests and the showcase
-clinics; a public deployment must change these passwords or skip the showcase users.
+clinics; anyone who reads the README can log in with them (see the
+[threat model](threat-model.md)).
 
 | Role | Email | Logs in at |
 |---|---|---|
@@ -38,8 +40,8 @@ clinics; a public deployment must change these passwords or skip the showcase us
 | owner, South Tails | `sam.rivers@test.com` | `/portal/south-tails` |
 
 The generated vets and owners of the four large clinics (`tools/seedgen`) use the same password.
-The 25 demo sandbox users get a random password at every seed that nobody knows, so a sandbox can
-only be reached through "Try the demo".
+The users of the 10 demo sandboxes get a random password at every seed that nobody knows, so a
+sandbox can only be reached through "Try the demo".
 
 ## Databases
 
@@ -48,7 +50,7 @@ only be reached through "Try the demo".
 | `pet_portal`, `billing`, `campaigns`, `insights`, `documents` (dev and serve) | `pet_portal` / `pet_portal` | `docker-compose.yml`, published on 127.0.0.1:`DB_PORT` |
 | `pet_portal_test` (integration and e2e) | `pet_portal` / `pet_portal` | `docker-compose.test.yml`, not published |
 | GlitchTip | `glitchtip` / `glitchtip` in its own Postgres container | `docker-compose.errors.yml`, only with `ERRORS=1`, not published |
-| Kubernetes | `POSTGRES_PASSWORD` from `deploy/k8s/base/secrets.env` | Secret `pet-portal-secrets` |
+| Kubernetes | `POSTGRES_PASSWORD` of the overlay's secrets file | Secret `petportal-secrets` |
 
 ## Tokens and signing secrets
 
@@ -88,6 +90,9 @@ the debugger. Set `BIND_ADDR=0.0.0.0` in `.env` only on a trusted network.
 
 ## Kubernetes
 
-`deploy/k8s/base/secrets.env` (copy `secrets.env.example`) becomes the Secret `pet-portal-secrets`
-with `POSTGRES_PASSWORD`, `JWT_SECRET`, `AI_API_KEY`, `SMTP_USERNAME` and `SMTP_PASSWORD`. The demo overlay reads Turnstile keys and
-the IP salt from an optional Secret `petportal-demo`; see `deploy/README.md`.
+The Secret `petportal-secrets` holds `POSTGRES_PASSWORD`, `JWT_SECRET`, `AI_API_KEY`,
+`SMTP_USERNAME` and `SMTP_PASSWORD`. The base generates it from
+`deploy/k8s/base/secrets.env.example`; the `local` overlay replaces it from `secrets.dev.env` and
+the `cluster` overlay from a git-ignored `secrets.env` (copy its `secrets.env.example`). The demo
+component reads Turnstile keys and the IP salt from the optional Secret `petportal-demo`; see
+`deploy/README.md`.
