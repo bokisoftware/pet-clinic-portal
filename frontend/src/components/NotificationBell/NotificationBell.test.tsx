@@ -1,14 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { delay, http, HttpResponse } from 'msw';
+import { delay, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Notification } from '../../api/types';
+import type { Notification } from '../../api/generated/portal';
 import { clearSession, setSession } from '../../auth/store';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { LocationProbe } from '../../test-utils/router';
-
-type Handler = (...args: unknown[]) => void;
 const { handlers, fakeSocket } = vi.hoisted(() => {
   const handlers = new Map<string, Set<Handler>>();
   const fakeSocket = {
@@ -37,6 +35,14 @@ vi.mock('../../realtime/socket', () => ({
 }));
 
 import { NotificationBell } from './NotificationBell';
+import {
+  handleGetUnreadNotificationCount,
+  handleListNotifications,
+  handleMarkAllNotificationsRead,
+  handleMarkNotificationRead,
+} from '../../api/generated/portal/msw.gen';
+import { handleRecordDeliveryClick } from '../../api/generated/campaigns/msw.gen';
+import type { Handler, RecordedClick } from './NotificationBell.test.types';
 
 const vet = {
   id: 'v1',
@@ -81,9 +87,9 @@ describe('NotificationBell', () => {
     readCalls.length = 0;
     setSession('tok', vet);
     server.use(
-      http.get('/api/v1/notifications', () => HttpResponse.json({ items, nextCursor: null })),
-      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: unread })),
-      http.post('/api/v1/notifications/:id/read', ({ params }) => {
+      handleListNotifications(() => HttpResponse.json({ items, nextCursor: null })),
+      handleGetUnreadNotificationCount(() => HttpResponse.json({ count: unread })),
+      handleMarkNotificationRead(({ params }) => {
         readCalls.push(String(params['id']));
         unread = 0;
         return HttpResponse.json({ ...n(String(params['id'])), readAt: '2026-01-03T00:00:00.000Z' });
@@ -133,7 +139,7 @@ describe('NotificationBell', () => {
   it('mark all read posts read-all and refreshes the badge', async () => {
     let readAll = 0;
     server.use(
-      http.post('/api/v1/notifications/read-all', () => {
+      handleMarkAllNotificationsRead(() => {
         readAll++;
         unread = 0;
         return HttpResponse.json({ marked: 1 });
@@ -149,7 +155,7 @@ describe('NotificationBell', () => {
 
   it('shows an error when the inbox cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/notifications', () =>
+      handleListNotifications(() =>
         HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
       ),
     );
@@ -175,13 +181,14 @@ describe('NotificationBell', () => {
         body: 'A vaccination is due.\n\nBook a visit in the portal.',
         data: { deliveryId: 'd1', campaignId: 'k1', title: 'Time for a vaccination check', body: '', link },
       });
-    let clicks: { id: string; link: unknown; at: string }[] = [];
+    let clicks: RecordedClick[] = [];
 
     beforeEach(() => {
       clicks = [];
       server.use(
-        http.post('/api/campaigns/v1/deliveries/:id/click', async ({ params, request }) => {
-          const body = (await request.json()) as { link: unknown };
+        handleRecordDeliveryClick(async ({ params, request }) => {
+          const body = await request.json();
+          if (!body) return HttpResponse.json({}, { status: 400 });
           await delay(50);
           clicks.push({
             id: String(params['id']),
@@ -248,11 +255,7 @@ describe('NotificationBell', () => {
     });
 
     it('navigates even when recording the click fails', async () => {
-      server.use(
-        http.post('/api/campaigns/v1/deliveries/:id/click', () =>
-          HttpResponse.json({ title: 'Forbidden' }, { status: 403 }),
-        ),
-      );
+      server.use(handleRecordDeliveryClick(() => HttpResponse.json({ title: 'Forbidden' }, { status: 403 })));
       items = [campaign('/portal/north-paws/pets')];
       renderWithProviders(
         <>

@@ -2,9 +2,7 @@ import './PetOverview.css';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { todayIso } from '../../../../../api/format';
-import type { RecordItem } from '../../../../../api/types';
-import { useOwnerWeightTrend } from '../../../../../api/hooks/useOwnerWeightTrend';
+import { todayIso } from '../../../../../lib/format';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { Panel } from '../../../components/Panel';
 import { PetRecordList } from '../../../components/PetRecordList';
@@ -13,13 +11,14 @@ import { WeightChart } from '../../../components/WeightChart';
 import { WeightVerdict } from '../../../components/WeightVerdict';
 import { vaccinationsOf } from '../../../lib/vaccinations';
 import { weightSeries } from '../../../lib/weights';
-
-type Props = { petId: string; records: RecordItem[] };
+import { useQuery } from '@tanstack/react-query';
+import { getPetWeightTrendOptions } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
+import type { Props } from './PetOverview.types';
 
 const RECENT_SHOWN = 4;
 
 export function PetOverview({ petId, records }: Props) {
-  const trend = useOwnerWeightTrend(petId);
+  const trend = useQuery({ ...getPetWeightTrendOptions({ path: { pet_id: petId } }), retry: false });
   const [params] = useSearchParams();
   const weights = weightSeries(records);
   const vaccinations = vaccinationsOf(records, todayIso());

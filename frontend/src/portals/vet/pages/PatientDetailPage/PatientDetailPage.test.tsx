@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoiceSummary } from '../../../../api/billing';
-import type { ExtractedRecords, WeightTrend } from '../../../../api/insights';
-import type { Appointment, Patient, RecordItem } from '../../../../api/types';
+import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
+import type { ExtractResponse, WeightTrendResponse } from '../../../../api/generated/insights';
+import type { Appointment, Patient, PetRecord } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { clinic, vetUser } from '../../../../test-utils/fixtures';
@@ -20,11 +20,29 @@ import {
   priceList,
 } from '../../../../test-utils/vet-fixtures';
 import { PatientDetailPage } from './PatientDetailPage';
+import {
+  handleCreateClientInvite,
+  handleCreateRecord,
+  handleGetAvailability,
+  handleGetClinic,
+  handleGetPatient,
+  handleGetPatientSynopsis,
+  handleListAppointments,
+  handleListClinicStaff,
+  handleListPetRecords,
+  handleReplacePatientPhoto,
+} from '../../../../api/generated/portal/msw.gen';
+import { handleExtractRecords, handleGetPetWeightTrend } from '../../../../api/generated/insights/msw.gen';
+import {
+  handleGetInvoice,
+  handleGetPriceList,
+  handleListInvoices,
+} from '../../../../api/generated/billing/msw.gen';
 
 const PATH = '/clinic/patients/:petId';
 const ROUTE = `/clinic/patients/${toShortId(PET_ID)}`;
 
-function record(id: string, over: Partial<RecordItem>): RecordItem {
+function record(id: string, over: Partial<PetRecord>): PetRecord {
   return {
     id,
     petId: PET_ID,
@@ -34,12 +52,13 @@ function record(id: string, over: Partial<RecordItem>): RecordItem {
     occurredAt: '2026-03-01T10:00:00Z',
     data: { text: 'Friendly' },
     summary: null,
+    explainable: false,
     createdAt: '2026-03-01T10:00:00Z',
     ...over,
   };
 }
 
-const records: RecordItem[] = [
+const records: PetRecord[] = [
   record('f1000000-0000-4000-8000-000000000001', {
     kind: 'vaccination',
     occurredAt: '2025-06-01T10:00:00Z',
@@ -53,7 +72,7 @@ const records: RecordItem[] = [
   record('f1000000-0000-4000-8000-000000000003', { kind: 'note', data: { text: 'Nervous at the vet' } }),
 ];
 
-const trend: WeightTrend = {
+const trend: WeightTrendResponse = {
   petId: PET_ID,
   points: 3,
   history: [
@@ -89,14 +108,14 @@ const visits: Appointment[] = [
   }),
 ];
 
-const invoices: InvoiceSummary[] = [
+const invoices: InvoiceSummaryResponse[] = [
   invoiceSummary('f3000000-0000-4000-8000-000000000001', { number: 'INV-2026-0001', status: 'paid' }),
 ];
 
 describe('PatientDetailPage', { timeout: 20000 }, () => {
   let current: Patient;
   let created: unknown[];
-  let extractResult: ExtractedRecords;
+  let extractResult: ExtractResponse;
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -110,7 +129,11 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       records: [
         { kind: 'weight', occurredAt: '2025-02-01', data: { kg: 28.2 } },
         { kind: 'vaccination', occurredAt: '2025-03-01', data: { vaccine: 'DHPP' } },
-        { kind: 'unknown', occurredAt: '2025-03-01', data: {} },
+        {
+          kind: 'unknown',
+          occurredAt: '2025-03-01',
+          data: {},
+        } as unknown as ExtractResponse['records'][number],
       ],
       dropped: 1,
       sourceChars: 1200,
@@ -118,31 +141,28 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     };
     setSession('tok', vetUser);
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/patients/:id', () => HttpResponse.json(current)),
-      http.get('/api/v1/patients/:id/synopsis', () =>
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleGetPatient(() => HttpResponse.json(current)),
+      handleGetPatientSynopsis(() =>
         HttpResponse.json({ lines: ['Rabies booster is overdue', 'Gaining weight steadily'] }),
       ),
-      http.get('/api/v1/pets/:id/records', () => HttpResponse.json(records)),
-      http.post('/api/v1/pets/:id/records', async ({ request }) => {
+      handleListPetRecords(() => HttpResponse.json(records)),
+      handleCreateRecord(async ({ request }) => {
         const body = await request.json();
         created.push(body);
-        return HttpResponse.json(
-          record('f1000000-0000-4000-8000-000000000099', body as Partial<RecordItem>),
-          {
-            status: 201,
-          },
-        );
+        return HttpResponse.json(record('f1000000-0000-4000-8000-000000000099', body as Partial<PetRecord>), {
+          status: 201,
+        });
       }),
-      http.get('/api/v1/appointments', () => HttpResponse.json(visits)),
-      http.get('/api/insights/pets/:petId/weight-trend', () => HttpResponse.json(trend)),
-      http.get('/api/billing/invoices', () => HttpResponse.json(invoicePage(invoices))),
-      http.get('/api/billing/invoices/:id', ({ params }) =>
+      handleListAppointments(() => HttpResponse.json(visits)),
+      handleGetPetWeightTrend(() => HttpResponse.json(trend)),
+      handleListInvoices(() => HttpResponse.json(invoicePage(invoices))),
+      handleGetInvoice(({ params }) =>
         HttpResponse.json(invoiceDetail(String(params['id']), { status: 'paid', number: 'INV-2026-0001' })),
       ),
-      http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
-      http.post('/api/insights/records/extract', () => HttpResponse.json(extractResult)),
-      http.put('/api/v1/patients/:id/photo', () =>
+      handleGetPriceList(() => HttpResponse.json(priceList)),
+      handleExtractRecords(() => HttpResponse.json(extractResult)),
+      handleReplacePatientPhoto(() =>
         HttpResponse.json(
           {
             error: {
@@ -200,8 +220,8 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
 
   it('books an appointment for this patient and opens it', async () => {
     server.use(
-      http.get('/api/v1/clinics/:slug/staff', () => HttpResponse.json([])),
-      http.get('/api/v1/clinics/:slug/availability', () =>
+      handleListClinicStaff(() => HttpResponse.json([])),
+      handleGetAvailability(() =>
         HttpResponse.json({ date: '', timezone: 'UTC', vetUserId: '', durationMinutes: 30, slots: [] }),
       ),
     );
@@ -220,7 +240,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     unmount();
     current = patient(PET_ID, { name: 'Rex' }, { portalActive: false });
     server.use(
-      http.post('/api/v1/clients/:id/invite', () =>
+      handleCreateClientInvite(() =>
         HttpResponse.json({
           path: '/portal/north-paws/activate?token=t',
           expiresAt: '2026-06-22T10:00:00.000Z',
@@ -245,11 +265,9 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       microchip: null,
     });
     server.use(
-      http.get('/api/v1/pets/:id/records', () => HttpResponse.json([])),
-      http.get('/api/v1/appointments', () => HttpResponse.json([])),
-      http.get('/api/insights/pets/:petId/weight-trend', () =>
-        HttpResponse.json({ ...trend, history: [], projection: [], points: 0 }),
-      ),
+      handleListPetRecords(() => HttpResponse.json([])),
+      handleListAppointments(() => HttpResponse.json([])),
+      handleGetPetWeightTrend(() => HttpResponse.json({ ...trend, history: [], projection: [], points: 0 })),
     );
     renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
     expect(await screen.findByTestId('patient-archived')).toHaveTextContent('Archived');
@@ -374,7 +392,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
 
   it('offers a retry when the patient cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/patients/:id', () =>
+      handleGetPatient(() =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'No such patient' } }, { status: 404 }),
       ),
     );

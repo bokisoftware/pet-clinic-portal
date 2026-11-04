@@ -6,20 +6,13 @@ import ListSubheader from '@mui/material/ListSubheader';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { formatDate } from '../../../../api/format';
-import type { RecordItem } from '../../../../api/types';
+import { formatDate } from '../../../../lib/format';
+import type { PetRecord } from '../../../../api/generated/portal';
 import { RecordKindIcon } from '../../../../components/RecordKindIcon';
 import { describeRecord, labFlag, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
+import type { Props } from './RecordList.types';
 
-type Props = {
-  records: RecordItem[];
-  groupByYear?: boolean;
-  itemTestId?: string;
-  testId?: string;
-  className?: string;
-};
-
-function yearOf(record: RecordItem): string {
+function yearOf(record: PetRecord): string {
   return String(new Date(record.occurredAt).getFullYear());
 }
 

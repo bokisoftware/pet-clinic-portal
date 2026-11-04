@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   CONVERSATION_ID,
@@ -12,6 +12,7 @@ import {
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { ConversationThread } from './ConversationThread';
+import { handleGetMessageAttachment, handleSuggestQuickReplies } from '../../api/generated/portal/msw.gen';
 
 const ownerMessage = chatMessage('m0000000-0000-4000-8000-000000000003', {
   createdAt: '2026-06-15T11:00:00.000Z',
@@ -64,7 +65,7 @@ describe('ConversationThread', () => {
 
   it('loads photos with the session and sends a picked photo', async () => {
     server.use(
-      http.get('*/api/v1/conversations/:id/attachments/:attachmentId', () =>
+      handleGetMessageAttachment(() =>
         HttpResponse.arrayBuffer(new Uint8Array([1, 2, 3]).buffer, {
           headers: { 'content-type': 'image/webp' },
         }),
@@ -89,7 +90,7 @@ describe('ConversationThread', () => {
   it('offers quick replies after the other side wrote and puts the tapped one in the composer', async () => {
     let asked = 0;
     server.use(
-      http.post('*/api/v1/conversations/:id/quick-replies', () => {
+      handleSuggestQuickReplies(() => {
         asked++;
         return HttpResponse.json({ suggestions: ['Thank you, that helps.', 'Should I book a visit?'] });
       }),
@@ -115,7 +116,7 @@ describe('ConversationThread', () => {
   it('asks for no suggestions when the last message is mine and hides the triage from owners', async () => {
     let asked = 0;
     server.use(
-      http.post('*/api/v1/conversations/:id/quick-replies', () => {
+      handleSuggestQuickReplies(() => {
         asked++;
         return HttpResponse.json({ suggestions: ['x'] });
       }),

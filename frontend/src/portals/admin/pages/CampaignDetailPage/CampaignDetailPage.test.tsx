@@ -1,5 +1,5 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -9,6 +9,7 @@ import { adminUser, managerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { CampaignDetailPage } from './CampaignDetailPage';
+import { handleGetCampaign, handleGetCampaignStats } from '../../../../api/generated/campaigns/msw.gen';
 
 function renderDetail(id: string, path = '/clinic/campaigns/:campaignId') {
   return renderRoute(<CampaignDetailPage />, {
@@ -27,10 +28,10 @@ describe('CampaignDetailPage', () => {
     restore = stubChartWidth();
     setSession('tok', managerUser);
     server.use(
-      http.get('/api/campaigns/v1/campaigns/:id', ({ params }) =>
+      handleGetCampaign(({ params }) =>
         HttpResponse.json(params['id'] === draftCampaign.id ? draftCampaign : sentCampaign),
       ),
-      http.get('/api/campaigns/v1/campaigns/:id/stats', () => HttpResponse.json(stats)),
+      handleGetCampaignStats(() => HttpResponse.json(stats)),
     );
   });
   afterEach(() => {
@@ -72,7 +73,7 @@ describe('CampaignDetailPage', () => {
   it('offers to edit a draft and says the numbers come after sending', async () => {
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/campaigns/v1/campaigns/:id/stats', () =>
+      handleGetCampaignStats(() =>
         HttpResponse.json({
           ...stats,
           email: { sent: 0, failed: 0, opened: 0, clicked: 0, unsubscribed: 0 },
@@ -95,19 +96,11 @@ describe('CampaignDetailPage', () => {
   });
 
   it('says why the campaign or its numbers could not be loaded', async () => {
-    server.use(
-      http.get('/api/campaigns/v1/campaigns/:id/stats', () =>
-        HttpResponse.json({ title: 'Upstream' }, { status: 502 }),
-      ),
-    );
+    server.use(handleGetCampaignStats(() => HttpResponse.json({ title: 'Upstream' }, { status: 502 })));
     renderDetail(sentCampaign.id);
     expect(await screen.findByText(/mail service is not answering/)).toBeInTheDocument();
     cleanup();
-    server.use(
-      http.get('/api/campaigns/v1/campaigns/:id', () =>
-        HttpResponse.json({ title: 'Not found' }, { status: 404 }),
-      ),
-    );
+    server.use(handleGetCampaign(() => HttpResponse.json({ title: 'Not found' }, { status: 404 })));
     renderDetail(sentCampaign.id);
     expect(await screen.findByText(/This campaign was not found/)).toBeInTheDocument();
   });

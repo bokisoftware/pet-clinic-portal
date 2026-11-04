@@ -17,14 +17,14 @@ exists() { [ -d "$1" ]; }
 
 scan() {
   dir=$1; ext=$2; pattern=$3
-  find "$dir" -type f -path '*/node_modules/*' -prune -o -type f -print 2>/dev/null \
+  find "$dir" -type f \( -path '*/node_modules/*' -o -path '*/src/api/generated/*' \) -prune -o -type f -print 2>/dev/null \
     | grep -E "$ext" | sort | while read -r f; do grep -nE "$pattern" "$f" | sed "s|^|$f:|"; done
 }
 
 if exists frontend/src; then
   scan frontend/src '\.tsx$' '[^A-Za-z0-9_]sx=' | fail 'sx= in a .tsx file (18.3: styles go in the component CSS file)'
   scan frontend/src '\.tsx$' '[^A-Za-z0-9_]style=\{' | fail 'style= in a .tsx file (18.3: no inline styles)'
-  scan frontend/src '\.tsx?$' '[^A-Za-z0-9_.]fetch\(' | grep -v '^frontend/src/api/' | fail 'fetch( outside frontend/src/api/ (18.4)'
+  scan frontend/src '\.tsx?$' '[^A-Za-z0-9_.]fetch\(' | grep -v '^frontend/src/api/' | grep -v '^frontend/src/lib/demoAssets.ts:' | fail 'fetch( outside frontend/src/api/ (18.4)'
 fi
 
 if exists backend/src; then

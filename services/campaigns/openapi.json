@@ -10,7 +10,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "ListCampaigns",
+        "operationId": "listCampaigns",
         "parameters": [
           {
             "name": "clinicId",
@@ -45,7 +45,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "CreateCampaign",
+        "operationId": "createCampaign",
         "requestBody": {
           "content": {
             "application/json": {
@@ -75,7 +75,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "GetCampaign",
+        "operationId": "getCampaign",
         "parameters": [
           {
             "name": "id",
@@ -104,7 +104,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "UpdateCampaign",
+        "operationId": "updateCampaign",
         "parameters": [
           {
             "name": "id",
@@ -143,7 +143,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "CancelCampaign",
+        "operationId": "cancelCampaign",
         "parameters": [
           {
             "name": "id",
@@ -174,7 +174,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "PreviewCampaignAudience",
+        "operationId": "previewCampaignAudience",
         "parameters": [
           {
             "name": "id",
@@ -205,7 +205,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "SendCampaignTest",
+        "operationId": "sendCampaignTest",
         "parameters": [
           {
             "name": "id",
@@ -236,7 +236,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "SendCampaign",
+        "operationId": "sendCampaign",
         "parameters": [
           {
             "name": "id",
@@ -283,7 +283,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "GetCampaignStats",
+        "operationId": "getCampaignStats",
         "parameters": [
           {
             "name": "id",
@@ -314,7 +314,7 @@
         "tags": [
           "Campaigns"
         ],
-        "operationId": "PreviewAudience",
+        "operationId": "previewAudience",
         "requestBody": {
           "content": {
             "application/json": {
@@ -344,7 +344,7 @@
         "tags": [
           "Deliveries"
         ],
-        "operationId": "RecordDeliveryClick",
+        "operationId": "recordDeliveryClick",
         "parameters": [
           {
             "name": "id",

@@ -10,25 +10,11 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import SendIcon from '@mui/icons-material/ArrowUpward';
 import clsx from 'clsx';
-import type { ChatMessage } from '../../../../../api/hooks/useAssistant';
-import type { AssistantAnswer } from '../../../../../api/types';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { urgencyTone } from '../../../../../lib/status';
 import { CitationList } from '../CitationList';
-
-export type { ChatMessage };
-
-type Props = {
-  petName: string;
-  recordsHref?: string | undefined;
-  messages: ChatMessage[];
-  busy: boolean;
-  loading?: boolean | undefined;
-  error: string | null;
-  onAsk: (question: string) => void;
-  onBook: (reply: AssistantAnswer) => void;
-};
+import type { Props } from './ChatPanel.types';
 
 const URGENCY_LABEL = { routine: 'Routine visit', soon: 'See a vet soon', urgent: 'Urgent' } as const;
 

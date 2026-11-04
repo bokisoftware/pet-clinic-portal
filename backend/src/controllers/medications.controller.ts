@@ -16,6 +16,7 @@ export function medicationsController(service: MedicationsService): FastifyPlugi
       {
         preHandler: requireRole('vet', 'owner'),
         schema: {
+          operationId: 'searchMedications',
           tags: ['medications'],
           summary:
             'Search UK-authorised veterinary medicines by name or active substance (VMD Product Information Database, Open Government Licence v3.0); products for the given species come first',

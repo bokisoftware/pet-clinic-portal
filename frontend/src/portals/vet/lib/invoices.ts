@@ -1,5 +1,5 @@
-import type { InvoiceStatus } from '../../../api/billing';
-import type { Tone } from '../../../lib/status';
+import type { InvoiceStatus } from '../../../api/generated/billing';
+import type { Tone } from '../../../lib/status.types';
 
 const INVOICE_TONE: Record<InvoiceStatus, Tone> = {
   draft: 'neutral',
@@ -22,3 +22,5 @@ export function invoiceStatusTone(status: InvoiceStatus): Tone {
 export function invoiceStatusLabel(status: InvoiceStatus): string {
   return INVOICE_LABEL[status];
 }
+
+export const BILLING_PAGE_SIZE = 50;

@@ -5,18 +5,14 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import { useUpdateProfile } from '../../api/hooks/useAccount';
-import type { Me } from '../../api/types';
-import { DATE_ORDERS, type DateOrder, type HourCycle } from '../../lib/regional';
+import { useMutation } from '@tanstack/react-query';
+import { updateMeMutation } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { updateSessionUser } from '../../auth/store';
+import type { Me } from '../../api/generated/portal';
+import { DATE_ORDERS } from '../../lib/regional';
 import { useSaveBarForm } from '../../lib/saveBarForm';
 import { SettingsSection } from '../SettingsSection';
-
-type Props = {
-  preferences: Me['preferences'];
-  defaultTimeZone?: string | undefined;
-};
-
-type Values = { timeZone: string; dateOrder: DateOrder | ''; hourCycle: HourCycle | '' };
+import type { Props, Values } from './RegionalSection.types';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
@@ -29,7 +25,7 @@ function toValues(preferences: Me['preferences']): Values {
 }
 
 export function RegionalSection({ preferences, defaultTimeZone }: Props) {
-  const update = useUpdateProfile();
+  const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });
   const form = useForm<Values>({ defaultValues: toValues(preferences) });
   const zoneOptions = useMemo(() => ['', ...TIME_ZONES], []);
   const showsTimeZone = defaultTimeZone !== undefined;
@@ -40,10 +36,12 @@ export function RegionalSection({ preferences, defaultTimeZone }: Props) {
 
   useSaveBarForm('regional', form, async (values) => {
     await update.mutateAsync({
-      preferences: {
-        ...(showsTimeZone ? { timeZone: values.timeZone || null } : {}),
-        dateOrder: values.dateOrder || null,
-        hourCycle: values.hourCycle || null,
+      body: {
+        preferences: {
+          ...(showsTimeZone ? { timeZone: values.timeZone || null } : {}),
+          dateOrder: values.dateOrder || null,
+          hourCycle: values.hourCycle || null,
+        },
       },
     });
   });

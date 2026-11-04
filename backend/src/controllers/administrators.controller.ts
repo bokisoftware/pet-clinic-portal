@@ -19,6 +19,7 @@ export function administratorsController(service: AdministratorsService): Fastif
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'listAdministrators',
           tags: ['admin'],
           summary: 'Everyone with admin access: admin accounts and vets who are also administrators',
           ...secured,
@@ -33,6 +34,7 @@ export function administratorsController(service: AdministratorsService): Fastif
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'addAdministrator',
           tags: ['admin'],
           summary: 'Give a vet admin access, by email',
           ...secured,
@@ -49,6 +51,7 @@ export function administratorsController(service: AdministratorsService): Fastif
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'removeAdministrator',
           tags: ['admin'],
           summary: 'Take admin access away from a vet (never the last administrator)',
           ...secured,

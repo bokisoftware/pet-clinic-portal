@@ -8,14 +8,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
 import { errorMessage } from '../../../../../api/client';
-
-type Props = {
-  open: boolean;
-  amount: string;
-  busy: boolean;
-  onPay: () => Promise<void>;
-  onClose: () => void;
-};
+import type { Props } from './PayDialog.types';
 
 export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);

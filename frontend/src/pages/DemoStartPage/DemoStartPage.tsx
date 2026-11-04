@@ -7,13 +7,15 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, Navigate, useNavigate } from 'react-router';
 import { errorMessage } from '../../api/client';
-import { useDemoConfig } from '../../api/hooks/useDemo';
+import { useQuery } from '@tanstack/react-query';
+import { getDemoConfigOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
 import { PublicPage } from '../../components/PublicPage';
+import type { Step } from './DemoStartPage.types';
 
-const STEPS: { title: string; body: string }[] = [
+const STEPS: Step[] = [
   {
     title: 'You start as the vet',
     body: 'You are Dr. Mary Johnson, who runs the clinic. A short tour shows where everything is.',
@@ -33,7 +35,7 @@ const STEPS: { title: string; body: string }[] = [
 ];
 
 export function DemoStartPage() {
-  const config = useDemoConfig();
+  const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
   const { status, user, startDemo } = useAuth();
   const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function DemoStartPage() {
   const facts = [
     {
       title: 'A clinic of your own',
-      body: 'You get acceess to two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
+      body: 'You get access to two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
     },
     {
       title: `Yours for ${leaseHours} hours`,

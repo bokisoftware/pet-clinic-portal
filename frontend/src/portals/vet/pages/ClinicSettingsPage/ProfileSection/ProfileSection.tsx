@@ -5,11 +5,11 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
-import type { StaffDetail, UpdateStaffInput } from '../../../../../api/types';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
-
-type Values = { displayName: string; specialties: string[] };
+import { bodyResolver } from '../../../../../lib/bodyResolver';
+import { zUpdateStaffMemberBody } from '../../../../../api/generated/portal/zod.gen';
+import type { Values, Props } from './ProfileSection.types';
 
 const COMMON_SPECIALTIES = [
   'general',
@@ -22,11 +22,13 @@ const COMMON_SPECIALTIES = [
   'ophthalmology',
 ];
 
-type Props = { me: StaffDetail; onSave: (patch: UpdateStaffInput) => Promise<void> };
-
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({
     defaultValues: { displayName: me.displayName, specialties: me.specialties },
+    resolver: bodyResolver(zUpdateStaffMemberBody, (values) => ({
+      displayName: values.displayName.trim(),
+      specialties: values.specialties,
+    })),
   });
 
   useEffect(() => {
@@ -42,7 +44,6 @@ export function ProfileSection({ me, onSave }: Props) {
       <Controller
         name="displayName"
         control={form.control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}

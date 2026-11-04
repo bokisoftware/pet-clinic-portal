@@ -8,12 +8,15 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import type { SignupInput } from '../../api/hooks/useAuthApi';
+import type { SignUpClinicBody } from '../../api/generated/portal';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { applyServerErrors } from '../../lib/saveBarForm';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zSignUpClinicBody } from '../../api/generated/portal/zod.gen';
+import type { TextFieldExtra } from './SignupPage.types';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
@@ -21,10 +24,20 @@ function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+function trimmed(values: SignUpClinicBody): SignUpClinicBody {
+  return {
+    ...values,
+    clinicName: values.clinicName.trim(),
+    address: values.address.trim(),
+    displayName: values.displayName.trim(),
+    email: values.email.trim(),
+  };
+}
+
 export function SignupPage() {
   const { signup } = useAuth();
   const navigate = useNavigate();
-  const form = useForm<SignupInput>({
+  const form = useForm<SignUpClinicBody>({
     defaultValues: {
       clinicName: '',
       address: '',
@@ -33,35 +46,22 @@ export function SignupPage() {
       email: '',
       password: '',
     },
+    resolver: bodyResolver(zSignUpClinicBody, trimmed),
   });
 
-  async function submit(values: SignupInput) {
+  async function submit(values: SignUpClinicBody) {
     try {
-      const me = await signup({
-        ...values,
-        clinicName: values.clinicName.trim(),
-        address: values.address.trim(),
-        displayName: values.displayName.trim(),
-        email: values.email.trim(),
-      });
+      const me = await signup(trimmed(values));
       void navigate(homeFor(me), { replace: true });
     } catch (error) {
       applyServerErrors(form, error);
     }
   }
 
-  const text = (
-    name: keyof SignupInput,
-    label: string,
-    extra: { type?: string; autoComplete?: string } = {},
-  ) => (
+  const text = (name: keyof SignUpClinicBody, label: string, extra: TextFieldExtra = {}) => (
     <Controller
       name={name}
       control={form.control}
-      rules={{
-        required: `${label} is required`,
-        ...(name === 'password' ? { minLength: { value: 8, message: 'At least 8 characters' } } : {}),
-      }}
       render={({ field, fieldState }) => (
         <TextField
           {...field}

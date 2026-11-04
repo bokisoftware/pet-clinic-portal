@@ -2,10 +2,10 @@ import './PrivacyPage.css';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { useDemoConfig } from '../../api/hooks/useDemo';
 import { PublicPage } from '../../components/PublicPage';
-
-type Section = { title: string; body: string[] };
+import { useQuery } from '@tanstack/react-query';
+import { getDemoConfigOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { type Section } from './PrivacyPage.types';
 
 function sections(humanCheck: boolean): Section[] {
   return [
@@ -45,7 +45,7 @@ function sections(humanCheck: boolean): Section[] {
 }
 
 export function PrivacyPage() {
-  const config = useDemoConfig();
+  const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
   const humanCheck = Boolean(config.data?.turnstileSiteKey);
   return (
     <PublicPage className="privacy-page" testId="privacy-page" width="md" layout="document">

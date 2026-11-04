@@ -7,12 +7,18 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.routing import APIRoute
 
 from petportal_shared.errors import install_error_handlers
 from petportal_shared.logging_setup import configure_logging
 from petportal_shared.telemetry import start_telemetry
 
 type Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
+
+
+def operation_id(route: APIRoute) -> str:
+    head, *rest = route.name.split("_")
+    return head + "".join(part.capitalize() for part in rest)
 
 
 def service_app(
@@ -27,6 +33,7 @@ def service_app(
         openapi_url=f"{api_prefix}/openapi.json",
         docs_url=f"{api_prefix}/docs",
         redoc_url=None,
+        generate_unique_id_function=operation_id,
     )
     install_error_handlers(app)
     if telemetry is not None:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AnalyticsKpi } from '../../../../api/types';
+import type { Kpi } from '../../../../api/generated/portal';
 import {
   changeTone,
   formatChange,
@@ -11,7 +11,7 @@ import {
   periodLabel,
 } from './dashboardFormat';
 
-const kpi: AnalyticsKpi = {
+const kpi: Kpi = {
   id: 'appointments',
   label: 'Appointments',
   unit: 'count',

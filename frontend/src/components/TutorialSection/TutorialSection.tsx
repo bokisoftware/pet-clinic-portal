@@ -2,10 +2,9 @@ import './TutorialSection.css';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import TourIcon from '@mui/icons-material/TourOutlined';
-import { requestTour, type TourPortal } from '../../lib/tours';
+import { requestTour } from '../../lib/tours';
 import { SettingsSection } from '../SettingsSection';
-
-type Props = { portal: TourPortal };
+import type { Props } from './TutorialSection.types';
 
 export function TutorialSection({ portal }: Props) {
   return (

@@ -2,12 +2,11 @@ import './ClinicDetailPage.css';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { useParams } from 'react-router';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
-import type { Clinic } from '../../../../api/types';
+import type { Clinic } from '../../../../api/generated/portal';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { ObjectHeader } from '../../../../components/ObjectHeader';
-import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader.types';
 import { SaveBar } from '../../../../components/SaveBar';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar } from '../../../../components/TabBar';
@@ -19,6 +18,8 @@ import { OverviewTab } from './OverviewTab';
 import { PatientsTab } from './PatientsTab';
 import { SettingsTab } from './SettingsTab';
 import { TeamTab } from './TeamTab';
+import { useQuery } from '@tanstack/react-query';
+import { listAllClinicsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const TABS = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
@@ -47,7 +48,7 @@ function factsOf(clinic: Clinic): ObjectFact[] {
 export function ClinicDetailPage() {
   const { clinicId: clinicParam = '' } = useParams();
   const clinicId = toUuid(clinicParam);
-  const clinics = useAdminClinics();
+  const clinics = useQuery(listAllClinicsOptions());
   const tab = useTab(TABS);
   const clinic = clinics.data?.find((c) => c.id === clinicId);
 

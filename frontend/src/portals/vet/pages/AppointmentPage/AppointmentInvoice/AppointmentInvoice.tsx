@@ -1,21 +1,25 @@
 import './AppointmentInvoice.css';
 import { useEffect } from 'react';
 import Paper from '@mui/material/Paper';
-import { useInvoice, usePetInvoices } from '../../../../../api/hooks/useInvoices';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { InvoiceView } from '../../../components/InvoiceView';
-
-type Props = { appointmentId: string; petId: string };
+import { useQuery } from '@tanstack/react-query';
+import { getInvoiceOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
+import { petInvoicesQuery } from '../../../lib/queries';
+import type { Props } from './AppointmentInvoice.types';
 
 const POLL_MS = 3000;
 const POLL_ATTEMPTS = 10;
 
 export function AppointmentInvoice({ appointmentId, petId }: Props) {
-  const invoices = usePetInvoices(petId);
+  const invoices = useQuery(petInvoicesQuery(petId));
   const summary = invoices.data?.find((invoice) => invoice.appointmentId === appointmentId);
-  const invoice = useInvoice(summary?.id ?? null);
+  const invoice = useQuery({
+    ...getInvoiceOptions({ path: { id: summary?.id ?? '' } }),
+    enabled: summary !== undefined,
+  });
   const waiting = invoices.isSuccess && !summary;
   const { refetch } = invoices;
 

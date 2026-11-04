@@ -13,27 +13,19 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import TextField from '@mui/material/TextField';
 import { Link as RouterLink, useParams } from 'react-router';
 import { errorMessage } from '../../../../api/client';
-import { formatDateTime, formatTime } from '../../../../api/format';
-import {
-  useAppointment,
-  useCancelAppointment,
-  useCompleteAppointment,
-  useConfirmAppointment,
-  useNoShowAppointment,
-} from '../../../../api/hooks/useAppointments';
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
-import { usePatient } from '../../../../api/hooks/usePatients';
-import type { Appointment } from '../../../../api/types';
+import { formatDateTime, formatTime } from '../../../../lib/format';
+import type { Appointment } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { ObjectHeader } from '../../../../components/ObjectHeader/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader.types';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
+import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { FileGallery } from '../../../../components/FileGallery';
 import { PdfButton } from '../../../../components/PdfButton';
-import { visitReportPdf } from '../../../../api/hooks/useDocuments';
 import { toUuid } from '../../../../lib/ids';
 import { speciesLabel } from '../../../../lib/pets';
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../lib/status';
@@ -41,8 +33,18 @@ import { AppointmentInvoice } from './AppointmentInvoice';
 import { BriefPanel } from './BriefPanel';
 import { HomeCareSheet } from './HomeCareSheet';
 import { VisitNotesEditor } from './VisitNotesEditor';
-
-type AppointmentTab = 'brief' | 'visit-notes' | 'invoice' | 'files';
+import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  cancelAppointmentMutation,
+  completeAppointmentMutation,
+  confirmAppointmentMutation,
+  getAppointmentOptions,
+  getPatientOptions,
+  markAppointmentNoShowMutation,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getVisitReportPdf } from '../../../../api/generated/documents';
+import type { AppointmentTab } from './AppointmentPage.types';
 
 const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' };
 const NOTES_TAB: TabItem<AppointmentTab> = {
@@ -67,14 +69,17 @@ export function AppointmentPage() {
   const { appointmentId: appointmentParam = '' } = useParams();
   const appointmentId = toUuid(appointmentParam);
   const { user } = useAuth();
-  const appointment = useAppointment(appointmentId);
+  const appointment = useQuery(getAppointmentOptions({ path: { id: appointmentId } }));
   const a = appointment.data;
-  const patient = usePatient(a?.petId);
+  const patient = useQuery({
+    ...getPatientOptions({ path: { id: a?.petId ?? '' } }),
+    enabled: a !== undefined,
+  });
   const timeZone = useClinicTimeZone();
-  const confirm = useConfirmAppointment();
-  const complete = useCompleteAppointment();
-  const noShow = useNoShowAppointment();
-  const cancel = useCancelAppointment();
+  const confirm = useMutation(confirmAppointmentMutation());
+  const complete = useMutation(completeAppointmentMutation());
+  const noShow = useMutation(markAppointmentNoShowMutation());
+  const cancel = useMutation(cancelAppointmentMutation());
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [homeCareOpen, setHomeCareOpen] = useState(false);
@@ -200,7 +205,7 @@ export function AppointmentPage() {
                     label="Visit report"
                     title={`Visit report: ${a.petName}`}
                     filename={`visit-report-${a.petName.toLowerCase()}.pdf`}
-                    load={() => visitReportPdf(a.id)}
+                    load={async () => (await getVisitReportPdf({ path: { appointment_id: a.id } })).data}
                     testId="visit-report-button"
                   />
                 )}
@@ -229,7 +234,7 @@ export function AppointmentPage() {
                   <Button
                     variant="outlined"
                     disabled={busy}
-                    onClick={() => void run(() => noShow.mutateAsync({ id: a.id }))}
+                    onClick={() => void run(() => noShow.mutateAsync({ path: { id: a.id } }))}
                     data-testid="no-show-button"
                   >
                     No-show
@@ -239,7 +244,7 @@ export function AppointmentPage() {
                   <Button
                     variant="contained"
                     disabled={busy}
-                    onClick={() => void run(() => confirm.mutateAsync({ id: a.id }))}
+                    onClick={() => void run(() => confirm.mutateAsync({ path: { id: a.id } }))}
                     data-testid="confirm-button"
                   >
                     Confirm
@@ -249,7 +254,7 @@ export function AppointmentPage() {
                   <Button
                     variant="contained"
                     disabled={busy}
-                    onClick={() => void run(() => complete.mutateAsync({ id: a.id }))}
+                    onClick={() => void run(() => complete.mutateAsync({ path: { id: a.id } }))}
                     data-testid="complete-button"
                   >
                     Complete
@@ -334,7 +339,7 @@ export function AppointmentPage() {
                 disabled={!cancelReason.trim() || busy}
                 onClick={() =>
                   void run(async () => {
-                    await cancel.mutateAsync({ id: a.id, reason: cancelReason.trim() });
+                    await cancel.mutateAsync({ path: { id: a.id }, body: { reason: cancelReason.trim() } });
                     setCancelOpen(false);
                   })
                 }

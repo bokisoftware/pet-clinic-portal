@@ -1,5 +1,4 @@
 import './VetShell.css';
-import { useClinic } from '../../../api/hooks/useClinics';
 import { useAuth } from '../../../auth/useAuth';
 import ScheduleIcon from '@mui/icons-material/CalendarMonthOutlined';
 import PatientsIcon from '@mui/icons-material/PetsOutlined';
@@ -8,13 +7,22 @@ import TodayIcon from '@mui/icons-material/TodayOutlined';
 import BillingIcon from '@mui/icons-material/ReceiptLongOutlined';
 import InboxIcon from '@mui/icons-material/InboxOutlined';
 import CampaignsIcon from '@mui/icons-material/CampaignOutlined';
-import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations';
 import { AppShell } from '../../../components/AppShell';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getClinicOptions,
+  getUnreadConversationCountOptions,
+} from '../../../api/generated/portal/@tanstack/react-query.gen';
+import { useConversationUpdates } from '../../../realtime/useConversationUpdates';
 
 export function VetShell() {
   const { user } = useAuth();
-  const clinic = useClinic(user?.clinicSlug ?? undefined);
-  const unread = useUnreadConversations();
+  const clinicSlug = user?.clinicSlug ?? '';
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
+  const unread = useQuery(getUnreadConversationCountOptions());
   useConversationUpdates();
   return (
     <div className="vet-shell">

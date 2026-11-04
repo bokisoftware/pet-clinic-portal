@@ -23,6 +23,8 @@ x-web-dev-volumes: &web-dev-volumes
     - ./frontend/public:/app/public
     - ./frontend/index.html:/app/index.html
     - ./frontend/vite.config.ts:/app/vite.config.ts
+    - ./frontend/openapi-ts.config.ts:/app/openapi-ts.config.ts
+    - ./frontend/scripts:/app/scripts
     - ./frontend/tsconfig.json:/app/tsconfig.json
     - ./frontend/tsconfig.app.json:/app/tsconfig.app.json
     - ./frontend/tsconfig.node.json:/app/tsconfig.node.json
@@ -44,12 +46,23 @@ services:
     environment:
       NODE_ENV: development
       LOG_LEVEL: debug
+      DEMO_ADMIN_ACCOUNT: "true"
 
   api-dev:
     <<: *api-dev-volumes
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+      DEMO_ADMIN_ACCOUNT: "true"
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${API_DEV_PORT:-7402}:3000"
       - "127.0.0.1:${INSPECT_PORT:-7403}:9229"
+
+  openapi-watch:
+    <<: *api-dev-volumes
+
+  client-watch:
+    <<: *web-dev-volumes
 
   web-dev:
     <<: *web-dev-volumes
@@ -61,7 +74,6 @@ services:
       VITE_CAMPAIGNS_PROXY: "http://campaigns:8080"
       VITE_INSIGHTS_PROXY: "http://insights:8000"
       VITE_DOCUMENTS_PROXY: "http://documents:8000"
-      VITE_DEMO_ADMIN: "true"
       VITE_HMR_CLIENT_PORT: "${WEB_DEV_PORT:-7401}"
 
   migrate:
@@ -78,7 +90,6 @@ services:
     build: { target: dev }
     <<: *web-dev-volumes
     environment:
-      VITE_DEMO_ADMIN: "true"
 
   campaigns:
     environment:

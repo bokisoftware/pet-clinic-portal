@@ -17,10 +17,10 @@ public static class PriceListEndpoints
         ArgumentNullException.ThrowIfNull(api);
         var priceList = api.MapGroup("/price-list").WithTags("Price list");
         priceList.MapGet("/", GetPriceListAsync)
-            .WithName("GetPriceList")
+            .WithName("getPriceList")
             .RequireAuthorization(BillingPolicies.ClinicReporting);
         priceList.MapPut("/", ReplacePriceListAsync)
-            .WithName("ReplacePriceList")
+            .WithName("replacePriceList")
             .RequireAuthorization(BillingPolicies.ClinicStaff);
         return api;
     }

@@ -8,11 +8,14 @@ export const AdministratorResponse = Type.Object(
     email: Type.String(),
     clinicId: Nullable(Id),
   },
-  { $id: 'Administrator' },
+  { title: 'Administrator' },
 );
 
 export const AdministratorListResponse = Type.Array(AdministratorResponse);
 
-export const GrantAdministratorBody = Type.Object({
-  email: Type.String({ format: 'email', maxLength: 254 }),
-});
+export const GrantAdministratorBody = Type.Object(
+  {
+    email: Type.String({ format: 'email', maxLength: 254 }),
+  },
+  { title: 'AddAdministratorBody' },
+);

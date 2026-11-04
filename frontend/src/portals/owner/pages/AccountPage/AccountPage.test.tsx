@@ -1,12 +1,18 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Me } from '../../../../api/types';
+import type { Me } from '../../../../api/generated/portal';
 import { clearSession, getAuthState, setSession } from '../../../../auth/store';
 import { clinic, ownerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { AccountPage } from './AccountPage';
+import {
+  handleChangePassword,
+  handleGetClinic,
+  handleGetMe,
+  handleUpdateMe,
+} from '../../../../api/generated/portal/msw.gen';
 
 const renderAccount = () =>
   renderRoute(<AccountPage />, { path: '/portal/:clinicSlug/account', route: '/portal/north-paws/account' });
@@ -30,15 +36,15 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
     patches = [];
     passwords = [];
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/me', () => HttpResponse.json(me)),
-      http.patch('/api/v1/me', async ({ request }) => {
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleGetMe(() => HttpResponse.json(me)),
+      handleUpdateMe(async ({ request }) => {
         const body = (await request.json()) as Partial<Me>;
         patches.push(body);
         me = { ...me, ...body };
         return HttpResponse.json(me);
       }),
-      http.post('/api/v1/me/password', async ({ request }) => {
+      handleChangePassword(async ({ request }) => {
         passwords.push(await request.json());
         return HttpResponse.json({ accessToken: 'renewed', user: me });
       }),
@@ -101,7 +107,7 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
   it('puts server field errors on the field and other failures in an alert', async () => {
     let attempt = 0;
     server.use(
-      http.patch('/api/v1/me', () => {
+      handleUpdateMe(() => {
         attempt++;
         return attempt === 1
           ? fieldError('phone', 'Not a phone number')
@@ -145,7 +151,7 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
   it('shows a wrong current password on the field and other failures as a message', async () => {
     let attempt = 0;
     server.use(
-      http.post('/api/v1/me/password', () => {
+      handleChangePassword(() => {
         attempt++;
         return attempt === 1
           ? fieldError('currentPassword', 'Current password is wrong')
@@ -166,11 +172,7 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when the account cannot be loaded', async () => {
-    server.use(
-      http.get('/api/v1/me', () =>
-        HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleGetMe(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })));
     renderAccount();
     expect(await screen.findByText('Your account could not be loaded.')).toBeInTheDocument();
   });

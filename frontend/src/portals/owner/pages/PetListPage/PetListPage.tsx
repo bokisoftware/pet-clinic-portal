@@ -7,14 +7,18 @@ import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import SearchIcon from '@mui/icons-material/Search';
 import { useSearchParams } from 'react-router';
-import { useCreatePet, usePets } from '../../../../api/hooks/usePets';
-import type { Pet } from '../../../../api/types';
+import type { Pet } from '../../../../api/generated/portal';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PetFormDialog } from '../../../../components/PetFormDialog';
 import { PetCard } from '../../components/PetCard';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import {
+  listPetsOptions,
+  createPetMutation,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const SEARCH_FROM = 7;
 
@@ -26,8 +30,8 @@ function matches(pet: Pet, needle: string): boolean {
 }
 
 export function PetListPage() {
-  const pets = usePets();
-  const createPet = useCreatePet();
+  const pets = useQuery(listPetsOptions());
+  const createPet = useMutation(createPetMutation());
   const [adding, setAdding] = useState(false);
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
@@ -105,7 +109,7 @@ export function PetListPage() {
         open={adding}
         onClose={() => setAdding(false)}
         onSubmit={async (values) => {
-          await createPet.mutateAsync(values);
+          await createPet.mutateAsync({ body: values });
         }}
       />
     </Box>

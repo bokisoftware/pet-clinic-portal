@@ -31,6 +31,6 @@ which also document the rule in the OpenAPI output, and the audit checks for tho
 
 ## Consequences
 
-- Generated files (`frontend/src/api/client.generated.ts`) keep the comments their generator
+- Generated files (`frontend/src/api/generated/`) keep the comments their generator
   writes; they are excluded from linting.
 - A reviewer who wants an explanation asks for a better name or an ADR, not a comment.

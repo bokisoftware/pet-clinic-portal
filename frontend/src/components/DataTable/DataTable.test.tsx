@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setPhone } from '../../test-utils/media';
 import { renderRoute } from '../../test-utils/router';
 import { DataTable } from '.';
-import { compareValues, type Column } from './DataTable';
-
-type Pet = { id: string; name: string; age: number };
+import { compareValues } from './DataTable';
+import type { Column } from './DataTable.types';
+import type { Pet } from './DataTable.test.types';
 
 const pets: Pet[] = [
   { id: 'p1', name: 'Max', age: 7 },

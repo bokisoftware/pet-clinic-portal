@@ -14,11 +14,8 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate, useSearchParams } from 'react-router';
-import { dateIsoIn } from '../../../../api/format';
-import { useAppointments } from '../../../../api/hooks/useAppointments';
-import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics';
-import { useNoShowRisk } from '../../../../api/hooks/useNoShowRisk';
-import type { Appointment } from '../../../../api/types';
+import { dateIsoIn } from '../../../../lib/format';
+import type { Appointment } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -27,10 +24,18 @@ import { toShortId } from '../../../../lib/ids';
 import { dateTimeFormat } from '../../../../lib/regional';
 import { VetBookingDialog } from '../../components/VetBookingDialog';
 import { AgendaList } from './AgendaList';
-import type { Scope, View } from './calendar';
+import type { Scope, View } from './calendar.types';
 import { CalendarGrid } from './CalendarGrid';
-import type { CalendarColumn } from './CalendarGrid/CalendarGrid';
+import type { CalendarColumn } from './CalendarGrid/CalendarGrid.types';
 import { usePhone } from '../../../../lib/usePhone';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  getClinicOptions,
+  listAppointmentsOptions,
+  listClinicStaffOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { appointmentRisksQuery } from '../../lib/queries';
+import type { CalendarWindow } from './SchedulePage.types';
 
 export function localDateIso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -48,7 +53,7 @@ function weekStart(dateIso: string): string {
   return shiftDays(dateIso, -offset);
 }
 
-export function windowFor(view: View, dateIso: string): { from: string; to: string; days: string[] } {
+export function windowFor(view: View, dateIso: string): CalendarWindow {
   const start = view === 'day' ? dateIso : weekStart(dateIso);
   const count = view === 'day' ? 1 : 7;
   const days = Array.from({ length: count }, (_, i) => shiftDays(start, i));
@@ -94,18 +99,30 @@ export function SchedulePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [booking, setBooking] = useState(false);
-  const clinic = useClinic(user?.clinicSlug ?? undefined);
-  const staff = useClinicStaff(user?.clinicSlug ?? undefined);
+  const clinicSlug = user?.clinicSlug ?? '';
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
+  const staff = useQuery({
+    ...listClinicStaffOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
   const timeZone = clinic.data?.timezone;
   const today = dateIsoIn(new Date().toISOString(), timeZone);
   const date = params.get('date') ?? today;
   const range = windowFor(view, date);
-  const appointments = useAppointments({ mine: scope === 'mine', from: range.from, to: range.to });
+  const appointments = useQuery({
+    ...listAppointmentsOptions({ query: { mine: scope === 'mine', from: range.from, to: range.to } }),
+    placeholderData: keepPreviousData,
+  });
   const visible = (appointments.data ?? []).filter((a) =>
     range.days.includes(dateIsoIn(a.startsAt, timeZone)),
   );
-  const risks = useNoShowRisk(
-    visible.filter((a) => isOpen(a) && Date.parse(a.startsAt) > Date.now()).map((a) => a.id),
+  const risks = useQuery(
+    appointmentRisksQuery(
+      visible.filter((a) => isOpen(a) && Date.parse(a.startsAt) > Date.now()).map((a) => a.id),
+    ),
   );
 
   function set(changes: Record<string, string | null>) {

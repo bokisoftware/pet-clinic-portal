@@ -1,3 +1,4 @@
+import type { Point } from './chartScale.types';
 export const CHART_HEIGHT = 180;
 export const MARGIN = { top: 8, right: 8, bottom: 24, left: 44 } as const;
 
@@ -25,6 +26,6 @@ export function labelEvery(count: number, width: number, minGap = 44): number {
   return Math.max(1, Math.ceil((count * minGap) / width));
 }
 
-export function linePath(points: readonly { x: number; y: number }[]): string {
+export function linePath(points: readonly Point[]): string {
   return points.map((p, index) => `${index === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 }

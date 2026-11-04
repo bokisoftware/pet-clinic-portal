@@ -5,9 +5,14 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from documents.pdf.builders import TemplateKind
+from documents.pdf.builders import TemplateKind, TemplateSection
 from documents.pdf.render import DEFAULT_ACCENT
 from documents.pdf.snippets import MAX_SNIPPET_CHARS
+
+type ServiceStatus = Literal["ok", "degraded", "down"]
+type DatabaseStatus = Literal["up", "down"]
+type FileKind = Literal["image", "pdf", "dicom"]
+type UploaderRole = Literal["owner", "vet"]
 
 
 class CamelModel(BaseModel):
@@ -23,8 +28,8 @@ class KafkaHealth(CamelModel):
 
 
 class HealthResponse(CamelModel):
-    status: Literal["ok", "degraded", "down"]
-    database: Literal["up", "down"]
+    status: ServiceStatus
+    database: DatabaseStatus
     kafka: KafkaHealth
 
 
@@ -48,11 +53,11 @@ class StoredFileResponse(CamelModel):
     title: str
     filename: str
     content_type: str
-    kind: Literal["image", "pdf", "dicom"]
+    kind: FileKind
     size_bytes: int
     has_preview: bool
     uploaded_by_user_id: UUID
-    uploaded_by_role: Literal["owner", "vet"]
+    uploaded_by_role: UploaderRole
     created_at: datetime
     dicom: DicomSummary | None
 
@@ -70,6 +75,8 @@ class LetterheadBody(CamelModel):
 
 
 class LetterheadResponse(LetterheadBody):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     has_logo: bool
 
 
@@ -81,7 +88,7 @@ class TemplateBody(CamelModel):
     is_default: bool = False
     intro: str = Field(default="", max_length=MAX_SNIPPET_CHARS)
     closing: str = Field(default="", max_length=MAX_SNIPPET_CHARS)
-    sections: list[str] = Field(min_length=1, max_length=12)
+    sections: list[TemplateSection] = Field(min_length=1, max_length=12)
 
 
 class TemplatePatch(CamelModel):
@@ -91,7 +98,7 @@ class TemplatePatch(CamelModel):
     is_default: bool | None = None
     intro: str | None = Field(default=None, max_length=MAX_SNIPPET_CHARS)
     closing: str | None = Field(default=None, max_length=MAX_SNIPPET_CHARS)
-    sections: list[str] | None = Field(default=None, min_length=1, max_length=12)
+    sections: list[TemplateSection] | None = Field(default=None, min_length=1, max_length=12)
 
 
 class TemplateResponse(CamelModel):
@@ -102,4 +109,4 @@ class TemplateResponse(CamelModel):
     is_default: bool
     intro: str
     closing: str
-    sections: list[str]
+    sections: list[TemplateSection]

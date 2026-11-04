@@ -4,13 +4,10 @@ import CardActionArea from '@mui/material/CardActionArea';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link, useParams } from 'react-router';
-import type { Pet } from '../../../../api/types';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { toShortId } from '../../../../lib/ids';
-import { describeAge, sexLabel } from '../../../../lib/pets';
-import { speciesLabel } from '../../../../lib/pets';
-
-type Props = { pet: Pet };
+import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
+import type { Props } from './PetCard.types';
 
 export function PetCard({ pet }: Props) {
   const { clinicSlug = '' } = useParams();

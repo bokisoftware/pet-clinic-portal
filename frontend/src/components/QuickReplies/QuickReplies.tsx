@@ -3,12 +3,19 @@ import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { useQuickReplies } from '../../api/hooks/useConversations';
-
-type Props = { conversationId: string; lastMessageId: string; onPick: (text: string) => void };
+import { useQuery } from '@tanstack/react-query';
+import { suggestQuickReplies } from '../../api/generated/portal';
+import { MANUAL_REFRESH } from '../../api/queryClient';
+import type { Props } from './QuickReplies.types';
 
 export function QuickReplies({ conversationId, lastMessageId, onPick }: Props) {
-  const { data } = useQuickReplies(conversationId, lastMessageId);
+  const { data } = useQuery({
+    queryKey: ['suggestQuickReplies', conversationId, lastMessageId],
+    queryFn: async () => (await suggestQuickReplies({ path: { id: conversationId } })).data.suggestions,
+    staleTime: Infinity,
+    retry: false,
+    meta: MANUAL_REFRESH,
+  });
   if (!data || data.length === 0) return null;
   return (
     <Stack direction="row" className="quick-replies" data-testid="quick-replies">

@@ -1,54 +1,47 @@
 import { useEffect } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type NotificationPage, type UnreadNotificationCount } from '../api/generated/portal';
 import {
-  type fetchNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-  NOTIFICATIONS_LIST_KEY,
-  NOTIFICATIONS_UNREAD_KEY,
-  useNotificationListQuery,
-  useUnreadCountQuery,
-} from '../api/hooks/useNotificationsApi';
-import { APPOINTMENTS_KEY } from '../api/hooks/useAppointments';
-import { CONVERSATIONS_KEY } from '../api/hooks/useConversations';
-import { PATIENTS_KEY } from '../api/hooks/usePatients';
-import { PETS_KEY } from '../api/hooks/usePets';
-import type { Notification } from '../api/types';
+  getUnreadNotificationCountOptions,
+  getUnreadNotificationCountQueryKey,
+  listNotificationsOptions,
+  listNotificationsQueryKey,
+  markAllNotificationsReadMutation,
+  markNotificationReadMutation,
+} from '../api/generated/portal/@tanstack/react-query.gen';
+import { NO_REFRESH, refreshServerData } from '../api/queryClient';
 import { useAuth } from '../auth/useAuth';
 import { socket } from './socket';
+import type { NotificationPush } from './useNotifications.types';
 
-type ListPage = Awaited<ReturnType<typeof fetchNotifications>>;
+const LIST = { query: { limit: 20 } };
 
 export function useNotifications() {
   const { status } = useAuth();
   const enabled = status === 'authenticated';
   const queryClient = useQueryClient();
-  const list = useNotificationListQuery(enabled);
-  const unread = useUnreadCountQuery(enabled);
+  const list = useQuery({ ...listNotificationsOptions(LIST), enabled });
+  const unread = useQuery({ ...getUnreadNotificationCountOptions(), enabled });
 
   useEffect(() => {
     if (!enabled) return;
-    const onNew = ({ notification }: { notification: Notification }) => {
-      queryClient.setQueryData<ListPage>(NOTIFICATIONS_LIST_KEY, (page) =>
+    const onNew = ({ notification }: NotificationPush) => {
+      queryClient.setQueryData<NotificationPage>(listNotificationsQueryKey(LIST), (page) =>
         page
           ? { ...page, items: [notification, ...page.items.filter((n) => n.id !== notification.id)] }
           : page,
       );
-      if (notification.kind.startsWith('appointment.'))
-        void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
-      if (notification.kind === 'message.received')
-        void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
-      if (notification.kind === 'record.created') {
-        void queryClient.invalidateQueries({ queryKey: PETS_KEY });
-        void queryClient.invalidateQueries({ queryKey: PATIENTS_KEY });
-      }
+      void refreshServerData(queryClient, [
+        listNotificationsQueryKey(),
+        getUnreadNotificationCountQueryKey(),
+      ]);
     };
-    const onCount = ({ count }: { count: number }) => {
-      queryClient.setQueryData(NOTIFICATIONS_UNREAD_KEY, { count });
+    const onCount = ({ count }: UnreadNotificationCount) => {
+      queryClient.setQueryData(getUnreadNotificationCountQueryKey(), { count });
     };
     const onConnect = () => {
-      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_LIST_KEY });
-      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_UNREAD_KEY });
+      void queryClient.invalidateQueries({ queryKey: listNotificationsQueryKey() });
+      void queryClient.invalidateQueries({ queryKey: getUnreadNotificationCountQueryKey() });
     };
     socket.on('notification:new', onNew);
     socket.on('notification:unread-count', onCount);
@@ -61,21 +54,23 @@ export function useNotifications() {
   }, [enabled, queryClient]);
 
   const markRead = useMutation({
-    mutationFn: markNotificationRead,
+    ...markNotificationReadMutation(),
+    meta: NO_REFRESH,
     onSuccess: (updated) => {
-      queryClient.setQueryData<ListPage>(NOTIFICATIONS_LIST_KEY, (page) =>
+      queryClient.setQueryData<NotificationPage>(listNotificationsQueryKey(LIST), (page) =>
         page ? { ...page, items: page.items.map((n) => (n.id === updated.id ? updated : n)) } : page,
       );
-      return queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_UNREAD_KEY });
+      return queryClient.invalidateQueries({ queryKey: getUnreadNotificationCountQueryKey() });
     },
   });
 
   const markAllRead = useMutation({
-    mutationFn: markAllNotificationsRead,
+    ...markAllNotificationsReadMutation(),
+    meta: NO_REFRESH,
     onSuccess: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_LIST_KEY }),
-        queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_UNREAD_KEY }),
+        queryClient.invalidateQueries({ queryKey: listNotificationsQueryKey() }),
+        queryClient.invalidateQueries({ queryKey: getUnreadNotificationCountQueryKey() }),
       ]),
   });
 

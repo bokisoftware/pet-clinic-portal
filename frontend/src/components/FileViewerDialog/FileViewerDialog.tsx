@@ -15,16 +15,7 @@ import ZoomOutIcon from '@mui/icons-material/ZoomOut';
 import { cssVars } from '../../lib/cssVars';
 import { ErrorState } from '../ErrorState';
 import { usePhone } from '../../lib/usePhone';
-
-type Props = {
-  open: boolean;
-  title: string;
-  subtitle?: string | undefined;
-  kind: 'image' | 'pdf';
-  load: () => Promise<string>;
-  filename: string;
-  onClose: () => void;
-};
+import type { Props } from './FileViewerDialog.types';
 
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3];
 

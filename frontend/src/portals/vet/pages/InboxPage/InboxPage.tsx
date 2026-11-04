@@ -5,12 +5,10 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import {
-  draftReplyRequest,
-  useConversations,
-  useOpenConversation,
-  type InboxFilters,
-} from '../../../../api/hooks/useConversations';
-import type { Conversation } from '../../../../api/types';
+  type Conversation,
+  draftConversationReply,
+  type ListConversationsData,
+} from '../../../../api/generated/portal';
 import { ConversationList } from '../../../../components/ConversationList';
 import { ConversationThread } from '../../../../components/ConversationThread';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -20,6 +18,9 @@ import { PageHeader } from '../../../../components/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { ThreadActions } from './ThreadActions';
 import { usePhone } from '../../../../lib/usePhone';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { listConversationsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { useOpenConversation } from '../../../../lib/useOpenConversation';
 
 const BASE = '/clinic/inbox';
 const URGENCY_RANK = { urgent: 0, soon: 1, routine: 2 };
@@ -45,12 +46,15 @@ export function InboxPage() {
   const mine = params.get('mine') === '1';
   const unreadOnly = params.get('unread') === '1';
   const urgent = params.get('urgent') === '1';
-  const filters: InboxFilters = {
+  const filters: ListConversationsData['query'] = {
     status,
     ...(mine ? { mine } : {}),
     ...(unreadOnly ? { unread: true } : {}),
   };
-  const conversations = useConversations(filters);
+  const conversations = useQuery({
+    ...listConversationsOptions({ query: filters }),
+    placeholderData: keepPreviousData,
+  });
   const { detail, send, sendPhoto } = useOpenConversation(selectedId);
   const search = params.toString();
 
@@ -94,7 +98,9 @@ export function InboxPage() {
         actions={<ThreadActions detail={detail.data} />}
         onSend={send}
         onSendPhoto={sendPhoto}
-        onDraft={() => draftReplyRequest(detail.data.conversation.id)}
+        onDraft={async () =>
+          (await draftConversationReply({ path: { id: detail.data.conversation.id } })).data.draft
+        }
       />
     );
 

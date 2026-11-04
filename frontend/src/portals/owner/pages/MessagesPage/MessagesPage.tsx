@@ -4,10 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import { useNavigate, useParams } from 'react-router';
-import { useConversations, useOpenConversation } from '../../../../api/hooks/useConversations';
-import { useClinic } from '../../../../api/hooks/useClinics';
-import { usePets } from '../../../../api/hooks/usePets';
-import type { Conversation } from '../../../../api/types';
+import type { Conversation } from '../../../../api/generated/portal';
 import { ConversationList } from '../../../../components/ConversationList';
 import { ConversationThread } from '../../../../components/ConversationThread';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -17,15 +14,25 @@ import { NewConversationSheet } from '../../../../components/NewConversationShee
 import { PageHeader } from '../../../../components/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { usePhone } from '../../../../lib/usePhone';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import {
+  listPetsOptions,
+  getClinicOptions,
+  listConversationsOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { useOpenConversation } from '../../../../lib/useOpenConversation';
 
 export function MessagesPage() {
   const { clinicSlug = '', conversationId } = useParams();
   const selectedId = conversationId ? toUuid(conversationId) : undefined;
   const base = `/portal/${clinicSlug}/messages`;
   const navigate = useNavigate();
-  const clinic = useClinic(clinicSlug);
-  const pets = usePets();
-  const conversations = useConversations();
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
+  const pets = useQuery(listPetsOptions());
+  const conversations = useQuery({ ...listConversationsOptions(), placeholderData: keepPreviousData });
   const { detail, send, sendPhoto } = useOpenConversation(selectedId);
   const [writing, setWriting] = useState(false);
   const phone = usePhone();

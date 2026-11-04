@@ -12,10 +12,7 @@ import TextField from '@mui/material/TextField';
 import clsx from 'clsx';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/client';
-import { clinicTimeNote, formatTime, todayIso } from '../../../../api/format';
-import { useCreateAppointment } from '../../../../api/hooks/useAppointments';
-import { useClinicStaff, useClinicTimeZone } from '../../../../api/hooks/useClinics';
-import { usePets } from '../../../../api/hooks/usePets';
+import { clinicTimeNote, formatTime, todayIso } from '../../../../lib/format';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -27,6 +24,14 @@ import { ClinicStaffPicker } from './ClinicStaffPicker';
 import { PetPicker } from './PetPicker';
 import { ReviewStep } from './ReviewStep';
 import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
+import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import {
+  listPetsOptions,
+  createAppointmentMutation,
+  listClinicStaffOptions,
+  getMetaOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const PET = 0;
 const VET = 1;
@@ -38,9 +43,9 @@ export function BookAppointmentPage() {
   const { clinicSlug = '' } = useParams();
   const [search] = useSearchParams();
   const navigate = useNavigate();
-  const pets = usePets();
-  const staff = useClinicStaff(clinicSlug);
-  const create = useCreateAppointment();
+  const pets = useQuery(listPetsOptions());
+  const staff = useQuery(listClinicStaffOptions({ path: { slug: clinicSlug } }));
+  const create = useMutation(createAppointmentMutation());
   const timeZone = useClinicTimeZone();
   const appointmentsUrl = `/portal/${clinicSlug}/appointments`;
 
@@ -48,7 +53,9 @@ export function BookAppointmentPage() {
   const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''));
   const [vetUserId, setVetUserId] = useState<string | undefined>(undefined);
   const [date, setDate] = useState(todayIso());
-  const [durationMinutes, setDuration] = useState(() => durationFrom(search.get('duration')));
+  const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
+  const [chosenDuration, setDuration] = useState<number | null>(null);
+  const durationMinutes = chosenDuration ?? (meta.data ? durationFrom(search.get('duration'), meta.data) : 0);
   const [startsAt, setStartsAt] = useState<string | undefined>(undefined);
   const [reason, setReason] = useState(search.get('reason') ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -63,11 +70,13 @@ export function BookAppointmentPage() {
     setError(null);
     try {
       await create.mutateAsync({
-        petId: chosenPet.id,
-        vetUserId,
-        startsAt,
-        durationMinutes,
-        reason: reason.trim(),
+        body: {
+          petId: chosenPet.id,
+          vetUserId,
+          startsAt,
+          durationMinutes,
+          reason: reason.trim(),
+        },
       });
       void navigate(appointmentsUrl);
     } catch (err) {
@@ -81,7 +90,7 @@ export function BookAppointmentPage() {
     setStartsAt(undefined);
   }
 
-  const loaded = pets.isSuccess && staff.isSuccess;
+  const loaded = pets.isSuccess && staff.isSuccess && meta.isSuccess;
 
   return (
     <Box component="section" className="book-appointment-page" data-testid="book-appointment-page">

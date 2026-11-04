@@ -7,15 +7,22 @@ import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined';
 import AssistantIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import AccountIcon from '@mui/icons-material/PersonOutlineOutlined';
 import MessagesIcon from '@mui/icons-material/MailOutlineOutlined';
-import { useConversationUpdates, useUnreadConversations } from '../../../api/hooks/useConversations';
-import { useClinic } from '../../../api/hooks/useClinics';
 import { AppShell } from '../../../components/AppShell';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getClinicOptions,
+  getUnreadConversationCountOptions,
+} from '../../../api/generated/portal/@tanstack/react-query.gen';
+import { useConversationUpdates } from '../../../realtime/useConversationUpdates';
 
 export function OwnerShell() {
   const { clinicSlug = '' } = useParams();
-  const clinic = useClinic(clinicSlug);
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
   const base = `/portal/${clinicSlug}`;
-  const unread = useUnreadConversations();
+  const unread = useQuery(getUnreadConversationCountOptions());
   useConversationUpdates();
   return (
     <div className="owner-shell">

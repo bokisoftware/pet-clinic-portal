@@ -10,16 +10,8 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import HistoryIcon from '@mui/icons-material/History';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/client';
-import {
-  toChatMessage,
-  useAskAssistant,
-  useAssistantConversation,
-  useAssistantConversations,
-  useDeleteAssistantConversation,
-  type ChatMessage,
-} from '../../../../api/hooks/useAssistant';
-import { usePets } from '../../../../api/hooks/usePets';
-import type { AssistantAnswer, AssistantConversation } from '../../../../api/types';
+import type { ChatMessage, ChatReply, Pending, Failure } from './AssistantPage.types';
+import { threadAfterAnswer, toChatMessage } from './chatMessages';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { DemoWarning } from '../../../../components/DemoWarning';
 import { EmptyState } from '../../../../components/EmptyState';
@@ -32,9 +24,18 @@ import { markScenarioStep } from '../../../../lib/scenarios';
 import { usePhone } from '../../../../lib/usePhone';
 import { AssistantHistory } from './AssistantHistory';
 import { ChatPanel } from './ChatPanel';
-
-type Pending = { key: string; question: string };
-type Failure = { key: string; question: string; message: string };
+import { type AssistantConversation, type AssistantThread } from '../../../../api/generated/portal';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  listPetsOptions,
+  askAssistantMutation,
+  deleteAssistantConversationMutation,
+  getAssistantConversationOptions,
+  getAssistantConversationQueryKey,
+  listAssistantConversationsOptions,
+  listAssistantConversationsQueryKey,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { NO_REFRESH } from '../../../../api/queryClient';
 
 export function AssistantPage() {
   const { clinicSlug = '', conversationId: rawConversationId } = useParams();
@@ -43,13 +44,34 @@ export function AssistantPage() {
   const phone = usePhone();
   const base = `/portal/${clinicSlug}/assistant`;
   const conversationId = rawConversationId ? toUuid(rawConversationId) : undefined;
-  const pets = usePets();
-  const thread = useAssistantConversation(conversationId);
+  const pets = useQuery(listPetsOptions());
+  const queryClient = useQueryClient();
+  const thread = useQuery({
+    ...getAssistantConversationOptions({ path: { id: conversationId ?? '' } }),
+    enabled: conversationId !== undefined,
+  });
   const petId = thread.data?.conversation.petId ?? toUuid(search.get('petId') ?? '');
   const chosen = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0];
-  const history = useAssistantConversations(chosen?.id);
-  const ask = useAskAssistant();
-  const remove = useDeleteAssistantConversation();
+  const history = useQuery({
+    ...listAssistantConversationsOptions({ query: { petId: chosen?.id ?? '' } }),
+    enabled: chosen !== undefined,
+  });
+  const ask = useMutation({
+    ...askAssistantMutation(),
+    meta: NO_REFRESH,
+    onSuccess: (reply, { path, body }) => {
+      queryClient.setQueryData(
+        getAssistantConversationQueryKey({ path: { id: reply.conversationId } }),
+        (current: AssistantThread | undefined) => threadAfterAnswer(current, path.id, body.question, reply),
+      );
+      return queryClient.invalidateQueries({ queryKey: listAssistantConversationsQueryKey() });
+    },
+  });
+  const remove = useMutation({
+    ...deleteAssistantConversationMutation(),
+    onSuccess: (_, { path }) =>
+      queryClient.removeQueries({ queryKey: getAssistantConversationQueryKey({ path }) }),
+  });
   const [pending, setPending] = useState<Pending | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -78,7 +100,10 @@ export function AssistantPage() {
     setFailure(null);
     setPending({ key, question });
     try {
-      const reply = await ask.mutateAsync({ petId: chosen.id, question, conversationId });
+      const reply = await ask.mutateAsync({
+        path: { id: chosen.id },
+        body: conversationId ? { question, conversationId } : { question },
+      });
       markScenarioStep('assistant.asked');
       if (!conversationId) void navigate(`${base}/${toShortId(reply.conversationId)}`, { replace: true });
     } catch (error) {
@@ -90,13 +115,13 @@ export function AssistantPage() {
 
   async function confirmDelete() {
     if (!deleting) return;
-    await remove.mutateAsync(deleting.id);
+    await remove.mutateAsync({ path: { id: deleting.id } });
     if (deleting.id === conversationId)
       void navigate(`${base}?petId=${toShortId(deleting.petId)}`, { replace: true });
     setDeleting(null);
   }
 
-  function onBook(reply: AssistantAnswer) {
+  function onBook(reply: ChatReply) {
     if (!chosen) return;
     const duration = reply.suggestedAppointment?.durationMinutes ?? 30;
     void navigate(

@@ -3,20 +3,23 @@ import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
 import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router';
-import { useClinic } from '../../api/hooks/useClinics';
-import type { LoginCredentials } from '../../api/hooks/useAuthApi';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import type { LoginCredentials } from '../../components/LoginForm/LoginForm.types';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { LoginForm } from '../../components/LoginForm';
-import { ownerDemoAccounts } from '../../lib/demoAccounts';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
 
 export function OwnerLoginPage() {
   const { clinicSlug = '' } = useParams();
-  const clinic = useClinic(clinicSlug);
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
   const { status, user, login } = useAuth();
   const navigate = useNavigate();
 
@@ -53,7 +56,8 @@ export function OwnerLoginPage() {
           <LoginForm
             onSubmit={onSubmit}
             disabled={!clinic.data.isActive}
-            demoAccounts={ownerDemoAccounts(clinicSlug)}
+            demoPortal="owner"
+            clinicSlug={clinicSlug}
           />
           {clinic.data.isActive && (
             <Typography className="hint" variant="body2">

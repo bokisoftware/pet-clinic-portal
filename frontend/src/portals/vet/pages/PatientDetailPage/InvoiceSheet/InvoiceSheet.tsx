@@ -7,19 +7,22 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
-import { useInvoice } from '../../../../../api/hooks/useInvoices';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { InvoiceView } from '../../../components/InvoiceView';
-import { invoicePdf } from '../../../../../api/hooks/useDocuments';
 import { PdfButton } from '../../../../../components/PdfButton';
 import { usePhone } from '../../../../../lib/usePhone';
-
-type Props = { invoiceId: string | null; onClose: () => void };
+import { useQuery } from '@tanstack/react-query';
+import { getInvoiceOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
+import { getInvoicePdf } from '../../../../../api/generated/documents';
+import type { Props } from './InvoiceSheet.types';
 
 export function InvoiceSheet({ invoiceId, onClose }: Props) {
   const phone = usePhone();
-  const invoice = useInvoice(invoiceId);
+  const invoice = useQuery({
+    ...getInvoiceOptions({ path: { id: invoiceId ?? '' } }),
+    enabled: invoiceId !== null,
+  });
 
   return (
     <Dialog
@@ -46,7 +49,7 @@ export function InvoiceSheet({ invoiceId, onClose }: Props) {
             label="PDF"
             title={`Invoice ${invoice.data.number}`}
             filename={`invoice-${invoice.data.number}.pdf`}
-            load={() => invoicePdf(invoiceId)}
+            load={async () => (await getInvoicePdf({ path: { invoice_id: invoiceId } })).data}
             testId="invoice-pdf-button"
           />
         )}

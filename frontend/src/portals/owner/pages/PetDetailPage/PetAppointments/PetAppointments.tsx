@@ -1,15 +1,15 @@
 import './PetAppointments.css';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import { useCancelAppointment } from '../../../../../api/hooks/useAppointments';
-import type { Appointment, Pet } from '../../../../../api/types';
+import type { Appointment } from '../../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { AppointmentTable } from '../../../components/AppointmentTable';
-
-type Props = { pet: Pet; appointments: Appointment[]; timeZone: string | undefined };
+import { useMutation } from '@tanstack/react-query';
+import { cancelAppointmentMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { Props } from './PetAppointments.types';
 
 export function PetAppointments({ pet, appointments, timeZone }: Props) {
-  const cancel = useCancelAppointment();
+  const cancel = useMutation(cancelAppointmentMutation());
   const [cancelling, setCancelling] = useState<Appointment | null>(null);
   const mine = appointments
     .filter((appointment) => appointment.petId === pet.id)
@@ -17,7 +17,7 @@ export function PetAppointments({ pet, appointments, timeZone }: Props) {
 
   async function onConfirmCancel() {
     if (!cancelling) return;
-    await cancel.mutateAsync({ id: cancelling.id });
+    await cancel.mutateAsync({ path: { id: cancelling.id }, body: {} });
     setCancelling(null);
   }
 

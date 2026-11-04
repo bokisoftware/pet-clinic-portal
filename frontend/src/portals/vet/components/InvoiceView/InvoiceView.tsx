@@ -16,30 +16,29 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
-import { formatCents, type InvoiceDetail } from '../../../../api/billing';
+import { formatCents, formatCalendarDate, formatDate } from '../../../../lib/format';
 import { errorMessage } from '../../../../api/client';
-import { formatCalendarDate, formatDate } from '../../../../api/format';
-import {
-  useAddInvoiceLine,
-  useIssueInvoice,
-  useRemoveInvoiceLine,
-  useVoidInvoice,
-} from '../../../../api/hooks/useInvoices';
-import { usePriceList } from '../../../../api/hooks/usePriceList';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { StatusDot } from '../../../../components/StatusDot';
 import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices';
-
-type Props = { invoice: InvoiceDetail; showNumber?: boolean };
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  addInvoiceLineMutation,
+  getPriceListOptions,
+  issueInvoiceMutation,
+  removeInvoiceLineMutation,
+  voidInvoiceMutation,
+} from '../../../../api/generated/billing/@tanstack/react-query.gen';
+import type { DateFact, Props } from './InvoiceView.types';
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
   const isDraft = invoice.status === 'draft';
   const canVoid = invoice.status === 'draft' || invoice.status === 'issued';
-  const prices = usePriceList(isDraft);
-  const addLine = useAddInvoiceLine();
-  const removeLine = useRemoveInvoiceLine();
-  const issue = useIssueInvoice();
-  const voidInvoice = useVoidInvoice();
+  const prices = useQuery({ ...getPriceListOptions(), enabled: isDraft });
+  const addLine = useMutation(addInvoiceLineMutation());
+  const removeLine = useMutation(removeInvoiceLineMutation());
+  const issue = useMutation(issueInvoiceMutation());
+  const voidInvoice = useMutation(voidInvoiceMutation());
   const [code, setCode] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [error, setError] = useState<string | null>(null);
@@ -56,9 +55,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
     }
   }
 
-  const dates: { label: string; value: string }[] = [
-    { label: 'Service date', value: formatCalendarDate(invoice.serviceDate) },
-  ];
+  const dates: DateFact[] = [{ label: 'Service date', value: formatCalendarDate(invoice.serviceDate) }];
   if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) });
   if (invoice.paidAt) dates.push({ label: 'Paid', value: formatDate(invoice.paidAt) });
   if (invoice.voidedAt) dates.push({ label: 'Voided', value: formatDate(invoice.voidedAt) });
@@ -128,7 +125,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
                       disabled={busy}
                       onClick={() =>
                         void run(
-                          () => removeLine.mutateAsync({ invoiceId: invoice.id, lineId: line.id }),
+                          () => removeLine.mutateAsync({ path: { id: invoice.id, lineId: line.id } }),
                           'The line could not be removed.',
                         )
                       }
@@ -163,7 +160,10 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
             event.preventDefault();
             if (!code || !validQuantity) return;
             void run(async () => {
-              await addLine.mutateAsync({ invoiceId: invoice.id, code, quantity: Number(quantity) });
+              await addLine.mutateAsync({
+                path: { id: invoice.id },
+                body: { code, quantity: Number(quantity), description: null, unitPriceCents: null },
+              });
               setCode('');
               setQuantity('1');
             }, 'The line could not be added.');
@@ -228,7 +228,10 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
               variant="contained"
               disabled={busy || invoice.lines.length === 0}
               onClick={() =>
-                void run(() => issue.mutateAsync(invoice.id), 'The invoice could not be issued.')
+                void run(
+                  () => issue.mutateAsync({ path: { id: invoice.id } }),
+                  'The invoice could not be issued.',
+                )
               }
               data-testid="issue-invoice-button"
             >
@@ -244,7 +247,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
         confirmLabel="Void invoice"
         busy={voidInvoice.isPending}
         onConfirm={async () => {
-          await voidInvoice.mutateAsync(invoice.id);
+          await voidInvoice.mutateAsync({ path: { id: invoice.id } });
           setVoiding(false);
         }}
         onClose={() => setVoiding(false)}

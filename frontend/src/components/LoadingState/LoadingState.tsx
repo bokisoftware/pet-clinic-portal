@@ -1,7 +1,6 @@
 import './LoadingState.css';
 import CircularProgress from '@mui/material/CircularProgress';
-
-type Props = { label?: string };
+import type { Props } from './LoadingState.types';
 
 export function LoadingState({ label = 'Loading' }: Props) {
   return (

@@ -1,5 +1,5 @@
 import { within, cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
 import { clinic, vetUser } from '../../../test-utils/fixtures';
@@ -24,6 +24,13 @@ vi.mock('../../../realtime/socket', () => ({
 }));
 
 import { VetShell } from './VetShell';
+import {
+  handleGetClinic,
+  handleGetUnreadConversationCount,
+  handleGetUnreadNotificationCount,
+  handleListNotifications,
+  handleLogOut,
+} from '../../../api/generated/portal/msw.gen';
 
 describe('VetShell', () => {
   let loggedOut = 0;
@@ -34,11 +41,11 @@ describe('VetShell', () => {
     loggedOut = 0;
     setSession('tok', vetUser);
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
-      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
-      http.get('/api/v1/conversations/unread-count', () => HttpResponse.json({ count: 2 })),
-      http.post('/api/v1/auth/logout', () => {
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleListNotifications(() => HttpResponse.json({ items: [], nextCursor: null })),
+      handleGetUnreadNotificationCount(() => HttpResponse.json({ count: 0 })),
+      handleGetUnreadConversationCount(() => HttpResponse.json({ count: 2 })),
+      handleLogOut(() => {
         loggedOut++;
         return HttpResponse.json({ ok: true });
       }),

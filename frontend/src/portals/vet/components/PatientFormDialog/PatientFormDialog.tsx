@@ -7,25 +7,24 @@ import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client';
-import { useClients, useCreateClient } from '../../../../api/hooks/useClients';
-import { useCreatePatient } from '../../../../api/hooks/usePatients';
-import type { Client, CreateClientInput, Patient } from '../../../../api/types';
+import type { AddClientBody } from '../../../../api/generated/portal';
 import { PetFields } from '../../../../components/PetFields';
 import { FormSheet } from '../../../../components/FormSheet';
-import { petFormValues, toPetInput, type PetFormValues } from '../../../../lib/petForm';
+import { petFormValues, toPetInput } from '../../../../lib/petForm';
+import type { PetFormValues } from '../../../../lib/petForm.types';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  addClientMutation,
+  createPatientMutation,
+  listClientsOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { bodyResolver } from '../../../../lib/bodyResolver';
+import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/portal/zod.gen';
+import type { Props, NewClientOption, ClientOption, ClientField } from './PatientFormDialog.types';
 
-type Props = {
-  open: boolean;
-  onClose: () => void;
-  onCreated: (patient: Patient) => void;
-};
+const EMPTY_CLIENT: AddClientBody = { displayName: '', email: '', phone: '' };
 
-type NewClientOption = { newClient: true; inputValue: string };
-type ClientOption = Client | NewClientOption;
-
-const EMPTY_CLIENT: CreateClientInput = { displayName: '', email: '', phone: '' };
-
-const CLIENT_FIELDS: { name: keyof CreateClientInput; label: string; type: string; testId: string }[] = [
+const CLIENT_FIELDS: ClientField[] = [
   { name: 'displayName', label: 'Client name', type: 'text', testId: 'client-name-input' },
   { name: 'email', label: 'Email', type: 'email', testId: 'client-email-input' },
   { name: 'phone', label: 'Phone', type: 'tel', testId: 'client-phone-input' },
@@ -48,11 +47,17 @@ function applyFieldErrors<T extends FieldValues>(form: UseFormReturn<T>, err: un
 }
 
 export function PatientFormDialog({ open, onClose, onCreated }: Props) {
-  const clients = useClients(open);
-  const createClient = useCreateClient();
-  const createPatient = useCreatePatient();
-  const petForm = useForm<PetFormValues>({ defaultValues: petFormValues() });
-  const clientForm = useForm<CreateClientInput>({ defaultValues: EMPTY_CLIENT });
+  const clients = useQuery({ ...listClientsOptions(), enabled: open });
+  const createClient = useMutation(addClientMutation());
+  const createPatient = useMutation(createPatientMutation());
+  const petForm = useForm<PetFormValues>({
+    defaultValues: petFormValues(),
+    resolver: bodyResolver(zCreatePetBody, toPetInput),
+  });
+  const clientForm = useForm<AddClientBody>({
+    defaultValues: EMPTY_CLIENT,
+    resolver: bodyResolver(zAddClientBody),
+  });
   const [client, setClient] = useState<ClientOption | null>(null);
   const [clientError, setClientError] = useState<string | undefined>();
   const [rootError, setRootError] = useState<string | undefined>();
@@ -70,7 +75,7 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
   async function ownerIdFor(option: ClientOption): Promise<string | undefined> {
     if (!isNew(option)) return option.id;
     try {
-      const created = await createClient.mutateAsync(clientForm.getValues());
+      const created = await createClient.mutateAsync({ body: clientForm.getValues() });
       setClient(created);
       return created.id;
     } catch (err) {
@@ -93,7 +98,7 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
     try {
       const ownerId = await ownerIdFor(client);
       if (!ownerId) return;
-      onCreated(await createPatient.mutateAsync({ ownerId, ...toPetInput(petForm.getValues()) }));
+      onCreated(await createPatient.mutateAsync({ body: { ownerId, ...toPetInput(petForm.getValues()) } }));
     } catch (err) {
       if (!applyFieldErrors(petForm, err)) setRootError(errorMessage(err, SAVE_FAILED));
     } finally {
@@ -165,7 +170,6 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
             key={f.name}
             name={f.name}
             control={clientForm.control}
-            rules={{ required: `${f.label} is required` }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}

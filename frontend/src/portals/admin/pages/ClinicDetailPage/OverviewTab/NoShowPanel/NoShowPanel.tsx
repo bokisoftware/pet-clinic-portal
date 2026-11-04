@@ -1,19 +1,25 @@
 import './NoShowPanel.css';
-import { useAdminNoShowStats } from '../../../../../../api/hooks/useAdminInsights';
 import { EmptyState } from '../../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../../components/LoadingState';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicNoShowStats } from '../../../../../../api/generated/insights';
+import { getClinicNoShowStatsQueryKey } from '../../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { nullWhenMissing } from '../nullWhenMissing';
+import type { Props } from './NoShowPanel.types';
 
 function percent(rate: number): string {
   return `${(Math.round(rate * 1000) / 10).toFixed(1)}%`;
 }
 
-type Props = { clinicId: string };
-
 export function NoShowPanel({ clinicId }: Props) {
-  const stats = useAdminNoShowStats(clinicId);
+  const stats = useQuery({
+    queryKey: getClinicNoShowStatsQueryKey({ path: { clinic_id: clinicId } }),
+    queryFn: ({ signal }) =>
+      nullWhenMissing(() => getClinicNoShowStats({ path: { clinic_id: clinicId }, signal })),
+  });
   const data = stats.data;
   const overall = data?.overall.rate;
 

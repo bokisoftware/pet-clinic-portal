@@ -5,34 +5,13 @@
         "version": "0.1.0"
     },
     "paths": {
-        "/health": {
-            "get": {
-                "tags": [
-                    "health"
-                ],
-                "summary": "Liveness and dependency state (no auth)",
-                "operationId": "health_health_get",
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HealthResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/insights/health": {
             "get": {
                 "tags": [
                     "health"
                 ],
                 "summary": "Liveness and dependency state (no auth)",
-                "operationId": "prefixed_health_api_insights_health_get",
+                "operationId": "getHealth",
                 "responses": {
                     "200": {
                         "description": "Successful Response",
@@ -53,7 +32,7 @@
                     "appointments"
                 ],
                 "summary": "No-show probability for appointments (unknown ids are omitted)",
-                "operationId": "appointment_risk_api_insights_appointments_risk_get",
+                "operationId": "listAppointmentRisks",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -82,7 +61,7 @@
                                     "items": {
                                         "$ref": "#/components/schemas/AppointmentRisk"
                                     },
-                                    "title": "Response Appointment Risk Api Insights Appointments Risk Get"
+                                    "title": "Response Listappointmentrisks"
                                 }
                             }
                         }
@@ -146,7 +125,7 @@
                     "pets"
                 ],
                 "summary": "Robust weight trend, anomaly flag and 90-day projection for a pet",
-                "operationId": "pet_weight_trend_api_insights_pets__pet_id__weight_trend_get",
+                "operationId": "getPetWeightTrend",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -244,7 +223,7 @@
                     "clinics"
                 ],
                 "summary": "Appointments per day for the next 28 days with an 80% interval",
-                "operationId": "clinic_forecast_api_insights_clinics__clinic_id__forecast_get",
+                "operationId": "getClinicForecast",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -342,7 +321,7 @@
                     "clinics"
                 ],
                 "summary": "No-show rate overall, by weekday, by lead time and for the last 12 months",
-                "operationId": "clinic_no_show_stats_api_insights_clinics__clinic_id__no_show_stats_get",
+                "operationId": "getClinicNoShowStats",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -440,7 +419,7 @@
                     "clinics"
                 ],
                 "summary": "Active and lapsed clients: seen in the last year, or seen 1-2 years ago with nothing booked",
-                "operationId": "clinic_retention_api_insights_clinics__clinic_id__retention_get",
+                "operationId": "getClinicRetention",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -538,7 +517,7 @@
                     "clinics"
                 ],
                 "summary": "Bookings, visits, no-shows and cancellations per week, and last week's unusual numbers",
-                "operationId": "clinic_weekly_anomalies_api_insights_clinics__clinic_id__weekly_anomalies_get",
+                "operationId": "getClinicWeeklyAnomalies",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -636,7 +615,7 @@
                     "model"
                 ],
                 "summary": "No-show model metadata (latest training run)",
-                "operationId": "model_metadata_api_insights_model_get",
+                "operationId": "getModelMetadata",
                 "responses": {
                     "200": {
                         "description": "Successful Response",
@@ -692,12 +671,12 @@
                     "records"
                 ],
                 "summary": "Turn a PDF or text document into candidate records for the vet to confirm",
-                "operationId": "extract_api_insights_records_extract_post",
+                "operationId": "extractRecords",
                 "requestBody": {
                     "content": {
                         "multipart/form-data": {
                             "schema": {
-                                "$ref": "#/components/schemas/Body_extract_api_insights_records_extract_post"
+                                "$ref": "#/components/schemas/Body_extractRecords"
                             }
                         }
                     },
@@ -805,6 +784,80 @@
     },
     "components": {
         "schemas": {
+            "AllergyCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "allergy",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/AllergyData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "AllergyCandidate"
+            },
+            "AllergyData": {
+                "properties": {
+                    "substance": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "reaction": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ShortText"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "severity": {
+                        "$ref": "#/components/schemas/AllergySeverity",
+                        "default": "moderate"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "substance"
+                ],
+                "title": "AllergyData"
+            },
+            "AllergySeverity": {
+                "type": "string",
+                "enum": [
+                    "mild",
+                    "moderate",
+                    "severe"
+                ]
+            },
+            "AnomalyDirection": {
+                "type": "string",
+                "enum": [
+                    "up",
+                    "down"
+                ]
+            },
+            "AnomalyMetric": {
+                "type": "string",
+                "enum": [
+                    "bookings",
+                    "visits",
+                    "no_shows",
+                    "cancellations"
+                ]
+            },
             "AppointmentRisk": {
                 "properties": {
                     "appointmentId": {
@@ -836,7 +889,7 @@
                 ],
                 "title": "AppointmentRisk"
             },
-            "Body_extract_api_insights_records_extract_post": {
+            "Body_extractRecords": {
                 "properties": {
                     "file": {
                         "type": "string",
@@ -849,7 +902,7 @@
                 "required": [
                     "file"
                 ],
-                "title": "Body_extract_api_insights_records_extract_post"
+                "title": "Body_extractRecords"
             },
             "DailyCountOut": {
                 "properties": {
@@ -869,6 +922,13 @@
                     "count"
                 ],
                 "title": "DailyCountOut"
+            },
+            "DatabaseStatus": {
+                "type": "string",
+                "enum": [
+                    "up",
+                    "down"
+                ]
             },
             "ErrorBody": {
                 "properties": {
@@ -904,8 +964,7 @@
                 "properties": {
                     "records": {
                         "items": {
-                            "additionalProperties": true,
-                            "type": "object"
+                            "$ref": "#/components/schemas/RecordCandidate"
                         },
                         "type": "array",
                         "title": "Records"
@@ -1076,21 +1135,10 @@
             "HealthResponse": {
                 "properties": {
                     "status": {
-                        "type": "string",
-                        "enum": [
-                            "ok",
-                            "degraded",
-                            "down"
-                        ],
-                        "title": "Status"
+                        "$ref": "#/components/schemas/ServiceStatus"
                     },
                     "database": {
-                        "type": "string",
-                        "enum": [
-                            "up",
-                            "down"
-                        ],
-                        "title": "Database"
+                        "$ref": "#/components/schemas/DatabaseStatus"
                     },
                     "kafka": {
                         "$ref": "#/components/schemas/KafkaHealth"
@@ -1120,6 +1168,60 @@
                     "outboxPending"
                 ],
                 "title": "HealthResponse"
+            },
+            "ImagingCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "imaging",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/ImagingData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "ImagingCandidate"
+            },
+            "ImagingData": {
+                "properties": {
+                    "modality": {
+                        "$ref": "#/components/schemas/ImagingModality",
+                        "default": "other"
+                    },
+                    "region": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "findings": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "region",
+                    "findings"
+                ],
+                "title": "ImagingData"
+            },
+            "ImagingModality": {
+                "type": "string",
+                "enum": [
+                    "xray",
+                    "ultrasound",
+                    "ct",
+                    "mri",
+                    "other"
+                ]
             },
             "KafkaHealth": {
                 "properties": {
@@ -1161,6 +1263,84 @@
                 ],
                 "title": "KafkaHealth"
             },
+            "LabCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "lab",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/LabData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "LabCandidate"
+            },
+            "LabData": {
+                "properties": {
+                    "test": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "unit": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ShortText"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "referenceRange": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ShortText"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "flag": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/LabFlag"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "test",
+                    "result"
+                ],
+                "title": "LabData"
+            },
+            "LabFlag": {
+                "type": "string",
+                "enum": [
+                    "low",
+                    "normal",
+                    "high"
+                ]
+            },
             "LapsedClientOut": {
                 "properties": {
                     "ownerUserId": {
@@ -1194,6 +1374,59 @@
                     "visits"
                 ],
                 "title": "LapsedClientOut"
+            },
+            "MedicationCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "medication",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/MedicationData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "MedicationCandidate"
+            },
+            "MedicationData": {
+                "properties": {
+                    "name": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "dosage": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "durationDays": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "maximum": 3650.0,
+                                "exclusiveMinimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Durationdays"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "dosage"
+                ],
+                "title": "MedicationData"
             },
             "ModelResponse": {
                 "properties": {
@@ -1267,14 +1500,12 @@
                     "fallback": {
                         "anyOf": [
                             {
-                                "type": "string",
-                                "const": "clinic_base_rate"
+                                "$ref": "#/components/schemas/RiskFallback"
                             },
                             {
                                 "type": "null"
                             }
-                        ],
-                        "title": "Fallback"
+                        ]
                     },
                     "globalPrior": {
                         "type": "number",
@@ -1366,6 +1597,93 @@
                 ],
                 "title": "NoShowStatsResponse"
             },
+            "NonEmptyText": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+            },
+            "NoteCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "note",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/NoteData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "NoteCandidate"
+            },
+            "NoteData": {
+                "properties": {
+                    "text": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "text"
+                ],
+                "title": "NoteData"
+            },
+            "ProcedureCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "procedure",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/ProcedureData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "ProcedureCandidate"
+            },
+            "ProcedureData": {
+                "properties": {
+                    "procedure": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "notes": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/NonEmptyText"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "procedure"
+                ],
+                "title": "ProcedureData"
+            },
             "RateBucketOut": {
                 "properties": {
                     "label": {
@@ -1400,6 +1718,51 @@
                     "rate"
                 ],
                 "title": "RateBucketOut"
+            },
+            "RecordCandidate": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/WeightCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/VaccinationCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/MedicationCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/VisitCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/NoteCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/LabCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ImagingCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ProcedureCandidate"
+                    },
+                    {
+                        "$ref": "#/components/schemas/AllergyCandidate"
+                    }
+                ],
+                "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                        "allergy": "#/components/schemas/AllergyCandidate",
+                        "imaging": "#/components/schemas/ImagingCandidate",
+                        "lab": "#/components/schemas/LabCandidate",
+                        "medication": "#/components/schemas/MedicationCandidate",
+                        "note": "#/components/schemas/NoteCandidate",
+                        "procedure": "#/components/schemas/ProcedureCandidate",
+                        "vaccination": "#/components/schemas/VaccinationCandidate",
+                        "visit": "#/components/schemas/VisitCandidate",
+                        "weight": "#/components/schemas/WeightCandidate"
+                    }
+                }
             },
             "RetentionResponse": {
                 "properties": {
@@ -1445,6 +1808,10 @@
                 ],
                 "title": "RetentionResponse"
             },
+            "RiskFallback": {
+                "type": "string",
+                "const": "clinic_base_rate"
+            },
             "RiskLevel": {
                 "type": "string",
                 "enum": [
@@ -1452,6 +1819,67 @@
                     "medium",
                     "high"
                 ]
+            },
+            "ServiceStatus": {
+                "type": "string",
+                "enum": [
+                    "ok",
+                    "degraded",
+                    "down"
+                ]
+            },
+            "ShortText": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+            },
+            "VaccinationCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "vaccination",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/VaccinationData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "VaccinationCandidate"
+            },
+            "VaccinationData": {
+                "properties": {
+                    "vaccine": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "nextDueAt": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Nextdueat"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "vaccine"
+                ],
+                "title": "VaccinationData"
             },
             "ValidationError": {
                 "properties": {
@@ -1485,6 +1913,61 @@
                     "type"
                 ],
                 "title": "ValidationError"
+            },
+            "VisitCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "visit",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/VisitData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "VisitCandidate"
+            },
+            "VisitData": {
+                "properties": {
+                    "diagnosis": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "medications": {
+                        "items": {
+                            "$ref": "#/components/schemas/MedicationData"
+                        },
+                        "type": "array",
+                        "title": "Medications"
+                    },
+                    "followUpAt": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Followupat"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "diagnosis"
+                ],
+                "title": "VisitData"
             },
             "WeekCountsOut": {
                 "properties": {
@@ -1576,14 +2059,7 @@
             "WeeklyFindingOut": {
                 "properties": {
                     "metric": {
-                        "type": "string",
-                        "enum": [
-                            "bookings",
-                            "visits",
-                            "no_shows",
-                            "cancellations"
-                        ],
-                        "title": "Metric"
+                        "$ref": "#/components/schemas/AnomalyMetric"
                     },
                     "weekStart": {
                         "type": "string",
@@ -1603,12 +2079,7 @@
                         "title": "Score"
                     },
                     "direction": {
-                        "type": "string",
-                        "enum": [
-                            "up",
-                            "down"
-                        ],
-                        "title": "Direction"
+                        "$ref": "#/components/schemas/AnomalyDirection"
                     }
                 },
                 "type": "object",
@@ -1621,6 +2092,45 @@
                     "direction"
                 ],
                 "title": "WeeklyFindingOut"
+            },
+            "WeightCandidate": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "weight",
+                        "title": "Kind"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Occurredat"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/WeightData"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "occurredAt",
+                    "data"
+                ],
+                "title": "WeightCandidate"
+            },
+            "WeightData": {
+                "properties": {
+                    "kg": {
+                        "type": "number",
+                        "exclusiveMaximum": 1000.0,
+                        "exclusiveMinimum": 0.0,
+                        "title": "Kg"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kg"
+                ],
+                "title": "WeightData"
             },
             "WeightPointOut": {
                 "properties": {

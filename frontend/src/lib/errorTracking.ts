@@ -1,8 +1,7 @@
 import type { ErrorEvent } from '@sentry/react';
+import type { ErrorTrackingOptions } from './errorTracking.types';
 
 const env = import.meta.env;
-
-type ErrorTrackingOptions = { dsn: string; environment: string; release: string };
 
 const defaults: ErrorTrackingOptions = {
   dsn: env['VITE_SENTRY_DSN'] ?? '',

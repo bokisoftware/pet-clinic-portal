@@ -4,6 +4,7 @@ using Billing.Api.Mapping;
 using Billing.Application.Access;
 using Billing.Application.Invoices;
 using Billing.Contracts.Invoices;
+using PetPortal.BuildingBlocks.Api.OpenApi;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Billing.Api.Endpoints;
@@ -16,25 +17,26 @@ public static class InvoiceEndpoints
         var invoices = api.MapGroup("/invoices").WithTags("Invoices");
 
         invoices.MapGet("/", ListInvoicesAsync)
-            .WithName("ListInvoices")
+            .WithName("listInvoices")
+            .AddOpenApiOperationTransformer(QueryEnumTransformer.Uses("status", nameof(InvoiceStatus)))
             .RequireAuthorization(BillingPolicies.AnyUser);
         invoices.MapGet("/{id:guid}", GetInvoiceAsync)
-            .WithName("GetInvoice")
+            .WithName("getInvoice")
             .RequireAuthorization(BillingPolicies.AnyUser);
         invoices.MapPost("/{id:guid}/issue", IssueInvoiceAsync)
-            .WithName("IssueInvoice")
+            .WithName("issueInvoice")
             .RequireAuthorization(BillingPolicies.ClinicStaff);
         invoices.MapPost("/{id:guid}/void", VoidInvoiceAsync)
-            .WithName("VoidInvoice")
+            .WithName("voidInvoice")
             .RequireAuthorization(BillingPolicies.ClinicStaff);
         invoices.MapPost("/{id:guid}/pay", PayInvoiceAsync)
-            .WithName("PayInvoice")
+            .WithName("payInvoice")
             .RequireAuthorization(BillingPolicies.InvoiceOwner);
         invoices.MapPost("/{id:guid}/lines", AddLineAsync)
-            .WithName("AddInvoiceLine")
+            .WithName("addInvoiceLine")
             .RequireAuthorization(BillingPolicies.ClinicStaff);
         invoices.MapDelete("/{id:guid}/lines/{lineId:guid}", RemoveLineAsync)
-            .WithName("RemoveInvoiceLine")
+            .WithName("removeInvoiceLine")
             .RequireAuthorization(BillingPolicies.ClinicStaff);
         return api;
     }

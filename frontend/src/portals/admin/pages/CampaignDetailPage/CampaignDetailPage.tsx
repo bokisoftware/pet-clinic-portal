@@ -3,8 +3,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useParams } from 'react-router';
-import { formatDateTime } from '../../../../api/format';
-import { useCampaign, useCampaignStats } from '../../../../api/hooks/useCampaigns';
+import { formatDateTime } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -31,6 +30,11 @@ import {
   rateItems,
   timelineOf,
 } from './campaignStats';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getCampaignOptions,
+  getCampaignStatsOptions,
+} from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
 
 const NOT_SENT = 'Numbers appear once the campaign is sent.';
 
@@ -38,15 +42,21 @@ function count(value: number): string {
   return value.toLocaleString();
 }
 
+const LIVE_STATS_MS = 15_000;
+
 export function CampaignDetailPage() {
   const { campaignId = '' } = useParams();
   const id = toUuid(campaignId);
   const { user } = useAuth();
   const admin = user?.role === 'admin';
   const base = campaignsBase(user);
-  const campaign = useCampaign(id);
+  const campaign = useQuery({ ...getCampaignOptions({ path: { id: id ?? '' } }), enabled: id !== undefined });
   const live = campaign.data?.status === 'sending' || campaign.data?.status === 'sent';
-  const stats = useCampaignStats(id, live);
+  const stats = useQuery({
+    ...getCampaignStatsOptions({ path: { id: id ?? '' } }),
+    enabled: id !== undefined,
+    refetchInterval: live ? LIVE_STATS_MS : false,
+  });
   const data = campaign.data;
 
   if (campaign.isPending) {

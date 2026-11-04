@@ -1,6 +1,6 @@
 import re
 import unicodedata
-from typing import Final
+from typing import Any, Final
 from urllib.parse import quote
 
 from fastapi import Response
@@ -11,6 +11,14 @@ PRIVATE_CACHE: Final = "private, max-age=3600"
 NO_STORE: Final = "no-store"
 NO_CACHE: Final = "no-cache"
 FALLBACK_FILENAME: Final = "download"
+
+
+def binary_content(*media_types: str) -> dict[str, Any]:
+    return {
+        "content": {
+            media_type: {"schema": {"type": "string", "format": "binary"}} for media_type in media_types
+        }
+    }
 
 
 def ascii_filename(filename: str) -> str:

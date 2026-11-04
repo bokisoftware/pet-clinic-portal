@@ -6,16 +6,24 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
-import { formatTime } from '../../../../api/format';
-import { useVisitPrep } from '../../../../api/hooks/useAppointmentAi';
-import type { Appointment } from '../../../../api/types';
+import { formatTime } from '../../../../lib/format';
 import { DemoWarning } from '../../../../components/DemoWarning';
 import { formatWeekdayDate } from '../../lib/dates';
+import { useQuery } from '@tanstack/react-query';
+import { getAppointmentPrepOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { MANUAL_REFRESH } from '../../../../api/queryClient';
+import type { Props } from './PrepDialog.types';
 
-type Props = { appointment: Appointment | null; timeZone: string | undefined; onClose: () => void };
+const PREP_STALE_MS = 24 * 60 * 60 * 1000;
 
 export function PrepDialog({ appointment, timeZone, onClose }: Props) {
-  const prep = useVisitPrep(appointment?.id);
+  const prep = useQuery({
+    ...getAppointmentPrepOptions({ path: { id: appointment?.id ?? '' } }),
+    enabled: appointment !== null,
+    staleTime: PREP_STALE_MS,
+    retry: 1,
+    meta: MANUAL_REFRESH,
+  });
 
   return (
     <Dialog

@@ -6,22 +6,8 @@ import RadioGroup from '@mui/material/RadioGroup';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { formatDateTime } from '../../../../../api/format';
-
-export type SendMode = 'now' | 'later';
-
-type Props = {
-  scheduledAt: string | null;
-  mode: SendMode;
-  onMode: (mode: SendMode) => void;
-  when: string;
-  onWhen: (when: string) => void;
-  bounds: { min: string; max: string };
-  whenError: string | undefined;
-  busy: boolean;
-  onSend: () => void;
-  onCancel: () => void;
-};
+import { formatDateTime } from '../../../../../lib/format';
+import type { Props } from './SendPanel.types';
 
 export function SendPanel({
   scheduledAt,

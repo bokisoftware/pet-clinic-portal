@@ -6,15 +6,12 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { formatDate } from '../../../../api/format';
-import { EXPLAINABLE_KINDS } from '../../../../api/hooks/useRecords';
-import type { RecordItem } from '../../../../api/types';
+import { formatDate } from '../../../../lib/format';
 import { RecordExplainPanel } from '../../../../components/RecordExplainPanel';
 import { RecordKindIcon } from '../../../../components/RecordKindIcon';
 import { describeRecord, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
 import { EmptyState } from '../../../../components/EmptyState';
-
-type Props = { records: RecordItem[]; emptyMessage: string };
+import type { Props } from './PetRecordList.types';
 
 export function PetRecordList({ records, emptyMessage }: Props) {
   const [explaining, setExplaining] = useState<string | null>(null);
@@ -43,7 +40,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
                 {record.summary}
               </Typography>
             )}
-            {EXPLAINABLE_KINDS.has(record.kind) && !record.summary && explaining !== record.id && (
+            {record.explainable && !record.summary && explaining !== record.id && (
               <Button
                 size="small"
                 className="explain"

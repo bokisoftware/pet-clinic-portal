@@ -9,14 +9,18 @@ import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import { errorMessage } from '../../api/client';
-import { useRecordExplanation } from '../../api/hooks/useRecords';
-import type { RecordItem } from '../../api/types';
+import { useQuery } from '@tanstack/react-query';
+import { getRecordExplanationOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { MANUAL_REFRESH } from '../../api/queryClient';
 import { RECORD_KIND_LABEL } from '../../lib/records';
-
-type Props = { record: RecordItem; onClose: () => void };
+import type { Props } from './RecordExplainPanel.types';
 
 export function RecordExplainPanel({ record, onClose }: Props) {
-  const explanation = useRecordExplanation(record.petId, record.id);
+  const explanation = useQuery({
+    ...getRecordExplanationOptions({ path: { id: record.petId, recordId: record.id } }),
+    staleTime: Infinity,
+    meta: MANUAL_REFRESH,
+  });
   return (
     <Paper
       variant="outlined"

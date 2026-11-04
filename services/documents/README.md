@@ -59,4 +59,4 @@ loop and telemetry come from `../shared` (`petportal-shared`, an editable uv pat
 **Run alone:** `make install` creates the uv venv; `make -C services/documents check` runs ruff,
 mypy strict and the tests with Testcontainers (Docker must be running) and fails below 90%
 coverage. `make test-unit` skips the integration tests. After changing a route, `make openapi`
-rewrites `openapi.json`; then regenerate the web client with `make client` from the repo root.
+rewrites `openapi.json`; `make contract` from the repo root exports it and regenerates the web client.

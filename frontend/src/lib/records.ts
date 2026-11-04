@@ -1,17 +1,8 @@
-import { formatCalendarDate, formatKg } from '../api/format';
-import type { RecordItem, RecordKind } from '../api/types';
+import { formatCalendarDate, formatKg } from './format';
+import { RecordKind, type PetRecord, type LabFlag, type ImagingModality } from '../api/generated/portal';
+import { type RecordCategory, type Allergy } from './records.types';
 
-export const RECORD_KINDS: readonly RecordKind[] = [
-  'visit',
-  'note',
-  'vaccination',
-  'medication',
-  'lab',
-  'imaging',
-  'procedure',
-  'weight',
-  'allergy',
-];
+export const RECORD_KINDS = Object.values(RecordKind);
 
 export const RECORD_KIND_LABEL: Record<RecordKind, string> = {
   visit: 'Visit',
@@ -23,12 +14,6 @@ export const RECORD_KIND_LABEL: Record<RecordKind, string> = {
   procedure: 'Procedure',
   weight: 'Weight',
   allergy: 'Allergy',
-};
-
-export type RecordCategory = {
-  id: 'clinical' | 'preventive' | 'medications' | 'diagnostics' | 'procedures' | 'measurements' | 'alerts';
-  label: string;
-  kinds: readonly RecordKind[];
 };
 
 export const RECORD_CATEGORIES: readonly RecordCategory[] = [
@@ -49,7 +34,7 @@ export function isCategoryId(value: unknown): value is RecordCategory['id'] {
   return RECORD_CATEGORIES.some((category) => category.id === value);
 }
 
-const MODALITY: Record<string, string> = {
+const MODALITY: Record<ImagingModality, string> = {
   xray: 'X-ray',
   ultrasound: 'Ultrasound',
   ct: 'CT',
@@ -57,7 +42,7 @@ const MODALITY: Record<string, string> = {
   other: 'Imaging',
 };
 
-export function describeRecord(record: Pick<RecordItem, 'kind' | 'data'>): string {
+export function describeRecord(record: Pick<PetRecord, 'kind' | 'data'>): string {
   const d = record.data;
   switch (record.kind) {
     case 'weight':
@@ -73,7 +58,7 @@ export function describeRecord(record: Pick<RecordItem, 'kind' | 'data'>): strin
     case 'lab':
       return 'test' in d ? `${d.test}: ${d.result}${d.unit ? ` ${d.unit}` : ''}` : '';
     case 'imaging':
-      return 'modality' in d ? `${MODALITY[d.modality] ?? 'Imaging'}, ${d.region}` : '';
+      return 'modality' in d ? `${MODALITY[d.modality]}, ${d.region}` : '';
     case 'procedure':
       return 'procedure' in d ? d.procedure : '';
     case 'allergy':
@@ -83,7 +68,7 @@ export function describeRecord(record: Pick<RecordItem, 'kind' | 'data'>): strin
   }
 }
 
-export function recordDetails(record: Pick<RecordItem, 'kind' | 'data'>): string[] {
+export function recordDetails(record: Pick<PetRecord, 'kind' | 'data'>): string[] {
   const d = record.data;
   if ('medications' in d) {
     const lines = d.medications.map(
@@ -100,14 +85,14 @@ export function recordDetails(record: Pick<RecordItem, 'kind' | 'data'>): string
   return [];
 }
 
-export function labFlag(record: Pick<RecordItem, 'kind' | 'data'>): 'low' | 'high' | null {
+export function labFlag(record: Pick<PetRecord, 'kind' | 'data'>): Extract<LabFlag, 'low' | 'high'> | null {
   const d = record.data;
   if (record.kind !== 'lab' || !('test' in d)) return null;
   return d.flag === 'low' || d.flag === 'high' ? d.flag : null;
 }
 
-export function allergiesOf(records: readonly RecordItem[]): { substance: string; severity: string }[] {
-  const seen = new Map<string, { substance: string; severity: string }>();
+export function allergiesOf(records: readonly PetRecord[]): Allergy[] {
+  const seen = new Map<string, Allergy>();
   for (const record of records) {
     const d = record.data;
     if (record.kind !== 'allergy' || !('substance' in d)) continue;

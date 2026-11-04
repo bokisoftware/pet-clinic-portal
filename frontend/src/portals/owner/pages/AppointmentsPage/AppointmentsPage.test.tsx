@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -12,10 +12,16 @@ import {
   ownerHandlers,
   pepperPet,
   upcomingCheckup,
-  type OwnerData,
 } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { AppointmentsPage } from './AppointmentsPage';
+import {
+  handleCancelAppointment,
+  handleGetAppointmentPrep,
+  handleListAppointments,
+} from '../../../../api/generated/portal/msw.gen';
+import type { Cancellation } from './AppointmentsPage.test.types';
 
 const renderAppointments = (search = '') =>
   renderRoute(<AppointmentsPage />, {
@@ -25,7 +31,7 @@ const renderAppointments = (search = '') =>
 
 describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
-  let cancelled: { id: string; body: unknown }[];
+  let cancelled: Cancellation[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -36,7 +42,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     data = ownerData();
     cancelled = [];
     server.use(
-      http.post('/api/v1/appointments/:id/cancel', async ({ params, request }) => {
+      handleCancelAppointment(async ({ params, request }) => {
         cancelled.push({ id: String(params['id']), body: await request.json() });
         data.appointments = data.appointments.map((a) =>
           a.id === params['id'] ? { ...a, status: 'cancelled' as const } : a,
@@ -79,7 +85,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
 
   it('keeps the confirmation open with the reason when cancelling fails', async () => {
     server.use(
-      http.post('/api/v1/appointments/:id/cancel', () =>
+      handleCancelAppointment(() =>
         HttpResponse.json(
           { error: { code: 'TOO_LATE', message: 'Too late to cancel online' } },
           { status: 409 },
@@ -139,7 +145,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
   it('opens how to prepare for an upcoming visit with the AI lines and the demo note, not for past visits', async () => {
     const asked: string[] = [];
     server.use(
-      http.get('/api/v1/appointments/:id/prep', ({ params }) => {
+      handleGetAppointmentPrep(({ params }) => {
         asked.push(String(params['id']));
         return HttpResponse.json({
           lines: [
@@ -168,7 +174,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
 
   it('offers a retry when the preparation lines cannot be written', async () => {
     server.use(
-      http.get('/api/v1/appointments/:id/prep', () =>
+      handleGetAppointmentPrep(() =>
         HttpResponse.json({ error: { code: 'UPSTREAM', message: 'down' } }, { status: 502 }),
       ),
     );
@@ -180,7 +186,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
 
   it('offers a retry when appointments fail to load', async () => {
     server.use(
-      http.get('/api/v1/appointments', () =>
+      handleListAppointments(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
     );

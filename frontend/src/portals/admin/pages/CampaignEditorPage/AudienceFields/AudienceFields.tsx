@@ -4,21 +4,17 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { NO_VISIT_MONTHS, SPECIES, type AudienceValues, type TriState } from '../campaignForm';
+import { NO_VISIT_MONTHS, SPECIES } from '../campaignForm';
+import type { TriState } from '../campaignForm.types';
+import type { Props, TriStateOption } from './AudienceFields.types';
 
-type Props = {
-  values: AudienceValues;
-  onChange: (patch: Partial<AudienceValues>) => void;
-  error?: string | undefined;
-};
-
-const VACCINATION: { value: TriState; label: string }[] = [
+const VACCINATION: TriStateOption[] = [
   { value: 'any', label: 'Any' },
   { value: 'yes', label: 'Due or overdue' },
   { value: 'no', label: 'Up to date' },
 ];
 
-const UPCOMING: { value: TriState; label: string }[] = [
+const UPCOMING: TriStateOption[] = [
   { value: 'any', label: 'Any' },
   { value: 'yes', label: 'Booked' },
   { value: 'no', label: 'Not booked' },

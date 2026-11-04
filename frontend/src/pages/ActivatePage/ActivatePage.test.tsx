@@ -1,11 +1,12 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState } from '../../auth/store';
 import { clinic, ownerUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { ActivatePage } from './ActivatePage';
+import { handleActivateAccount, handleGetClinic } from '../../api/generated/portal/msw.gen';
 
 function renderActivate(search: string) {
   return renderRoute(null, {
@@ -25,9 +26,9 @@ describe('ActivatePage', () => {
   beforeEach(() => {
     bodies = [];
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.post('/api/v1/auth/activate', async ({ request }) => {
-        const body = (await request.json()) as { token: string };
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleActivateAccount(async ({ request }) => {
+        const body = await request.json();
         bodies.push(body);
         if (body.token !== 'good-token')
           return HttpResponse.json(

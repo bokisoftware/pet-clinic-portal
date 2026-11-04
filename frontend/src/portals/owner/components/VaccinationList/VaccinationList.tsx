@@ -6,15 +6,13 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link as RouterLink, useParams } from 'react-router';
-import type { Pet } from '../../../../api/types';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
-import type { Tone } from '../../../../lib/status';
+import type { Tone } from '../../../../lib/status.types';
 import { toShortId } from '../../../../lib/ids';
-import { formatCalendarDate } from '../../../../api/format';
-import type { VaccinationDue, VaccinationState } from '../../lib/vaccinations';
-
-type Props = { vaccinations: VaccinationDue[]; pets?: Pet[]; bookable?: boolean };
+import { formatCalendarDate } from '../../../../lib/format';
+import type { VaccinationState } from '../../lib/vaccinations.types';
+import type { Props } from './VaccinationList.types';
 
 const STATE_LABEL: Record<VaccinationState, string> = {
   overdue: 'Overdue',

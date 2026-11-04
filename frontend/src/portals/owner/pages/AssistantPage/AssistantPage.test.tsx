@@ -1,21 +1,28 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AssistantConversation, AssistantReply, AssistantStoredMessage } from '../../../../api/types';
+import {
+  type AssistantAnswer,
+  type AssistantMessage,
+  type AssistantMessageRole,
+} from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
-import {
-  maxPet,
-  ownerData,
-  ownerHandlers,
-  pepperPet,
-  type OwnerData,
-} from '../../../../test-utils/owner-fixtures';
+import { maxPet, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { AssistantPage } from './AssistantPage';
+import {
+  handleAskAssistant,
+  handleDeleteAssistantConversation,
+  handleGetAssistantConversation,
+  handleListAssistantConversations,
+  handleListPets,
+} from '../../../../api/generated/portal/msw.gen';
+import type { AskedQuestion, Store } from './AssistantPage.test.types';
 
 const BASE = '/portal/north-paws/assistant';
 const OLD_ID = '77777777-7777-4777-8777-777777777771';
@@ -33,7 +40,7 @@ function renderAssistant(path = BASE) {
   });
 }
 
-const reply: Omit<AssistantReply, 'conversationId' | 'title'> = {
+const reply: Omit<AssistantAnswer, 'conversationId' | 'title'> = {
   answer: 'Ear scratching is often an infection. Book a check.',
   citations: [
     { articleId: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1', label: 'Ear infections in dogs' },
@@ -42,16 +49,14 @@ const reply: Omit<AssistantReply, 'conversationId' | 'title'> = {
   suggestedAppointment: { urgency: 'soon', durationMinutes: 60 },
 };
 
-type Store = { conversations: AssistantConversation[]; messages: Record<string, AssistantStoredMessage[]> };
-
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
 function message(
   id: string,
-  role: 'user' | 'assistant',
+  role: AssistantMessageRole,
   content: string,
-  over: Partial<AssistantStoredMessage> = {},
-): AssistantStoredMessage {
+  over: Partial<AssistantMessage> = {},
+): AssistantMessage {
   return { id, role, content, citations: [], createdAt: daysAgo(40), ...over };
 }
 
@@ -95,7 +100,7 @@ function seededStore(): Store {
 describe('owner AssistantPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
   let store: Store;
-  let asked: { petId: string; body: unknown }[];
+  let asked: AskedQuestion[];
   let deleted: string[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -106,8 +111,8 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     asked = [];
     deleted = [];
     server.use(
-      http.post('/api/v1/pets/:id/assistant', async ({ params, request }) => {
-        const body = (await request.json()) as { question: string; conversationId?: string };
+      handleAskAssistant(async ({ params, request }) => {
+        const body = await request.json();
         const petId = String(params['id']);
         asked.push({ petId, body });
         const id = body.conversationId ?? NEW_ID;
@@ -135,11 +140,11 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
         conversation.messageCount = thread.length;
         return HttpResponse.json({ ...reply, conversationId: id, title: conversation.title });
       }),
-      http.get('/api/v1/assistant/conversations', ({ request }) => {
+      handleListAssistantConversations(({ request }) => {
         const petId = new URL(request.url).searchParams.get('petId');
         return HttpResponse.json(store.conversations.filter((c) => !petId || c.petId === petId));
       }),
-      http.get('/api/v1/assistant/conversations/:id', ({ params }) => {
+      handleGetAssistantConversation(({ params }) => {
         const conversation = store.conversations.find((c) => c.id === params['id']);
         if (!conversation)
           return HttpResponse.json(
@@ -148,7 +153,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
           );
         return HttpResponse.json({ conversation, messages: store.messages[conversation.id] ?? [] });
       }),
-      http.delete('/api/v1/assistant/conversations/:id', ({ params }) => {
+      handleDeleteAssistantConversation(({ params }) => {
         deleted.push(String(params['id']));
         store.conversations = store.conversations.filter((c) => c.id !== params['id']);
         return new HttpResponse(null, { status: 204 });
@@ -303,7 +308,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
 
   it('shows the error from a failed question', async () => {
     server.use(
-      http.post('/api/v1/pets/:id/assistant', () =>
+      handleAskAssistant(() =>
         HttpResponse.json(
           { error: { code: 'UNAVAILABLE', message: 'Assistant is resting' } },
           { status: 503 },
@@ -325,9 +330,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
 
   it('offers a retry when pets fail to load', async () => {
     server.use(
-      http.get('/api/v1/pets', () =>
-        HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
-      ),
+      handleListPets(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
     );
     renderAssistant();
     expect(await screen.findByText('Your pets could not be loaded.')).toBeInTheDocument();

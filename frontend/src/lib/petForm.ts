@@ -1,17 +1,8 @@
-import type { CreatePetInput, Pet, PetSex, PetSpecies } from '../api/types';
+import { PetSex, PetSpecies, type CreatePetBody, type Pet } from '../api/generated/portal';
+import type { PetFormValues } from './petForm.types';
 
-export type PetFormValues = {
-  name: string;
-  species: PetSpecies;
-  sex: PetSex;
-  breed: string;
-  birthDate: string;
-  microchip: string;
-  neutered: boolean;
-};
-
-export const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'];
-export const SEXES: PetSex[] = ['male', 'female', 'unknown'];
+export const SPECIES = Object.values(PetSpecies);
+export const SEXES = Object.values(PetSex);
 
 export function petFormValues(pet?: Pet): PetFormValues {
   return {
@@ -25,7 +16,7 @@ export function petFormValues(pet?: Pet): PetFormValues {
   };
 }
 
-export function toPetInput(values: PetFormValues): CreatePetInput {
+export function toPetInput(values: PetFormValues): CreatePetBody {
   return {
     name: values.name.trim(),
     species: values.species,

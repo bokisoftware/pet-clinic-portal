@@ -1,9 +1,10 @@
 import { ApiError } from '../api/client';
-import type { Campaign, CampaignStatus } from '../api/campaigns';
-import type { Me } from '../api/types';
-import type { Tone } from './status';
+import { CampaignStatus, type CampaignResponse } from '../api/generated/campaigns';
+import type { Me } from '../api/generated/portal';
+import type { Tone } from './status.types';
+import type { LinkTarget, StatusLook } from './campaigns.types';
 
-const STATUS: Record<CampaignStatus, { label: string; tone: Tone }> = {
+const STATUS: Record<CampaignStatus, StatusLook> = {
   draft: { label: 'Draft', tone: 'neutral' },
   scheduled: { label: 'Scheduled', tone: 'warning' },
   sending: { label: 'Sending', tone: 'primary' },
@@ -11,7 +12,7 @@ const STATUS: Record<CampaignStatus, { label: string; tone: Tone }> = {
   cancelled: { label: 'Cancelled', tone: 'neutral' },
 };
 
-export const CAMPAIGN_STATUSES: CampaignStatus[] = ['draft', 'scheduled', 'sending', 'sent', 'cancelled'];
+export const CAMPAIGN_STATUSES = Object.values(CampaignStatus);
 
 export function campaignStatusLabel(status: CampaignStatus): string {
   return STATUS[status].label;
@@ -21,7 +22,7 @@ export function campaignStatusTone(status: CampaignStatus): Tone {
   return STATUS[status].tone;
 }
 
-export function isEditable(campaign: Pick<Campaign, 'status'>): boolean {
+export function isEditable(campaign: Pick<CampaignResponse, 'status'>): boolean {
   return campaign.status === 'draft' || campaign.status === 'scheduled';
 }
 
@@ -80,8 +81,6 @@ export function campaignErrorMessage(error: unknown, fallback: string): string {
       return fallback;
   }
 }
-
-export type LinkTarget = { kind: 'app'; path: string } | { kind: 'external'; url: string };
 
 export function linkTarget(link: string, origin: string = window.location.origin): LinkTarget | null {
   if (link.startsWith('/') && !link.startsWith('//')) return { kind: 'app', path: link };

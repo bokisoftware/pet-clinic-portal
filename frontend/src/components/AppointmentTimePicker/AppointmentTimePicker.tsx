@@ -4,24 +4,13 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { addDaysIso, todayIso } from '../../api/format';
-import { useAvailability } from '../../api/hooks/useAppointments';
+import { addDaysIso, todayIso } from '../../lib/format';
+import { useQuery } from '@tanstack/react-query';
+import { getAvailabilityOptions, getMetaOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { ErrorState } from '../ErrorState';
-import { DURATIONS } from '../../lib/booking';
 
 import { SlotPicker } from '../SlotPicker';
-
-type Props = {
-  clinicSlug: string;
-  vetUserId: string | undefined;
-  date: string;
-  durationMinutes: number;
-  startsAt: string | undefined;
-  timeZone: string | undefined;
-  onDate: (date: string) => void;
-  onDuration: (minutes: number) => void;
-  onSlot: (startsAt: string) => void;
-};
+import type { Props } from './AppointmentTimePicker.types';
 
 export function AppointmentTimePicker({
   clinicSlug,
@@ -34,7 +23,14 @@ export function AppointmentTimePicker({
   onDuration,
   onSlot,
 }: Props) {
-  const availability = useAvailability(clinicSlug, vetUserId, date || undefined, durationMinutes);
+  const availability = useQuery({
+    ...getAvailabilityOptions({
+      path: { slug: clinicSlug },
+      query: { vetUserId: vetUserId ?? '', date, durationMinutes },
+    }),
+    enabled: Boolean(vetUserId && date) && durationMinutes > 0,
+  });
+  const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
   const today = todayIso();
 
   return (
@@ -77,7 +73,7 @@ export function AppointmentTimePicker({
           onChange={(event) => onDuration(Number(event.target.value))}
           slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'duration-select' } }}
         >
-          {DURATIONS.map((minutes) => (
+          {(meta.data?.appointmentDurations ?? []).map((minutes) => (
             <option key={minutes} value={minutes}>
               {minutes} min
             </option>

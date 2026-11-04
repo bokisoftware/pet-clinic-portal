@@ -14,17 +14,17 @@ public static class CampaignEndpoints
         ArgumentNullException.ThrowIfNull(api);
         var campaigns = api.MapGroup("/v1/campaigns").WithTags("Campaigns").RequireAuthorization(CampaignsPolicies.Staff);
 
-        campaigns.MapGet("/", ListAsync).WithName("ListCampaigns");
-        campaigns.MapPost("/", CreateAsync).WithName("CreateCampaign");
-        campaigns.MapGet("/{id:guid}", GetAsync).WithName("GetCampaign");
-        campaigns.MapPatch("/{id:guid}", UpdateAsync).WithName("UpdateCampaign");
-        campaigns.MapDelete("/{id:guid}", CancelAsync).WithName("CancelCampaign");
-        campaigns.MapPost("/{id:guid}/audience-preview", PreviewAsync).WithName("PreviewCampaignAudience");
-        campaigns.MapPost("/{id:guid}/test", TestAsync).WithName("SendCampaignTest");
-        campaigns.MapPost("/{id:guid}/send", SendAsync).WithName("SendCampaign");
-        campaigns.MapGet("/{id:guid}/stats", StatsAsync).WithName("GetCampaignStats");
+        campaigns.MapGet("/", ListAsync).WithName("listCampaigns");
+        campaigns.MapPost("/", CreateAsync).WithName("createCampaign");
+        campaigns.MapGet("/{id:guid}", GetAsync).WithName("getCampaign");
+        campaigns.MapPatch("/{id:guid}", UpdateAsync).WithName("updateCampaign");
+        campaigns.MapDelete("/{id:guid}", CancelAsync).WithName("cancelCampaign");
+        campaigns.MapPost("/{id:guid}/audience-preview", PreviewAsync).WithName("previewCampaignAudience");
+        campaigns.MapPost("/{id:guid}/test", TestAsync).WithName("sendCampaignTest");
+        campaigns.MapPost("/{id:guid}/send", SendAsync).WithName("sendCampaign");
+        campaigns.MapGet("/{id:guid}/stats", StatsAsync).WithName("getCampaignStats");
         api.MapPost("/v1/audience-preview", PreviewAudienceAsync)
-            .WithName("PreviewAudience")
+            .WithName("previewAudience")
             .WithTags("Campaigns")
             .RequireAuthorization(CampaignsPolicies.Staff);
         return api;

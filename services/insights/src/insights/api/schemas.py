@@ -7,6 +7,13 @@ from pydantic.alias_generators import to_camel
 
 from insights.analytics.no_show_model import RiskLevel
 from insights.analytics.weight_trend import WeightVerdict
+from insights.records_import.candidates import RecordCandidate
+
+type ServiceStatus = Literal["ok", "degraded", "down"]
+type DatabaseStatus = Literal["up", "down"]
+type RiskFallback = Literal["clinic_base_rate"]
+type AnomalyMetric = Literal["bookings", "visits", "no_shows", "cancellations"]
+type AnomalyDirection = Literal["up", "down"]
 
 
 class CamelModel(BaseModel):
@@ -22,8 +29,8 @@ class KafkaHealth(CamelModel):
 
 
 class HealthResponse(CamelModel):
-    status: Literal["ok", "degraded", "down"]
-    database: Literal["up", "down"]
+    status: ServiceStatus
+    database: DatabaseStatus
     kafka: KafkaHealth
     model_trained: bool
     outbox_pending: int | None
@@ -117,13 +124,13 @@ class ModelResponse(CamelModel):
     auc: float | None
     positive_rate: float | None
     features: list[str]
-    fallback: Literal["clinic_base_rate"] | None
+    fallback: RiskFallback | None
     global_prior: float
     untrained_reason: str | None
 
 
 class ExtractResponse(CamelModel):
-    records: list[dict[str, object]]
+    records: list[RecordCandidate]
     dropped: int
     source_chars: int
     truncated: bool
@@ -153,12 +160,12 @@ class WeekCountsOut(CamelModel):
 
 
 class WeeklyFindingOut(CamelModel):
-    metric: Literal["bookings", "visits", "no_shows", "cancellations"]
+    metric: AnomalyMetric
     week_start: date
     value: int
     expected: float
     score: float
-    direction: Literal["up", "down"]
+    direction: AnomalyDirection
 
 
 class WeeklyAnomaliesResponse(CamelModel):

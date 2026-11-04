@@ -9,30 +9,27 @@ import FormLabel from '@mui/material/FormLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
-import { SECTIONS, type DocumentTemplate, type TemplateKind } from '../../../../../../api/documents';
-import { useCreateTemplate, useUpdateTemplate } from '../../../../../../api/hooks/useDocuments';
+import { SECTIONS } from './sections';
 import { FormSheet } from '../../../../../../components/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
-
-type Props = {
-  open: boolean;
-  clinicId: string;
-  template: DocumentTemplate | null;
-  onClose: () => void;
-};
-
-type Values = {
-  kind: TemplateKind;
-  name: string;
-  isDefault: boolean;
-  intro: string;
-  closing: string;
-  sections: string[];
-};
+import {
+  type TemplateKind,
+  type TemplateResponse,
+  type TemplateBody,
+  type TemplatePatch,
+} from '../../../../../../api/generated/documents';
+import { useMutation } from '@tanstack/react-query';
+import {
+  createTemplateMutation,
+  updateTemplateMutation,
+} from '../../../../../../api/generated/documents/@tanstack/react-query.gen';
+import { bodyResolver } from '../../../../../../lib/bodyResolver';
+import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/documents/zod.gen';
+import type { Props, Values } from './TemplateSheet.types';
 
 const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';
 
-function toValues(template: DocumentTemplate | null): Values {
+function toValues(template: TemplateResponse | null): Values {
   return template
     ? {
         kind: template.kind,
@@ -52,10 +49,29 @@ function toValues(template: DocumentTemplate | null): Values {
       };
 }
 
+function toBody(values: Values): TemplateBody {
+  return {
+    kind: values.kind,
+    name: values.name.trim(),
+    isDefault: values.isDefault,
+    intro: values.intro,
+    closing: values.closing,
+    sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
+  };
+}
+
+function toPatch(values: Values): TemplatePatch {
+  const { kind: _kind, ...patch } = toBody(values);
+  return patch;
+}
+
 export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
-  const create = useCreateTemplate(clinicId);
-  const update = useUpdateTemplate();
-  const form = useForm<Values>({ defaultValues: toValues(template) });
+  const create = useMutation(createTemplateMutation());
+  const update = useMutation(updateTemplateMutation());
+  const form = useForm<Values>({
+    defaultValues: toValues(template),
+    resolver: template ? bodyResolver(zTemplatePatch, toPatch) : bodyResolver(zTemplateBody, toBody),
+  });
   const kind = form.watch('kind');
   const rootError = form.formState.errors.root?.message;
 
@@ -65,15 +81,8 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
 
   async function submit(values: Values) {
     try {
-      const body = {
-        name: values.name.trim(),
-        isDefault: values.isDefault,
-        intro: values.intro,
-        closing: values.closing,
-        sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
-      };
-      if (template) await update.mutateAsync({ id: template.id, body });
-      else await create.mutateAsync({ ...body, kind: values.kind });
+      if (template) await update.mutateAsync({ path: { template_id: template.id }, body: toPatch(values) });
+      else await create.mutateAsync({ path: { clinic_id: clinicId }, body: toBody(values) });
       onClose();
     } catch (err) {
       applyServerErrors(form, err);
@@ -119,7 +128,6 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
       <Controller
         name="name"
         control={form.control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}

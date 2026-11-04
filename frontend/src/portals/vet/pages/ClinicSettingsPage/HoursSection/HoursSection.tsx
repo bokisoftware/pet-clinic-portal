@@ -6,9 +6,10 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import type { Clinic, OpeningHours, UpdateClinicInput } from '../../../../../api/types';
+import type { OpeningHours } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
+import type { Values, Props } from './HoursSection.types';
 
 export const WEEK = [
   ['mon', 'Monday'],
@@ -19,10 +20,6 @@ export const WEEK = [
   ['sat', 'Saturday'],
   ['sun', 'Sunday'],
 ] as const;
-
-type Day = (typeof WEEK)[number][0];
-type DayValues = { open: boolean; from: string; to: string };
-type Values = Record<Day, DayValues>;
 
 const DEFAULT_SPAN = { from: '09:00', to: '17:00' };
 
@@ -36,15 +33,18 @@ export function toHoursValues(hours: OpeningHours): Values {
 }
 
 export function toOpeningHours(values: Values): OpeningHours {
-  const hours = {} as OpeningHours;
-  for (const [day] of WEEK) {
-    const value = values[day];
-    hours[day] = value.open ? { open: value.from, close: value.to } : null;
-  }
-  return hours;
+  const day = (key: keyof OpeningHours) =>
+    values[key].open ? { open: values[key].from, close: values[key].to } : null;
+  return {
+    mon: day('mon'),
+    tue: day('tue'),
+    wed: day('wed'),
+    thu: day('thu'),
+    fri: day('fri'),
+    sat: day('sat'),
+    sun: day('sun'),
+  };
 }
-
-type Props = { clinic: Clinic; canEdit: boolean; onSave: (patch: UpdateClinicInput) => Promise<void> };
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({ defaultValues: toHoursValues(clinic.openingHours) });

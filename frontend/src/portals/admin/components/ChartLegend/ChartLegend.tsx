@@ -3,10 +3,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-
-export type LegendItem = { label: string; swatch: string };
-
-type Props = { items: LegendItem[] };
+import type { Props } from './ChartLegend.types';
 
 export function ChartLegend({ items }: Props) {
   return (

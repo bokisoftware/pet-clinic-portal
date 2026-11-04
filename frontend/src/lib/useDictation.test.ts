@@ -1,13 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  appendSpeech,
-  dictationErrorText,
-  transcriptOf,
-  useDictation,
-  type SpeechRecognitionEventLike,
-  type SpeechRecognitionLike,
-} from './useDictation';
+import { appendSpeech, dictationErrorText, transcriptOf, useDictation } from './useDictation';
+import type { SpeechRecognitionEventLike, SpeechRecognitionLike } from './useDictation.types';
+import type { TranscriptPart } from './useDictation.test.types';
 
 class StubRecognition implements SpeechRecognitionLike {
   static instances: StubRecognition[] = [];
@@ -33,7 +28,7 @@ class StubRecognition implements SpeechRecognitionLike {
     this.onend?.();
   }
 
-  speak(parts: { text: string; isFinal: boolean }[]) {
+  speak(parts: TranscriptPart[]) {
     const results = parts.map((part) => ({ isFinal: part.isFinal, length: 1, 0: { transcript: part.text } }));
     this.onresult?.({ resultIndex: 0, results: { ...results, length: results.length } });
   }

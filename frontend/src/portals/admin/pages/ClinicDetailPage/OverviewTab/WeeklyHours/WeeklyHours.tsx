@@ -3,9 +3,9 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Clinic } from '../../../../../../api/types';
 import { todayKey } from '../../../../../../lib/clinic';
 import { OverviewPanel } from '../OverviewPanel';
+import type { Props } from './WeeklyHours.types';
 
 const DAYS = [
   { key: 'mon', label: 'Monday' },
@@ -16,8 +16,6 @@ const DAYS = [
   { key: 'sat', label: 'Saturday' },
   { key: 'sun', label: 'Sunday' },
 ] as const;
-
-type Props = { clinic: Clinic };
 
 export function WeeklyHours({ clinic }: Props) {
   const today = todayKey(clinic.timezone);

@@ -5,14 +5,7 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam';
-
-type Props = {
-  member: TeamMember;
-  onEdit: () => void;
-  onToggleManager: () => void;
-  onDeactivate: () => void;
-};
+import type { Props } from './TeamMemberMenu.types';
 
 export function TeamMemberMenu({ member, onEdit, onToggleManager, onDeactivate }: Props) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

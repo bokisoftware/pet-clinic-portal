@@ -7,11 +7,13 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
-import type { Clinic, CreateClinicInput, OpeningHours } from '../../api/types';
+import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zCreateClinicBody } from '../../api/generated/portal/zod.gen';
+import type { Day, HoursValue, ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-type Day = (typeof DAYS)[number];
 const DAY_LABEL: Record<Day, string> = {
   mon: 'Monday',
   tue: 'Tuesday',
@@ -20,15 +22,6 @@ const DAY_LABEL: Record<Day, string> = {
   fri: 'Friday',
   sat: 'Saturday',
   sun: 'Sunday',
-};
-
-export type HoursValue = { open: boolean; from: string; to: string };
-export type ClinicFormValues = {
-  slug: string;
-  name: string;
-  address: string;
-  timezone: string;
-  hours: Record<Day, HoursValue>;
 };
 
 const DEFAULT_HOURS: Record<Day, HoursValue> = {
@@ -59,12 +52,19 @@ export function toValues(clinic: Clinic | undefined): ClinicFormValues {
 }
 
 export function toOpeningHours(hours: Record<Day, HoursValue>): OpeningHours {
-  const out = {} as OpeningHours;
-  for (const d of DAYS) out[d] = hours[d].open ? { open: hours[d].from, close: hours[d].to } : null;
-  return out;
+  const day = (d: Day) => (hours[d].open ? { open: hours[d].from, close: hours[d].to } : null);
+  return {
+    mon: day('mon'),
+    tue: day('tue'),
+    wed: day('wed'),
+    thu: day('thu'),
+    fri: day('fri'),
+    sat: day('sat'),
+    sun: day('sun'),
+  };
 }
 
-export function toClinicInput(v: ClinicFormValues): CreateClinicInput {
+export function toClinicInput(v: ClinicFormValues): CreateClinicBody {
   return {
     slug: v.slug.trim(),
     name: v.name.trim(),
@@ -74,16 +74,11 @@ export function toClinicInput(v: ClinicFormValues): CreateClinicInput {
   };
 }
 
-type Props = {
-  open: boolean;
-  clinic?: Clinic;
-  allowSlug?: boolean;
-  onSubmit: (body: CreateClinicInput) => Promise<void>;
-  onClose: () => void;
-};
-
 export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
-  const form = useForm<ClinicFormValues>({ defaultValues: toValues(clinic) });
+  const form = useForm<ClinicFormValues>({
+    defaultValues: toValues(clinic),
+    resolver: bodyResolver(zCreateClinicBody, toClinicInput),
+  });
   const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {
@@ -109,16 +104,10 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
     }
   }
 
-  const text = (
-    name: 'slug' | 'name' | 'address' | 'timezone',
-    label: string,
-    testId: string,
-    disabled = false,
-  ) => (
+  const text = (name: TextFieldName, label: string, testId: string, disabled = false) => (
     <Controller
       name={name}
       control={form.control}
-      rules={{ required: `${label} is required` }}
       render={({ field, fieldState }) => (
         <TextField
           {...field}

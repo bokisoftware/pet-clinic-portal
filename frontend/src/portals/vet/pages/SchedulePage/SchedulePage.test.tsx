@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AppointmentRisk } from '../../../../api/insights';
-import type { Appointment } from '../../../../api/types';
+import type { AppointmentRisk } from '../../../../api/generated/insights';
+import type { Appointment } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
@@ -10,6 +10,14 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { appointment } from '../../../../test-utils/vet-fixtures';
 import { localDateIso, rangeLabel, SchedulePage, windowFor } from './SchedulePage';
+import {
+  handleGetAvailability,
+  handleGetClinic,
+  handleListAppointments,
+  handleListClinicStaff,
+  handleListPatients,
+} from '../../../../api/generated/portal/msw.gen';
+import { handleListAppointmentRisks } from '../../../../api/generated/insights/msw.gen';
 
 describe('SchedulePage windows', () => {
   it('day view shows one day and fetches a day either side, so clinic-time bucketing never misses one', () => {
@@ -78,14 +86,14 @@ describe('SchedulePage', () => {
     queries = [];
     setSession('tok', vetUser);
     server.use(
-      http.get('/api/v1/clinics/:slug/staff', () => HttpResponse.json(staff)),
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/appointments', ({ request }) => {
+      handleListClinicStaff(() => HttpResponse.json(staff)),
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleListAppointments(({ request }) => {
         const query = new URL(request.url).searchParams;
         queries.push(query);
         return HttpResponse.json(query.get('mine') === 'true' ? mine : [...mine, theirs]);
       }),
-      http.get('/api/insights/appointments/risk', ({ request }) => {
+      handleListAppointmentRisks(({ request }) => {
         const ids = (new URL(request.url).searchParams.get('ids') ?? '').split(',');
         const risks: AppointmentRisk[] = ids.map((id) => ({
           appointmentId: id,
@@ -108,8 +116,8 @@ describe('SchedulePage', () => {
   it('opens a new appointment sheet on the shown day', async () => {
     const days: string[] = [];
     server.use(
-      http.get('/api/v1/patients', () => HttpResponse.json([])),
-      http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
+      handleListPatients(() => HttpResponse.json([])),
+      handleGetAvailability(({ request }) => {
         days.push(new URL(request.url).searchParams.get('date') ?? '');
         return HttpResponse.json({
           date: '',
@@ -244,7 +252,7 @@ describe('SchedulePage', () => {
 
   it('offers a retry when the schedule fails to load', async () => {
     server.use(
-      http.get('/api/v1/appointments', () =>
+      handleListAppointments(() =>
         HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
       ),
     );

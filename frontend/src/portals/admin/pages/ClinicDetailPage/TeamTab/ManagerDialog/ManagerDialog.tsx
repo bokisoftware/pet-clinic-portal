@@ -8,18 +8,12 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import { errorMessage } from '../../../../../../api/client';
-import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam';
-
-type Props = {
-  member: TeamMember | null;
-  busy: boolean;
-  onConfirm: (member: TeamMember) => Promise<void>;
-  onClose: () => void;
-};
+import type { StaffDetail } from '../../../../../../api/generated/portal';
+import type { Props } from './ManagerDialog.types';
 
 export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
-  const [shown, setShown] = useState<TeamMember | null>(member);
+  const [shown, setShown] = useState<StaffDetail | null>(member);
 
   useEffect(() => {
     if (member) {

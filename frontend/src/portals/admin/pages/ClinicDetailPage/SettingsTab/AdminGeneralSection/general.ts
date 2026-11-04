@@ -1,6 +1,5 @@
-import type { Clinic, UpdateClinicInput } from '../../../../../../api/types';
-
-export type GeneralValues = { name: string; slug: string; address: string; timezone: string };
+import type { Clinic, UpdateClinicBody } from '../../../../../../api/generated/portal';
+import type { GeneralValues } from './general.types';
 
 export const GENERAL_FIELDS = ['name', 'slug', 'address', 'timezone'] as const;
 
@@ -8,7 +7,7 @@ export function generalValuesOf(clinic: Clinic): GeneralValues {
   return { name: clinic.name, slug: clinic.slug, address: clinic.address, timezone: clinic.timezone };
 }
 
-export function toGeneralInput(values: GeneralValues): UpdateClinicInput {
+export function toGeneralInput(values: GeneralValues): UpdateClinicBody {
   return {
     name: values.name.trim(),
     slug: values.slug.trim().toLowerCase(),

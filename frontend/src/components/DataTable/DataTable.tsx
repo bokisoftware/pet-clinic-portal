@@ -1,5 +1,5 @@
 import './DataTable.css';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Card from '@mui/material/Card';
 import CardActionArea from '@mui/material/CardActionArea';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -19,34 +19,7 @@ import clsx from 'clsx';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { EmptyState } from '../EmptyState';
 import { usePhone } from '../../lib/usePhone';
-
-export type SortDirection = 'asc' | 'desc';
-
-export type Column<T> = {
-  key: string;
-  header: string;
-  render: (row: T) => ReactNode;
-  sortValue?: (row: T) => string | number;
-  align?: 'left' | 'right';
-  hideOnNarrow?: boolean;
-};
-
-type Props<T> = {
-  rows: T[];
-  columns: Column<T>[];
-  getRowId: (row: T) => string;
-  rowHref?: ((row: T) => string) | undefined;
-  searchText?: ((row: T) => string) | undefined;
-  searchPlaceholder?: string | undefined;
-  searchTestId?: string | undefined;
-  toolbar?: ReactNode | undefined;
-  defaultSort?: { key: string; direction: SortDirection } | undefined;
-  pageSize?: number | undefined;
-  emptyMessage: string;
-  phoneCard?: ((row: T) => ReactNode) | undefined;
-  testId?: string | undefined;
-  rowTestId?: string | undefined;
-};
+import type { SortDirection, Props } from './DataTable.types';
 
 export const SEARCH_DELAY_MS = 250;
 

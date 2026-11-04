@@ -7,19 +7,28 @@ import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
-import { DEMO_PASSWORD, demoAccountsEnabled, type DemoAccount } from '../../lib/demoAccounts';
 import { ApiError } from '../../api/client';
-import type { LoginCredentials } from '../../api/hooks/useAuthApi';
+import type { LoginCredentials, Props } from './LoginForm.types';
+import { useQuery } from '@tanstack/react-query';
+import { listDemoAccountsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zLogInBody } from '../../api/generated/portal/zod.gen';
 
-type Props = {
-  onSubmit: (values: LoginCredentials) => Promise<void>;
-  disabled?: boolean;
-  demoAccounts?: DemoAccount[] | undefined;
-};
-
-export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Props) {
+export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }: Props) {
+  const demo = useQuery({
+    ...listDemoAccountsOptions(),
+    enabled: demoPortal !== undefined,
+    staleTime: Infinity,
+  });
+  const demoAccounts = (demo.data?.accounts ?? []).filter(
+    (account) =>
+      account.portal === demoPortal && (demoPortal !== 'owner' || account.clinicSlug === clinicSlug),
+  );
   const [demoMenu, setDemoMenu] = useState<HTMLElement | null>(null);
-  const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } });
+  const form = useForm<LoginCredentials>({
+    defaultValues: { email: '', password: '' },
+    resolver: bodyResolver(zLogInBody),
+  });
   const rootError = form.formState.errors.root?.message;
 
   async function submit(values: LoginCredentials) {
@@ -39,7 +48,6 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
       <Controller
         name="email"
         control={form.control}
-        rules={{ required: 'Email is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -56,7 +64,6 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
       <Controller
         name="password"
         control={form.control}
-        rules={{ required: 'Password is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -85,7 +92,7 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
       >
         Log in
       </Button>
-      {demoAccountsEnabled && demoAccounts.length > 0 && (
+      {demoAccounts.length > 0 && (
         <>
           <Button
             variant="outlined"
@@ -104,7 +111,7 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
                 onClick={() => {
                   setDemoMenu(null);
                   form.setValue('email', account.email);
-                  form.setValue('password', DEMO_PASSWORD);
+                  form.setValue('password', account.password);
                   void form.handleSubmit(submit)();
                 }}
               >

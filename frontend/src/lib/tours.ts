@@ -1,16 +1,9 @@
-export type TourPortal = 'owner' | 'vet' | 'admin';
-export type TourStep = {
-  target: string | null;
-  title: string;
-  body: string;
-  inMenu?: boolean;
-  demoOnly?: boolean;
-  managerOnly?: boolean;
-};
+import type { TourStep } from './tours.types';
+import { type Portal } from '../api/generated/portal';
 
 const nav = (id: string) => `[data-testid="${id}"]`;
 
-export const TOURS: Record<TourPortal, TourStep[]> = {
+export const TOURS: Record<Portal, TourStep[]> = {
   vet: [
     {
       target: null,
@@ -130,19 +123,19 @@ export const TOURS: Record<TourPortal, TourStep[]> = {
   ],
 };
 
-export function stepsFor(portal: TourPortal, demo: boolean, manager = false): TourStep[] {
+export function stepsFor(portal: Portal, demo: boolean, manager = false): TourStep[] {
   return TOURS[portal].filter((step) => (demo || !step.demoOnly) && (manager || !step.managerOnly));
 }
 
-const listeners = new Set<(portal: TourPortal) => void>();
+const listeners = new Set<(portal: Portal) => void>();
 
-export function onTourRequest(listener: (portal: TourPortal) => void): () => void {
+export function onTourRequest(listener: (portal: Portal) => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
 
-export function requestTour(portal: TourPortal): void {
+export function requestTour(portal: Portal): void {
   for (const listener of listeners) listener(portal);
 }

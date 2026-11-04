@@ -2,8 +2,7 @@ import './TabBar.css';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useSearchParams } from 'react-router';
-
-export type TabItem<T extends string> = { value: T; label: string; testId?: string };
+import type { TabItem, Props } from './TabBar.types';
 
 export function useTab<T extends string>(tabs: readonly TabItem<T>[], param = 'tab'): T {
   const [params] = useSearchParams();
@@ -12,8 +11,6 @@ export function useTab<T extends string>(tabs: readonly TabItem<T>[], param = 't
   if (!fallback) throw new Error('useTab needs at least one tab');
   return tabs.find((tab) => tab.value === requested)?.value ?? fallback.value;
 }
-
-type Props<T extends string> = { tabs: readonly TabItem<T>[]; param?: string; label: string };
 
 export function TabBar<T extends string>({ tabs, param = 'tab', label }: Props<T>) {
   const [params, setParams] = useSearchParams();

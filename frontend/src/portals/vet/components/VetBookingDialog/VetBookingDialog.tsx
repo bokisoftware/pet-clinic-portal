@@ -4,24 +4,20 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import { errorMessage } from '../../../../api/client';
-import { dateIsoIn } from '../../../../api/format';
-import { useCreateAppointment } from '../../../../api/hooks/useAppointments';
-import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics';
-import { usePatients } from '../../../../api/hooks/usePatients';
-import type { Appointment, Patient } from '../../../../api/types';
+import { dateIsoIn } from '../../../../lib/format';
+import type { Patient } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
 import { FormSheet } from '../../../../components/FormSheet';
-
-type Props = {
-  open: boolean;
-  patient?: Patient | undefined;
-  date?: string | undefined;
-  onClose: () => void;
-  onBooked: (appointment: Appointment) => void;
-};
-
-type Errors = Partial<Record<'patient' | 'slot' | 'reason' | 'root', string | undefined>>;
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  createAppointmentMutation,
+  getClinicOptions,
+  listClinicStaffOptions,
+  listPatientsOptions,
+  getMetaOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { Props, Errors } from './VetBookingDialog.types';
 
 function patientLabel(row: Patient): string {
   return `${row.pet.name} · ${row.owner.displayName}`;
@@ -29,17 +25,22 @@ function patientLabel(row: Patient): string {
 
 export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Props) {
   const { user } = useAuth();
-  const slug = user?.clinicSlug ?? undefined;
-  const clinic = useClinic(slug);
-  const staff = useClinicStaff(open ? slug : undefined);
-  const patients = usePatients(undefined, false, open && !patient);
-  const create = useCreateAppointment();
+  const slug = user?.clinicSlug ?? '';
+  const clinic = useQuery({ ...getClinicOptions({ path: { slug } }), enabled: slug !== '' });
+  const staff = useQuery({ ...listClinicStaffOptions({ path: { slug } }), enabled: open && slug !== '' });
+  const patients = useQuery({
+    ...listPatientsOptions({ query: { includeArchived: false } }),
+    enabled: open && !patient,
+  });
+  const create = useMutation(createAppointmentMutation());
   const timeZone = clinic.data?.timezone;
   const today = dateIsoIn(new Date().toISOString(), timeZone);
   const [chosen, setChosen] = useState<Patient | null>(null);
   const [vetUserId, setVetUserId] = useState('');
   const [day, setDay] = useState('');
-  const [durationMinutes, setDurationMinutes] = useState(30);
+  const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
+  const [chosenDuration, setDurationMinutes] = useState<number | null>(null);
+  const durationMinutes = chosenDuration ?? meta.data?.defaultAppointmentDuration ?? 0;
   const [startsAt, setStartsAt] = useState<string | undefined>();
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<Errors>({});
@@ -49,7 +50,7 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
     setChosen(patient ?? null);
     setVetUserId(user?.id ?? '');
     setDay(date && date > today ? date : today);
-    setDurationMinutes(30);
+    setDurationMinutes(null);
     setStartsAt(undefined);
     setReason('');
     setErrors({});
@@ -68,11 +69,13 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
     if (!selected || !startsAt || !reason.trim()) return;
     try {
       const booked = await create.mutateAsync({
-        petId: selected.pet.id,
-        vetUserId,
-        startsAt,
-        durationMinutes,
-        reason: reason.trim(),
+        body: {
+          petId: selected.pet.id,
+          vetUserId,
+          startsAt,
+          durationMinutes,
+          reason: reason.trim(),
+        },
       });
       onBooked(booked);
     } catch (err) {

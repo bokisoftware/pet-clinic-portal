@@ -5,21 +5,27 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { formatDate } from '../../../../../../api/format';
-import { useAdminRetention } from '../../../../../../api/hooks/useAdminInsights';
-import { usePatients } from '../../../../../../api/hooks/usePatients';
+import { formatDate } from '../../../../../../lib/format';
 import { EmptyState } from '../../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../../components/LoadingState';
 import { OverviewPanel } from '../OverviewPanel';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicRetention } from '../../../../../../api/generated/insights';
+import { getClinicRetentionQueryKey } from '../../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { nullWhenMissing } from '../nullWhenMissing';
+import { listPatientsOptions } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { Props } from './RetentionPanel.types';
 
 const SHOWN = 8;
 
-type Props = { clinicId: string };
-
 export function RetentionPanel({ clinicId }: Props) {
-  const retention = useAdminRetention(clinicId);
-  const patients = usePatients(clinicId, true);
+  const retention = useQuery({
+    queryKey: getClinicRetentionQueryKey({ path: { clinic_id: clinicId } }),
+    queryFn: ({ signal }) =>
+      nullWhenMissing(() => getClinicRetention({ path: { clinic_id: clinicId }, signal })),
+  });
+  const patients = useQuery(listPatientsOptions({ query: { clinicId, includeArchived: true } }));
   const petsById = new Map((patients.data ?? []).map((row) => [row.pet.id, row]));
   const data = retention.data;
   return (

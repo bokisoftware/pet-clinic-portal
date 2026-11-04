@@ -4,11 +4,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import { Link as RouterLink, useParams } from 'react-router';
-import { todayIso } from '../../../../api/format';
-import { useAppointments } from '../../../../api/hooks/useAppointments';
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
-import { useOwnerPetsRecords } from '../../../../api/hooks/useOwnerHome';
-import { usePets } from '../../../../api/hooks/usePets';
+import { todayIso } from '../../../../lib/format';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -19,16 +15,31 @@ import { VaccinationList } from '../../components/VaccinationList';
 import { upcomingAppointments } from '../../lib/appointments';
 import { groupByVisit, needsAttention, vaccinationsOf } from '../../lib/vaccinations';
 import { UpcomingVisitList } from './UpcomingVisitList';
+import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useQuery, useQueries } from '@tanstack/react-query';
+import {
+  listPetsOptions,
+  listAppointmentsOptions,
+  listPetRecordsOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const UPCOMING_SHOWN = 3;
 
 export function HomePage() {
   const { clinicSlug = '' } = useParams();
   const base = `/portal/${clinicSlug}`;
-  const pets = usePets();
-  const appointments = useAppointments();
+  const pets = useQuery(listPetsOptions());
+  const appointments = useQuery(listAppointmentsOptions());
   const timeZone = useClinicTimeZone();
-  const records = useOwnerPetsRecords((pets.data ?? []).map((pet) => pet.id));
+  const records = useQueries({
+    queries: (pets.data ?? []).map((pet) => listPetRecordsOptions({ path: { id: pet.id } })),
+    combine: (results) => ({
+      records: results.flatMap((result) => result.data ?? []),
+      isPending: results.some((result) => result.isPending),
+      isError: results.some((result) => result.isError),
+      refetch: () => results.forEach((result) => void result.refetch()),
+    }),
+  });
 
   const upcoming = upcomingAppointments(appointments.data ?? [], Date.now()).slice(0, UPCOMING_SHOWN);
   const today = todayIso();

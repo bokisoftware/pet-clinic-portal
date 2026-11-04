@@ -1,8 +1,6 @@
 import './AccountPage.css';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
-import { useOwnerProfile } from '../../../../api/hooks/useOwnerAccount';
 import { useAuth } from '../../../../auth/useAuth';
 import { RegionalSection } from '../../../../components/RegionalSection';
 import { TutorialSection } from '../../../../components/TutorialSection';
@@ -12,9 +10,12 @@ import { PageHeader } from '../../../../components/PageHeader';
 import { SaveBar } from '../../../../components/SaveBar';
 import { AccountPasswordSection } from './AccountPasswordSection';
 import { AccountProfileSection } from './AccountProfileSection';
+import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useQuery } from '@tanstack/react-query';
+import { getMeOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 export function AccountPage() {
-  const profile = useOwnerProfile();
+  const profile = useQuery(getMeOptions());
   const { user } = useAuth();
   const clinicTimeZone = useClinicTimeZone();
   return (

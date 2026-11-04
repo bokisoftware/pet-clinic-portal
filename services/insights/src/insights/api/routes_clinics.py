@@ -61,7 +61,7 @@ def buckets_out(buckets: Sequence[RateBucket]) -> list[RateBucketOut]:
     summary="Appointments per day for the next 28 days with an 80% interval",
     responses=CLINIC_ERRORS,
 )
-async def clinic_forecast(
+async def get_clinic_forecast(
     clinic_id: UUID,
     principal: Annotated[Principal, Depends(require_roles("vet", "admin"))],
     runtime: RuntimeDep,
@@ -108,7 +108,7 @@ async def clinic_forecast(
     summary="No-show rate overall, by weekday, by lead time and for the last 12 months",
     responses=CLINIC_ERRORS,
 )
-async def clinic_no_show_stats(
+async def get_clinic_no_show_stats(
     clinic_id: UUID,
     principal: Annotated[Principal, Depends(require_roles("vet", "admin"))],
     runtime: RuntimeDep,
@@ -135,7 +135,7 @@ async def clinic_no_show_stats(
     summary="Active and lapsed clients: seen in the last year, or seen 1-2 years ago with nothing booked",
     responses=CLINIC_ERRORS,
 )
-async def clinic_retention(
+async def get_clinic_retention(
     clinic_id: UUID,
     principal: Annotated[Principal, Depends(require_roles("vet", "admin", "service"))],
     runtime: RuntimeDep,
@@ -167,7 +167,7 @@ async def clinic_retention(
     summary="Bookings, visits, no-shows and cancellations per week, and last week's unusual numbers",
     responses=CLINIC_ERRORS,
 )
-async def clinic_weekly_anomalies(
+async def get_clinic_weekly_anomalies(
     clinic_id: UUID,
     principal: Annotated[Principal, Depends(require_roles("vet", "admin", "service"))],
     runtime: RuntimeDep,

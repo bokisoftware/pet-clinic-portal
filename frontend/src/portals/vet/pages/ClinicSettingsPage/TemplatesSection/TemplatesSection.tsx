@@ -10,8 +10,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/EditOutlined';
-import type { DocumentTemplate } from '../../../../../api/documents';
-import { templatePreviewPdf, useDeleteTemplate, useTemplates } from '../../../../../api/hooks/useDocuments';
+import { type TemplateResponse, previewTemplatePdf } from '../../../../../api/generated/documents';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
@@ -20,16 +19,20 @@ import { PdfButton } from '../../../../../components/PdfButton';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { TemplateSheet } from './TemplateSheet';
-
-type Props = { clinicId: string; canEdit: boolean };
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  deleteTemplateMutation,
+  listTemplatesOptions,
+} from '../../../../../api/generated/documents/@tanstack/react-query.gen';
+import type { Props } from './TemplatesSection.types';
 
 const KIND_LABEL = { visit_report: 'Visit report', invoice: 'Invoice' } as const;
 
 export function TemplatesSection({ clinicId, canEdit }: Props) {
-  const templates = useTemplates(clinicId);
-  const remove = useDeleteTemplate();
-  const [editing, setEditing] = useState<DocumentTemplate | null | 'new'>(null);
-  const [deleting, setDeleting] = useState<DocumentTemplate | null>(null);
+  const templates = useQuery(listTemplatesOptions({ path: { clinic_id: clinicId } }));
+  const remove = useMutation(deleteTemplateMutation());
+  const [editing, setEditing] = useState<TemplateResponse | null | 'new'>(null);
+  const [deleting, setDeleting] = useState<TemplateResponse | null>(null);
 
   return (
     <SettingsSection
@@ -72,7 +75,7 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
                   label="Preview"
                   title={`Preview: ${template.name}`}
                   filename={`${template.name}.pdf`}
-                  load={() => templatePreviewPdf(template.id)}
+                  load={async () => (await previewTemplatePdf({ path: { template_id: template.id } })).data}
                   testId="template-preview-button"
                 />
                 {canEdit && (
@@ -113,7 +116,7 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
         title={`Delete ${deleting?.name ?? ''}?`}
         confirmLabel="Delete"
         onConfirm={async () => {
-          if (deleting) await remove.mutateAsync(deleting.id);
+          if (deleting) await remove.mutateAsync({ path: { template_id: deleting.id } });
           setDeleting(null);
         }}
         onClose={() => setDeleting(null)}

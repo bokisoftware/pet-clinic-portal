@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RecordItem } from '../api/types';
+import type { PetRecord } from '../api/generated/portal';
 import {
   allergiesOf,
   describeRecord,
@@ -10,7 +10,7 @@ import {
   recordDetails,
 } from './records';
 
-function rec(kind: RecordItem['kind'], data: object): RecordItem {
+function rec(kind: PetRecord['kind'], data: object): PetRecord {
   return {
     id: `${kind}-${JSON.stringify(data)}`,
     petId: 'p',
@@ -18,8 +18,9 @@ function rec(kind: RecordItem['kind'], data: object): RecordItem {
     authorUserId: 'a',
     kind,
     occurredAt: '2026-03-01T10:00:00Z',
-    data: data as RecordItem['data'],
+    data: data as PetRecord['data'],
     summary: null,
+    explainable: false,
     createdAt: '2026-03-01T10:00:00Z',
   };
 }

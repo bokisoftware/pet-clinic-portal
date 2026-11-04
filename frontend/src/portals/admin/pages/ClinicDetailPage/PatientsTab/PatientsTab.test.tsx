@@ -1,5 +1,5 @@
 import { screen, within, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../../auth/store';
 import { northPaws, patients } from '../../../../../test-utils/admin-fixtures';
@@ -8,6 +8,7 @@ import { setPhone } from '../../../../../test-utils/media';
 import { server } from '../../../../../test-utils/msw';
 import { renderRoute } from '../../../../../test-utils/router';
 import { PatientsTab } from './PatientsTab';
+import { handleListPatients } from '../../../../../api/generated/portal/msw.gen';
 
 function petNames() {
   return screen.getAllByTestId('patient-item').map((row) => row.querySelector('.pet-name')?.textContent);
@@ -23,7 +24,7 @@ describe('PatientsTab', () => {
     setPhone(false);
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/patients', ({ request }) => {
+      handleListPatients(({ request }) => {
         queries.push(new URL(request.url).searchParams);
         return HttpResponse.json(patients);
       }),
@@ -70,7 +71,7 @@ describe('PatientsTab', () => {
   });
 
   it('distinguishes an empty clinic from an empty filter result', async () => {
-    server.use(http.get('/api/v1/patients', () => HttpResponse.json([])));
+    server.use(handleListPatients(() => HttpResponse.json([])));
     renderRoute(<PatientsTab clinicId={northPaws.id} />);
     expect(await screen.findByTestId('patients-empty')).toHaveTextContent('No patients yet.');
   });
@@ -82,7 +83,7 @@ describe('PatientsTab', () => {
 
   it('shows an error when patients cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/patients', () =>
+      handleListPatients(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
     );

@@ -6,53 +6,30 @@ import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { ApiError, fieldErrorsOf } from '../../api/client';
-import { nowLocalInput } from '../../api/format';
-import type { CreateRecordInput, PetSpecies, RecordKind } from '../../api/types';
-import type { NoteFormat } from '../../api/hooks/useRecords';
+import { nowLocalInput } from '../../lib/format';
+import {
+  type CreateRecordBody,
+  type RecordKind,
+  AllergySeverity,
+  ImagingModality,
+  LabFlag,
+  type MedicationData,
+  type VaccinationData,
+  type VisitData,
+} from '../../api/generated/portal';
 import { RECORD_KIND_LABEL } from '../../lib/records';
 import { MedicationField } from '../MedicationField';
 import { VisitMedications } from './VisitMedications';
 import { RefineNotePanel } from '../RefineNotePanel';
 import { FormSheet } from '../FormSheet';
-
-export type RecordFormValues = {
-  kind: RecordKind;
-  occurredAt: string;
-  kg: string;
-  vaccine: string;
-  nextDueAt: string;
-  name: string;
-  dosage: string;
-  durationDays: string;
-  diagnosis: string;
-  medications: { name: string; dosage: string; durationDays: string }[];
-  followUpAt: string;
-  text: string;
-  test: string;
-  result: string;
-  unit: string;
-  referenceRange: string;
-  flag: '' | 'low' | 'normal' | 'high';
-  modality: 'xray' | 'ultrasound' | 'ct' | 'mri' | 'other';
-  region: string;
-  findings: string;
-  procedure: string;
-  notes: string;
-  substance: string;
-  reaction: string;
-  severity: 'mild' | 'moderate' | 'severe';
-};
-
-type Props = {
-  open: boolean;
-  kinds: readonly RecordKind[];
-  onSubmit: (body: CreateRecordInput) => Promise<void>;
-  onClose: () => void;
-  onRefine?: ((notes: string, format: NoteFormat) => Promise<string>) | undefined;
-  species?: PetSpecies | undefined;
-};
-
-type RefinableField = 'text' | 'findings' | 'notes';
+import {
+  type RecordFormValues,
+  type Props,
+  type RefinableField,
+  type ChoiceField,
+  type ChoiceOption,
+  type Validation,
+} from './RecordFormDialog.types';
 
 const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   occurredAt: 'occurredAt',
@@ -77,18 +54,18 @@ const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   reaction: 'reaction',
 };
 
-export function toRecordInput(v: RecordFormValues): CreateRecordInput {
+export function toRecordInput(v: RecordFormValues): CreateRecordBody {
   const occurredAt = new Date(v.occurredAt).toISOString();
   switch (v.kind) {
     case 'weight':
       return { kind: 'weight', occurredAt, data: { kg: Number(v.kg) } };
     case 'vaccination': {
-      const data: { vaccine: string; nextDueAt?: string } = { vaccine: v.vaccine.trim() };
+      const data: VaccinationData = { vaccine: v.vaccine.trim() };
       if (v.nextDueAt) data.nextDueAt = v.nextDueAt;
       return { kind: 'vaccination', occurredAt, data };
     }
     case 'medication': {
-      const data: { name: string; dosage: string; durationDays?: number } = {
+      const data: MedicationData = {
         name: v.name.trim(),
         dosage: v.dosage.trim(),
       };
@@ -96,11 +73,7 @@ export function toRecordInput(v: RecordFormValues): CreateRecordInput {
       return { kind: 'medication', occurredAt, data };
     }
     case 'visit': {
-      const data: {
-        diagnosis: string;
-        medications: { name: string; dosage: string; durationDays?: number }[];
-        followUpAt?: string;
-      } = {
+      const data: VisitData = {
         diagnosis: v.diagnosis.trim(),
         medications: v.medications.map((m) =>
           m.durationDays
@@ -150,26 +123,36 @@ export function toRecordInput(v: RecordFormValues): CreateRecordInput {
   }
 }
 
-const MODALITIES: { value: RecordFormValues['modality']; label: string }[] = [
-  { value: 'xray', label: 'X-ray' },
-  { value: 'ultrasound', label: 'Ultrasound' },
-  { value: 'ct', label: 'CT' },
-  { value: 'mri', label: 'MRI' },
-  { value: 'other', label: 'Other' },
-];
+const MODALITY_LABEL: Record<ImagingModality, string> = {
+  xray: 'X-ray',
+  ultrasound: 'Ultrasound',
+  ct: 'CT',
+  mri: 'MRI',
+  other: 'Other',
+};
 
-const LAB_FLAGS: { value: RecordFormValues['flag']; label: string }[] = [
+const FLAG_LABEL: Record<LabFlag, string> = { low: 'Low', normal: 'Normal', high: 'High' };
+
+const SEVERITY_LABEL: Record<AllergySeverity, string> = {
+  mild: 'Mild',
+  moderate: 'Moderate',
+  severe: 'Severe',
+};
+
+const MODALITIES: ChoiceOption[] = Object.values(ImagingModality).map((value) => ({
+  value,
+  label: MODALITY_LABEL[value],
+}));
+
+const LAB_FLAGS: ChoiceOption[] = [
   { value: '', label: '—' },
-  { value: 'low', label: 'Low' },
-  { value: 'normal', label: 'Normal' },
-  { value: 'high', label: 'High' },
+  ...Object.values(LabFlag).map((value) => ({ value, label: FLAG_LABEL[value] })),
 ];
 
-const SEVERITIES: { value: RecordFormValues['severity']; label: string }[] = [
-  { value: 'mild', label: 'Mild' },
-  { value: 'moderate', label: 'Moderate' },
-  { value: 'severe', label: 'Severe' },
-];
+const SEVERITIES: ChoiceOption[] = Object.values(AllergySeverity).map((value) => ({
+  value,
+  label: SEVERITY_LABEL[value],
+}));
 
 const emptyValues = (kind: RecordKind): RecordFormValues => ({
   kind,
@@ -274,7 +257,7 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
     testId: string,
     extra: Record<string, unknown> = {},
     required = true,
-    validate?: (value: string) => true | string,
+    validate?: (value: string) => Validation,
   ) => (
     <Controller
       name={name}
@@ -303,12 +286,7 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
     />
   );
 
-  const choice = (
-    name: 'flag' | 'modality' | 'severity',
-    label: string,
-    testId: string,
-    options: { value: string; label: string }[],
-  ) => (
+  const choice = (name: ChoiceField, label: string, testId: string, options: ChoiceOption[]) => (
     <Controller
       name={name}
       control={form.control}

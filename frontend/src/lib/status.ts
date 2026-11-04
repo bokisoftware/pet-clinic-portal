@@ -1,6 +1,5 @@
-import type { AppointmentStatus } from '../api/types';
-
-export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
+import type { AppointmentStatus } from '../api/generated/portal';
+import type { Tone } from './status.types';
 
 const STATUS_TONE: Record<AppointmentStatus, Tone> = {
   requested: 'warning',

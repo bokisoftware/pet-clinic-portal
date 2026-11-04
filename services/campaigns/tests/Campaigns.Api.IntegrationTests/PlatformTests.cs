@@ -59,6 +59,7 @@ public sealed class PlatformTests(CampaignsServiceFixture fixture)
         var document = JsonNode.Parse(await response.Content.ReadAsStringAsync())!.AsObject();
         document.Remove("servers");
         var paths = document["paths"]!.AsObject();
+        paths["/api/campaigns/v1/campaigns"]!["get"]!["operationId"]!.GetValue<string>().ShouldBe("listCampaigns");
         paths.ContainsKey("/api/campaigns/v1/campaigns").ShouldBeTrue();
         paths.ContainsKey("/api/campaigns/v1/campaigns/{id}/stats").ShouldBeTrue();
         paths.Select(path => path.Key).ShouldNotContain(path => path.Contains("mailbox", StringComparison.Ordinal));

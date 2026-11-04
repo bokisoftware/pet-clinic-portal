@@ -6,18 +6,13 @@ import Alert from '@mui/material/Alert';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
-import type { CreateStaffInput, StaffMember, UpdateStaffInput } from '../../api/types';
+import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zCreateStaffMemberBody, zUpdateStaffMemberBody } from '../../api/generated/portal/zod.gen';
+import type { StaffFormValues, Props } from './StaffFormDialog.types';
 
-export type StaffFormValues = {
-  email: string;
-  password: string;
-  displayName: string;
-  specialties: string;
-  isManager: boolean;
-};
-
-export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
+export function toCreateStaffInput(v: StaffFormValues): CreateStaffMemberBody {
   return {
     email: v.email.trim(),
     password: v.password,
@@ -27,7 +22,7 @@ export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
   };
 }
 
-export function toUpdateStaffInput(v: StaffFormValues): UpdateStaffInput {
+export function toUpdateStaffInput(v: StaffFormValues): UpdateStaffMemberBody {
   return { displayName: v.displayName.trim(), specialties: splitSpecialties(v.specialties) };
 }
 
@@ -38,17 +33,12 @@ export function splitSpecialties(value: string): string[] {
     .filter(Boolean);
 }
 
-type Props = {
-  open: boolean;
-  staff?: StaffMember | undefined;
-  onCreate: (body: CreateStaffInput) => Promise<void>;
-  onUpdate: (body: UpdateStaffInput) => Promise<void>;
-  onClose: () => void;
-};
-
 export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Props) {
   const form = useForm<StaffFormValues>({
     defaultValues: { email: '', password: '', displayName: '', specialties: '', isManager: false },
+    resolver: staff
+      ? bodyResolver(zUpdateStaffMemberBody, toUpdateStaffInput)
+      : bodyResolver(zCreateStaffMemberBody, toCreateStaffInput),
   });
   const rootError = form.formState.errors.root?.message;
 
@@ -97,7 +87,6 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
       <Controller
         name="displayName"
         control={form.control}
-        rules={{ required: 'Name is required' }}
         render={({ field, fieldState }) => (
           <TextField
             {...field}
@@ -114,7 +103,6 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
           <Controller
             name="email"
             control={form.control}
-            rules={{ required: 'Email is required' }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
@@ -130,10 +118,6 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
           <Controller
             name="password"
             control={form.control}
-            rules={{
-              required: 'Password is required',
-              minLength: { value: 8, message: 'At least 8 characters' },
-            }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}

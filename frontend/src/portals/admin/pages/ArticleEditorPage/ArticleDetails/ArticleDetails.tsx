@@ -7,17 +7,11 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { Controller, type Control } from 'react-hook-form';
-import type { Clinic, KnowledgeArticle } from '../../../../../api/types';
-import { formatDate } from '../../../../../api/format';
+import { Controller } from 'react-hook-form';
+import { formatDate } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
-import { SPECIES, type ArticleFormValues } from '../article';
-
-type Props = {
-  control: Control<ArticleFormValues>;
-  clinics: Clinic[];
-  article: KnowledgeArticle | undefined;
-};
+import { SPECIES } from '../../../../../lib/petForm';
+import type { Props } from './ArticleDetails.types';
 
 export function ArticleDetails({ control, clinics, article }: Props) {
   return (
@@ -74,7 +68,7 @@ export function ArticleDetails({ control, clinics, article }: Props) {
           <Autocomplete
             multiple
             freeSolo
-            options={[...SPECIES]}
+            options={SPECIES}
             value={field.value}
             onChange={(_, value) => field.onChange(value)}
             onBlur={field.onBlur}

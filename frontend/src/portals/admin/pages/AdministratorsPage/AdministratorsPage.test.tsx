@@ -1,12 +1,18 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Administrator } from '../../../../api/types';
+import type { Administrator } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { adminUser, clinic } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { AdministratorsPage } from './AdministratorsPage';
+import {
+  handleAddAdministrator,
+  handleListAdministrators,
+  handleListAllClinics,
+  handleRemoveAdministrator,
+} from '../../../../api/generated/portal/msw.gen';
 
 const root: Administrator = {
   id: adminUser.id,
@@ -34,10 +40,10 @@ describe('AdministratorsPage', () => {
     granted = [];
     revoked = [];
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json([clinic])),
-      http.get('/api/v1/admin/administrators', () => HttpResponse.json(list)),
-      http.post('/api/v1/admin/administrators', async ({ request }) => {
-        const body = (await request.json()) as { email: string };
+      handleListAllClinics(() => HttpResponse.json([clinic])),
+      handleListAdministrators(() => HttpResponse.json(list)),
+      handleAddAdministrator(async ({ request }) => {
+        const body = await request.json();
         granted.push(body);
         if (body.email === 'nobody@test.com')
           return HttpResponse.json(
@@ -53,7 +59,7 @@ describe('AdministratorsPage', () => {
         list = [root, ann];
         return HttpResponse.json(ann, { status: 201 });
       }),
-      http.delete('/api/v1/admin/administrators/:id', ({ params }) => {
+      handleRemoveAdministrator(({ params }) => {
         revoked.push(String(params['id']));
         list = [root];
         return HttpResponse.json(list);
@@ -64,6 +70,26 @@ describe('AdministratorsPage', () => {
     cleanup();
     server.resetHandlers();
     clearSession();
+  });
+
+  it('sorts by clinic, searches by name and retries a failed load', async () => {
+    const { user, router } = renderRoute(<AdministratorsPage />);
+    await screen.findByTestId('administrators-table');
+    await user.click(within(screen.getByRole('columnheader', { name: 'Clinic' })).getByRole('button'));
+    expect(router.state.location.search).toContain('clinic%3Aasc');
+    await user.type(screen.getByTestId('administrators-table-search'), 'zzz');
+    await waitFor(() => expect(screen.queryAllByTestId('administrator-item')).toHaveLength(0));
+    cleanup();
+    let attempts = 0;
+    server.use(
+      handleListAdministrators(() => {
+        attempts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    const failed = renderRoute(<AdministratorsPage />);
+    await failed.user.click(await screen.findByTestId('retry-button'));
+    await waitFor(() => expect(attempts).toBe(2));
   });
 
   it('adds a vet by email, shows their clinic, and removes their access after confirming', async () => {

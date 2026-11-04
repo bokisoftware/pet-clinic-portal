@@ -4,15 +4,19 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
 import { errorMessage, fieldErrorsOf } from '../../api/client';
-import { useUploadPetPhoto, type PhotoScope } from '../../api/hooks/usePetPhoto';
-import type { Pet } from '../../api/types';
+import { useMutation } from '@tanstack/react-query';
+import { replacePatientPhoto, replacePetPhoto } from '../../api/generated/portal';
 import { PetAvatar } from '../PetAvatar';
 import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
-
-type Props = { pet: Pet; scope: PhotoScope; onError: (message: string | null) => void };
+import type { Props } from './PetPhotoButton.types';
 
 export function PetPhotoButton({ pet, scope, onError }: Props) {
-  const upload = useUploadPetPhoto(scope, pet.id);
+  const upload = useMutation({
+    mutationFn: (file: File) =>
+      scope === 'pets'
+        ? replacePetPhoto({ path: { id: pet.id }, body: { file } })
+        : replacePatientPhoto({ path: { id: pet.id }, body: { file } }),
+  });
   const input = useRef<HTMLInputElement>(null);
   const label = pet.photoUpdatedAt ? 'Replace photo' : 'Upload photo';
 

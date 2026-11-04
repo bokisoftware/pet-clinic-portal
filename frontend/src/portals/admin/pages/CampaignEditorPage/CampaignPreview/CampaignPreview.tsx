@@ -3,15 +3,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { firstLine, paragraphs } from '../../../../../lib/campaigns';
-
-type Props = {
-  clinicName: string;
-  subject: string;
-  body: string;
-  ctaLabel: string;
-  inApp: boolean;
-  email: boolean;
-};
+import type { Props } from './CampaignPreview.types';
 
 export function CampaignPreview({ clinicName, subject, body, ctaLabel, inApp, email }: Props) {
   const title = subject.trim() || 'Subject';

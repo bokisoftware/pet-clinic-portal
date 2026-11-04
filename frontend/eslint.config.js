@@ -27,8 +27,33 @@ const noComments = {
   },
 };
 
+const typesInTypesFiles = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      declaration:
+        'Name the type in the sibling .types.ts file. Types of api data come from src/api/generated only.',
+    },
+  },
+  create(context) {
+    if (context.filename.endsWith('.types.ts')) return {};
+    const report = (node) => context.report({ node, messageId: 'declaration' });
+    return {
+      TSTypeAliasDeclaration: report,
+      TSInterfaceDeclaration: report,
+      TSTypeLiteral: report,
+      'TSUnionType:not(TSUnionType TSUnionType):not(TSTypeParameterInstantiation > TSUnionType)[types.0.type="TSLiteralType"]':
+        report,
+      'TSModuleDeclaration[kind="global"]': report,
+    };
+  },
+};
+
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/api/*.generated.ts'] },
+  {
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/api/*.generated.ts', 'src/api/generated/**'],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -68,12 +93,20 @@ export default tseslint.config(
     },
   },
   {
-    files: ['vite.config.ts', 'eslint.config.js'],
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ['vite.config.ts', 'eslint.config.js', 'openapi-ts.config.ts'],
     rules: { 'import/no-default-export': 'off' },
   },
   {
     files: ['**/*.{ts,tsx,js,mjs,cjs}'],
-    plugins: { local: { rules: { 'no-comments': noComments } } },
+    plugins: { local: { rules: { 'no-comments': noComments, 'types-in-types-files': typesInTypesFiles } } },
     rules: { 'local/no-comments': 'error' },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'local/types-in-types-files': 'error' },
   },
 );

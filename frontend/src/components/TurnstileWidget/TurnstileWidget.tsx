@@ -1,15 +1,6 @@
 import './TurnstileWidget.css';
 import { useEffect, useRef } from 'react';
-
-type Props = { siteKey: string; onToken: (token: string | null) => void };
-
-type RenderOptions = {
-  sitekey: string;
-  callback: (token: string) => void;
-  'expired-callback': () => void;
-  'error-callback': () => void;
-};
-type Turnstile = { render(element: HTMLElement, options: RenderOptions): string; remove(id: string): void };
+import type { Props, Turnstile } from './TurnstileWidget.types';
 
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let loading: Promise<Turnstile> | null = null;

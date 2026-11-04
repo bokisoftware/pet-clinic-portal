@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../auth/store';
 import { ownerUser } from '../../test-utils/fixtures';
@@ -7,6 +7,11 @@ import { server } from '../../test-utils/msw';
 import { maxPet } from '../../test-utils/owner-fixtures';
 import { renderRoute } from '../../test-utils/router';
 import { PetPhotoButton } from '.';
+import {
+  handleGetPetPhoto,
+  handleReplacePatientPhoto,
+  handleReplacePetPhoto,
+} from '../../api/generated/portal/msw.gen';
 
 function png(name = 'max.png', bytes = 10) {
   return new File([new Uint8Array(bytes)], name, { type: 'image/png' });
@@ -22,12 +27,12 @@ describe('PetPhotoButton', () => {
     URL.createObjectURL = vi.fn(() => 'blob:max');
     setSession('tok', ownerUser);
     server.use(
-      http.get('/api/v1/pets/:id/photo', () => new HttpResponse(new Blob(['img'], { type: 'image/png' }))),
-      http.put('/api/v1/pets/:id/photo', ({ params }) => {
+      handleGetPetPhoto(() => new HttpResponse(new Blob(['img'], { type: 'image/png' }))),
+      handleReplacePetPhoto(({ params }) => {
         uploads.push(`pets/${String(params['id'])}`);
         return HttpResponse.json({ ...maxPet, photoUpdatedAt: '2026-06-01T00:00:00.000Z' });
       }),
-      http.put('/api/v1/patients/:id/photo', ({ params }) => {
+      handleReplacePatientPhoto(({ params }) => {
         uploads.push(`patients/${String(params['id'])}`);
         return HttpResponse.json({ ...maxPet, photoUpdatedAt: '2026-06-01T00:00:00.000Z' });
       }),
@@ -67,7 +72,7 @@ describe('PetPhotoButton', () => {
 
   it('reports the server field message, or the API message without details', async () => {
     server.use(
-      http.put('/api/v1/pets/:id/photo', () =>
+      handleReplacePetPhoto(() =>
         HttpResponse.json(
           {
             error: {
@@ -79,7 +84,7 @@ describe('PetPhotoButton', () => {
           { status: 400 },
         ),
       ),
-      http.put('/api/v1/patients/:id/photo', () =>
+      handleReplacePatientPhoto(() =>
         HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Not your patient' } }, { status: 403 }),
       ),
     );

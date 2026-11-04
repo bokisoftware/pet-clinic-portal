@@ -10,8 +10,8 @@ describe('recent activity', () => {
       { status: 'requested' },
     ]);
     expect(counts).toEqual([
-      { status: 'completed', count: 2 },
       { status: 'requested', count: 1 },
+      { status: 'completed', count: 2 },
       { status: 'cancelled', count: 1 },
     ]);
   });

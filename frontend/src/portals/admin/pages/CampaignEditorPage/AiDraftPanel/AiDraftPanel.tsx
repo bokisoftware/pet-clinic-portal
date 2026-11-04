@@ -6,14 +6,7 @@ import TextField from '@mui/material/TextField';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { MAX_GOAL_LENGTH } from '../campaignForm';
-
-type Props = {
-  goal: string;
-  onGoal: (goal: string) => void;
-  onDraft: () => void;
-  drafting: boolean;
-  error: string | null;
-};
+import type { Props } from './AiDraftPanel.types';
 
 export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) {
   return (

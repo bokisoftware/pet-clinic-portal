@@ -13,6 +13,7 @@ import { ipGroup } from '../common/ip-group.js';
 import { AuthResponse, LogoutResponse } from '../schemas/auth.schema.js';
 import { errorResponses, secured } from '../schemas/common.schema.js';
 import {
+  DemoAccountListResponse,
   DemoConfigResponse,
   DemoSessionResponse,
   SandboxEventsResponse,
@@ -25,10 +26,12 @@ import {
 } from '../schemas/demo.schema.js';
 import type { AiBudgetService } from '../services/ai-budget.service.js';
 import type { AuthResult, AuthService } from '../services/auth.service.js';
+import type { DemoAccountsService } from '../services/demo-accounts.service.js';
 import type { DemoService } from '../services/demo.service.js';
 
 export type DemoControllerDeps = {
   demo: DemoService;
+  accounts: DemoAccountsService;
   budget: AiBudgetService;
   auth: AuthService;
   tokens: TokenService;
@@ -53,6 +56,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       '/config',
       {
         schema: {
+          operationId: 'getDemoConfig',
           tags: ['demo'],
           summary: 'Whether this server runs the public demo, and the human-check site key',
           response: { 200: DemoConfigResponse },
@@ -61,10 +65,24 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       async () => deps.demo.publicConfig(),
     );
 
+    app.get(
+      '/accounts',
+      {
+        schema: {
+          operationId: 'listDemoAccounts',
+          tags: ['demo'],
+          summary: 'The seeded accounts the login pages offer; an empty list when demo accounts are off',
+          response: { 200: DemoAccountListResponse },
+        },
+      },
+      async () => ({ accounts: deps.accounts.list() }),
+    );
+
     app.post(
       '/start',
       {
         schema: {
+          operationId: 'startDemo',
           tags: ['demo'],
           summary: 'Lease a private sandbox clinic for about two hours and sign in as its vet',
           body: StartDemoBody,
@@ -83,6 +101,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'switchDemoRole',
           tags: ['demo'],
           summary: "Switch between the sandbox's vet and its pet owner",
           ...secured,
@@ -102,6 +121,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'endDemo',
           tags: ['demo'],
           summary: 'End the visitor’s session now and hand the sandbox back to the pool',
           ...secured,
@@ -120,6 +140,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'getDemoSession',
           tags: ['demo'],
           summary: 'The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left',
           ...secured,
@@ -140,6 +161,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'getDemoScenarioProgress',
           tags: ['demo'],
           summary: 'Which guided-scenario steps the sandbox data shows as done since the session started',
           ...secured,
@@ -154,6 +176,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'listDemoEvents',
           tags: ['demo'],
           summary:
             "The sandbox clinic's most recent outbox events: type, topic, time, delivery state and trace id",
@@ -169,6 +192,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'saveDemoTutorial',
           tags: ['demo'],
           summary: 'Remember that the visitor finished or skipped a portal tour; null restarts it',
           ...secured,

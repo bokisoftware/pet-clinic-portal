@@ -1,21 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { RecordItem } from '../../../api/types';
+import type { PetRecord } from '../../../api/generated/portal';
+import { formatCents, formatCalendarDate, hourIn } from '../../../lib/format';
 import { BOOKING_STEPS, durationFrom } from './booking';
 import { formatDayMonth, formatWeekdayDate } from './dates';
-import { formatCalendarDate, hourIn } from '../../../api/format';
 import { INVOICE_STATUSES, invoiceLabel, invoiceTone } from './invoices';
 import { speciesLabel } from '../../../lib/pets';
 import { isRecordKind, RECORD_KIND_LABEL } from '../../../lib/records';
-import { OWNER_RECORD_KINDS } from './records';
 import { formatKg, formatKgChange, weightSeries } from './weights';
-import { formatCents } from '../../../api/billing';
 
 describe('owner booking helpers', () => {
-  it('accepts only the offered durations and defaults to 30 minutes', () => {
-    expect(durationFrom('15')).toBe(15);
-    expect(durationFrom('60')).toBe(60);
-    expect(durationFrom('45')).toBe(30);
-    expect(durationFrom(null)).toBe(30);
+  it('accepts only the lengths the api offers and falls back to its default', () => {
+    const meta = { ownerRecordKinds: [], appointmentDurations: [15, 30, 60], defaultAppointmentDuration: 30 };
+    expect(durationFrom('15', meta)).toBe(15);
+    expect(durationFrom('60', meta)).toBe(60);
+    expect(durationFrom('45', meta)).toBe(30);
+    expect(durationFrom(null, meta)).toBe(30);
     expect(BOOKING_STEPS).toEqual(['Pet', 'Vet', 'Time', 'Reason', 'Review']);
   });
 });
@@ -62,7 +61,6 @@ describe('owner pet and record labels', () => {
   it('names species and record kinds', () => {
     expect(speciesLabel('rabbit')).toBe('Rabbit');
     expect(RECORD_KIND_LABEL.vaccination).toBe('Vaccination');
-    expect(OWNER_RECORD_KINDS).toEqual(['weight', 'medication', 'note', 'allergy']);
   });
 
   it('accepts only known record kinds from the URL', () => {
@@ -78,7 +76,7 @@ describe('owner weight helpers', () => {
       { kind: 'weight', occurredAt: '2026-03-01T00:00:00Z', data: { kg: 10 } },
       { kind: 'note', occurredAt: '2026-02-01T00:00:00Z', data: { text: 'x' } },
       { kind: 'weight', occurredAt: '2026-01-01T00:00:00Z', data: { kg: 9 } },
-    ] as RecordItem[];
+    ] as PetRecord[];
     expect(weightSeries(records)).toEqual([
       { at: '2026-01-01T00:00:00Z', kg: 9 },
       { at: '2026-03-01T00:00:00Z', kg: 10 },

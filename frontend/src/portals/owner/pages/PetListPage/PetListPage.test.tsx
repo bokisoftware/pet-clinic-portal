@@ -1,14 +1,16 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CreatePetInput, Pet } from '../../../../api/types';
+import type { CreatePetBody, Pet } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
-import { maxPet, ownerData, ownerHandlers, type OwnerData } from '../../../../test-utils/owner-fixtures';
+import { maxPet, ownerData, ownerHandlers } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { PetListPage } from './PetListPage';
+import { handleCreatePet, handleListPets } from '../../../../api/generated/portal/msw.gen';
 
 const renderPets = (search = '') =>
   renderRoute(<PetListPage />, {
@@ -28,7 +30,7 @@ function manyPets(): Pet[] {
 
 describe('owner PetListPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
-  let created: CreatePetInput[];
+  let created: CreatePetBody[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -37,8 +39,8 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
     data = ownerData();
     created = [];
     server.use(
-      http.post('/api/v1/pets', async ({ request }) => {
-        const body = (await request.json()) as CreatePetInput;
+      handleCreatePet(async ({ request }) => {
+        const body = (await request.json()) as CreatePetBody;
         created.push(body);
         const pet: Pet = {
           ...maxPet,
@@ -108,9 +110,7 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
 
   it('offers a retry when pets fail to load', async () => {
     server.use(
-      http.get('/api/v1/pets', () =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
-      ),
+      handleListPets(() => HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 })),
     );
     renderPets();
     expect(await screen.findByText('Your pets could not be loaded.')).toBeInTheDocument();

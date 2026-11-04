@@ -6,10 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
 import { PublicPage } from '../../components/PublicPage';
-
-export type AiFeatureRole = 'owner' | 'vet' | 'admin' | 'api';
-
-export type AiFeature = { title: string; where: string; role: AiFeatureRole; body: string };
+import type { AiFeatureRole, AiFeature } from './AiFeaturesPage.types';
 
 const ROLE_LABEL: Record<AiFeatureRole, string> = {
   owner: 'Pet owner',

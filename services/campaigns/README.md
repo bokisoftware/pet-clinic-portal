@@ -202,7 +202,7 @@ in-process SMTP server; the api's side of the contract is tested in
 (default 90). Only `Campaigns.Api.IntegrationTests` needs Docker.
 
 `openapi.json` is written by `dotnet build` of `Campaigns.Api`; an integration test fails when it
-differs from the document the service serves. Then `make client` regenerates
-`frontend/src/api/campaigns.generated.ts`.
+differs from the document the service serves. `make contract` from the repo root builds it with the
+other four documents and regenerates the web client.
 
 New migrations: `./add-migration.sh <Name>`.

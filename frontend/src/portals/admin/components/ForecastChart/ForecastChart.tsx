@@ -6,11 +6,7 @@ import Typography from '@mui/material/Typography';
 import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../charts/chartScale';
 import { useElementWidth } from '../../charts/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
-
-export type ActualPoint = { date: string; count: number };
-export type ForecastPoint = { date: string; expected: number; lower: number; upper: number };
-
-type Props = { actuals: ActualPoint[]; forecast: ForecastPoint[]; testId: string };
+import type { Props } from './ForecastChart.types';
 
 const DAY_FORMAT = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const LONG_FORMAT = new Intl.DateTimeFormat(undefined, {

@@ -1,15 +1,22 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoicePage } from '../../../../api/billing';
-import type { AppointmentRisk } from '../../../../api/insights';
-import type { Appointment } from '../../../../api/types';
+import type { InvoicePageResponse } from '../../../../api/generated/billing';
+import type { AppointmentRisk } from '../../../../api/generated/insights';
+import type { Appointment } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { appointment, invoicePage, invoiceSummary } from '../../../../test-utils/vet-fixtures';
 import { TodayPage } from './TodayPage';
+import {
+  handleConfirmAppointment,
+  handleGetClinic,
+  handleListAppointments,
+} from '../../../../api/generated/portal/msw.gen';
+import { handleListInvoices } from '../../../../api/generated/billing/msw.gen';
+import { handleListAppointmentRisks } from '../../../../api/generated/insights/msw.gen';
 
 const todays = appointment('b0000000-0000-4000-8000-000000000001', {
   startsAt: '2026-06-17T09:00:00.000Z',
@@ -38,7 +45,7 @@ const pastRequest = appointment('b0000000-0000-4000-8000-000000000004', {
 describe('TodayPage', () => {
   let mine: Appointment[];
   let requested: Appointment[];
-  let drafts: InvoicePage;
+  let drafts: InvoicePageResponse;
   let confirmed: string[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -55,17 +62,17 @@ describe('TodayPage', () => {
     confirmed = [];
     setSession('tok', vetUser);
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/appointments', ({ request: req }) =>
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleListAppointments(({ request: req }) =>
         HttpResponse.json(new URL(req.url).searchParams.get('status') === 'requested' ? requested : mine),
       ),
-      http.post('/api/v1/appointments/:id/confirm', ({ params }) => {
+      handleConfirmAppointment(({ params }) => {
         confirmed.push(String(params['id']));
         requested = requested.filter((a) => a.id !== params['id']);
         return HttpResponse.json({ ...request, status: 'confirmed' });
       }),
-      http.get('/api/billing/invoices', () => HttpResponse.json(drafts)),
-      http.get('/api/insights/appointments/risk', ({ request: req }) => {
+      handleListInvoices(() => HttpResponse.json(drafts)),
+      handleListAppointmentRisks(({ request: req }) => {
         const ids = (new URL(req.url).searchParams.get('ids') ?? '').split(',');
         const risks: AppointmentRisk[] = ids.map((id) => ({
           appointmentId: id,
@@ -130,7 +137,7 @@ describe('TodayPage', () => {
 
   it('offers a retry when the day fails to load', async () => {
     server.use(
-      http.get('/api/v1/appointments', () =>
+      handleListAppointments(() =>
         HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
       ),
     );

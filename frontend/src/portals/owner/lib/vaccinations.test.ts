@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { RecordItem } from '../../../api/types';
+import type { PetRecord } from '../../../api/generated/portal';
 import { groupByVisit, vaccinationsOf } from './vaccinations';
 
-function vaccination(vaccine: string, occurredAt: string, nextDueAt?: string): RecordItem {
+function vaccination(vaccine: string, occurredAt: string, nextDueAt?: string): PetRecord {
   return {
     id: `${vaccine}-${occurredAt}`,
     petId: 'pet',
     kind: 'vaccination',
     occurredAt,
     data: nextDueAt ? { vaccine, nextDueAt } : { vaccine },
-  } as RecordItem;
+  } as PetRecord;
 }
 
 describe('vaccinationsOf', () => {

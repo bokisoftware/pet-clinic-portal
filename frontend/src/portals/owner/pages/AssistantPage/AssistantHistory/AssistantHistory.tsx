@@ -13,21 +13,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import type { AssistantConversation } from '../../../../../api/types';
+
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { groupByAge } from '../../../lib/historyGroups';
-
-type Props = {
-  conversations: AssistantConversation[] | undefined;
-  failed: boolean;
-  activeId: string | undefined;
-  disabled: boolean;
-  onRetry: () => void;
-  onNew: () => void;
-  onOpen: (conversation: AssistantConversation) => void;
-  onDelete: (conversation: AssistantConversation) => void;
-};
+import type { Props, MenuTarget } from './AssistantHistory.types';
 
 export function AssistantHistory({
   conversations,
@@ -39,7 +29,7 @@ export function AssistantHistory({
   onOpen,
   onDelete,
 }: Props) {
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; conversation: AssistantConversation } | null>(null);
+  const [menu, setMenu] = useState<MenuTarget | null>(null);
 
   function remove() {
     if (!menu) return;

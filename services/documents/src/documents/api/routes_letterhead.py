@@ -6,9 +6,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.api.access import ensure_editor, ensure_reader
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.responses import NO_CACHE, no_content
+from documents.api.responses import NO_CACHE, binary_content, no_content
 from documents.api.schemas import LetterheadBody, LetterheadResponse
-from documents.db.repository import latest_clinic_name, save_letterhead, saved_letterhead, set_logo
+from documents.db import repository
+from documents.db.repository import latest_clinic_name, saved_letterhead, set_logo
 from documents.files.sniff import sniff_image
 from documents.pdf.render import DEFAULT_ACCENT, Letterhead
 from petportal_shared.auth import Principal, require_roles
@@ -65,11 +66,11 @@ async def get_letterhead(clinic_id: UUID, principal: Staff, connection: Connecti
     summary="Save the clinic's letterhead (vets of the clinic)",
     responses=error_responses(400, 401, 403, 503),
 )
-async def put_letterhead(
+async def save_letterhead(
     clinic_id: UUID, body: LetterheadBody, principal: Vet, connection: ConnectionDep, runtime: RuntimeDep
 ) -> LetterheadResponse:
     ensure_editor(principal, clinic_id)
-    await save_letterhead(
+    await repository.save_letterhead(
         connection,
         clinic_id,
         {
@@ -92,7 +93,7 @@ async def put_letterhead(
     summary=f"Replace the logo (PNG or JPEG, up to {size_label(MAX_LOGO_BYTES)}); save the letterhead first",
     responses=error_responses(400, 401, 403, 404, 411, 413, 415, 503),
 )
-async def put_logo(
+async def replace_letterhead_logo(
     clinic_id: UUID,
     principal: Vet,
     connection: ConnectionDep,
@@ -116,11 +117,11 @@ async def put_logo(
     response_class=Response,
     summary="The clinic's logo",
     responses={
-        200: {"content": {"image/png": {}, "image/jpeg": {}}},
+        200: binary_content("image/png", "image/jpeg"),
         **error_responses(400, 401, 403, 404, 503),
     },
 )
-async def get_logo(clinic_id: UUID, principal: Staff, connection: ConnectionDep) -> Response:
+async def get_letterhead_logo(clinic_id: UUID, principal: Staff, connection: ConnectionDep) -> Response:
     ensure_reader(principal, clinic_id)
     saved = await saved_letterhead(connection, clinic_id)
     if saved is None or saved.logo is None or saved.logo_content_type is None:
@@ -137,7 +138,7 @@ async def get_logo(clinic_id: UUID, principal: Staff, connection: ConnectionDep)
     summary="Remove the logo",
     responses=error_responses(400, 401, 403, 404, 503),
 )
-async def delete_logo(
+async def delete_letterhead_logo(
     clinic_id: UUID, principal: Vet, connection: ConnectionDep, runtime: RuntimeDep
 ) -> Response:
     ensure_editor(principal, clinic_id)

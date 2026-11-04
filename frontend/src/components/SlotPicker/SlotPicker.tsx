@@ -4,17 +4,9 @@ import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatTime, hourIn } from '../../api/format';
-import type { Slot } from '../../api/types';
+import { formatTime, hourIn } from '../../lib/format';
 import { EmptyState } from '../EmptyState';
-
-type Props = {
-  slots: Slot[] | undefined;
-  isPending: boolean;
-  value: string | undefined;
-  timeZone?: string | undefined;
-  onChange: (startsAt: string) => void;
-};
+import type { Props } from './SlotPicker.types';
 
 const PARTS = [
   { label: 'Morning', from: 0, to: 12 },

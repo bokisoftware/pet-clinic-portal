@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Appointment } from '../../../../api/types';
+import type { Appointment } from '../../../../api/generated/portal';
 import { minutesInZone, placeInLanes, toMinutes, visibleRange, weekdayOf } from './calendar';
 
 function appointment(id: string, startsAt: string, endsAt: string): Appointment {

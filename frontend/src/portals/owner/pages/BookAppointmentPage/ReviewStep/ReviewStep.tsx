@@ -1,14 +1,10 @@
 import './ReviewStep.css';
-import type { ReactNode } from 'react';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-
-type ReviewRow = { label: string; value: ReactNode; step: number };
-
-type Props = { rows: ReviewRow[]; onEdit: (step: number) => void };
+import type { Props } from './ReviewStep.types';
 
 export function ReviewStep({ rows, onEdit }: Props) {
   return (

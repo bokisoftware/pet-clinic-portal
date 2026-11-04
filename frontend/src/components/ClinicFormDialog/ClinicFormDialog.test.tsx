@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/client';
 import { renderRoute } from '../../test-utils/router';
 import { ClinicFormDialog } from '.';
-import type { Clinic } from '../../api/types';
+import type { Clinic } from '../../api/generated/portal';
 import { toClinicInput, toValues } from './ClinicFormDialog';
 
 const clinic: Clinic = {
@@ -48,9 +48,7 @@ describe('ClinicFormDialog', { timeout: 20000 }, () => {
     const { user } = renderRoute(<ClinicFormDialog open onSubmit={onSubmit} onClose={onClose} />);
     expect(screen.getByRole('heading', { name: 'New clinic' })).toBeInTheDocument();
     await user.click(screen.getByTestId('save-clinic-button'));
-    expect(await screen.findByText('Name is required')).toBeInTheDocument();
-    expect(screen.getByText('Portal name is required')).toBeInTheDocument();
-    expect(screen.getByText('Address is required')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(3);
     expect(onSubmit).not.toHaveBeenCalled();
     await user.type(screen.getByTestId('clinic-name-input'), ' South Tails ');
     await user.type(screen.getByTestId('clinic-slug-input'), 'south-tails');

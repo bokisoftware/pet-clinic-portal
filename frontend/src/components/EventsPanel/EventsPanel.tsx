@@ -6,26 +6,32 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
-import { formatTime } from '../../api/format';
-import { useSandboxEvents } from '../../api/hooks/useDemo';
-import type { Tone } from '../../lib/status';
+import { formatTime } from '../../lib/format';
+import { useQuery } from '@tanstack/react-query';
+import { listDemoEventsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+
 import { EmptyState } from '../EmptyState';
 import { ErrorState } from '../ErrorState';
 import { LoadingState } from '../LoadingState';
 import { StatusDot } from '../StatusDot';
+import type { Props, StatusLook } from './EventsPanel.types';
+import { type SandboxEventStatus } from '../../api/generated/portal';
 
-type Props = { open: boolean; onClose: () => void };
-
-type EventStatus = 'published' | 'pending' | 'failed';
-
-const STATUS: Record<EventStatus, { label: string; tone: Tone }> = {
+const STATUS: Record<SandboxEventStatus, StatusLook> = {
   published: { label: 'Published', tone: 'success' },
   pending: { label: 'Waiting for Kafka', tone: 'warning' },
   failed: { label: 'Gave up', tone: 'error' },
 };
 
+const EVENTS_REFRESH_MS = 3000;
+
 export function EventsPanel({ open, onClose }: Props) {
-  const events = useSandboxEvents(open);
+  const events = useQuery({
+    ...listDemoEventsOptions(),
+    enabled: open,
+    refetchInterval: EVENTS_REFRESH_MS,
+    select: (page) => page.items,
+  });
 
   return (
     <Drawer anchor="right" open={open} onClose={onClose} classes={{ paper: 'events-panel' }}>

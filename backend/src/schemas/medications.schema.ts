@@ -15,7 +15,7 @@ export const MedicationResponse = Type.Object(
     controlled: Type.Boolean(),
     spcUrl: Nullable(Type.String()),
   },
-  { $id: 'Medication' },
+  { title: 'Medication' },
 );
 
 export const MedicationListResponse = Type.Array(MedicationResponse);

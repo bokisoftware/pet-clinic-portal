@@ -1,8 +1,20 @@
-import { http, HttpResponse, type HttpHandler } from 'msw';
-import type { InvoiceDetail, InvoiceSummary } from '../api/billing';
-import type { WeightTrend } from '../api/insights';
-import type { Appointment, Availability, Pet, RecordItem, StaffMember } from '../api/types';
+import { HttpResponse, type HttpHandler } from 'msw';
+import type { InvoiceDetailResponse, InvoiceSummaryResponse } from '../api/generated/billing';
+import type { WeightTrendResponse } from '../api/generated/insights';
+import type { Appointment, Availability, Pet, PetRecord, StaffMember } from '../api/generated/portal';
 import { clinic, ownerUser } from './fixtures';
+import {
+  handleGetAvailability,
+  handleGetClinic,
+  handleGetPet,
+  handleListAppointments,
+  handleListClinicStaff,
+  handleListPetRecords,
+  handleListPets,
+} from '../api/generated/portal/msw.gen';
+import { handleGetPetWeightTrend } from '../api/generated/insights/msw.gen';
+import { handleGetInvoice, handleListInvoices } from '../api/generated/billing/msw.gen';
+import type { OwnerData } from './owner-fixtures.types';
 
 export const NOW = new Date('2026-06-15T09:00:00.000Z');
 
@@ -110,19 +122,20 @@ export const pastCancelled = appointment({
 export const ownerAppointments = [upcomingCheckup, soonLimp, pastDental, pastCancelled];
 
 function record(
-  over: Partial<RecordItem> & Pick<RecordItem, 'id' | 'kind' | 'occurredAt' | 'data'>,
-): RecordItem {
+  over: Partial<PetRecord> & Pick<PetRecord, 'id' | 'kind' | 'occurredAt' | 'data'>,
+): PetRecord {
   return {
     petId: maxPet.id,
     clinicId: clinic.id,
     authorUserId: vetAnn.id,
     summary: null,
+    explainable: over.kind === 'lab' || over.kind === 'imaging' || over.kind === 'visit',
     createdAt: over.occurredAt,
     ...over,
   };
 }
 
-export const maxRecords: RecordItem[] = [
+export const maxRecords: PetRecord[] = [
   record({
     id: '99999999-9999-4999-8999-999999999991',
     kind: 'weight',
@@ -159,7 +172,7 @@ export const maxRecords: RecordItem[] = [
   }),
 ];
 
-export const pepperRecords: RecordItem[] = [
+export const pepperRecords: PetRecord[] = [
   record({
     id: '99999999-9999-4999-8999-999999999996',
     petId: pepperPet.id,
@@ -169,7 +182,7 @@ export const pepperRecords: RecordItem[] = [
   }),
 ];
 
-export const issuedInvoice: InvoiceDetail = {
+export const issuedInvoice: InvoiceDetailResponse = {
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
   number: 'NP-2026-0042',
   status: 'issued',
@@ -208,7 +221,7 @@ export const issuedInvoice: InvoiceDetail = {
   payment: null,
 };
 
-export const paidInvoice: InvoiceDetail = {
+export const paidInvoice: InvoiceDetailResponse = {
   ...issuedInvoice,
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
   number: 'NP-2026-0017',
@@ -228,7 +241,7 @@ export const paidInvoice: InvoiceDetail = {
   },
 };
 
-export function summaryOf(invoice: InvoiceDetail): InvoiceSummary {
+export function summaryOf(invoice: InvoiceDetailResponse): InvoiceSummaryResponse {
   return {
     id: invoice.id,
     number: invoice.number,
@@ -247,7 +260,7 @@ export function summaryOf(invoice: InvoiceDetail): InvoiceSummary {
   };
 }
 
-export const maxWeightTrend: WeightTrend = {
+export const maxWeightTrend: WeightTrendResponse = {
   petId: maxPet.id,
   points: 2,
   history: [
@@ -280,14 +293,6 @@ export function availabilityFor(date: string, vetUserId: string, durationMinutes
   };
 }
 
-export type OwnerData = {
-  pets: Pet[];
-  appointments: Appointment[];
-  records: Record<string, RecordItem[]>;
-  staff: StaffMember[];
-  invoices: InvoiceDetail[];
-};
-
 export function ownerData(): OwnerData {
   return {
     pets: [maxPet, pepperPet],
@@ -300,9 +305,9 @@ export function ownerData(): OwnerData {
 
 export function ownerHandlers(data: OwnerData): HttpHandler[] {
   return [
-    http.get('/api/v1/clinics/:slug', () => HttpResponse.json({ ...clinic, timezone: 'UTC' })),
-    http.get('/api/v1/clinics/:slug/staff', () => HttpResponse.json(data.staff)),
-    http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
+    handleGetClinic(() => HttpResponse.json({ ...clinic, timezone: 'UTC' })),
+    handleListClinicStaff(() => HttpResponse.json(data.staff)),
+    handleGetAvailability(({ request }) => {
       const url = new URL(request.url);
       return HttpResponse.json(
         availabilityFor(
@@ -312,24 +317,22 @@ export function ownerHandlers(data: OwnerData): HttpHandler[] {
         ),
       );
     }),
-    http.get('/api/v1/pets', () => HttpResponse.json(data.pets)),
-    http.get('/api/v1/pets/:id', ({ params }) => {
+    handleListPets(() => HttpResponse.json(data.pets)),
+    handleGetPet(({ params }) => {
       const pet = data.pets.find((p) => p.id === params['id']);
       return pet
         ? HttpResponse.json(pet)
         : HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Pet not found' } }, { status: 404 });
     }),
-    http.get('/api/v1/pets/:id/records', ({ params }) =>
-      HttpResponse.json(data.records[String(params['id'])] ?? []),
-    ),
-    http.get('/api/v1/appointments', () => HttpResponse.json(data.appointments)),
-    http.get('/api/insights/pets/:petId/weight-trend', () => HttpResponse.json(maxWeightTrend)),
-    http.get('/api/billing/invoices', ({ request }) => {
+    handleListPetRecords(({ params }) => HttpResponse.json(data.records[String(params['id'])] ?? [])),
+    handleListAppointments(() => HttpResponse.json(data.appointments)),
+    handleGetPetWeightTrend(() => HttpResponse.json(maxWeightTrend)),
+    handleListInvoices(({ request }) => {
       const petId = new URL(request.url).searchParams.get('petId');
       const items = data.invoices.filter((i) => !petId || i.petId === petId).map(summaryOf);
       return HttpResponse.json({ items, total: items.length, page: 1, pageSize: 100 });
     }),
-    http.get('/api/billing/invoices/:id', ({ params }) => {
+    handleGetInvoice(({ params }) => {
       const invoice = data.invoices.find((i) => i.id === params['id']);
       return invoice
         ? HttpResponse.json(invoice)

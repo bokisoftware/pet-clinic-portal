@@ -23,7 +23,7 @@ def points_out(points: tuple[WeightPoint, ...]) -> list[WeightPointOut]:
     summary="Robust weight trend, anomaly flag and 90-day projection for a pet",
     responses=error_responses(400, 401, 403, 404, 503),
 )
-async def pet_weight_trend(
+async def get_pet_weight_trend(
     pet_id: UUID,
     principal: Annotated[Principal, Depends(require_roles("owner", "vet", "admin"))],
     connection: ConnectionDep,

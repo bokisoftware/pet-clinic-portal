@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type {
-  AudienceFilter,
-  Campaign,
-  CreateCampaignInput,
-  UpdateCampaignInput,
-} from '../../../../api/campaigns';
+import {
+  type CampaignResponse,
+  type CreateCampaignRequest,
+  type UpdateCampaignRequest,
+  type SendCampaignRequest,
+} from '../../../../api/generated/campaigns';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { northPaws } from '../../../../test-utils/admin-fixtures';
@@ -22,6 +22,23 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { CampaignEditorPage } from './CampaignEditorPage';
+import {
+  handleDraftCampaign,
+  handleGetClinic,
+  handleListAllClinics,
+} from '../../../../api/generated/portal/msw.gen';
+import {
+  handleCancelCampaign,
+  handleCreateCampaign,
+  handleGetCampaign,
+  handlePreviewAudience,
+  handlePreviewCampaignAudience,
+  handleSendCampaign,
+  handleSendCampaignTest,
+  handleUpdateCampaign,
+} from '../../../../api/generated/campaigns/msw.gen';
+import type { PreviewRequest } from './CampaignEditorPage.test.types';
+import { type DraftCampaignBody } from '../../../../api/generated/portal';
 
 const SHORT = toShortId(CAMPAIGN_ID);
 
@@ -48,13 +65,13 @@ function problem(status: number, title: string) {
 }
 
 describe('CampaignEditorPage', () => {
-  let stored: Campaign;
-  let created: CreateCampaignInput[] = [];
-  let patched: UpdateCampaignInput[] = [];
-  let sent: { scheduledAt: string | null }[] = [];
-  let drafts: { clinicId: string; goal: string }[] = [];
+  let stored: CampaignResponse;
+  let created: CreateCampaignRequest[] = [];
+  let patched: UpdateCampaignRequest[] = [];
+  let sent: SendCampaignRequest[] = [];
+  let drafts: DraftCampaignBody[] = [];
   let previews = 0;
-  let newPreviews: { clinicId: string | null; audience: AudienceFilter | null }[] = [];
+  let newPreviews: PreviewRequest[] = [];
   let tests = 0;
   let cancelled = 0;
 
@@ -72,11 +89,11 @@ describe('CampaignEditorPage', () => {
     cancelled = 0;
     setSession('tok', managerUser);
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinicList)),
-      http.get('/api/campaigns/v1/campaigns/:id', () => HttpResponse.json(stored)),
-      http.post('/api/campaigns/v1/campaigns', async ({ request }) => {
-        const body = (await request.json()) as CreateCampaignInput;
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleListAllClinics(() => HttpResponse.json(adminClinicList)),
+      handleGetCampaign(() => HttpResponse.json(stored)),
+      handleCreateCampaign(async ({ request }) => {
+        const body = (await request.json()) as CreateCampaignRequest;
         created.push(body);
         stored = {
           ...draftCampaign,
@@ -90,8 +107,8 @@ describe('CampaignEditorPage', () => {
         };
         return HttpResponse.json(stored, { status: 201 });
       }),
-      http.patch('/api/campaigns/v1/campaigns/:id', async ({ request }) => {
-        const body = (await request.json()) as UpdateCampaignInput;
+      handleUpdateCampaign(async ({ request }) => {
+        const body = (await request.json()) as UpdateCampaignRequest;
         patched.push(body);
         stored = {
           ...stored,
@@ -102,36 +119,37 @@ describe('CampaignEditorPage', () => {
         };
         return HttpResponse.json(stored);
       }),
-      http.post('/api/campaigns/v1/campaigns/:id/audience-preview', () => {
+      handlePreviewCampaignAudience(() => {
         previews++;
         return HttpResponse.json(preview);
       }),
-      http.post('/api/campaigns/v1/audience-preview', async ({ request }) => {
-        const body = (await request.json()) as { clinicId: string | null; audience: AudienceFilter | null };
+      handlePreviewAudience(async ({ request }) => {
+        const body = await request.json();
         newPreviews.push(body);
         return HttpResponse.json(
           body.audience?.vaccinationDue ? { count: 2, sample: preview.sample } : preview,
         );
       }),
-      http.post('/api/campaigns/v1/campaigns/:id/send', async ({ request }) => {
-        const body = (await request.json()) as { scheduledAt: string | null };
+      handleSendCampaign(async ({ request }) => {
+        const body = await request.json();
+        if (!body) return HttpResponse.json({}, { status: 400 });
         sent.push(body);
         stored = body.scheduledAt
           ? { ...stored, status: 'scheduled', scheduledAt: body.scheduledAt }
           : { ...stored, status: 'sending' };
         return HttpResponse.json(stored);
       }),
-      http.post('/api/campaigns/v1/campaigns/:id/test', () => {
+      handleSendCampaignTest(() => {
         tests++;
         return HttpResponse.json({ email: 'boss@test.com', inApp: true });
       }),
-      http.delete('/api/campaigns/v1/campaigns/:id', () => {
+      handleCancelCampaign(() => {
         cancelled++;
         stored = { ...stored, status: 'cancelled' };
         return HttpResponse.json(stored);
       }),
-      http.post('/api/v1/campaigns/draft', async ({ request }) => {
-        const body = (await request.json()) as { clinicId: string; goal: string };
+      handleDraftCampaign(async ({ request }) => {
+        const body = await request.json();
         drafts.push(body);
         return HttpResponse.json({
           name: 'Vaccination reminder',
@@ -217,7 +235,7 @@ describe('CampaignEditorPage', () => {
 
   it('asks before an AI draft replaces text and explains a failed draft', async () => {
     server.use(
-      http.post('/api/v1/campaigns/draft', () =>
+      handleDraftCampaign(() =>
         HttpResponse.json({ error: { code: 'AI_UNAVAILABLE', message: 'The AI is busy.' } }, { status: 503 }),
       ),
     );
@@ -265,11 +283,7 @@ describe('CampaignEditorPage', () => {
   });
 
   it('explains a failed count of a new campaign', async () => {
-    server.use(
-      http.post('/api/campaigns/v1/audience-preview', () =>
-        problem(502, 'A service this needs is not available.'),
-      ),
-    );
+    server.use(handlePreviewAudience(() => problem(502, 'A service this needs is not available.')));
     renderEditor('/clinic/campaigns/new');
     expect(await screen.findByTestId('recipients-error')).toHaveTextContent(/mail service is not answering/);
   });
@@ -341,7 +355,7 @@ describe('CampaignEditorPage', () => {
     [422, /No pet owners match this audience/],
     [429, /demo has sent as many campaigns/],
   ])('explains a %i from sending in plain words', async (status, message) => {
-    server.use(http.post('/api/campaigns/v1/campaigns/:id/send', () => problem(status, 'Problem')));
+    server.use(handleSendCampaign(() => problem(status, 'Problem')));
     const { user } = renderEditor(`/clinic/campaigns/${SHORT}/edit`);
     await user.click(await screen.findByTestId('send-campaign-button'));
     await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'));
@@ -351,7 +365,7 @@ describe('CampaignEditorPage', () => {
 
   it('puts a server field error next to its field', async () => {
     server.use(
-      http.patch('/api/campaigns/v1/campaigns/:id', () =>
+      handleUpdateCampaign(() =>
         HttpResponse.json(
           {
             title: 'The request is not valid.',
@@ -391,7 +405,7 @@ describe('CampaignEditorPage', () => {
   });
 
   it('shows a missing campaign in plain words', async () => {
-    server.use(http.get('/api/campaigns/v1/campaigns/:id', () => problem(404, 'Not found')));
+    server.use(handleGetCampaign(() => problem(404, 'Not found')));
     renderEditor(`/clinic/campaigns/${SHORT}/edit`);
     expect(await screen.findByText(/This campaign was not found/)).toBeInTheDocument();
   });

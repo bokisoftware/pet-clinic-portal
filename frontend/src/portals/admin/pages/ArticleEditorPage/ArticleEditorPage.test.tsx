@@ -1,7 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CreateArticleInput, KnowledgeArticle } from '../../../../api/types';
+import {
+  type CreateKnowledgeArticleBody,
+  type KnowledgeArticle,
+  type DraftKnowledgeArticleBody,
+} from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
@@ -9,6 +13,14 @@ import { adminUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { ArticleEditorPage } from './ArticleEditorPage';
+import {
+  handleCreateKnowledgeArticle,
+  handleDraftKnowledgeArticle,
+  handleListAllClinics,
+  handleListKnowledgeArticles,
+  handleUpdateKnowledgeArticle,
+} from '../../../../api/generated/portal/msw.gen';
+import type { PatchedArticle } from './ArticleEditorPage.test.types';
 
 const puppies = articles[0]!;
 const parking = articles[1]!;
@@ -33,9 +45,9 @@ function renderEditor(articleParam: string) {
 
 describe('ArticleEditorPage', () => {
   let stored: KnowledgeArticle[] = [];
-  let created: CreateArticleInput[] = [];
-  let patched: { id: string; body: Partial<CreateArticleInput> }[] = [];
-  let drafts: { title: string; species?: string[] }[] = [];
+  let created: CreateKnowledgeArticleBody[] = [];
+  let patched: PatchedArticle[] = [];
+  let drafts: DraftKnowledgeArticleBody[] = [];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -46,21 +58,21 @@ describe('ArticleEditorPage', () => {
     drafts = [];
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/admin/knowledge', () => HttpResponse.json(stored)),
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])),
-      http.post('/api/v1/admin/knowledge', async ({ request }) => {
-        created.push((await request.json()) as CreateArticleInput);
+      handleListKnowledgeArticles(() => HttpResponse.json(stored)),
+      handleListAllClinics(() => HttpResponse.json([...adminClinics, demoClinic])),
+      handleCreateKnowledgeArticle(async ({ request }) => {
+        created.push((await request.json()) as CreateKnowledgeArticleBody);
         stored = [...stored, createdArticle];
         return HttpResponse.json(createdArticle, { status: 201 });
       }),
-      http.patch('/api/v1/admin/knowledge/:id', async ({ request, params }) => {
-        const body = (await request.json()) as Partial<CreateArticleInput>;
+      handleUpdateKnowledgeArticle(async ({ request, params }) => {
+        const body = (await request.json()) as Partial<CreateKnowledgeArticleBody>;
         patched.push({ id: String(params['id']), body });
         stored = stored.map((a) => (a.id === params['id'] ? { ...a, ...body } : a));
         return HttpResponse.json(stored.find((a) => a.id === params['id']));
       }),
-      http.post('/api/v1/admin/knowledge/draft', async ({ request }) => {
-        const body = (await request.json()) as { title: string; species?: string[] };
+      handleDraftKnowledgeArticle(async ({ request }) => {
+        const body = await request.json();
         drafts.push(body);
         return HttpResponse.json({ body: `Draft about ${body.title}.\n\n- point one\n- point two` });
       }),
@@ -77,8 +89,7 @@ describe('ArticleEditorPage', () => {
     expect(save).toHaveTextContent('Create article');
     expect(screen.getByRole('heading', { name: 'New article' })).toBeInTheDocument();
     await user.click(save);
-    expect(await screen.findByText('Title is required')).toBeInTheDocument();
-    expect(screen.getByText('Body is required')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(2);
     expect(created).toEqual([]);
   });
 
@@ -202,7 +213,7 @@ describe('ArticleEditorPage', () => {
 
   it('shows why an AI draft failed', async () => {
     server.use(
-      http.post('/api/v1/admin/knowledge/draft', () =>
+      handleDraftKnowledgeArticle(() =>
         HttpResponse.json({ error: { code: 'LLM_DOWN', message: 'The writer is offline' } }, { status: 503 }),
       ),
     );
@@ -214,7 +225,7 @@ describe('ArticleEditorPage', () => {
 
   it('puts server field errors on the field and other errors in an alert', async () => {
     server.use(
-      http.post('/api/v1/admin/knowledge', () =>
+      handleCreateKnowledgeArticle(() =>
         HttpResponse.json(
           {
             error: {
@@ -234,7 +245,7 @@ describe('ArticleEditorPage', () => {
     expect(await screen.findByText('Title already used')).toBeInTheDocument();
 
     server.use(
-      http.post('/api/v1/admin/knowledge', () =>
+      handleCreateKnowledgeArticle(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'Database down' } }, { status: 500 }),
       ),
     );
@@ -260,7 +271,7 @@ describe('ArticleEditorPage', () => {
 
   it('shows an error when the articles cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/admin/knowledge', () =>
+      handleListKnowledgeArticles(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
     );

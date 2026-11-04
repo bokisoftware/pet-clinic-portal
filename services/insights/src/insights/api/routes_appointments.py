@@ -34,7 +34,7 @@ def parse_ids(raw: str) -> list[UUID]:
     summary="No-show probability for appointments (unknown ids are omitted)",
     responses=error_responses(400, 401, 403, 503),
 )
-async def appointment_risk(
+async def list_appointment_risks(
     ids: Annotated[str, Query(description="Comma-separated appointment ids")],
     principal: Annotated[Principal, Depends(require_roles("vet", "admin", "service"))],
     runtime: RuntimeDep,

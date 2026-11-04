@@ -1,13 +1,18 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Client, CreateClientInput, CreatePatientInput } from '../../../../api/types';
+import type { AddClientBody, Client, CreatePatientBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { patient } from '../../../../test-utils/vet-fixtures';
 import { PatientFormDialog } from './PatientFormDialog';
+import {
+  handleAddClient,
+  handleCreatePatient,
+  handleListClients,
+} from '../../../../api/generated/portal/msw.gen';
 
 const mia: Client = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -34,8 +39,8 @@ function conflict(path: string, message: string) {
 }
 
 describe('PatientFormDialog', { timeout: 20_000 }, () => {
-  let clientPosts: CreateClientInput[];
-  let patientPosts: CreatePatientInput[];
+  let clientPosts: AddClientBody[];
+  let patientPosts: CreatePatientBody[];
   let patientResponse: () => Response;
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -47,15 +52,15 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     patientResponse = () =>
       HttpResponse.json(patient('d0000000-0000-4000-8000-000000000009', { name: 'Bo' }), { status: 201 });
     server.use(
-      http.get('/api/v1/clients', () => HttpResponse.json([linda, mia])),
-      http.post('/api/v1/clients', async ({ request }) => {
-        const body = (await request.json()) as CreateClientInput;
+      handleListClients(() => HttpResponse.json([linda, mia])),
+      handleAddClient(async ({ request }) => {
+        const body = (await request.json()) as AddClientBody;
         clientPosts.push(body);
         if (body.email === mia.email) return conflict('email', 'Already registered at this clinic');
         return HttpResponse.json({ ...linda, ...body, id: linda.id }, { status: 201 });
       }),
-      http.post('/api/v1/patients', async ({ request }) => {
-        patientPosts.push((await request.json()) as CreatePatientInput);
+      handleCreatePatient(async ({ request }) => {
+        patientPosts.push((await request.json()) as CreatePatientBody);
         return patientResponse();
       }),
     );
@@ -90,7 +95,7 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     const { user } = renderDialog();
     await user.click(screen.getByTestId('save-patient-button'));
     expect(await screen.findByText('Choose a client or add a new one')).toBeInTheDocument();
-    expect(screen.getByText('Name is required')).toBeInTheDocument();
+    expect(screen.getByText('Required')).toBeInTheDocument();
     expect(patientPosts).toEqual([]);
   });
 
@@ -102,7 +107,7 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     await user.click(create);
     expect(screen.getByTestId('client-name-input')).toHaveValue('Brian Hill');
     await user.click(screen.getByTestId('save-patient-button'));
-    expect(await screen.findByText('Email is required')).toBeInTheDocument();
+    expect((await screen.findAllByText('Required')).length).toBeGreaterThan(0);
     await user.type(screen.getByTestId('client-email-input'), 'brian@test.com');
     await user.type(screen.getByTestId('client-phone-input'), '+385 1 234');
     await user.type(screen.getByTestId('pet-name-input'), 'Bo');

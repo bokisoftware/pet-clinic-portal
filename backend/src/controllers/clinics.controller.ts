@@ -27,6 +27,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'createClinic',
           tags: ['clinics'],
           summary: 'Create a clinic (admin)',
           ...secured,
@@ -41,6 +42,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       '/:slug',
       {
         schema: {
+          operationId: 'getClinic',
           tags: ['clinics'],
           summary: 'Clinic by slug',
           params: SlugParams,
@@ -55,6 +57,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('admin', 'vet'),
         schema: {
+          operationId: 'updateClinic',
           tags: ['clinics'],
           summary: 'Update a clinic (admin, or a vet of the clinic)',
           ...secured,
@@ -71,6 +74,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'deactivateClinic',
           tags: ['clinics'],
           summary: 'Deactivate a clinic, its staff and owners; cancel open appointments (admin)',
           ...secured,
@@ -88,6 +92,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       '/:slug/staff',
       {
         schema: {
+          operationId: 'listClinicStaff',
           tags: ['clinics'],
           summary: 'Active vets of a clinic',
           params: SlugParams,
@@ -102,6 +107,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('admin', 'vet'),
         schema: {
+          operationId: 'createStaffMember',
           tags: ['clinics'],
           summary: 'Create a vet in this clinic (admin or clinic manager)',
           ...secured,
@@ -119,6 +125,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('admin', 'vet'),
         schema: {
+          operationId: 'listClinicTeam',
           tags: ['clinics'],
           summary: 'Every vet of the clinic with email, status and manager flag (admin or clinic staff)',
           ...secured,
@@ -134,6 +141,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('admin', 'vet'),
         schema: {
+          operationId: 'updateStaffMember',
           tags: ['clinics'],
           summary: 'Update a staff member (admin, or the vet themself)',
           ...secured,
@@ -151,6 +159,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('admin', 'vet'),
         schema: {
+          operationId: 'deactivateStaffMember',
           tags: ['clinics'],
           summary: 'Deactivate a vet and cancel their open appointments (admin or clinic manager)',
           ...secured,
@@ -168,6 +177,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       '/:slug/availability',
       {
         schema: {
+          operationId: 'getAvailability',
           tags: ['clinics'],
           summary:
             "Free slots of a vet on a date (the clinic's own vets also see slots within the next hour)",

@@ -18,7 +18,7 @@ router = APIRouter(tags=["model"])
     summary="No-show model metadata (latest training run)",
     responses=error_responses(401, 403, 503),
 )
-async def model_metadata(
+async def get_model_metadata(
     _: Annotated[Principal, Depends(require_roles("vet", "admin"))],
     runtime: RuntimeDep,
     connection: ConnectionDep,

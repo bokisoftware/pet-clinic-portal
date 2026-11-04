@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { RecordItem } from '../../../api/types';
+import type { PetRecord } from '../../../api/generated/portal';
 import { toCandidate, vaccinationStatuses } from './patientRecords';
 
-function vaccination(id: string, vaccine: string, occurredAt: string, nextDueAt?: string): RecordItem {
+function vaccination(id: string, vaccine: string, occurredAt: string, nextDueAt?: string): PetRecord {
   return {
     id,
     petId: 'pet',
@@ -12,6 +12,7 @@ function vaccination(id: string, vaccine: string, occurredAt: string, nextDueAt?
     occurredAt,
     data: nextDueAt ? { vaccine, nextDueAt } : { vaccine },
     summary: null,
+    explainable: false,
     createdAt: occurredAt,
   };
 }

@@ -22,6 +22,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'listPets',
           tags: ['pets'],
           summary: 'My pets',
           ...secured,
@@ -36,6 +37,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'createPet',
           tags: ['pets'],
           summary: 'Add a pet (clinic copied from the owner)',
           ...secured,
@@ -51,6 +53,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'getPet',
           tags: ['pets'],
           summary: 'One of my pets',
           ...secured,
@@ -66,6 +69,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'updatePet',
           tags: ['pets'],
           summary: 'Update one of my pets',
           ...secured,
@@ -82,6 +86,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'archivePet',
           tags: ['pets'],
           summary: 'Archive one of my pets; cancels its future appointments',
           ...secured,
@@ -100,6 +105,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'getPetPhoto',
           tags: ['pets'],
           summary: 'The photo of one of my pets (image bytes; ETag + If-None-Match)',
           ...secured,
@@ -119,6 +125,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'replacePetPhoto',
           tags: ['pets'],
           summary: 'Replace the photo of one of my pets (multipart field `file`, max 5 MB)',
           ...secured,
@@ -136,6 +143,7 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'removePetPhoto',
           tags: ['pets'],
           summary: 'Remove the photo of one of my pets',
           ...secured,

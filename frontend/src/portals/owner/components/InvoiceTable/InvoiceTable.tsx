@@ -1,33 +1,25 @@
 import './InvoiceTable.css';
-import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useParams } from 'react-router';
-import { formatCents, type InvoiceSummary } from '../../../../api/billing';
-import { formatDate } from '../../../../api/format';
-import { DataTable, type Column } from '../../../../components/DataTable/DataTable';
+import { formatCents, formatDate } from '../../../../lib/format';
+import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
+import { DataTable } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { StatusDot } from '../../../../components/StatusDot';
 import { toShortId } from '../../../../lib/ids';
 import { invoiceLabel, invoiceTone } from '../../lib/invoices';
+import type { Props } from './InvoiceTable.types';
 
-type Props = {
-  invoices: InvoiceSummary[];
-  showPet: boolean;
-  searchable: boolean;
-  emptyMessage: string;
-  testId: string;
-  toolbar?: ReactNode;
-};
-
-function dateOf(invoice: InvoiceSummary): string {
+function dateOf(invoice: InvoiceSummaryResponse): string {
   return invoice.issuedAt ?? invoice.createdAt;
 }
 
 export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, testId, toolbar }: Props) {
   const { clinicSlug = '' } = useParams();
 
-  function status(invoice: InvoiceSummary) {
+  function status(invoice: InvoiceSummaryResponse) {
     return (
       <StatusDot
         label={invoiceLabel(invoice.status)}
@@ -37,15 +29,15 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
     );
   }
 
-  const columns: Column<InvoiceSummary>[] = [
+  const columns: Column<InvoiceSummaryResponse>[] = [
     { key: 'number', header: 'Number', sortValue: (i) => i.number, render: (i) => i.number },
     ...(showPet
       ? [
           {
             key: 'pet',
             header: 'Pet',
-            sortValue: (i: InvoiceSummary) => i.petName,
-            render: (i: InvoiceSummary) => i.petName,
+            sortValue: (i: InvoiceSummaryResponse) => i.petName,
+            render: (i: InvoiceSummaryResponse) => i.petName,
           },
         ]
       : []),

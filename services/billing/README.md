@@ -201,8 +201,8 @@ Only `Billing.Api.IntegrationTests` needs Docker; the other test projects run wi
 (migrations excluded) and fails below `MIN_LINE_COVERAGE` (default 90).
 
 `openapi.json` is written by `dotnet build` of `Billing.Api` (Microsoft.Extensions.ApiDescription.Server);
-an integration test fails when it differs from the document the service serves. Then `make client`
-regenerates `frontend/src/api/billing.generated.ts`.
+an integration test fails when it differs from the document the service serves. `make contract` from
+the repo root builds it with the other four documents and regenerates the web client.
 
 New migrations: `./add-migration.sh <Name>` (runs `dotnet ef` and strips the generated
 comments).

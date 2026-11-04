@@ -5,17 +5,21 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { useClinicBriefing } from '../../../../../api/hooks/useAdminInsights';
-import type { Clinic } from '../../../../../api/types';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { toShortId } from '../../../../../lib/ids';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicBriefingOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { MANUAL_REFRESH } from '../../../../../api/queryClient';
+import type { Props } from './ClinicBriefingCard.types';
 
 const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
 
-type Props = { clinic: Clinic };
-
 export function ClinicBriefingCard({ clinic }: Props) {
-  const { query } = useClinicBriefing(clinic.id);
+  const query = useQuery({
+    ...getClinicBriefingOptions({ path: { id: clinic.id } }),
+    staleTime: 10 * 60 * 1000,
+    meta: MANUAL_REFRESH,
+  });
   const briefing = query.data;
   return (
     <Card className="clinic-briefing-card" data-testid="clinic-briefing-card">

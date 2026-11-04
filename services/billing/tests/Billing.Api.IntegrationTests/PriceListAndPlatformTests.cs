@@ -124,6 +124,10 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var document = JsonNode.Parse(await response.Content.ReadAsStringAsync())!.AsObject();
         document.Remove("servers");
+        var list = document["paths"]!["/api/billing/invoices"]!["get"]!;
+        list["operationId"]!.GetValue<string>().ShouldBe("listInvoices");
+        list["parameters"]!.AsArray().Single(parameter => parameter!["name"]!.GetValue<string>() == "status")!["schema"]!["$ref"]!
+            .GetValue<string>().ShouldBe("#/components/schemas/InvoiceStatus");
 
         var generated = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(ServiceRoot(), "openapi.json")));
         JsonNode.DeepEquals(document, generated).ShouldBeTrue("services/billing/openapi.json is stale; run dotnet build");

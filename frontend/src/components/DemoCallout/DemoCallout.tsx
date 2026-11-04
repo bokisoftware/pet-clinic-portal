@@ -5,10 +5,11 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import RocketIcon from '@mui/icons-material/RocketLaunchOutlined';
 import { Link as RouterLink } from 'react-router';
-import { useDemoConfig } from '../../api/hooks/useDemo';
+import { useQuery } from '@tanstack/react-query';
+import { getDemoConfigOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 
 export function DemoCallout() {
-  const config = useDemoConfig();
+  const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
   if (!config.data?.enabled) return null;
   return (
     <Paper variant="outlined" className="demo-callout" data-testid="demo-callout">

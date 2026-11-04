@@ -5,6 +5,7 @@ import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import type { Props } from './QuestionComposer.types';
 
 const EXAMPLES = [
   'How many appointments were completed this month?',
@@ -12,8 +13,6 @@ const EXAMPLES = [
   'How many patients does each clinic have?',
   'Which vet saw the most appointments last month?',
 ];
-
-type Props = { busy: boolean; onAsk: (question: string) => Promise<boolean> };
 
 export function QuestionComposer({ busy, onAsk }: Props) {
   const [question, setQuestion] = useState('');

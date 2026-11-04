@@ -18,25 +18,23 @@ import MessageIcon from '@mui/icons-material/MailOutlineOutlined';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import { useNavigate, useParams } from 'react-router';
-import { formatCalendarDate } from '../../../../api/format';
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
-import { usePatient } from '../../../../api/hooks/usePatients';
+import { formatCalendarDate } from '../../../../lib/format';
 import {
-  refineNoteRequest,
-  useCreateRecord,
-  usePetRecords,
   type NoteFormat,
-} from '../../../../api/hooks/useRecords';
-import { useVetPatientAppointments } from '../../../../api/hooks/useVetPatientAppointments';
-import type { Patient } from '../../../../api/types';
+  type Patient,
+  refineNotes,
+  type Appointment,
+} from '../../../../api/generated/portal';
 import { ErrorState } from '../../../../components/ErrorState';
 import { FileGallery } from '../../../../components/FileGallery';
 import { LoadingState } from '../../../../components/LoadingState';
 import { NewConversationSheet } from '../../../../components/NewConversationSheet';
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { ObjectHeader } from '../../../../components/ObjectHeader/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader.types';
 import { RecordFormDialog } from '../../../../components/RecordFormDialog';
 import { StatusDot } from '../../../../components/StatusDot';
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
+import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { describeAge, sexLabel } from '../../../../lib/pets';
 import { allergiesOf } from '../../../../lib/records';
@@ -50,8 +48,15 @@ import { VetBookingDialog } from '../../components/VetBookingDialog';
 import { VET_RECORD_KINDS } from '../../lib/patientRecords';
 import { RecordImportSheet } from './RecordImportSheet';
 import { usePhone } from '../../../../lib/usePhone';
-
-type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files';
+import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  createRecordMutation,
+  getPatientOptions,
+  listAppointmentsOptions,
+  listPetRecordsOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { PatientTab } from './PatientDetailPage.types';
 
 const TABS: readonly TabItem<PatientTab>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
@@ -99,13 +104,22 @@ function factsOf({ pet, owner }: Patient): ObjectFact[] {
   ];
 }
 
+function newestFirst(appointments: Appointment[]): Appointment[] {
+  return [...appointments].sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
+}
+
 export function PatientDetailPage() {
   const { petId: petParam = '' } = useParams();
   const petId = toUuid(petParam);
-  const patient = usePatient(petId);
-  const records = usePetRecords(petId);
-  const appointments = useVetPatientAppointments(petId);
-  const createRecord = useCreateRecord(petId);
+  const path = { id: petId };
+  const patient = useQuery(getPatientOptions({ path }));
+  const records = useQuery(listPetRecordsOptions({ path }));
+  const appointments = useQuery({
+    ...listAppointmentsOptions({ query: { petId } }),
+    enabled: petId !== '',
+    select: newestFirst,
+  });
+  const createRecord = useMutation(createRecordMutation());
   const timeZone = useClinicTimeZone();
   const tab = useTab(TABS);
   const [adding, setAdding] = useState(false);
@@ -116,7 +130,8 @@ export function PatientDetailPage() {
   const navigate = useNavigate();
   const phone = usePhone();
   const refineNote = useCallback(
-    (notes: string, format: NoteFormat) => refineNoteRequest(petId, notes, format),
+    async (notes: string, format: NoteFormat) =>
+      (await refineNotes({ path: { id: petId }, body: { notes, format } })).data.refined,
     [petId],
   );
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -277,7 +292,7 @@ export function PatientDetailPage() {
             open={adding}
             onClose={() => setAdding(false)}
             onSubmit={async (body) => {
-              await createRecord.mutateAsync(body);
+              await createRecord.mutateAsync({ path, body });
             }}
           />
           <RecordImportSheet

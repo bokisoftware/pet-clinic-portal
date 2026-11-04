@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Patient } from '../../../../api/types';
+import type { Patient } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
@@ -9,6 +9,11 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { patient } from '../../../../test-utils/vet-fixtures';
 import { PatientsPage } from './PatientsPage';
+import {
+  handleCreatePatient,
+  handleListClients,
+  handleListPatients,
+} from '../../../../api/generated/portal/msw.gen';
 
 const patients: Patient[] = [
   patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex', species: 'dog', breed: 'Labrador' }),
@@ -29,7 +34,7 @@ describe('PatientsPage', () => {
   afterAll(() => server.close());
   beforeEach(() => {
     setSession('tok', vetUser);
-    server.use(http.get('/api/v1/patients', () => HttpResponse.json(patients)));
+    server.use(handleListPatients(() => HttpResponse.json(patients)));
   });
   afterEach(() => {
     cleanup();
@@ -50,7 +55,7 @@ describe('PatientsPage', () => {
 
   it('adds a patient and opens their page', async () => {
     server.use(
-      http.get('/api/v1/clients', () =>
+      handleListClients(() =>
         HttpResponse.json([
           {
             id: '11111111-1111-4111-8111-111111111111',
@@ -62,7 +67,7 @@ describe('PatientsPage', () => {
           },
         ]),
       ),
-      http.post('/api/v1/patients', () =>
+      handleCreatePatient(() =>
         HttpResponse.json(patient('d0000000-0000-4000-8000-000000000009', { name: 'Bo' }), { status: 201 }),
       ),
     );
@@ -109,6 +114,26 @@ describe('PatientsPage', () => {
     expect(names()).toHaveLength(3);
   });
 
+  it('sorts by every column and retries a failed load', async () => {
+    const { user, router } = renderRoute(<PatientsPage />, { path: '/clinic/patients' });
+    await screen.findByTestId('patients-table');
+    for (const header of ['Species', 'Age', 'Owner', 'Status']) {
+      await user.click(within(screen.getByRole('columnheader', { name: header })).getByRole('button'));
+      expect(router.state.location.search).toContain(`sort=${header.toLowerCase()}%3Aasc`);
+    }
+    cleanup();
+    let attempts = 0;
+    server.use(
+      handleListPatients(() => {
+        attempts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    const failed = renderRoute(<PatientsPage />, { path: '/clinic/patients' });
+    await failed.user.click(await screen.findByTestId('retry-button'));
+    await waitFor(() => expect(attempts).toBe(2));
+  });
+
   it('opens a patient from a row click', async () => {
     const { user, router } = renderRoute(<PatientsPage />, { path: '/clinic/patients' });
     await screen.findByTestId('patients-table');
@@ -130,7 +155,7 @@ describe('PatientsPage', () => {
 
   it('offers a retry when patients fail to load', async () => {
     server.use(
-      http.get('/api/v1/patients', () =>
+      handleListPatients(() =>
         HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
       ),
     );

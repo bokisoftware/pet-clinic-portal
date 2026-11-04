@@ -1,40 +1,29 @@
 import type {
   AudienceFilter,
-  Campaign,
-  CreateCampaignInput,
-  UpdateCampaignInput,
-} from '../../../../api/campaigns';
+  CampaignResponse,
+  CreateCampaignRequest,
+  UpdateCampaignRequest,
+} from '../../../../api/generated/campaigns';
+import { PetSpecies, type FieldError } from '../../../../api/generated/portal';
+import type {
+  TriState,
+  CampaignFormValues,
+  FieldKey,
+  FieldErrors,
+  AudienceValues,
+  ScheduleBounds,
+} from './campaignForm.types';
 
-export type TriState = 'any' | 'yes' | 'no';
-
-export type CampaignFormValues = {
-  clinicId: string;
-  name: string;
-  species: string[];
-  vaccinationDue: TriState;
-  noVisitForMonths: string;
-  upcomingAppointment: TriState;
-  inApp: boolean;
-  email: boolean;
-  subject: string;
-  body: string;
-  ctaLabel: string;
-  ctaUrl: string;
+const SPECIES_LABEL: Record<PetSpecies, string> = {
+  dog: 'Dogs',
+  cat: 'Cats',
+  rabbit: 'Rabbits',
+  bird: 'Birds',
+  reptile: 'Reptiles',
+  other: 'Other pets',
 };
 
-export type FieldKey =
-  'clinicId' | 'name' | 'audience' | 'channels' | 'subject' | 'body' | 'ctaLabel' | 'ctaUrl' | 'scheduledAt';
-
-export type FieldErrors = Partial<Record<FieldKey, string>>;
-
-export const SPECIES: { value: string; label: string }[] = [
-  { value: 'dog', label: 'Dogs' },
-  { value: 'cat', label: 'Cats' },
-  { value: 'rabbit', label: 'Rabbits' },
-  { value: 'bird', label: 'Birds' },
-  { value: 'reptile', label: 'Reptiles' },
-  { value: 'other', label: 'Other pets' },
-];
+export const SPECIES = Object.values(PetSpecies).map((value) => ({ value, label: SPECIES_LABEL[value] }));
 
 export const NO_VISIT_MONTHS = ['3', '6', '12', '24'];
 
@@ -70,7 +59,7 @@ function boolOf(value: TriState): boolean | undefined {
   return undefined;
 }
 
-export function valuesOf(campaign: Campaign): CampaignFormValues {
+export function valuesOf(campaign: CampaignResponse): CampaignFormValues {
   return {
     clinicId: campaign.clinicId,
     name: campaign.name,
@@ -83,11 +72,6 @@ export function valuesOf(campaign: Campaign): CampaignFormValues {
     ctaUrl: campaign.ctaUrl ?? '',
   };
 }
-
-export type AudienceValues = Pick<
-  CampaignFormValues,
-  'species' | 'vaccinationDue' | 'noVisitForMonths' | 'upcomingAppointment'
->;
 
 export function audienceValues(audience: AudienceFilter): AudienceValues {
   return {
@@ -124,7 +108,7 @@ export function audienceKey(audience: AudienceFilter): string {
   ]);
 }
 
-export function createInput(values: CampaignFormValues, withClinic: boolean): CreateCampaignInput {
+export function createInput(values: CampaignFormValues, withClinic: boolean): CreateCampaignRequest {
   return {
     clinicId: withClinic ? values.clinicId : null,
     name: values.name.trim(),
@@ -137,7 +121,7 @@ export function createInput(values: CampaignFormValues, withClinic: boolean): Cr
   };
 }
 
-export function updateInput(values: CampaignFormValues): UpdateCampaignInput {
+export function updateInput(values: CampaignFormValues): UpdateCampaignRequest {
   return {
     name: values.name.trim(),
     audience: audienceOf(values),
@@ -149,7 +133,7 @@ export function updateInput(values: CampaignFormValues): UpdateCampaignInput {
   };
 }
 
-export function audienceInput(audience: AudienceFilter): UpdateCampaignInput {
+export function audienceInput(audience: AudienceFilter): UpdateCampaignRequest {
   return {
     name: null,
     audience,
@@ -211,7 +195,7 @@ const SERVER_FIELDS: Record<string, FieldKey> = {
   scheduledAt: 'scheduledAt',
 };
 
-export function fieldErrorsFrom(details: { path: string; message: string }[]): FieldErrors {
+export function fieldErrorsFrom(details: FieldError[]): FieldErrors {
   const errors: FieldErrors = {};
   for (const detail of details) {
     const key = SERVER_FIELDS[detail.path];
@@ -228,7 +212,7 @@ export function localInput(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function scheduleBounds(now: Date): { min: string; max: string } {
+export function scheduleBounds(now: Date): ScheduleBounds {
   const max = new Date(now.getTime() + MAX_SCHEDULE_DAYS * 24 * 60 * 60 * 1000);
   return { min: localInput(now), max: localInput(max) };
 }

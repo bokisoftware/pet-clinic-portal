@@ -43,6 +43,7 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'askAssistant',
           tags: ['assistant'],
           summary:
             "Ask the assistant about one of my pets (grounded in its records and the clinic's knowledge); without a conversationId it starts a conversation",
@@ -61,6 +62,7 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'listAssistantConversations',
           tags: ['assistant'],
           summary: 'My assistant conversations, newest first, optionally for one pet',
           ...secured,
@@ -76,6 +78,7 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'getAssistantConversation',
           tags: ['assistant'],
           summary: 'One of my assistant conversations with its messages, oldest first',
           ...secured,
@@ -100,6 +103,7 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
       {
         preHandler: requireRole('owner'),
         schema: {
+          operationId: 'deleteAssistantConversation',
           tags: ['assistant'],
           summary: 'Delete one of my assistant conversations and its messages',
           ...secured,

@@ -3,29 +3,33 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { useParams } from 'react-router';
-import { invoicePdf } from '../../../../api/hooks/useDocuments';
 import { PdfButton } from '../../../../components/PdfButton';
-import { formatCalendarDate, formatDate, formatDateTime } from '../../../../api/format';
-import { useOwnerInvoice, usePayOwnerInvoice } from '../../../../api/hooks/useOwnerInvoices';
+import { formatCalendarDate, formatDate, formatDateTime, formatCents } from '../../../../lib/format';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { ObjectHeader } from '../../../../components/ObjectHeader/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader.types';
 import { StatusDot } from '../../../../components/StatusDot';
 import { toUuid } from '../../../../lib/ids';
 import { invoiceLabel, invoiceTone } from '../../lib/invoices';
 import { InvoiceLines } from './InvoiceLines';
 import { PayDialog } from './PayDialog';
-import { formatCents } from '../../../../api/billing';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  getInvoiceOptions,
+  payInvoiceMutation,
+} from '../../../../api/generated/billing/@tanstack/react-query.gen';
+import { getInvoicePdf } from '../../../../api/generated/documents';
 
 export function InvoiceDetailPage() {
   const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams();
   const invoiceId = toUuid(invoiceParam);
-  const invoice = useOwnerInvoice(invoiceId);
-  const pay = usePayOwnerInvoice(invoiceId);
+  const invoice = useQuery(getInvoiceOptions({ path: { id: invoiceId } }));
+  const pay = useMutation(payInvoiceMutation());
   const [paying, setPaying] = useState(false);
 
   async function onPay() {
-    await pay.mutateAsync();
+    await pay.mutateAsync({ path: { id: invoiceId }, body: { method: 'card' } });
     setPaying(false);
   }
 
@@ -75,7 +79,7 @@ export function InvoiceDetailPage() {
                   label="PDF"
                   title={`Invoice ${invoice.data.number}`}
                   filename={`invoice-${invoice.data.number}.pdf`}
-                  load={() => invoicePdf(invoiceId)}
+                  load={async () => (await getInvoicePdf({ path: { invoice_id: invoiceId } })).data}
                   testId="invoice-pdf-button"
                 />
                 {invoice.data.status === 'issued' && (

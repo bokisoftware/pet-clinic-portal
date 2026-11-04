@@ -1,14 +1,25 @@
-import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Notification } from '../api/types';
+import type { Notification } from '../api/generated/portal';
 import { clearSession, setSession } from '../auth/store';
 import { vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';
 import { createTestQueryClient, TestProviders } from '../test-utils/router';
 import { socket } from './socket';
 import { useNotifications } from './useNotifications';
+import {
+  getUnreadNotificationCountQueryKey,
+  listNotificationsQueryKey,
+} from '../api/generated/portal/@tanstack/react-query.gen';
+import {
+  handleGetUnreadNotificationCount,
+  handleListNotifications,
+  handleMarkAllNotificationsRead,
+  handleMarkNotificationRead,
+} from '../api/generated/portal/msw.gen';
+import type { InvalidateSpy, WrapperProps } from './useNotifications.test.types';
+import { type InvalidateQueryFilters } from '@tanstack/react-query';
 
 function notification(id: string, over: Partial<Notification> = {}): Notification {
   return {
@@ -32,14 +43,14 @@ function fire(event: string, payload?: unknown) {
 function setup() {
   const queryClient = createTestQueryClient();
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
-  const wrapper = ({ children }: { children: ReactNode }) => (
+  const wrapper = ({ children }: WrapperProps) => (
     <TestProviders queryClient={queryClient}>{children}</TestProviders>
   );
   return { queryClient, invalidate, ...renderHook(() => useNotifications(), { wrapper }) };
 }
 
-function invalidatedKeys(invalidate: { mock: { calls: unknown[][] } }) {
-  return invalidate.mock.calls.map((call) => (call[0] as { queryKey: unknown }).queryKey);
+function invalidatedKeys(invalidate: InvalidateSpy) {
+  return invalidate.mock.calls.map((call) => (call[0] as InvalidateQueryFilters).queryKey);
 }
 
 describe('useNotifications', () => {
@@ -56,14 +67,14 @@ describe('useNotifications', () => {
     reads.length = 0;
     readAll = 0;
     server.use(
-      http.get('*/api/v1/notifications', () => HttpResponse.json({ items, nextCursor: null })),
-      http.get('*/api/v1/notifications/unread-count', () => HttpResponse.json({ count: unread })),
-      http.post('*/api/v1/notifications/read-all', () => {
+      handleListNotifications(() => HttpResponse.json({ items, nextCursor: null })),
+      handleGetUnreadNotificationCount(() => HttpResponse.json({ count: unread })),
+      handleMarkAllNotificationsRead(() => {
         readAll += 1;
         unread = 0;
         return HttpResponse.json({ updated: 1 });
       }),
-      http.post('*/api/v1/notifications/:id/read', ({ params }) => {
+      handleMarkNotificationRead(({ params }) => {
         reads.push(String(params['id']));
         return HttpResponse.json(notification(String(params['id']), { readAt: '2026-10-31T08:00:00.000Z' }));
       }),
@@ -90,7 +101,7 @@ describe('useNotifications', () => {
     expect(result.current.isError).toBe(false);
   });
 
-  it('prepends live notifications without duplicates and refreshes the affected lists', async () => {
+  it('prepends live notifications without duplicates and refreshes the server data on screen', async () => {
     setSession('tok', vetUser);
     const { result, invalidate } = setup();
     await waitFor(() => expect(result.current.items).toHaveLength(2));
@@ -98,10 +109,7 @@ describe('useNotifications', () => {
     act(() => fire('notification:new', { notification: notification('3', { title: 'Updated' }) }));
     await waitFor(() => expect(result.current.items.map((n) => n.id)).toEqual(['3', '1', '2']));
     expect(result.current.items[0]?.title).toBe('Updated');
-    expect(invalidatedKeys(invalidate)).toContainEqual(['appointments']);
-    invalidate.mockClear();
-    act(() => fire('notification:new', { notification: notification('4', { kind: 'record.created' }) }));
-    expect(invalidatedKeys(invalidate)).toEqual([['pets'], ['patients']]);
+    expect(invalidate).toHaveBeenCalledWith({ predicate: expect.any(Function) });
   });
 
   it('takes the live unread count and refetches everything after a reconnect', async () => {
@@ -112,8 +120,8 @@ describe('useNotifications', () => {
     await waitFor(() => expect(result.current.unreadCount).toBe(7));
     act(() => fire('connect'));
     expect(invalidatedKeys(invalidate)).toEqual([
-      ['notifications', 'list'],
-      ['notifications', 'unread-count'],
+      listNotificationsQueryKey(),
+      getUnreadNotificationCountQueryKey(),
     ]);
   });
 
@@ -122,7 +130,7 @@ describe('useNotifications', () => {
     const { result } = setup();
     await waitFor(() => expect(result.current.items).toHaveLength(2));
     await act(async () => {
-      await result.current.markRead.mutateAsync('1');
+      await result.current.markRead.mutateAsync({ path: { id: '1' } });
     });
     expect(reads).toEqual(['1']);
     await waitFor(() => expect(result.current.items[0]?.readAt).toBe('2026-10-31T08:00:00.000Z'));
@@ -133,7 +141,7 @@ describe('useNotifications', () => {
     const { result } = setup();
     await waitFor(() => expect(result.current.unreadCount).toBe(1));
     await act(async () => {
-      await result.current.markAllRead.mutateAsync();
+      await result.current.markAllRead.mutateAsync({});
     });
     expect(readAll).toBe(1);
     await waitFor(() => expect(result.current.unreadCount).toBe(0));

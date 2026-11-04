@@ -8,55 +8,57 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiError } from '../../api/client';
-import { ACCEPTED_FILES, MAX_FILE_BYTES, type StoredFile } from '../../api/documents';
+import { getFileContent, getFilePreview, type FileResponse } from '../../api/generated/documents';
 import {
-  fileContentUrl,
-  useDeleteFile,
-  useFiles,
-  useUploadFile,
-  type FileScope,
-} from '../../api/hooks/useDocuments';
-import { documentsApi } from '../../api/documents';
-import { unwrap } from '../../api/client';
+  deleteFileMutation,
+  listAppointmentFilesOptions,
+  listPetFilesOptions,
+  uploadFileMutation,
+} from '../../api/generated/documents/@tanstack/react-query.gen';
+import { toObjectUrl } from '../../lib/objectUrl';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { EmptyState } from '../EmptyState';
 import { ErrorState } from '../ErrorState';
 import { FileTile } from '../FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
 import { LoadingState } from '../LoadingState';
+import type { Props } from './FileGallery.types';
 
-type Props = {
-  scope: FileScope;
-  title?: string | undefined;
-  canDelete: (file: StoredFile) => boolean;
-  testId?: string | undefined;
-};
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const ACCEPTED_FILES = 'image/jpeg,image/png,application/pdf,application/dicom,.dcm';
 
-async function previewUrl(file: StoredFile): Promise<string> {
-  if (!file.hasPreview) return fileContentUrl(file.id);
-  const blob = unwrap(
-    await documentsApi.GET('/api/documents/files/{file_id}/preview', {
-      params: { path: { file_id: file.id } },
-      parseAs: 'blob',
-    }),
-  );
-  return URL.createObjectURL(blob);
+async function contentUrl(fileId: string): Promise<string> {
+  return toObjectUrl((await getFileContent({ path: { file_id: fileId } })).data);
+}
+
+async function previewUrl(file: FileResponse): Promise<string> {
+  if (!file.hasPreview) return contentUrl(file.id);
+  return toObjectUrl((await getFilePreview({ path: { file_id: file.id } })).data);
 }
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
-  const files = useFiles(scope);
-  const upload = useUploadFile(scope);
-  const remove = useDeleteFile();
+  const petFiles = useQuery({
+    ...listPetFilesOptions({ path: { pet_id: scope.petId } }),
+    enabled: !scope.appointmentId,
+  });
+  const visitFiles = useQuery({
+    ...listAppointmentFilesOptions({ path: { appointment_id: scope.appointmentId ?? '' } }),
+    enabled: Boolean(scope.appointmentId),
+  });
+  const files = scope.appointmentId ? visitFiles : petFiles;
+  const upload = useMutation(uploadFileMutation());
+  const remove = useMutation(deleteFileMutation());
   const input = useRef<HTMLInputElement | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
-  const [viewing, setViewing] = useState<StoredFile | null>(null);
-  const [deleting, setDeleting] = useState<StoredFile | null>(null);
+  const [viewing, setViewing] = useState<FileResponse | null>(null);
+  const [deleting, setDeleting] = useState<FileResponse | null>(null);
   const loadViewing = useCallback(
     () =>
       viewing
         ? viewing.kind === 'pdf'
-          ? fileContentUrl(viewing.id)
+          ? contentUrl(viewing.id)
           : previewUrl(viewing)
         : Promise.reject(new Error('none')),
     [viewing],
@@ -73,7 +75,10 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
         continue;
       }
       try {
-        await upload.mutateAsync({ file });
+        await upload.mutateAsync({
+          path: { pet_id: scope.petId },
+          body: scope.appointmentId ? { file, appointment_id: scope.appointmentId } : { file },
+        });
       } catch (err) {
         problems.push(
           err instanceof ApiError ? `${file.name}: ${err.message}` : `${file.name} could not be uploaded.`,
@@ -155,7 +160,7 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
         title={`Delete ${deleting?.title ?? ''}?`}
         confirmLabel="Delete"
         onConfirm={async () => {
-          if (deleting) await remove.mutateAsync(deleting.id);
+          if (deleting) await remove.mutateAsync({ path: { file_id: deleting.id } });
           setDeleting(null);
         }}
         onClose={() => setDeleting(null)}

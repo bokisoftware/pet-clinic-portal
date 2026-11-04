@@ -1,12 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  clinicTimeNote,
-  formatCalendarDate,
-  formatDate,
-  formatDateTime,
-  formatTime,
-  hourIn,
-} from '../api/format';
+import { clinicTimeNote, formatCalendarDate, formatDate, formatDateTime, formatTime, hourIn } from './format';
 import { dateTimeFormat, regionalKey, regionalLocale, setRegional } from './regional';
 
 const AT = '2026-11-02T13:30:00.000Z';

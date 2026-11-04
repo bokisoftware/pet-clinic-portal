@@ -16,6 +16,7 @@ export function analyticsController(service: AnalyticsService): FastifyPluginAsy
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'getAnalyticsDashboard',
           tags: ['admin'],
           summary:
             'Dashboard figures for one clinic or every clinic except the demo sandboxes (admin): KPIs against the period before, weekly outcomes, no-show trend, new patients, visit reasons, species and busiest times',
@@ -32,6 +33,7 @@ export function analyticsController(service: AnalyticsService): FastifyPluginAsy
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'getAnalyticsInsights',
           tags: ['admin'],
           summary:
             'An AI reading of the dashboard figures (admin): three to six findings, each citing the figure it rests on, and follow-up questions; cached per clinic, period and day',

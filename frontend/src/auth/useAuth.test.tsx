@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { recordRequests } from '../test-utils/logic-requests';
 import { ownerUser, vetUser } from '../test-utils/fixtures';
@@ -8,11 +7,13 @@ import { server } from '../test-utils/msw';
 import { createTestQueryClient, TestProviders } from '../test-utils/router';
 import { clearSession, getAuthState, setSession } from './store';
 import { useAuth, useAuthBootstrap } from './useAuth';
+import { handleLogIn, handleLogOut, handleRefreshSession } from '../api/generated/portal/msw.gen';
+import type { WrapperProps } from './useAuth.test.types';
 
 function setup() {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(['pets'], ['stale']);
-  const wrapper = ({ children }: { children: ReactNode }) => (
+  const wrapper = ({ children }: WrapperProps) => (
     <TestProviders queryClient={queryClient}>{children}</TestProviders>
   );
   return { queryClient, ...renderHook(() => useAuth(), { wrapper }) };
@@ -29,7 +30,7 @@ describe('useAuth', () => {
   it('bootstraps the session from the refresh cookie only once per page load', async () => {
     let refreshes = 0;
     server.use(
-      http.post('*/api/v1/auth/refresh', () => {
+      handleRefreshSession(() => {
         refreshes += 1;
         return HttpResponse.json({ accessToken: 'boot', user: vetUser });
       }),
@@ -95,7 +96,7 @@ describe('useAuth', () => {
 
   it('a failed login leaves the user anonymous and surfaces the API error', async () => {
     server.use(
-      http.post('*/api/v1/auth/login', () =>
+      handleLogIn(() =>
         HttpResponse.json({ error: { code: 'INVALID_CREDENTIALS', message: 'Wrong' } }, { status: 401 }),
       ),
     );
@@ -109,7 +110,7 @@ describe('useAuth', () => {
 
   it('logs out locally even when the server call fails', async () => {
     setSession('tok', vetUser);
-    server.use(http.post('*/api/v1/auth/logout', () => HttpResponse.error()));
+    server.use(handleLogOut(() => HttpResponse.error()));
     const { result, queryClient } = setup();
     await act(async () => {
       await result.current.logout();

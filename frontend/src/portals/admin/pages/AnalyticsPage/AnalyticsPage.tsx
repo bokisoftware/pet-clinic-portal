@@ -6,9 +6,6 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/client';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
-import { useAnalyticsDashboard, useAnalyticsInsights, useAskAdmin } from '../../../../api/hooks/useAnalytics';
-import type { AdminAnswer } from '../../../../api/types';
 import { PageHeader } from '../../../../components/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
@@ -18,8 +15,17 @@ import { parsePeriod } from './dashboardFormat';
 import { InsightsCard } from './InsightsCard';
 import { PeriodToggle } from './PeriodToggle';
 import { QuestionComposer } from './QuestionComposer';
-
-export type AnalyticsEntry = { id: number; question: string; scope: string; answer: AdminAnswer | null };
+import { useQuery, keepPreviousData, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  listAllClinicsOptions,
+  askClinicDataMutation,
+  getAnalyticsDashboardOptions,
+  getAnalyticsInsightsOptions,
+  getAnalyticsInsightsQueryKey,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getAnalyticsInsights } from '../../../../api/generated/portal';
+import { MANUAL_REFRESH, NO_REFRESH } from '../../../../api/queryClient';
+import type { AnalyticsEntry } from './AnalyticsPage.types';
 
 function figureElement(figure: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(
@@ -28,8 +34,9 @@ function figureElement(figure: string): HTMLElement | null {
 }
 
 export function AnalyticsPage() {
-  const clinics = useAdminClinics();
-  const ask = useAskAdmin();
+  const clinics = useQuery(listAllClinicsOptions());
+  const queryClient = useQueryClient();
+  const ask = useMutation({ ...askClinicDataMutation(), meta: NO_REFRESH });
   const [params] = useSearchParams();
   const [entries, setEntries] = useState<AnalyticsEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -39,8 +46,25 @@ export function AnalyticsPage() {
   const period = parsePeriod(params.get('period'));
   const clinic = clinicParam ? clinics.data?.find((c) => c.id === toUuid(clinicParam)) : undefined;
   const scopeReady = !clinicParam || !clinics.isPending;
-  const dashboard = useAnalyticsDashboard(clinic?.id, period, scopeReady);
-  const { query: insights, regenerate } = useAnalyticsInsights(clinic?.id, period, scopeReady);
+  const scope = { query: clinic ? { clinicId: clinic.id, period } : { period } };
+  const dashboard = useQuery({
+    ...getAnalyticsDashboardOptions(scope),
+    enabled: scopeReady,
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000,
+  });
+  const insights = useQuery({
+    ...getAnalyticsInsightsOptions(scope),
+    enabled: scopeReady,
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+    meta: MANUAL_REFRESH,
+  });
+  const regenerate = useMutation({
+    mutationFn: async () => (await getAnalyticsInsights({ query: { ...scope.query, refresh: true } })).data,
+    meta: NO_REFRESH,
+    onSuccess: (fresh) => queryClient.setQueryData(getAnalyticsInsightsQueryKey(scope), fresh),
+  });
   const clinicName = (id: string) => clinics.data?.find((c) => c.id === id)?.name;
 
   async function askQuestion(text: string): Promise<boolean> {
@@ -50,7 +74,9 @@ export function AnalyticsPage() {
     const id = Date.now();
     setEntries((list) => [{ id, question, scope: clinic?.name ?? 'All clinics', answer: null }, ...list]);
     try {
-      const answer = await ask.mutateAsync(clinic ? { question, clinicId: clinic.id } : { question });
+      const answer = await ask.mutateAsync({
+        body: clinic ? { question, clinicId: clinic.id } : { question },
+      });
       setEntries((list) => list.map((entry) => (entry.id === id ? { ...entry, answer } : entry)));
       return true;
     } catch (err) {

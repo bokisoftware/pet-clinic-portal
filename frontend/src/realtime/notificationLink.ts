@@ -1,4 +1,4 @@
-import type { Me, Notification } from '../api/types';
+import type { Me, Notification } from '../api/generated/portal';
 import { homeFor, portalBase } from '../auth/store';
 import { toShortId } from '../lib/ids';
 

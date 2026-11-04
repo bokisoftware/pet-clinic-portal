@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -83,6 +84,23 @@ def test_frontend_schema_names_stay_stable() -> None:
         assert name in schemas
     assert schemas["FileResponse"]["title"] == "FileResponse"
     assert "StoredFileResponse" not in schemas
+    assert schemas["FileKind"] == {"type": "string", "enum": ["image", "pdf", "dicom"]}
+
+
+def test_every_operation_has_a_verb_first_camel_case_id() -> None:
+    from documents.openapi_export import openapi_document
+
+    document = json.loads(openapi_document())
+    ids = [
+        operation["operationId"] for methods in document["paths"].values() for operation in methods.values()
+    ]
+    assert len(ids) == len(set(ids)) == 20
+    assert all(
+        re.fullmatch(r"(get|list|save|delete|replace|create|upload|update|preview)[A-Z][A-Za-z]+", id_)
+        for id_ in ids
+    )
+    pdf = document["paths"]["/api/documents/invoices/{invoice_id}.pdf"]["get"]["responses"]["200"]["content"]
+    assert pdf == {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}
 
 
 def test_openapi_export_writes_the_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

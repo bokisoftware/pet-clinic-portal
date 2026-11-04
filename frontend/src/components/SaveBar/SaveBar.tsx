@@ -1,5 +1,5 @@
 import './SaveBar.css';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -13,9 +13,9 @@ import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useBlocker } from 'react-router';
-import { dirtyIdsOf, SaveBarContext, sameIds, type SaveBarSection } from '../../lib/saveBar';
-
-type Props = { children: ReactNode };
+import { dirtyIdsOf, SaveBarContext, sameIds } from '../../lib/saveBar';
+import type { SaveBarSection } from '../../lib/saveBar.types';
+import type { Props } from './SaveBar.types';
 
 export function SaveBar({ children }: Props) {
   const sections = useRef(new Map<string, SaveBarSection>());

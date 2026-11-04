@@ -6,23 +6,31 @@ import Typography from '@mui/material/Typography';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/client';
-import { useClinic } from '../../api/hooks/useClinics';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { PublicPage } from '../../components/PublicPage';
-
-type Values = { password: string };
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zActivateAccountBody } from '../../api/generated/portal/zod.gen';
+import type { Values } from './ActivatePage.types';
 
 export function ActivatePage() {
   const { clinicSlug = '' } = useParams();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
-  const clinic = useClinic(clinicSlug);
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
   const { activate } = useAuth();
   const navigate = useNavigate();
-  const form = useForm<Values>({ defaultValues: { password: '' } });
+  const form = useForm<Values>({
+    defaultValues: { password: '' },
+    resolver: bodyResolver(zActivateAccountBody, (values) => ({ token, password: values.password })),
+  });
   const rootError = form.formState.errors.root?.message;
 
   async function submit(values: Values) {
@@ -56,10 +64,6 @@ export function ActivatePage() {
               <Controller
                 name="password"
                 control={form.control}
-                rules={{
-                  required: 'Password is required',
-                  minLength: { value: 8, message: 'At least 8 characters' },
-                }}
                 render={({ field, fieldState }) => (
                   <TextField
                     {...field}

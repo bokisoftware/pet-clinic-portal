@@ -11,16 +11,8 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { errorMessage } from '../../api/client';
-import type { NoteFormat } from '../../api/hooks/useRecords';
-
-type Props = {
-  source: string;
-  refine: (notes: string, format: NoteFormat) => Promise<string>;
-  onAccept: (refined: string) => void;
-  onClose: () => void;
-};
-
-type State = { status: 'loading' } | { status: 'ready'; text: string } | { status: 'error'; message: string };
+import type { NoteFormat } from '../../api/generated/portal';
+import type { Props, State } from './RefineNotePanel.types';
 
 export function RefineNotePanel({ source, refine, onAccept, onClose }: Props) {
   const [format, setFormat] = useState<NoteFormat>('prose');

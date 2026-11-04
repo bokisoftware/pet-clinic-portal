@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -9,6 +9,7 @@ import { server } from '../../../../test-utils/msw';
 import { issuedInvoice, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
 import { renderRoute } from '../../../../test-utils/router';
 import { InvoicesPage } from './InvoicesPage';
+import { handleListInvoices } from '../../../../api/generated/billing/msw.gen';
 
 const renderInvoices = (search = '') =>
   renderRoute(<InvoicesPage />, {
@@ -70,9 +71,7 @@ describe('owner InvoicesPage', () => {
 
   it('offers a retry when invoices fail to load', async () => {
     server.use(
-      http.get('/api/billing/invoices', () =>
-        HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
-      ),
+      handleListInvoices(() => HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })),
     );
     renderInvoices();
     expect(await screen.findByText('Invoices could not be loaded.')).toBeInTheDocument();

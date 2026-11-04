@@ -4,17 +4,7 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { cssVars } from '../../../../lib/cssVars';
-
-export type HeatCell = { row: number; column: number; count: number };
-
-type Props = {
-  rows: { key: number; label: string; title: string }[];
-  columns: { key: number; label: string }[];
-  cells: HeatCell[];
-  unit: string;
-  label: string;
-  testId: string;
-};
+import type { Props } from './Heatmap.types';
 
 const LEGEND_STEPS = [0.15, 0.4, 0.65, 0.9];
 

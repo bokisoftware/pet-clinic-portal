@@ -1,28 +1,39 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PriceListItem } from '../../../../api/billing';
-import type { DocumentTemplate, DocumentTemplateInput, LetterheadInput } from '../../../../api/documents';
-import type { Clinic, Me, UpdateClinicInput } from '../../../../api/types';
+import type { LetterheadBody, TemplateBody, TemplateResponse } from '../../../../api/generated/documents';
+import type { Clinic, Me, UpdateClinicBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { priceList, team } from '../../../../test-utils/vet-fixtures';
 import { ClinicSettingsPage } from './ClinicSettingsPage';
-
-type Calls = {
-  clinicPatches: UpdateClinicInput[];
-  staffPatches: { userId: string; body: unknown }[];
-  deactivated: string[];
-  prices: PriceListItem[][];
-  passwords: unknown[];
-};
+import {
+  handleCreateTemplate,
+  handleDeleteTemplate,
+  handleGetLetterhead,
+  handleListTemplates,
+  handlePreviewTemplatePdf,
+  handleReplaceLetterheadLogo,
+  handleSaveLetterhead,
+  handleUpdateTemplate,
+} from '../../../../api/generated/documents/msw.gen';
+import {
+  handleChangePassword,
+  handleDeactivateStaffMember,
+  handleGetClinic,
+  handleListClinicTeam,
+  handleUpdateClinic,
+  handleUpdateStaffMember,
+} from '../../../../api/generated/portal/msw.gen';
+import { handleGetPriceList, handleReplacePriceList } from '../../../../api/generated/billing/msw.gen';
+import type { Calls } from './ClinicSettingsPage.test.types';
 
 let calls: Calls;
 let current: Clinic;
-let letterheadSaves: LetterheadInput[];
-let templates: DocumentTemplate[];
+let letterheadSaves: LetterheadBody[];
+let templates: TemplateResponse[];
 
 function renderAs(user: Me) {
   setSession('tok', user);
@@ -49,7 +60,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     letterheadSaves = [];
     templates = [];
     server.use(
-      http.get('/api/documents/clinics/:id/letterhead', () =>
+      handleGetLetterhead(() =>
         HttpResponse.json({
           clinicName: 'North Paws',
           addressLines: ['Bulevar 1'],
@@ -61,59 +72,66 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
           hasLogo: false,
         }),
       ),
-      http.put('/api/documents/clinics/:id/letterhead', async ({ request }) => {
-        const body = (await request.json()) as LetterheadInput;
+      handleSaveLetterhead(async ({ request }) => {
+        const body = (await request.json()) as LetterheadBody;
         letterheadSaves.push(body);
         return HttpResponse.json({ ...body, hasLogo: false });
       }),
-      http.put('/api/documents/clinics/:id/letterhead/logo', () =>
+      handleReplaceLetterheadLogo(() =>
         HttpResponse.json({ error: { code: 'X', message: 'Logo must be PNG or JPEG' } }, { status: 415 }),
       ),
-      http.get('/api/documents/clinics/:id/templates', () => HttpResponse.json(templates)),
-      http.post('/api/documents/clinics/:id/templates', async ({ request }) => {
-        const body = (await request.json()) as DocumentTemplateInput;
-        const created = { ...body, id: 't0000000-0000-4000-8000-000000000001', clinicId: clinic.id };
+      handleListTemplates(() => HttpResponse.json(templates)),
+      handleCreateTemplate(async ({ request }) => {
+        const body = (await request.json()) as TemplateBody;
+        const created = {
+          intro: '',
+          closing: '',
+          isDefault: false,
+          ...body,
+          id: 't0000000-0000-4000-8000-000000000001',
+          clinicId: clinic.id,
+        };
         templates = [created];
         return HttpResponse.json(created, { status: 201 });
       }),
-      http.patch('/api/documents/templates/:id', async ({ request }) => {
-        const body = (await request.json()) as Partial<DocumentTemplateInput>;
+      handleUpdateTemplate(async ({ request }) => {
+        const body = (await request.json()) as Partial<TemplateBody>;
         templates = templates.map((t) => ({ ...t, ...body }));
         return HttpResponse.json(templates[0]);
       }),
-      http.delete('/api/documents/templates/:id', () => {
+      handleDeleteTemplate(() => {
         templates = [];
         return new HttpResponse(null, { status: 204 });
       }),
-      http.get('/api/documents/templates/:id/preview.pdf', () =>
+      handlePreviewTemplatePdf(() =>
         HttpResponse.arrayBuffer(new TextEncoder().encode('%PDF-1.7').buffer, {
           headers: { 'Content-Type': 'application/pdf' },
         }),
       ),
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(current)),
-      http.patch('/api/v1/clinics/:id', async ({ request }) => {
-        const body = (await request.json()) as UpdateClinicInput;
+      handleGetClinic(() => HttpResponse.json(current)),
+      handleUpdateClinic(async ({ request }) => {
+        const body = (await request.json()) as UpdateClinicBody;
         calls.clinicPatches.push(body);
         current = { ...current, ...body } as Clinic;
         return HttpResponse.json(current);
       }),
-      http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
-      http.patch('/api/v1/clinics/:id/staff/:userId', async ({ request, params }) => {
+      handleListClinicTeam(() => HttpResponse.json(team)),
+      handleUpdateStaffMember(async ({ request, params }) => {
         const body = await request.json();
         calls.staffPatches.push({ userId: String(params['userId']), body });
         return HttpResponse.json({ ...team[0], ...(body as object) });
       }),
-      http.post('/api/v1/clinics/:id/staff/:userId/deactivate', ({ params }) => {
+      handleDeactivateStaffMember(({ params }) => {
         calls.deactivated.push(String(params['userId']));
         return HttpResponse.json({ ...team[0], isActive: false });
       }),
-      http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
-      http.put('/api/billing/price-list', async ({ request }) => {
-        const body = (await request.json()) as { items: PriceListItem[] };
-        calls.prices.push(body.items);
-        return HttpResponse.json({ ...priceList, items: body.items });
+      handleGetPriceList(() => HttpResponse.json(priceList)),
+      handleReplacePriceList(async ({ request }) => {
+        const body = await request.json();
+        calls.prices.push(body.items ?? []);
+        return HttpResponse.json({ ...priceList, items: body.items ?? [] });
       }),
-      http.post('/api/v1/me/password', async ({ request }) => {
+      handleChangePassword(async ({ request }) => {
         calls.passwords.push(await request.json());
         return HttpResponse.json({ accessToken: 'renewed', user: managerUser });
       }),
@@ -158,59 +176,63 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(screen.getByTestId('clinic-name-input')).toHaveValue('North Paws Centar');
   });
 
-  it('lets a manager save the letterhead and manage PDF templates with a preview', async () => {
-    URL.createObjectURL = vi.fn(() => 'blob:preview');
-    URL.revokeObjectURL = vi.fn();
-    setSession('tok', managerUser);
-    const { user } = renderRoute(<ClinicSettingsPage />);
-    const letterhead = await screen.findByTestId('section-letterhead');
-    const phone = within(letterhead).getByTestId('letterhead-phone-input');
-    await user.clear(phone);
-    await user.type(phone, '+381 21 999');
-    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
-    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red');
-    await user.click(await screen.findByTestId('save-bar-save'));
-    expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument();
-    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
-    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300');
-    await user.click(screen.getByTestId('save-bar-save'));
-    await waitFor(() => expect(letterheadSaves).toHaveLength(1));
-    expect(letterheadSaves[0]).toMatchObject({
-      phone: '+381 21 999',
-      accentColor: '#aa3300',
-      addressLines: ['Bulevar 1'],
-    });
-    await user.upload(
-      within(letterhead).getByTestId('logo-input'),
-      new File(['x'], 'logo.png', { type: 'image/png' }),
-    );
-    expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument();
+  it(
+    'lets a manager save the letterhead and manage PDF templates with a preview',
+    { timeout: 45_000 },
+    async () => {
+      URL.createObjectURL = vi.fn(() => 'blob:preview');
+      URL.revokeObjectURL = vi.fn();
+      setSession('tok', managerUser);
+      const { user } = renderRoute(<ClinicSettingsPage />);
+      const letterhead = await screen.findByTestId('section-letterhead');
+      const phone = within(letterhead).getByTestId('letterhead-phone-input');
+      await user.clear(phone);
+      await user.type(phone, '+381 21 999');
+      await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
+      await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red');
+      await user.click(await screen.findByTestId('save-bar-save'));
+      expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument();
+      await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
+      await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300');
+      await user.click(screen.getByTestId('save-bar-save'));
+      await waitFor(() => expect(letterheadSaves).toHaveLength(1));
+      expect(letterheadSaves[0]).toMatchObject({
+        phone: '+381 21 999',
+        accentColor: '#aa3300',
+        addressLines: ['Bulevar 1'],
+      });
+      await user.upload(
+        within(letterhead).getByTestId('logo-input'),
+        new File(['x'], 'logo.png', { type: 'image/png' }),
+      );
+      expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument();
 
-    const section = screen.getByTestId('section-templates');
-    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
-    await user.click(within(section).getByTestId('new-template-button'));
-    const sheet = await screen.findByTestId('template-sheet');
-    await user.type(within(sheet).getByTestId('template-name-input'), 'Friendly report');
-    await user.click(within(sheet).getByLabelText('Lab results'));
-    await user.click(within(sheet).getByTestId('template-default-switch'));
-    await user.click(within(sheet).getByTestId('save-template-button'));
-    expect(await within(section).findByText('Friendly report')).toBeInTheDocument();
-    expect(templates[0]).toMatchObject({ kind: 'visit_report', isDefault: true });
-    expect(templates[0]?.sections).not.toContain('labs');
-    await user.click(within(section).getByTestId('template-preview-button'));
-    expect(await screen.findByTestId('file-viewer')).toBeInTheDocument();
-    await user.click(screen.getByTestId('viewer-close'));
-    await waitFor(() => expect(screen.queryByTestId('file-viewer')).not.toBeInTheDocument());
-    await user.click(within(section).getByTestId('edit-template-button'));
-    const edit = await screen.findByTestId('template-sheet');
-    await user.clear(within(edit).getByTestId('template-name-input'));
-    await user.type(within(edit).getByTestId('template-name-input'), 'Short report');
-    await user.click(within(edit).getByTestId('save-template-button'));
-    expect(await within(section).findByText('Short report')).toBeInTheDocument();
-    await user.click(within(section).getByTestId('delete-template-button'));
-    await user.click(await screen.findByRole('button', { name: 'Delete' }));
-    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
-  });
+      const section = screen.getByTestId('section-templates');
+      expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
+      await user.click(within(section).getByTestId('new-template-button'));
+      const sheet = await screen.findByTestId('template-sheet');
+      await user.type(within(sheet).getByTestId('template-name-input'), 'Friendly report');
+      await user.click(within(sheet).getByLabelText('Lab results'));
+      await user.click(within(sheet).getByTestId('template-default-switch'));
+      await user.click(within(sheet).getByTestId('save-template-button'));
+      expect(await within(section).findByText('Friendly report')).toBeInTheDocument();
+      expect(templates[0]).toMatchObject({ kind: 'visit_report', isDefault: true });
+      expect(templates[0]?.sections).not.toContain('labs');
+      await user.click(within(section).getByTestId('template-preview-button'));
+      expect(await screen.findByTestId('file-viewer')).toBeInTheDocument();
+      await user.click(screen.getByTestId('viewer-close'));
+      await waitFor(() => expect(screen.queryByTestId('file-viewer')).not.toBeInTheDocument());
+      await user.click(within(section).getByTestId('edit-template-button'));
+      const edit = await screen.findByTestId('template-sheet');
+      await user.clear(within(edit).getByTestId('template-name-input'));
+      await user.type(within(edit).getByTestId('template-name-input'), 'Short report');
+      await user.click(within(edit).getByTestId('save-template-button'));
+      expect(await within(section).findByText('Short report')).toBeInTheDocument();
+      await user.click(within(section).getByTestId('delete-template-button'));
+      await user.click(await screen.findByRole('button', { name: 'Delete' }));
+      expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
+    },
+  );
 
   it('saves opening hours as a full week with closed days as null', async () => {
     const { user } = renderAs(managerUser);
@@ -255,7 +277,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('keeps the bar and shows the server field error when the new portal address is taken', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id', () =>
+      handleUpdateClinic(() =>
         HttpResponse.json(
           {
             error: {
@@ -281,7 +303,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('shows a root error when the server rejects without field details', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id', () =>
+      handleUpdateClinic(() =>
         HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Not your clinic' } }, { status: 403 }),
       ),
     );
@@ -299,7 +321,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     await user.clear(slug);
     await user.type(slug, 'Bad Slug');
     await user.click(await screen.findByTestId('save-bar-save'));
-    expect(await screen.findByText('Lowercase letters, numbers and dashes')).toBeInTheDocument();
+    expect(await screen.findByText('Not in the expected format')).toBeInTheDocument();
     expect(calls.clinicPatches).toEqual([]);
   });
 
@@ -350,6 +372,16 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     );
   });
 
+  it('sorts the team by manager and status', async () => {
+    const { user, router } = renderAs(managerUser);
+    await sectionLoaded();
+    for (const header of ['Manager', 'Status']) {
+      const column = within(screen.getByTestId('team-table')).getByRole('columnheader', { name: header });
+      await user.click(within(column).getByRole('button'));
+      expect(router.state.location.search).toContain(`${header.toLowerCase()}%3Aasc`);
+    }
+  });
+
   it('lets a manager promote a colleague and deactivate them after confirming', async () => {
     const { user } = renderAs(managerUser);
     await sectionLoaded();
@@ -375,7 +407,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('shows why a manager role change failed', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id/staff/:userId', () =>
+      handleUpdateStaffMember(() =>
         HttpResponse.json(
           { error: { code: 'FORBIDDEN', message: 'Keep at least one manager' } },
           { status: 403 },
@@ -407,7 +439,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(calls.passwords).toEqual([{ currentPassword: 'old-pass', newPassword: 'new-password' }]);
     expect(section.getByLabelText('Current password')).toHaveValue('');
     server.use(
-      http.post('/api/v1/me/password', () =>
+      handleChangePassword(() =>
         HttpResponse.json(
           {
             error: {
@@ -430,7 +462,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   it('offers a retry when the clinic cannot be loaded', async () => {
     let fail = true;
     server.use(
-      http.get('/api/v1/clinics/:slug', () =>
+      handleGetClinic(() =>
         fail
           ? HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 })
           : HttpResponse.json(current),

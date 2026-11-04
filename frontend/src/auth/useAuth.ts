@@ -2,21 +2,24 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { refreshSession } from '../api/client';
 import {
-  activateRequest,
-  loginRequest,
-  logoutRequest,
-  registerRequest,
-  signupRequest,
-  switchRoleRequest,
-  type ActivateInput,
-  type AuthResult,
-  type LoginInput,
-  type RegisterInput,
-  type SignupInput,
-} from '../api/hooks/useAuthApi';
-import { startDemoRequest, switchDemoRequest, type DemoRole } from '../api/hooks/useDemo';
+  activateAccount,
+  logIn,
+  logOut,
+  registerOwner,
+  signUpClinic,
+  startDemo as requestDemo,
+  switchDemoRole,
+  switchRole as requestRole,
+  type ActivateAccountBody,
+  type DemoRole,
+  type LogInBody,
+  type RegisterOwnerBody,
+  type SignUpClinicBody,
+  type SwitchRoleBody,
+} from '../api/generated/portal';
 import { resetAiFallback } from '../lib/aiFallback';
 import { endSession, getAuthState, setSession, subscribeAuth } from './store';
+import type { SessionReply } from './useAuth.types';
 
 let bootstrapped = false;
 
@@ -32,43 +35,43 @@ export function useAuth() {
   const state = useSyncExternalStore(subscribeAuth, getAuthState, getAuthState);
   const queryClient = useQueryClient();
 
-  function start(result: AuthResult) {
+  function start({ data }: SessionReply) {
     queryClient.clear();
-    setSession(result.accessToken, result.user);
-    return result.user;
+    setSession(data.accessToken, data.user);
+    return data.user;
   }
 
-  async function login(input: LoginInput) {
-    return start(await loginRequest(input));
+  async function login(input: LogInBody) {
+    return start(await logIn({ body: input }));
   }
 
-  async function register(input: RegisterInput) {
-    return start(await registerRequest(input));
+  async function register(input: RegisterOwnerBody) {
+    return start(await registerOwner({ body: input }));
   }
 
-  async function signup(input: SignupInput) {
-    return start(await signupRequest(input));
+  async function signup(input: SignUpClinicBody) {
+    return start(await signUpClinic({ body: input }));
   }
 
-  async function activate(input: ActivateInput) {
-    return start(await activateRequest(input));
+  async function activate(input: ActivateAccountBody) {
+    return start(await activateAccount({ body: input }));
   }
 
-  async function switchRole(role: 'vet' | 'admin') {
-    return start(await switchRoleRequest(role));
+  async function switchRole(role: SwitchRoleBody['role']) {
+    return start(await requestRole({ body: { role } }));
   }
 
   async function startDemo(turnstileToken?: string) {
     resetAiFallback();
-    return start(await startDemoRequest(turnstileToken));
+    return start(await requestDemo({ body: turnstileToken === undefined ? {} : { turnstileToken } }));
   }
 
   async function switchDemo(role: DemoRole) {
-    return start(await switchDemoRequest(role));
+    return start(await switchDemoRole({ body: { role } }));
   }
 
   async function logout() {
-    await logoutRequest().catch(() => undefined);
+    await logOut({ keepalive: true }).catch(() => undefined);
     endSession();
     queryClient.clear();
   }

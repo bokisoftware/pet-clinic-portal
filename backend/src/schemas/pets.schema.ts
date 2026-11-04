@@ -1,16 +1,11 @@
 import type { MultipartFile } from '@fastify/multipart';
 import { Type } from '@sinclair/typebox';
-import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable } from './common.schema.js';
+import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable, StringEnum } from './common.schema.js';
 
-export const SpeciesSchema = Type.Union([
-  Type.Literal('dog'),
-  Type.Literal('cat'),
-  Type.Literal('rabbit'),
-  Type.Literal('bird'),
-  Type.Literal('reptile'),
-  Type.Literal('other'),
-]);
-export const SexSchema = Type.Union([Type.Literal('male'), Type.Literal('female'), Type.Literal('unknown')]);
+export const SpeciesSchema = StringEnum(['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'], {
+  title: 'PetSpecies',
+});
+export const SexSchema = StringEnum(['male', 'female', 'unknown'], { title: 'PetSex' });
 
 export const PetResponse = Type.Object(
   {
@@ -28,12 +23,12 @@ export const PetResponse = Type.Object(
     photoUpdatedAt: Nullable(DateTimeOut),
     createdAt: DateTimeOut,
   },
-  { $id: 'Pet' },
+  { title: 'Pet' },
 );
 
 export const PetListResponse = Type.Array(PetResponse);
 
-export const CreatePetBody = Type.Object({
+const PetFields = {
   name: Type.String({ minLength: 1, maxLength: 80 }),
   species: SpeciesSchema,
   breed: Type.Optional(Nullable(Type.String({ maxLength: 80 }))),
@@ -41,34 +36,43 @@ export const CreatePetBody = Type.Object({
   birthDate: Type.Optional(Nullable(DateOnly)),
   neutered: Type.Optional(Type.Boolean()),
   microchip: Type.Optional(Nullable(Type.String({ maxLength: 40 }))),
-});
+};
 
-export const CreatePatientBody = Type.Composite([Type.Object({ ownerId: Id }), CreatePetBody]);
+export const CreatePetBody = Type.Object(PetFields, { title: 'CreatePetBody' });
 
-export const UpdatePetBody = Type.Partial(CreatePetBody);
+export const CreatePatientBody = Type.Object({ ownerId: Id, ...PetFields }, { title: 'CreatePatientBody' });
 
-export const PhotoUploadBody = Type.Object({
-  file: Type.Unsafe<MultipartFile>({ isFile: true }),
-});
+export const UpdatePetBody = Type.Partial(Type.Object(PetFields), { title: 'UpdatePetBody' });
+
+export const PhotoUploadBody = Type.Object(
+  { file: Type.Unsafe<MultipartFile>({ isFile: true }) },
+  { title: 'FileUpload' },
+);
 
 export const PhotoResponse = {
   content: { 'image/*': { schema: Type.Unsafe<Buffer>({ type: 'string', format: 'binary' }) } },
 };
 
-export const ArchivePetResponse = Type.Object({ pet: PetResponse, cancelledAppointments: Type.Integer() });
+export const ArchivePetResponse = Type.Object(
+  { pet: PetResponse, cancelledAppointments: Type.Integer() },
+  { title: 'ArchivePetResult' },
+);
 
 export const PatientResponse = Type.Object(
   {
     pet: PetResponse,
-    owner: Type.Object({
-      id: Id,
-      displayName: Type.String(),
-      email: Type.String(),
-      phone: Type.String(),
-      portalActive: Type.Boolean(),
-    }),
+    owner: Type.Object(
+      {
+        id: Id,
+        displayName: Type.String(),
+        email: Type.String(),
+        phone: Type.String(),
+        portalActive: Type.Boolean(),
+      },
+      { title: 'PatientOwner' },
+    ),
   },
-  { $id: 'Patient' },
+  { title: 'Patient' },
 );
 
 export const PatientListResponse = Type.Array(PatientResponse);

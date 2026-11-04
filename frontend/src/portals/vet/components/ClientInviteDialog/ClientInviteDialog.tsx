@@ -4,19 +4,14 @@ import Alert from '@mui/material/Alert';
 import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
 import { errorMessage } from '../../../../api/client';
-import { useClientInvite } from '../../../../api/hooks/useClients';
 import { FormSheet } from '../../../../components/FormSheet';
-
-type Props = {
-  open: boolean;
-  ownerId: string;
-  ownerName: string;
-  onClose: () => void;
-  onCopied: () => void;
-};
+import { useMutation } from '@tanstack/react-query';
+import { createClientInviteMutation } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { NO_REFRESH } from '../../../../api/queryClient';
+import type { Props } from './ClientInviteDialog.types';
 
 export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied }: Props) {
-  const invite = useClientInvite();
+  const invite = useMutation({ ...createClientInviteMutation(), meta: NO_REFRESH });
   const [copyFailed, setCopyFailed] = useState(false);
   const { mutate, reset } = invite;
 
@@ -24,7 +19,7 @@ export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied
     if (!open) return;
     reset();
     setCopyFailed(false);
-    mutate(ownerId);
+    mutate({ path: { id: ownerId } });
   }, [open, ownerId, mutate, reset]);
 
   const link = invite.data ? `${window.location.origin}${invite.data.path}` : '';

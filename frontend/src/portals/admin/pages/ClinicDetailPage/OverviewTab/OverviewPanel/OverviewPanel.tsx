@@ -1,11 +1,9 @@
 import './OverviewPanel.css';
-import type { ReactNode } from 'react';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-
-type Props = { title: string; aside?: ReactNode; className?: string; testId: string; children: ReactNode };
+import type { Props } from './OverviewPanel.types';
 
 export function OverviewPanel({ title, aside, className, testId, children }: Props) {
   return (

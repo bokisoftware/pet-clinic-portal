@@ -1,14 +1,5 @@
-import type { CreateArticleInput, KnowledgeArticle } from '../../../../api/types';
-
-export const SPECIES = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'] as const;
-
-export type ArticleFormValues = {
-  clinicId: string;
-  title: string;
-  body: string;
-  species: string[];
-  published: boolean;
-};
+import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated/portal';
+import type { ArticleFormValues, BodyBlock } from './article.types';
 
 export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleFormValues {
   return {
@@ -20,7 +11,7 @@ export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleF
   };
 }
 
-export function toArticleInput(values: ArticleFormValues): CreateArticleInput {
+export function toArticleInput(values: ArticleFormValues): CreateKnowledgeArticleBody {
   const species = [...new Set(values.species.map((s) => s.trim().toLowerCase()).filter(Boolean))];
   return {
     clinicId: values.clinicId || null,
@@ -30,8 +21,6 @@ export function toArticleInput(values: ArticleFormValues): CreateArticleInput {
     published: values.published,
   };
 }
-
-export type BodyBlock = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] };
 
 const BULLET = /^\s*[-*•]\s+/;
 

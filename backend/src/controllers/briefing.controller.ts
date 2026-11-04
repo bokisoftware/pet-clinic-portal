@@ -11,6 +11,7 @@ export function briefingController(service: BriefingService): FastifyPluginAsync
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'getClinicBriefing',
           tags: ['admin'],
           summary:
             "A weekly briefing for one clinic written by the local model from billing, insights and the api's own numbers; every point cites its facts",

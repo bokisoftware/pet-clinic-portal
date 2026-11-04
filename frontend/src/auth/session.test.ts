@@ -1,8 +1,9 @@
-import { http, HttpResponse, delay } from 'msw';
+import { HttpResponse, delay } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { refreshSession } from '../api/client';
 import { server } from '../test-utils/msw';
 import { endSession, getAuthState } from './store';
+import { handleRefreshSession } from '../api/generated/portal/msw.gen';
 
 const me = {
   id: 'u1',
@@ -22,7 +23,7 @@ describe('session refresh and logout', () => {
 
   it('a refresh that was already running when the user logged out does not log them back in', async () => {
     server.use(
-      http.post('*/api/v1/auth/refresh', async () => {
+      handleRefreshSession(async () => {
         await delay(30);
         return HttpResponse.json({ accessToken: 'fresh', user: me });
       }),
@@ -34,9 +35,7 @@ describe('session refresh and logout', () => {
   });
 
   it('a refresh without a logout in between restores the session', async () => {
-    server.use(
-      http.post('*/api/v1/auth/refresh', () => HttpResponse.json({ accessToken: 'fresh', user: me })),
-    );
+    server.use(handleRefreshSession(() => HttpResponse.json({ accessToken: 'fresh', user: me })));
     expect(await refreshSession()).toBe(true);
     expect(getAuthState()).toMatchObject({ status: 'authenticated', accessToken: 'fresh' });
     endSession();

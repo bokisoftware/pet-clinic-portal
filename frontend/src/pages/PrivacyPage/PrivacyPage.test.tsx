@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { handleGetDemoConfig } from '../../api/generated/portal/msw.gen';
 import { demoOff, server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { PrivacyPage } from './PrivacyPage';
@@ -16,9 +16,9 @@ describe('PrivacyPage', () => {
   it('names who runs it, what is processed and how long data is kept', async () => {
     let asked = 0;
     server.use(
-      http.get('*/api/v1/demo/config', () => {
+      handleGetDemoConfig(() => {
         asked++;
-        return HttpResponse.json(demoOff);
+        return Response.json(demoOff);
       }),
     );
     renderWithProviders(<PrivacyPage />);
@@ -33,9 +33,7 @@ describe('PrivacyPage', () => {
   });
 
   it('names the human check only when one is configured', async () => {
-    server.use(
-      http.get('*/api/v1/demo/config', () => HttpResponse.json({ ...demoOff, turnstileSiteKey: 'site' })),
-    );
+    server.use(handleGetDemoConfig({ body: { ...demoOff, turnstileSiteKey: 'site' } }));
     renderWithProviders(<PrivacyPage />);
     expect(
       await screen.findByText(

@@ -1,5 +1,5 @@
 import './AppShell.css';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -25,25 +25,11 @@ import { homeFor, loginFor } from '../../auth/store';
 import { DemoBanner } from '../DemoBanner';
 import { NotificationBell } from '../NotificationBell';
 import { PortalTour } from '../PortalTour';
-import type { Clinic } from '../../api/types';
 import { describeTodayHours } from '../../lib/clinic';
 import { regionalKey } from '../../lib/regional';
 import { usePhone } from '../../lib/usePhone';
-
-export type NavItem = {
-  to: string;
-  label: string;
-  testId: string;
-  icon: ReactNode;
-  badge?: number | undefined;
-};
-
-type Props = {
-  title: string;
-  portal: 'owner' | 'vet' | 'admin';
-  nav: NavItem[];
-  clinic?: Clinic | undefined;
-};
+import type { Props } from './AppShell.types';
+import { type StaffRole } from '../../api/generated/portal';
 
 const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)';
 
@@ -68,11 +54,9 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
     void navigate(target, { replace: true });
   }
 
-  const otherRole = user?.roles.find(
-    (role): role is 'vet' | 'admin' => role !== user.role && role !== 'owner',
-  );
+  const otherRole = user?.roles.find((role): role is StaffRole => role !== user.role && role !== 'owner');
 
-  async function onSwitch(role: 'vet' | 'admin') {
+  async function onSwitch(role: StaffRole) {
     setSwitching(true);
     setSwitchError(null);
     try {

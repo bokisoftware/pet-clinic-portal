@@ -1,50 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-
-export interface SpeechAlternativeLike {
-  transcript: string;
-}
-
-export interface SpeechResultLike {
-  isFinal: boolean;
-  length: number;
-  [index: number]: SpeechAlternativeLike;
-}
-
-export interface SpeechResultListLike {
-  length: number;
-  [index: number]: SpeechResultLike;
-}
-
-export interface SpeechRecognitionEventLike {
-  resultIndex: number;
-  results: SpeechResultListLike;
-}
-
-export interface SpeechRecognitionLike {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start(): void;
-  stop(): void;
-}
-
-export type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
-
-declare global {
-  interface Window {
-    SpeechRecognition?: SpeechRecognitionConstructor;
-    webkitSpeechRecognition?: SpeechRecognitionConstructor;
-  }
-}
+import type {
+  SpeechRecognitionEventLike,
+  SpeechRecognitionLike,
+  SpeechRecognitionConstructor,
+  Transcript,
+  Dictation,
+} from './useDictation.types';
 
 export function speechRecognitionConstructor(): SpeechRecognitionConstructor | null {
   return window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null;
 }
-
-export type Transcript = { final: string; interim: string };
 
 export function transcriptOf(event: SpeechRecognitionEventLike): Transcript {
   let final = '';
@@ -76,14 +41,6 @@ const ERROR_TEXT: Record<string, string> = {
 export function dictationErrorText(code: string): string {
   return ERROR_TEXT[code] ?? 'Dictation stopped.';
 }
-
-export type Dictation = {
-  supported: boolean;
-  listening: boolean;
-  error: string | null;
-  start: () => void;
-  stop: () => void;
-};
 
 export function useDictation(onTranscript: (transcript: Transcript) => void): Dictation {
   const constructor = speechRecognitionConstructor();

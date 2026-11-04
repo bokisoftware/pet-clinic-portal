@@ -2,15 +2,15 @@ import './PatientsTab.css';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
-import { usePatients } from '../../../../../api/hooks/usePatients';
 import { DataTable } from '../../../../../components/DataTable';
-import type { Column } from '../../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
-
-type PatientRow = NonNullable<ReturnType<typeof usePatients>['data']>[number];
+import { useQuery } from '@tanstack/react-query';
+import { listPatientsOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { PatientRow, Props, PetStatusProps } from './PatientsTab.types';
 
 const SPECIES_OPTIONS = [
   { value: 'dog', label: 'Dog' },
@@ -30,7 +30,7 @@ function speciesLabel(species: string): string {
   return SPECIES_OPTIONS.find((option) => option.value === species)?.label ?? species;
 }
 
-function PetStatus({ row }: { row: PatientRow }) {
+function PetStatus({ row }: PetStatusProps) {
   return row.pet.archivedAt ? (
     <StatusDot label="archived" tone="neutral" />
   ) : (
@@ -81,10 +81,8 @@ const COLUMNS: Column<PatientRow>[] = [
   },
 ];
 
-type Props = { clinicId: string };
-
 export function PatientsTab({ clinicId }: Props) {
-  const patients = usePatients(clinicId, true);
+  const patients = useQuery(listPatientsOptions({ query: { clinicId, includeArchived: true } }));
   const [params] = useSearchParams();
   const species = params.get('species');
   const status = params.get('petStatus');

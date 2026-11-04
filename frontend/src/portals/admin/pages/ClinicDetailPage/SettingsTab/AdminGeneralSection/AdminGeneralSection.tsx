@@ -6,19 +6,24 @@ import Autocomplete from '@mui/material/Autocomplete';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client';
-import { useUpdateClinic } from '../../../../../../api/hooks/useAdmin';
-import type { Clinic } from '../../../../../../api/types';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
-import { generalValuesOf, isGeneralField, timeZones, toGeneralInput, type GeneralValues } from './general';
+import { generalValuesOf, isGeneralField, timeZones, toGeneralInput } from './general';
+import type { GeneralValues } from './general.types';
+import { useMutation } from '@tanstack/react-query';
+import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { bodyResolver } from '../../../../../../lib/bodyResolver';
+import { zUpdateClinicBody } from '../../../../../../api/generated/portal/zod.gen';
+import type { Props, TextFieldName } from './AdminGeneralSection.types';
 
 const TIME_ZONES = timeZones();
 
-type Props = { clinic: Clinic };
-
 export function AdminGeneralSection({ clinic }: Props) {
-  const update = useUpdateClinic();
-  const form = useForm<GeneralValues>({ defaultValues: generalValuesOf(clinic) });
+  const update = useMutation(updateClinicMutation());
+  const form = useForm<GeneralValues>({
+    defaultValues: generalValuesOf(clinic),
+    resolver: bodyResolver(zUpdateClinicBody, toGeneralInput),
+  });
   const { isDirty } = form.formState;
   const rootError = form.formState.errors.root?.message;
 
@@ -30,7 +35,7 @@ export function AdminGeneralSection({ clinic }: Props) {
     let saved = false;
     await form.handleSubmit(async (values) => {
       try {
-        await update.mutateAsync({ id: clinic.id, body: toGeneralInput(values) });
+        await update.mutateAsync({ path: { id: clinic.id }, body: toGeneralInput(values) });
         form.reset(values);
         saved = true;
       } catch (err) {
@@ -47,11 +52,10 @@ export function AdminGeneralSection({ clinic }: Props) {
 
   useSaveBarSection('general', { dirty: isDirty, save, discard: () => form.reset() });
 
-  const text = (name: 'name' | 'address', label: string, testId: string) => (
+  const text = (name: TextFieldName, label: string, testId: string) => (
     <Controller
       name={name}
       control={form.control}
-      rules={{ required: `${label} is required` }}
       render={({ field, fieldState }) => (
         <TextField
           {...field}
@@ -72,10 +76,6 @@ export function AdminGeneralSection({ clinic }: Props) {
         <Controller
           name="slug"
           control={form.control}
-          rules={{
-            required: 'Portal name is required',
-            pattern: { value: /^[a-z0-9]+(-[a-z0-9]+)*$/i, message: 'Letters, digits and dashes only' },
-          }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
@@ -94,7 +94,6 @@ export function AdminGeneralSection({ clinic }: Props) {
         <Controller
           name="timezone"
           control={form.control}
-          rules={{ required: 'Time zone is required' }}
           render={({ field, fieldState }) => (
             <Autocomplete
               options={TIME_ZONES.includes(field.value) ? TIME_ZONES : [field.value, ...TIME_ZONES]}

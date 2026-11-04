@@ -14,7 +14,7 @@ public static class SummaryEndpoints
         ArgumentNullException.ThrowIfNull(api);
         api.MapGet("/summary", GetSummaryAsync)
             .WithTags("Summary")
-            .WithName("GetRevenueSummary")
+            .WithName("getRevenueSummary")
             .RequireAuthorization(BillingPolicies.ClinicReporting);
         return api;
     }

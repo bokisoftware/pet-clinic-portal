@@ -7,19 +7,22 @@ import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
-import { useHomeCareDraft } from '../../../../../api/hooks/useAppointmentAi';
-import { useCreateRecord } from '../../../../../api/hooks/useRecords';
-import type { Appointment } from '../../../../../api/types';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { FormSheet } from '../../../../../components/FormSheet';
-
-type Props = { appointment: Appointment; open: boolean; onClose: () => void; onSent: () => void };
+import { useMutation } from '@tanstack/react-query';
+import {
+  createRecordMutation,
+  draftHomeCareMutation,
+} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { NO_REFRESH } from '../../../../../api/queryClient';
+import type { Props } from './HomeCareSheet.types';
 
 export const HOME_CARE_MAX_CHARS = 2000;
 
 export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
-  const draft = useHomeCareDraft(appointment.id);
-  const createRecord = useCreateRecord(appointment.petId);
+  const draft = useMutation({ ...draftHomeCareMutation(), meta: NO_REFRESH });
+  const createRecord = useMutation(createRecordMutation());
+  const appointmentId = appointment.id;
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const requestDraft = draft.mutate;
@@ -34,8 +37,8 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
     drafted.current = true;
     setText('');
     setError(null);
-    requestDraft(undefined, { onSuccess: (result) => setText(result.text) });
-  }, [open, requestDraft]);
+    requestDraft({ path: { id: appointmentId } }, { onSuccess: (result) => setText(result.text) });
+  }, [open, requestDraft, appointmentId]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +47,10 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
     setError(null);
     try {
       const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
-      await createRecord.mutateAsync({ kind: 'note', occurredAt, data: { text: body } });
+      await createRecord.mutateAsync({
+        path: { id: appointment.petId },
+        body: { kind: 'note', occurredAt, data: { text: body } },
+      });
       onSent();
     } catch (err) {
       setError(errorMessage(err, SAVE_FAILED));
@@ -85,7 +91,9 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
               <Button
                 color="inherit"
                 size="small"
-                onClick={() => requestDraft(undefined, { onSuccess: (r) => setText(r.text) })}
+                onClick={() =>
+                  requestDraft({ path: { id: appointmentId } }, { onSuccess: (r) => setText(r.text) })
+                }
               >
                 Retry
               </Button>

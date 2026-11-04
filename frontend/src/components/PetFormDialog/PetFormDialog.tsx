@@ -3,20 +3,19 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
-import type { CreatePetInput, Pet } from '../../api/types';
-import { petFormValues, toPetInput, type PetFormValues } from '../../lib/petForm';
+import { petFormValues, toPetInput } from '../../lib/petForm';
+import type { PetFormValues } from '../../lib/petForm.types';
 import { FormSheet } from '../FormSheet';
 import { PetFields } from '../PetFields';
-
-type Props = {
-  open: boolean;
-  pet?: Pet;
-  onSubmit: (values: CreatePetInput) => Promise<void>;
-  onClose: () => void;
-};
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zCreatePetBody } from '../../api/generated/portal/zod.gen';
+import type { Props } from './PetFormDialog.types';
 
 export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
-  const form = useForm<PetFormValues>({ defaultValues: petFormValues(pet) });
+  const form = useForm<PetFormValues>({
+    defaultValues: petFormValues(pet),
+    resolver: bodyResolver(zCreatePetBody, toPetInput),
+  });
   const rootError = form.formState.errors.root?.message;
 
   useEffect(() => {

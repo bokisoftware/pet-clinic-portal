@@ -2,19 +2,10 @@ import './NotificationList.css';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import type { Notification } from '../../../api/types';
 import { ErrorState } from '../../ErrorState';
 import { LoadingState } from '../../LoadingState';
 import { NotificationItem } from './NotificationItem';
-
-type Props = {
-  items: Notification[];
-  isPending: boolean;
-  isError: boolean;
-  unreadCount: number;
-  onSelect: (notification: Notification) => void;
-  onMarkAllRead: () => void;
-};
+import type { Props } from './NotificationList.types';
 
 export function NotificationList({ items, isPending, isError, unreadCount, onSelect, onMarkAllRead }: Props) {
   return (

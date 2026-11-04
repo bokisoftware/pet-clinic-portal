@@ -1,19 +1,19 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
-import {
-  NOW,
-  ownerData,
-  ownerHandlers,
-  pepperPet,
-  type OwnerData,
-} from '../../../../test-utils/owner-fixtures';
+import { NOW, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { HomePage } from './HomePage';
+import {
+  handleListAppointments,
+  handleListPetRecords,
+  handleListPets,
+} from '../../../../api/generated/portal/msw.gen';
 
 const renderHome = () =>
   renderRoute(<HomePage />, { path: '/portal/:clinicSlug/home', route: '/portal/north-paws/home' });
@@ -86,7 +86,7 @@ describe('owner HomePage', () => {
   it('offers a retry when pets fail and recovers', async () => {
     let calls = 0;
     server.use(
-      http.get('/api/v1/pets', () => {
+      handleListPets(() => {
         calls++;
         return calls === 1
           ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
@@ -100,10 +100,10 @@ describe('owner HomePage', () => {
 
   it('shows retryable errors for failed appointments and vaccinations', async () => {
     server.use(
-      http.get('/api/v1/appointments', () =>
+      handleListAppointments(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
-      http.get('/api/v1/pets/:id/records', () =>
+      handleListPetRecords(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
     );

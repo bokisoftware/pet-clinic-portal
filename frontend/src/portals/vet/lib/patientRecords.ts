@@ -1,21 +1,18 @@
 import { isRecordKind, RECORD_KINDS, describeRecord } from '../../../lib/records';
-import type { CreateRecordInput, RecordItem, RecordKind } from '../../../api/types';
-import { DAY_MS } from '../../../api/format';
+import {
+  type CreateRecordBody,
+  type PetRecord,
+  type RecordKind,
+  type VisitMedication,
+} from '../../../api/generated/portal';
+import { DAY_MS } from '../../../lib/format';
+import type { VaccinationState, VaccinationStatus, RecordCandidate, Fields } from './patientRecords.types';
 
 export const VET_RECORD_KINDS: readonly RecordKind[] = RECORD_KINDS;
 
-export type VaccinationState = 'overdue' | 'due' | 'current' | 'none';
-
-export type VaccinationStatus = {
-  vaccine: string;
-  givenAt: string;
-  nextDueAt: string | null;
-  state: VaccinationState;
-};
-
 const DUE_SOON_DAYS = 30;
 
-export function vaccinationStatuses(records: RecordItem[], today: Date = new Date()): VaccinationStatus[] {
+export function vaccinationStatuses(records: PetRecord[], today: Date = new Date()): VaccinationStatus[] {
   const latest = new Map<string, VaccinationStatus>();
   for (const record of records) {
     if (record.kind !== 'vaccination' || !('vaccine' in record.data)) continue;
@@ -48,10 +45,6 @@ function stateOf(nextDueAt: string | null, today: Date): VaccinationState {
   return 'current';
 }
 
-export type RecordCandidate = { kind: RecordKind; occurredAt: string; input: CreateRecordInput };
-
-type Fields = Record<string, unknown>;
-
 function isFields(value: unknown): value is Fields {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -68,7 +61,7 @@ function isoDate(value: unknown): string | null {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 
-function medicationOf(value: unknown): { name: string; dosage: string; durationDays?: number } | null {
+function medicationOf(value: unknown): VisitMedication | null {
   if (!isFields(value)) return null;
   const name = text(value['name']);
   const dosage = text(value['dosage']);
@@ -77,7 +70,7 @@ function medicationOf(value: unknown): { name: string; dosage: string; durationD
   return days ? { name, dosage, durationDays: Math.round(days) } : { name, dosage };
 }
 
-function dataOf(kind: RecordKind, data: Fields): CreateRecordInput['data'] | null {
+function dataOf(kind: RecordKind, data: Fields): CreateRecordBody['data'] | null {
   switch (kind) {
     case 'weight': {
       const kg = positiveNumber(data['kg']);
@@ -162,6 +155,6 @@ export function toCandidate(raw: Fields): RecordCandidate | null {
   return { kind, occurredAt: day, input: { kind, occurredAt, data: parsed } };
 }
 
-export function describeData(input: CreateRecordInput): string {
+export function describeData(input: CreateRecordBody): string {
   return describeRecord(input);
 }

@@ -1,13 +1,6 @@
-import type { Me, Role } from '../api/types';
+import type { Me, Role } from '../api/generated/portal';
 import { setRegional } from '../lib/regional';
-
-export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
-
-export type AuthState = {
-  status: AuthStatus;
-  accessToken: string | null;
-  user: Me | null;
-};
+import type { AuthState } from './store.types';
 
 let state: AuthState = { status: 'loading', accessToken: null, user: null };
 let logoutGeneration = 0;
@@ -36,6 +29,10 @@ export function setSession(accessToken: string, user: Me): void {
   setRegional(user.preferences);
   state = { status: 'authenticated', accessToken, user };
   emit();
+}
+
+export function updateSessionUser(user: Me): void {
+  if (state.accessToken) setSession(state.accessToken, user);
 }
 
 export function clearSession(): void {

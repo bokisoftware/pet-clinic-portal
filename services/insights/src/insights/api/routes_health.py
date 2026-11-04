@@ -37,7 +37,12 @@ async def health_response(runtime: Runtime) -> JSONResponse:
     )
 
 
-@router.get("/health", response_model=HealthResponse, summary="Liveness and dependency state (no auth)")
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="Liveness and dependency state (no auth)",
+    include_in_schema=False,
+)
 async def health(runtime: RuntimeDep) -> JSONResponse:
     return await health_response(runtime)
 
@@ -45,5 +50,5 @@ async def health(runtime: RuntimeDep) -> JSONResponse:
 @router.get(
     "/api/insights/health", response_model=HealthResponse, summary="Liveness and dependency state (no auth)"
 )
-async def prefixed_health(runtime: RuntimeDep) -> JSONResponse:
+async def get_health(runtime: RuntimeDep) -> JSONResponse:
     return await health_response(runtime)

@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setPhone } from '../../test-utils/media';
 import { renderRoute } from '../../test-utils/router';
 import { FormSheet } from '.';
+import type { Props } from './FormSheet.test.types';
 
-function sheet(props: { open?: boolean; onClose?: () => void; onSubmit?: () => void } = {}) {
+function sheet(props: Props = {}) {
   return (
     <FormSheet
       open={props.open ?? true}
