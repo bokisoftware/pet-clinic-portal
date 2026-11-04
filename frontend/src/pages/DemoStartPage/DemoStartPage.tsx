@@ -64,17 +64,14 @@ export function DemoStartPage() {
 
   const facts = [
     {
-      icon: <ClinicIcon />,
       title: 'A clinic of your own',
-      body: 'Two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
+      body: 'You get acceess to two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
     },
     {
-      icon: <ResetIcon />,
       title: `Yours for ${leaseHours} hours`,
       body: `The clinic stays yours until ${leaseHours} hours after your last click and resets every night at ${resetHour}:00 UTC.`,
     },
     {
-      icon: <ShieldIcon />,
       title: 'Fictional data',
       body: "Don't enter real personal or medical information. Payments are simulated and no email is sent.",
     },
@@ -85,14 +82,8 @@ export function DemoStartPage() {
       <Typography className="title" variant="h4" component="h1">
         Try the demo
       </Typography>
-      <Typography variant="body1" className="lead">
-        Look around a working vet clinic from both sides, the vet and the pet owner. No sign-up.
-      </Typography>
 
       <section className="section" aria-labelledby="demo-steps-title">
-        <Typography variant="h6" component="h2" id="demo-steps-title">
-          How it goes
-        </Typography>
         <ol className="steps" data-testid="demo-steps">
           {STEPS.map((step, index) => (
             <li key={step.title} className="step">
@@ -119,9 +110,6 @@ export function DemoStartPage() {
         <ul className="facts" data-testid="demo-notice">
           {facts.map((fact) => (
             <li key={fact.title} className="fact">
-              <span className="fact-icon" aria-hidden="true">
-                {fact.icon}
-              </span>
               <div className="step-text">
                 <Typography variant="subtitle2" component="h3" className="step-title">
                   {fact.title}

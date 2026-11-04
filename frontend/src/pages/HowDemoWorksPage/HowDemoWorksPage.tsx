@@ -9,12 +9,8 @@ import { PublicPage } from '../../components/PublicPage';
 
 const SECTIONS: { title: string; body: string; link?: { to: string; label: string } }[] = [
   {
-    title: 'Your own clinic',
-    body: 'You get a private clinic with two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
-  },
-  {
-    title: 'Both sides',
-    body: 'You start as Dr. Mary Johnson, the vet. Switch to Susan Davis, who owns Biscuit and Miso, from the bar at the top, and back again.',
+    title: 'Your own temporary test clinic',
+    body: 'You get a private clinic with two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change. Start as Dr. Mary Johnson, the vet. Switch to Susan Davis, who owns Biscuit and Miso, from the bar at the top, and back again.',
   },
   {
     title: 'Help on the way',
