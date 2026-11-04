@@ -2,14 +2,14 @@ import { Type, type Static } from '@sinclair/typebox';
 import { AdminClinicId, DateOnly, DateTime, DateTimeOut, Id, Nullable, StringEnum } from './common.schema.js';
 
 export const RECORD_KINDS = [
-  'weight',
-  'vaccination',
-  'medication',
   'visit',
   'note',
+  'vaccination',
+  'medication',
   'lab',
   'imaging',
   'procedure',
+  'weight',
   'allergy',
 ] as const;
 

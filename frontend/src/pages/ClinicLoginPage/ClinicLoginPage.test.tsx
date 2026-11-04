@@ -9,7 +9,7 @@ import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { AdminLoginPage } from '../AdminLoginPage';
 import { NotFoundPage } from '../NotFoundPage';
 import { ClinicLoginPage } from './ClinicLoginPage';
-import { handleLogIn } from '../../api/generated/portal/msw.gen';
+import { handleLogIn, handleListDemoAccounts } from '../../api/generated/portal/msw.gen';
 
 function renderAt(route: string) {
   return renderRoute(null, {
@@ -65,10 +65,24 @@ describe('staff and admin login pages', () => {
         body = await request.json();
         return HttpResponse.json(authResult(adminUser));
       }),
+      handleListDemoAccounts({
+        body: {
+          accounts: [
+            {
+              portal: 'admin',
+              clinicSlug: null,
+              label: 'Portal Admin',
+              detail: 'Every clinic',
+              email: 'admin@test.com',
+              password: 'Passw0rd!',
+            },
+          ],
+        },
+      }),
     );
     const { user } = renderAt('/admin/login');
     expect(screen.getByRole('heading', { name: 'Admin login' })).toBeInTheDocument();
-    await user.click(screen.getByTestId('demo-account-button'));
+    await user.click(await screen.findByTestId('demo-account-button'));
     await user.click(await screen.findByTestId('demo-account-option'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics'));
     expect(body).toEqual({ email: 'admin@test.com', password: 'Passw0rd!', as: 'admin' });

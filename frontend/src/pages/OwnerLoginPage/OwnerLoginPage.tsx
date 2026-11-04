@@ -11,7 +11,6 @@ import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { LoginForm } from '../../components/LoginForm';
-import { ownerDemoAccounts } from '../../lib/demoAccounts';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
 
@@ -57,7 +56,8 @@ export function OwnerLoginPage() {
           <LoginForm
             onSubmit={onSubmit}
             disabled={!clinic.data.isActive}
-            demoAccounts={ownerDemoAccounts(clinicSlug)}
+            demoPortal="owner"
+            clinicSlug={clinicSlug}
           />
           {clinic.data.isActive && (
             <Typography className="hint" variant="body2">

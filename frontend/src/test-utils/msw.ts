@@ -1,6 +1,6 @@
 import { setupServer } from 'msw/node';
-import type { DemoConfig } from '../api/generated/portal';
-import { handleGetDemoConfig } from '../api/generated/portal/msw.gen';
+import type { DemoConfig, Meta } from '../api/generated/portal';
+import { handleGetDemoConfig, handleGetMeta } from '../api/generated/portal/msw.gen';
 
 export const demoOff: DemoConfig = {
   enabled: false,
@@ -9,4 +9,10 @@ export const demoOff: DemoConfig = {
   leaseMinutes: 120,
 };
 
-export const server = setupServer(handleGetDemoConfig({ body: demoOff }));
+export const meta: Meta = {
+  ownerRecordKinds: ['weight', 'medication', 'note', 'allergy'],
+  appointmentDurations: [15, 30, 60],
+  defaultAppointmentDuration: 30,
+};
+
+export const server = setupServer(handleGetDemoConfig({ body: demoOff }), handleGetMeta({ body: meta }));

@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import type { Patient, PetSpecies } from '../../../../api/generated/portal';
+import type { Patient } from '../../../../api/generated/portal';
 import type { Column } from '../../../../components/DataTable/DataTable';
 import { DataTable } from '../../../../components/DataTable';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -21,8 +21,7 @@ import { describeAge } from '../../../../lib/pets';
 import { PatientFormDialog } from '../../components/PatientFormDialog';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-
-const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'];
+import { SPECIES } from '../../../../lib/petForm';
 
 function patientHref(row: Patient): string {
   return `/clinic/patients/${toShortId(row.pet.id)}`;

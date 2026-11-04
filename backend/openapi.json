@@ -3396,14 +3396,14 @@
       "RecordKind": {
         "type": "string",
         "enum": [
-          "weight",
-          "vaccination",
-          "medication",
           "visit",
           "note",
+          "vaccination",
+          "medication",
           "lab",
           "imaging",
           "procedure",
+          "weight",
           "allergy"
         ]
       },

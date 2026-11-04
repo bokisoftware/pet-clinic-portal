@@ -634,14 +634,14 @@ export const zRecordExplanation = z.object({
 });
 
 export const zRecordKind = z.enum([
-    'weight',
-    'vaccination',
-    'medication',
     'visit',
     'note',
+    'vaccination',
+    'medication',
     'lab',
     'imaging',
     'procedure',
+    'weight',
     'allergy'
 ]);
 

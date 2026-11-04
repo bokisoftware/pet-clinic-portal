@@ -1,8 +1,8 @@
-import { DURATIONS } from '../../../lib/booking';
+import type { Meta } from '../../../api/generated/portal';
 
 export const BOOKING_STEPS = ['Pet', 'Vet', 'Time', 'Reason', 'Review'] as const;
 
-export function durationFrom(value: string | null): number {
+export function durationFrom(value: string | null, meta: Meta): number {
   const minutes = Number(value);
-  return (DURATIONS as readonly number[]).includes(minutes) ? minutes : 30;
+  return meta.appointmentDurations.includes(minutes) ? minutes : meta.defaultAppointmentDuration;
 }

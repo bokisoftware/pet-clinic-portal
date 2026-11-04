@@ -6,7 +6,6 @@ import type { LoginCredentials } from '../../components/LoginForm/LoginForm.type
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { LoginForm } from '../../components/LoginForm';
-import { STAFF_DEMO_ACCOUNTS } from '../../lib/demoAccounts';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
 
@@ -28,7 +27,7 @@ export function ClinicLoginPage() {
         Log in
       </Typography>
       <DemoCallout />
-      <LoginForm onSubmit={onSubmit} demoAccounts={STAFF_DEMO_ACCOUNTS} />
+      <LoginForm onSubmit={onSubmit} demoPortal="staff" />
       <Typography variant="body2" className="hint">
         <Link component={RouterLink} to="/signup" data-testid="signup-link">
           Create a clinic

@@ -1,17 +1,7 @@
 import { formatCalendarDate, formatKg } from './format';
-import type { PetRecord, RecordKind } from '../api/generated/portal';
+import { RecordKind, type PetRecord } from '../api/generated/portal';
 
-export const RECORD_KINDS: readonly RecordKind[] = [
-  'visit',
-  'note',
-  'vaccination',
-  'medication',
-  'lab',
-  'imaging',
-  'procedure',
-  'weight',
-  'allergy',
-];
+export const RECORD_KINDS = Object.values(RecordKind);
 
 export const RECORD_KIND_LABEL: Record<RecordKind, string> = {
   visit: 'Visit',

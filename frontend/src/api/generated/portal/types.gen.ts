@@ -935,14 +935,14 @@ export type RecordExplanation = {
 };
 
 export const RecordKind = {
-    WEIGHT: 'weight',
-    VACCINATION: 'vaccination',
-    MEDICATION: 'medication',
     VISIT: 'visit',
     NOTE: 'note',
+    VACCINATION: 'vaccination',
+    MEDICATION: 'medication',
     LAB: 'lab',
     IMAGING: 'imaging',
     PROCEDURE: 'procedure',
+    WEIGHT: 'weight',
     ALLERGY: 'allergy'
 } as const;
 

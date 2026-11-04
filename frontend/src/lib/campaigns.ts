@@ -1,5 +1,5 @@
 import { ApiError } from '../api/client';
-import type { CampaignResponse, CampaignStatus } from '../api/generated/campaigns';
+import { CampaignStatus, type CampaignResponse } from '../api/generated/campaigns';
 import type { Me } from '../api/generated/portal';
 import type { Tone } from './status';
 
@@ -11,7 +11,7 @@ const STATUS: Record<CampaignStatus, { label: string; tone: Tone }> = {
   cancelled: { label: 'Cancelled', tone: 'neutral' },
 };
 
-export const CAMPAIGN_STATUSES: CampaignStatus[] = ['draft', 'scheduled', 'sending', 'sent', 'cancelled'];
+export const CAMPAIGN_STATUSES = Object.values(CampaignStatus);
 
 export function campaignStatusLabel(status: CampaignStatus): string {
   return STATUS[status].label;

@@ -15,6 +15,7 @@ import {
   getClinicOptions,
   listClinicStaffOptions,
   listPatientsOptions,
+  getMetaOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type Props = {
@@ -46,7 +47,9 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
   const [chosen, setChosen] = useState<Patient | null>(null);
   const [vetUserId, setVetUserId] = useState('');
   const [day, setDay] = useState('');
-  const [durationMinutes, setDurationMinutes] = useState(30);
+  const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
+  const [chosenDuration, setDurationMinutes] = useState<number | null>(null);
+  const durationMinutes = chosenDuration ?? meta.data?.defaultAppointmentDuration ?? 0;
   const [startsAt, setStartsAt] = useState<string | undefined>();
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<Errors>({});
@@ -56,7 +59,7 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
     setChosen(patient ?? null);
     setVetUserId(user?.id ?? '');
     setDay(date && date > today ? date : today);
-    setDurationMinutes(30);
+    setDurationMinutes(null);
     setStartsAt(undefined);
     setReason('');
     setErrors({});

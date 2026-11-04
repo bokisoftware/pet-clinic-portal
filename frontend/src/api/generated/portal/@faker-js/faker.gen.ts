@@ -926,14 +926,14 @@ export const fakeRecordExplanation = (options?: Options): RecordExplanation => {
 export const fakeRecordKind = (options?: Options): RecordKind => {
     const f = options?.faker ?? faker;
     return f.helpers.arrayElement([
-        'weight',
-        'vaccination',
-        'medication',
         'visit',
         'note',
+        'vaccination',
+        'medication',
         'lab',
         'imaging',
         'procedure',
+        'weight',
         'allergy'
     ]);
 };

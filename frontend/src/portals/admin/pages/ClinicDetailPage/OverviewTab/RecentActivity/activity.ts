@@ -1,12 +1,6 @@
-import type { AppointmentStatus } from '../../../../../../api/generated/portal';
+import { AppointmentStatus } from '../../../../../../api/generated/portal';
 
-export const STATUS_ORDER: readonly AppointmentStatus[] = [
-  'completed',
-  'confirmed',
-  'requested',
-  'no_show',
-  'cancelled',
-];
+export const STATUS_ORDER = Object.values(AppointmentStatus);
 
 export type StatusCount = { status: AppointmentStatus; count: number };
 export type VetCount = { vetUserId: string; name: string; count: number };

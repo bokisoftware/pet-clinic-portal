@@ -4,6 +4,7 @@ import type {
   CreateCampaignRequest,
   UpdateCampaignRequest,
 } from '../../../../api/generated/campaigns';
+import { PetSpecies } from '../../../../api/generated/portal';
 
 export type TriState = 'any' | 'yes' | 'no';
 
@@ -27,14 +28,16 @@ export type FieldKey =
 
 export type FieldErrors = Partial<Record<FieldKey, string>>;
 
-export const SPECIES: { value: string; label: string }[] = [
-  { value: 'dog', label: 'Dogs' },
-  { value: 'cat', label: 'Cats' },
-  { value: 'rabbit', label: 'Rabbits' },
-  { value: 'bird', label: 'Birds' },
-  { value: 'reptile', label: 'Reptiles' },
-  { value: 'other', label: 'Other pets' },
-];
+const SPECIES_LABEL: Record<PetSpecies, string> = {
+  dog: 'Dogs',
+  cat: 'Cats',
+  rabbit: 'Rabbits',
+  bird: 'Birds',
+  reptile: 'Reptiles',
+  other: 'Other pets',
+};
+
+export const SPECIES = Object.values(PetSpecies).map((value) => ({ value, label: SPECIES_LABEL[value] }));
 
 export const NO_VISIT_MONTHS = ['3', '6', '12', '24'];
 

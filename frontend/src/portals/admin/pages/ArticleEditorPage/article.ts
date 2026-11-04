@@ -1,7 +1,5 @@
 import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated/portal';
 
-export const SPECIES = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'] as const;
-
 export type ArticleFormValues = {
   clinicId: string;
   title: string;

@@ -6,9 +6,8 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { addDaysIso, todayIso } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
-import { getAvailabilityOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getAvailabilityOptions, getMetaOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { ErrorState } from '../ErrorState';
-import { DURATIONS } from '../../lib/booking';
 
 import { SlotPicker } from '../SlotPicker';
 
@@ -40,8 +39,9 @@ export function AppointmentTimePicker({
       path: { slug: clinicSlug },
       query: { vetUserId: vetUserId ?? '', date, durationMinutes },
     }),
-    enabled: Boolean(vetUserId && date),
+    enabled: Boolean(vetUserId && date) && durationMinutes > 0,
   });
+  const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
   const today = todayIso();
 
   return (
@@ -84,7 +84,7 @@ export function AppointmentTimePicker({
           onChange={(event) => onDuration(Number(event.target.value))}
           slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'duration-select' } }}
         >
-          {DURATIONS.map((minutes) => (
+          {(meta.data?.appointmentDurations ?? []).map((minutes) => (
             <option key={minutes} value={minutes}>
               {minutes} min
             </option>

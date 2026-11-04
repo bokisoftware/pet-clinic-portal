@@ -6,15 +6,18 @@ import type { PetRecord } from '../../../../../api/generated/portal';
 import { RecordCategoryView } from '../../../../../components/RecordCategoryView';
 import { RecordFormDialog } from '../../../../../components/RecordFormDialog';
 import { PetRecordList } from '../../../components/PetRecordList';
-import { OWNER_RECORD_KINDS } from '../../../lib/records';
-import { useMutation } from '@tanstack/react-query';
-import { createRecordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  createRecordMutation,
+  getMetaOptions,
+} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type Props = { petId: string; records: PetRecord[] };
 
 export function PetRecords({ petId, records }: Props) {
   const [adding, setAdding] = useState(false);
   const createRecord = useMutation(createRecordMutation());
+  const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
 
   return (
     <>
@@ -33,14 +36,16 @@ export function PetRecords({ petId, records }: Props) {
           </Button>
         }
       />
-      <RecordFormDialog
-        kinds={OWNER_RECORD_KINDS}
-        open={adding}
-        onClose={() => setAdding(false)}
-        onSubmit={async (body) => {
-          await createRecord.mutateAsync({ path: { id: petId }, body });
-        }}
-      />
+      {meta.data && (
+        <RecordFormDialog
+          kinds={meta.data.ownerRecordKinds}
+          open={adding}
+          onClose={() => setAdding(false)}
+          onSubmit={async (body) => {
+            await createRecord.mutateAsync({ path: { id: petId }, body });
+          }}
+        />
+      )}
     </>
   );
 }

@@ -7,15 +7,15 @@ import { formatCalendarDate, hourIn } from '../../../lib/format';
 import { INVOICE_STATUSES, invoiceLabel, invoiceTone } from './invoices';
 import { speciesLabel } from '../../../lib/pets';
 import { isRecordKind, RECORD_KIND_LABEL } from '../../../lib/records';
-import { OWNER_RECORD_KINDS } from './records';
 import { formatKg, formatKgChange, weightSeries } from './weights';
 
 describe('owner booking helpers', () => {
-  it('accepts only the offered durations and defaults to 30 minutes', () => {
-    expect(durationFrom('15')).toBe(15);
-    expect(durationFrom('60')).toBe(60);
-    expect(durationFrom('45')).toBe(30);
-    expect(durationFrom(null)).toBe(30);
+  it('accepts only the lengths the api offers and falls back to its default', () => {
+    const meta = { ownerRecordKinds: [], appointmentDurations: [15, 30, 60], defaultAppointmentDuration: 30 };
+    expect(durationFrom('15', meta)).toBe(15);
+    expect(durationFrom('60', meta)).toBe(60);
+    expect(durationFrom('45', meta)).toBe(30);
+    expect(durationFrom(null, meta)).toBe(30);
     expect(BOOKING_STEPS).toEqual(['Pet', 'Vet', 'Time', 'Reason', 'Review']);
   });
 });
@@ -62,7 +62,6 @@ describe('owner pet and record labels', () => {
   it('names species and record kinds', () => {
     expect(speciesLabel('rabbit')).toBe('Rabbit');
     expect(RECORD_KIND_LABEL.vaccination).toBe('Vaccination');
-    expect(OWNER_RECORD_KINDS).toEqual(['weight', 'medication', 'note', 'allergy']);
   });
 
   it('accepts only known record kinds from the URL', () => {

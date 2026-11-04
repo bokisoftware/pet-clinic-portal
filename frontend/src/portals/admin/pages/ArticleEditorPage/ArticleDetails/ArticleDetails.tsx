@@ -11,7 +11,8 @@ import { Controller, type Control } from 'react-hook-form';
 import type { Clinic, KnowledgeArticle } from '../../../../../api/generated/portal';
 import { formatDate } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
-import { SPECIES, type ArticleFormValues } from '../article';
+import type { ArticleFormValues } from '../article';
+import { SPECIES } from '../../../../../lib/petForm';
 
 type Props = {
   control: Control<ArticleFormValues>;
@@ -74,7 +75,7 @@ export function ArticleDetails({ control, clinics, article }: Props) {
           <Autocomplete
             multiple
             freeSolo
-            options={[...SPECIES]}
+            options={SPECIES}
             value={field.value}
             onChange={(_, value) => field.onChange(value)}
             onBlur={field.onBlur}

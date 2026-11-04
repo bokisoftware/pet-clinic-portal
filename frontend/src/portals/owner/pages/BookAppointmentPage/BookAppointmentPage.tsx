@@ -30,6 +30,7 @@ import {
   listPetsOptions,
   createAppointmentMutation,
   listClinicStaffOptions,
+  getMetaOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const PET = 0;
@@ -52,7 +53,9 @@ export function BookAppointmentPage() {
   const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''));
   const [vetUserId, setVetUserId] = useState<string | undefined>(undefined);
   const [date, setDate] = useState(todayIso());
-  const [durationMinutes, setDuration] = useState(() => durationFrom(search.get('duration')));
+  const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
+  const [chosenDuration, setDuration] = useState<number | null>(null);
+  const durationMinutes = chosenDuration ?? (meta.data ? durationFrom(search.get('duration'), meta.data) : 0);
   const [startsAt, setStartsAt] = useState<string | undefined>(undefined);
   const [reason, setReason] = useState(search.get('reason') ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +90,7 @@ export function BookAppointmentPage() {
     setStartsAt(undefined);
   }
 
-  const loaded = pets.isSuccess && staff.isSuccess;
+  const loaded = pets.isSuccess && staff.isSuccess && meta.isSuccess;
 
   return (
     <Box component="section" className="book-appointment-page" data-testid="book-appointment-page">

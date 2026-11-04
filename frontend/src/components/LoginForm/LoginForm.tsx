@@ -7,17 +7,29 @@ import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
-import { DEMO_PASSWORD, demoAccountsEnabled, type DemoAccount } from '../../lib/demoAccounts';
 import { ApiError } from '../../api/client';
 import type { LoginCredentials } from './LoginForm.types';
+import { useQuery } from '@tanstack/react-query';
+import { listDemoAccountsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { type DemoAccountPortal } from '../../api/generated/portal';
 
 type Props = {
   onSubmit: (values: LoginCredentials) => Promise<void>;
   disabled?: boolean;
-  demoAccounts?: DemoAccount[] | undefined;
+  demoPortal?: DemoAccountPortal | undefined;
+  clinicSlug?: string | undefined;
 };
 
-export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Props) {
+export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }: Props) {
+  const demo = useQuery({
+    ...listDemoAccountsOptions(),
+    enabled: demoPortal !== undefined,
+    staleTime: Infinity,
+  });
+  const demoAccounts = (demo.data?.accounts ?? []).filter(
+    (account) =>
+      account.portal === demoPortal && (demoPortal !== 'owner' || account.clinicSlug === clinicSlug),
+  );
   const [demoMenu, setDemoMenu] = useState<HTMLElement | null>(null);
   const form = useForm<LoginCredentials>({ defaultValues: { email: '', password: '' } });
   const rootError = form.formState.errors.root?.message;
@@ -85,7 +97,7 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
       >
         Log in
       </Button>
-      {demoAccountsEnabled && demoAccounts.length > 0 && (
+      {demoAccounts.length > 0 && (
         <>
           <Button
             variant="outlined"
@@ -104,7 +116,7 @@ export function LoginForm({ onSubmit, disabled = false, demoAccounts = [] }: Pro
                 onClick={() => {
                   setDemoMenu(null);
                   form.setValue('email', account.email);
-                  form.setValue('password', DEMO_PASSWORD);
+                  form.setValue('password', account.password);
                   void form.handleSubmit(submit)();
                 }}
               >
