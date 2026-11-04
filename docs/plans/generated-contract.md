@@ -1,0 +1,70 @@
+# Generated contract
+
+The web app talks to five backends (the Node api, billing and campaigns in .NET, insights and
+documents in Python). Everything the web app knows about them is generated from their OpenAPI
+documents with Hey API (`@hey-api/openapi-ts`): types, enum constants, the typed calls, TanStack
+Query options and keys, Zod validators and MSW mock handlers. Nothing about the contract is written
+by hand in the frontend.
+
+## Backends: the source of truth
+
+- Every operation in every OpenAPI document has a stable, readable `operationId` in camelCase:
+  verb first, then the thing (`listPets`, `getPet`, `createAppointment`, `confirmAppointment`,
+  `listInvoices`, `getCampaignStats`). Fastify routes set `schema.operationId`; .NET minimal APIs use
+  `.WithName(...)`; FastAPI uses a `generate_unique_id_function` that returns the route function
+  name, and function names follow the same rule.
+- Every enum and every reused object is a named component schema (TypeBox `$id` / `Type.Ref`,
+  .NET schema names, Pydantic models), so generated names read like `PetSpecies`, `RecordKind`,
+  `AppointmentStatus`, `Pet`, `Appointment` rather than inline anonymous shapes.
+- Rules the web app needs come from the api, not from frontend constants: which record kinds an
+  owner may add, which records can be explained (a field on the record), the allowed appointment
+  lengths, and the demo accounts (served by the api only when demo accounts are on).
+- `make openapi` exports all five documents (in containers; nothing extra on the host):
+  `backend/openapi.json`, `services/{billing,campaigns,insights,documents}/openapi.json`.
+
+## Frontend: generated, then used directly
+
+- `frontend/openapi-ts.config.ts` runs Hey API once per backend into
+  `frontend/src/api/generated/<service>/` (`portal`, `billing`, `campaigns`, `insights`,
+  `documents`) with: the TypeScript plugin with enums emitted as runtime JavaScript objects, the
+  SDK with the fetch client, the `@tanstack/react-query` plugin (query options, query keys, mutation
+  options), the `zod` plugin, and MSW handlers (Hey API's MSW plugin if the installed version has
+  one; otherwise a generator script under `frontend/scripts/` that emits typed handlers per
+  operation from the same documents into the same folder). Generated files are committed and never
+  edited.
+- `frontend/src/api/` keeps only: the generated folders, one `client.ts` that configures the five
+  generated clients (base URL, credentials, the auth interceptor with token refresh, error
+  unwrapping), and the query client setup. `hooks/`, `types.ts` and the per-service wrapper files
+  are deleted.
+- Components call the generated query and mutation options with `useQuery`, `useMutation`,
+  `useQueries` and `useSuspenseQuery` directly. Cache invalidation uses the generated query keys.
+  Logic that combines several calls lives in a plain function next to the component that needs it,
+  in that component's folder.
+- Forms validate with the generated Zod schemas through `@hookform/resolvers/zod`; form-only fields
+  (a repeated password, a toggle) extend the generated schema in the component's `.types.ts`.
+- Enum lists (species, record kinds, statuses, weekdays) come from the generated enum objects.
+  Label and colour maps are typed `Record<GeneratedEnum, …>` so a new value fails the typecheck.
+- Web tests mock the network with the generated MSW handlers and generated example data, overriding
+  only what a test asserts on.
+
+## Where types live
+
+- API types are imported from `src/api/generated/<service>` only. No aliases, no copies, no casts
+  of API data (`as`).
+- Every other type lives in a `<Name>.types.ts` file in the folder of the component, hook or module
+  it belongs to (component props included). `.ts` and `.tsx` implementation files declare no
+  `type` or `interface`. An ESLint rule enforces it; `scripts/check-components.mjs` allows the
+  `.types.ts` file in a component folder.
+- App-wide state (the auth session, the demo session) keeps its types in `src/auth/auth.types.ts`
+  and the like. Server state lives only in TanStack Query; nothing copies server data into React
+  state or a store.
+
+## Gates
+
+- `make contract` = `make openapi` + `make client`. `make contract-check` regenerates and fails if
+  any document or generated file differs from what is committed; it is part of `make check`, so the
+  pre-push hook runs it.
+- During `make up`, a dev-only watcher regenerates the document and the generated client of a
+  backend when its source changes, so the dev app on 7401 sees new endpoints without a manual step.
+- A check in `make check` fails when frontend code declares a list of enum values or re-declares an
+  API type by hand.

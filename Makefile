@@ -17,6 +17,7 @@ COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $
 COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE)
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
+OPENAPI_RUN  := $(COMPOSE_BASE) --profile platform run --rm --no-deps --user $(UID):$(GID)
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 PYTHON_IMAGE := python:3.12-slim
 PYTHON_TOOL  := docker run --rm -v $(CURDIR):/repo $(PYTHON_IMAGE) sh -c
@@ -30,6 +31,7 @@ MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(
 MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)
 
 .PHONY: help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
+        openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents contract contract-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
         coverage demo-reset seed-campaigns seed-documents seed-report mail mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
@@ -101,17 +103,31 @@ generate: backend/.env ## drizzle-kit generate → backend/src/domain/migrations
 seed: backend/.env ## load seed data (idempotent)
 	$(COMPOSE_DEV) --profile tools run --rm --build seed
 
-openapi: backend/.env ## export backend/openapi.json
+openapi: openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents ## export the five OpenAPI documents (api, billing, campaigns, insights, documents) in containers
+
+openapi-portal: backend/.env ## export backend/openapi.json from the api dev image
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export
+
+openapi-billing openapi-campaigns: backend/.env ## export services/<billing|campaigns>/openapi.json with the service image's --openapi mode
+	$(OPENAPI_RUN) --build -v $(CURDIR)/services/$(@:openapi-%=%):/out $(@:openapi-%=%) --openapi /out/openapi.json
+
+openapi-insights openapi-documents: backend/.env ## export services/<insights|documents>/openapi.json from the service image, run on the checked-out source
+	$(OPENAPI_RUN) --build -v $(CURDIR)/services:/contract -e PYTHONPATH=/contract/$(@:openapi-%=%)/src:/contract/shared/src \
+		$(@:openapi-%=%) python -m $(@:openapi-%=%).openapi_export /contract/$(@:openapi-%=%)/openapi.json
 
 client: ## generate the typed API clients from the backend, billing, campaigns, insights and documents OpenAPI documents
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
 
-openapi-check: openapi ## fail if openapi.json is stale
-	git diff --exit-code backend/openapi.json
+CONTRACT_FILES := backend/openapi.json services/billing/openapi.json services/campaigns/openapi.json services/insights/openapi.json services/documents/openapi.json frontend/src/api
 
-client-check: client ## fail if the generated client is stale
-	git diff --exit-code frontend/src/api/client.generated.ts frontend/src/api/billing.generated.ts frontend/src/api/campaigns.generated.ts frontend/src/api/insights.generated.ts frontend/src/api/documents.generated.ts
+contract: openapi client ## regenerate the whole web contract: the five OpenAPI documents, then everything Hey API generates from them
+
+contract-check: contract ## fail if any OpenAPI document or anything generated from them differs from what is committed
+	@git diff --exit-code --stat -- $(CONTRACT_FILES) && test -z "$$(git status --porcelain --untracked-files=all -- $(CONTRACT_FILES))" || { echo "The contract is stale: run make contract and commit the result."; exit 1; }
+
+openapi-check: contract-check ## alias of make contract-check
+
+client-check: contract-check ## alias of make contract-check
 
 job-vaccination-reminders: ## run the vaccination reminder job once
 	$(COMPOSE_DEV) exec api pnpm job vaccination-reminders
@@ -206,8 +222,7 @@ mail: ## print the address of the Mailpit UI, where every email the stack sends 
 mail-clear: ## delete every message in Mailpit (DELETE /api/v1/messages, with MAILPIT_UI_AUTH when set); a no-op when Mailpit is not running
 	-curl -fsS $${MAILPIT_UI_AUTH:+-u "$$MAILPIT_UI_AUTH"} -X DELETE $(MAILPIT_URL)/api/v1/messages && echo
 
-campaigns-openapi: ## write services/campaigns/openapi.json from the document the service serves in its integration test host (needs the .NET 10 SDK and Docker)
-	cd services/campaigns && UPDATE_OPENAPI=1 dotnet test tests/Campaigns.IntegrationTests --filter OpenApi_document
+campaigns-openapi: openapi-campaigns ## alias of make openapi-campaigns
 
 demo-assets: ## render the sample referral letter the demo offers for records import
 	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
@@ -245,7 +260,7 @@ components: ## frontend folder-structure check
 audit: ## mechanical rule checks (section 20)
 	$(TOOLS) sh scripts/audit.sh
 
-check: typecheck lint depcruise components audit test test-web ## the full static gate
+check: contract-check typecheck lint depcruise components audit test test-web ## the full static gate, starting with a stale-contract check
 
 format: ## prettier --write in all three packages
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm format

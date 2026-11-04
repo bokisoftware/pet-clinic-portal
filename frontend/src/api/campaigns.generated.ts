@@ -11,9 +11,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["ListCampaigns"];
+        get: operations["listCampaigns"];
         put?: never;
-        post: operations["CreateCampaign"];
+        post: operations["createCampaign"];
         delete?: never;
         options?: never;
         head?: never;
@@ -27,13 +27,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["GetCampaign"];
+        get: operations["getCampaign"];
         put?: never;
         post?: never;
-        delete: operations["CancelCampaign"];
+        delete: operations["cancelCampaign"];
         options?: never;
         head?: never;
-        patch: operations["UpdateCampaign"];
+        patch: operations["updateCampaign"];
         trace?: never;
     };
     "/api/campaigns/v1/campaigns/{id}/audience-preview": {
@@ -45,7 +45,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["PreviewCampaignAudience"];
+        post: operations["previewCampaignAudience"];
         delete?: never;
         options?: never;
         head?: never;
@@ -61,7 +61,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["SendCampaignTest"];
+        post: operations["sendCampaignTest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -77,7 +77,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["SendCampaign"];
+        post: operations["sendCampaign"];
         delete?: never;
         options?: never;
         head?: never;
@@ -91,7 +91,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["GetCampaignStats"];
+        get: operations["getCampaignStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -109,7 +109,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["PreviewAudience"];
+        post: operations["previewAudience"];
         delete?: never;
         options?: never;
         head?: never;
@@ -125,7 +125,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["RecordDeliveryClick"];
+        post: operations["recordDeliveryClick"];
         delete?: never;
         options?: never;
         head?: never;
@@ -314,7 +314,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    ListCampaigns: {
+    listCampaigns: {
         parameters: {
             query?: {
                 clinicId?: string;
@@ -337,7 +337,7 @@ export interface operations {
             };
         };
     };
-    CreateCampaign: {
+    createCampaign: {
         parameters: {
             query?: never;
             header?: never;
@@ -361,7 +361,7 @@ export interface operations {
             };
         };
     };
-    GetCampaign: {
+    getCampaign: {
         parameters: {
             query?: never;
             header?: never;
@@ -383,7 +383,7 @@ export interface operations {
             };
         };
     };
-    CancelCampaign: {
+    cancelCampaign: {
         parameters: {
             query?: never;
             header?: never;
@@ -405,7 +405,7 @@ export interface operations {
             };
         };
     };
-    UpdateCampaign: {
+    updateCampaign: {
         parameters: {
             query?: never;
             header?: never;
@@ -431,7 +431,7 @@ export interface operations {
             };
         };
     };
-    PreviewCampaignAudience: {
+    previewCampaignAudience: {
         parameters: {
             query?: never;
             header?: never;
@@ -453,7 +453,7 @@ export interface operations {
             };
         };
     };
-    SendCampaignTest: {
+    sendCampaignTest: {
         parameters: {
             query?: never;
             header?: never;
@@ -475,7 +475,7 @@ export interface operations {
             };
         };
     };
-    SendCampaign: {
+    sendCampaign: {
         parameters: {
             query?: never;
             header?: never;
@@ -501,7 +501,7 @@ export interface operations {
             };
         };
     };
-    GetCampaignStats: {
+    getCampaignStats: {
         parameters: {
             query?: never;
             header?: never;
@@ -523,7 +523,7 @@ export interface operations {
             };
         };
     };
-    PreviewAudience: {
+    previewAudience: {
         parameters: {
             query?: never;
             header?: never;
@@ -547,7 +547,7 @@ export interface operations {
             };
         };
     };
-    RecordDeliveryClick: {
+    recordDeliveryClick: {
         parameters: {
             query?: never;
             header?: never;

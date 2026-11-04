@@ -11,7 +11,7 @@ RUN --mount=type=cache,target=/pnpm-store,uid=1000,gid=1000 \
 
 FROM deps AS dev
 COPY --chown=node:node index.html vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json \
-     eslint.config.js .stylelintrc.json .prettierrc .prettierignore ./
+     eslint.config.js .stylelintrc.json .prettierrc .prettierignore openapi-ts.config.ts ./
 EXPOSE 5173
 CMD ["pnpm", "dev", "--host", "0.0.0.0"]
 

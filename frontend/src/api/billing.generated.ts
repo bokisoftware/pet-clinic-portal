@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["ListInvoices"];
+        get: operations["listInvoices"];
         put?: never;
         post?: never;
         delete?: never;
@@ -27,7 +27,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["GetInvoice"];
+        get: operations["getInvoice"];
         put?: never;
         post?: never;
         delete?: never;
@@ -45,7 +45,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["IssueInvoice"];
+        post: operations["issueInvoice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -61,7 +61,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["VoidInvoice"];
+        post: operations["voidInvoice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -77,7 +77,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["PayInvoice"];
+        post: operations["payInvoice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -93,7 +93,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AddInvoiceLine"];
+        post: operations["addInvoiceLine"];
         delete?: never;
         options?: never;
         head?: never;
@@ -110,7 +110,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["RemoveInvoiceLine"];
+        delete: operations["removeInvoiceLine"];
         options?: never;
         head?: never;
         patch?: never;
@@ -123,8 +123,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["GetPriceList"];
-        put: operations["ReplacePriceList"];
+        get: operations["getPriceList"];
+        put: operations["replacePriceList"];
         post?: never;
         delete?: never;
         options?: never;
@@ -139,7 +139,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["GetRevenueSummary"];
+        get: operations["getRevenueSummary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -321,10 +321,10 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    ListInvoices: {
+    listInvoices: {
         parameters: {
             query?: {
-                status?: string;
+                status?: components["schemas"]["InvoiceStatus"];
                 petId?: string;
                 clinicId?: string;
                 page?: number | string;
@@ -347,7 +347,7 @@ export interface operations {
             };
         };
     };
-    GetInvoice: {
+    getInvoice: {
         parameters: {
             query?: never;
             header?: never;
@@ -369,7 +369,7 @@ export interface operations {
             };
         };
     };
-    IssueInvoice: {
+    issueInvoice: {
         parameters: {
             query?: never;
             header?: never;
@@ -391,7 +391,7 @@ export interface operations {
             };
         };
     };
-    VoidInvoice: {
+    voidInvoice: {
         parameters: {
             query?: never;
             header?: never;
@@ -413,7 +413,7 @@ export interface operations {
             };
         };
     };
-    PayInvoice: {
+    payInvoice: {
         parameters: {
             query?: never;
             header?: never;
@@ -439,7 +439,7 @@ export interface operations {
             };
         };
     };
-    AddInvoiceLine: {
+    addInvoiceLine: {
         parameters: {
             query?: never;
             header?: never;
@@ -465,7 +465,7 @@ export interface operations {
             };
         };
     };
-    RemoveInvoiceLine: {
+    removeInvoiceLine: {
         parameters: {
             query?: never;
             header?: never;
@@ -488,7 +488,7 @@ export interface operations {
             };
         };
     };
-    GetPriceList: {
+    getPriceList: {
         parameters: {
             query?: {
                 clinicId?: string;
@@ -510,7 +510,7 @@ export interface operations {
             };
         };
     };
-    ReplacePriceList: {
+    replacePriceList: {
         parameters: {
             query?: never;
             header?: never;
@@ -534,7 +534,7 @@ export interface operations {
             };
         };
     };
-    GetRevenueSummary: {
+    getRevenueSummary: {
         parameters: {
             query?: {
                 from?: string;

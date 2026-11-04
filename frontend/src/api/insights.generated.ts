@@ -4,23 +4,6 @@
  */
 
 export interface paths {
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Liveness and dependency state (no auth) */
-        get: operations["health_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/insights/health": {
         parameters: {
             query?: never;
@@ -29,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /** Liveness and dependency state (no auth) */
-        get: operations["prefixed_health_api_insights_health_get"];
+        get: operations["getHealth"];
         put?: never;
         post?: never;
         delete?: never;
@@ -46,7 +29,7 @@ export interface paths {
             cookie?: never;
         };
         /** No-show probability for appointments (unknown ids are omitted) */
-        get: operations["appointment_risk_api_insights_appointments_risk_get"];
+        get: operations["listAppointmentRisks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -63,7 +46,7 @@ export interface paths {
             cookie?: never;
         };
         /** Robust weight trend, anomaly flag and 90-day projection for a pet */
-        get: operations["pet_weight_trend_api_insights_pets__pet_id__weight_trend_get"];
+        get: operations["getPetWeightTrend"];
         put?: never;
         post?: never;
         delete?: never;
@@ -80,7 +63,7 @@ export interface paths {
             cookie?: never;
         };
         /** Appointments per day for the next 28 days with an 80% interval */
-        get: operations["clinic_forecast_api_insights_clinics__clinic_id__forecast_get"];
+        get: operations["getClinicForecast"];
         put?: never;
         post?: never;
         delete?: never;
@@ -97,7 +80,7 @@ export interface paths {
             cookie?: never;
         };
         /** No-show rate overall, by weekday, by lead time and for the last 12 months */
-        get: operations["clinic_no_show_stats_api_insights_clinics__clinic_id__no_show_stats_get"];
+        get: operations["getClinicNoShowStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -114,7 +97,7 @@ export interface paths {
             cookie?: never;
         };
         /** Active and lapsed clients: seen in the last year, or seen 1-2 years ago with nothing booked */
-        get: operations["clinic_retention_api_insights_clinics__clinic_id__retention_get"];
+        get: operations["getClinicRetention"];
         put?: never;
         post?: never;
         delete?: never;
@@ -131,7 +114,7 @@ export interface paths {
             cookie?: never;
         };
         /** Bookings, visits, no-shows and cancellations per week, and last week's unusual numbers */
-        get: operations["clinic_weekly_anomalies_api_insights_clinics__clinic_id__weekly_anomalies_get"];
+        get: operations["getClinicWeeklyAnomalies"];
         put?: never;
         post?: never;
         delete?: never;
@@ -148,7 +131,7 @@ export interface paths {
             cookie?: never;
         };
         /** No-show model metadata (latest training run) */
-        get: operations["model_metadata_api_insights_model_get"];
+        get: operations["getModelMetadata"];
         put?: never;
         post?: never;
         delete?: never;
@@ -167,7 +150,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Turn a PDF or text document into candidate records for the vet to confirm */
-        post: operations["extract_api_insights_records_extract_post"];
+        post: operations["extractRecords"];
         delete?: never;
         options?: never;
         head?: never;
@@ -178,6 +161,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AllergyCandidate */
+        AllergyCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "allergy";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["AllergyData"];
+        };
+        /** AllergyData */
+        AllergyData: {
+            substance: components["schemas"]["ShortText"];
+            reaction?: components["schemas"]["ShortText"] | null;
+            /** @default moderate */
+            severity: components["schemas"]["AllergySeverity"];
+        };
+        /** @enum {string} */
+        AllergySeverity: "mild" | "moderate" | "severe";
+        /** @enum {string} */
+        AnomalyDirection: "up" | "down";
+        /** @enum {string} */
+        AnomalyMetric: "bookings" | "visits" | "no_shows" | "cancellations";
         /** AppointmentRisk */
         AppointmentRisk: {
             /**
@@ -191,8 +201,8 @@ export interface components {
             /** Topfactors */
             topFactors: components["schemas"]["Factor"][];
         };
-        /** Body_extract_api_insights_records_extract_post */
-        Body_extract_api_insights_records_extract_post: {
+        /** Body_extractRecords */
+        Body_extractRecords: {
             /**
              * File
              * Format: binary
@@ -210,6 +220,8 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** @enum {string} */
+        DatabaseStatus: "up" | "down";
         /** ErrorBody */
         ErrorBody: {
             error: components["schemas"]["ErrorDetail"];
@@ -224,9 +236,7 @@ export interface components {
         /** ExtractResponse */
         ExtractResponse: {
             /** Records */
-            records: {
-                [key: string]: unknown;
-            }[];
+            records: components["schemas"]["RecordCandidate"][];
             /** Dropped */
             dropped: number;
             /** Sourcechars */
@@ -293,22 +303,37 @@ export interface components {
         };
         /** HealthResponse */
         HealthResponse: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ok" | "degraded" | "down";
-            /**
-             * Database
-             * @enum {string}
-             */
-            database: "up" | "down";
+            status: components["schemas"]["ServiceStatus"];
+            database: components["schemas"]["DatabaseStatus"];
             kafka: components["schemas"]["KafkaHealth"];
             /** Modeltrained */
             modelTrained: boolean;
             /** Outboxpending */
             outboxPending: number | null;
         };
+        /** ImagingCandidate */
+        ImagingCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "imaging";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["ImagingData"];
+        };
+        /** ImagingData */
+        ImagingData: {
+            /** @default other */
+            modality: components["schemas"]["ImagingModality"];
+            region: components["schemas"]["ShortText"];
+            findings: components["schemas"]["NonEmptyText"];
+        };
+        /** @enum {string} */
+        ImagingModality: "xray" | "ultrasound" | "ct" | "mri" | "other";
         /** KafkaHealth */
         KafkaHealth: {
             /** State */
@@ -322,6 +347,30 @@ export interface components {
             /** Duplicates */
             duplicates: number;
         };
+        /** LabCandidate */
+        LabCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lab";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["LabData"];
+        };
+        /** LabData */
+        LabData: {
+            test: components["schemas"]["ShortText"];
+            result: components["schemas"]["ShortText"];
+            unit?: components["schemas"]["ShortText"] | null;
+            referenceRange?: components["schemas"]["ShortText"] | null;
+            flag?: components["schemas"]["LabFlag"] | null;
+        };
+        /** @enum {string} */
+        LabFlag: "low" | "normal" | "high";
         /** LapsedClientOut */
         LapsedClientOut: {
             /**
@@ -339,6 +388,27 @@ export interface components {
             /** Visits */
             visits: number;
         };
+        /** MedicationCandidate */
+        MedicationCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "medication";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["MedicationData"];
+        };
+        /** MedicationData */
+        MedicationData: {
+            name: components["schemas"]["NonEmptyText"];
+            dosage: components["schemas"]["NonEmptyText"];
+            /** Durationdays */
+            durationDays?: number | null;
+        };
         /** ModelResponse */
         ModelResponse: {
             /** Trained */
@@ -355,8 +425,7 @@ export interface components {
             positiveRate: number | null;
             /** Features */
             features: string[];
-            /** Fallback */
-            fallback: "clinic_base_rate" | null;
+            fallback: components["schemas"]["RiskFallback"] | null;
             /** Globalprior */
             globalPrior: number;
             /** Untrainedreason */
@@ -381,6 +450,44 @@ export interface components {
             /** Bymonth */
             byMonth: components["schemas"]["RateBucketOut"][];
         };
+        NonEmptyText: string;
+        /** NoteCandidate */
+        NoteCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "note";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["NoteData"];
+        };
+        /** NoteData */
+        NoteData: {
+            text: components["schemas"]["NonEmptyText"];
+        };
+        /** ProcedureCandidate */
+        ProcedureCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "procedure";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["ProcedureData"];
+        };
+        /** ProcedureData */
+        ProcedureData: {
+            procedure: components["schemas"]["ShortText"];
+            notes?: components["schemas"]["NonEmptyText"] | null;
+        };
         /** RateBucketOut */
         RateBucketOut: {
             /** Label */
@@ -392,6 +499,7 @@ export interface components {
             /** Rate */
             rate: number | null;
         };
+        RecordCandidate: components["schemas"]["WeightCandidate"] | components["schemas"]["VaccinationCandidate"] | components["schemas"]["MedicationCandidate"] | components["schemas"]["VisitCandidate"] | components["schemas"]["NoteCandidate"] | components["schemas"]["LabCandidate"] | components["schemas"]["ImagingCandidate"] | components["schemas"]["ProcedureCandidate"] | components["schemas"]["AllergyCandidate"];
         /** RetentionResponse */
         RetentionResponse: {
             /**
@@ -408,8 +516,33 @@ export interface components {
             /** Lapsed */
             lapsed: components["schemas"]["LapsedClientOut"][];
         };
+        /** @constant */
+        RiskFallback: "clinic_base_rate";
         /** @enum {string} */
         RiskLevel: "low" | "medium" | "high";
+        /** @enum {string} */
+        ServiceStatus: "ok" | "degraded" | "down";
+        ShortText: string;
+        /** VaccinationCandidate */
+        VaccinationCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "vaccination";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["VaccinationData"];
+        };
+        /** VaccinationData */
+        VaccinationData: {
+            vaccine: components["schemas"]["NonEmptyText"];
+            /** Nextdueat */
+            nextDueAt?: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -418,6 +551,28 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VisitCandidate */
+        VisitCandidate: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "visit";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["VisitData"];
+        };
+        /** VisitData */
+        VisitData: {
+            diagnosis: components["schemas"]["NonEmptyText"];
+            /** Medications */
+            medications?: components["schemas"]["MedicationData"][];
+            /** Followupat */
+            followUpAt?: string | null;
         };
         /** WeekCountsOut */
         WeekCountsOut: {
@@ -458,11 +613,7 @@ export interface components {
         };
         /** WeeklyFindingOut */
         WeeklyFindingOut: {
-            /**
-             * Metric
-             * @enum {string}
-             */
-            metric: "bookings" | "visits" | "no_shows" | "cancellations";
+            metric: components["schemas"]["AnomalyMetric"];
             /**
              * Weekstart
              * Format: date
@@ -474,11 +625,26 @@ export interface components {
             expected: number;
             /** Score */
             score: number;
+            direction: components["schemas"]["AnomalyDirection"];
+        };
+        /** WeightCandidate */
+        WeightCandidate: {
             /**
-             * Direction
+             * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            direction: "up" | "down";
+            kind: "weight";
+            /**
+             * Occurredat
+             * Format: date
+             */
+            occurredAt: string;
+            data: components["schemas"]["WeightData"];
+        };
+        /** WeightData */
+        WeightData: {
+            /** Kg */
+            kg: number;
         };
         /** WeightPointOut */
         WeightPointOut: {
@@ -530,7 +696,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    getHealth: {
         parameters: {
             query?: never;
             header?: never;
@@ -550,27 +716,7 @@ export interface operations {
             };
         };
     };
-    prefixed_health_api_insights_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-        };
-    };
-    appointment_risk_api_insights_appointments_risk_get: {
+    listAppointmentRisks: {
         parameters: {
             query: {
                 /** @description Comma-separated appointment ids */
@@ -638,7 +784,7 @@ export interface operations {
             };
         };
     };
-    pet_weight_trend_api_insights_pets__pet_id__weight_trend_get: {
+    getPetWeightTrend: {
         parameters: {
             query?: never;
             header?: never;
@@ -714,7 +860,7 @@ export interface operations {
             };
         };
     };
-    clinic_forecast_api_insights_clinics__clinic_id__forecast_get: {
+    getClinicForecast: {
         parameters: {
             query?: never;
             header?: never;
@@ -790,7 +936,7 @@ export interface operations {
             };
         };
     };
-    clinic_no_show_stats_api_insights_clinics__clinic_id__no_show_stats_get: {
+    getClinicNoShowStats: {
         parameters: {
             query?: never;
             header?: never;
@@ -866,7 +1012,7 @@ export interface operations {
             };
         };
     };
-    clinic_retention_api_insights_clinics__clinic_id__retention_get: {
+    getClinicRetention: {
         parameters: {
             query?: never;
             header?: never;
@@ -942,7 +1088,7 @@ export interface operations {
             };
         };
     };
-    clinic_weekly_anomalies_api_insights_clinics__clinic_id__weekly_anomalies_get: {
+    getClinicWeeklyAnomalies: {
         parameters: {
             query?: never;
             header?: never;
@@ -1018,7 +1164,7 @@ export interface operations {
             };
         };
     };
-    model_metadata_api_insights_model_get: {
+    getModelMetadata: {
         parameters: {
             query?: never;
             header?: never;
@@ -1065,7 +1211,7 @@ export interface operations {
             };
         };
     };
-    extract_api_insights_records_extract_post: {
+    extractRecords: {
         parameters: {
             query?: never;
             header?: never;
@@ -1074,7 +1220,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_extract_api_insights_records_extract_post"];
+                "multipart/form-data": components["schemas"]["Body_extractRecords"];
             };
         };
         responses: {

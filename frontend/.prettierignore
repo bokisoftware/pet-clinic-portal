@@ -3,4 +3,5 @@ dist
 coverage
 pnpm-lock.yaml
 src/api/*.generated.ts
+src/api/generated
 .pnpm-store

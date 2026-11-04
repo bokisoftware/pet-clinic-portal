@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /** Files attached to an appointment */
-        get: operations["appointment_files_api_documents_appointments__appointment_id__files_get"];
+        get: operations["listAppointmentFiles"];
         put?: never;
         post?: never;
         delete?: never;
@@ -29,7 +29,7 @@ export interface paths {
             cookie?: never;
         };
         /** A visit report as PDF (the pet's owner, vets of the clinic) */
-        get: operations["report_pdf_api_documents_appointments__appointment_id__report_pdf_get"];
+        get: operations["getVisitReportPdf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -46,9 +46,9 @@ export interface paths {
             cookie?: never;
         };
         /** The clinic's letterhead for PDFs; defaults until one is saved */
-        get: operations["get_letterhead_api_documents_clinics__clinic_id__letterhead_get"];
+        get: operations["getLetterhead"];
         /** Save the clinic's letterhead (vets of the clinic) */
-        put: operations["put_letterhead_api_documents_clinics__clinic_id__letterhead_put"];
+        put: operations["saveLetterhead"];
         post?: never;
         delete?: never;
         options?: never;
@@ -64,12 +64,12 @@ export interface paths {
             cookie?: never;
         };
         /** The clinic's logo */
-        get: operations["get_logo_api_documents_clinics__clinic_id__letterhead_logo_get"];
+        get: operations["getLetterheadLogo"];
         /** Replace the logo (PNG or JPEG, up to 2 MB); save the letterhead first */
-        put: operations["put_logo_api_documents_clinics__clinic_id__letterhead_logo_put"];
+        put: operations["replaceLetterheadLogo"];
         post?: never;
         /** Remove the logo */
-        delete: operations["delete_logo_api_documents_clinics__clinic_id__letterhead_logo_delete"];
+        delete: operations["deleteLetterheadLogo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -83,10 +83,10 @@ export interface paths {
             cookie?: never;
         };
         /** The clinic's PDF templates */
-        get: operations["list_templates_api_documents_clinics__clinic_id__templates_get"];
+        get: operations["listTemplates"];
         put?: never;
         /** Add a template; a new default replaces the old one of its kind */
-        post: operations["create_template_api_documents_clinics__clinic_id__templates_post"];
+        post: operations["createTemplate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -104,7 +104,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete a file (vet of the clinic, or the owner who uploaded it) */
-        delete: operations["remove_file_api_documents_files__file_id__delete"];
+        delete: operations["deleteFile"];
         options?: never;
         head?: never;
         patch?: never;
@@ -118,7 +118,7 @@ export interface paths {
             cookie?: never;
         };
         /** The original file */
-        get: operations["file_content_api_documents_files__file_id__content_get"];
+        get: operations["getFileContent"];
         put?: never;
         post?: never;
         delete?: never;
@@ -135,7 +135,7 @@ export interface paths {
             cookie?: never;
         };
         /** A PNG of the image or scan, up to 1600 px */
-        get: operations["file_preview_api_documents_files__file_id__preview_get"];
+        get: operations["getFilePreview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -152,7 +152,7 @@ export interface paths {
             cookie?: never;
         };
         /** A PNG thumbnail, up to 320 px */
-        get: operations["file_thumbnail_api_documents_files__file_id__thumbnail_get"];
+        get: operations["getFileThumbnail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -169,7 +169,7 @@ export interface paths {
             cookie?: never;
         };
         /** Liveness and dependency state (no auth) */
-        get: operations["prefixed_health_api_documents_health_get"];
+        get: operations["getHealth"];
         put?: never;
         post?: never;
         delete?: never;
@@ -186,7 +186,7 @@ export interface paths {
             cookie?: never;
         };
         /** An invoice as PDF (its owner, vets of its clinic) */
-        get: operations["invoice_pdf_api_documents_invoices__invoice_id__pdf_get"];
+        get: operations["getInvoicePdf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -203,10 +203,10 @@ export interface paths {
             cookie?: never;
         };
         /** Files of a pet, newest first */
-        get: operations["pet_files_api_documents_pets__pet_id__files_get"];
+        get: operations["listPetFiles"];
         put?: never;
         /** Upload a scan, photo or document for a pet (JPEG, PNG, PDF or DICOM, up to 25 MB) */
-        post: operations["upload_file_api_documents_pets__pet_id__files_post"];
+        post: operations["uploadFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -224,11 +224,11 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete a template */
-        delete: operations["remove_template_api_documents_templates__template_id__delete"];
+        delete: operations["deleteTemplate"];
         options?: never;
         head?: never;
         /** Change a template */
-        patch: operations["patch_template_api_documents_templates__template_id__patch"];
+        patch: operations["updateTemplate"];
         trace?: never;
     };
     "/api/documents/templates/{template_id}/preview.pdf": {
@@ -239,24 +239,7 @@ export interface paths {
             cookie?: never;
         };
         /** The template rendered with sample data and the clinic's letterhead */
-        get: operations["preview_template_api_documents_templates__template_id__preview_pdf_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Liveness and dependency state (no auth) */
-        get: operations["health_health_get"];
+        get: operations["previewTemplatePdf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -269,16 +252,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Body_put_logo_api_documents_clinics__clinic_id__letterhead_logo_put */
-        Body_put_logo_api_documents_clinics__clinic_id__letterhead_logo_put: {
+        /** Body_replaceLetterheadLogo */
+        Body_replaceLetterheadLogo: {
             /**
              * File
              * Format: binary
              */
             file: string;
         };
-        /** Body_upload_file_api_documents_pets__pet_id__files_post */
-        Body_upload_file_api_documents_pets__pet_id__files_post: {
+        /** Body_uploadFile */
+        Body_uploadFile: {
             /** Appointment Id */
             appointment_id?: string | null;
             /**
@@ -289,6 +272,8 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** @enum {string} */
+        DatabaseStatus: "up" | "down";
         /** DicomSummary */
         DicomSummary: {
             /** Bodypart */
@@ -309,6 +294,8 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** @enum {string} */
+        FileKind: "image" | "pdf" | "dicom";
         /** FileResponse */
         FileResponse: {
             /** Appointmentid */
@@ -335,11 +322,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "image" | "pdf" | "dicom";
+            kind: components["schemas"]["FileKind"];
             /**
              * Petid
              * Format: uuid
@@ -349,11 +332,7 @@ export interface components {
             sizeBytes: number;
             /** Title */
             title: string;
-            /**
-             * Uploadedbyrole
-             * @enum {string}
-             */
-            uploadedByRole: "owner" | "vet";
+            uploadedByRole: components["schemas"]["UploaderRole"];
             /**
              * Uploadedbyuserid
              * Format: uuid
@@ -367,17 +346,9 @@ export interface components {
         };
         /** HealthResponse */
         HealthResponse: {
-            /**
-             * Database
-             * @enum {string}
-             */
-            database: "up" | "down";
+            database: components["schemas"]["DatabaseStatus"];
             kafka: components["schemas"]["KafkaHealth"];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ok" | "degraded" | "down";
+            status: components["schemas"]["ServiceStatus"];
         };
         /** KafkaHealth */
         KafkaHealth: {
@@ -458,6 +429,8 @@ export interface components {
              */
             website: string;
         };
+        /** @enum {string} */
+        ServiceStatus: "ok" | "degraded" | "down";
         /** TemplateBody */
         TemplateBody: {
             /**
@@ -520,6 +493,8 @@ export interface components {
             /** Sections */
             sections: string[];
         };
+        /** @enum {string} */
+        UploaderRole: "owner" | "vet";
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -538,7 +513,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    appointment_files_api_documents_appointments__appointment_id__files_get: {
+    listAppointmentFiles: {
         parameters: {
             query?: never;
             header?: never;
@@ -614,7 +589,7 @@ export interface operations {
             };
         };
     };
-    report_pdf_api_documents_appointments__appointment_id__report_pdf_get: {
+    getVisitReportPdf: {
         parameters: {
             query?: {
                 templateId?: string | null;
@@ -633,7 +608,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/pdf": unknown;
+                    "application/pdf": string;
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -701,7 +676,7 @@ export interface operations {
             };
         };
     };
-    get_letterhead_api_documents_clinics__clinic_id__letterhead_get: {
+    getLetterhead: {
         parameters: {
             query?: never;
             header?: never;
@@ -768,7 +743,7 @@ export interface operations {
             };
         };
     };
-    put_letterhead_api_documents_clinics__clinic_id__letterhead_put: {
+    saveLetterhead: {
         parameters: {
             query?: never;
             header?: never;
@@ -839,7 +814,7 @@ export interface operations {
             };
         };
     };
-    get_logo_api_documents_clinics__clinic_id__letterhead_logo_get: {
+    getLetterheadLogo: {
         parameters: {
             query?: never;
             header?: never;
@@ -856,8 +831,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/jpeg": unknown;
-                    "image/png": unknown;
+                    "image/jpeg": string;
+                    "image/png": string;
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -916,7 +891,7 @@ export interface operations {
             };
         };
     };
-    put_logo_api_documents_clinics__clinic_id__letterhead_logo_put: {
+    replaceLetterheadLogo: {
         parameters: {
             query?: never;
             header?: never;
@@ -927,7 +902,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_put_logo_api_documents_clinics__clinic_id__letterhead_logo_put"];
+                "multipart/form-data": components["schemas"]["Body_replaceLetterheadLogo"];
             };
         };
         responses: {
@@ -1023,7 +998,7 @@ export interface operations {
             };
         };
     };
-    delete_logo_api_documents_clinics__clinic_id__letterhead_logo_delete: {
+    deleteLetterheadLogo: {
         parameters: {
             query?: never;
             header?: never;
@@ -1097,7 +1072,7 @@ export interface operations {
             };
         };
     };
-    list_templates_api_documents_clinics__clinic_id__templates_get: {
+    listTemplates: {
         parameters: {
             query?: never;
             header?: never;
@@ -1164,7 +1139,7 @@ export interface operations {
             };
         };
     };
-    create_template_api_documents_clinics__clinic_id__templates_post: {
+    createTemplate: {
         parameters: {
             query?: never;
             header?: never;
@@ -1244,7 +1219,7 @@ export interface operations {
             };
         };
     };
-    remove_file_api_documents_files__file_id__delete: {
+    deleteFile: {
         parameters: {
             query?: never;
             header?: never;
@@ -1318,7 +1293,7 @@ export interface operations {
             };
         };
     };
-    file_content_api_documents_files__file_id__content_get: {
+    getFileContent: {
         parameters: {
             query?: never;
             header?: never;
@@ -1335,7 +1310,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/octet-stream": unknown;
+                    "application/octet-stream": string;
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -1394,7 +1369,7 @@ export interface operations {
             };
         };
     };
-    file_preview_api_documents_files__file_id__preview_get: {
+    getFilePreview: {
         parameters: {
             query?: never;
             header?: never;
@@ -1411,7 +1386,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/png": unknown;
+                    "image/png": string;
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -1470,7 +1445,7 @@ export interface operations {
             };
         };
     };
-    file_thumbnail_api_documents_files__file_id__thumbnail_get: {
+    getFileThumbnail: {
         parameters: {
             query?: never;
             header?: never;
@@ -1487,7 +1462,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/png": unknown;
+                    "image/png": string;
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -1546,7 +1521,7 @@ export interface operations {
             };
         };
     };
-    prefixed_health_api_documents_health_get: {
+    getHealth: {
         parameters: {
             query?: never;
             header?: never;
@@ -1566,7 +1541,7 @@ export interface operations {
             };
         };
     };
-    invoice_pdf_api_documents_invoices__invoice_id__pdf_get: {
+    getInvoicePdf: {
         parameters: {
             query?: {
                 templateId?: string | null;
@@ -1585,7 +1560,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/pdf": unknown;
+                    "application/pdf": string;
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -1653,7 +1628,7 @@ export interface operations {
             };
         };
     };
-    pet_files_api_documents_pets__pet_id__files_get: {
+    listPetFiles: {
         parameters: {
             query?: never;
             header?: never;
@@ -1729,7 +1704,7 @@ export interface operations {
             };
         };
     };
-    upload_file_api_documents_pets__pet_id__files_post: {
+    uploadFile: {
         parameters: {
             query?: never;
             header?: never;
@@ -1740,7 +1715,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_upload_file_api_documents_pets__pet_id__files_post"];
+                "multipart/form-data": components["schemas"]["Body_uploadFile"];
             };
         };
         responses: {
@@ -1836,7 +1811,7 @@ export interface operations {
             };
         };
     };
-    remove_template_api_documents_templates__template_id__delete: {
+    deleteTemplate: {
         parameters: {
             query?: never;
             header?: never;
@@ -1910,7 +1885,7 @@ export interface operations {
             };
         };
     };
-    patch_template_api_documents_templates__template_id__patch: {
+    updateTemplate: {
         parameters: {
             query?: never;
             header?: never;
@@ -1999,7 +1974,7 @@ export interface operations {
             };
         };
     };
-    preview_template_api_documents_templates__template_id__preview_pdf_get: {
+    previewTemplatePdf: {
         parameters: {
             query?: never;
             header?: never;
@@ -2016,7 +1991,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/pdf": unknown;
+                    "application/pdf": string;
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -2071,26 +2046,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    health_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
         };

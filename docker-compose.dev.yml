@@ -23,6 +23,8 @@ x-web-dev-volumes: &web-dev-volumes
     - ./frontend/public:/app/public
     - ./frontend/index.html:/app/index.html
     - ./frontend/vite.config.ts:/app/vite.config.ts
+    - ./frontend/openapi-ts.config.ts:/app/openapi-ts.config.ts
+    - ./frontend/scripts:/app/scripts
     - ./frontend/tsconfig.json:/app/tsconfig.json
     - ./frontend/tsconfig.app.json:/app/tsconfig.app.json
     - ./frontend/tsconfig.node.json:/app/tsconfig.node.json
