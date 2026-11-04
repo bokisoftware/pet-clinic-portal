@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.responses import PDF_MEDIA_TYPE, pdf_response
+from documents.api.responses import PDF_MEDIA_TYPE, binary_content, pdf_response
 from documents.clients.upstream import Upstream
 from documents.db.repository import default_template, saved_letterhead, template_by_id
 from documents.pdf.builders import (
@@ -29,7 +29,7 @@ router = APIRouter(tags=["pdfs"])
 Reader = Annotated[Principal, Depends(require_roles("owner", "vet", "admin"))]
 TemplateChoice = Annotated[UUID | None, Query(alias="templateId")]
 PDF_ERRORS: Final[dict[int | str, dict[str, Any]]] = {
-    200: {"content": {PDF_MEDIA_TYPE: {}}},
+    200: binary_content(PDF_MEDIA_TYPE),
     **error_responses(400, 401, 403, 404, 422, 502, 503),
 }
 
@@ -72,7 +72,7 @@ async def visit_of_invoice(upstream: Upstream, invoice: dict[str, Any]) -> dict[
     summary="An invoice as PDF (its owner, vets of its clinic)",
     responses=PDF_ERRORS,
 )
-async def invoice_pdf(
+async def get_invoice_pdf(
     invoice_id: UUID,
     principal: Reader,
     connection: ConnectionDep,
@@ -102,7 +102,7 @@ async def invoice_pdf(
     summary="A visit report as PDF (the pet's owner, vets of the clinic)",
     responses=PDF_ERRORS,
 )
-async def report_pdf(
+async def get_visit_report_pdf(
     appointment_id: UUID,
     principal: Reader,
     connection: ConnectionDep,

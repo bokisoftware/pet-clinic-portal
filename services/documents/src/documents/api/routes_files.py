@@ -9,15 +9,15 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.responses import PNG_MEDIA_TYPE, PRIVATE_CACHE, inline_file, no_content
+from documents.api.responses import PNG_MEDIA_TYPE, PRIVATE_CACHE, binary_content, inline_file, no_content
 from documents.api.schemas import DicomSummary, StoredFileResponse
+from documents.db import repository
 from documents.db.repository import (
     FileBlob,
     FileRow,
     NewFile,
     PetRow,
     appointment_by_id,
-    delete_file,
     file_by_id,
     file_bytes,
     files_for_appointment,
@@ -174,7 +174,9 @@ async def upload_file(
     summary="Files of a pet, newest first",
     responses=error_responses(400, 401, 403, 404, 503),
 )
-async def pet_files(pet_id: UUID, principal: Reader, connection: ConnectionDep) -> list[StoredFileResponse]:
+async def list_pet_files(
+    pet_id: UUID, principal: Reader, connection: ConnectionDep
+) -> list[StoredFileResponse]:
     await visible_pet(connection, principal, pet_id)
     return [to_response(row) for row in await files_for_pet(connection, pet_id)]
 
@@ -185,7 +187,7 @@ async def pet_files(pet_id: UUID, principal: Reader, connection: ConnectionDep) 
     summary="Files attached to an appointment",
     responses=error_responses(400, 401, 403, 404, 503),
 )
-async def appointment_files(
+async def list_appointment_files(
     appointment_id: UUID, principal: Reader, connection: ConnectionDep
 ) -> list[StoredFileResponse]:
     appointment = await appointment_by_id(connection, appointment_id)
@@ -199,11 +201,11 @@ async def appointment_files(
     response_class=Response,
     summary="The original file",
     responses={
-        200: {"content": {"application/octet-stream": {}}},
+        200: binary_content("application/octet-stream"),
         **error_responses(400, 401, 403, 404, 503),
     },
 )
-async def file_content(file_id: UUID, principal: Reader, connection: ConnectionDep) -> Response:
+async def get_file_content(file_id: UUID, principal: Reader, connection: ConnectionDep) -> Response:
     row = await visible_file(connection, principal, file_id)
     data = await file_bytes(connection, file_id, "data")
     if data is None:
@@ -225,9 +227,9 @@ async def image_variant(
     "/files/{file_id}/preview",
     response_class=Response,
     summary=f"A PNG of the image or scan, up to {PREVIEW_MAX_PX} px",
-    responses={200: {"content": {PNG_MEDIA_TYPE: {}}}, **error_responses(400, 401, 403, 404, 503)},
+    responses={200: binary_content(PNG_MEDIA_TYPE), **error_responses(400, 401, 403, 404, 503)},
 )
-async def file_preview(file_id: UUID, principal: Reader, connection: ConnectionDep) -> Response:
+async def get_file_preview(file_id: UUID, principal: Reader, connection: ConnectionDep) -> Response:
     return await image_variant(connection, principal, file_id, "preview")
 
 
@@ -235,9 +237,9 @@ async def file_preview(file_id: UUID, principal: Reader, connection: ConnectionD
     "/files/{file_id}/thumbnail",
     response_class=Response,
     summary=f"A PNG thumbnail, up to {THUMBNAIL_MAX_PX} px",
-    responses={200: {"content": {PNG_MEDIA_TYPE: {}}}, **error_responses(400, 401, 403, 404, 503)},
+    responses={200: binary_content(PNG_MEDIA_TYPE), **error_responses(400, 401, 403, 404, 503)},
 )
-async def file_thumbnail(file_id: UUID, principal: Reader, connection: ConnectionDep) -> Response:
+async def get_file_thumbnail(file_id: UUID, principal: Reader, connection: ConnectionDep) -> Response:
     return await image_variant(connection, principal, file_id, "thumbnail")
 
 
@@ -248,9 +250,9 @@ async def file_thumbnail(file_id: UUID, principal: Reader, connection: Connectio
     summary="Delete a file (vet of the clinic, or the owner who uploaded it)",
     responses=error_responses(400, 401, 403, 404, 503),
 )
-async def remove_file(file_id: UUID, principal: Writer, connection: ConnectionDep) -> Response:
+async def delete_file(file_id: UUID, principal: Writer, connection: ConnectionDep) -> Response:
     row = await visible_file(connection, principal, file_id)
     if not (principal.is_vet_of(row.clinic_id) or principal.sub == str(row.uploaded_by_user_id)):
         raise forbidden("Only the clinic or the person who uploaded it can delete this file")
-    await delete_file(connection, file_id)
+    await repository.delete_file(connection, file_id)
     return no_content()

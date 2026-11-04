@@ -10,18 +10,17 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.api.access import ensure_editor, ensure_reader
 from documents.api.dependencies import ConnectionDep, RuntimeDep
-from documents.api.responses import PDF_MEDIA_TYPE, no_content, pdf_response
+from documents.api.responses import PDF_MEDIA_TYPE, binary_content, no_content, pdf_response
 from documents.api.schemas import TemplateBody, TemplatePatch, TemplateResponse
+from documents.db import repository
 from documents.db.repository import (
     DefaultTemplateConflictError,
     clear_default,
-    delete_template,
     insert_template,
     latest_clinic_name,
     saved_letterhead,
     template_by_id,
     templates_for,
-    update_template,
 )
 from documents.pdf.builders import (
     PLACEHOLDER_CLINIC_NAME,
@@ -152,7 +151,7 @@ async def create_template(
     summary="Change a template",
     responses=error_responses(400, 401, 403, 404, 409, 503),
 )
-async def patch_template(
+async def update_template(
     template_id: UUID, body: TemplatePatch, principal: Vet, connection: ConnectionDep, runtime: RuntimeDep
 ) -> TemplateResponse:
     row = await editable(connection, principal, template_id)
@@ -163,7 +162,7 @@ async def patch_template(
     if changes.get("is_default"):
         await clear_default(connection, row["clinic_id"], row["kind"])
     async with default_conflict_as_409():
-        await update_template(connection, template_id, {**changes, "updated_at": runtime.clock()})
+        await repository.update_template(connection, template_id, {**changes, "updated_at": runtime.clock()})
     updated = await template_by_id(connection, template_id)
     if updated is None:
         raise not_found("Template not found")
@@ -177,10 +176,10 @@ async def patch_template(
     summary="Delete a template",
     responses=error_responses(400, 401, 403, 404, 503),
 )
-async def remove_template(template_id: UUID, principal: Vet, connection: ConnectionDep) -> Response:
+async def delete_template(template_id: UUID, principal: Vet, connection: ConnectionDep) -> Response:
     row = await editable(connection, principal, template_id)
     ensure_editor(principal, row["clinic_id"])
-    await delete_template(connection, template_id)
+    await repository.delete_template(connection, template_id)
     return no_content()
 
 
@@ -199,9 +198,9 @@ async def sample_context(
     "/templates/{template_id}/preview.pdf",
     response_class=Response,
     summary="The template rendered with sample data and the clinic's letterhead",
-    responses={200: {"content": {PDF_MEDIA_TYPE: {}}}, **error_responses(400, 401, 403, 404, 422, 503)},
+    responses={200: binary_content(PDF_MEDIA_TYPE), **error_responses(400, 401, 403, 404, 422, 503)},
 )
-async def preview_template(
+async def preview_template_pdf(
     template_id: UUID, principal: Staff, connection: ConnectionDep, runtime: RuntimeDep
 ) -> Response:
     row = await editable(connection, principal, template_id)

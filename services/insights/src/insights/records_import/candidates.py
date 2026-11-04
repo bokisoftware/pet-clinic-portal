@@ -36,6 +36,9 @@ class NoteData(CandidateModel):
 
 
 type ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+type LabFlag = Literal["low", "normal", "high"]
+type ImagingModality = Literal["xray", "ultrasound", "ct", "mri", "other"]
+type AllergySeverity = Literal["mild", "moderate", "severe"]
 
 
 class LabData(CandidateModel):
@@ -43,11 +46,11 @@ class LabData(CandidateModel):
     result: ShortText
     unit: ShortText | None = None
     reference_range: ShortText | None = Field(default=None, alias="referenceRange")
-    flag: Literal["low", "normal", "high"] | None = None
+    flag: LabFlag | None = None
 
 
 class ImagingData(CandidateModel):
-    modality: Literal["xray", "ultrasound", "ct", "mri", "other"] = "other"
+    modality: ImagingModality = "other"
     region: ShortText
     findings: NonEmptyText
 
@@ -60,7 +63,7 @@ class ProcedureData(CandidateModel):
 class AllergyData(CandidateModel):
     substance: ShortText
     reaction: ShortText | None = None
-    severity: Literal["mild", "moderate", "severe"] = "moderate"
+    severity: AllergySeverity = "moderate"
 
 
 class WeightCandidate(CandidateModel):

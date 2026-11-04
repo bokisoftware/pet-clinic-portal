@@ -22,6 +22,37 @@ def test_committed_openapi_document_is_current() -> None:
         assert path in paths
 
 
+def test_every_operation_has_a_verb_first_camel_case_id() -> None:
+    document = json.loads(openapi_document())
+    ids = [
+        operation["operationId"] for methods in document["paths"].values() for operation in methods.values()
+    ]
+    assert ids == [
+        "getHealth",
+        "listAppointmentRisks",
+        "getPetWeightTrend",
+        "getClinicForecast",
+        "getClinicNoShowStats",
+        "getClinicRetention",
+        "getClinicWeeklyAnomalies",
+        "getModelMetadata",
+        "extractRecords",
+    ]
+    schemas = document["components"]["schemas"]
+    for name in (
+        "RiskLevel",
+        "WeightVerdict",
+        "RecordCandidate",
+        "LabFlag",
+        "ImagingModality",
+        "AnomalyMetric",
+    ):
+        assert name in schemas
+    assert schemas["ExtractResponse"]["properties"]["records"]["items"] == {
+        "$ref": "#/components/schemas/RecordCandidate"
+    }
+
+
 def test_openapi_export_writes_the_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     target = tmp_path / "openapi.json"
     monkeypatch.setattr(sys, "argv", ["export", str(target)])

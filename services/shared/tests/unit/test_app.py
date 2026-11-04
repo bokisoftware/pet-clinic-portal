@@ -48,6 +48,21 @@ def test_service_app_traces_requests_but_not_health(otel: InMemoryTelemetry) -> 
     assert not any("/health" in name for name in names)
 
 
+def test_operations_are_named_after_their_function_in_camel_case() -> None:
+    operations = sample_app().openapi()["paths"]
+    assert operations["/api/sample/items/{item_id}"]["get"]["operationId"] == "item"
+
+    app = service_app("sample", "Sample service", "/api/sample", lifespan, "WARNING")
+
+    @app.get("/api/sample/pets/{pet_id}/weight-trend")
+    async def get_pet_weight_trend(pet_id: int) -> dict[str, int]:
+        return {"id": pet_id}
+
+    assert app.openapi()["paths"]["/api/sample/pets/{pet_id}/weight-trend"]["get"]["operationId"] == (
+        "getPetWeightTrend"
+    )
+
+
 def test_openapi_document_is_written(tmp_path: Path) -> None:
     app = sample_app()
     document = openapi_document(app, indent=2, sort_keys=True)

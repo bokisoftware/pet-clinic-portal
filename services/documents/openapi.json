@@ -1,7 +1,7 @@
 {
   "components": {
     "schemas": {
-      "Body_put_logo_api_documents_clinics__clinic_id__letterhead_logo_put": {
+      "Body_replaceLetterheadLogo": {
         "properties": {
           "file": {
             "format": "binary",
@@ -12,10 +12,10 @@
         "required": [
           "file"
         ],
-        "title": "Body_put_logo_api_documents_clinics__clinic_id__letterhead_logo_put",
+        "title": "Body_replaceLetterheadLogo",
         "type": "object"
       },
-      "Body_upload_file_api_documents_pets__pet_id__files_post": {
+      "Body_uploadFile": {
         "properties": {
           "appointment_id": {
             "anyOf": [
@@ -50,8 +50,15 @@
         "required": [
           "file"
         ],
-        "title": "Body_upload_file_api_documents_pets__pet_id__files_post",
+        "title": "Body_uploadFile",
         "type": "object"
+      },
+      "DatabaseStatus": {
+        "enum": [
+          "up",
+          "down"
+        ],
+        "type": "string"
       },
       "DicomSummary": {
         "properties": {
@@ -128,6 +135,14 @@
         "title": "ErrorDetail",
         "type": "object"
       },
+      "FileKind": {
+        "enum": [
+          "image",
+          "pdf",
+          "dicom"
+        ],
+        "type": "string"
+      },
       "FileResponse": {
         "properties": {
           "appointmentId": {
@@ -180,13 +195,7 @@
             "type": "string"
           },
           "kind": {
-            "enum": [
-              "image",
-              "pdf",
-              "dicom"
-            ],
-            "title": "Kind",
-            "type": "string"
+            "$ref": "#/components/schemas/FileKind"
           },
           "petId": {
             "format": "uuid",
@@ -202,12 +211,7 @@
             "type": "string"
           },
           "uploadedByRole": {
-            "enum": [
-              "owner",
-              "vet"
-            ],
-            "title": "Uploadedbyrole",
-            "type": "string"
+            "$ref": "#/components/schemas/UploaderRole"
           },
           "uploadedByUserId": {
             "format": "uuid",
@@ -250,24 +254,13 @@
       "HealthResponse": {
         "properties": {
           "database": {
-            "enum": [
-              "up",
-              "down"
-            ],
-            "title": "Database",
-            "type": "string"
+            "$ref": "#/components/schemas/DatabaseStatus"
           },
           "kafka": {
             "$ref": "#/components/schemas/KafkaHealth"
           },
           "status": {
-            "enum": [
-              "ok",
-              "degraded",
-              "down"
-            ],
-            "title": "Status",
-            "type": "string"
+            "$ref": "#/components/schemas/ServiceStatus"
           }
         },
         "required": [
@@ -428,6 +421,14 @@
         ],
         "title": "LetterheadResponse",
         "type": "object"
+      },
+      "ServiceStatus": {
+        "enum": [
+          "ok",
+          "degraded",
+          "down"
+        ],
+        "type": "string"
       },
       "TemplateBody": {
         "properties": {
@@ -604,6 +605,13 @@
         "title": "TemplateResponse",
         "type": "object"
       },
+      "UploaderRole": {
+        "enum": [
+          "owner",
+          "vet"
+        ],
+        "type": "string"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -653,7 +661,7 @@
   "paths": {
     "/api/documents/appointments/{appointment_id}/files": {
       "get": {
-        "operationId": "appointment_files_api_documents_appointments__appointment_id__files_get",
+        "operationId": "listAppointmentFiles",
         "parameters": [
           {
             "in": "path",
@@ -674,7 +682,7 @@
                   "items": {
                     "$ref": "#/components/schemas/FileResponse"
                   },
-                  "title": "Response Appointment Files Api Documents Appointments  Appointment Id  Files Get",
+                  "title": "Response Listappointmentfiles",
                   "type": "array"
                 }
               }
@@ -755,7 +763,7 @@
     },
     "/api/documents/appointments/{appointment_id}/report.pdf": {
       "get": {
-        "operationId": "report_pdf_api_documents_appointments__appointment_id__report_pdf_get",
+        "operationId": "getVisitReportPdf",
         "parameters": [
           {
             "in": "path",
@@ -788,7 +796,12 @@
         "responses": {
           "200": {
             "content": {
-              "application/pdf": {}
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -876,7 +889,7 @@
     },
     "/api/documents/clinics/{clinic_id}/letterhead": {
       "get": {
-        "operationId": "get_letterhead_api_documents_clinics__clinic_id__letterhead_get",
+        "operationId": "getLetterhead",
         "parameters": [
           {
             "in": "path",
@@ -962,7 +975,7 @@
         ]
       },
       "put": {
-        "operationId": "put_letterhead_api_documents_clinics__clinic_id__letterhead_put",
+        "operationId": "saveLetterhead",
         "parameters": [
           {
             "in": "path",
@@ -1060,7 +1073,7 @@
     },
     "/api/documents/clinics/{clinic_id}/letterhead/logo": {
       "delete": {
-        "operationId": "delete_logo_api_documents_clinics__clinic_id__letterhead_logo_delete",
+        "operationId": "deleteLetterheadLogo",
         "parameters": [
           {
             "in": "path",
@@ -1149,7 +1162,7 @@
         ]
       },
       "get": {
-        "operationId": "get_logo_api_documents_clinics__clinic_id__letterhead_logo_get",
+        "operationId": "getLetterheadLogo",
         "parameters": [
           {
             "in": "path",
@@ -1165,8 +1178,18 @@
         "responses": {
           "200": {
             "content": {
-              "image/jpeg": {},
-              "image/png": {}
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -1242,7 +1265,7 @@
         ]
       },
       "put": {
-        "operationId": "put_logo_api_documents_clinics__clinic_id__letterhead_logo_put",
+        "operationId": "replaceLetterheadLogo",
         "parameters": [
           {
             "in": "path",
@@ -1259,7 +1282,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/Body_put_logo_api_documents_clinics__clinic_id__letterhead_logo_put"
+                "$ref": "#/components/schemas/Body_replaceLetterheadLogo"
               }
             }
           },
@@ -1380,7 +1403,7 @@
     },
     "/api/documents/clinics/{clinic_id}/templates": {
       "get": {
-        "operationId": "list_templates_api_documents_clinics__clinic_id__templates_get",
+        "operationId": "listTemplates",
         "parameters": [
           {
             "in": "path",
@@ -1401,7 +1424,7 @@
                   "items": {
                     "$ref": "#/components/schemas/TemplateResponse"
                   },
-                  "title": "Response List Templates Api Documents Clinics  Clinic Id  Templates Get",
+                  "title": "Response Listtemplates",
                   "type": "array"
                 }
               }
@@ -1470,7 +1493,7 @@
         ]
       },
       "post": {
-        "operationId": "create_template_api_documents_clinics__clinic_id__templates_post",
+        "operationId": "createTemplate",
         "parameters": [
           {
             "in": "path",
@@ -1578,7 +1601,7 @@
     },
     "/api/documents/files/{file_id}": {
       "delete": {
-        "operationId": "remove_file_api_documents_files__file_id__delete",
+        "operationId": "deleteFile",
         "parameters": [
           {
             "in": "path",
@@ -1669,7 +1692,7 @@
     },
     "/api/documents/files/{file_id}/content": {
       "get": {
-        "operationId": "file_content_api_documents_files__file_id__content_get",
+        "operationId": "getFileContent",
         "parameters": [
           {
             "in": "path",
@@ -1685,7 +1708,12 @@
         "responses": {
           "200": {
             "content": {
-              "application/octet-stream": {}
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -1763,7 +1791,7 @@
     },
     "/api/documents/files/{file_id}/preview": {
       "get": {
-        "operationId": "file_preview_api_documents_files__file_id__preview_get",
+        "operationId": "getFilePreview",
         "parameters": [
           {
             "in": "path",
@@ -1779,7 +1807,12 @@
         "responses": {
           "200": {
             "content": {
-              "image/png": {}
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -1857,7 +1890,7 @@
     },
     "/api/documents/files/{file_id}/thumbnail": {
       "get": {
-        "operationId": "file_thumbnail_api_documents_files__file_id__thumbnail_get",
+        "operationId": "getFileThumbnail",
         "parameters": [
           {
             "in": "path",
@@ -1873,7 +1906,12 @@
         "responses": {
           "200": {
             "content": {
-              "image/png": {}
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -1951,7 +1989,7 @@
     },
     "/api/documents/health": {
       "get": {
-        "operationId": "prefixed_health_api_documents_health_get",
+        "operationId": "getHealth",
         "responses": {
           "200": {
             "content": {
@@ -1972,7 +2010,7 @@
     },
     "/api/documents/invoices/{invoice_id}.pdf": {
       "get": {
-        "operationId": "invoice_pdf_api_documents_invoices__invoice_id__pdf_get",
+        "operationId": "getInvoicePdf",
         "parameters": [
           {
             "in": "path",
@@ -2005,7 +2043,12 @@
         "responses": {
           "200": {
             "content": {
-              "application/pdf": {}
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -2093,7 +2136,7 @@
     },
     "/api/documents/pets/{pet_id}/files": {
       "get": {
-        "operationId": "pet_files_api_documents_pets__pet_id__files_get",
+        "operationId": "listPetFiles",
         "parameters": [
           {
             "in": "path",
@@ -2114,7 +2157,7 @@
                   "items": {
                     "$ref": "#/components/schemas/FileResponse"
                   },
-                  "title": "Response Pet Files Api Documents Pets  Pet Id  Files Get",
+                  "title": "Response Listpetfiles",
                   "type": "array"
                 }
               }
@@ -2193,7 +2236,7 @@
         ]
       },
       "post": {
-        "operationId": "upload_file_api_documents_pets__pet_id__files_post",
+        "operationId": "uploadFile",
         "parameters": [
           {
             "in": "path",
@@ -2210,7 +2253,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/Body_upload_file_api_documents_pets__pet_id__files_post"
+                "$ref": "#/components/schemas/Body_uploadFile"
               }
             }
           },
@@ -2331,7 +2374,7 @@
     },
     "/api/documents/templates/{template_id}": {
       "delete": {
-        "operationId": "remove_template_api_documents_templates__template_id__delete",
+        "operationId": "deleteTemplate",
         "parameters": [
           {
             "in": "path",
@@ -2420,7 +2463,7 @@
         ]
       },
       "patch": {
-        "operationId": "patch_template_api_documents_templates__template_id__patch",
+        "operationId": "updateTemplate",
         "parameters": [
           {
             "in": "path",
@@ -2538,7 +2581,7 @@
     },
     "/api/documents/templates/{template_id}/preview.pdf": {
       "get": {
-        "operationId": "preview_template_api_documents_templates__template_id__preview_pdf_get",
+        "operationId": "previewTemplatePdf",
         "parameters": [
           {
             "in": "path",
@@ -2554,7 +2597,12 @@
         "responses": {
           "200": {
             "content": {
-              "application/pdf": {}
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
             },
             "description": "Successful Response"
           },
@@ -2627,27 +2675,6 @@
         "summary": "The template rendered with sample data and the clinic's letterhead",
         "tags": [
           "templates"
-        ]
-      }
-    },
-    "/health": {
-      "get": {
-        "operationId": "health_health_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Liveness and dependency state (no auth)",
-        "tags": [
-          "health"
         ]
       }
     }

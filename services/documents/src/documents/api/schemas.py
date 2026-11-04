@@ -9,6 +9,11 @@ from documents.pdf.builders import TemplateKind
 from documents.pdf.render import DEFAULT_ACCENT
 from documents.pdf.snippets import MAX_SNIPPET_CHARS
 
+type ServiceStatus = Literal["ok", "degraded", "down"]
+type DatabaseStatus = Literal["up", "down"]
+type FileKind = Literal["image", "pdf", "dicom"]
+type UploaderRole = Literal["owner", "vet"]
+
 
 class CamelModel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
@@ -23,8 +28,8 @@ class KafkaHealth(CamelModel):
 
 
 class HealthResponse(CamelModel):
-    status: Literal["ok", "degraded", "down"]
-    database: Literal["up", "down"]
+    status: ServiceStatus
+    database: DatabaseStatus
     kafka: KafkaHealth
 
 
@@ -48,11 +53,11 @@ class StoredFileResponse(CamelModel):
     title: str
     filename: str
     content_type: str
-    kind: Literal["image", "pdf", "dicom"]
+    kind: FileKind
     size_bytes: int
     has_preview: bool
     uploaded_by_user_id: UUID
-    uploaded_by_role: Literal["owner", "vet"]
+    uploaded_by_role: UploaderRole
     created_at: datetime
     dicom: DicomSummary | None
 

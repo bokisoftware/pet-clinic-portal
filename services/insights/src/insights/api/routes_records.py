@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, UploadFile
 from insights.api.dependencies import RuntimeDep
 from insights.api.schemas import ExtractResponse
 from insights.llm.client import LlmError
-from insights.records_import.extraction import extract_records
+from insights.records_import import extraction
 from insights.records_import.source_text import (
     MAX_UPLOAD_BYTES,
     PDF_CONTENT_TYPE,
@@ -40,10 +40,11 @@ async def document_text(kind: str, content: bytes, pdf_timeout_seconds: float) -
 @router.post(
     EXTRACT_PATH,
     response_model=ExtractResponse,
+    response_model_exclude_none=True,
     summary="Turn a PDF or text document into candidate records for the vet to confirm",
     responses=error_responses(400, 401, 403, 411, 413, 415, 422, 502),
 )
-async def extract(
+async def extract_records(
     file: Annotated[
         UploadFile, File(description=f"application/pdf or text/plain, at most {size_label(MAX_UPLOAD_BYTES)}")
     ],
@@ -65,12 +66,14 @@ async def extract(
     if not text:
         raise ApiError(422, "The document contains no text", code="NO_TEXT")
     try:
-        result = await extract_records(runtime.llm, text)
+        result = await extraction.extract_records(runtime.llm, text)
     except LlmError as error:
         raise ApiError(502, str(error)) from error
-    return ExtractResponse(
-        records=result.records,
-        dropped=result.dropped,
-        source_chars=result.source_chars,
-        truncated=result.truncated,
+    return ExtractResponse.model_validate(
+        {
+            "records": result.records,
+            "dropped": result.dropped,
+            "source_chars": result.source_chars,
+            "truncated": result.truncated,
+        }
     )
