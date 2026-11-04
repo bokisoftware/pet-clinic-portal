@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Notification } from '../api/generated/portal';
 import { clearSession, setSession } from '../auth/store';
@@ -13,6 +13,12 @@ import {
   getUnreadNotificationCountQueryKey,
   listNotificationsQueryKey,
 } from '../api/generated/portal/@tanstack/react-query.gen';
+import {
+  handleGetUnreadNotificationCount,
+  handleListNotifications,
+  handleMarkAllNotificationsRead,
+  handleMarkNotificationRead,
+} from '../api/generated/portal/msw.gen';
 
 function notification(id: string, over: Partial<Notification> = {}): Notification {
   return {
@@ -60,14 +66,14 @@ describe('useNotifications', () => {
     reads.length = 0;
     readAll = 0;
     server.use(
-      http.get('*/api/v1/notifications', () => HttpResponse.json({ items, nextCursor: null })),
-      http.get('*/api/v1/notifications/unread-count', () => HttpResponse.json({ count: unread })),
-      http.post('*/api/v1/notifications/read-all', () => {
+      handleListNotifications(() => HttpResponse.json({ items, nextCursor: null })),
+      handleGetUnreadNotificationCount(() => HttpResponse.json({ count: unread })),
+      handleMarkAllNotificationsRead(() => {
         readAll += 1;
         unread = 0;
         return HttpResponse.json({ updated: 1 });
       }),
-      http.post('*/api/v1/notifications/:id/read', ({ params }) => {
+      handleMarkNotificationRead(({ params }) => {
         reads.push(String(params['id']));
         return HttpResponse.json(notification(String(params['id']), { readAt: '2026-10-31T08:00:00.000Z' }));
       }),

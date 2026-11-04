@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../auth/store';
 import { adminUser, ownerUser, vetUser } from '../../test-utils/fixtures';
@@ -9,6 +9,7 @@ import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { AdminLoginPage } from '../AdminLoginPage';
 import { NotFoundPage } from '../NotFoundPage';
 import { ClinicLoginPage } from './ClinicLoginPage';
+import { handleLogIn } from '../../api/generated/portal/msw.gen';
 
 function renderAt(route: string) {
   return renderRoute(null, {
@@ -31,7 +32,7 @@ describe('staff and admin login pages', () => {
   it('logs a vet in with the typed credentials and opens today', async () => {
     let body: unknown;
     server.use(
-      http.post('/api/v1/auth/login', async ({ request }) => {
+      handleLogIn(async ({ request }) => {
         body = await request.json();
         return HttpResponse.json(authResult(vetUser));
       }),
@@ -60,7 +61,7 @@ describe('staff and admin login pages', () => {
   it('logs an admin in through a demo account and opens the clinic list', async () => {
     let body: unknown;
     server.use(
-      http.post('/api/v1/auth/login', async ({ request }) => {
+      handleLogIn(async ({ request }) => {
         body = await request.json();
         return HttpResponse.json(authResult(adminUser));
       }),

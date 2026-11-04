@@ -1,11 +1,13 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { EventsPanel } from './EventsPanel';
+import { handleListDemoEvents } from '../../api/generated/portal/msw.gen';
+import { type SandboxEvent } from '../../api/generated/portal';
 
-const event = (over: Record<string, unknown>) => ({
+const event = (over: Partial<SandboxEvent>): SandboxEvent => ({
   id: '00000000-0000-4000-8000-0000000000e1',
   type: 'petportal.appointment.booked.v1',
   topic: 'petportal.appointments',
@@ -25,7 +27,7 @@ describe('EventsPanel', () => {
 
   it('lists the sandbox events with their delivery state and trace id', async () => {
     server.use(
-      http.get('*/api/v1/demo/events', () =>
+      handleListDemoEvents(() =>
         HttpResponse.json({
           items: [
             event({ id: '00000000-0000-4000-8000-0000000000e2', status: 'pending', traceId: 'abc123' }),
@@ -47,7 +49,7 @@ describe('EventsPanel', () => {
   it('says when there is nothing yet and does not ask while closed', async () => {
     let asked = 0;
     server.use(
-      http.get('*/api/v1/demo/events', () => {
+      handleListDemoEvents(() => {
         asked++;
         return HttpResponse.json({ items: [] });
       }),

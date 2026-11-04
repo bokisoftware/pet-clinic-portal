@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Administrator } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -7,6 +7,12 @@ import { adminUser, clinic } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { AdministratorsPage } from './AdministratorsPage';
+import {
+  handleAddAdministrator,
+  handleListAdministrators,
+  handleListAllClinics,
+  handleRemoveAdministrator,
+} from '../../../../api/generated/portal/msw.gen';
 
 const root: Administrator = {
   id: adminUser.id,
@@ -34,9 +40,9 @@ describe('AdministratorsPage', () => {
     granted = [];
     revoked = [];
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json([clinic])),
-      http.get('/api/v1/admin/administrators', () => HttpResponse.json(list)),
-      http.post('/api/v1/admin/administrators', async ({ request }) => {
+      handleListAllClinics(() => HttpResponse.json([clinic])),
+      handleListAdministrators(() => HttpResponse.json(list)),
+      handleAddAdministrator(async ({ request }) => {
         const body = (await request.json()) as { email: string };
         granted.push(body);
         if (body.email === 'nobody@test.com')
@@ -53,7 +59,7 @@ describe('AdministratorsPage', () => {
         list = [root, ann];
         return HttpResponse.json(ann, { status: 201 });
       }),
-      http.delete('/api/v1/admin/administrators/:id', ({ params }) => {
+      handleRemoveAdministrator(({ params }) => {
         revoked.push(String(params['id']));
         list = [root];
         return HttpResponse.json(list);

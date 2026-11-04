@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../auth/store';
 import { ownerUser } from '../../test-utils/fixtures';
@@ -7,6 +7,7 @@ import { server } from '../../test-utils/msw';
 import { renderRoute } from '../../test-utils/router';
 import { SaveBar } from '../SaveBar';
 import { RegionalSection } from './RegionalSection';
+import { handleUpdateMe } from '../../api/generated/portal/msw.gen';
 
 describe('RegionalSection', () => {
   let patches: unknown[];
@@ -17,7 +18,7 @@ describe('RegionalSection', () => {
     patches = [];
     setSession('tok', ownerUser);
     server.use(
-      http.patch('/api/v1/me', async ({ request }) => {
+      handleUpdateMe(async ({ request }) => {
         const body = (await request.json()) as { preferences: object };
         patches.push(body);
         return HttpResponse.json({

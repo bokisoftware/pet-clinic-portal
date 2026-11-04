@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
 import { adminUser } from '../../../test-utils/fixtures';
@@ -7,6 +7,11 @@ import { setPhone } from '../../../test-utils/media';
 import { server } from '../../../test-utils/msw';
 import { LocationProbe, renderRoute } from '../../../test-utils/router';
 import { AdminShell } from './AdminShell';
+import {
+  handleGetUnreadNotificationCount,
+  handleListNotifications,
+  handleLogOut,
+} from '../../../api/generated/portal/msw.gen';
 
 function renderShell(route = '/admin/clinics') {
   return renderRoute(null, {
@@ -36,9 +41,9 @@ describe('AdminShell', () => {
     setPhone(false);
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
-      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
-      http.post('/api/v1/auth/logout', () => {
+      handleListNotifications(() => HttpResponse.json({ items: [], nextCursor: null })),
+      handleGetUnreadNotificationCount(() => HttpResponse.json({ count: 0 })),
+      handleLogOut(() => {
         logouts++;
         return HttpResponse.json({ ok: true });
       }),

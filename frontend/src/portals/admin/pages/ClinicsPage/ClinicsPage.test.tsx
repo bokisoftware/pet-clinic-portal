@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Clinic, CreateClinicBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -10,6 +10,11 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { ClinicsPage } from './ClinicsPage';
+import {
+  handleCreateClinic,
+  handleListAllClinics,
+  handleListClinicTeam,
+} from '../../../../api/generated/portal/msw.gen';
 
 const created: Clinic = {
   ...northPaws,
@@ -32,11 +37,9 @@ describe('ClinicsPage', () => {
     setPhone(false);
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])),
-      http.get('/api/v1/clinics/:id/team', ({ params }) =>
-        HttpResponse.json(params['id'] === northPaws.id ? team : []),
-      ),
-      http.post('/api/v1/clinics', async ({ request }) => {
+      handleListAllClinics(() => HttpResponse.json([...adminClinics, demoClinic])),
+      handleListClinicTeam(({ params }) => HttpResponse.json(params['id'] === northPaws.id ? team : [])),
+      handleCreateClinic(async ({ request }) => {
         posted.push((await request.json()) as CreateClinicBody);
         return HttpResponse.json(created, { status: 201 });
       }),
@@ -150,13 +153,13 @@ describe('ClinicsPage', () => {
 
   it('shows a retryable error when the clinics cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/admin/clinics', () =>
+      handleListAllClinics(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
     );
     const { user } = renderPage();
     expect(await screen.findByText('Clinics could not be loaded.')).toBeInTheDocument();
-    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])));
+    server.use(handleListAllClinics(() => HttpResponse.json([...adminClinics, demoClinic])));
     await user.click(screen.getByTestId('retry-button'));
     expect(await screen.findAllByTestId('clinic-item')).toHaveLength(2);
   });

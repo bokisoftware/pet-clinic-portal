@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -14,6 +14,7 @@ import {
 } from '../../../../test-utils/owner-fixtures';
 import { renderRoute } from '../../../../test-utils/router';
 import { InvoiceDetailPage } from './InvoiceDetailPage';
+import { handlePayInvoice } from '../../../../api/generated/billing/msw.gen';
 
 const renderInvoice = (id: string) =>
   renderRoute(<InvoiceDetailPage />, {
@@ -32,7 +33,7 @@ describe('owner InvoiceDetailPage', () => {
     data = ownerData();
     payBodies = [];
     server.use(
-      http.post('/api/billing/invoices/:id/pay', async ({ request, params }) => {
+      handlePayInvoice(async ({ request, params }) => {
         payBodies.push(await request.json());
         const paid = {
           ...issuedInvoice,
@@ -88,7 +89,7 @@ describe('owner InvoiceDetailPage', () => {
 
   it('keeps the dialog open with the problem detail when the payment fails', async () => {
     server.use(
-      http.post('/api/billing/invoices/:id/pay', () =>
+      handlePayInvoice(() =>
         HttpResponse.json(
           { title: 'Payment Required', detail: 'Card declined', status: 402 },
           { status: 402 },

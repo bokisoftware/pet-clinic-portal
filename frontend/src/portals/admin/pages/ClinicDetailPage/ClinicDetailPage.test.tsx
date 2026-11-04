@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Briefing, UpdateClinicBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -21,6 +21,21 @@ import { adminUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { ClinicDetailPage } from './ClinicDetailPage';
+import {
+  handleDeactivateClinic,
+  handleGetClinicBriefing,
+  handleListAllClinics,
+  handleListAppointments,
+  handleListClinicTeam,
+  handleListPatients,
+  handleUpdateClinic,
+} from '../../../../api/generated/portal/msw.gen';
+import { handleGetRevenueSummary } from '../../../../api/generated/billing/msw.gen';
+import {
+  handleGetClinicForecast,
+  handleGetClinicNoShowStats,
+  handleGetClinicRetention,
+} from '../../../../api/generated/insights/msw.gen';
 
 const notFound = () =>
   HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'unknown clinic' } }, { status: 404 });
@@ -80,27 +95,27 @@ describe('ClinicDetailPage', () => {
     deactivated = [];
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinics)),
-      http.get('/api/v1/appointments', () => HttpResponse.json(recentAppointments)),
-      http.get('/api/billing/summary', () => HttpResponse.json(revenue)),
-      http.get('/api/insights/clinics/:id/forecast', () => HttpResponse.json(forecast)),
-      http.get('/api/insights/clinics/:id/no-show-stats', () => HttpResponse.json(noShowStats)),
-      http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
-      http.get('/api/v1/patients', () => HttpResponse.json(patients)),
-      http.get('/api/insights/clinics/:id/retention', () => HttpResponse.json(retention)),
-      http.get('/api/v1/admin/clinics/:id/briefing', ({ request }) =>
+      handleListAllClinics(() => HttpResponse.json(adminClinics)),
+      handleListAppointments(() => HttpResponse.json(recentAppointments)),
+      handleGetRevenueSummary(() => HttpResponse.json(revenue)),
+      handleGetClinicForecast(() => HttpResponse.json(forecast)),
+      handleGetClinicNoShowStats(() => HttpResponse.json(noShowStats)),
+      handleListClinicTeam(() => HttpResponse.json(team)),
+      handleListPatients(() => HttpResponse.json(patients)),
+      handleGetClinicRetention(() => HttpResponse.json(retention)),
+      handleGetClinicBriefing(({ request }) =>
         HttpResponse.json(
           new URL(request.url).searchParams.get('refresh') === 'true'
             ? { ...briefing, headline: 'Rewritten.' }
             : briefing,
         ),
       ),
-      http.patch('/api/v1/clinics/:id', async ({ request }) => {
+      handleUpdateClinic(async ({ request }) => {
         const body = (await request.json()) as UpdateClinicBody;
         patches.push(body);
         return HttpResponse.json({ ...northPaws, ...body });
       }),
-      http.post('/api/v1/clinics/:id/deactivate', ({ params }) => {
+      handleDeactivateClinic(({ params }) => {
         deactivated.push(String(params['id']));
         return HttpResponse.json({ ...northPaws, isActive: false });
       }),
@@ -129,7 +144,7 @@ describe('ClinicDetailPage', () => {
   });
 
   it('leads a demo clinic back to the demo clinics tab', async () => {
-    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])));
+    server.use(handleListAllClinics(() => HttpResponse.json([...adminClinics, demoClinic])));
     renderPage('', toShortId(demoClinic.id));
     expect(await screen.findByTestId('clinic-name')).toHaveTextContent('Willow Lane Vets');
     expect(screen.getByTestId('back-to-clinics-link')).toHaveAttribute('href', '/admin/clinics?view=demo');
@@ -142,7 +157,7 @@ describe('ClinicDetailPage', () => {
   });
 
   it('offers a retry when the clinics fail to load', async () => {
-    server.use(http.get('/api/v1/admin/clinics', failure));
+    server.use(handleListAllClinics(failure));
     renderPage();
     expect(await screen.findByText('The clinic could not be loaded.')).toBeInTheDocument();
     expect(screen.getByTestId('retry-button')).toBeInTheDocument();
@@ -200,10 +215,10 @@ describe('ClinicDetailPage', () => {
 
   it('overview explains when there is no history yet', async () => {
     server.use(
-      http.get('/api/v1/appointments', () => HttpResponse.json([])),
-      http.get('/api/billing/summary', () => HttpResponse.json({ ...revenue, totals: [], months: [] })),
-      http.get('/api/insights/clinics/:id/forecast', notFound),
-      http.get('/api/insights/clinics/:id/no-show-stats', () =>
+      handleListAppointments(() => HttpResponse.json([])),
+      handleGetRevenueSummary(() => HttpResponse.json({ ...revenue, totals: [], months: [] })),
+      handleGetClinicForecast(notFound),
+      handleGetClinicNoShowStats(() =>
         HttpResponse.json({ ...noShowStats, overall: { label: 'All', finished: 0, noShows: 0, rate: null } }),
       ),
     );
@@ -218,10 +233,10 @@ describe('ClinicDetailPage', () => {
 
   it('overview panels show their own error when a service fails', async () => {
     server.use(
-      http.get('/api/v1/appointments', failure),
-      http.get('/api/billing/summary', failure),
-      http.get('/api/insights/clinics/:id/forecast', failure),
-      http.get('/api/insights/clinics/:id/no-show-stats', failure),
+      handleListAppointments(failure),
+      handleGetRevenueSummary(failure),
+      handleGetClinicForecast(failure),
+      handleGetClinicNoShowStats(failure),
     );
     renderPage();
     expect(await screen.findByText('Activity could not be loaded.')).toBeInTheDocument();
@@ -299,7 +314,7 @@ describe('ClinicDetailPage', () => {
 
   it('settings place server field errors on the field and other failures in an alert', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id', async ({ request }) => {
+      handleUpdateClinic(async ({ request }) => {
         const body = (await request.json()) as UpdateClinicBody;
         if (body.openingHours)
           return HttpResponse.json(
@@ -336,7 +351,7 @@ describe('ClinicDetailPage', () => {
   });
 
   it('settings show a general alert when the server gives no field', async () => {
-    server.use(http.patch('/api/v1/clinics/:id', failure));
+    server.use(handleUpdateClinic(failure));
     const { user } = renderPage('?tab=settings');
     const address = await screen.findByTestId('clinic-address-input');
     await user.type(address, ' 2');

@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -16,6 +16,12 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { AnalyticsPage } from './AnalyticsPage';
+import {
+  handleAskClinicData,
+  handleGetAnalyticsDashboard,
+  handleGetAnalyticsInsights,
+  handleListAllClinics,
+} from '../../../../api/generated/portal/msw.gen';
 
 type AskBody = { question: string; clinicId?: string };
 
@@ -38,16 +44,16 @@ describe('AnalyticsPage', () => {
     restoreCharts = stubChartWidth(640);
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinics)),
-      http.get('/api/v1/admin/analytics/dashboard', ({ request }) => {
+      handleListAllClinics(() => HttpResponse.json(adminClinics)),
+      handleGetAnalyticsDashboard(({ request }) => {
         dashboardQueries.push(new URL(request.url).search);
         return HttpResponse.json(analyticsDashboard);
       }),
-      http.get('/api/v1/admin/analytics/insights', ({ request }) => {
+      handleGetAnalyticsInsights(({ request }) => {
         insightQueries.push(new URL(request.url).search);
         return HttpResponse.json(analyticsInsights);
       }),
-      http.post('/api/v1/admin/ask', async ({ request }) => {
+      handleAskClinicData(async ({ request }) => {
         asked.push((await request.json()) as AskBody);
         return HttpResponse.json(answer);
       }),
@@ -112,7 +118,7 @@ describe('AnalyticsPage', () => {
 
   it('puts newer answers on top and shows a single lookup in the singular', async () => {
     server.use(
-      http.post('/api/v1/admin/ask', async ({ request }) => {
+      handleAskClinicData(async ({ request }) => {
         const body = (await request.json()) as AskBody;
         return HttpResponse.json({
           answer: `Answer to ${body.question}`,
@@ -134,7 +140,7 @@ describe('AnalyticsPage', () => {
 
   it('drops the pending entry and shows the error when the question fails', async () => {
     server.use(
-      http.post('/api/v1/admin/ask', () =>
+      handleAskClinicData(() =>
         HttpResponse.json(
           { error: { code: 'ASSISTANT_UNAVAILABLE', message: 'The analytics model is offline' } },
           { status: 503 },
@@ -202,7 +208,7 @@ describe('AnalyticsPage', () => {
 
   it('shows one-line empty states for charts without data', async () => {
     server.use(
-      http.get('/api/v1/admin/analytics/dashboard', () =>
+      handleGetAnalyticsDashboard(() =>
         HttpResponse.json({
           ...analyticsDashboard,
           appointmentsByWeek: analyticsDashboard.appointmentsByWeek.map((w) => ({
@@ -249,7 +255,7 @@ describe('AnalyticsPage', () => {
   it('shows the dashboard error with a retry', async () => {
     let fail = true;
     server.use(
-      http.get('/api/v1/admin/analytics/dashboard', () =>
+      handleGetAnalyticsDashboard(() =>
         fail
           ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
           : HttpResponse.json(analyticsDashboard),
@@ -291,7 +297,7 @@ describe('AnalyticsPage', () => {
     const { user } = renderPage();
     await screen.findAllByTestId('analytics-finding');
     server.use(
-      http.get('/api/v1/admin/analytics/insights', ({ request }) => {
+      handleGetAnalyticsInsights(({ request }) => {
         insightQueries.push(new URL(request.url).search);
         return HttpResponse.json({
           ...analyticsInsights,
@@ -310,7 +316,7 @@ describe('AnalyticsPage', () => {
     const { user } = renderPage();
     await screen.findAllByTestId('analytics-finding');
     server.use(
-      http.get('/api/v1/admin/analytics/insights', () =>
+      handleGetAnalyticsInsights(() =>
         HttpResponse.json({ error: { code: 'UPSTREAM', message: 'down' } }, { status: 502 }),
       ),
     );
@@ -322,7 +328,7 @@ describe('AnalyticsPage', () => {
   it('shows an error with retry and an empty line for the analysis', async () => {
     let reply: 'fail' | 'empty' = 'fail';
     server.use(
-      http.get('/api/v1/admin/analytics/insights', () =>
+      handleGetAnalyticsInsights(() =>
         reply === 'fail'
           ? HttpResponse.json({ error: { code: 'UPSTREAM', message: 'down' } }, { status: 502 })
           : HttpResponse.json({ ...analyticsInsights, findings: [], followUps: [] }),

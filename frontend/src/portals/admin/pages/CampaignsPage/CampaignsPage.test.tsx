@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -16,6 +16,8 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { CampaignsPage } from './CampaignsPage';
+import { handleListAllClinics } from '../../../../api/generated/portal/msw.gen';
+import { handleListCampaigns } from '../../../../api/generated/campaigns/msw.gen';
 
 describe('CampaignsPage', () => {
   let queries: URLSearchParams[] = [];
@@ -25,8 +27,8 @@ describe('CampaignsPage', () => {
   beforeEach(() => {
     queries = [];
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinicList)),
-      http.get('/api/campaigns/v1/campaigns', ({ request }) => {
+      handleListAllClinics(() => HttpResponse.json(adminClinicList)),
+      handleListCampaigns(({ request }) => {
         const query = new URL(request.url).searchParams;
         queries.push(query);
         const all = [draftCampaign, sentCampaign, sandboxCampaign, southCampaign];
@@ -98,7 +100,7 @@ describe('CampaignsPage', () => {
   it('shows a manager only their clinic without the clinic column or filter', async () => {
     setSession('tok', managerUser);
     server.use(
-      http.get('/api/v1/admin/clinics', () =>
+      handleListAllClinics(() =>
         HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
       ),
     );
@@ -112,7 +114,7 @@ describe('CampaignsPage', () => {
   it('shows cards on a phone and an empty line without campaigns', async () => {
     setPhone(true);
     setSession('tok', managerUser);
-    server.use(http.get('/api/campaigns/v1/campaigns', () => HttpResponse.json({ items: [sentCampaign] })));
+    server.use(handleListCampaigns(() => HttpResponse.json({ items: [sentCampaign] })));
     renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
     const card = await screen.findByTestId('campaign-row');
     expect(card).toHaveTextContent('4 recipients');
@@ -131,7 +133,7 @@ describe('CampaignsPage', () => {
         people: { recipients: 1, delivered: 1, opened: 1, clicked: 1 },
       },
     };
-    server.use(http.get('/api/campaigns/v1/campaigns', () => HttpResponse.json({ items: [one] })));
+    server.use(handleListCampaigns(() => HttpResponse.json({ items: [one] })));
     renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
     const row = await screen.findByTestId('campaign-row');
     expect(within(row).getAllByText('100%')).toHaveLength(2);
@@ -140,7 +142,7 @@ describe('CampaignsPage', () => {
 
   it('says so when there are no campaigns and when they cannot be loaded', async () => {
     setSession('tok', managerUser);
-    server.use(http.get('/api/campaigns/v1/campaigns', () => HttpResponse.json({ items: [] })));
+    server.use(handleListCampaigns(() => HttpResponse.json({ items: [] })));
     renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
     expect(await screen.findByText('No campaigns yet')).toBeInTheDocument();
   });
@@ -148,7 +150,7 @@ describe('CampaignsPage', () => {
   it('explains a failure in plain words', async () => {
     setSession('tok', managerUser);
     server.use(
-      http.get('/api/campaigns/v1/campaigns', () =>
+      handleListCampaigns(() =>
         HttpResponse.json({ title: 'A service this needs is not available.' }, { status: 502 }),
       ),
     );

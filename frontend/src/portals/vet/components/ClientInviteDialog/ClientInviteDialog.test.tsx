@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
@@ -7,6 +7,7 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { OWNER_ID } from '../../../../test-utils/vet-fixtures';
 import { ClientInviteDialog } from './ClientInviteDialog';
+import { handleCreateClientInvite } from '../../../../api/generated/portal/msw.gen';
 
 const PATH = '/portal/north-paws/activate?token=abc';
 
@@ -19,7 +20,7 @@ describe('ClientInviteDialog', () => {
     setSession('tok', vetUser);
     invites = [];
     server.use(
-      http.post('/api/v1/clients/:id/invite', ({ params }) => {
+      handleCreateClientInvite(({ params }) => {
         invites.push(String(params.id));
         return HttpResponse.json({ path: PATH, expiresAt: '2026-06-22T10:00:00.000Z' });
       }),
@@ -70,7 +71,7 @@ describe('ClientInviteDialog', () => {
 
   it('shows the reason when no link can be made', async () => {
     server.use(
-      http.post('/api/v1/clients/:id/invite', () =>
+      handleCreateClientInvite(() =>
         HttpResponse.json(
           { error: { code: 'CONFLICT', message: 'This client already uses the portal' } },
           { status: 409 },

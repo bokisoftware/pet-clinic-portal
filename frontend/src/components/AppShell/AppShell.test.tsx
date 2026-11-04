@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../auth/store';
 import { clinic, ownerUser, vetUser } from '../../test-utils/fixtures';
@@ -15,6 +15,15 @@ vi.mock('../../realtime/socket', () => ({
 
 import { AppShell } from '.';
 import type { NavItem } from './AppShell';
+import {
+  handleGetDemoSession,
+  handleGetUnreadNotificationCount,
+  handleListNotifications,
+  handleLogOut,
+  handleSaveDemoTutorial,
+  handleSwitchDemoRole,
+  handleSwitchRole,
+} from '../../api/generated/portal/msw.gen';
 
 const nav: NavItem[] = [
   { to: '/clinic/today', label: 'Today', testId: 'nav-today', icon: <span>T</span> },
@@ -54,9 +63,9 @@ describe('AppShell', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T10:00:00Z') });
     setSession('tok', vetUser);
     server.use(
-      http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
-      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
-      http.post('/api/v1/auth/logout', () => {
+      handleListNotifications(() => HttpResponse.json({ items: [], nextCursor: null })),
+      handleGetUnreadNotificationCount(() => HttpResponse.json({ count: 0 })),
+      handleLogOut(() => {
         logoutCalls++;
         return HttpResponse.json({ ok: true });
       }),
@@ -92,7 +101,7 @@ describe('AppShell', () => {
   it('switches a vet who is also an admin to the admin console', async () => {
     let requested: unknown;
     server.use(
-      http.post('/api/v1/auth/role', async ({ request }) => {
+      handleSwitchRole(async ({ request }) => {
         requested = await request.json();
         return HttpResponse.json({
           accessToken: 'admin-token',
@@ -110,7 +119,7 @@ describe('AppShell', () => {
 
   it('says why the switch failed and stays where it is', async () => {
     server.use(
-      http.post('/api/v1/auth/role', () =>
+      handleSwitchRole(() =>
         HttpResponse.json(
           { error: { code: 'FORBIDDEN', message: 'This account does not have that role' } },
           { status: 403 },
@@ -165,7 +174,7 @@ describe('AppShell', () => {
     let switched: unknown = null;
     setSession('tok', { ...vetUser, demo: true });
     server.use(
-      http.get('/api/v1/demo/session', () =>
+      handleGetDemoSession(() =>
         HttpResponse.json({
           clinicName: 'Riverside Vets',
           clinicSlug: 'demo-01',
@@ -176,7 +185,7 @@ describe('AppShell', () => {
           tutorial: {},
         }),
       ),
-      http.post('/api/v1/demo/switch', async ({ request }) => {
+      handleSwitchDemoRole(async ({ request }) => {
         switched = await request.json();
         return HttpResponse.json({
           accessToken: 'owner-tok',
@@ -202,7 +211,7 @@ describe('AppShell', () => {
   it('keeps the vet signed in and says so when switching to the owner fails', async () => {
     setSession('tok', { ...vetUser, demo: true });
     server.use(
-      http.get('/api/v1/demo/session', () =>
+      handleGetDemoSession(() =>
         HttpResponse.json({
           clinicName: 'Riverside Vets',
           clinicSlug: 'demo-01',
@@ -213,7 +222,7 @@ describe('AppShell', () => {
           tutorial: { vet: 'skipped' },
         }),
       ),
-      http.post('/api/v1/demo/switch', () =>
+      handleSwitchDemoRole(() =>
         HttpResponse.json({ error: { code: 'BUSY', message: 'Try later' } }, { status: 503 }),
       ),
     );
@@ -235,7 +244,7 @@ describe('AppShell', () => {
     let saved: unknown = null;
     setSession('tok', { ...vetUser, demo: true });
     server.use(
-      http.get('/api/v1/demo/session', () =>
+      handleGetDemoSession(() =>
         HttpResponse.json({
           clinicName: 'Riverside Vets',
           clinicSlug: 'demo-01',
@@ -246,7 +255,7 @@ describe('AppShell', () => {
           tutorial: saved === null ? {} : { vet: 'skipped' },
         }),
       ),
-      http.put('/api/v1/demo/tutorial/:portal', async ({ request, params }) => {
+      handleSaveDemoTutorial(async ({ request, params }) => {
         saved = { portal: params['portal'], body: await request.json() };
         return HttpResponse.json({ vet: 'skipped' });
       }),

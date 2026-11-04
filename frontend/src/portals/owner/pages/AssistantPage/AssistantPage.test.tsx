@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   AssistantAnswer,
@@ -20,6 +20,13 @@ import {
 } from '../../../../test-utils/owner-fixtures';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { AssistantPage } from './AssistantPage';
+import {
+  handleAskAssistant,
+  handleDeleteAssistantConversation,
+  handleGetAssistantConversation,
+  handleListAssistantConversations,
+  handleListPets,
+} from '../../../../api/generated/portal/msw.gen';
 
 const BASE = '/portal/north-paws/assistant';
 const OLD_ID = '77777777-7777-4777-8777-777777777771';
@@ -110,7 +117,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     asked = [];
     deleted = [];
     server.use(
-      http.post('/api/v1/pets/:id/assistant', async ({ params, request }) => {
+      handleAskAssistant(async ({ params, request }) => {
         const body = (await request.json()) as { question: string; conversationId?: string };
         const petId = String(params['id']);
         asked.push({ petId, body });
@@ -139,11 +146,11 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
         conversation.messageCount = thread.length;
         return HttpResponse.json({ ...reply, conversationId: id, title: conversation.title });
       }),
-      http.get('/api/v1/assistant/conversations', ({ request }) => {
+      handleListAssistantConversations(({ request }) => {
         const petId = new URL(request.url).searchParams.get('petId');
         return HttpResponse.json(store.conversations.filter((c) => !petId || c.petId === petId));
       }),
-      http.get('/api/v1/assistant/conversations/:id', ({ params }) => {
+      handleGetAssistantConversation(({ params }) => {
         const conversation = store.conversations.find((c) => c.id === params['id']);
         if (!conversation)
           return HttpResponse.json(
@@ -152,7 +159,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
           );
         return HttpResponse.json({ conversation, messages: store.messages[conversation.id] ?? [] });
       }),
-      http.delete('/api/v1/assistant/conversations/:id', ({ params }) => {
+      handleDeleteAssistantConversation(({ params }) => {
         deleted.push(String(params['id']));
         store.conversations = store.conversations.filter((c) => c.id !== params['id']);
         return new HttpResponse(null, { status: 204 });
@@ -307,7 +314,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
 
   it('shows the error from a failed question', async () => {
     server.use(
-      http.post('/api/v1/pets/:id/assistant', () =>
+      handleAskAssistant(() =>
         HttpResponse.json(
           { error: { code: 'UNAVAILABLE', message: 'Assistant is resting' } },
           { status: 503 },
@@ -329,9 +336,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
 
   it('offers a retry when pets fail to load', async () => {
     server.use(
-      http.get('/api/v1/pets', () =>
-        HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
-      ),
+      handleListPets(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
     );
     renderAssistant();
     expect(await screen.findByText('Your pets could not be loaded.')).toBeInTheDocument();

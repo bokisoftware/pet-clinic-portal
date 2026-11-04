@@ -1,5 +1,5 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { markRoute, markScenarioStep } from '../../lib/scenarios';
 import { server } from '../../test-utils/msw';
@@ -8,6 +8,7 @@ import { renderRoute } from '../../test-utils/router';
 import { clearSession, setSession } from '../../auth/store';
 import { vetUser } from '../../test-utils/fixtures';
 import { ScenariosPanel } from './ScenariosPanel';
+import { handleGetDemoScenarioProgress, handleGetDemoSession } from '../../api/generated/portal/msw.gen';
 
 describe('ScenariosPanel', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -20,7 +21,7 @@ describe('ScenariosPanel', () => {
 
   it('ticks steps from the sandbox data and from pages the visitor opened', async () => {
     server.use(
-      http.get('*/api/v1/demo/scenarios', () =>
+      handleGetDemoScenarioProgress(() =>
         HttpResponse.json({ 'messages.owner': true, 'messages.vet': true, 'visit.booked': true }),
       ),
     );
@@ -39,7 +40,7 @@ describe('ScenariosPanel', () => {
   it('takes the visitor to the page of a step', async () => {
     setSession('tok', { ...vetUser, demo: true });
     server.use(
-      http.get('*/api/v1/demo/session', () =>
+      handleGetDemoSession(() =>
         HttpResponse.json({
           clinicName: 'Riverside Vets',
           clinicSlug: 'demo-01',
@@ -51,7 +52,7 @@ describe('ScenariosPanel', () => {
         }),
       ),
     );
-    server.use(http.get('*/api/v1/demo/scenarios', () => HttpResponse.json({})));
+    server.use(handleGetDemoScenarioProgress(() => HttpResponse.json({})));
     let closed = false;
     const { user } = renderRoute(
       <ScenariosPanel

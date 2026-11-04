@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreateAppointmentBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -8,6 +8,13 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { appointment, patient, team } from '../../../../test-utils/vet-fixtures';
 import { VetBookingDialog } from './VetBookingDialog';
+import {
+  handleCreateAppointment,
+  handleGetAvailability,
+  handleGetClinic,
+  handleListClinicStaff,
+  handleListPatients,
+} from '../../../../api/generated/portal/msw.gen';
 
 const rex = patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex' });
 const bella = patient(
@@ -35,10 +42,10 @@ describe('VetBookingDialog', { timeout: 20_000 }, () => {
     availability = [];
     bookingStatus = 201;
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/clinics/:slug/staff', () => HttpResponse.json(team.filter((m) => m.isActive))),
-      http.get('/api/v1/patients', () => HttpResponse.json([rex, bella, archived])),
-      http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleListClinicStaff(() => HttpResponse.json(team.filter((m) => m.isActive))),
+      handleListPatients(() => HttpResponse.json([rex, bella, archived])),
+      handleGetAvailability(({ request }) => {
         const params = new URL(request.url).searchParams;
         availability.push(params);
         const date = params.get('date') ?? '';
@@ -53,7 +60,7 @@ describe('VetBookingDialog', { timeout: 20_000 }, () => {
           ],
         });
       }),
-      http.post('/api/v1/appointments', async ({ request }) => {
+      handleCreateAppointment(async ({ request }) => {
         const body = (await request.json()) as CreateAppointmentBody;
         posted.push(body);
         if (bookingStatus !== 201)

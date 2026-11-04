@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { useState } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Medication } from '../../api/generated/portal';
@@ -8,6 +8,7 @@ import { vetUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
 import { renderRoute } from '../../test-utils/router';
 import { MedicationField } from './MedicationField';
+import { handleSearchMedications } from '../../api/generated/portal/msw.gen';
 
 const metacam: Medication = {
   id: 'A1',
@@ -47,7 +48,7 @@ describe('MedicationField', () => {
     setSession('tok', vetUser);
     queries = [];
     server.use(
-      http.get('/api/v1/medications', ({ request }) => {
+      handleSearchMedications(({ request }) => {
         queries.push(new URL(request.url).searchParams);
         return HttpResponse.json([metacam]);
       }),

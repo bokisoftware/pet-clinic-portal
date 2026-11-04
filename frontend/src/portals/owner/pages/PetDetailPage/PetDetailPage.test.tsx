@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreateRecordBody, UpdatePetBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -18,6 +18,16 @@ import {
 } from '../../../../test-utils/owner-fixtures';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { PetDetailPage } from './PetDetailPage';
+import {
+  handleArchivePet,
+  handleCreateRecord,
+  handleGetPetPhoto,
+  handleGetRecordExplanation,
+  handleListPetRecords,
+  handleRemovePetPhoto,
+  handleReplacePetPhoto,
+  handleUpdatePet,
+} from '../../../../api/generated/portal/msw.gen';
 
 function renderPet(id: string, search = '') {
   return renderRoute(null, {
@@ -50,25 +60,25 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     data = ownerData();
     calls = [];
     server.use(
-      http.patch('/api/v1/pets/:id', async ({ params, request }) => {
+      handleUpdatePet(async ({ params, request }) => {
         const body = (await request.json()) as UpdatePetBody;
         calls.push({ method: 'PATCH', path: String(params['id']), body });
         data.pets = data.pets.map((p) => (p.id === params['id'] ? { ...p, ...body } : p));
         return HttpResponse.json(data.pets.find((p) => p.id === params['id']));
       }),
-      http.delete('/api/v1/pets/:id', ({ params }) => {
+      handleArchivePet(({ params }) => {
         calls.push({ method: 'DELETE', path: String(params['id']) });
         return HttpResponse.json({ ...maxPet, archivedAt: NOW.toISOString() });
       }),
-      http.delete('/api/v1/pets/:id/photo', ({ params }) => {
+      handleRemovePetPhoto(({ params }) => {
         calls.push({ method: 'DELETE photo', path: String(params['id']) });
         return HttpResponse.json(
           { error: { code: 'PHOTO_LOCKED', message: 'Photo is in use' } },
           { status: 409 },
         );
       }),
-      http.get('/api/v1/pets/:id/photo', () => new HttpResponse(new Blob(['img'], { type: 'image/png' }))),
-      http.put('/api/v1/pets/:id/photo', ({ params }) => {
+      handleGetPetPhoto(() => new HttpResponse(new Blob(['img'], { type: 'image/png' }))),
+      handleReplacePetPhoto(({ params }) => {
         calls.push({ method: 'PUT photo', path: String(params['id']) });
         return HttpResponse.json(
           {
@@ -81,7 +91,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
           { status: 400 },
         );
       }),
-      http.post('/api/v1/pets/:id/records', async ({ params, request }) => {
+      handleCreateRecord(async ({ params, request }) => {
         const body = (await request.json()) as CreateRecordBody;
         calls.push({ method: 'POST records', path: String(params['id']), body });
         return HttpResponse.json({ ...maxRecords[0]!, ...body }, { status: 201 });
@@ -153,8 +163,8 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     };
     const records = [...maxRecords, lab];
     server.use(
-      http.get('/api/v1/pets/:id/records', () => HttpResponse.json(records)),
-      http.get('/api/v1/pets/:id/records/:recordId/explanation', ({ params }) =>
+      handleListPetRecords(() => HttpResponse.json(records)),
+      handleGetRecordExplanation(({ params }) =>
         HttpResponse.json({ text: `Explained ${String(params['recordId'])}` }),
       ),
     );

@@ -1,9 +1,10 @@
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../auth/store';
 import { vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';
 import { connectSocket, disconnectSocket, socket } from './socket';
+import { handleRefreshSession } from '../api/generated/portal/msw.gen';
 
 function failConnect(message: string) {
   for (const listener of socket.listeners('connect_error')) listener(new Error(message));
@@ -57,7 +58,7 @@ describe('socket', () => {
     const connect = vi.spyOn(socket, 'connect').mockReturnValue(socket);
     let refreshes = 0;
     server.use(
-      http.post('*/api/v1/auth/refresh', () => {
+      handleRefreshSession(() => {
         refreshes += 1;
         return HttpResponse.json({ accessToken: 'renewed', user: vetUser });
       }),
@@ -74,7 +75,7 @@ describe('socket', () => {
     const connect = vi.spyOn(socket, 'connect').mockReturnValue(socket);
     let refreshes = 0;
     server.use(
-      http.post('*/api/v1/auth/refresh', () => {
+      handleRefreshSession(() => {
         refreshes += 1;
         return HttpResponse.json({}, { status: 401 });
       }),
@@ -89,7 +90,7 @@ describe('socket', () => {
   it('ignores unrelated errors and errors while signed out', () => {
     let refreshes = 0;
     server.use(
-      http.post('*/api/v1/auth/refresh', () => {
+      handleRefreshSession(() => {
         refreshes += 1;
         return HttpResponse.json({}, { status: 401 });
       }),

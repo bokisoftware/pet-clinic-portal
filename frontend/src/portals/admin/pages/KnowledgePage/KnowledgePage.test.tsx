@@ -1,5 +1,5 @@
 import { screen, within, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -9,6 +9,7 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { KnowledgePage } from './KnowledgePage';
+import { handleListAllClinics, handleListKnowledgeArticles } from '../../../../api/generated/portal/msw.gen';
 
 function titles() {
   return screen.getAllByTestId('article-title').map((node) => node.textContent);
@@ -25,8 +26,8 @@ describe('KnowledgePage', () => {
     setPhone(false);
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/admin/knowledge', () => HttpResponse.json(articles)),
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])),
+      handleListKnowledgeArticles(() => HttpResponse.json(articles)),
+      handleListAllClinics(() => HttpResponse.json([...adminClinics, demoClinic])),
     );
   });
   afterEach(() => {
@@ -82,14 +83,14 @@ describe('KnowledgePage', () => {
   });
 
   it('says there are no articles yet', async () => {
-    server.use(http.get('/api/v1/admin/knowledge', () => HttpResponse.json([])));
+    server.use(handleListKnowledgeArticles(() => HttpResponse.json([])));
     renderPage();
     expect(await screen.findByTestId('articles-table-empty')).toHaveTextContent('No articles yet.');
   });
 
   it('shows an error when articles cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/admin/knowledge', () =>
+      handleListKnowledgeArticles(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
     );

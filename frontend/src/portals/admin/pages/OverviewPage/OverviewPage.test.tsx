@@ -1,5 +1,5 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { adminClinics } from '../../../../test-utils/admin-fixtures';
@@ -7,6 +7,7 @@ import { adminUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { OverviewPage } from './OverviewPage';
+import { handleGetClinicBriefing, handleListAllClinics } from '../../../../api/generated/portal/msw.gen';
 
 describe('admin OverviewPage', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -22,8 +23,8 @@ describe('admin OverviewPage', () => {
     const first = adminClinics.find((clinic) => clinic.isActive)!;
     const second = { ...first, id: 'd2000000-0000-4000-8000-000000000002', name: 'Second' };
     server.use(
-      http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, second])),
-      http.get('/api/v1/admin/clinics/:id/briefing', ({ params }) =>
+      handleListAllClinics(() => HttpResponse.json([...adminClinics, second])),
+      handleGetClinicBriefing(({ params }) =>
         String(params['id']) === first.id
           ? HttpResponse.json({
               clinicId: params['id'],
@@ -50,14 +51,12 @@ describe('admin OverviewPage', () => {
   });
 
   it('handles no clinics and a failed load', async () => {
-    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json([])));
+    server.use(handleListAllClinics(() => HttpResponse.json([])));
     renderRoute(<OverviewPage />);
     expect(await screen.findByText('No active clinics')).toBeInTheDocument();
     cleanup();
     server.use(
-      http.get('/api/v1/admin/clinics', () =>
-        HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
-      ),
+      handleListAllClinics(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
     );
     renderRoute(<OverviewPage />);
     expect(await screen.findByText('Clinics could not be loaded.')).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreateAppointmentBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -18,6 +18,11 @@ import {
 } from '../../../../test-utils/owner-fixtures';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { BookAppointmentPage } from './BookAppointmentPage';
+import {
+  handleCreateAppointment,
+  handleGetAvailability,
+  handleListClinicStaff,
+} from '../../../../api/generated/portal/msw.gen';
 
 function renderBooking(search = '') {
   return renderRoute(null, {
@@ -44,7 +49,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     posted = [];
     availabilityQueries = [];
     server.use(
-      http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
+      handleGetAvailability(({ request }) => {
         const url = new URL(request.url);
         availabilityQueries.push(url.search);
         const date = url.searchParams.get('date') ?? '';
@@ -60,7 +65,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
           ],
         });
       }),
-      http.post('/api/v1/appointments', async ({ request }) => {
+      handleCreateAppointment(async ({ request }) => {
         const body = (await request.json()) as CreateAppointmentBody;
         posted.push(body);
         return HttpResponse.json({ ...upcomingCheckup, ...body }, { status: 201 });
@@ -170,7 +175,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
 
   it('shows the server message when the slot is taken and asks for a new time', async () => {
     server.use(
-      http.post('/api/v1/appointments', () =>
+      handleCreateAppointment(() =>
         HttpResponse.json(
           { error: { code: 'SLOT_TAKEN', message: 'That time was just booked' } },
           { status: 409 },
@@ -190,7 +195,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
   it('shows an empty state for no free times and a retry when free times fail', async () => {
     let calls = 0;
     server.use(
-      http.get('/api/v1/clinics/:slug/availability', ({ request }) => {
+      handleGetAvailability(({ request }) => {
         calls++;
         const date = new URL(request.url).searchParams.get('date') ?? '';
         return calls === 1
@@ -220,7 +225,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
 
   it('shows a retryable error when the form data cannot load', async () => {
     server.use(
-      http.get('/api/v1/clinics/:slug/staff', () =>
+      handleListClinicStaff(() =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'nope' } }, { status: 404 }),
       ),
     );

@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Patient } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -9,6 +9,11 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { patient } from '../../../../test-utils/vet-fixtures';
 import { PatientsPage } from './PatientsPage';
+import {
+  handleCreatePatient,
+  handleListClients,
+  handleListPatients,
+} from '../../../../api/generated/portal/msw.gen';
 
 const patients: Patient[] = [
   patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex', species: 'dog', breed: 'Labrador' }),
@@ -29,7 +34,7 @@ describe('PatientsPage', () => {
   afterAll(() => server.close());
   beforeEach(() => {
     setSession('tok', vetUser);
-    server.use(http.get('/api/v1/patients', () => HttpResponse.json(patients)));
+    server.use(handleListPatients(() => HttpResponse.json(patients)));
   });
   afterEach(() => {
     cleanup();
@@ -50,7 +55,7 @@ describe('PatientsPage', () => {
 
   it('adds a patient and opens their page', async () => {
     server.use(
-      http.get('/api/v1/clients', () =>
+      handleListClients(() =>
         HttpResponse.json([
           {
             id: '11111111-1111-4111-8111-111111111111',
@@ -62,7 +67,7 @@ describe('PatientsPage', () => {
           },
         ]),
       ),
-      http.post('/api/v1/patients', () =>
+      handleCreatePatient(() =>
         HttpResponse.json(patient('d0000000-0000-4000-8000-000000000009', { name: 'Bo' }), { status: 201 }),
       ),
     );
@@ -130,7 +135,7 @@ describe('PatientsPage', () => {
 
   it('offers a retry when patients fail to load', async () => {
     server.use(
-      http.get('/api/v1/patients', () =>
+      handleListPatients(() =>
         HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
       ),
     );

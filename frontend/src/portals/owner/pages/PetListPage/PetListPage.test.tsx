@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { CreatePetBody, Pet } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -9,6 +9,7 @@ import { server } from '../../../../test-utils/msw';
 import { maxPet, ownerData, ownerHandlers, type OwnerData } from '../../../../test-utils/owner-fixtures';
 import { renderRoute } from '../../../../test-utils/router';
 import { PetListPage } from './PetListPage';
+import { handleCreatePet, handleListPets } from '../../../../api/generated/portal/msw.gen';
 
 const renderPets = (search = '') =>
   renderRoute(<PetListPage />, {
@@ -37,7 +38,7 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
     data = ownerData();
     created = [];
     server.use(
-      http.post('/api/v1/pets', async ({ request }) => {
+      handleCreatePet(async ({ request }) => {
         const body = (await request.json()) as CreatePetBody;
         created.push(body);
         const pet: Pet = {
@@ -108,9 +109,7 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
 
   it('offers a retry when pets fail to load', async () => {
     server.use(
-      http.get('/api/v1/pets', () =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
-      ),
+      handleListPets(() => HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 })),
     );
     renderPets();
     expect(await screen.findByText('Your pets could not be loaded.')).toBeInTheDocument();

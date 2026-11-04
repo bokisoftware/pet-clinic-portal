@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../../auth/store';
@@ -9,6 +9,12 @@ import { setPhone } from '../../../../../test-utils/media';
 import { server } from '../../../../../test-utils/msw';
 import { renderRoute } from '../../../../../test-utils/router';
 import { TeamTab } from './TeamTab';
+import {
+  handleCreateStaffMember,
+  handleDeactivateStaffMember,
+  handleListClinicTeam,
+  handleUpdateStaffMember,
+} from '../../../../../api/generated/portal/msw.gen';
 
 type Call = { method: string; userId?: string; body?: unknown };
 
@@ -32,8 +38,8 @@ describe('TeamTab', () => {
     setPhone(false);
     setSession('tok', adminUser);
     server.use(
-      http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
-      http.post('/api/v1/clinics/:id/staff', async ({ request }) => {
+      handleListClinicTeam(() => HttpResponse.json(team)),
+      handleCreateStaffMember(async ({ request }) => {
         const body = (await request.json()) as CreateStaffMemberBody;
         calls.push({ method: 'create', body });
         return HttpResponse.json(
@@ -41,12 +47,12 @@ describe('TeamTab', () => {
           { status: 201 },
         );
       }),
-      http.patch('/api/v1/clinics/:id/staff/:userId', async ({ request, params }) => {
+      handleUpdateStaffMember(async ({ request, params }) => {
         const body = (await request.json()) as UpdateStaffMemberBody;
         calls.push({ method: 'update', userId: String(params['userId']), body });
         return HttpResponse.json({ ...vetAnn, ...body });
       }),
-      http.post('/api/v1/clinics/:id/staff/:userId/deactivate', ({ params }) => {
+      handleDeactivateStaffMember(({ params }) => {
         calls.push({ method: 'deactivate', userId: String(params['userId']) });
         return HttpResponse.json({ ...vetAnn, isActive: false });
       }),
@@ -84,14 +90,14 @@ describe('TeamTab', () => {
   });
 
   it('says the clinic has no vets yet when the team is empty', async () => {
-    server.use(http.get('/api/v1/clinics/:id/team', () => HttpResponse.json([])));
+    server.use(handleListClinicTeam(() => HttpResponse.json([])));
     renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     expect(await screen.findByTestId('team-table-empty')).toHaveTextContent('No vets yet.');
   });
 
   it('shows an error when the team cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/clinics/:id/team', () =>
+      handleListClinicTeam(() =>
         HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
       ),
     );
@@ -162,7 +168,7 @@ describe('TeamTab', () => {
 
   it('removing a manager shows the server error and keeps the dialog open', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id/staff/:userId', () =>
+      handleUpdateStaffMember(() =>
         HttpResponse.json(
           { error: { code: 'LAST_MANAGER', message: 'A clinic needs at least one manager' } },
           { status: 409 },

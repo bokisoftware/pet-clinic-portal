@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
 import { ownerUser } from '../../../test-utils/fixtures';
@@ -7,6 +7,12 @@ import { server } from '../../../test-utils/msw';
 import { NOW, ownerData, ownerHandlers } from '../../../test-utils/owner-fixtures';
 import { LocationProbe, renderRoute } from '../../../test-utils/router';
 import { OwnerShell } from './OwnerShell';
+import {
+  handleGetUnreadConversationCount,
+  handleGetUnreadNotificationCount,
+  handleListNotifications,
+  handleLogOut,
+} from '../../../api/generated/portal/msw.gen';
 
 function renderShell() {
   return renderRoute(null, {
@@ -41,10 +47,10 @@ describe('OwnerShell', () => {
     logouts = 0;
     setSession('tok', ownerUser);
     server.use(
-      http.get('/api/v1/notifications', () => HttpResponse.json({ items: [], nextCursor: null })),
-      http.get('/api/v1/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
-      http.get('/api/v1/conversations/unread-count', () => HttpResponse.json({ count: 2 })),
-      http.post('/api/v1/auth/logout', () => {
+      handleListNotifications(() => HttpResponse.json({ items: [], nextCursor: null })),
+      handleGetUnreadNotificationCount(() => HttpResponse.json({ count: 0 })),
+      handleGetUnreadConversationCount(() => HttpResponse.json({ count: 2 })),
+      handleLogOut(() => {
         logouts++;
         return HttpResponse.json({ ok: true });
       }),

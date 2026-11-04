@@ -1,11 +1,12 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../auth/store';
 import { ownerUser, vetUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
 import { renderRoute } from '../../test-utils/router';
 import { PetAvatar } from '.';
+import { handleGetPatientPhoto, handleGetPetPhoto } from '../../api/generated/portal/msw.gen';
 
 const pet = { id: 'p1', name: 'Max', species: 'dog' as const, photoUpdatedAt: '2026-05-01T00:00:00.000Z' };
 
@@ -18,11 +19,11 @@ describe('PetAvatar', () => {
     requests.length = 0;
     URL.createObjectURL = vi.fn(() => 'blob:max-photo');
     server.use(
-      http.get('/api/v1/pets/:id/photo', ({ request }) => {
+      handleGetPetPhoto(({ request }) => {
         requests.push(request.url);
         return new HttpResponse(new Blob(['img'], { type: 'image/png' }));
       }),
-      http.get('/api/v1/patients/:id/photo', ({ request }) => {
+      handleGetPatientPhoto(({ request }) => {
         requests.push(request.url);
         return new HttpResponse(new Blob(['img'], { type: 'image/png' }));
       }),

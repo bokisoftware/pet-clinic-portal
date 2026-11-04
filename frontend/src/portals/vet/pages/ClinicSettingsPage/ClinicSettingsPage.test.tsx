@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PriceListItemDto } from '../../../../api/generated/billing';
 import type { LetterheadBody, TemplateBody, TemplateResponse } from '../../../../api/generated/documents';
@@ -10,6 +10,25 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { priceList, team } from '../../../../test-utils/vet-fixtures';
 import { ClinicSettingsPage } from './ClinicSettingsPage';
+import {
+  handleCreateTemplate,
+  handleDeleteTemplate,
+  handleGetLetterhead,
+  handleListTemplates,
+  handlePreviewTemplatePdf,
+  handleReplaceLetterheadLogo,
+  handleSaveLetterhead,
+  handleUpdateTemplate,
+} from '../../../../api/generated/documents/msw.gen';
+import {
+  handleChangePassword,
+  handleDeactivateStaffMember,
+  handleGetClinic,
+  handleListClinicTeam,
+  handleUpdateClinic,
+  handleUpdateStaffMember,
+} from '../../../../api/generated/portal/msw.gen';
+import { handleGetPriceList, handleReplacePriceList } from '../../../../api/generated/billing/msw.gen';
 
 type Calls = {
   clinicPatches: UpdateClinicBody[];
@@ -49,7 +68,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     letterheadSaves = [];
     templates = [];
     server.use(
-      http.get('/api/documents/clinics/:id/letterhead', () =>
+      handleGetLetterhead(() =>
         HttpResponse.json({
           clinicName: 'North Paws',
           addressLines: ['Bulevar 1'],
@@ -61,16 +80,16 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
           hasLogo: false,
         }),
       ),
-      http.put('/api/documents/clinics/:id/letterhead', async ({ request }) => {
+      handleSaveLetterhead(async ({ request }) => {
         const body = (await request.json()) as LetterheadBody;
         letterheadSaves.push(body);
         return HttpResponse.json({ ...body, hasLogo: false });
       }),
-      http.put('/api/documents/clinics/:id/letterhead/logo', () =>
+      handleReplaceLetterheadLogo(() =>
         HttpResponse.json({ error: { code: 'X', message: 'Logo must be PNG or JPEG' } }, { status: 415 }),
       ),
-      http.get('/api/documents/clinics/:id/templates', () => HttpResponse.json(templates)),
-      http.post('/api/documents/clinics/:id/templates', async ({ request }) => {
+      handleListTemplates(() => HttpResponse.json(templates)),
+      handleCreateTemplate(async ({ request }) => {
         const body = (await request.json()) as TemplateBody;
         const created = {
           intro: '',
@@ -83,44 +102,44 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
         templates = [created];
         return HttpResponse.json(created, { status: 201 });
       }),
-      http.patch('/api/documents/templates/:id', async ({ request }) => {
+      handleUpdateTemplate(async ({ request }) => {
         const body = (await request.json()) as Partial<TemplateBody>;
         templates = templates.map((t) => ({ ...t, ...body }));
         return HttpResponse.json(templates[0]);
       }),
-      http.delete('/api/documents/templates/:id', () => {
+      handleDeleteTemplate(() => {
         templates = [];
         return new HttpResponse(null, { status: 204 });
       }),
-      http.get('/api/documents/templates/:id/preview.pdf', () =>
+      handlePreviewTemplatePdf(() =>
         HttpResponse.arrayBuffer(new TextEncoder().encode('%PDF-1.7').buffer, {
           headers: { 'Content-Type': 'application/pdf' },
         }),
       ),
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(current)),
-      http.patch('/api/v1/clinics/:id', async ({ request }) => {
+      handleGetClinic(() => HttpResponse.json(current)),
+      handleUpdateClinic(async ({ request }) => {
         const body = (await request.json()) as UpdateClinicBody;
         calls.clinicPatches.push(body);
         current = { ...current, ...body } as Clinic;
         return HttpResponse.json(current);
       }),
-      http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
-      http.patch('/api/v1/clinics/:id/staff/:userId', async ({ request, params }) => {
+      handleListClinicTeam(() => HttpResponse.json(team)),
+      handleUpdateStaffMember(async ({ request, params }) => {
         const body = await request.json();
         calls.staffPatches.push({ userId: String(params['userId']), body });
         return HttpResponse.json({ ...team[0], ...(body as object) });
       }),
-      http.post('/api/v1/clinics/:id/staff/:userId/deactivate', ({ params }) => {
+      handleDeactivateStaffMember(({ params }) => {
         calls.deactivated.push(String(params['userId']));
         return HttpResponse.json({ ...team[0], isActive: false });
       }),
-      http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
-      http.put('/api/billing/price-list', async ({ request }) => {
+      handleGetPriceList(() => HttpResponse.json(priceList)),
+      handleReplacePriceList(async ({ request }) => {
         const body = (await request.json()) as { items: PriceListItemDto[] };
         calls.prices.push(body.items);
         return HttpResponse.json({ ...priceList, items: body.items });
       }),
-      http.post('/api/v1/me/password', async ({ request }) => {
+      handleChangePassword(async ({ request }) => {
         calls.passwords.push(await request.json());
         return HttpResponse.json({ accessToken: 'renewed', user: managerUser });
       }),
@@ -262,7 +281,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('keeps the bar and shows the server field error when the new portal address is taken', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id', () =>
+      handleUpdateClinic(() =>
         HttpResponse.json(
           {
             error: {
@@ -288,7 +307,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('shows a root error when the server rejects without field details', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id', () =>
+      handleUpdateClinic(() =>
         HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Not your clinic' } }, { status: 403 }),
       ),
     );
@@ -382,7 +401,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('shows why a manager role change failed', async () => {
     server.use(
-      http.patch('/api/v1/clinics/:id/staff/:userId', () =>
+      handleUpdateStaffMember(() =>
         HttpResponse.json(
           { error: { code: 'FORBIDDEN', message: 'Keep at least one manager' } },
           { status: 403 },
@@ -414,7 +433,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(calls.passwords).toEqual([{ currentPassword: 'old-pass', newPassword: 'new-password' }]);
     expect(section.getByLabelText('Current password')).toHaveValue('');
     server.use(
-      http.post('/api/v1/me/password', () =>
+      handleChangePassword(() =>
         HttpResponse.json(
           {
             error: {
@@ -437,7 +456,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   it('offers a retry when the clinic cannot be loaded', async () => {
     let fail = true;
     server.use(
-      http.get('/api/v1/clinics/:slug', () =>
+      handleGetClinic(() =>
         fail
           ? HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 })
           : HttpResponse.json(current),

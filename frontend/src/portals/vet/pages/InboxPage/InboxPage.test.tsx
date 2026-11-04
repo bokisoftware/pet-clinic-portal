@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Conversation, ConversationDetail } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -18,6 +18,16 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { team } from '../../../../test-utils/vet-fixtures';
 import { InboxPage } from './InboxPage';
+import {
+  handleDraftConversationReply,
+  handleGetConversation,
+  handleListClinicStaff,
+  handleListConversations,
+  handleMarkConversationRead,
+  handleSendMessage,
+  handleSuggestQuickReplies,
+  handleUpdateConversation,
+} from '../../../../api/generated/portal/msw.gen';
 
 vi.mock('../../../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },
@@ -47,8 +57,8 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
     patches = [];
     reads = 0;
     server.use(
-      http.get('/api/v1/clinics/:slug/staff', () => HttpResponse.json(team.filter((m) => m.isActive))),
-      http.get('/api/v1/conversations', ({ request }) => {
+      handleListClinicStaff(() => HttpResponse.json(team.filter((m) => m.isActive))),
+      handleListConversations(({ request }) => {
         const query = new URL(request.url).searchParams;
         queries.push(query);
         const rows: Conversation[] = [
@@ -61,25 +71,25 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
         ];
         return HttpResponse.json(query.get('status') === 'closed' ? [] : rows);
       }),
-      http.get('/api/v1/conversations/:id', () => HttpResponse.json(current)),
-      http.post('/api/v1/conversations/:id/read', () => {
+      handleGetConversation(() => HttpResponse.json(current)),
+      handleMarkConversationRead(() => {
         reads++;
         current = { ...current, conversation: { ...current.conversation, unread: false } };
         return HttpResponse.json({ count: 0 });
       }),
-      http.post('/api/v1/conversations/:id/messages', async ({ request }) => {
+      handleSendMessage(async ({ request }) => {
         const body = ((await request.json()) as { body: string }).body;
         sent.push(body);
         current = { ...current, messages: [...current.messages, { ...clinicReply, body }] };
         return HttpResponse.json(current.messages, { status: 201 });
       }),
-      http.post('/api/v1/conversations/:id/draft-reply', () =>
+      handleDraftConversationReply(() =>
         HttpResponse.json({ draft: 'Head shaking can mean the ear is still sore. Book a recheck. Ann' }),
       ),
-      http.post('/api/v1/conversations/:id/quick-replies', () =>
+      handleSuggestQuickReplies(() =>
         HttpResponse.json({ suggestions: ['Could you send a photo of the ear?'] }),
       ),
-      http.patch('/api/v1/conversations/:id', async ({ request }) => {
+      handleUpdateConversation(async ({ request }) => {
         const body = (await request.json()) as {
           status?: 'open' | 'closed';
           assignedVetUserId?: string | null;
@@ -168,7 +178,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
       [chatMessage('m1')],
     );
     server.use(
-      http.get('/api/v1/conversations', () =>
+      handleListConversations(() =>
         HttpResponse.json([
           current.conversation,
           conversation(OTHER_CONVERSATION_ID, {
@@ -207,10 +217,10 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
 
   it('shows the send and draft errors in the composer', async () => {
     server.use(
-      http.post('/api/v1/conversations/:id/messages', () =>
+      handleSendMessage(() =>
         HttpResponse.json({ error: { code: 'X', message: 'Too long' } }, { status: 400 }),
       ),
-      http.post('/api/v1/conversations/:id/draft-reply', () => HttpResponse.error()),
+      handleDraftConversationReply(() => HttpResponse.error()),
     );
     const { user } = renderRoute(null, {
       route: `/clinic/inbox/${toShortId(CONVERSATION_ID)}`,
@@ -237,9 +247,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
 
   it('offers a retry when a thread fails to load', async () => {
     server.use(
-      http.get('/api/v1/conversations/:id', () =>
-        HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
-      ),
+      handleGetConversation(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
     );
     renderRoute(null, { route: `/clinic/inbox/${toShortId(CONVERSATION_ID)}`, routes: ROUTES });
     expect(await screen.findByText('This conversation could not be loaded.')).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { InvoiceDetailResponse } from '../../../../api/generated/billing';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -8,6 +8,13 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { invoiceDetail, priceList } from '../../../../test-utils/vet-fixtures';
 import { InvoiceView } from './InvoiceView';
+import {
+  handleAddInvoiceLine,
+  handleGetPriceList,
+  handleIssueInvoice,
+  handleRemoveInvoiceLine,
+  handleVoidInvoice,
+} from '../../../../api/generated/billing/msw.gen';
 
 const INVOICE_ID = 'e0000000-0000-4000-8000-000000000001';
 
@@ -26,20 +33,20 @@ describe('InvoiceView', () => {
     voided = 0;
     setSession('tok', vetUser);
     server.use(
-      http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
-      http.post('/api/billing/invoices/:id/lines', async ({ request }) => {
+      handleGetPriceList(() => HttpResponse.json(priceList)),
+      handleAddInvoiceLine(async ({ request }) => {
         added.push(await request.json());
         return HttpResponse.json(invoiceDetail(INVOICE_ID));
       }),
-      http.delete('/api/billing/invoices/:id/lines/:lineId', ({ params }) => {
+      handleRemoveInvoiceLine(({ params }) => {
         removed.push(String(params['lineId']));
         return HttpResponse.json(invoiceDetail(INVOICE_ID));
       }),
-      http.post('/api/billing/invoices/:id/issue', () => {
+      handleIssueInvoice(() => {
         issued++;
         return HttpResponse.json(invoiceDetail(INVOICE_ID, { status: 'issued' }));
       }),
-      http.post('/api/billing/invoices/:id/void', () => {
+      handleVoidInvoice(() => {
         voided++;
         return HttpResponse.json(invoiceDetail(INVOICE_ID, { status: 'void' }));
       }),
@@ -99,7 +106,7 @@ describe('InvoiceView', () => {
 
   it('shows the server message when issuing fails and lets it be dismissed', async () => {
     server.use(
-      http.post('/api/billing/invoices/:id/issue', () =>
+      handleIssueInvoice(() =>
         HttpResponse.json({ title: 'Conflict', detail: 'Invoice has no lines' }, { status: 409 }),
       ),
     );

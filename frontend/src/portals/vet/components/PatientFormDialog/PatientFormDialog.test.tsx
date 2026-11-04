@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AddClientBody, Client, CreatePatientBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -8,6 +8,11 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { patient } from '../../../../test-utils/vet-fixtures';
 import { PatientFormDialog } from './PatientFormDialog';
+import {
+  handleAddClient,
+  handleCreatePatient,
+  handleListClients,
+} from '../../../../api/generated/portal/msw.gen';
 
 const mia: Client = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -47,14 +52,14 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     patientResponse = () =>
       HttpResponse.json(patient('d0000000-0000-4000-8000-000000000009', { name: 'Bo' }), { status: 201 });
     server.use(
-      http.get('/api/v1/clients', () => HttpResponse.json([linda, mia])),
-      http.post('/api/v1/clients', async ({ request }) => {
+      handleListClients(() => HttpResponse.json([linda, mia])),
+      handleAddClient(async ({ request }) => {
         const body = (await request.json()) as AddClientBody;
         clientPosts.push(body);
         if (body.email === mia.email) return conflict('email', 'Already registered at this clinic');
         return HttpResponse.json({ ...linda, ...body, id: linda.id }, { status: 201 });
       }),
-      http.post('/api/v1/patients', async ({ request }) => {
+      handleCreatePatient(async ({ request }) => {
         patientPosts.push((await request.json()) as CreatePatientBody);
         return patientResponse();
       }),

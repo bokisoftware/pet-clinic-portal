@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConversationDetail, StartConversationBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -16,6 +16,15 @@ import { server } from '../../../../test-utils/msw';
 import { maxPet, pepperPet } from '../../../../test-utils/owner-fixtures';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { MessagesPage } from './MessagesPage';
+import {
+  handleGetClinic,
+  handleGetConversation,
+  handleListConversations,
+  handleListPets,
+  handleMarkConversationRead,
+  handleStartConversation,
+  handleSuggestQuickReplies,
+} from '../../../../api/generated/portal/msw.gen';
 
 vi.mock('../../../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },
@@ -54,15 +63,15 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
       [chatMessage('m1'), clinicReply],
     );
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/pets', () => HttpResponse.json([maxPet, pepperPet])),
-      http.get('/api/v1/conversations', () => HttpResponse.json([current.conversation])),
-      http.get('/api/v1/conversations/:id', () => HttpResponse.json(current)),
-      http.post('/api/v1/conversations/:id/read', () => HttpResponse.json({ count: 0 })),
-      http.post('/api/v1/conversations/:id/quick-replies', () =>
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleListPets(() => HttpResponse.json([maxPet, pepperPet])),
+      handleListConversations(() => HttpResponse.json([current.conversation])),
+      handleGetConversation(() => HttpResponse.json(current)),
+      handleMarkConversationRead(() => HttpResponse.json({ count: 0 })),
+      handleSuggestQuickReplies(() =>
         HttpResponse.json({ suggestions: ['Thank you, that helps.', 'Should I book a visit?'] }),
       ),
-      http.post('/api/v1/conversations', async ({ request }) => {
+      handleStartConversation(async ({ request }) => {
         const body = (await request.json()) as StartConversationBody;
         started.push(body);
         return HttpResponse.json(detail(conversation(CONVERSATION_ID, { subject: body.subject }), []), {
@@ -116,12 +125,12 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
   });
 
   it('shows an empty inbox and a failed load', async () => {
-    server.use(http.get('/api/v1/conversations', () => HttpResponse.json([])));
+    server.use(handleListConversations(() => HttpResponse.json([])));
     renderRoute(null, { route: '/portal/north-paws/messages', routes: ROUTES });
     expect(await screen.findByTestId('conversation-list-empty')).toHaveTextContent('No messages yet');
     cleanup();
     server.use(
-      http.get('/api/v1/conversations', () =>
+      handleListConversations(() =>
         HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
       ),
     );

@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
 import type {
@@ -24,6 +24,26 @@ import {
   priceList,
 } from '../../../../test-utils/vet-fixtures';
 import { AppointmentPage } from './AppointmentPage';
+import {
+  handleCreateRecord,
+  handleDraftHomeCare,
+  handleGetAppointment,
+  handleGetAppointmentBrief,
+  handleGetAppointmentSynopsis,
+  handleGetClinic,
+  handleGetPatient,
+  handleMarkAppointmentNoShow,
+  handleRefineNotes,
+  handleStructureVisitNotes,
+  handleCancelAppointment,
+  handleCompleteAppointment,
+  handleConfirmAppointment,
+} from '../../../../api/generated/portal/msw.gen';
+import {
+  handleGetInvoice,
+  handleGetPriceList,
+  handleListInvoices,
+} from '../../../../api/generated/billing/msw.gen';
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
 const PATH = '/clinic/appointments/:appointmentId';
@@ -72,12 +92,12 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
   }
 
   function action(name: string, status: Appointment['status']) {
-    return http.post(`/api/v1/appointments/:id/${name}`, async ({ request }) => {
+    return async ({ request }: { request: Request }) => {
       const text = await request.text();
       posted.push({ action: name, body: text ? JSON.parse(text) : null });
       current = { ...current, status };
       return HttpResponse.json(current);
-    });
+    };
   }
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -96,18 +116,16 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
       reason: 'Limping',
     });
     server.use(
-      http.get('/api/v1/clinics/:slug', () => HttpResponse.json(clinic)),
-      http.get('/api/v1/appointments/:id', () => HttpResponse.json(current)),
-      http.get('/api/v1/appointments/:id/brief', () => HttpResponse.json(brief(current))),
-      http.get('/api/v1/appointments/:id/synopsis', () =>
-        HttpResponse.json({ lines: ['Healthy adult dog'] }),
-      ),
-      http.get('/api/v1/patients/:id', () => HttpResponse.json(patient(PET_ID))),
-      action('confirm', 'confirmed'),
-      action('complete', 'completed'),
-      action('no-show', 'no_show'),
-      action('cancel', 'cancelled'),
-      http.post('/api/v1/pets/:id/visit-notes/structure', () => {
+      handleGetClinic(() => HttpResponse.json(clinic)),
+      handleGetAppointment(() => HttpResponse.json(current)),
+      handleGetAppointmentBrief(() => HttpResponse.json(brief(current))),
+      handleGetAppointmentSynopsis(() => HttpResponse.json({ lines: ['Healthy adult dog'] })),
+      handleGetPatient(() => HttpResponse.json(patient(PET_ID))),
+      handleConfirmAppointment(action('confirm', 'confirmed')),
+      handleCompleteAppointment(action('complete', 'completed')),
+      handleMarkAppointmentNoShow(action('no-show', 'no_show')),
+      handleCancelAppointment(action('cancel', 'cancelled')),
+      handleStructureVisitNotes(() => {
         const draft: VisitData = {
           diagnosis: 'Soft tissue strain',
           medications: [{ name: 'Meloxicam', dosage: '0.5 ml daily', durationDays: 5 }],
@@ -115,16 +133,14 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
         };
         return HttpResponse.json(draft);
       }),
-      http.post('/api/v1/pets/:id/records', async ({ request }) => {
+      handleCreateRecord(async ({ request }) => {
         const body = (await request.json()) as Partial<PetRecord>;
         posted.push({ action: 'record', body });
         return HttpResponse.json({ ...brief(current).lastRecords[0]!, ...body }, { status: 201 });
       }),
-      http.get('/api/billing/invoices', () => HttpResponse.json(invoicePage(invoices))),
-      http.get('/api/billing/invoices/:id', ({ params }) =>
-        HttpResponse.json(invoiceDetail(String(params['id']))),
-      ),
-      http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
+      handleListInvoices(() => HttpResponse.json(invoicePage(invoices))),
+      handleGetInvoice(({ params }) => HttpResponse.json(invoiceDetail(String(params['id'])))),
+      handleGetPriceList(() => HttpResponse.json(priceList)),
     );
   });
   afterEach(() => {
@@ -167,7 +183,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
   it('lets the assigned vet complete a confirmed visit and shows the server error on a failed no-show', async () => {
     current = { ...current, status: 'confirmed' };
     server.use(
-      http.post('/api/v1/appointments/:id/no-show', () =>
+      handleMarkAppointmentNoShow(() =>
         HttpResponse.json(
           { error: { code: 'TOO_EARLY', message: 'The visit has not started yet' } },
           { status: 409 },
@@ -194,7 +210,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
   it('refines quick notes with AI and saves them as a note record', async () => {
     current = { ...current, status: 'confirmed' };
     server.use(
-      http.post('/api/v1/pets/:id/notes/refine', async ({ request }) => {
+      handleRefineNotes(async ({ request }) => {
         const body = (await request.json()) as { notes: string; format: string };
         return HttpResponse.json({ refined: `Refined (${body.format}): ${body.notes}` });
       }),
@@ -263,7 +279,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
   it('drafts home-care instructions from the visit, lets the vet edit them and sends them as a note', async () => {
     current = { ...current, status: 'completed' };
     server.use(
-      http.post('/api/v1/appointments/:id/home-care/draft', () =>
+      handleDraftHomeCare(() =>
         HttpResponse.json({
           text: 'Home care after the visit on 17 June 2026:\n\nWhat we found\nA sore left ear.\n\nMedicines and how to give them\nSurolan: 3 drops twice daily for 7 days.',
         }),
@@ -290,7 +306,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
   it('lets the vet write the home-care note by hand when the draft fails, and hides the button before completion', async () => {
     current = { ...current, status: 'completed' };
     server.use(
-      http.post('/api/v1/appointments/:id/home-care/draft', () =>
+      handleDraftHomeCare(() =>
         HttpResponse.json(
           { error: { code: 'UPSTREAM', message: 'The model is unavailable' } },
           { status: 502 },
@@ -321,7 +337,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
 
   it('offers a retry when the appointment cannot be loaded', async () => {
     server.use(
-      http.get('/api/v1/appointments/:id', () =>
+      handleGetAppointment(() =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Missing' } }, { status: 404 }),
       ),
     );

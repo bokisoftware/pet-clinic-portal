@@ -1,11 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
 import { server } from '../../../test-utils/msw';
 import { renderWithProviders } from '../../../test-utils/render';
 import { RoleGate } from './RoleGate';
+import { handleLogOut, handleSwitchRole } from '../../../api/generated/portal/msw.gen';
 
 const owner = {
   id: 'u1',
@@ -75,7 +76,7 @@ describe('RoleGate', () => {
   it("logs out and redirects when the URL's clinic is not the token's clinic", async () => {
     let logoutCalls = 0;
     server.use(
-      http.post('/api/v1/auth/logout', () => {
+      handleLogOut(() => {
         logoutCalls++;
         return HttpResponse.json({ ok: true });
       }),
@@ -89,7 +90,7 @@ describe('RoleGate', () => {
 
   it('switches a vet who is also an admin into the admin role when they open an admin page', async () => {
     server.use(
-      http.post('/api/v1/auth/role', () =>
+      handleSwitchRole(() =>
         HttpResponse.json({
           accessToken: 'admin',
           user: { ...owner, role: 'admin', roles: ['vet', 'admin'], clinicSlug: null },
@@ -103,10 +104,10 @@ describe('RoleGate', () => {
 
   it('logs out when the role switch is refused', async () => {
     server.use(
-      http.post('/api/v1/auth/role', () =>
+      handleSwitchRole(() =>
         HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
       ),
-      http.post('/api/v1/auth/logout', () => HttpResponse.json({ ok: true })),
+      handleLogOut(() => HttpResponse.json({ ok: true })),
     );
     setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] });
     renderAt('/admin/clinics');
