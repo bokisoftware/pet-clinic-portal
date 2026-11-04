@@ -178,7 +178,7 @@ in-process SMTP server; the api's side of the contract is tested in
 
 `openapi.json` is checked by an integration test against the document the service serves;
 `UPDATE_OPENAPI=1 dotnet test tests/Campaigns.IntegrationTests --filter OpenApi_document` (or
-`make campaigns-openapi` from the root) rewrites it, then `make client` regenerates
-`frontend/src/api/campaigns.generated.ts`.
+`make openapi-campaigns` from the root) rewrites it; `make contract` from the root exports all five
+documents and regenerates the web client.
 
 New migrations: `./add-migration.sh <Name>`.

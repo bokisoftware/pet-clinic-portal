@@ -28,21 +28,23 @@ by hand in the frontend.
   `frontend/src/api/generated/<service>/` (`portal`, `billing`, `campaigns`, `insights`,
   `documents`) with: the TypeScript plugin with enums emitted as runtime JavaScript objects, the
   SDK with the fetch client, the `@tanstack/react-query` plugin (query options, query keys, mutation
-  options), the `zod` plugin, and MSW handlers (Hey API's MSW plugin if the installed version has
-  one; otherwise a generator script under `frontend/scripts/` that emits typed handlers per
-  operation from the same documents into the same folder). Generated files are committed and never
-  edited.
+  options), the `zod` plugin, the `@faker-js/faker` plugin and the `msw` plugin. Generated files
+  are committed and never edited; `frontend/scripts/finish-generated.mjs` marks the generator's
+  runtime files unchecked because they do not compile under `exactOptionalPropertyTypes`.
 - `frontend/src/api/` keeps only: the generated folders, one `client.ts` that configures the five
   generated clients (base URL, credentials, the auth interceptor with token refresh, error
   unwrapping), and the query client setup. `hooks/`, `types.ts` and the per-service wrapper files
   are deleted.
-- Components call the generated query and mutation options with `useQuery`, `useMutation`,
-  `useQueries` and `useSuspenseQuery` directly. Cache invalidation uses the generated query keys.
-  Logic that combines several calls lives in a plain function next to the component that needs it,
-  in that component's folder.
-- Forms validate with the generated Zod schemas through `@hookform/resolvers/zod`; form-only fields
-  (a repeated password, a toggle) extend the generated schema in the component's `.types.ts`.
-- Enum lists (species, record kinds, statuses, weekdays) come from the generated enum objects.
+- Components call the generated query and mutation options with `useQuery`, `useMutation` and
+  `useQueries` directly. A successful mutation refreshes the server data on screen
+  (`src/api/queryClient.ts`); targeted invalidation uses the generated query keys. Logic that
+  combines several calls lives in a plain function next to the component that needs it, or in
+  `src/lib` when two portals share it.
+- Forms validate with the generated Zod schemas: `src/lib/bodyResolver.ts` maps the form's values
+  to the request body and validates that, with one set of plain messages. Form-only checks (a
+  repeated password) extend the generated schema. Bodies whose document carries no limits (the
+  price list) keep their form rules.
+- Enum lists (species, sexes, record kinds, statuses) come from the generated enum objects.
   Label and colour maps are typed `Record<GeneratedEnum, …>` so a new value fails the typecheck.
 - Web tests mock the network with the generated MSW handlers and generated example data, overriding
   only what a test asserts on.
@@ -66,5 +68,6 @@ by hand in the frontend.
   pre-push hook runs it.
 - During `make up`, a dev-only watcher regenerates the document and the generated client of a
   backend when its source changes, so the dev app on 7401 sees new endpoints without a manual step.
-- A check in `make check` fails when frontend code declares a list of enum values or re-declares an
-  API type by hand.
+- `pnpm lint` (part of `make check`) fails when frontend code copies all values of an api enum
+  (`scripts/check-contract-copies.mjs`), and ESLint rejects type declarations outside `.types.ts`
+  files.

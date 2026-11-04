@@ -110,6 +110,19 @@ services:
       timeout: 3s
       retries: 40
 
+  openapi-watch:
+    profiles: [dev]
+    build: { context: ./backend, target: dev }
+    <<: *backend-env
+    environment:
+      NODE_ENV: development
+    command: ["pnpm", "exec", "tsx", "watch", "--clear-screen=false", "src/openapi-export.ts"]
+
+  client-watch:
+    profiles: [dev]
+    build: { context: ./frontend, target: dev }
+    command: ["node", "scripts/watch-contract.mjs"]
+
   web-dev:
     profiles: [dev]
     build: { context: ./frontend, target: dev }

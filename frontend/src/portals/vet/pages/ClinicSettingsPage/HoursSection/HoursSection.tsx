@@ -33,12 +33,17 @@ export function toHoursValues(hours: OpeningHours): Values {
 }
 
 export function toOpeningHours(values: Values): OpeningHours {
-  const hours = {} as OpeningHours;
-  for (const [day] of WEEK) {
-    const value = values[day];
-    hours[day] = value.open ? { open: value.from, close: value.to } : null;
-  }
-  return hours;
+  const day = (key: keyof OpeningHours) =>
+    values[key].open ? { open: values[key].from, close: values[key].to } : null;
+  return {
+    mon: day('mon'),
+    tue: day('tue'),
+    wed: day('wed'),
+    thu: day('thu'),
+    fri: day('fri'),
+    sat: day('sat'),
+    sun: day('sun'),
+  };
 }
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {

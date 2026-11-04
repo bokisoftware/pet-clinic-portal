@@ -112,8 +112,8 @@ make check
 `MAX_PROMPT_CHARS` (12000) characters from a PDF and sends the same number to the model; both come
 from `records_import/limits.py`. Contract tests read the JSON
 Schemas from `../../contracts/events`. After changing a route or a response model, run `make openapi`
-to rewrite `openapi.json` through `src/insights/openapi_export.py` (a test fails while it is stale),
-then regenerate the frontend client with `make client` from the repo root. Response models extend
+to rewrite `openapi.json` through `src/insights/openapi_export.py` (a test fails while it is stale);
+then `make contract` from the repo root exports it and regenerates the web client. Response models extend
 `CamelModel` in `src/insights/api/schemas.py`, so JSON fields are camelCase.
 
 ## Retrieval evaluation

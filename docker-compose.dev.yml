@@ -58,6 +58,12 @@ services:
       - "${BIND_ADDR:-127.0.0.1}:${API_DEV_PORT:-7402}:3000"
       - "127.0.0.1:${INSPECT_PORT:-7403}:9229"
 
+  openapi-watch:
+    <<: *api-dev-volumes
+
+  client-watch:
+    <<: *web-dev-volumes
+
   web-dev:
     <<: *web-dev-volumes
     ports:
@@ -68,7 +74,6 @@ services:
       VITE_CAMPAIGNS_PROXY: "http://campaigns:8080"
       VITE_INSIGHTS_PROXY: "http://insights:8000"
       VITE_DOCUMENTS_PROXY: "http://documents:8000"
-      VITE_DEMO_ADMIN: "true"
       VITE_HMR_CLIENT_PORT: "${WEB_DEV_PORT:-7401}"
 
   migrate:
@@ -85,7 +90,6 @@ services:
     build: { target: dev }
     <<: *web-dev-volumes
     environment:
-      VITE_DEMO_ADMIN: "true"
 
   campaigns:
     environment:

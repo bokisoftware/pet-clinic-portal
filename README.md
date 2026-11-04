@@ -27,6 +27,7 @@ show how the seams are cut and tested, not because the load demands them.
 |---|---|
 | TypeScript api | `backend/src/app.ts` (wiring), `backend/src/services/appointments.service.ts`, `backend/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
+| Web contract | `frontend/openapi-ts.config.ts`, `frontend/src/api/client.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADR 0027 |
 | .NET billing | `services/billing/src/Billing.Api/Application/Handlers/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs` |
 | .NET campaigns | `services/campaigns/src/Campaigns.Api/Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
@@ -205,8 +206,9 @@ The next `make up` or `make serve` runs `make seed-campaigns` (three campaigns p
 one per sandbox, with opens, clicks and reads) and `make seed-documents` (lab results, X-ray
 reports and vaccination certificates for the fixed accounts' pets, rendered from their visits).
 `make seed-report` prints what each clinic, vet and fixed account then holds.
-The login pages have a "Try a demo account" button (`VITE_DEMO_ACCOUNTS=false` hides it; the admin
-entry appears only with `VITE_DEMO_ADMIN=true`, which the dev stack sets). Every seeded password
+The login pages have a "Try a demo account" button listing the accounts the api returns from
+`GET /api/v1/demo/accounts`: none when `DEMO_ACCOUNTS=false`, and the admin only with
+`DEMO_ADMIN_ACCOUNT=true`, which the dev stack sets. Every seeded password
 is `Passw0rd!`; sandbox users get a random password at every seed, so a sandbox is reached only
 through Try the demo.
 
@@ -386,7 +388,7 @@ latest file. Contains public sector information licensed under the Open Governme
 
 | Command | What |
 |---|---|
-| `make check` | typecheck, lint (ESLint, Stylelint, Prettier), layer rules (dependency-cruiser), component structure, the audit script, api and web unit tests |
+| `make check` | a stale-contract check, typecheck, lint (ESLint, Stylelint, Prettier, types only in `.types.ts`, no copied enum values), layer rules (dependency-cruiser), component structure, the audit script, api and web unit tests |
 | `make test-int` | api integration tests against a disposable Postgres, including the outbox triggers validated against the event schemas |
 | `make test-e2e` | Playwright against the production images of the api and web with demo mode on and the fake AI provider: desktop and phone specs, axe accessibility checks on every main page at both sizes (serious and critical findings fail), screenshot comparisons at 1440 and 390 px, and the geometry gate (`tests/layout/`) at desktop and phone size with normal and 10% larger fonts; Kafka, billing, campaigns, insights and documents are not in that stack, so specs that need billing mock it |
 | `make test-e2e-platform` | Playwright against the whole platform (Kafka, billing, campaigns with Mailpit, insights, documents, a stub model): a visit becomes an invoice the owner pays, uploads and PDFs, records import from the sample letter |
@@ -413,18 +415,18 @@ Run `make help` for the full list.
 
 | Command | Does |
 |---|---|
-| `make up` / `make dev-stop` | start or stop the dev app (`api-dev`, `web-dev`) next to the production build |
+| `make up` / `make dev-stop` | start or stop the dev app (`api-dev`, `web-dev` and the two contract watchers) next to the production build |
 | `make serve` / `make serve-app` | start the production build; rebuild only its api and web |
 | `make down` / `make logs` | stop everything; follow both apis and both web apps |
 | `make reset` | drop the databases and Kafka, migrate, seed |
 | `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration |
-| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, campaigns, insights and documents (`make -C services/insights openapi`, `make -C services/documents openapi` or `make campaigns-openapi` first after changing that service) |
+| `make contract` / `make contract-check` | export the five OpenAPI documents and regenerate the web client with Hey API; fail when either differs from what is committed (the first step of `make check`) |
+| `make openapi` / `make client` | the two halves of `make contract`: export the documents in containers; regenerate `frontend/src/api/generated` |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
 | `make demo-reset` / `make demo-assets` | the demo reset (`make mail-clear`, `make reset`, then `make serve`, which seeds the campaigns); render the sample referral letter offered for records import |
 | `make seed-campaigns` | seed the demo campaigns into the running campaigns service (`make up` and `make serve` run it; clinics that already have campaigns are skipped) |
 | `make mail` / `make mail-clear` | print the Mailpit UI address; delete every message in Mailpit (with `MAILPIT_UI_AUTH` when set) |
-| `make campaigns-openapi` | rewrite `services/campaigns/openapi.json` from the service (needs the .NET 10 SDK and Docker) |
 | `make seedgen` / `make meddata` | regenerate the seed data; rebuild the medication list |
 | `make lock` / `make clean-deps` | regenerate lockfiles; drop the `node_modules` volumes after a lockfile change |
 

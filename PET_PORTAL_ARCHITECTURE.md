@@ -44,7 +44,7 @@ The codebase is also a teaching codebase: conventional layering, explicit over c
 | Containers | Docker + Docker Compose | everything runs in containers: API, Postgres, migrations, seed, tests, lint, typecheck, audits. See section 19 |
 | AI provider | behind an interface; adapters `fake`, `openai-compatible`, `openrouter` | local models in Docker by default (ADR 0012), OpenRouter by configuration (ADR 0022) |
 
-Frontend: React 19, Vite, TypeScript, React Router, TanStack Query, MUI v7 (path imports, CSS-variables theme), react-hook-form, `openapi-typescript` + `openapi-fetch` for the generated clients, `socket.io-client`, `short-uuid`, Vitest + Testing Library + MSW.
+Frontend: React 19, Vite, TypeScript, React Router, TanStack Query, MUI v7 (path imports, CSS-variables theme), react-hook-form, Hey API (`@hey-api/openapi-ts`) for the generated contract (types, SDK, TanStack Query options, Zod schemas, MSW handlers; ADR 0027), `socket.io-client`, `short-uuid`, Vitest + Testing Library + MSW.
 
 Services: billing and campaigns are .NET 10 (ASP.NET Core minimal API, EF Core, Npgsql, Confluent.Kafka); insights and documents are Python 3.12 (FastAPI, SQLAlchemy, Alembic, aiokafka) and share `services/shared`.
 
@@ -164,10 +164,11 @@ frontend/
     components/               shared components (AppShell, NotificationBell, FormSheet, SaveBar, DataTable,
                               PageHeader, ObjectHeader, MessagingWorkspace, PortalTour, DemoBanner, ...)
     api/
-      client.generated.ts     from backend/openapi.json
-      billing.generated.ts, campaigns.generated.ts, insights.generated.ts, documents.generated.ts
-      client.ts, billing.ts, ...   openapi-fetch instances with the auth middleware
-      hooks/                  TanStack Query wrappers, one file per area
+      generated/<service>/    Hey API output per backend (portal, billing, campaigns, insights, documents):
+                              types.gen.ts, sdk.gen.ts, @tanstack/react-query.gen.ts, zod.gen.ts,
+                              msw.gen.ts, @faker-js/; committed, never edited
+      client.ts               configures the five generated clients (token, refresh, ApiError)
+      queryClient.ts          the query client; a successful mutation refreshes the data on screen
     auth/                     store.ts (access token in memory, refresh via cookie), useAuth.ts
     realtime/                 socket.ts, useNotifications.ts, notificationLink.ts
     lib/                      pure helpers (ids, pets, clinic, regional formats, records, tours, ...)
@@ -761,9 +762,9 @@ Enforced by ESLint, Stylelint and `scripts/check-components.mjs`, all part of `m
 16. Responsive rules are media queries in the same CSS file. Every page works at 390 px: below 720 px the `AppShell` sidebar becomes a drawer opened from a top bar, forms open as full-screen `FormSheet` pages, tables sit in a `TableContainer` with the global `table-scroll` class, and running text is capped at 72ch (`.measure`).
 
 ### 18.4 Data and state
-17. Components never call `fetch` or a generated client directly; they use hooks in `api/hooks/`, which wrap `openapi-fetch` with TanStack Query. `scripts/audit.sh` fails on `fetch(` outside `src/api/`.
+17. Components call the generated TanStack Query options and mutations (`api/generated/<service>/@tanstack/react-query.gen.ts`) with `useQuery` and `useMutation`, and the generated SDK for one-off calls. Nothing calls `fetch` for api data; `scripts/audit.sh` fails on `fetch(` outside `src/api/` (the sample-letter loader in `lib/demoAssets.ts` reads a static file). Types of api data come only from `api/generated`; every other type lives in a `.types.ts` file next to its module (ESLint enforces it).
 18. Server state lives in TanStack Query, auth in `auth/store.ts`, everything else in local component state.
-19. Forms: react-hook-form with MUI inputs. The API is the authority: `details` from an error response are shown field by field. Settings forms use the `SaveBar` (dirty tracking, discard, a guard when leaving with unsaved changes).
+19. Forms: react-hook-form with MUI inputs, validated against the generated Zod schema of their request body (`lib/bodyResolver.ts`). The API is the authority: `details` from an error response are shown field by field. Settings forms use the `SaveBar` (dirty tracking, discard, a guard when leaving with unsaved changes).
 20. Every page renders `LoadingState` while pending and `ErrorState` on error.
 
 ### 18.5 Testability
@@ -815,7 +816,7 @@ Nothing is run on the host except `docker`, `docker compose`, `make` and `git`. 
 up / serve / serve-app / down / dev-stop     dev app next to the production images; serve on the tailnet
 reset / migrate / generate / seed            database lifecycle
 logs / shell-api / shell-web / build / ai-up / ai-down
-openapi / client / openapi-check / client-check / campaigns-openapi
+contract / contract-check / openapi / client (openapi-check, client-check and campaigns-openapi are aliases)
 job-vaccination-reminders / job-appointment-reminders / reindex-knowledge
 test / test-int / test-web / test-e2e / test-e2e-platform / test-e2e-layout / test-e2e-snapshots / test-all
 typecheck / lint / depcruise / components / audit / check / format / coverage / hooks / ui-tour
@@ -828,7 +829,7 @@ lock / lock-api / lock-web / lock-e2e / clean-deps
 `make help` prints every target with its description. `make up` starts the shared services only if they are not running. Restart the API or web of the running production stack with `make serve-app`, which keeps the AI, demo, telemetry and errors overrides.
 
 ### Client generation contract
-`backend/openapi.json` and the service OpenAPI documents are committed. `make openapi-check` regenerates the backend document and fails if it differs; `make client-check` does the same for the generated frontend clients. A change to the API ships with both files regenerated.
+`backend/openapi.json`, the four service OpenAPI documents and `frontend/src/api/generated` are committed. `make contract` exports the five documents in containers and regenerates the client with Hey API; `make contract-check` does the same and fails when anything differs, as the first step of `make check`. During `make up`, `openapi-watch` rewrites `backend/openapi.json` on every api save and `client-watch` regenerates the portal client from it. ADR 0027.
 
 ### Kubernetes and Podman
 `deploy/k8s` (kustomize) runs the stack in a kind cluster with ingress-nginx (`make kube-up`, `http://petportal.localtest.me:18080`); `make kube-check` renders and validates the overlays. `deploy/podman` runs it as one pod with `podman kube play` (`make podman-up`, `http://localhost:8088`). ADR 0018.

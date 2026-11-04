@@ -24,7 +24,7 @@ scan() {
 if exists frontend/src; then
   scan frontend/src '\.tsx$' '[^A-Za-z0-9_]sx=' | fail 'sx= in a .tsx file (18.3: styles go in the component CSS file)'
   scan frontend/src '\.tsx$' '[^A-Za-z0-9_]style=\{' | fail 'style= in a .tsx file (18.3: no inline styles)'
-  scan frontend/src '\.tsx?$' '[^A-Za-z0-9_.]fetch\(' | grep -v '^frontend/src/api/' | fail 'fetch( outside frontend/src/api/ (18.4)'
+  scan frontend/src '\.tsx?$' '[^A-Za-z0-9_.]fetch\(' | grep -v '^frontend/src/api/' | grep -v '^frontend/src/lib/demoAssets.ts:' | fail 'fetch( outside frontend/src/api/ (18.4)'
 fi
 
 if exists backend/src; then

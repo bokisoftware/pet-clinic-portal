@@ -52,9 +52,16 @@ export function toValues(clinic: Clinic | undefined): ClinicFormValues {
 }
 
 export function toOpeningHours(hours: Record<Day, HoursValue>): OpeningHours {
-  const out = {} as OpeningHours;
-  for (const d of DAYS) out[d] = hours[d].open ? { open: hours[d].from, close: hours[d].to } : null;
-  return out;
+  const day = (d: Day) => (hours[d].open ? { open: hours[d].from, close: hours[d].to } : null);
+  return {
+    mon: day('mon'),
+    tue: day('tue'),
+    wed: day('wed'),
+    thu: day('thu'),
+    fri: day('fri'),
+    sat: day('sat'),
+    sun: day('sun'),
+  };
 }
 
 export function toClinicInput(v: ClinicFormValues): CreateClinicBody {

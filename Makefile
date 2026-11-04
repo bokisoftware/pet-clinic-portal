@@ -47,7 +47,7 @@ up: backend/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d --no-recreate $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d --no-recreate $(ERRORS_SERVICES))
 	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank
-	$(COMPOSE_DEV) --profile dev up --build -d api-dev web-dev
+	$(COMPOSE_DEV) --profile dev up --build -d api-dev web-dev openapi-watch client-watch
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
 	@echo "dev web: http://localhost:$${WEB_DEV_PORT:-7401}  dev api: http://localhost:$${API_DEV_PORT:-7402}  (make serve keeps running on WEB_PORT)"
@@ -66,8 +66,8 @@ serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0
 down: ## stop everything, the production app and the dev app
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform --profile dev down --remove-orphans
 
-dev-stop: ## stop only the dev app (api-dev, web-dev); make serve and the shared services keep running
-	$(COMPOSE_DEV) --profile dev stop api-dev web-dev
+dev-stop: ## stop only the dev app (api-dev, web-dev and the contract watchers); make serve and the shared services keep running
+	$(COMPOSE_DEV) --profile dev stop api-dev web-dev openapi-watch client-watch
 
 reset: backend/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events; the next make up or make serve seeds the demo campaigns and files)
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans

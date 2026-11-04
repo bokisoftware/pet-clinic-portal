@@ -1,7 +1,17 @@
 # web
 
-React 19, MUI 7, TanStack Query, React Router, a typed `openapi-fetch` client generated from each
-service's OpenAPI document (`src/api/*.generated.ts`), served by nginx in production.
+React 19, MUI 7, TanStack Query, React Router and react-hook-form, served by nginx in production.
+
+**The contract is generated (ADR 0027).** Hey API reads the OpenAPI document of each backend and
+writes `src/api/generated/<service>/` (`portal`, `billing`, `campaigns`, `insights`,
+`documents`): the types with enums as runtime objects, the SDK, TanStack Query options, keys and
+mutations, Zod schemas, faker data and MSW handlers. Components call those options with
+`useQuery` and `useMutation` directly; a successful mutation refreshes the server data on screen.
+`src/api/client.ts` configures the five clients (base URL, bearer token, refresh and retry after a
+401, one `ApiError`). Forms validate their request body with the generated Zod schema through
+`src/lib/bodyResolver.ts`, and tests mock the network with the generated MSW handlers. Every type
+that is not generated lives in a `.types.ts` file next to the module that uses it; ESLint enforces
+it, and `pnpm lint` fails on a hand-typed copy of an api enum.
 
 **Three portals in one app:** pet owners under `/portal/<clinic>`, clinic staff under `/clinic`,
 administrators under `/admin` (`src/portals/`). The public pages (sign-in, sign-up, owner
@@ -57,8 +67,7 @@ is already filled in), counts the recipients of a new campaign through
 `POST /api/campaigns/v1/audience-preview` and saves the audience of a saved one on its own, both
 half a second after it changes, so the recipient count and sample stay live, previews the
 email and the notification, sends a test to the signed-in user, and sends now or schedules within
-90 days. The campaigns service (`src/api/campaigns.ts`, `src/api/hooks/useCampaigns.ts`) answers
-with problem details; `lib/campaigns.ts` turns 409, 422, 429 and 502 into plain words and field
+90 days. The campaigns service (`src/api/generated/campaigns/`) answers with problem details; `lib/campaigns.ts` turns 409, 422, 429 and 502 into plain words and field
 errors land next to their field. A `campaign.message` notification shows its title and first
 line; choosing it records the click (`POST /api/campaigns/v1/deliveries/<id>/click`) and then
 opens the link, an app path with the router and anything else in a new tab.
@@ -69,8 +78,9 @@ service over SMTP and, in every stack here, lands in Mailpit, which the operator
 
 **Run alone:** `make up` serves it from `web-dev` with Vite on host port 7401 (`WEB_DEV_PORT`); `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,
-90% branches and 86% functions. `make client` regenerates the API clients after a service's
-OpenAPI document changes. End-to-end tests are in `e2e/` (`make test-e2e`).
+90% branches and 86% functions. `make contract` regenerates the client after a backend changes; during
+`make up` the `client-watch` service does it for the api on every save. End-to-end tests are in
+`e2e/` (`make test-e2e`).
 
 **Worth reading:** `src/components/AppShell/AppShell.tsx`, `src/api/client.ts` (token refresh and
 the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/Tour/Tour.tsx`,

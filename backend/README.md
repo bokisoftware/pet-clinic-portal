@@ -101,8 +101,10 @@ mode on host port 7402 (`API_DEV_PORT`); it needs `backend/.env` (copy `backend/
 tests (`src/**/*.test.ts`), `make test-int` the integration tests in `test/integration/` against a
 disposable Postgres, `make coverage` both with minimums (92% lines and statements, 90% functions,
 85% branches). `make migrate`, `make seed` and `make generate` (new Drizzle migration) work on the
-dev database. OpenAPI docs are at `/api/docs`; `make openapi` exports `openapi.json` and
-`make client` regenerates the typed web client.
+dev database. OpenAPI docs are at `/api/docs`. Every route has a verb-first `operationId` and every
+enum and reused object a `title`, because the web client is generated from this document with Hey
+API (ADR 0027): `make contract` exports `openapi.json` and regenerates the client, and during
+`make up` the `openapi-watch` service rewrites `openapi.json` on every save.
 
 **Worth reading:** `src/domain/migrations/0006_event_triggers.sql` (outbox triggers; `0026` adds the
 notification triggers),
