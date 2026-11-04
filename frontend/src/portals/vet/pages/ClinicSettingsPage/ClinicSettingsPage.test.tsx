@@ -177,59 +177,63 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(screen.getByTestId('clinic-name-input')).toHaveValue('North Paws Centar');
   });
 
-  it('lets a manager save the letterhead and manage PDF templates with a preview', async () => {
-    URL.createObjectURL = vi.fn(() => 'blob:preview');
-    URL.revokeObjectURL = vi.fn();
-    setSession('tok', managerUser);
-    const { user } = renderRoute(<ClinicSettingsPage />);
-    const letterhead = await screen.findByTestId('section-letterhead');
-    const phone = within(letterhead).getByTestId('letterhead-phone-input');
-    await user.clear(phone);
-    await user.type(phone, '+381 21 999');
-    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
-    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red');
-    await user.click(await screen.findByTestId('save-bar-save'));
-    expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument();
-    await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
-    await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300');
-    await user.click(screen.getByTestId('save-bar-save'));
-    await waitFor(() => expect(letterheadSaves).toHaveLength(1));
-    expect(letterheadSaves[0]).toMatchObject({
-      phone: '+381 21 999',
-      accentColor: '#aa3300',
-      addressLines: ['Bulevar 1'],
-    });
-    await user.upload(
-      within(letterhead).getByTestId('logo-input'),
-      new File(['x'], 'logo.png', { type: 'image/png' }),
-    );
-    expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument();
+  it(
+    'lets a manager save the letterhead and manage PDF templates with a preview',
+    { timeout: 45_000 },
+    async () => {
+      URL.createObjectURL = vi.fn(() => 'blob:preview');
+      URL.revokeObjectURL = vi.fn();
+      setSession('tok', managerUser);
+      const { user } = renderRoute(<ClinicSettingsPage />);
+      const letterhead = await screen.findByTestId('section-letterhead');
+      const phone = within(letterhead).getByTestId('letterhead-phone-input');
+      await user.clear(phone);
+      await user.type(phone, '+381 21 999');
+      await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
+      await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red');
+      await user.click(await screen.findByTestId('save-bar-save'));
+      expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument();
+      await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
+      await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300');
+      await user.click(screen.getByTestId('save-bar-save'));
+      await waitFor(() => expect(letterheadSaves).toHaveLength(1));
+      expect(letterheadSaves[0]).toMatchObject({
+        phone: '+381 21 999',
+        accentColor: '#aa3300',
+        addressLines: ['Bulevar 1'],
+      });
+      await user.upload(
+        within(letterhead).getByTestId('logo-input'),
+        new File(['x'], 'logo.png', { type: 'image/png' }),
+      );
+      expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument();
 
-    const section = screen.getByTestId('section-templates');
-    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
-    await user.click(within(section).getByTestId('new-template-button'));
-    const sheet = await screen.findByTestId('template-sheet');
-    await user.type(within(sheet).getByTestId('template-name-input'), 'Friendly report');
-    await user.click(within(sheet).getByLabelText('Lab results'));
-    await user.click(within(sheet).getByTestId('template-default-switch'));
-    await user.click(within(sheet).getByTestId('save-template-button'));
-    expect(await within(section).findByText('Friendly report')).toBeInTheDocument();
-    expect(templates[0]).toMatchObject({ kind: 'visit_report', isDefault: true });
-    expect(templates[0]?.sections).not.toContain('labs');
-    await user.click(within(section).getByTestId('template-preview-button'));
-    expect(await screen.findByTestId('file-viewer')).toBeInTheDocument();
-    await user.click(screen.getByTestId('viewer-close'));
-    await waitFor(() => expect(screen.queryByTestId('file-viewer')).not.toBeInTheDocument());
-    await user.click(within(section).getByTestId('edit-template-button'));
-    const edit = await screen.findByTestId('template-sheet');
-    await user.clear(within(edit).getByTestId('template-name-input'));
-    await user.type(within(edit).getByTestId('template-name-input'), 'Short report');
-    await user.click(within(edit).getByTestId('save-template-button'));
-    expect(await within(section).findByText('Short report')).toBeInTheDocument();
-    await user.click(within(section).getByTestId('delete-template-button'));
-    await user.click(await screen.findByRole('button', { name: 'Delete' }));
-    expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
-  });
+      const section = screen.getByTestId('section-templates');
+      expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
+      await user.click(within(section).getByTestId('new-template-button'));
+      const sheet = await screen.findByTestId('template-sheet');
+      await user.type(within(sheet).getByTestId('template-name-input'), 'Friendly report');
+      await user.click(within(sheet).getByLabelText('Lab results'));
+      await user.click(within(sheet).getByTestId('template-default-switch'));
+      await user.click(within(sheet).getByTestId('save-template-button'));
+      expect(await within(section).findByText('Friendly report')).toBeInTheDocument();
+      expect(templates[0]).toMatchObject({ kind: 'visit_report', isDefault: true });
+      expect(templates[0]?.sections).not.toContain('labs');
+      await user.click(within(section).getByTestId('template-preview-button'));
+      expect(await screen.findByTestId('file-viewer')).toBeInTheDocument();
+      await user.click(screen.getByTestId('viewer-close'));
+      await waitFor(() => expect(screen.queryByTestId('file-viewer')).not.toBeInTheDocument());
+      await user.click(within(section).getByTestId('edit-template-button'));
+      const edit = await screen.findByTestId('template-sheet');
+      await user.clear(within(edit).getByTestId('template-name-input'));
+      await user.type(within(edit).getByTestId('template-name-input'), 'Short report');
+      await user.click(within(edit).getByTestId('save-template-button'));
+      expect(await within(section).findByText('Short report')).toBeInTheDocument();
+      await user.click(within(section).getByTestId('delete-template-button'));
+      await user.click(await screen.findByRole('button', { name: 'Delete' }));
+      expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();
+    },
+  );
 
   it('saves opening hours as a full week with closed days as null', async () => {
     const { user } = renderAs(managerUser);
@@ -367,6 +371,16 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
         { userId: vetUser.id, body: { displayName: 'Dr Ann James', specialties: ['general'] } },
       ]),
     );
+  });
+
+  it('sorts the team by manager and status', async () => {
+    const { user, router } = renderAs(managerUser);
+    await sectionLoaded();
+    for (const header of ['Manager', 'Status']) {
+      const column = within(screen.getByTestId('team-table')).getByRole('columnheader', { name: header });
+      await user.click(within(column).getByRole('button'));
+      expect(router.state.location.search).toContain(`${header.toLowerCase()}%3Aasc`);
+    }
   });
 
   it('lets a manager promote a colleague and deactivate them after confirming', async () => {

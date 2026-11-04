@@ -114,6 +114,26 @@ describe('PatientsPage', () => {
     expect(names()).toHaveLength(3);
   });
 
+  it('sorts by every column and retries a failed load', async () => {
+    const { user, router } = renderRoute(<PatientsPage />, { path: '/clinic/patients' });
+    await screen.findByTestId('patients-table');
+    for (const header of ['Species', 'Age', 'Owner', 'Status']) {
+      await user.click(within(screen.getByRole('columnheader', { name: header })).getByRole('button'));
+      expect(router.state.location.search).toContain(`sort=${header.toLowerCase()}%3Aasc`);
+    }
+    cleanup();
+    let attempts = 0;
+    server.use(
+      handleListPatients(() => {
+        attempts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    const failed = renderRoute(<PatientsPage />, { path: '/clinic/patients' });
+    await failed.user.click(await screen.findByTestId('retry-button'));
+    await waitFor(() => expect(attempts).toBe(2));
+  });
+
   it('opens a patient from a row click', async () => {
     const { user, router } = renderRoute(<PatientsPage />, { path: '/clinic/patients' });
     await screen.findByTestId('patients-table');

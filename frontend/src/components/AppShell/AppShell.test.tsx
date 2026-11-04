@@ -16,7 +16,9 @@ vi.mock('../../realtime/socket', () => ({
 import { AppShell } from '.';
 import type { NavItem } from './AppShell.types';
 import {
+  handleGetDemoScenarioProgress,
   handleGetDemoSession,
+  handleListDemoEvents,
   handleGetUnreadNotificationCount,
   handleListNotifications,
   handleLogOut,
@@ -206,6 +208,38 @@ describe('AppShell', () => {
     await user.click(within(banner).getByTestId('demo-switch-button'));
     await waitFor(() => expect(switched).toEqual({ role: 'owner' }));
     await waitFor(() => expect(getAuthState().user?.role).toBe('owner'));
+  });
+
+  it('opens the guided scenarios, the events and the explainer from the demo help menu', async () => {
+    setSession('tok', { ...vetUser, demo: true });
+    server.use(
+      handleGetDemoSession({
+        body: {
+          clinicName: 'Riverside Vets',
+          clinicSlug: 'demo-01',
+          expiresAt: '2026-06-15T12:00:00.000Z',
+          resetsAt: '2026-06-16T03:00:00.000Z',
+          aiCallsLeft: 40,
+          aiExhausted: false,
+          tutorial: { vet: 'skipped' },
+        },
+      }),
+      handleGetDemoScenarioProgress({ body: {} }),
+      handleListDemoEvents({ body: { items: [] } }),
+    );
+    const { user } = renderShell();
+    const banner = await screen.findByTestId('demo-banner');
+    await user.click(within(banner).getByTestId('scenarios-button'));
+    await user.click(await screen.findByTestId('help-scenarios'));
+    await user.click(await screen.findByTestId('scenarios-close'));
+    await user.click(within(banner).getByTestId('scenarios-button'));
+    await user.click(await screen.findByTestId('help-events'));
+    await user.click(await screen.findByTestId('events-close'));
+    await user.click(within(banner).getByTestId('scenarios-button'));
+    await user.click(await screen.findByTestId('help-tour'));
+    await user.click(within(banner).getByTestId('scenarios-button'));
+    await user.click(await screen.findByTestId('help-ai'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/demo/ai'));
   });
 
   it('keeps the vet signed in and says so when switching to the owner fails', async () => {

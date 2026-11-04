@@ -41,7 +41,8 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       exclude: [
         'src/**/*.test.{ts,tsx}',
-        'src/api/*.generated.ts',
+        'src/api/generated/**',
+        'src/**/*.types.ts',
         'src/main.tsx',
         'src/test-utils/**',
         'src/test-setup.ts',

@@ -147,6 +147,36 @@ describe('CampaignsPage', () => {
     expect(await screen.findByText('No campaigns yet')).toBeInTheDocument();
   });
 
+  it('sorts by every column, narrows by search and retries a failed load', async () => {
+    setSession('tok', adminUser);
+    const { user, router } = renderRoute(<CampaignsPage />, {
+      path: '/admin/campaigns',
+      userOptions: { delay: null },
+    });
+    await screen.findAllByTestId('campaign-row');
+    for (const header of ['Clinic', 'Status', 'Date', 'Recipients', 'Opened', 'Clicked']) {
+      await user.click(within(screen.getByRole('columnheader', { name: header })).getByRole('button'));
+      expect(router.state.location.search).toContain(`sort=${header.toLowerCase()}%3Aasc`);
+    }
+    await user.type(screen.getByTestId('campaigns-table-search'), 'Spring');
+    await waitFor(() => expect(screen.getAllByTestId('campaign-row')).toHaveLength(1));
+    cleanup();
+    let attempts = 0;
+    server.use(
+      handleListCampaigns(() => {
+        attempts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    setSession('tok', managerUser);
+    const failed = renderRoute(<CampaignsPage />, {
+      path: '/clinic/campaigns',
+      userOptions: { delay: null },
+    });
+    await failed.user.click(await screen.findByTestId('retry-button'));
+    await waitFor(() => expect(attempts).toBe(2));
+  });
+
   it('explains a failure in plain words', async () => {
     setSession('tok', managerUser);
     server.use(

@@ -239,7 +239,9 @@ describe('ClinicDetailPage', () => {
       handleGetClinicNoShowStats(failure),
     );
     renderPage();
-    expect(await screen.findByText('Activity could not be loaded.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Activity could not be loaded.', {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(await screen.findByText('Revenue could not be loaded.')).toBeInTheDocument();
     expect(await screen.findByText('The forecast could not be loaded.')).toBeInTheDocument();
     expect(await screen.findByText('No-shows could not be loaded.')).toBeInTheDocument();

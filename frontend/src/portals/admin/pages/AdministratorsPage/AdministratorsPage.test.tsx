@@ -72,6 +72,26 @@ describe('AdministratorsPage', () => {
     clearSession();
   });
 
+  it('sorts by clinic, searches by name and retries a failed load', async () => {
+    const { user, router } = renderRoute(<AdministratorsPage />);
+    await screen.findByTestId('administrators-table');
+    await user.click(within(screen.getByRole('columnheader', { name: 'Clinic' })).getByRole('button'));
+    expect(router.state.location.search).toContain('clinic%3Aasc');
+    await user.type(screen.getByTestId('administrators-table-search'), 'zzz');
+    await waitFor(() => expect(screen.queryAllByTestId('administrator-item')).toHaveLength(0));
+    cleanup();
+    let attempts = 0;
+    server.use(
+      handleListAdministrators(() => {
+        attempts += 1;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    const failed = renderRoute(<AdministratorsPage />);
+    await failed.user.click(await screen.findByTestId('retry-button'));
+    await waitFor(() => expect(attempts).toBe(2));
+  });
+
   it('adds a vet by email, shows their clinic, and removes their access after confirming', async () => {
     const { user } = renderRoute(<AdministratorsPage />);
     await screen.findByTestId('administrators-table');
