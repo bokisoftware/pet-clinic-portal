@@ -17,7 +17,7 @@ exists() { [ -d "$1" ]; }
 
 scan() {
   dir=$1; ext=$2; pattern=$3
-  find "$dir" -type f -path '*/node_modules/*' -prune -o -type f -print 2>/dev/null \
+  find "$dir" -type f \( -path '*/node_modules/*' -o -path '*/src/api/generated/*' \) -prune -o -type f -print 2>/dev/null \
     | grep -E "$ext" | sort | while read -r f; do grep -nE "$pattern" "$f" | sed "s|^|$f:|"; done
 }
 

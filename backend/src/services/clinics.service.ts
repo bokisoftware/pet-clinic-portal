@@ -69,7 +69,6 @@ export type DeactivationResult = {
 };
 export type StaffDeactivationResult = { staff: StaffDetail; cancelledAppointments: Appointment[] };
 
-
 export class ClinicsService {
   constructor(
     private readonly clinics: ClinicsRepo,

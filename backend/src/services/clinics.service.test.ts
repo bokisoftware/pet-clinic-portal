@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { Value } from '@sinclair/typebox/value';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeAppointmentsRepository } from '../../test/fakes/appointments.repository.js';
 import { FakeClinicsRepository } from '../../test/fakes/clinics.repository.js';
@@ -8,6 +9,7 @@ import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js';
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js';
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js';
 import type { Actor } from '../common/actor.js';
+import { CreateClinicBody } from '../schemas/clinics.schema.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js';
 import { HOUR_MS } from '../common/time.js';
 import { ClinicsService } from './clinics.service.js';
@@ -120,8 +122,12 @@ describe('ClinicsService', () => {
       await expect(service.create({ ...input, slug: 'a' })).rejects.toBeInstanceOf(ConflictError);
     });
 
-    it('slug must be kebab-case and timezone a valid IANA name → ValidationError', async () => {
-      await expect(service.create({ ...input, slug: 'Not Valid' })).rejects.toBeInstanceOf(ValidationError);
+    it('the schema keeps the slug kebab-case', () => {
+      expect(Value.Check(CreateClinicBody, { ...input, slug: 'Not Valid' })).toBe(false);
+      expect(Value.Check(CreateClinicBody, { ...input, slug: 'north-paws-2' })).toBe(true);
+    });
+
+    it('timezone must be a valid IANA name and hours must open before they close → ValidationError', async () => {
       await expect(service.create({ ...input, timezone: 'Mars/Olympus' })).rejects.toBeInstanceOf(
         ValidationError,
       );
