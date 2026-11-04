@@ -1,15 +1,16 @@
 import './OverviewPage.css';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { ClinicBriefingCard } from './ClinicBriefingCard';
+import { useQuery } from '@tanstack/react-query';
+import { listAllClinicsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 export function OverviewPage() {
-  const clinics = useAdminClinics();
+  const clinics = useQuery(listAllClinicsOptions());
   const active = (clinics.data ?? []).filter((clinic) => clinic.isActive && !clinic.demoSandbox);
   const sandboxes = (clinics.data ?? []).filter((clinic) => clinic.demoSandbox).length;
   return (

@@ -6,9 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import { useAdminClinics, useCreateClinic } from '../../../../api/hooks/useAdmin';
-import { useAdminActiveVetCounts } from '../../../../api/hooks/useAdminClinicTeam';
-import type { AdminClinic, Clinic } from '../../../../api/types';
+import type { AdminClinic, Clinic } from '../../../../api/generated/portal';
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog';
 import { DataTable } from '../../../../components/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable';
@@ -19,6 +17,12 @@ import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
 import { toShortId } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
+import { useQuery, useMutation, useQueries } from '@tanstack/react-query';
+import {
+  listAllClinicsOptions,
+  createClinicMutation,
+  listClinicTeamOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
@@ -59,12 +63,23 @@ function ClinicStatus({ clinic }: { clinic: Clinic }) {
 }
 
 export function ClinicsPage() {
-  const clinics = useAdminClinics();
-  const create = useCreateClinic();
+  const clinics = useQuery(listAllClinicsOptions());
+  const create = useMutation(createClinicMutation());
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [creating, setCreating] = useState(false);
-  const vetCounts = useAdminActiveVetCounts((clinics.data ?? []).map((clinic) => clinic.id));
+  const clinicIds = (clinics.data ?? []).map((clinic) => clinic.id);
+  const vetCounts = useQueries({
+    queries: clinicIds.map((id) => listClinicTeamOptions({ path: { id } })),
+    combine: (results) => {
+      const counts = new Map<string, number>();
+      results.forEach((result, index) => {
+        const id = clinicIds[index];
+        if (id && result.data) counts.set(id, result.data.filter((member) => member.isActive).length);
+      });
+      return counts;
+    },
+  });
   const tabs = tabsFor(clinics.data);
   const view = useTab(tabs, 'view');
   const demo = view === 'demo';
@@ -186,7 +201,7 @@ export function ClinicsPage() {
         open={creating}
         onClose={() => setCreating(false)}
         onSubmit={async (body) => {
-          const created = await create.mutateAsync(body);
+          const created = await create.mutateAsync({ body });
           if (hasId(created)) void navigate(`/admin/clinics/${toShortId(created.id)}`, { replace: true });
         }}
       />

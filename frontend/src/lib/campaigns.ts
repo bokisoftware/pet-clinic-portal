@@ -1,6 +1,6 @@
 import { ApiError } from '../api/client';
-import type { Campaign, CampaignStatus } from '../api/campaigns';
-import type { Me } from '../api/types';
+import type { CampaignResponse, CampaignStatus } from '../api/generated/campaigns';
+import type { Me } from '../api/generated/portal';
 import type { Tone } from './status';
 
 const STATUS: Record<CampaignStatus, { label: string; tone: Tone }> = {
@@ -21,7 +21,7 @@ export function campaignStatusTone(status: CampaignStatus): Tone {
   return STATUS[status].tone;
 }
 
-export function isEditable(campaign: Pick<Campaign, 'status'>): boolean {
+export function isEditable(campaign: Pick<CampaignResponse, 'status'>): boolean {
   return campaign.status === 'draft' || campaign.status === 'scheduled';
 }
 

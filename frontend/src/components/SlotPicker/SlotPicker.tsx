@@ -4,8 +4,8 @@ import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatTime, hourIn } from '../../api/format';
-import type { Slot } from '../../api/types';
+import { formatTime, hourIn } from '../../lib/format';
+import type { Slot } from '../../api/generated/portal';
 import { EmptyState } from '../EmptyState';
 
 type Props = {

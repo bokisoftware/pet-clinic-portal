@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Link, useParams } from 'react-router';
-import type { Pet } from '../../../../api/types';
+import type { Pet } from '../../../../api/generated/portal';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { toShortId } from '../../../../lib/ids';
 import { describeAge } from '../../../../lib/pets';

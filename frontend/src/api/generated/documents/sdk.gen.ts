@@ -21,7 +21,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Files attached to an appointment
  */
-export const listAppointmentFiles = <ThrowOnError extends boolean = false>(options: Options<ListAppointmentFilesData, ThrowOnError>): RequestResult<ListAppointmentFilesResponses, ListAppointmentFilesErrors, ThrowOnError> => (options.client ?? client).get<ListAppointmentFilesResponses, ListAppointmentFilesErrors, ThrowOnError>({
+export const listAppointmentFiles = <ThrowOnError extends boolean = true>(options: Options<ListAppointmentFilesData, ThrowOnError>): RequestResult<ListAppointmentFilesResponses, ListAppointmentFilesErrors, ThrowOnError> => (options.client ?? client).get<ListAppointmentFilesResponses, ListAppointmentFilesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/appointments/{appointment_id}/files',
     ...options
@@ -30,7 +30,7 @@ export const listAppointmentFiles = <ThrowOnError extends boolean = false>(optio
 /**
  * A visit report as PDF (the pet's owner, vets of the clinic)
  */
-export const getVisitReportPdf = <ThrowOnError extends boolean = false>(options: Options<GetVisitReportPdfData, ThrowOnError>): RequestResult<GetVisitReportPdfResponses, GetVisitReportPdfErrors, ThrowOnError> => (options.client ?? client).get<GetVisitReportPdfResponses, GetVisitReportPdfErrors, ThrowOnError>({
+export const getVisitReportPdf = <ThrowOnError extends boolean = true>(options: Options<GetVisitReportPdfData, ThrowOnError>): RequestResult<GetVisitReportPdfResponses, GetVisitReportPdfErrors, ThrowOnError> => (options.client ?? client).get<GetVisitReportPdfResponses, GetVisitReportPdfErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/appointments/{appointment_id}/report.pdf',
     ...options
@@ -39,7 +39,7 @@ export const getVisitReportPdf = <ThrowOnError extends boolean = false>(options:
 /**
  * The clinic's letterhead for PDFs; defaults until one is saved
  */
-export const getLetterhead = <ThrowOnError extends boolean = false>(options: Options<GetLetterheadData, ThrowOnError>): RequestResult<GetLetterheadResponses, GetLetterheadErrors, ThrowOnError> => (options.client ?? client).get<GetLetterheadResponses, GetLetterheadErrors, ThrowOnError>({
+export const getLetterhead = <ThrowOnError extends boolean = true>(options: Options<GetLetterheadData, ThrowOnError>): RequestResult<GetLetterheadResponses, GetLetterheadErrors, ThrowOnError> => (options.client ?? client).get<GetLetterheadResponses, GetLetterheadErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/clinics/{clinic_id}/letterhead',
     ...options
@@ -48,7 +48,7 @@ export const getLetterhead = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Save the clinic's letterhead (vets of the clinic)
  */
-export const saveLetterhead = <ThrowOnError extends boolean = false>(options: Options<SaveLetterheadData, ThrowOnError>): RequestResult<SaveLetterheadResponses, SaveLetterheadErrors, ThrowOnError> => (options.client ?? client).put<SaveLetterheadResponses, SaveLetterheadErrors, ThrowOnError>({
+export const saveLetterhead = <ThrowOnError extends boolean = true>(options: Options<SaveLetterheadData, ThrowOnError>): RequestResult<SaveLetterheadResponses, SaveLetterheadErrors, ThrowOnError> => (options.client ?? client).put<SaveLetterheadResponses, SaveLetterheadErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/clinics/{clinic_id}/letterhead',
     ...options,
@@ -61,7 +61,7 @@ export const saveLetterhead = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Remove the logo
  */
-export const deleteLetterheadLogo = <ThrowOnError extends boolean = false>(options: Options<DeleteLetterheadLogoData, ThrowOnError>): RequestResult<DeleteLetterheadLogoResponses, DeleteLetterheadLogoErrors, ThrowOnError> => (options.client ?? client).delete<DeleteLetterheadLogoResponses, DeleteLetterheadLogoErrors, ThrowOnError>({
+export const deleteLetterheadLogo = <ThrowOnError extends boolean = true>(options: Options<DeleteLetterheadLogoData, ThrowOnError>): RequestResult<DeleteLetterheadLogoResponses, DeleteLetterheadLogoErrors, ThrowOnError> => (options.client ?? client).delete<DeleteLetterheadLogoResponses, DeleteLetterheadLogoErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/clinics/{clinic_id}/letterhead/logo',
     ...options
@@ -70,7 +70,7 @@ export const deleteLetterheadLogo = <ThrowOnError extends boolean = false>(optio
 /**
  * The clinic's logo
  */
-export const getLetterheadLogo = <ThrowOnError extends boolean = false>(options: Options<GetLetterheadLogoData, ThrowOnError>): RequestResult<GetLetterheadLogoResponses, GetLetterheadLogoErrors, ThrowOnError> => (options.client ?? client).get<GetLetterheadLogoResponses, GetLetterheadLogoErrors, ThrowOnError>({
+export const getLetterheadLogo = <ThrowOnError extends boolean = true>(options: Options<GetLetterheadLogoData, ThrowOnError>): RequestResult<GetLetterheadLogoResponses, GetLetterheadLogoErrors, ThrowOnError> => (options.client ?? client).get<GetLetterheadLogoResponses, GetLetterheadLogoErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/clinics/{clinic_id}/letterhead/logo',
     ...options
@@ -79,7 +79,7 @@ export const getLetterheadLogo = <ThrowOnError extends boolean = false>(options:
 /**
  * Replace the logo (PNG or JPEG, up to 2 MB); save the letterhead first
  */
-export const replaceLetterheadLogo = <ThrowOnError extends boolean = false>(options: Options<ReplaceLetterheadLogoData, ThrowOnError>): RequestResult<ReplaceLetterheadLogoResponses, ReplaceLetterheadLogoErrors, ThrowOnError> => (options.client ?? client).put<ReplaceLetterheadLogoResponses, ReplaceLetterheadLogoErrors, ThrowOnError>({
+export const replaceLetterheadLogo = <ThrowOnError extends boolean = true>(options: Options<ReplaceLetterheadLogoData, ThrowOnError>): RequestResult<ReplaceLetterheadLogoResponses, ReplaceLetterheadLogoErrors, ThrowOnError> => (options.client ?? client).put<ReplaceLetterheadLogoResponses, ReplaceLetterheadLogoErrors, ThrowOnError>({
     ...formDataBodySerializer,
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/clinics/{clinic_id}/letterhead/logo',
@@ -93,7 +93,7 @@ export const replaceLetterheadLogo = <ThrowOnError extends boolean = false>(opti
 /**
  * The clinic's PDF templates
  */
-export const listTemplates = <ThrowOnError extends boolean = false>(options: Options<ListTemplatesData, ThrowOnError>): RequestResult<ListTemplatesResponses, ListTemplatesErrors, ThrowOnError> => (options.client ?? client).get<ListTemplatesResponses, ListTemplatesErrors, ThrowOnError>({
+export const listTemplates = <ThrowOnError extends boolean = true>(options: Options<ListTemplatesData, ThrowOnError>): RequestResult<ListTemplatesResponses, ListTemplatesErrors, ThrowOnError> => (options.client ?? client).get<ListTemplatesResponses, ListTemplatesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/clinics/{clinic_id}/templates',
     ...options
@@ -102,7 +102,7 @@ export const listTemplates = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Add a template; a new default replaces the old one of its kind
  */
-export const createTemplate = <ThrowOnError extends boolean = false>(options: Options<CreateTemplateData, ThrowOnError>): RequestResult<CreateTemplateResponses, CreateTemplateErrors, ThrowOnError> => (options.client ?? client).post<CreateTemplateResponses, CreateTemplateErrors, ThrowOnError>({
+export const createTemplate = <ThrowOnError extends boolean = true>(options: Options<CreateTemplateData, ThrowOnError>): RequestResult<CreateTemplateResponses, CreateTemplateErrors, ThrowOnError> => (options.client ?? client).post<CreateTemplateResponses, CreateTemplateErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/clinics/{clinic_id}/templates',
     ...options,
@@ -115,7 +115,7 @@ export const createTemplate = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Delete a file (vet of the clinic, or the owner who uploaded it)
  */
-export const deleteFile = <ThrowOnError extends boolean = false>(options: Options<DeleteFileData, ThrowOnError>): RequestResult<DeleteFileResponses, DeleteFileErrors, ThrowOnError> => (options.client ?? client).delete<DeleteFileResponses, DeleteFileErrors, ThrowOnError>({
+export const deleteFile = <ThrowOnError extends boolean = true>(options: Options<DeleteFileData, ThrowOnError>): RequestResult<DeleteFileResponses, DeleteFileErrors, ThrowOnError> => (options.client ?? client).delete<DeleteFileResponses, DeleteFileErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/files/{file_id}',
     ...options
@@ -124,7 +124,7 @@ export const deleteFile = <ThrowOnError extends boolean = false>(options: Option
 /**
  * The original file
  */
-export const getFileContent = <ThrowOnError extends boolean = false>(options: Options<GetFileContentData, ThrowOnError>): RequestResult<GetFileContentResponses, GetFileContentErrors, ThrowOnError> => (options.client ?? client).get<GetFileContentResponses, GetFileContentErrors, ThrowOnError>({
+export const getFileContent = <ThrowOnError extends boolean = true>(options: Options<GetFileContentData, ThrowOnError>): RequestResult<GetFileContentResponses, GetFileContentErrors, ThrowOnError> => (options.client ?? client).get<GetFileContentResponses, GetFileContentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/files/{file_id}/content',
     ...options
@@ -133,7 +133,7 @@ export const getFileContent = <ThrowOnError extends boolean = false>(options: Op
 /**
  * A PNG of the image or scan, up to 1600 px
  */
-export const getFilePreview = <ThrowOnError extends boolean = false>(options: Options<GetFilePreviewData, ThrowOnError>): RequestResult<GetFilePreviewResponses, GetFilePreviewErrors, ThrowOnError> => (options.client ?? client).get<GetFilePreviewResponses, GetFilePreviewErrors, ThrowOnError>({
+export const getFilePreview = <ThrowOnError extends boolean = true>(options: Options<GetFilePreviewData, ThrowOnError>): RequestResult<GetFilePreviewResponses, GetFilePreviewErrors, ThrowOnError> => (options.client ?? client).get<GetFilePreviewResponses, GetFilePreviewErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/files/{file_id}/preview',
     ...options
@@ -142,7 +142,7 @@ export const getFilePreview = <ThrowOnError extends boolean = false>(options: Op
 /**
  * A PNG thumbnail, up to 320 px
  */
-export const getFileThumbnail = <ThrowOnError extends boolean = false>(options: Options<GetFileThumbnailData, ThrowOnError>): RequestResult<GetFileThumbnailResponses, GetFileThumbnailErrors, ThrowOnError> => (options.client ?? client).get<GetFileThumbnailResponses, GetFileThumbnailErrors, ThrowOnError>({
+export const getFileThumbnail = <ThrowOnError extends boolean = true>(options: Options<GetFileThumbnailData, ThrowOnError>): RequestResult<GetFileThumbnailResponses, GetFileThumbnailErrors, ThrowOnError> => (options.client ?? client).get<GetFileThumbnailResponses, GetFileThumbnailErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/files/{file_id}/thumbnail',
     ...options
@@ -151,12 +151,12 @@ export const getFileThumbnail = <ThrowOnError extends boolean = false>(options: 
 /**
  * Liveness and dependency state (no auth)
  */
-export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/documents/health', ...options });
+export const getHealth = <ThrowOnError extends boolean = true>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/documents/health', ...options });
 
 /**
  * An invoice as PDF (its owner, vets of its clinic)
  */
-export const getInvoicePdf = <ThrowOnError extends boolean = false>(options: Options<GetInvoicePdfData, ThrowOnError>): RequestResult<GetInvoicePdfResponses, GetInvoicePdfErrors, ThrowOnError> => (options.client ?? client).get<GetInvoicePdfResponses, GetInvoicePdfErrors, ThrowOnError>({
+export const getInvoicePdf = <ThrowOnError extends boolean = true>(options: Options<GetInvoicePdfData, ThrowOnError>): RequestResult<GetInvoicePdfResponses, GetInvoicePdfErrors, ThrowOnError> => (options.client ?? client).get<GetInvoicePdfResponses, GetInvoicePdfErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/invoices/{invoice_id}.pdf',
     ...options
@@ -165,7 +165,7 @@ export const getInvoicePdf = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Files of a pet, newest first
  */
-export const listPetFiles = <ThrowOnError extends boolean = false>(options: Options<ListPetFilesData, ThrowOnError>): RequestResult<ListPetFilesResponses, ListPetFilesErrors, ThrowOnError> => (options.client ?? client).get<ListPetFilesResponses, ListPetFilesErrors, ThrowOnError>({
+export const listPetFiles = <ThrowOnError extends boolean = true>(options: Options<ListPetFilesData, ThrowOnError>): RequestResult<ListPetFilesResponses, ListPetFilesErrors, ThrowOnError> => (options.client ?? client).get<ListPetFilesResponses, ListPetFilesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/pets/{pet_id}/files',
     ...options
@@ -174,7 +174,7 @@ export const listPetFiles = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Upload a scan, photo or document for a pet (JPEG, PNG, PDF or DICOM, up to 25 MB)
  */
-export const uploadFile = <ThrowOnError extends boolean = false>(options: Options<UploadFileData, ThrowOnError>): RequestResult<UploadFileResponses, UploadFileErrors, ThrowOnError> => (options.client ?? client).post<UploadFileResponses, UploadFileErrors, ThrowOnError>({
+export const uploadFile = <ThrowOnError extends boolean = true>(options: Options<UploadFileData, ThrowOnError>): RequestResult<UploadFileResponses, UploadFileErrors, ThrowOnError> => (options.client ?? client).post<UploadFileResponses, UploadFileErrors, ThrowOnError>({
     ...formDataBodySerializer,
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/pets/{pet_id}/files',
@@ -188,7 +188,7 @@ export const uploadFile = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Delete a template
  */
-export const deleteTemplate = <ThrowOnError extends boolean = false>(options: Options<DeleteTemplateData, ThrowOnError>): RequestResult<DeleteTemplateResponses, DeleteTemplateErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTemplateResponses, DeleteTemplateErrors, ThrowOnError>({
+export const deleteTemplate = <ThrowOnError extends boolean = true>(options: Options<DeleteTemplateData, ThrowOnError>): RequestResult<DeleteTemplateResponses, DeleteTemplateErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTemplateResponses, DeleteTemplateErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/templates/{template_id}',
     ...options
@@ -197,7 +197,7 @@ export const deleteTemplate = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Change a template
  */
-export const updateTemplate = <ThrowOnError extends boolean = false>(options: Options<UpdateTemplateData, ThrowOnError>): RequestResult<UpdateTemplateResponses, UpdateTemplateErrors, ThrowOnError> => (options.client ?? client).patch<UpdateTemplateResponses, UpdateTemplateErrors, ThrowOnError>({
+export const updateTemplate = <ThrowOnError extends boolean = true>(options: Options<UpdateTemplateData, ThrowOnError>): RequestResult<UpdateTemplateResponses, UpdateTemplateErrors, ThrowOnError> => (options.client ?? client).patch<UpdateTemplateResponses, UpdateTemplateErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/templates/{template_id}',
     ...options,
@@ -210,7 +210,7 @@ export const updateTemplate = <ThrowOnError extends boolean = false>(options: Op
 /**
  * The template rendered with sample data and the clinic's letterhead
  */
-export const previewTemplatePdf = <ThrowOnError extends boolean = false>(options: Options<PreviewTemplatePdfData, ThrowOnError>): RequestResult<PreviewTemplatePdfResponses, PreviewTemplatePdfErrors, ThrowOnError> => (options.client ?? client).get<PreviewTemplatePdfResponses, PreviewTemplatePdfErrors, ThrowOnError>({
+export const previewTemplatePdf = <ThrowOnError extends boolean = true>(options: Options<PreviewTemplatePdfData, ThrowOnError>): RequestResult<PreviewTemplatePdfResponses, PreviewTemplatePdfErrors, ThrowOnError> => (options.client ?? client).get<PreviewTemplatePdfResponses, PreviewTemplatePdfErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/documents/templates/{template_id}/preview.pdf',
     ...options

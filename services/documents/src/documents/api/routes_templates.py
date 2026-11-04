@@ -29,6 +29,7 @@ from documents.pdf.builders import (
     SECTIONS,
     TEMPLATE_FILES,
     TemplateKind,
+    TemplateSection,
     TemplateSpec,
     invoice_context,
     letterhead_with_defaults,
@@ -83,7 +84,7 @@ async def check_snippets(intro: str | None, closing: str | None, today: date) ->
             raise bad_request(f"{field}: {error}") from error
 
 
-def check_sections(kind: TemplateKind, sections: list[str] | None) -> None:
+def check_sections(kind: TemplateKind, sections: list[TemplateSection] | None) -> None:
     if sections is not None:
         unknown = [section for section in sections if section not in SECTIONS[kind]]
         if unknown:

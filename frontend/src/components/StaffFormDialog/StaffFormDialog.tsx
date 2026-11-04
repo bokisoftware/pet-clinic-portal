@@ -6,7 +6,7 @@ import Alert from '@mui/material/Alert';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
-import type { CreateStaffInput, StaffMember, UpdateStaffInput } from '../../api/types';
+import type { CreateStaffMemberBody, StaffMember, UpdateStaffMemberBody } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
 
 export type StaffFormValues = {
@@ -17,7 +17,7 @@ export type StaffFormValues = {
   isManager: boolean;
 };
 
-export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
+export function toCreateStaffInput(v: StaffFormValues): CreateStaffMemberBody {
   return {
     email: v.email.trim(),
     password: v.password,
@@ -27,7 +27,7 @@ export function toCreateStaffInput(v: StaffFormValues): CreateStaffInput {
   };
 }
 
-export function toUpdateStaffInput(v: StaffFormValues): UpdateStaffInput {
+export function toUpdateStaffInput(v: StaffFormValues): UpdateStaffMemberBody {
   return { displayName: v.displayName.trim(), specialties: splitSpecialties(v.specialties) };
 }
 
@@ -41,8 +41,8 @@ export function splitSpecialties(value: string): string[] {
 type Props = {
   open: boolean;
   staff?: StaffMember | undefined;
-  onCreate: (body: CreateStaffInput) => Promise<void>;
-  onUpdate: (body: UpdateStaffInput) => Promise<void>;
+  onCreate: (body: CreateStaffMemberBody) => Promise<void>;
+  onUpdate: (body: UpdateStaffMemberBody) => Promise<void>;
   onClose: () => void;
 };
 

@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { InvoiceDetail } from '../../../../api/billing';
+import type { InvoiceDetailResponse } from '../../../../api/generated/billing';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -51,7 +51,7 @@ describe('InvoiceView', () => {
     clearSession();
   });
 
-  function renderView(invoice: InvoiceDetail, showNumber?: boolean) {
+  function renderView(invoice: InvoiceDetailResponse, showNumber?: boolean) {
     return renderRoute(
       <InvoiceView invoice={invoice} {...(showNumber === undefined ? {} : { showNumber })} />,
     );

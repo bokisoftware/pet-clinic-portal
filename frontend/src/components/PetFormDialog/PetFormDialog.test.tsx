@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/client';
-import type { Pet } from '../../api/types';
+import type { Pet } from '../../api/generated/portal';
 import { renderWithProviders } from '../../test-utils/render';
 import { PetFormDialog } from '.';
 import { toPetInput } from '../../lib/petForm';

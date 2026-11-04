@@ -162,7 +162,7 @@ export const RecordResponse = Type.Object(
     }),
     createdAt: DateTimeOut,
   },
-  { title: 'Record' },
+  { title: 'PetRecord' },
 );
 
 export const RecordListResponse = Type.Array(RecordResponse);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Appointment } from '../../../api/types';
+import type { Appointment } from '../../../api/generated/portal';
 import { canOwnerCancel, isUpcoming, pastAppointments, upcomingAppointments } from './appointments';
 
 const NOW = Date.parse('2026-10-31T12:00:00Z');

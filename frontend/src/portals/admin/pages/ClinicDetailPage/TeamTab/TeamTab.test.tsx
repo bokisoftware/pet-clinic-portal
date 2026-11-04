@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CreateStaffInput, UpdateStaffInput } from '../../../../../api/types';
+import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../../auth/store';
 import { northPaws, southTails, team, vetAnn } from '../../../../../test-utils/admin-fixtures';
 import { adminUser } from '../../../../../test-utils/fixtures';
@@ -34,7 +34,7 @@ describe('TeamTab', () => {
     server.use(
       http.get('/api/v1/clinics/:id/team', () => HttpResponse.json(team)),
       http.post('/api/v1/clinics/:id/staff', async ({ request }) => {
-        const body = (await request.json()) as CreateStaffInput;
+        const body = (await request.json()) as CreateStaffMemberBody;
         calls.push({ method: 'create', body });
         return HttpResponse.json(
           { id: 'cccccccc-cccc-4ccc-8ccc-cccccccc0001', ...body, clinicId: northPaws.id, isActive: true },
@@ -42,7 +42,7 @@ describe('TeamTab', () => {
         );
       }),
       http.patch('/api/v1/clinics/:id/staff/:userId', async ({ request, params }) => {
-        const body = (await request.json()) as UpdateStaffInput;
+        const body = (await request.json()) as UpdateStaffMemberBody;
         calls.push({ method: 'update', userId: String(params['userId']), body });
         return HttpResponse.json({ ...vetAnn, ...body });
       }),

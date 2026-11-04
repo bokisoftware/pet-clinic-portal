@@ -5,7 +5,7 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
-import type { StaffDetail, UpdateStaffInput } from '../../../../../api/types';
+import type { StaffDetail, UpdateStaffMemberBody } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
@@ -22,7 +22,7 @@ const COMMON_SPECIALTIES = [
   'ophthalmology',
 ];
 
-type Props = { me: StaffDetail; onSave: (patch: UpdateStaffInput) => Promise<void> };
+type Props = { me: StaffDetail; onSave: (patch: UpdateStaffMemberBody) => Promise<void> };
 
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({

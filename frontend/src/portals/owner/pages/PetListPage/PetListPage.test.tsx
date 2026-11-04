@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CreatePetInput, Pet } from '../../../../api/types';
+import type { CreatePetBody, Pet } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
@@ -28,7 +28,7 @@ function manyPets(): Pet[] {
 
 describe('owner PetListPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
-  let created: CreatePetInput[];
+  let created: CreatePetBody[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -38,7 +38,7 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
     created = [];
     server.use(
       http.post('/api/v1/pets', async ({ request }) => {
-        const body = (await request.json()) as CreatePetInput;
+        const body = (await request.json()) as CreatePetBody;
         created.push(body);
         const pet: Pet = {
           ...maxPet,

@@ -10,13 +10,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/PersonRemoveOutlined';
-import {
-  useAdministrators,
-  useGrantAdministrator,
-  useRevokeAdministrator,
-} from '../../../../api/hooks/useAdministrators';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
-import type { Administrator } from '../../../../api/types';
+import type { Administrator } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../components/DataTable';
@@ -26,15 +20,22 @@ import { FormSheet } from '../../../../components/FormSheet';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { applyServerErrors } from '../../../../lib/saveBarForm';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import {
+  listAllClinicsOptions,
+  addAdministratorMutation,
+  listAdministratorsOptions,
+  removeAdministratorMutation,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type GrantValues = { email: string };
 
 export function AdministratorsPage() {
   const { user } = useAuth();
-  const administrators = useAdministrators();
-  const clinics = useAdminClinics();
-  const grant = useGrantAdministrator();
-  const revoke = useRevokeAdministrator();
+  const administrators = useQuery(listAdministratorsOptions());
+  const clinics = useQuery(listAllClinicsOptions());
+  const grant = useMutation(addAdministratorMutation());
+  const revoke = useMutation(removeAdministratorMutation());
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Administrator | null>(null);
   const form = useForm<GrantValues>({ defaultValues: { email: '' } });
@@ -47,7 +48,7 @@ export function AdministratorsPage() {
 
   async function submit(values: GrantValues) {
     try {
-      await grant.mutateAsync(values.email.trim());
+      await grant.mutateAsync({ body: { email: values.email.trim() } });
       setAdding(false);
     } catch (err) {
       applyServerErrors(form, err);
@@ -185,7 +186,7 @@ export function AdministratorsPage() {
         title={`Remove admin access from ${removing?.displayName ?? ''}?`}
         confirmLabel="Remove"
         onConfirm={async () => {
-          if (removing) await revoke.mutateAsync(removing.id);
+          if (removing) await revoke.mutateAsync({ path: { id: removing.id } });
           setRemoving(null);
         }}
         onClose={() => setRemoving(null)}

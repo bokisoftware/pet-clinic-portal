@@ -5,10 +5,10 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import type { TeamMember } from '../../../../../../api/hooks/useAdminClinicTeam';
+import type { StaffDetail } from '../../../../../../api/generated/portal';
 
 type Props = {
-  member: TeamMember;
+  member: StaffDetail;
   onEdit: () => void;
   onToggleManager: () => void;
   onDeactivate: () => void;

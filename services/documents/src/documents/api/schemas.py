@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from documents.pdf.builders import TemplateKind
+from documents.pdf.builders import TemplateKind, TemplateSection
 from documents.pdf.render import DEFAULT_ACCENT
 from documents.pdf.snippets import MAX_SNIPPET_CHARS
 
@@ -75,6 +75,8 @@ class LetterheadBody(CamelModel):
 
 
 class LetterheadResponse(LetterheadBody):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     has_logo: bool
 
 
@@ -86,7 +88,7 @@ class TemplateBody(CamelModel):
     is_default: bool = False
     intro: str = Field(default="", max_length=MAX_SNIPPET_CHARS)
     closing: str = Field(default="", max_length=MAX_SNIPPET_CHARS)
-    sections: list[str] = Field(min_length=1, max_length=12)
+    sections: list[TemplateSection] = Field(min_length=1, max_length=12)
 
 
 class TemplatePatch(CamelModel):
@@ -96,7 +98,7 @@ class TemplatePatch(CamelModel):
     is_default: bool | None = None
     intro: str | None = Field(default=None, max_length=MAX_SNIPPET_CHARS)
     closing: str | None = Field(default=None, max_length=MAX_SNIPPET_CHARS)
-    sections: list[str] | None = Field(default=None, min_length=1, max_length=12)
+    sections: list[TemplateSection] | None = Field(default=None, min_length=1, max_length=12)
 
 
 class TemplateResponse(CamelModel):
@@ -107,4 +109,4 @@ class TemplateResponse(CamelModel):
     is_default: bool
     intro: str
     closing: str
-    sections: list[str]
+    sections: list[TemplateSection]

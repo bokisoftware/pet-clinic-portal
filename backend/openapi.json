@@ -503,7 +503,7 @@
           "lastRecords": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Record"
+              "$ref": "#/components/schemas/PetRecord"
             }
           },
           "dueVaccinations": {
@@ -3136,6 +3136,67 @@
           }
         }
       },
+      "PetRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RecordKind"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecordData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "PetRef": {
         "type": "object",
         "required": [
@@ -3287,67 +3348,6 @@
               "maxLength": 80,
               "type": "string"
             }
-          }
-        }
-      },
-      "Record": {
-        "type": "object",
-        "required": [
-          "id",
-          "petId",
-          "clinicId",
-          "authorUserId",
-          "kind",
-          "occurredAt",
-          "data",
-          "summary",
-          "explainable",
-          "createdAt"
-        ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "petId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "clinicId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "authorUserId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/RecordKind"
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "data": {
-            "$ref": "#/components/schemas/RecordData"
-          },
-          "summary": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "explainable": {
-            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
-            "type": "boolean"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
@@ -8900,7 +8900,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Record"
+                    "$ref": "#/components/schemas/PetRecord"
                   }
                 }
               }
@@ -8986,7 +8986,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Record"
+                  "$ref": "#/components/schemas/PetRecord"
                 }
               }
             }
@@ -9373,7 +9373,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Record"
+                  "$ref": "#/components/schemas/PetRecord"
                 }
               }
             }

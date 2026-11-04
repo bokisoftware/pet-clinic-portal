@@ -4,8 +4,9 @@ import Autocomplete from '@mui/material/Autocomplete';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useMedicationSearch } from '../../api/hooks/useMedications';
-import type { MedicationProduct, PetSpecies } from '../../api/types';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { searchMedicationsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import type { Medication, PetSpecies } from '../../api/generated/portal';
 
 type Props = {
   value: string;
@@ -18,7 +19,7 @@ type Props = {
 
 const SEARCH_DELAY_MS = 250;
 
-function detail(product: MedicationProduct): string {
+function detail(product: Medication): string {
   return [product.activeSubstances.join(', '), product.form, product.category].filter(Boolean).join(' · ');
 }
 
@@ -28,11 +29,17 @@ export function MedicationField({ value, onChange, label, testId, species, error
     const timer = setTimeout(() => setQuery(value), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   }, [value]);
-  const search = useMedicationSearch(query, species);
+  const term = query.trim();
+  const search = useQuery({
+    ...searchMedicationsOptions({ query: { q: term, ...(species ? { species } : {}) } }),
+    enabled: term.length >= 2,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 60 * 1000,
+  });
   const options = search.data ?? [];
 
   return (
-    <Autocomplete<MedicationProduct, false, false, true>
+    <Autocomplete<Medication, false, false, true>
       freeSolo
       className="medication-field"
       options={options}

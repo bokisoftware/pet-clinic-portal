@@ -3,11 +3,8 @@ import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
-import { useQueryClient } from '@tanstack/react-query';
-import { useUpdateClinic, useUpdateStaff } from '../../../../api/hooks/useAdmin';
-import { useClinicTeam } from '../../../../api/hooks/useClinicTeam';
-import { useClinic } from '../../../../api/hooks/useClinics';
-import { getAccessToken, setSession } from '../../../../auth/store';
+import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
+import { updateSessionUser } from '../../../../auth/store';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -21,9 +18,17 @@ import { RegionalSection } from '../../../../components/RegionalSection';
 import { PricesSection } from './PricesSection';
 import { LetterheadSection } from './LetterheadSection';
 import { TemplatesSection } from './TemplatesSection';
-import { useLetterhead } from '../../../../api/hooks/useDocuments';
 import { ProfileSection } from './ProfileSection';
 import { TeamSection } from './TeamSection';
+import {
+  getClinicOptions,
+  getClinicQueryKey,
+  listClinicTeamOptions,
+  updateClinicMutation,
+  updateStaffMemberMutation,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getLetterheadOptions } from '../../../../api/generated/documents/@tanstack/react-query.gen';
+import { type UpdateClinicBody } from '../../../../api/generated/portal';
 
 const SECTIONS = [
   ['general', 'Clinic'],
@@ -39,23 +44,28 @@ const SECTIONS = [
 
 export function ClinicSettingsPage() {
   const { user } = useAuth();
-  const clinic = useClinic(user?.clinicSlug ?? undefined);
-  const team = useClinicTeam(user?.clinicId ?? undefined);
-  const updateClinic = useUpdateClinic();
-  const updateStaff = useUpdateStaff();
+  const clinicSlug = user?.clinicSlug ?? '';
+  const clinicId = user?.clinicId ?? '';
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
+  const team = useQuery({ ...listClinicTeamOptions({ path: { id: clinicId } }), enabled: clinicId !== '' });
+  const updateClinic = useMutation(updateClinicMutation());
+  const updateStaff = useMutation(updateStaffMemberMutation());
   const queryClient = useQueryClient();
   const isManager = user?.isManager === true;
-  const letterhead = useLetterhead(clinic.data?.id);
+  const letterhead = useQuery({
+    ...getLetterheadOptions({ path: { clinic_id: clinic.data?.id ?? '' } }),
+    enabled: clinic.data !== undefined,
+  });
   const me = team.data?.find((member) => member.id === user?.id);
 
-  async function saveClinic(patch: Parameters<typeof updateClinic.mutateAsync>[0]['body']) {
+  async function saveClinic(patch: UpdateClinicBody) {
     if (!clinic.data) return;
-    const updated = await updateClinic.mutateAsync({ id: clinic.data.id, body: patch });
-    queryClient.setQueryData(['clinics', updated.slug], updated);
-    if (updated.slug !== clinic.data.slug && user) {
-      const token = getAccessToken();
-      if (token) setSession(token, { ...user, clinicSlug: updated.slug });
-    }
+    const updated = await updateClinic.mutateAsync({ path: { id: clinic.data.id }, body: patch });
+    queryClient.setQueryData(getClinicQueryKey({ path: { slug: updated.slug } }), updated);
+    if (updated.slug !== clinic.data.slug && user) updateSessionUser({ ...user, clinicSlug: updated.slug });
   }
 
   return (
@@ -93,12 +103,10 @@ export function ClinicSettingsPage() {
                   me={me}
                   onSave={async (body) => {
                     const saved = await updateStaff.mutateAsync({
-                      clinicId: clinic.data.id,
-                      userId: me.id,
+                      path: { id: clinic.data.id, userId: me.id },
                       body,
                     });
-                    const token = getAccessToken();
-                    if (token && user) setSession(token, { ...user, displayName: saved.displayName });
+                    updateSessionUser({ ...user, displayName: saved.displayName });
                   }}
                 />
               )}

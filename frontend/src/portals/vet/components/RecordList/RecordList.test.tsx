@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { RecordItem } from '../../../../api/types';
+import type { PetRecord } from '../../../../api/generated/portal';
 import { RecordList } from './RecordList';
 
-function record(id: string, over: Partial<RecordItem>): RecordItem {
+function record(id: string, over: Partial<PetRecord>): PetRecord {
   return {
     id,
     petId: '66666666-6666-4666-8666-666666666666',
@@ -18,7 +18,7 @@ function record(id: string, over: Partial<RecordItem>): RecordItem {
   };
 }
 
-const records: RecordItem[] = [
+const records: PetRecord[] = [
   record('r1', {
     kind: 'visit',
     occurredAt: '2026-05-01T10:00:00Z',

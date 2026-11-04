@@ -21,12 +21,12 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Liveness and dependency state (no auth)
  */
-export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/insights/health', ...options });
+export const getHealth = <ThrowOnError extends boolean = true>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/insights/health', ...options });
 
 /**
  * No-show probability for appointments (unknown ids are omitted)
  */
-export const listAppointmentRisks = <ThrowOnError extends boolean = false>(options: Options<ListAppointmentRisksData, ThrowOnError>): RequestResult<ListAppointmentRisksResponses, ListAppointmentRisksErrors, ThrowOnError> => (options.client ?? client).get<ListAppointmentRisksResponses, ListAppointmentRisksErrors, ThrowOnError>({
+export const listAppointmentRisks = <ThrowOnError extends boolean = true>(options: Options<ListAppointmentRisksData, ThrowOnError>): RequestResult<ListAppointmentRisksResponses, ListAppointmentRisksErrors, ThrowOnError> => (options.client ?? client).get<ListAppointmentRisksResponses, ListAppointmentRisksErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/appointments/risk',
     ...options
@@ -35,7 +35,7 @@ export const listAppointmentRisks = <ThrowOnError extends boolean = false>(optio
 /**
  * Robust weight trend, anomaly flag and 90-day projection for a pet
  */
-export const getPetWeightTrend = <ThrowOnError extends boolean = false>(options: Options<GetPetWeightTrendData, ThrowOnError>): RequestResult<GetPetWeightTrendResponses, GetPetWeightTrendErrors, ThrowOnError> => (options.client ?? client).get<GetPetWeightTrendResponses, GetPetWeightTrendErrors, ThrowOnError>({
+export const getPetWeightTrend = <ThrowOnError extends boolean = true>(options: Options<GetPetWeightTrendData, ThrowOnError>): RequestResult<GetPetWeightTrendResponses, GetPetWeightTrendErrors, ThrowOnError> => (options.client ?? client).get<GetPetWeightTrendResponses, GetPetWeightTrendErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/pets/{pet_id}/weight-trend',
     ...options
@@ -44,7 +44,7 @@ export const getPetWeightTrend = <ThrowOnError extends boolean = false>(options:
 /**
  * Appointments per day for the next 28 days with an 80% interval
  */
-export const getClinicForecast = <ThrowOnError extends boolean = false>(options: Options<GetClinicForecastData, ThrowOnError>): RequestResult<GetClinicForecastResponses, GetClinicForecastErrors, ThrowOnError> => (options.client ?? client).get<GetClinicForecastResponses, GetClinicForecastErrors, ThrowOnError>({
+export const getClinicForecast = <ThrowOnError extends boolean = true>(options: Options<GetClinicForecastData, ThrowOnError>): RequestResult<GetClinicForecastResponses, GetClinicForecastErrors, ThrowOnError> => (options.client ?? client).get<GetClinicForecastResponses, GetClinicForecastErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/clinics/{clinic_id}/forecast',
     ...options
@@ -53,7 +53,7 @@ export const getClinicForecast = <ThrowOnError extends boolean = false>(options:
 /**
  * No-show rate overall, by weekday, by lead time and for the last 12 months
  */
-export const getClinicNoShowStats = <ThrowOnError extends boolean = false>(options: Options<GetClinicNoShowStatsData, ThrowOnError>): RequestResult<GetClinicNoShowStatsResponses, GetClinicNoShowStatsErrors, ThrowOnError> => (options.client ?? client).get<GetClinicNoShowStatsResponses, GetClinicNoShowStatsErrors, ThrowOnError>({
+export const getClinicNoShowStats = <ThrowOnError extends boolean = true>(options: Options<GetClinicNoShowStatsData, ThrowOnError>): RequestResult<GetClinicNoShowStatsResponses, GetClinicNoShowStatsErrors, ThrowOnError> => (options.client ?? client).get<GetClinicNoShowStatsResponses, GetClinicNoShowStatsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/clinics/{clinic_id}/no-show-stats',
     ...options
@@ -62,7 +62,7 @@ export const getClinicNoShowStats = <ThrowOnError extends boolean = false>(optio
 /**
  * Active and lapsed clients: seen in the last year, or seen 1-2 years ago with nothing booked
  */
-export const getClinicRetention = <ThrowOnError extends boolean = false>(options: Options<GetClinicRetentionData, ThrowOnError>): RequestResult<GetClinicRetentionResponses, GetClinicRetentionErrors, ThrowOnError> => (options.client ?? client).get<GetClinicRetentionResponses, GetClinicRetentionErrors, ThrowOnError>({
+export const getClinicRetention = <ThrowOnError extends boolean = true>(options: Options<GetClinicRetentionData, ThrowOnError>): RequestResult<GetClinicRetentionResponses, GetClinicRetentionErrors, ThrowOnError> => (options.client ?? client).get<GetClinicRetentionResponses, GetClinicRetentionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/clinics/{clinic_id}/retention',
     ...options
@@ -71,7 +71,7 @@ export const getClinicRetention = <ThrowOnError extends boolean = false>(options
 /**
  * Bookings, visits, no-shows and cancellations per week, and last week's unusual numbers
  */
-export const getClinicWeeklyAnomalies = <ThrowOnError extends boolean = false>(options: Options<GetClinicWeeklyAnomaliesData, ThrowOnError>): RequestResult<GetClinicWeeklyAnomaliesResponses, GetClinicWeeklyAnomaliesErrors, ThrowOnError> => (options.client ?? client).get<GetClinicWeeklyAnomaliesResponses, GetClinicWeeklyAnomaliesErrors, ThrowOnError>({
+export const getClinicWeeklyAnomalies = <ThrowOnError extends boolean = true>(options: Options<GetClinicWeeklyAnomaliesData, ThrowOnError>): RequestResult<GetClinicWeeklyAnomaliesResponses, GetClinicWeeklyAnomaliesErrors, ThrowOnError> => (options.client ?? client).get<GetClinicWeeklyAnomaliesResponses, GetClinicWeeklyAnomaliesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/clinics/{clinic_id}/weekly-anomalies',
     ...options
@@ -80,7 +80,7 @@ export const getClinicWeeklyAnomalies = <ThrowOnError extends boolean = false>(o
 /**
  * No-show model metadata (latest training run)
  */
-export const getModelMetadata = <ThrowOnError extends boolean = false>(options?: Options<GetModelMetadataData, ThrowOnError>): RequestResult<GetModelMetadataResponses, GetModelMetadataErrors, ThrowOnError> => (options?.client ?? client).get<GetModelMetadataResponses, GetModelMetadataErrors, ThrowOnError>({
+export const getModelMetadata = <ThrowOnError extends boolean = true>(options?: Options<GetModelMetadataData, ThrowOnError>): RequestResult<GetModelMetadataResponses, GetModelMetadataErrors, ThrowOnError> => (options?.client ?? client).get<GetModelMetadataResponses, GetModelMetadataErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/model',
     ...options
@@ -89,7 +89,7 @@ export const getModelMetadata = <ThrowOnError extends boolean = false>(options?:
 /**
  * Turn a PDF or text document into candidate records for the vet to confirm
  */
-export const extractRecords = <ThrowOnError extends boolean = false>(options: Options<ExtractRecordsData, ThrowOnError>): RequestResult<ExtractRecordsResponses, ExtractRecordsErrors, ThrowOnError> => (options.client ?? client).post<ExtractRecordsResponses, ExtractRecordsErrors, ThrowOnError>({
+export const extractRecords = <ThrowOnError extends boolean = true>(options: Options<ExtractRecordsData, ThrowOnError>): RequestResult<ExtractRecordsResponses, ExtractRecordsErrors, ThrowOnError> => (options.client ?? client).post<ExtractRecordsResponses, ExtractRecordsErrors, ThrowOnError>({
     ...formDataBodySerializer,
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/insights/records/extract',

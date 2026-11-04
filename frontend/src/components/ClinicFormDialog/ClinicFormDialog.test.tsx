@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/client';
 import { renderRoute } from '../../test-utils/router';
 import { ClinicFormDialog } from '.';
-import type { Clinic } from '../../api/types';
+import type { Clinic } from '../../api/generated/portal';
 import { toClinicInput, toValues } from './ClinicFormDialog';
 
 const clinic: Clinic = {

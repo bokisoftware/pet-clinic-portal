@@ -1,6 +1,5 @@
 import './RecentActivity.css';
 import { useState } from 'react';
-import { useAppointments } from '../../../../../../api/hooks/useAppointments';
 import { EmptyState } from '../../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../../components/LoadingState';
@@ -8,12 +7,17 @@ import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../..
 import { countByStatus, countByVet, lastDaysRange } from './activity';
 import { ActivityBars } from './ActivityBars';
 import { OverviewPanel } from '../OverviewPanel';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { listAppointmentsOptions } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type Props = { clinicId: string };
 
 export function RecentActivity({ clinicId }: Props) {
   const [range] = useState(() => lastDaysRange(30));
-  const appointments = useAppointments({ clinicId, ...range });
+  const appointments = useQuery({
+    ...listAppointmentsOptions({ query: { clinicId, ...range } }),
+    placeholderData: keepPreviousData,
+  });
   const items = appointments.data ?? [];
 
   return (

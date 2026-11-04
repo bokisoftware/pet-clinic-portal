@@ -4,10 +4,12 @@ import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import { errorMessage, fieldErrorsOf } from '../../../../../api/client';
-import { useUpdateOwnerProfile } from '../../../../../api/hooks/useOwnerAccount';
-import type { Me } from '../../../../../api/types';
+import type { Me } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../lib/saveBar';
+import { useMutation } from '@tanstack/react-query';
+import { updateMeMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { updateSessionUser } from '../../../../../auth/store';
 
 type Props = { profile: Me };
 
@@ -19,7 +21,7 @@ function valuesOf(profile: Me): Values {
 }
 
 export function AccountProfileSection({ profile }: Props) {
-  const update = useUpdateOwnerProfile();
+  const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });
   const [saved, setSaved] = useState(() => valuesOf(profile));
   const [values, setValues] = useState(saved);
   const [errors, setErrors] = useState<Errors>({});
@@ -42,7 +44,7 @@ export function AccountProfileSection({ profile }: Props) {
     setFailure(null);
     if (Object.keys(required).length > 0) return false;
     try {
-      await update.mutateAsync({ displayName, phone });
+      await update.mutateAsync({ body: { displayName, phone } });
       return true;
     } catch (err) {
       const fields: Errors = {};

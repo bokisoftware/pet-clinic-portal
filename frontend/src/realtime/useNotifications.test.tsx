@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Notification } from '../api/types';
+import type { Notification } from '../api/generated/portal';
 import { clearSession, setSession } from '../auth/store';
 import { vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';

@@ -8,25 +8,34 @@ import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import ScanIcon from '@mui/icons-material/SettingsOverscanOutlined';
-import type { StoredFile } from '../../api/documents';
-import { formatDate } from '../../api/format';
-import { useFileImage } from '../../api/hooks/useDocuments';
+import type { FileResponse } from '../../api/generated/documents';
+import { formatDate } from '../../lib/format';
+import { useQuery } from '@tanstack/react-query';
+import { getFileThumbnailOptions } from '../../api/generated/documents/@tanstack/react-query.gen';
+import { MANUAL_REFRESH } from '../../api/queryClient';
+import { toObjectUrl } from '../../lib/objectUrl';
 
 type Props = {
-  file: StoredFile;
+  file: FileResponse;
   onOpen: () => void;
   onDelete?: (() => void) | undefined;
 };
 
 const KIND_LABEL = { image: 'Photo', pdf: 'PDF', dicom: 'DICOM' } as const;
 
-function describe(file: StoredFile): string {
+function describe(file: FileResponse): string {
   const dicom = file.dicom ? [file.dicom.modality, file.dicom.bodyPart].filter(Boolean).join(' · ') : '';
   return dicom || KIND_LABEL[file.kind];
 }
 
 export function FileTile({ file, onOpen, onDelete }: Props) {
-  const thumbnail = useFileImage(file.id, 'thumbnail', file.hasPreview);
+  const thumbnail = useQuery({
+    ...getFileThumbnailOptions({ path: { file_id: file.id } }),
+    enabled: file.hasPreview,
+    staleTime: Infinity,
+    meta: MANUAL_REFRESH,
+    select: toObjectUrl,
+  });
   return (
     <Stack className="file-tile" data-testid="file-tile" data-kind={file.kind}>
       <ButtonBase

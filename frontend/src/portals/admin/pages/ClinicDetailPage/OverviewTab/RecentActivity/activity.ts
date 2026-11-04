@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '../../../../../../api/types';
+import type { AppointmentStatus } from '../../../../../../api/generated/portal';
 
 export const STATUS_ORDER: readonly AppointmentStatus[] = [
   'completed',

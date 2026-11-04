@@ -13,7 +13,11 @@ import CloseIcon from '@mui/icons-material/Close';
 import DoneIcon from '@mui/icons-material/CheckCircle';
 import ChevronIcon from '@mui/icons-material/ChevronRight';
 import { useNavigate } from 'react-router';
-import { useDemoSession, useScenarioProgress } from '../../api/hooks/useDemo';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getDemoScenarioProgressOptions,
+  getDemoSessionOptions,
+} from '../../api/generated/portal/@tanstack/react-query.gen';
 import { useAuth } from '../../auth/useAuth';
 import {
   clientTicks,
@@ -26,11 +30,11 @@ import {
 type Props = { open: boolean; onClose: () => void };
 
 export function ScenariosPanel({ open, onClose }: Props) {
-  const server = useScenarioProgress(open);
+  const server = useQuery({ ...getDemoScenarioProgressOptions(), enabled: open, refetchInterval: 15_000 });
   const local = useSyncExternalStore(subscribeScenarios, clientTicks, clientTicks);
   const done = (key: string) => server.data?.[key] === true || local[key] === true;
   const { user, switchDemo } = useAuth();
-  const session = useDemoSession(open && user?.demo === true);
+  const session = useQuery({ ...getDemoSessionOptions(), enabled: open && user?.demo === true });
   const navigate = useNavigate();
   const [going, setGoing] = useState<string | null>(null);
 

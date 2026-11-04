@@ -1,10 +1,10 @@
-import type { AudiencePreview, Campaign, CampaignStats } from '../api/campaigns';
-import type { AdminClinic } from '../api/types';
+import type { AudiencePreview, CampaignResponse, CampaignStats } from '../api/generated/campaigns';
+import type { AdminClinic } from '../api/generated/portal';
 import { northPaws, southTails } from './admin-fixtures';
 
 export const CAMPAIGN_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccc0001';
 
-export const draftCampaign: Campaign = {
+export const draftCampaign: CampaignResponse = {
   id: CAMPAIGN_ID,
   clinicId: northPaws.id,
   clinicName: northPaws.name,
@@ -30,7 +30,7 @@ export const draftCampaign: Campaign = {
   },
 };
 
-export const sentCampaign: Campaign = {
+export const sentCampaign: CampaignResponse = {
   ...draftCampaign,
   id: 'cccccccc-cccc-4ccc-8ccc-cccccccc0002',
   name: 'Spring news',
@@ -45,7 +45,7 @@ export const sentCampaign: Campaign = {
   },
 };
 
-export const sandboxCampaign: Campaign = {
+export const sandboxCampaign: CampaignResponse = {
   ...sentCampaign,
   id: 'cccccccc-cccc-4ccc-8ccc-cccccccc0003',
   clinicId: 'dddddddd-dddd-4ddd-8ddd-dddddddd0001',
@@ -53,7 +53,7 @@ export const sandboxCampaign: Campaign = {
   name: 'Sandbox campaign',
 };
 
-export const southCampaign: Campaign = {
+export const southCampaign: CampaignResponse = {
   ...draftCampaign,
   id: 'cccccccc-cccc-4ccc-8ccc-cccccccc0004',
   clinicId: southTails.id,

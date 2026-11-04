@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { invoiceStatusLabel, invoiceStatusTone } from './invoices';
-import { formatCents } from '../../../api/billing';
+import { formatCents } from '../../../lib/format';
 
 describe('vet invoice helpers', () => {
   it('labels and colours every invoice status', () => {

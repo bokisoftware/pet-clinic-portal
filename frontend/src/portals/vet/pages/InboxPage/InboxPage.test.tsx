@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Conversation, ConversationDetail } from '../../../../api/types';
+import type { Conversation, ConversationDetail } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { managerUser, vetUser } from '../../../../test-utils/fixtures';

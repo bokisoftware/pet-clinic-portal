@@ -417,6 +417,12 @@
         },
         "required": [
           "clinicName",
+          "addressLines",
+          "phone",
+          "email",
+          "website",
+          "accentColor",
+          "footer",
           "hasLogo"
         ],
         "title": "LetterheadResponse",
@@ -460,7 +466,7 @@
           },
           "sections": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/TemplateSection"
             },
             "maxItems": 12,
             "minItems": 1,
@@ -537,7 +543,7 @@
             "anyOf": [
               {
                 "items": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/TemplateSection"
                 },
                 "maxItems": 12,
                 "minItems": 1,
@@ -586,7 +592,7 @@
           },
           "sections": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/TemplateSection"
             },
             "title": "Sections",
             "type": "array"
@@ -604,6 +610,23 @@
         ],
         "title": "TemplateResponse",
         "type": "object"
+      },
+      "TemplateSection": {
+        "enum": [
+          "reason",
+          "visit",
+          "summary",
+          "medications",
+          "vaccinations",
+          "labs",
+          "imaging",
+          "procedures",
+          "weights",
+          "notes",
+          "lines",
+          "payment"
+        ],
+        "type": "string"
       },
       "UploaderRole": {
         "enum": [

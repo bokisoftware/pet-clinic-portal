@@ -3,10 +3,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import { useAppointments, useCancelAppointment } from '../../../../api/hooks/useAppointments';
-import { useClinicTimeZone } from '../../../../api/hooks/useClinics';
-import { usePets } from '../../../../api/hooks/usePets';
-import type { Appointment, AppointmentStatus } from '../../../../api/types';
+import type { Appointment, AppointmentStatus } from '../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -18,6 +15,13 @@ import { AppointmentTable } from '../../components/AppointmentTable';
 import { FilterSelect } from '../../components/FilterSelect';
 import { PrepDialog } from '../../components/PrepDialog';
 import { pastAppointments, upcomingAppointments } from '../../lib/appointments';
+import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import {
+  listPetsOptions,
+  listAppointmentsOptions,
+  cancelAppointmentMutation,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type View = 'upcoming' | 'past';
 
@@ -35,17 +39,17 @@ export function AppointmentsPage() {
   const { clinicSlug = '' } = useParams();
   const [params] = useSearchParams();
   const view = useTab(TABS);
-  const appointments = useAppointments();
-  const pets = usePets();
+  const appointments = useQuery(listAppointmentsOptions());
+  const pets = useQuery(listPetsOptions());
   const timeZone = useClinicTimeZone();
-  const cancel = useCancelAppointment();
+  const cancel = useMutation(cancelAppointmentMutation());
   const [cancelling, setCancelling] = useState<Appointment | null>(null);
   const [preparing, setPreparing] = useState<Appointment | null>(null);
   const now = Date.now();
 
   async function onConfirmCancel() {
     if (!cancelling) return;
-    await cancel.mutateAsync({ id: cancelling.id });
+    await cancel.mutateAsync({ path: { id: cancelling.id }, body: {} });
     setCancelling(null);
   }
 

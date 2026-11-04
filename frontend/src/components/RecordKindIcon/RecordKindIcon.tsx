@@ -11,7 +11,7 @@ import ImagingIcon from '@mui/icons-material/SettingsOverscanOutlined';
 import ProcedureIcon from '@mui/icons-material/HealingOutlined';
 import AllergyIcon from '@mui/icons-material/WarningAmberOutlined';
 import clsx from 'clsx';
-import type { RecordKind } from '../../api/types';
+import type { RecordKind } from '../../api/generated/portal';
 
 const ICON: Record<RecordKind, ReactNode> = {
   visit: <StethoscopeIcon fontSize="small" />,

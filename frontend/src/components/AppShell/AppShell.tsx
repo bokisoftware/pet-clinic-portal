@@ -25,7 +25,7 @@ import { homeFor, loginFor } from '../../auth/store';
 import { DemoBanner } from '../DemoBanner';
 import { NotificationBell } from '../NotificationBell';
 import { PortalTour } from '../PortalTour';
-import type { Clinic } from '../../api/types';
+import type { Clinic } from '../../api/generated/portal';
 import { describeTodayHours } from '../../lib/clinic';
 import { regionalKey } from '../../lib/regional';
 import { usePhone } from '../../lib/usePhone';

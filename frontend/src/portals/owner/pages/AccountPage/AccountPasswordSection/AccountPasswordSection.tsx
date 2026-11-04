@@ -5,15 +5,20 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import { errorMessage, fieldErrorsOf } from '../../../../../api/client';
-import { useChangeOwnerPassword } from '../../../../../api/hooks/useOwnerAccount';
 import { SettingsSection } from '../../../../../components/SettingsSection';
+import { useMutation } from '@tanstack/react-query';
+import { changePasswordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { setSession } from '../../../../../auth/store';
 
 type Errors = { currentPassword?: string; newPassword?: string; confirm?: string };
 
 const MIN_LENGTH = 8;
 
 export function AccountPasswordSection() {
-  const change = useChangeOwnerPassword();
+  const change = useMutation({
+    ...changePasswordMutation(),
+    onSuccess: (session) => setSession(session.accessToken, session.user),
+  });
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -30,7 +35,7 @@ export function AccountPasswordSection() {
     setErrors(local);
     if (Object.keys(local).length > 0) return;
     try {
-      await change.mutateAsync({ currentPassword, newPassword });
+      await change.mutateAsync({ body: { currentPassword, newPassword } });
       setCurrentPassword('');
       setNewPassword('');
       setConfirm('');

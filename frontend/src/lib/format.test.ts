@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { billingApi, formatCents } from './billing';
-import { dateIsoIn, formatDate, formatDateTime, formatTime, nowLocalInput, todayIso } from './format';
-import { insightsApi } from './insights';
+import {
+  dateIsoIn,
+  formatCents,
+  formatDate,
+  formatDateTime,
+  formatTime,
+  nowLocalInput,
+  todayIso,
+} from './format';
 
 describe('date formatting', () => {
   afterEach(() => vi.useRealTimers());
@@ -27,14 +33,9 @@ describe('date formatting', () => {
   });
 });
 
-describe('service clients', () => {
+describe('money formatting', () => {
   it('formats cents as currency', () => {
     expect(formatCents(123456, 'EUR')).toMatch(/1,234\.56/);
     expect(formatCents(0, 'USD')).toBe('$0.00');
-  });
-
-  it('exposes billing and insights clients', () => {
-    expect(typeof billingApi.GET).toBe('function');
-    expect(typeof insightsApi.POST).toBe('function');
   });
 });

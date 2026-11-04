@@ -13,13 +13,9 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { formatCents, type InvoiceStatus, type InvoiceSummary } from '../../../../api/billing';
-import { formatDate } from '../../../../api/format';
-import {
-  BILLING_PAGE_SIZE,
-  useClinicInvoices,
-  useRevenueSummary,
-} from '../../../../api/hooks/useClinicBilling';
+import { formatCents } from '../../../../lib/format';
+import type { InvoiceStatus, InvoiceSummaryResponse } from '../../../../api/generated/billing';
+import { formatDate } from '../../../../lib/format';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -30,6 +26,12 @@ import type { Tone } from '../../../../lib/status';
 import { toShortId } from '../../../../lib/ids';
 import { RevenueChart } from './RevenueChart';
 import { usePhone } from '../../../../lib/usePhone';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  getRevenueSummaryOptions,
+  listInvoicesOptions,
+} from '../../../../api/generated/billing/@tanstack/react-query.gen';
+import { BILLING_PAGE_SIZE } from '../../lib/invoices';
 
 const STATUSES: { value: InvoiceStatus; label: string; tone: Tone }[] = [
   { value: 'draft', label: 'Draft', tone: 'neutral' },
@@ -49,7 +51,7 @@ function isoMonthsAgo(months: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function invoiceHref(invoice: InvoiceSummary): string {
+function invoiceHref(invoice: InvoiceSummaryResponse): string {
   return `/clinic/patients/${toShortId(invoice.petId)}?tab=invoices&invoice=${invoice.id}`;
 }
 
@@ -59,8 +61,13 @@ export function BillingPage() {
   const statusParam = params.get('status');
   const status = STATUSES.find((s) => s.value === statusParam)?.value;
   const page = Math.max(1, Number(params.get('page') ?? '1'));
-  const invoices = useClinicInvoices(status, page);
-  const summary = useRevenueSummary(isoMonthsAgo(5), new Date().toISOString().slice(0, 10));
+  const invoices = useQuery({
+    ...listInvoicesOptions({ query: { ...(status ? { status } : {}), page, pageSize: BILLING_PAGE_SIZE } }),
+    placeholderData: keepPreviousData,
+  });
+  const summary = useQuery(
+    getRevenueSummaryOptions({ query: { from: isoMonthsAgo(5), to: new Date().toISOString().slice(0, 10) } }),
+  );
   const totals = summary.data?.totals[0];
   const currency = totals?.currency ?? 'EUR';
 

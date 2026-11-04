@@ -7,10 +7,8 @@ import ListItemButton from '@mui/material/ListItemButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { formatDate, formatDateTime } from '../../../../../api/format';
-import { usePatientSynopsis } from '../../../../../api/hooks/usePatients';
-import { useVetPatientWeightTrend } from '../../../../../api/hooks/useVetPatientWeightTrend';
-import type { Appointment, RecordItem } from '../../../../../api/types';
+import { formatDate, formatDateTime } from '../../../../../lib/format';
+import type { Appointment, PetRecord } from '../../../../../api/generated/portal';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { HistorySummary } from '../../../../../components/HistorySummary';
@@ -21,10 +19,13 @@ import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../li
 import { DetailPanel } from '../../../components/DetailPanel';
 import { vaccinationStatuses, type VaccinationStatus } from '../../../lib/patientRecords';
 import { WeightTrendChart } from '../WeightTrendChart';
+import { useQuery } from '@tanstack/react-query';
+import { getPatientSynopsisOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getPetWeightTrendOptions } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
 
 type Props = {
   petId: string;
-  records: RecordItem[];
+  records: PetRecord[];
   appointments: Appointment[] | undefined;
   timeZone: string | undefined;
 };
@@ -53,8 +54,17 @@ function isUpcoming(appointment: Appointment, now: number): boolean {
 }
 
 export function PatientOverview({ petId, records, appointments, timeZone }: Props) {
-  const synopsis = usePatientSynopsis(petId);
-  const trend = useVetPatientWeightTrend(petId);
+  const synopsis = useQuery({
+    ...getPatientSynopsisOptions({ path: { id: petId } }),
+    enabled: petId !== '',
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+  const trend = useQuery({
+    ...getPetWeightTrendOptions({ path: { pet_id: petId } }),
+    enabled: petId !== '',
+    retry: 1,
+  });
   const [params] = useSearchParams();
   const vaccinations = vaccinationStatuses(records);
   const now = Date.now();

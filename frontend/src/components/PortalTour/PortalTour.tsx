@@ -1,7 +1,11 @@
 import './PortalTour.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { DEMO_SESSION_KEY, saveTutorialRequest, useDemoSession } from '../../api/hooks/useDemo';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { saveDemoTutorial } from '../../api/generated/portal';
+import {
+  getDemoSessionOptions,
+  getDemoSessionQueryKey,
+} from '../../api/generated/portal/@tanstack/react-query.gen';
 import { useAuth } from '../../auth/useAuth';
 import { onTourRequest, stepsFor, type TourPortal } from '../../lib/tours';
 import { Tour } from '../Tour';
@@ -16,7 +20,7 @@ type Props = {
 export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
   const { user } = useAuth();
   const demo = user?.demo === true;
-  const session = useDemoSession(demo);
+  const session = useQuery({ ...getDemoSessionOptions(), enabled: demo });
   const queryClient = useQueryClient();
   const manager = user?.role === 'vet' && user.isManager;
   const steps = useMemo(() => stepsFor(portal, demo, manager), [portal, demo, manager]);
@@ -45,8 +49,8 @@ export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
     setIndex(null);
     if (phone) onMenu(false);
     if (!demo) return;
-    await saveTutorialRequest(portal, state).catch(() => undefined);
-    void queryClient.invalidateQueries({ queryKey: DEMO_SESSION_KEY });
+    await saveDemoTutorial({ path: { portal }, body: { state } }).catch(() => undefined);
+    void queryClient.invalidateQueries({ queryKey: getDemoSessionQueryKey() });
   }
 
   if (index === null) return null;

@@ -4,7 +4,7 @@ import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import DeleteIcon from '@mui/icons-material/Delete';
-import type { PetSpecies } from '../../../api/types';
+import type { PetSpecies } from '../../../api/generated/portal';
 import { MedicationField } from '../../MedicationField';
 import type { RecordFormValues } from '../RecordFormDialog';
 

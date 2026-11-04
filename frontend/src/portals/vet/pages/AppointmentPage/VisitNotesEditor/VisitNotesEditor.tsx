@@ -1,6 +1,6 @@
 import './VisitNotesEditor.css';
 import { useCallback, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
@@ -13,20 +13,23 @@ import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
 import clsx from 'clsx';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
-import { APPOINTMENTS_KEY } from '../../../../../api/hooks/useAppointments';
-import { refineNoteRequest, useCreateRecord, type NoteFormat } from '../../../../../api/hooks/useRecords';
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
-import { useStructureVisitNotes } from '../../../../../api/hooks/useVisitNotes';
-import type { Appointment, RecordItem, VisitDraft } from '../../../../../api/types';
+import type { Appointment, NoteFormat, PetRecord, VisitData } from '../../../../../api/generated/portal';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { appendSpeech, useDictation, type Transcript } from '../../../../../lib/useDictation';
+import {
+  createRecordMutation,
+  structureVisitNotesMutation,
+} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { refineNotes } from '../../../../../api/generated/portal';
+import { NO_REFRESH } from '../../../../../api/queryClient';
 
 type Medication = { name: string; dosage: string; durationDays: string };
 type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string };
 
 type Props = { appointment: Appointment };
 
-export function toDraft(d: VisitDraft): Draft {
+export function toDraft(d: VisitData): Draft {
   return {
     diagnosis: d.diagnosis,
     medications: d.medications.map((m) => ({
@@ -41,17 +44,18 @@ export function toDraft(d: VisitDraft): Draft {
 const EMPTY_DRAFT: Draft = { diagnosis: '', medications: [], followUpAt: '' };
 
 export function VisitNotesEditor({ appointment }: Props) {
-  const queryClient = useQueryClient();
-  const structure = useStructureVisitNotes(appointment.petId);
-  const createRecord = useCreateRecord(appointment.petId);
+  const petId = appointment.petId;
+  const structure = useMutation({ ...structureVisitNotesMutation(), meta: NO_REFRESH });
+  const createRecord = useMutation(createRecordMutation());
   const [notes, setNotes] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<RecordItem | null>(null);
+  const [saved, setSaved] = useState<PetRecord | null>(null);
   const [refining, setRefining] = useState(false);
   const refine = useCallback(
-    (text: string, format: NoteFormat) => refineNoteRequest(appointment.petId, text, format),
-    [appointment.petId],
+    async (text: string, format: NoteFormat) =>
+      (await refineNotes({ path: { id: petId }, body: { notes: text, format } })).data.refined,
+    [petId],
   );
   const dictationBase = useRef('');
   const dictation = useDictation(
@@ -72,9 +76,8 @@ export function VisitNotesEditor({ appointment }: Props) {
     try {
       const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
       const record = await createRecord.mutateAsync({
-        kind: 'note',
-        occurredAt,
-        data: { text: notes.trim() },
+        path: { id: petId },
+        body: { kind: 'note', occurredAt, data: { text: notes.trim() } },
       });
       setSaved(record);
       setNotes('');
@@ -86,7 +89,7 @@ export function VisitNotesEditor({ appointment }: Props) {
   async function draftFromNotes() {
     setError(null);
     try {
-      setDraft(toDraft(await structure.mutateAsync(notes)));
+      setDraft(toDraft(await structure.mutateAsync({ path: { id: petId }, body: { rawNotes: notes } })));
     } catch (err) {
       setError(errorMessage(err, 'Drafting failed. Try again.'));
     }
@@ -120,8 +123,10 @@ export function VisitNotesEditor({ appointment }: Props) {
       };
       if (draft.followUpAt) data.followUpAt = draft.followUpAt;
       const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
-      const record = await createRecord.mutateAsync({ kind: 'visit', occurredAt, data });
-      await queryClient.invalidateQueries({ queryKey: [...APPOINTMENTS_KEY, appointment.id] });
+      const record = await createRecord.mutateAsync({
+        path: { id: petId },
+        body: { kind: 'visit', occurredAt, data },
+      });
       setSaved(record);
       setDraft(null);
       setNotes('');

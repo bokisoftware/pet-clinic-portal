@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import type { Clinic, OpeningHours, UpdateClinicInput } from '../../../../../api/types';
+import type { Clinic, OpeningHours, UpdateClinicBody } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
@@ -44,7 +44,7 @@ export function toOpeningHours(values: Values): OpeningHours {
   return hours;
 }
 
-type Props = { clinic: Clinic; canEdit: boolean; onSave: (patch: UpdateClinicInput) => Promise<void> };
+type Props = { clinic: Clinic; canEdit: boolean; onSave: (patch: UpdateClinicBody) => Promise<void> };
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({ defaultValues: toHoursValues(clinic.openingHours) });

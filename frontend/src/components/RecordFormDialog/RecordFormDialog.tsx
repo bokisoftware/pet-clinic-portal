@@ -6,9 +6,8 @@ import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { ApiError, fieldErrorsOf } from '../../api/client';
-import { nowLocalInput } from '../../api/format';
-import type { CreateRecordInput, PetSpecies, RecordKind } from '../../api/types';
-import type { NoteFormat } from '../../api/hooks/useRecords';
+import { nowLocalInput } from '../../lib/format';
+import type { CreateRecordBody, NoteFormat, PetSpecies, RecordKind } from '../../api/generated/portal';
 import { RECORD_KIND_LABEL } from '../../lib/records';
 import { MedicationField } from '../MedicationField';
 import { VisitMedications } from './VisitMedications';
@@ -46,7 +45,7 @@ export type RecordFormValues = {
 type Props = {
   open: boolean;
   kinds: readonly RecordKind[];
-  onSubmit: (body: CreateRecordInput) => Promise<void>;
+  onSubmit: (body: CreateRecordBody) => Promise<void>;
   onClose: () => void;
   onRefine?: ((notes: string, format: NoteFormat) => Promise<string>) | undefined;
   species?: PetSpecies | undefined;
@@ -77,7 +76,7 @@ const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   reaction: 'reaction',
 };
 
-export function toRecordInput(v: RecordFormValues): CreateRecordInput {
+export function toRecordInput(v: RecordFormValues): CreateRecordBody {
   const occurredAt = new Date(v.occurredAt).toISOString();
   switch (v.kind) {
     case 'weight':

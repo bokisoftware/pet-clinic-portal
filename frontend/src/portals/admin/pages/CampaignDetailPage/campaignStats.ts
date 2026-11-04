@@ -1,4 +1,4 @@
-import type { Campaign, CampaignStats } from '../../../../api/campaigns';
+import type { CampaignResponse, CampaignStats } from '../../../../api/generated/campaigns';
 import type { BarSeries } from '../../components/BarChart/BarChart';
 import type { RankedItem } from '../../components/RankedBars/RankedBars';
 import { dateTimeFormat } from '../../../../lib/regional';
@@ -32,7 +32,7 @@ export function linkLabel(url: string, origin: string = window.location.origin):
   return target?.kind === 'app' ? target.path : url;
 }
 
-export function rateItems(stats: CampaignStats, campaign: Pick<Campaign, 'channels'>): RankedItem[] {
+export function rateItems(stats: CampaignStats, campaign: Pick<CampaignResponse, 'channels'>): RankedItem[] {
   const items: RankedItem[] = [];
   if (campaign.channels.email) {
     items.push(
@@ -81,7 +81,7 @@ export function linkItems(stats: CampaignStats): RankedItem[] {
 
 export type Timeline = { categories: string[]; titles: string[]; series: BarSeries[] };
 
-export function timelineOf(stats: CampaignStats, channels: Campaign['channels']): Timeline {
+export function timelineOf(stats: CampaignStats, channels: CampaignResponse['channels']): Timeline {
   const points = stats.timeline;
   const hourly = dateTimeFormat({ day: 'numeric', month: 'short', hour: 'numeric' });
   const daily = dateTimeFormat({ day: 'numeric', month: 'short' });

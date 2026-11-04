@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Clinic, CreateClinicInput } from '../../../../api/types';
+import type { Clinic, CreateClinicBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { adminClinics, demoClinic, northPaws, southTails, team } from '../../../../test-utils/admin-fixtures';
@@ -23,7 +23,7 @@ function renderPage(route = '/admin/clinics') {
 }
 
 describe('ClinicsPage', () => {
-  let posted: CreateClinicInput[] = [];
+  let posted: CreateClinicBody[] = [];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -37,7 +37,7 @@ describe('ClinicsPage', () => {
         HttpResponse.json(params['id'] === northPaws.id ? team : []),
       ),
       http.post('/api/v1/clinics', async ({ request }) => {
-        posted.push((await request.json()) as CreateClinicInput);
+        posted.push((await request.json()) as CreateClinicBody);
         return HttpResponse.json(created, { status: 201 });
       }),
     );

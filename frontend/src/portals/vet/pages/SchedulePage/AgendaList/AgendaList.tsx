@@ -3,7 +3,7 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Appointment } from '../../../../../api/types';
+import type { Appointment } from '../../../../../api/generated/portal';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { AppointmentCard } from '../AppointmentCard';
 

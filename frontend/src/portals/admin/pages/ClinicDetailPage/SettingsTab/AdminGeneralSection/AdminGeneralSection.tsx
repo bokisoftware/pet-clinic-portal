@@ -6,18 +6,19 @@ import Autocomplete from '@mui/material/Autocomplete';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client';
-import { useUpdateClinic } from '../../../../../../api/hooks/useAdmin';
-import type { Clinic } from '../../../../../../api/types';
+import type { Clinic } from '../../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
 import { generalValuesOf, isGeneralField, timeZones, toGeneralInput, type GeneralValues } from './general';
+import { useMutation } from '@tanstack/react-query';
+import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const TIME_ZONES = timeZones();
 
 type Props = { clinic: Clinic };
 
 export function AdminGeneralSection({ clinic }: Props) {
-  const update = useUpdateClinic();
+  const update = useMutation(updateClinicMutation());
   const form = useForm<GeneralValues>({ defaultValues: generalValuesOf(clinic) });
   const { isDirty } = form.formState;
   const rootError = form.formState.errors.root?.message;
@@ -30,7 +31,7 @@ export function AdminGeneralSection({ clinic }: Props) {
     let saved = false;
     await form.handleSubmit(async (values) => {
       try {
-        await update.mutateAsync({ id: clinic.id, body: toGeneralInput(values) });
+        await update.mutateAsync({ path: { id: clinic.id }, body: toGeneralInput(values) });
         form.reset(values);
         saved = true;
       } catch (err) {

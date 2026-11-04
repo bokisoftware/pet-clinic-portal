@@ -2,7 +2,7 @@ import './NotificationList.css';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import type { Notification } from '../../../api/types';
+import type { Notification } from '../../../api/generated/portal';
 import { ErrorState } from '../../ErrorState';
 import { LoadingState } from '../../LoadingState';
 import { NotificationItem } from './NotificationItem';

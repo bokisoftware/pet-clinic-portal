@@ -5,8 +5,8 @@ import Badge from '@mui/material/Badge';
 import Menu from '@mui/material/Menu';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import { useNavigate } from 'react-router';
-import { recordDeliveryClick } from '../../api/hooks/useCampaigns';
-import type { Notification } from '../../api/types';
+import { recordDeliveryClick } from '../../api/generated/campaigns';
+import type { Notification } from '../../api/generated/portal';
 import { useAuth } from '../../auth/useAuth';
 import { linkTarget } from '../../lib/campaigns';
 import { notificationLink } from '../../realtime/notificationLink';
@@ -32,7 +32,9 @@ export function NotificationBell() {
     const { deliveryId, link } = notification.data;
     const target = link ? linkTarget(link) : null;
     if (!link || !target) return;
-    const click = deliveryId ? recordDeliveryClick(deliveryId, link).catch(() => undefined) : undefined;
+    const click = deliveryId
+      ? recordDeliveryClick({ path: { id: deliveryId }, body: { link } }).catch(() => undefined)
+      : undefined;
     if (target.kind === 'external') {
       window.open(target.url, '_blank', 'noopener,noreferrer');
       return;
@@ -42,7 +44,7 @@ export function NotificationBell() {
   }
 
   function onSelect(notification: Notification) {
-    if (!notification.readAt) markRead.mutate(notification.id);
+    if (!notification.readAt) markRead.mutate({ path: { id: notification.id } });
     close();
     if (notification.kind === 'campaign.message') void openCampaignLink(notification);
     else if (user) void navigate(notificationLink(notification, user));
@@ -73,7 +75,7 @@ export function NotificationBell() {
           isError={isError}
           unreadCount={unreadCount}
           onSelect={onSelect}
-          onMarkAllRead={() => markAllRead.mutate()}
+          onMarkAllRead={() => markAllRead.mutate({})}
         />
       </Menu>
     </div>

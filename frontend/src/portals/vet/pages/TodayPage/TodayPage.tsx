@@ -5,12 +5,8 @@ import List from '@mui/material/List';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { formatCents } from '../../../../api/billing';
-import { DAY_MS, dateIsoIn } from '../../../../api/format';
-import { useAppointments, useConfirmAppointment } from '../../../../api/hooks/useAppointments';
-import { useClinicInvoices } from '../../../../api/hooks/useClinicBilling';
-import { useClinic } from '../../../../api/hooks/useClinics';
-import { useNoShowRisk } from '../../../../api/hooks/useNoShowRisk';
+import { formatCents } from '../../../../lib/format';
+import { DAY_MS, dateIsoIn } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -20,6 +16,15 @@ import { SettingsSection } from '../../../../components/SettingsSection';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TodayAppointmentRow } from './TodayAppointmentRow';
 import { dateTimeFormat, displayZone } from '../../../../lib/regional';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  confirmAppointmentMutation,
+  getClinicOptions,
+  listAppointmentsOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listInvoicesOptions } from '../../../../api/generated/billing/@tanstack/react-query.gen';
+import { appointmentRisksQuery } from '../../lib/queries';
+import { BILLING_PAGE_SIZE } from '../../lib/invoices';
 
 function startOfDay(): Date {
   const d = new Date();
@@ -29,25 +34,33 @@ function startOfDay(): Date {
 
 export function TodayPage() {
   const { user } = useAuth();
-  const clinic = useClinic(user?.clinicSlug ?? undefined);
+  const clinicSlug = user?.clinicSlug ?? '';
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
   const timeZone = clinic.data?.timezone;
   const dayStart = startOfDay();
   const weekAhead = new Date(dayStart.getTime() + 8 * DAY_MS).toISOString();
-  const mine = useAppointments({
-    mine: true,
-    from: new Date(dayStart.getTime() - DAY_MS).toISOString(),
-    to: weekAhead,
-  });
-  const requested = useAppointments({ status: 'requested', from: dayStart.toISOString(), to: weekAhead });
+  const mine = useQuery(
+    listAppointmentsOptions({
+      query: { mine: true, from: new Date(dayStart.getTime() - DAY_MS).toISOString(), to: weekAhead },
+    }),
+  );
+  const requested = useQuery(
+    listAppointmentsOptions({ query: { status: 'requested', from: dayStart.toISOString(), to: weekAhead } }),
+  );
   const pending = (requested.data ?? []).filter((a) => Date.parse(a.startsAt) > Date.now());
-  const drafts = useClinicInvoices('draft', 1);
-  const confirm = useConfirmAppointment();
+  const drafts = useQuery(
+    listInvoicesOptions({ query: { status: 'draft', page: 1, pageSize: BILLING_PAGE_SIZE } }),
+  );
+  const confirm = useMutation(confirmAppointmentMutation());
   const today = dateIsoIn(new Date().toISOString(), timeZone);
   const todays = (mine.data ?? []).filter((a) => dateIsoIn(a.startsAt, timeZone) === today);
   const upcoming = (mine.data ?? []).filter(
     (a) => Date.parse(a.startsAt) > Date.now() && (a.status === 'requested' || a.status === 'confirmed'),
   );
-  const risks = useNoShowRisk(upcoming.map((a) => a.id));
+  const risks = useQuery(appointmentRisksQuery(upcoming.map((a) => a.id)));
   const risky = upcoming
     .map((a) => ({ appointment: a, risk: risks.data?.get(a.id) }))
     .filter((entry) => entry.risk && entry.risk.level !== 'low')
@@ -110,7 +123,7 @@ export function TodayPage() {
                           size="small"
                           variant="outlined"
                           disabled={confirm.isPending}
-                          onClick={() => confirm.mutate({ id: a.id })}
+                          onClick={() => confirm.mutate({ path: { id: a.id } })}
                           data-testid="quick-confirm-button"
                         >
                           Confirm

@@ -1,4 +1,4 @@
-import type { Me } from '../api/types';
+import type { Me } from '../api/generated/portal';
 
 export type Regional = Me['preferences'];
 export type DateOrder = NonNullable<Regional['dateOrder']>;

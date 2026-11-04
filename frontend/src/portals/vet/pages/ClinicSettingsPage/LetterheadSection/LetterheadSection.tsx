@@ -8,11 +8,18 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import { errorMessage } from '../../../../../api/client';
-import type { Letterhead } from '../../../../../api/documents';
-import { useLetterheadLogo, useSaveLetterhead, useUploadLogo } from '../../../../../api/hooks/useDocuments';
+import type { LetterheadResponse } from '../../../../../api/generated/documents';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { cssVars } from '../../../../../lib/cssVars';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  getLetterheadLogoOptions,
+  replaceLetterheadLogoMutation,
+  saveLetterheadMutation,
+} from '../../../../../api/generated/documents/@tanstack/react-query.gen';
+import { MANUAL_REFRESH } from '../../../../../api/queryClient';
+import { toObjectUrl } from '../../../../../lib/objectUrl';
 
 type Values = {
   clinicName: string;
@@ -24,7 +31,7 @@ type Values = {
   footer: string;
 };
 
-type Props = { clinicId: string; letterhead: Letterhead; canEdit: boolean };
+type Props = { clinicId: string; letterhead: LetterheadResponse; canEdit: boolean };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const FIELDS: {
@@ -38,7 +45,7 @@ const FIELDS: {
   { name: 'website', label: 'Website' },
 ];
 
-function toValues(letterhead: Letterhead): Values {
+function toValues(letterhead: LetterheadResponse): Values {
   return {
     clinicName: letterhead.clinicName,
     address: (letterhead.addressLines ?? []).join('\n'),
@@ -51,9 +58,15 @@ function toValues(letterhead: Letterhead): Values {
 }
 
 export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
-  const save = useSaveLetterhead(clinicId);
-  const uploadLogo = useUploadLogo(clinicId);
-  const logo = useLetterheadLogo(clinicId, letterhead.hasLogo);
+  const path = { clinic_id: clinicId };
+  const save = useMutation(saveLetterheadMutation());
+  const uploadLogo = useMutation(replaceLetterheadLogoMutation());
+  const logo = useQuery({
+    ...getLetterheadLogoOptions({ path }),
+    enabled: letterhead.hasLogo,
+    meta: MANUAL_REFRESH,
+    select: toObjectUrl,
+  });
   const form = useForm<Values>({ defaultValues: toValues(letterhead) });
   const input = useRef<HTMLInputElement | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -66,17 +79,20 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
 
   useSaveBarForm('letterhead', form, async (values) => {
     await save.mutateAsync({
-      clinicName: values.clinicName.trim(),
-      addressLines: values.address
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .slice(0, 4),
-      phone: values.phone.trim(),
-      email: values.email.trim(),
-      website: values.website.trim(),
-      accentColor: values.accentColor,
-      footer: values.footer.trim(),
+      path,
+      body: {
+        clinicName: values.clinicName.trim(),
+        addressLines: values.address
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .slice(0, 4),
+        phone: values.phone.trim(),
+        email: values.email.trim(),
+        website: values.website.trim(),
+        accentColor: values.accentColor,
+        footer: values.footer.trim(),
+      },
     });
   });
 
@@ -86,7 +102,7 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     if (!file) return;
     setLogoError(null);
     try {
-      await uploadLogo.mutateAsync(file);
+      await uploadLogo.mutateAsync({ path, body: { file } });
     } catch (err) {
       setLogoError(errorMessage(err, 'The logo could not be uploaded.'));
     }

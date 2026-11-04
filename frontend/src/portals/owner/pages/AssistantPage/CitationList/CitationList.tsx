@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import ArticleIcon from '@mui/icons-material/ArticleOutlined';
 import DescriptionIcon from '@mui/icons-material/DescriptionOutlined';
 import { Link as RouterLink } from 'react-router';
-import type { Citation } from '../../../../../api/types';
+import type { Citation } from '../../../../../api/generated/portal';
 
 type Props = { citations: Citation[]; recordsHref?: string | undefined };
 

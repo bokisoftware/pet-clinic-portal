@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { RecordItem } from '../../../api/types';
+import type { PetRecord } from '../../../api/generated/portal';
+import { formatCents } from '../../../lib/format';
 import { BOOKING_STEPS, durationFrom } from './booking';
 import { formatDayMonth, formatWeekdayDate } from './dates';
-import { formatCalendarDate, hourIn } from '../../../api/format';
+import { formatCalendarDate, hourIn } from '../../../lib/format';
 import { INVOICE_STATUSES, invoiceLabel, invoiceTone } from './invoices';
 import { speciesLabel } from '../../../lib/pets';
 import { isRecordKind, RECORD_KIND_LABEL } from '../../../lib/records';
 import { OWNER_RECORD_KINDS } from './records';
 import { formatKg, formatKgChange, weightSeries } from './weights';
-import { formatCents } from '../../../api/billing';
 
 describe('owner booking helpers', () => {
   it('accepts only the offered durations and defaults to 30 minutes', () => {
@@ -78,7 +78,7 @@ describe('owner weight helpers', () => {
       { kind: 'weight', occurredAt: '2026-03-01T00:00:00Z', data: { kg: 10 } },
       { kind: 'note', occurredAt: '2026-02-01T00:00:00Z', data: { text: 'x' } },
       { kind: 'weight', occurredAt: '2026-01-01T00:00:00Z', data: { kg: 9 } },
-    ] as RecordItem[];
+    ] as PetRecord[];
     expect(weightSeries(records)).toEqual([
       { at: '2026-01-01T00:00:00Z', kg: 9 },
       { at: '2026-03-01T00:00:00Z', kg: 10 },

@@ -1,12 +1,19 @@
 import './PetAvatar.css';
 import clsx from 'clsx';
-import { usePetPhotoUrl, type PhotoRef } from '../../api/hooks/usePetPhoto';
-import type { Pet } from '../../api/types';
+import { useQuery } from '@tanstack/react-query';
+import { getPatientPhoto, getPetPhoto } from '../../api/generated/portal';
+import {
+  getPatientPhotoQueryKey,
+  getPetPhotoQueryKey,
+} from '../../api/generated/portal/@tanstack/react-query.gen';
+import { MANUAL_REFRESH } from '../../api/queryClient';
+import { toObjectUrl } from '../../lib/objectUrl';
+import type { Pet } from '../../api/generated/portal';
 import { useAuth } from '../../auth/useAuth';
 import { SpeciesIcon } from '../SpeciesIcon';
 
 type Props = {
-  pet: PhotoRef & Pick<Pet, 'name' | 'species'>;
+  pet: Pick<Pet, 'id' | 'photoUpdatedAt' | 'name' | 'species'>;
   size?: 'sm' | 'md' | 'lg' | 'cover';
   clinicId?: string;
   className?: string;
@@ -14,8 +21,23 @@ type Props = {
 
 export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
   const { user } = useAuth();
-  const scope = user?.role === 'owner' ? 'pets' : 'patients';
-  const photo = usePetPhotoUrl(scope, pet, clinicId);
+  const owner = user?.role === 'owner';
+  const path = { id: pet.id };
+  const query = clinicId ? { clinicId } : {};
+  const photo = useQuery({
+    queryKey: [
+      ...(owner ? getPetPhotoQueryKey({ path }) : getPatientPhotoQueryKey({ path, query })),
+      pet.photoUpdatedAt,
+    ],
+    queryFn: async ({ signal }) =>
+      owner
+        ? (await getPetPhoto({ path, signal })).data
+        : (await getPatientPhoto({ path, query, signal })).data,
+    enabled: pet.photoUpdatedAt !== null,
+    staleTime: Infinity,
+    meta: MANUAL_REFRESH,
+    select: toObjectUrl,
+  });
   const hasPhoto = pet.photoUpdatedAt !== null && photo.data !== undefined;
   return (
     <div

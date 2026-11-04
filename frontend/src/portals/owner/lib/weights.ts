@@ -1,8 +1,8 @@
-import type { RecordItem } from '../../../api/types';
+import type { PetRecord } from '../../../api/generated/portal';
 
 export type WeightPoint = { at: string; kg: number };
 
-export function weightSeries(records: RecordItem[]): WeightPoint[] {
+export function weightSeries(records: PetRecord[]): WeightPoint[] {
   return records
     .flatMap((record) =>
       record.kind === 'weight' && 'kg' in record.data ? [{ at: record.occurredAt, kg: record.data.kg }] : [],

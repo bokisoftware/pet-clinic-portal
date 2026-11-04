@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { BodyReplaceLetterheadLogo, BodyUploadFile, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DatabaseStatus, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DicomSummary, ErrorBody, ErrorDetail, FileKind, FileResponse, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetHealthResponse, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, HealthResponse, HttpValidationError, KafkaHealth, LetterheadBody, LetterheadResponse, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, ServiceStatus, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses, ValidationError } from '../types.gen';
+import type { BodyReplaceLetterheadLogo, BodyUploadFile, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DatabaseStatus, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DicomSummary, ErrorBody, ErrorDetail, FileKind, FileResponse, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetHealthResponse, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, HealthResponse, HttpValidationError, KafkaHealth, LetterheadBody, LetterheadResponse, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, ServiceStatus, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, TemplateSection, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses, ValidationError } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -100,14 +100,14 @@ export const fakeLetterheadBody = (options?: Options): LetterheadBody => {
 export const fakeLetterheadResponse = (options?: Options): LetterheadResponse => {
     const f = options?.faker ?? faker;
     return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { accentColor: resolveCondition(options?.useDefault ?? false, f) ? '#1f6b62' : f.helpers.fromRegExp('^#[0-9a-fA-F]{6}$') },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { addressLines: f.helpers.multiple(() => f.string.sample(), { count: { min: 0, max: 4 } }) },
+        accentColor: resolveCondition(options?.useDefault ?? false, f) ? '#1f6b62' : f.helpers.fromRegExp('^#[0-9a-fA-F]{6}$'),
+        addressLines: f.helpers.multiple(() => f.string.sample(), { count: { min: 0, max: 4 } }),
         clinicName: f.string.alpha({ length: { min: 1, max: 120 } }),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { email: resolveCondition(options?.useDefault ?? false, f) ? '' : f.internet.email() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { footer: resolveCondition(options?.useDefault ?? false, f) ? '' : f.string.alpha({ length: { min: 0, max: 200 } }) },
+        email: resolveCondition(options?.useDefault ?? false, f) ? '' : f.internet.email(),
+        footer: resolveCondition(options?.useDefault ?? false, f) ? '' : f.string.alpha({ length: { min: 0, max: 200 } }),
         hasLogo: f.datatype.boolean(),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { phone: resolveCondition(options?.useDefault ?? false, f) ? '' : f.phone.number() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { website: resolveCondition(options?.useDefault ?? false, f) ? '' : f.internet.url() }
+        phone: resolveCondition(options?.useDefault ?? false, f) ? '' : f.phone.number(),
+        website: resolveCondition(options?.useDefault ?? false, f) ? '' : f.internet.url()
     };
 };
 
@@ -131,6 +131,24 @@ export const fakeTemplateKind = (options?: Options): TemplateKind => {
     return f.helpers.arrayElement(['visit_report', 'invoice']);
 };
 
+export const fakeTemplateSection = (options?: Options): TemplateSection => {
+    const f = options?.faker ?? faker;
+    return f.helpers.arrayElement([
+        'reason',
+        'visit',
+        'summary',
+        'medications',
+        'vaccinations',
+        'labs',
+        'imaging',
+        'procedures',
+        'weights',
+        'notes',
+        'lines',
+        'payment'
+    ]);
+};
+
 export const fakeTemplateBody = (options?: Options): TemplateBody => {
     const f = options?.faker ?? faker;
     return {
@@ -139,7 +157,7 @@ export const fakeTemplateBody = (options?: Options): TemplateBody => {
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { isDefault: resolveCondition(options?.useDefault ?? false, f) ? false : f.datatype.boolean() },
         kind: fakeTemplateKind(options),
         name: f.string.alpha({ length: { min: 1, max: 80 } }),
-        sections: f.helpers.multiple(() => f.string.sample(), { count: { min: 1, max: 12 } })
+        sections: f.helpers.multiple(() => fakeTemplateSection(options), { count: { min: 1, max: 12 } })
     };
 };
 
@@ -150,7 +168,7 @@ export const fakeTemplatePatch = (options?: Options): TemplatePatch => {
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { intro: f.datatype.boolean() ? f.string.alpha({ length: { min: 0, max: 2000 } }) : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { isDefault: f.datatype.boolean() ? f.datatype.boolean() : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { name: f.datatype.boolean() ? f.string.alpha({ length: { min: 1, max: 80 } }) : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { sections: f.datatype.boolean() ? f.helpers.multiple(() => f.string.sample(), { count: { min: 1, max: 12 } }) : null }
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { sections: f.datatype.boolean() ? f.helpers.multiple(() => fakeTemplateSection(options), { count: { min: 1, max: 12 } }) : null }
     };
 };
 
@@ -164,7 +182,7 @@ export const fakeTemplateResponse = (options?: Options): TemplateResponse => {
         isDefault: f.datatype.boolean(),
         kind: fakeTemplateKind(options),
         name: f.string.sample(),
-        sections: f.helpers.multiple(() => f.string.sample())
+        sections: f.helpers.multiple(() => fakeTemplateSection(options))
     };
 };
 

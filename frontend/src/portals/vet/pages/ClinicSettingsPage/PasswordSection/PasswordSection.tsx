@@ -5,22 +5,29 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { useChangePassword } from '../../../../../api/hooks/useAccount';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { applyServerErrors } from '../../../../../lib/saveBarForm';
+import { useMutation } from '@tanstack/react-query';
+import { changePasswordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { setSession } from '../../../../../auth/store';
 
 type Values = { currentPassword: string; newPassword: string; repeat: string };
 const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' };
 
 export function PasswordSection() {
-  const change = useChangePassword();
+  const change = useMutation({
+    ...changePasswordMutation(),
+    onSuccess: (session) => setSession(session.accessToken, session.user),
+  });
   const form = useForm<Values>({ defaultValues: EMPTY });
   const [done, setDone] = useState(false);
 
   async function submit(values: Values) {
     setDone(false);
     try {
-      await change.mutateAsync({ currentPassword: values.currentPassword, newPassword: values.newPassword });
+      await change.mutateAsync({
+        body: { currentPassword: values.currentPassword, newPassword: values.newPassword },
+      });
       form.reset(EMPTY);
       setDone(true);
     } catch (error) {

@@ -1,4 +1,4 @@
-import type { CreatePetInput, Pet, PetSex, PetSpecies } from '../api/types';
+import type { CreatePetBody, Pet, PetSex, PetSpecies } from '../api/generated/portal';
 
 export type PetFormValues = {
   name: string;
@@ -25,7 +25,7 @@ export function petFormValues(pet?: Pet): PetFormValues {
   };
 }
 
-export function toPetInput(values: PetFormValues): CreatePetInput {
+export function toPetInput(values: PetFormValues): CreatePetBody {
   return {
     name: values.name.trim(),
     species: values.species,

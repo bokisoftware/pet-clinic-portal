@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
-import type { CreatePetInput, Pet } from '../../api/types';
+import type { CreatePetBody, Pet } from '../../api/generated/portal';
 import { petFormValues, toPetInput, type PetFormValues } from '../../lib/petForm';
 import { FormSheet } from '../FormSheet';
 import { PetFields } from '../PetFields';
@@ -11,7 +11,7 @@ import { PetFields } from '../PetFields';
 type Props = {
   open: boolean;
   pet?: Pet;
-  onSubmit: (values: CreatePetInput) => Promise<void>;
+  onSubmit: (values: CreatePetBody) => Promise<void>;
   onClose: () => void;
 };
 

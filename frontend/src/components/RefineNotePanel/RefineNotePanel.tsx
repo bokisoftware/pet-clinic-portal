@@ -11,7 +11,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { errorMessage } from '../../api/client';
-import type { NoteFormat } from '../../api/hooks/useRecords';
+import type { NoteFormat } from '../../api/generated/portal';
 
 type Props = {
   source: string;

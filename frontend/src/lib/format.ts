@@ -1,4 +1,4 @@
-import { dateTimeFormat, displayZone, getRegional, isoDate } from '../lib/regional';
+import { dateTimeFormat, displayZone, getRegional, isoDate } from './regional';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -77,4 +77,8 @@ export function hourIn(iso: string, timeZone?: string): number {
       timeZone: displayZone(timeZone),
     }).format(new Date(iso)),
   );
+}
+
+export function formatCents(cents: number | string, currency: string): string {
+  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(cents) / 100);
 }

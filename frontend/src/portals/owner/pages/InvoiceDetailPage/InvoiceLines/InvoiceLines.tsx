@@ -7,11 +7,11 @@ import TableContainer from '@mui/material/TableContainer';
 import TableFooter from '@mui/material/TableFooter';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import { formatCents, type InvoiceDetail } from '../../../../../api/billing';
-
+import { formatCents } from '../../../../../lib/format';
+import type { InvoiceDetailResponse } from '../../../../../api/generated/billing';
 import { usePhone } from '../../../../../lib/usePhone';
 
-type Props = { invoice: InvoiceDetail };
+type Props = { invoice: InvoiceDetailResponse };
 
 export function InvoiceLines({ invoice }: Props) {
   const phone = usePhone();

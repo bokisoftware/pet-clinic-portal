@@ -3,10 +3,10 @@ import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   AudienceFilter,
-  Campaign,
-  CreateCampaignInput,
-  UpdateCampaignInput,
-} from '../../../../api/campaigns';
+  CampaignResponse,
+  CreateCampaignRequest,
+  UpdateCampaignRequest,
+} from '../../../../api/generated/campaigns';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { northPaws } from '../../../../test-utils/admin-fixtures';
@@ -48,9 +48,9 @@ function problem(status: number, title: string) {
 }
 
 describe('CampaignEditorPage', () => {
-  let stored: Campaign;
-  let created: CreateCampaignInput[] = [];
-  let patched: UpdateCampaignInput[] = [];
+  let stored: CampaignResponse;
+  let created: CreateCampaignRequest[] = [];
+  let patched: UpdateCampaignRequest[] = [];
   let sent: { scheduledAt: string | null }[] = [];
   let drafts: { clinicId: string; goal: string }[] = [];
   let previews = 0;
@@ -76,7 +76,7 @@ describe('CampaignEditorPage', () => {
       http.get('/api/v1/admin/clinics', () => HttpResponse.json(adminClinicList)),
       http.get('/api/campaigns/v1/campaigns/:id', () => HttpResponse.json(stored)),
       http.post('/api/campaigns/v1/campaigns', async ({ request }) => {
-        const body = (await request.json()) as CreateCampaignInput;
+        const body = (await request.json()) as CreateCampaignRequest;
         created.push(body);
         stored = {
           ...draftCampaign,
@@ -91,7 +91,7 @@ describe('CampaignEditorPage', () => {
         return HttpResponse.json(stored, { status: 201 });
       }),
       http.patch('/api/campaigns/v1/campaigns/:id', async ({ request }) => {
-        const body = (await request.json()) as UpdateCampaignInput;
+        const body = (await request.json()) as UpdateCampaignRequest;
         patched.push(body);
         stored = {
           ...stored,

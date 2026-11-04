@@ -7,7 +7,8 @@ import Link from '@mui/material/Link';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
 import { errorMessage, fieldErrorsOf } from '../../api/client';
-import { useClinic } from '../../api/hooks/useClinics';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
@@ -38,7 +39,10 @@ const FIELDS: { name: keyof Values; label: string; type: string; autoComplete: s
 
 export function RegisterPage() {
   const { clinicSlug = '' } = useParams();
-  const clinic = useClinic(clinicSlug);
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
   const { register } = useAuth();
   const navigate = useNavigate();
   const form = useForm<Values>({ defaultValues: { email: '', password: '', displayName: '', phone: '' } });

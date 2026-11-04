@@ -1,6 +1,6 @@
 import './OverviewTab.css';
 import Stack from '@mui/material/Stack';
-import type { Clinic } from '../../../../../api/types';
+import type { Clinic } from '../../../../../api/generated/portal';
 import { BriefingPanel } from './BriefingPanel';
 import { ForecastPanel } from './ForecastPanel';
 import { NoShowPanel } from './NoShowPanel';

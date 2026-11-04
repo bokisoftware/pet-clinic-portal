@@ -2,15 +2,17 @@ import './PatientsTab.css';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
-import { usePatients } from '../../../../../api/hooks/usePatients';
 import { DataTable } from '../../../../../components/DataTable';
 import type { Column } from '../../../../../components/DataTable/DataTable';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
+import { useQuery } from '@tanstack/react-query';
+import { listPatientsOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { type Patient } from '../../../../../api/generated/portal';
 
-type PatientRow = NonNullable<ReturnType<typeof usePatients>['data']>[number];
+type PatientRow = Patient;
 
 const SPECIES_OPTIONS = [
   { value: 'dog', label: 'Dog' },
@@ -84,7 +86,7 @@ const COLUMNS: Column<PatientRow>[] = [
 type Props = { clinicId: string };
 
 export function PatientsTab({ clinicId }: Props) {
-  const patients = usePatients(clinicId, true);
+  const patients = useQuery(listPatientsOptions({ query: { clinicId, includeArchived: true } }));
   const [params] = useSearchParams();
   const species = params.get('species');
   const status = params.get('petStatus');

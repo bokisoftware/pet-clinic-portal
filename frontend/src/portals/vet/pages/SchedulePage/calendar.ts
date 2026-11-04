@@ -1,5 +1,5 @@
 import { dateTimeFormat } from '../../../../lib/regional';
-import type { Appointment, OpeningHours } from '../../../../api/types';
+import type { Appointment, OpeningHours } from '../../../../api/generated/portal';
 
 export type View = 'day' | 'week';
 export type Scope = 'mine' | 'clinic';

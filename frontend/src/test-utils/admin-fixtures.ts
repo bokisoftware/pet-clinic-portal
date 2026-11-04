@@ -1,15 +1,16 @@
-import type { RevenueSummary } from '../api/billing';
-import type { TeamMember } from '../api/hooks/useAdminClinicTeam';
-import type { DemandForecast, NoShowStats } from '../api/insights';
-import type { paths } from '../api/client.generated';
+import type { RevenueSummary } from '../api/generated/billing';
 import type {
-  AdminAnswer,
   AdminClinic,
   AnalyticsDashboard,
   AnalyticsInsights,
   Clinic,
+  ClinicDataAnswer,
   KnowledgeArticle,
-} from '../api/types';
+  StaffDetail,
+} from '../api/generated/portal';
+import type { ForecastResponse, NoShowStatsResponse } from '../api/generated/insights';
+import type { paths } from '../api/client.generated';
+
 import { clinic } from './fixtures';
 
 type Json<T> = T extends { content: { 'application/json': infer B } } ? B : never;
@@ -51,7 +52,7 @@ export const demoClinic: AdminClinic = {
   demoSandbox: true,
 };
 
-export const vetAnn: TeamMember = {
+export const vetAnn: StaffDetail = {
   id: '33333333-3333-4333-8333-333333333333',
   displayName: 'Dr Ann Vet',
   specialties: ['surgery', 'dentistry'],
@@ -61,7 +62,7 @@ export const vetAnn: TeamMember = {
   clinicId: northPaws.id,
 };
 
-export const vetMark: TeamMember = {
+export const vetMark: StaffDetail = {
   id: '44444444-4444-4444-8444-444444444444',
   displayName: 'Dr Mark Manager',
   specialties: [],
@@ -71,7 +72,7 @@ export const vetMark: TeamMember = {
   clinicId: northPaws.id,
 };
 
-export const vetFormer: TeamMember = {
+export const vetFormer: StaffDetail = {
   id: '77777777-7777-4777-8777-777777777777',
   displayName: 'Dr George Former',
   specialties: ['exotics'],
@@ -81,7 +82,7 @@ export const vetFormer: TeamMember = {
   clinicId: northPaws.id,
 };
 
-export const team: TeamMember[] = [vetMark, vetAnn, vetFormer];
+export const team: StaffDetail[] = [vetMark, vetAnn, vetFormer];
 
 export function patientRow(
   id: string,
@@ -131,7 +132,7 @@ export const patients: PatientRow[] = [
 export function appointmentRow(
   id: string,
   status: AppointmentRow['status'],
-  vet: TeamMember,
+  vet: StaffDetail,
   startsAt: string,
 ): AppointmentRow {
   return {
@@ -175,7 +176,7 @@ export const revenue: RevenueSummary = {
   ],
 };
 
-export const forecast: DemandForecast = {
+export const forecast: ForecastResponse = {
   clinicId: northPaws.id,
   clinicName: northPaws.name,
   timezone: 'Europe/Belgrade',
@@ -194,7 +195,7 @@ export const forecast: DemandForecast = {
   ],
 };
 
-export const noShowStats: NoShowStats = {
+export const noShowStats: NoShowStatsResponse = {
   clinicId: northPaws.id,
   clinicName: northPaws.name,
   timezone: 'Europe/Belgrade',
@@ -233,7 +234,7 @@ export const articles: KnowledgeArticle[] = [
   },
 ];
 
-export const answer: AdminAnswer = {
+export const answer: ClinicDataAnswer = {
   answer: 'North Paws completed 42 appointments this month.',
   toolCalls: [
     {

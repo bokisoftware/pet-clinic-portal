@@ -4,12 +4,12 @@ import CardActionArea from '@mui/material/CardActionArea';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { formatTime } from '../../../../../api/format';
-import { useClinicTimeZone } from '../../../../../api/hooks/useClinics';
-import type { Appointment } from '../../../../../api/types';
+import { formatTime } from '../../../../../lib/format';
+import type { Appointment } from '../../../../../api/generated/portal';
 import { toShortId } from '../../../../../lib/ids';
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status';
 import { StatusDot } from '../../../../../components/StatusDot';
+import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
 
 type Props = { appointment: Appointment };
 

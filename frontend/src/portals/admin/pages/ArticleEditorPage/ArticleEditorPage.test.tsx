@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CreateArticleInput, KnowledgeArticle } from '../../../../api/types';
+import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
@@ -33,8 +33,8 @@ function renderEditor(articleParam: string) {
 
 describe('ArticleEditorPage', () => {
   let stored: KnowledgeArticle[] = [];
-  let created: CreateArticleInput[] = [];
-  let patched: { id: string; body: Partial<CreateArticleInput> }[] = [];
+  let created: CreateKnowledgeArticleBody[] = [];
+  let patched: { id: string; body: Partial<CreateKnowledgeArticleBody> }[] = [];
   let drafts: { title: string; species?: string[] }[] = [];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -49,12 +49,12 @@ describe('ArticleEditorPage', () => {
       http.get('/api/v1/admin/knowledge', () => HttpResponse.json(stored)),
       http.get('/api/v1/admin/clinics', () => HttpResponse.json([...adminClinics, demoClinic])),
       http.post('/api/v1/admin/knowledge', async ({ request }) => {
-        created.push((await request.json()) as CreateArticleInput);
+        created.push((await request.json()) as CreateKnowledgeArticleBody);
         stored = [...stored, createdArticle];
         return HttpResponse.json(createdArticle, { status: 201 });
       }),
       http.patch('/api/v1/admin/knowledge/:id', async ({ request, params }) => {
-        const body = (await request.json()) as Partial<CreateArticleInput>;
+        const body = (await request.json()) as Partial<CreateKnowledgeArticleBody>;
         patched.push({ id: String(params['id']), body });
         stored = stored.map((a) => (a.id === params['id'] ? { ...a, ...body } : a));
         return HttpResponse.json(stored.find((a) => a.id === params['id']));

@@ -8,13 +8,6 @@ import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
 import { useBlocker, useNavigate, useParams } from 'react-router';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
-import {
-  useCreateArticle,
-  useDraftArticle,
-  useKnowledgeArticles,
-  useUpdateArticle,
-} from '../../../../api/hooks/useKnowledge';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -23,6 +16,15 @@ import { toShortId, toUuid } from '../../../../lib/ids';
 import { articleValuesOf, toArticleInput, type ArticleFormValues } from './article';
 import { ArticleBodyEditor } from './ArticleBodyEditor';
 import { ArticleDetails } from './ArticleDetails';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import {
+  listAllClinicsOptions,
+  createKnowledgeArticleMutation,
+  draftKnowledgeArticleMutation,
+  listKnowledgeArticlesOptions,
+  updateKnowledgeArticleMutation,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { NO_REFRESH } from '../../../../api/queryClient';
 
 const FIELD_PATHS = ['title', 'body', 'clinicId'] as const;
 
@@ -35,11 +37,11 @@ export function ArticleEditorPage() {
   const isNew = articleParam === undefined || articleParam === 'new';
   const articleId = isNew ? undefined : toUuid(articleParam);
   const navigate = useNavigate();
-  const articles = useKnowledgeArticles();
-  const clinics = useAdminClinics();
-  const create = useCreateArticle();
-  const update = useUpdateArticle();
-  const draft = useDraftArticle();
+  const articles = useQuery(listKnowledgeArticlesOptions());
+  const clinics = useQuery(listAllClinicsOptions());
+  const create = useMutation(createKnowledgeArticleMutation());
+  const update = useMutation(updateKnowledgeArticleMutation());
+  const draft = useMutation({ ...draftKnowledgeArticleMutation(), meta: NO_REFRESH });
   const article = articles.data?.find((a) => a.id === articleId);
   const form = useForm<ArticleFormValues>({ defaultValues: articleValuesOf(undefined) });
   const { isDirty, isSubmitting } = form.formState;
@@ -73,11 +75,11 @@ export function ArticleEditorPage() {
   async function submit(values: ArticleFormValues) {
     try {
       if (article) {
-        await update.mutateAsync({ id: article.id, body: toArticleInput(values) });
+        await update.mutateAsync({ path: { id: article.id }, body: toArticleInput(values) });
         form.reset(values);
         setSavedMessage('Saved');
       } else {
-        const created = await create.mutateAsync(toArticleInput(values));
+        const created = await create.mutateAsync({ body: toArticleInput(values) });
         form.reset(values);
         leaving.current = true;
         setSavedMessage('Article created');
@@ -98,7 +100,7 @@ export function ArticleEditorPage() {
     setDraftError(null);
     try {
       const { title: draftTitle, species } = toArticleInput(form.getValues());
-      const result = await draft.mutateAsync({ title: draftTitle, species: species ?? [] });
+      const result = await draft.mutateAsync({ body: { title: draftTitle, species: species ?? [] } });
       form.setValue('body', result.body, { shouldDirty: true, shouldValidate: true });
     } catch (error) {
       setDraftError(errorMessage(error, 'The draft could not be written. Try again.'));

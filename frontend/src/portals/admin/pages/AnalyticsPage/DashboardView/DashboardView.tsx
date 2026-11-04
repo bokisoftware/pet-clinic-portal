@@ -5,7 +5,7 @@ import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
-import type { AnalyticsDashboard } from '../../../../../api/types';
+import type { AnalyticsDashboard } from '../../../../../api/generated/portal';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { usePhone } from '../../../../../lib/usePhone';
 import { BarChart } from '../../../components/BarChart';

@@ -1,5 +1,5 @@
-import { addDaysIso } from '../../../api/format';
-import type { RecordItem } from '../../../api/types';
+import type { PetRecord } from '../../../api/generated/portal';
+import { addDaysIso } from '../../../lib/format';
 
 export type VaccinationState = 'overdue' | 'due' | 'current';
 
@@ -19,7 +19,7 @@ export function vaccinationStateOf(nextDueAt: string, today: string): Vaccinatio
   return 'current';
 }
 
-export function vaccinationsOf(records: RecordItem[], today: string): VaccinationDue[] {
+export function vaccinationsOf(records: PetRecord[], today: string): VaccinationDue[] {
   const latest = new Map<string, VaccinationDue>();
   for (const record of records) {
     if (record.kind !== 'vaccination' || !('vaccine' in record.data) || !record.data.nextDueAt) continue;

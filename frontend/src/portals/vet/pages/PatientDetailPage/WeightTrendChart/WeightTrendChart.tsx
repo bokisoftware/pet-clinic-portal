@@ -5,12 +5,12 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { WeightTrend } from '../../../../../api/insights';
-import { DAY_MS, formatDate, formatKg } from '../../../../../api/format';
+import type { WeightTrendResponse } from '../../../../../api/generated/insights';
+import { DAY_MS, formatDate, formatKg } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { cssVars } from '../../../../../lib/cssVars';
 
-type Props = { trend: WeightTrend };
+type Props = { trend: WeightTrendResponse };
 
 type PlotPoint = { time: number; kg: number; projected: boolean };
 

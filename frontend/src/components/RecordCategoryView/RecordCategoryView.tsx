@@ -11,13 +11,13 @@ import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
-import type { RecordItem } from '../../api/types';
+import type { PetRecord } from '../../api/generated/portal';
 import { isCategoryId, RECORD_CATEGORIES } from '../../lib/records';
 import { EmptyState } from '../EmptyState';
 
 type Props = {
-  records: RecordItem[];
-  renderList: (records: RecordItem[]) => ReactNode;
+  records: PetRecord[];
+  renderList: (records: PetRecord[]) => ReactNode;
   actions?: ReactNode | undefined;
   className?: string | undefined;
 };

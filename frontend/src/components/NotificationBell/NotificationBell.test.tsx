@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Notification } from '../../api/types';
+import type { Notification } from '../../api/generated/portal';
 import { clearSession, setSession } from '../../auth/store';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';

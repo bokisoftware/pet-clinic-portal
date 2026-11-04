@@ -2,14 +2,14 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { useState } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { MedicationProduct } from '../../api/types';
+import type { Medication } from '../../api/generated/portal';
 import { clearSession, setSession } from '../../auth/store';
 import { vetUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
 import { renderRoute } from '../../test-utils/router';
 import { MedicationField } from './MedicationField';
 
-const metacam: MedicationProduct = {
+const metacam: Medication = {
   id: 'A1',
   name: 'Metacam 1.5 mg/ml Oral Suspension for Dogs',
   holder: 'Boehringer',

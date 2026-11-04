@@ -8,8 +8,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import { usePatients } from '../../../../api/hooks/usePatients';
-import type { Patient, PetSpecies } from '../../../../api/types';
+import type { Patient, PetSpecies } from '../../../../api/generated/portal';
 import type { Column } from '../../../../components/DataTable/DataTable';
 import { DataTable } from '../../../../components/DataTable';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -20,6 +19,8 @@ import { StatusDot } from '../../../../components/StatusDot';
 import { toShortId } from '../../../../lib/ids';
 import { describeAge } from '../../../../lib/pets';
 import { PatientFormDialog } from '../../components/PatientFormDialog';
+import { useQuery } from '@tanstack/react-query';
+import { listPatientsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const SPECIES: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'];
 
@@ -95,7 +96,7 @@ const columns: Column<Patient>[] = [
 export function PatientsPage() {
   const [params, setParams] = useSearchParams();
   const species = params.get('species') ?? '';
-  const patients = usePatients();
+  const patients = useQuery(listPatientsOptions({ query: { includeArchived: false } }));
   const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
   const rows = (patients.data ?? []).filter((row) => !species || row.pet.species === species);

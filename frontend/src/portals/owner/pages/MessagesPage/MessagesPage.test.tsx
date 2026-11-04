@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ConversationDetail, StartConversationInput } from '../../../../api/types';
+import type { ConversationDetail, StartConversationBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { clinic, ownerUser, vetUser } from '../../../../test-utils/fixtures';
@@ -38,7 +38,7 @@ const ROUTES = [
 
 describe('owner MessagesPage', { timeout: 20_000 }, () => {
   let current: ConversationDetail;
-  let started: StartConversationInput[];
+  let started: StartConversationBody[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -63,7 +63,7 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
         HttpResponse.json({ suggestions: ['Thank you, that helps.', 'Should I book a visit?'] }),
       ),
       http.post('/api/v1/conversations', async ({ request }) => {
-        const body = (await request.json()) as StartConversationInput;
+        const body = (await request.json()) as StartConversationBody;
         started.push(body);
         return HttpResponse.json(detail(conversation(CONVERSATION_ID, { subject: body.subject }), []), {
           status: 201,

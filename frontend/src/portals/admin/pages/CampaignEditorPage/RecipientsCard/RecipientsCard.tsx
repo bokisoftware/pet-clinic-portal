@@ -7,7 +7,7 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { AudiencePreview } from '../../../../../api/campaigns';
+import type { AudiencePreview } from '../../../../../api/generated/campaigns';
 
 type Props = {
   preview: AudiencePreview | undefined;

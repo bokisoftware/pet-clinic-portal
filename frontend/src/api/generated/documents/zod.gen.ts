@@ -78,14 +78,14 @@ export const zLetterheadBody = z.object({
  * LetterheadResponse
  */
 export const zLetterheadResponse = z.object({
-    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().default('#1f6b62'),
-    addressLines: z.array(z.string()).max(4).optional(),
+    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#1f6b62'),
+    addressLines: z.array(z.string()).max(4),
     clinicName: z.string().min(1).max(120),
-    email: z.string().max(120).optional().default(''),
-    footer: z.string().max(200).optional().default(''),
+    email: z.string().max(120).default(''),
+    footer: z.string().max(200).default(''),
     hasLogo: z.boolean(),
-    phone: z.string().max(60).optional().default(''),
-    website: z.string().max(120).optional().default('')
+    phone: z.string().max(60).default(''),
+    website: z.string().max(120).default('')
 });
 
 export const zServiceStatus = z.enum([
@@ -105,6 +105,21 @@ export const zHealthResponse = z.object({
 
 export const zTemplateKind = z.enum(['visit_report', 'invoice']);
 
+export const zTemplateSection = z.enum([
+    'reason',
+    'visit',
+    'summary',
+    'medications',
+    'vaccinations',
+    'labs',
+    'imaging',
+    'procedures',
+    'weights',
+    'notes',
+    'lines',
+    'payment'
+]);
+
 /**
  * TemplateBody
  */
@@ -114,7 +129,7 @@ export const zTemplateBody = z.object({
     isDefault: z.boolean().optional().default(false),
     kind: zTemplateKind,
     name: z.string().min(1).max(80),
-    sections: z.array(z.string()).min(1).max(12)
+    sections: z.array(zTemplateSection).min(1).max(12)
 });
 
 /**
@@ -125,7 +140,7 @@ export const zTemplatePatch = z.object({
     intro: z.string().max(2000).nullish(),
     isDefault: z.boolean().nullish(),
     name: z.string().min(1).max(80).nullish(),
-    sections: z.array(z.string()).min(1).max(12).nullish()
+    sections: z.array(zTemplateSection).min(1).max(12).nullish()
 });
 
 /**
@@ -139,7 +154,7 @@ export const zTemplateResponse = z.object({
     isDefault: z.boolean(),
     kind: zTemplateKind,
     name: z.string(),
-    sections: z.array(z.string())
+    sections: z.array(zTemplateSection)
 });
 
 export const zUploaderRole = z.enum(['owner', 'vet']);

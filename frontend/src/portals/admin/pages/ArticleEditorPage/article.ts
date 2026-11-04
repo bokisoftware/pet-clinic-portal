@@ -1,4 +1,4 @@
-import type { CreateArticleInput, KnowledgeArticle } from '../../../../api/types';
+import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated/portal';
 
 export const SPECIES = ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'] as const;
 
@@ -20,7 +20,7 @@ export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleF
   };
 }
 
-export function toArticleInput(values: ArticleFormValues): CreateArticleInput {
+export function toArticleInput(values: ArticleFormValues): CreateKnowledgeArticleBody {
   const species = [...new Set(values.species.map((s) => s.trim().toLowerCase()).filter(Boolean))];
   return {
     clinicId: values.clinicId || null,

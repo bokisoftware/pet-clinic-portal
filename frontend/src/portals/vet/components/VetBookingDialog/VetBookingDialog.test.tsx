@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CreateAppointmentInput } from '../../../../api/types';
+import type { CreateAppointmentBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -21,7 +21,7 @@ const archived = patient('d0000000-0000-4000-8000-000000000003', {
 });
 
 describe('VetBookingDialog', { timeout: 20_000 }, () => {
-  let posted: CreateAppointmentInput[];
+  let posted: CreateAppointmentBody[];
   let availability: URLSearchParams[];
   let bookingStatus: number;
 
@@ -54,7 +54,7 @@ describe('VetBookingDialog', { timeout: 20_000 }, () => {
         });
       }),
       http.post('/api/v1/appointments', async ({ request }) => {
-        const body = (await request.json()) as CreateAppointmentInput;
+        const body = (await request.json()) as CreateAppointmentBody;
         posted.push(body);
         if (bookingStatus !== 201)
           return HttpResponse.json(

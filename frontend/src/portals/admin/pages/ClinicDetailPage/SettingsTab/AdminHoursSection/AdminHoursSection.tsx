@@ -9,8 +9,7 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client';
-import { useUpdateClinic } from '../../../../../../api/hooks/useAdmin';
-import type { Clinic } from '../../../../../../api/types';
+import type { Clinic } from '../../../../../../api/generated/portal';
 import {
   toOpeningHours,
   toValues,
@@ -18,6 +17,8 @@ import {
 } from '../../../../../../components/ClinicFormDialog/ClinicFormDialog';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
+import { useMutation } from '@tanstack/react-query';
+import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const DAYS = [
   { key: 'mon', label: 'Monday' },
@@ -38,7 +39,7 @@ function hoursOf(clinic: Clinic): HoursValues {
 type Props = { clinic: Clinic };
 
 export function AdminHoursSection({ clinic }: Props) {
-  const update = useUpdateClinic();
+  const update = useMutation(updateClinicMutation());
   const form = useForm<HoursValues>({ defaultValues: hoursOf(clinic) });
   const { isDirty } = form.formState;
   const rootError = form.formState.errors.root?.message;
@@ -52,7 +53,10 @@ export function AdminHoursSection({ clinic }: Props) {
     let saved = false;
     await form.handleSubmit(async (values) => {
       try {
-        await update.mutateAsync({ id: clinic.id, body: { openingHours: toOpeningHours(values.hours) } });
+        await update.mutateAsync({
+          path: { id: clinic.id },
+          body: { openingHours: toOpeningHours(values.hours) },
+        });
         form.reset(values);
         saved = true;
       } catch (err) {

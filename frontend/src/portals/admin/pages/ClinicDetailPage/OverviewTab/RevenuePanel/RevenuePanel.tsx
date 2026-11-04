@@ -1,11 +1,12 @@
 import './RevenuePanel.css';
-import { formatCents } from '../../../../../../api/billing';
-import { useAdminRevenue } from '../../../../../../api/hooks/useAdminRevenue';
+import { formatCents } from '../../../../../../lib/format';
 import { EmptyState } from '../../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../../components/LoadingState';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
+import { useQuery } from '@tanstack/react-query';
+import { getRevenueSummaryOptions } from '../../../../../../api/generated/billing/@tanstack/react-query.gen';
 
 const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });
 const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat(undefined, {
@@ -21,7 +22,7 @@ function monthDate(month: string): Date {
 type Props = { clinicId: string };
 
 export function RevenuePanel({ clinicId }: Props) {
-  const revenue = useAdminRevenue(clinicId);
+  const revenue = useQuery(getRevenueSummaryOptions({ query: { clinicId } }));
   const totals = revenue.data?.totals[0];
   const currency = totals?.currency ?? 'EUR';
   const months = (revenue.data?.months ?? []).filter((m) => m.currency === currency);

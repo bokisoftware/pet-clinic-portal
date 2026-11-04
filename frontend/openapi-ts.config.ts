@@ -16,7 +16,7 @@ function backend([name, input]: [string, string]): UserConfig {
     output: { path: `src/api/generated/${name}`, postProcess: [] },
     plugins: [
       { name: '@hey-api/typescript', enums: 'javascript' },
-      { name: '@hey-api/client-fetch' },
+      { name: '@hey-api/client-fetch', throwOnError: true },
       { name: '@hey-api/sdk' },
       { name: '@tanstack/react-query', queryOptions: true, queryKeys: true, mutationOptions: true },
       { name: 'zod' },

@@ -1,8 +1,14 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoiceSummary } from '../../../../api/billing';
-import type { Appointment, Brief, Me, RecordItem, VisitDraft } from '../../../../api/types';
+import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
+import type {
+  Appointment,
+  AppointmentBrief,
+  Me,
+  PetRecord,
+  VisitData,
+} from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
@@ -23,7 +29,7 @@ const ID = 'a1000000-0000-4000-8000-000000000001';
 const PATH = '/clinic/appointments/:appointmentId';
 const ROUTE = `/clinic/appointments/${toShortId(ID)}`;
 
-function brief(of: Appointment): Brief {
+function brief(of: Appointment): AppointmentBrief {
   return {
     appointment: of,
     reason: of.reason,
@@ -57,7 +63,7 @@ function brief(of: Appointment): Brief {
 describe('AppointmentPage', { timeout: 20000 }, () => {
   let current: Appointment;
   let posted: { action: string; body: unknown }[];
-  let invoices: InvoiceSummary[];
+  let invoices: InvoiceSummaryResponse[];
 
   function renderAs(user: Me, route = ROUTE) {
     setSession('tok', user);
@@ -101,7 +107,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
       action('no-show', 'no_show'),
       action('cancel', 'cancelled'),
       http.post('/api/v1/pets/:id/visit-notes/structure', () => {
-        const draft: VisitDraft = {
+        const draft: VisitData = {
           diagnosis: 'Soft tissue strain',
           medications: [{ name: 'Meloxicam', dosage: '0.5 ml daily', durationDays: 5 }],
           followUpAt: '2026-06-24',
@@ -109,7 +115,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
         return HttpResponse.json(draft);
       }),
       http.post('/api/v1/pets/:id/records', async ({ request }) => {
-        const body = (await request.json()) as Partial<RecordItem>;
+        const body = (await request.json()) as Partial<PetRecord>;
         posted.push({ action: 'record', body });
         return HttpResponse.json({ ...brief(current).lastRecords[0]!, ...body }, { status: 201 });
       }),

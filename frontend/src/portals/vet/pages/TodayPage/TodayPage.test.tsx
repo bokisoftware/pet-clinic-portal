@@ -1,9 +1,9 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoicePage } from '../../../../api/billing';
-import type { AppointmentRisk } from '../../../../api/insights';
-import type { Appointment } from '../../../../api/types';
+import type { InvoicePageResponse } from '../../../../api/generated/billing';
+import type { AppointmentRisk } from '../../../../api/generated/insights';
+import type { Appointment } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -38,7 +38,7 @@ const pastRequest = appointment('b0000000-0000-4000-8000-000000000004', {
 describe('TodayPage', () => {
   let mine: Appointment[];
   let requested: Appointment[];
-  let drafts: InvoicePage;
+  let drafts: InvoicePageResponse;
   let confirmed: string[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

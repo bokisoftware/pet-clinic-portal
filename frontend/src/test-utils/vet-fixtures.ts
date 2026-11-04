@@ -1,5 +1,10 @@
-import type { InvoiceDetail, InvoicePage, InvoiceSummary, PriceList } from '../api/billing';
-import type { Appointment, Patient, StaffDetail } from '../api/types';
+import type {
+  InvoiceDetailResponse,
+  InvoicePageResponse,
+  InvoiceSummaryResponse,
+  PriceListResponse,
+} from '../api/generated/billing';
+import type { Appointment, Patient, StaffDetail } from '../api/generated/portal';
 import { clinic, managerUser, vetUser } from './fixtures';
 
 export const PET_ID = '66666666-6666-4666-8666-666666666666';
@@ -92,7 +97,7 @@ export const team: StaffDetail[] = [
   },
 ];
 
-export const priceList: PriceList = {
+export const priceList: PriceListResponse = {
   clinicId: clinic.id,
   clinicName: clinic.name,
   clinicTimezone: 'Europe/Berlin',
@@ -104,7 +109,10 @@ export const priceList: PriceList = {
   ],
 };
 
-export function invoiceSummary(id: string, over: Partial<InvoiceSummary> = {}): InvoiceSummary {
+export function invoiceSummary(
+  id: string,
+  over: Partial<InvoiceSummaryResponse> = {},
+): InvoiceSummaryResponse {
   return {
     id,
     number: `INV-2026-${id.slice(0, 4)}`,
@@ -124,11 +132,11 @@ export function invoiceSummary(id: string, over: Partial<InvoiceSummary> = {}): 
   };
 }
 
-export function invoicePage(items: InvoiceSummary[]): InvoicePage {
+export function invoicePage(items: InvoiceSummaryResponse[]): InvoicePageResponse {
   return { items, total: items.length, page: 1, pageSize: 50 };
 }
 
-export function invoiceDetail(id: string, over: Partial<InvoiceDetail> = {}): InvoiceDetail {
+export function invoiceDetail(id: string, over: Partial<InvoiceDetailResponse> = {}): InvoiceDetailResponse {
   return {
     id,
     number: 'INV-2026-0001',

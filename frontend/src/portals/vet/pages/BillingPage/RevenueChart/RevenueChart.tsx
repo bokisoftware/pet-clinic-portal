@@ -3,7 +3,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { formatCents } from '../../../../../api/billing';
+import { formatCents } from '../../../../../lib/format';
 import { cssVars } from '../../../../../lib/cssVars';
 
 export type RevenueMonth = { month: string; issuedCents: number; paidCents: number };

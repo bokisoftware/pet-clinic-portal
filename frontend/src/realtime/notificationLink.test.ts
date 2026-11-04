@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Me, Notification } from '../api/types';
+import type { Me, Notification } from '../api/generated/portal';
 import { notificationLink } from './notificationLink';
 
 const owner: Me = {

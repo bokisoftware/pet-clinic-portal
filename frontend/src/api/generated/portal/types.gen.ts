@@ -128,7 +128,7 @@ export type AppointmentBrief = {
     reason: string;
     triageNote: string | null;
     urgency: Urgency | null;
-    lastRecords: Array<Record>;
+    lastRecords: Array<PetRecord>;
     dueVaccinations: Array<DueVaccination>;
     lastWeight: LastWeight | null;
 };
@@ -859,6 +859,22 @@ export type Pet = {
     createdAt: string;
 };
 
+export type PetRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: RecordKind;
+    occurredAt: string;
+    data: RecordData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
 export type PetRef = {
     id: string;
     name: string;
@@ -910,22 +926,6 @@ export type ProcedureData = {
 
 export type QuickReplies = {
     suggestions: Array<string>;
-};
-
-export type Record = {
-    id: string;
-    petId: string;
-    clinicId: string;
-    authorUserId: string;
-    kind: RecordKind;
-    occurredAt: string;
-    data: RecordData;
-    summary: string | null;
-    /**
-     * Whether GET …/records/{recordId}/explanation answers for this record
-     */
-    explainable: boolean;
-    createdAt: string;
 };
 
 export type RecordData = WeightData | VaccinationData | MedicationData | VisitData | NoteData | LabData | ImagingData | ProcedureData | AllergyData;
@@ -3494,7 +3494,7 @@ export type ListPetRecordsResponses = {
     /**
      * Default Response
      */
-    200: Array<Record>;
+    200: Array<PetRecord>;
 };
 
 export type ListPetRecordsResponse = ListPetRecordsResponses[keyof ListPetRecordsResponses];
@@ -3533,7 +3533,7 @@ export type CreateRecordResponses = {
     /**
      * Default Response
      */
-    201: Record;
+    201: PetRecord;
 };
 
 export type CreateRecordResponse = CreateRecordResponses[keyof CreateRecordResponses];
@@ -3712,7 +3712,7 @@ export type GetRecordResponses = {
     /**
      * Default Response
      */
-    200: Record;
+    200: PetRecord;
 };
 
 export type GetRecordResponse = GetRecordResponses[keyof GetRecordResponses];

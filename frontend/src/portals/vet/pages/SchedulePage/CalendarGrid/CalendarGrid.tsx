@@ -7,8 +7,8 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import type { AppointmentRisk } from '../../../../../api/insights';
-import type { Appointment, OpeningHours } from '../../../../../api/types';
+import type { AppointmentRisk } from '../../../../../api/generated/insights';
+import type { Appointment, OpeningHours } from '../../../../../api/generated/portal';
 import { toShortId } from '../../../../../lib/ids';
 import { cssVars } from '../../../../../lib/cssVars';
 import {

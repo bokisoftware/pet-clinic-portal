@@ -5,9 +5,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { useSearchParams } from 'react-router';
-import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin';
-import { useAdminClinicTeam, type TeamMember } from '../../../../../api/hooks/useAdminClinicTeam';
-import type { Clinic } from '../../../../../api/types';
+import type { Clinic, StaffDetail } from '../../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../../components/DataTable';
 import type { Column } from '../../../../../components/DataTable/DataTable';
@@ -18,6 +16,13 @@ import { StatusDot } from '../../../../../components/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
 import { ManagerDialog } from './ManagerDialog';
 import { TeamMemberMenu } from './TeamMemberMenu';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  createStaffMemberMutation,
+  deactivateStaffMemberMutation,
+  listClinicTeamOptions,
+  updateStaffMemberMutation,
+} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
@@ -29,7 +34,7 @@ const ROLE_OPTIONS = [
   { value: 'vet', label: 'Vet' },
 ];
 
-function MemberStatus({ member }: { member: TeamMember }) {
+function MemberStatus({ member }: { member: StaffDetail }) {
   return (
     <StatusDot
       label={member.isActive ? 'active' : 'inactive'}
@@ -42,15 +47,15 @@ function MemberStatus({ member }: { member: TeamMember }) {
 type Props = { clinic: Clinic };
 
 export function TeamTab({ clinic }: Props) {
-  const team = useAdminClinicTeam(clinic.id);
-  const create = useCreateStaff();
-  const update = useUpdateStaff();
-  const deactivate = useDeactivateStaff();
+  const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));
+  const create = useMutation(createStaffMemberMutation());
+  const update = useMutation(updateStaffMemberMutation());
+  const deactivate = useMutation(deactivateStaffMemberMutation());
   const [params] = useSearchParams();
   const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<TeamMember | null>(null);
-  const [changingRole, setChangingRole] = useState<TeamMember | null>(null);
-  const [removing, setRemoving] = useState<TeamMember | null>(null);
+  const [editing, setEditing] = useState<StaffDetail | null>(null);
+  const [changingRole, setChangingRole] = useState<StaffDetail | null>(null);
+  const [removing, setRemoving] = useState<StaffDetail | null>(null);
   const status = params.get('status');
   const role = params.get('role');
   const rows = (team.data ?? []).filter(
@@ -59,7 +64,7 @@ export function TeamTab({ clinic }: Props) {
       (!role || (role === 'manager') === member.isManager),
   );
 
-  const menuFor = (member: TeamMember) => (
+  const menuFor = (member: StaffDetail) => (
     <TeamMemberMenu
       member={member}
       onEdit={() => setEditing(member)}
@@ -68,7 +73,7 @@ export function TeamTab({ clinic }: Props) {
     />
   );
 
-  const columns: Column<TeamMember>[] = [
+  const columns: Column<StaffDetail>[] = [
     {
       key: 'name',
       header: 'Name',
@@ -173,10 +178,10 @@ export function TeamTab({ clinic }: Props) {
           setEditing(null);
         }}
         onCreate={async (body) => {
-          await create.mutateAsync({ clinicId: clinic.id, body });
+          await create.mutateAsync({ path: { id: clinic.id }, body });
         }}
         onUpdate={async (body) => {
-          if (editing) await update.mutateAsync({ clinicId: clinic.id, userId: editing.id, body });
+          if (editing) await update.mutateAsync({ path: { id: clinic.id, userId: editing.id }, body });
         }}
       />
       <ManagerDialog
@@ -184,8 +189,7 @@ export function TeamTab({ clinic }: Props) {
         busy={update.isPending}
         onConfirm={async (member) => {
           await update.mutateAsync({
-            clinicId: clinic.id,
-            userId: member.id,
+            path: { id: clinic.id, userId: member.id },
             body: { isManager: !member.isManager },
           });
           setChangingRole(null);
@@ -200,7 +204,7 @@ export function TeamTab({ clinic }: Props) {
         busy={deactivate.isPending}
         onConfirm={async () => {
           if (!removing) return;
-          await deactivate.mutateAsync({ clinicId: clinic.id, userId: removing.id });
+          await deactivate.mutateAsync({ path: { id: clinic.id, userId: removing.id } });
           setRemoving(null);
         }}
         onClose={() => setRemoving(null)}

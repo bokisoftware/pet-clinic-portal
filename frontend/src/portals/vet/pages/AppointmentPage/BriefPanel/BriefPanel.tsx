@@ -7,9 +7,8 @@ import Typography from '@mui/material/Typography';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
-import { formatDate, formatKg } from '../../../../../api/format';
-import { useAppointmentBrief, useAppointmentSynopsis } from '../../../../../api/hooks/useBrief';
-import type { Appointment } from '../../../../../api/types';
+import { formatDate, formatKg } from '../../../../../lib/format';
+import type { Appointment } from '../../../../../api/generated/portal';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { HistorySummary } from '../../../../../components/HistorySummary';
@@ -17,6 +16,11 @@ import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { DetailPanel } from '../../../components/DetailPanel';
 import { RecordList } from '../../../components/RecordList';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getAppointmentBriefOptions,
+  getAppointmentSynopsisOptions,
+} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type Props = { appointment: Appointment };
 
@@ -25,8 +29,13 @@ function signed(kg: number): string {
 }
 
 export function BriefPanel({ appointment }: Props) {
-  const brief = useAppointmentBrief(appointment.id);
-  const synopsis = useAppointmentSynopsis(appointment.id);
+  const path = { id: appointment.id };
+  const brief = useQuery(getAppointmentBriefOptions({ path }));
+  const synopsis = useQuery({
+    ...getAppointmentSynopsisOptions({ path }),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
 
   return (
     <Box className="brief-panel" data-testid="brief-panel">

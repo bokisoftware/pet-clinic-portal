@@ -9,15 +9,20 @@ import FormLabel from '@mui/material/FormLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
-import { SECTIONS, type DocumentTemplate, type TemplateKind } from '../../../../../../api/documents';
-import { useCreateTemplate, useUpdateTemplate } from '../../../../../../api/hooks/useDocuments';
+import { SECTIONS } from './sections';
 import { FormSheet } from '../../../../../../components/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
+import type { TemplateKind, TemplateResponse } from '../../../../../../api/generated/documents';
+import { useMutation } from '@tanstack/react-query';
+import {
+  createTemplateMutation,
+  updateTemplateMutation,
+} from '../../../../../../api/generated/documents/@tanstack/react-query.gen';
 
 type Props = {
   open: boolean;
   clinicId: string;
-  template: DocumentTemplate | null;
+  template: TemplateResponse | null;
   onClose: () => void;
 };
 
@@ -32,7 +37,7 @@ type Values = {
 
 const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';
 
-function toValues(template: DocumentTemplate | null): Values {
+function toValues(template: TemplateResponse | null): Values {
   return template
     ? {
         kind: template.kind,
@@ -53,8 +58,8 @@ function toValues(template: DocumentTemplate | null): Values {
 }
 
 export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
-  const create = useCreateTemplate(clinicId);
-  const update = useUpdateTemplate();
+  const create = useMutation(createTemplateMutation());
+  const update = useMutation(updateTemplateMutation());
   const form = useForm<Values>({ defaultValues: toValues(template) });
   const kind = form.watch('kind');
   const rootError = form.formState.errors.root?.message;
@@ -72,8 +77,8 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
         closing: values.closing,
         sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
       };
-      if (template) await update.mutateAsync({ id: template.id, body });
-      else await create.mutateAsync({ ...body, kind: values.kind });
+      if (template) await update.mutateAsync({ path: { template_id: template.id }, body });
+      else await create.mutateAsync({ path: { clinic_id: clinicId }, body: { ...body, kind: values.kind } });
       onClose();
     } catch (err) {
       applyServerErrors(form, err);

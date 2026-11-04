@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import clsx from 'clsx';
-import type { AnalyticsInsights } from '../../../../../api/types';
+import type { AnalyticsInsights } from '../../../../../api/generated/portal';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { StatusDot } from '../../../../../components/StatusDot';
 

@@ -10,7 +10,8 @@ import ResetIcon from '@mui/icons-material/RestartAltOutlined';
 import ShieldIcon from '@mui/icons-material/ShieldOutlined';
 import { Link as RouterLink, Navigate, useNavigate } from 'react-router';
 import { errorMessage } from '../../api/client';
-import { useDemoConfig } from '../../api/hooks/useDemo';
+import { useQuery } from '@tanstack/react-query';
+import { getDemoConfigOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
@@ -36,7 +37,7 @@ const STEPS: { title: string; body: string }[] = [
 ];
 
 export function DemoStartPage() {
-  const config = useDemoConfig();
+  const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
   const { status, user, startDemo } = useAuth();
   const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(null);

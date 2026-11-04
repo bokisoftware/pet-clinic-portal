@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
 import clsx from 'clsx';
-import type { Pet } from '../../../../../api/types';
+import type { Pet } from '../../../../../api/generated/portal';
 import { PetAvatar } from '../../../../../components/PetAvatar';
 import { describeAge } from '../../../../../lib/pets';
 import { speciesLabel } from '../../../../../lib/pets';

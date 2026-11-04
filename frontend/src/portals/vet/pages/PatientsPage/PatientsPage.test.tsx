@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Patient } from '../../../../api/types';
+import type { Patient } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';

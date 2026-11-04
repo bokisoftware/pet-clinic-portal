@@ -9,10 +9,16 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import { useClinicBriefing } from '../../../../../../api/hooks/useAdminInsights';
-import type { Briefing } from '../../../../../../api/types';
+import type { Briefing } from '../../../../../../api/generated/portal';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { StatusDot } from '../../../../../../components/StatusDot';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  getClinicBriefingOptions,
+  getClinicBriefingQueryKey,
+} from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getClinicBriefing } from '../../../../../../api/generated/portal';
+import { MANUAL_REFRESH, NO_REFRESH } from '../../../../../../api/queryClient';
 
 const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
 
@@ -27,7 +33,18 @@ function factLine(briefing: Briefing, ids: string[]): string {
 }
 
 export function BriefingPanel({ clinicId }: Props) {
-  const { query, refresh } = useClinicBriefing(clinicId);
+  const queryClient = useQueryClient();
+  const path = { id: clinicId };
+  const query = useQuery({
+    ...getClinicBriefingOptions({ path }),
+    staleTime: 10 * 60 * 1000,
+    meta: MANUAL_REFRESH,
+  });
+  const refresh = useMutation({
+    mutationFn: async () => (await getClinicBriefing({ path, query: { refresh: true } })).data,
+    meta: NO_REFRESH,
+    onSuccess: (fresh) => queryClient.setQueryData(getClinicBriefingQueryKey({ path }), fresh),
+  });
   const briefing = query.data;
   return (
     <Paper variant="outlined" component="section" className="briefing-panel" data-testid="briefing-panel">

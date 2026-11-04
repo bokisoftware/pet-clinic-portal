@@ -7,7 +7,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
-import type { Clinic, CreateClinicInput, OpeningHours } from '../../api/types';
+import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -64,7 +64,7 @@ export function toOpeningHours(hours: Record<Day, HoursValue>): OpeningHours {
   return out;
 }
 
-export function toClinicInput(v: ClinicFormValues): CreateClinicInput {
+export function toClinicInput(v: ClinicFormValues): CreateClinicBody {
   return {
     slug: v.slug.trim(),
     name: v.name.trim(),
@@ -78,7 +78,7 @@ type Props = {
   open: boolean;
   clinic?: Clinic;
   allowSlug?: boolean;
-  onSubmit: (body: CreateClinicInput) => Promise<void>;
+  onSubmit: (body: CreateClinicBody) => Promise<void>;
   onClose: () => void;
 };
 

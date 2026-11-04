@@ -12,9 +12,7 @@ import Typography from '@mui/material/Typography';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { errorMessage } from '../../../../../api/client';
-import { useCreateStaff, useDeactivateStaff, useUpdateStaff } from '../../../../../api/hooks/useAdmin';
-import { useClinicTeam } from '../../../../../api/hooks/useClinicTeam';
-import type { StaffDetail } from '../../../../../api/types';
+import type { StaffDetail } from '../../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
 import { ErrorState } from '../../../../../components/ErrorState';
@@ -22,16 +20,23 @@ import { LoadingState } from '../../../../../components/LoadingState';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { StaffFormDialog } from '../../../../../components/StaffFormDialog';
 import { StatusDot } from '../../../../../components/StatusDot';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  createStaffMemberMutation,
+  deactivateStaffMemberMutation,
+  listClinicTeamOptions,
+  updateStaffMemberMutation,
+} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type Member = StaffDetail & { isManager: boolean };
 
 type Props = { clinicId: string; currentUserId: string; isManager: boolean };
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
-  const team = useClinicTeam(clinicId);
-  const create = useCreateStaff();
-  const update = useUpdateStaff();
-  const deactivate = useDeactivateStaff();
+  const team = useQuery(listClinicTeamOptions({ path: { id: clinicId } }));
+  const create = useMutation(createStaffMemberMutation());
+  const update = useMutation(updateStaffMemberMutation());
+  const deactivate = useMutation(deactivateStaffMemberMutation());
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<{ anchor: HTMLElement; member: Member } | null>(null);
   const [leaving, setLeaving] = useState<Member | null>(null);
@@ -40,7 +45,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   async function setManager(member: Member, value: boolean) {
     setRoleError(null);
     try {
-      await update.mutateAsync({ clinicId, userId: member.id, body: { isManager: value } });
+      await update.mutateAsync({ path: { id: clinicId, userId: member.id }, body: { isManager: value } });
     } catch (err) {
       setRoleError(errorMessage(err, 'The role could not be changed. Try again.'));
     }
@@ -176,7 +181,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         open={adding}
         onClose={() => setAdding(false)}
         onCreate={async (body) => {
-          await create.mutateAsync({ clinicId, body });
+          await create.mutateAsync({ path: { id: clinicId }, body });
         }}
         onUpdate={async () => undefined}
       />
@@ -196,7 +201,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         message="Their open appointments are cancelled and they can no longer log in."
         confirmLabel="Deactivate"
         onConfirm={async () => {
-          if (leaving) await deactivate.mutateAsync({ clinicId, userId: leaving.id });
+          if (leaving) await deactivate.mutateAsync({ path: { id: clinicId, userId: leaving.id } });
         }}
         onClose={() => setLeaving(null)}
       />

@@ -222,11 +222,11 @@ export type LetterheadResponse = {
     /**
      * Accentcolor
      */
-    accentColor?: string;
+    accentColor: string;
     /**
      * Addresslines
      */
-    addressLines?: Array<string>;
+    addressLines: Array<string>;
     /**
      * Clinicname
      */
@@ -234,11 +234,11 @@ export type LetterheadResponse = {
     /**
      * Email
      */
-    email?: string;
+    email: string;
     /**
      * Footer
      */
-    footer?: string;
+    footer: string;
     /**
      * Haslogo
      */
@@ -246,11 +246,11 @@ export type LetterheadResponse = {
     /**
      * Phone
      */
-    phone?: string;
+    phone: string;
     /**
      * Website
      */
-    website?: string;
+    website: string;
 };
 
 export const ServiceStatus = {
@@ -285,7 +285,7 @@ export type TemplateBody = {
     /**
      * Sections
      */
-    sections: Array<string>;
+    sections: Array<TemplateSection>;
 };
 
 export const TemplateKind = { VISIT_REPORT: 'visit_report', INVOICE: 'invoice' } as const;
@@ -315,7 +315,7 @@ export type TemplatePatch = {
     /**
      * Sections
      */
-    sections?: Array<string> | null;
+    sections?: Array<TemplateSection> | null;
 };
 
 /**
@@ -350,8 +350,25 @@ export type TemplateResponse = {
     /**
      * Sections
      */
-    sections: Array<string>;
+    sections: Array<TemplateSection>;
 };
+
+export const TemplateSection = {
+    REASON: 'reason',
+    VISIT: 'visit',
+    SUMMARY: 'summary',
+    MEDICATIONS: 'medications',
+    VACCINATIONS: 'vaccinations',
+    LABS: 'labs',
+    IMAGING: 'imaging',
+    PROCEDURES: 'procedures',
+    WEIGHTS: 'weights',
+    NOTES: 'notes',
+    LINES: 'lines',
+    PAYMENT: 'payment'
+} as const;
+
+export type TemplateSection = typeof TemplateSection[keyof typeof TemplateSection];
 
 export const UploaderRole = { OWNER: 'owner', VET: 'vet' } as const;
 

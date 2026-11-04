@@ -4,14 +4,18 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import { errorMessage } from '../../../../api/client';
-import { dateIsoIn } from '../../../../api/format';
-import { useCreateAppointment } from '../../../../api/hooks/useAppointments';
-import { useClinic, useClinicStaff } from '../../../../api/hooks/useClinics';
-import { usePatients } from '../../../../api/hooks/usePatients';
-import type { Appointment, Patient } from '../../../../api/types';
+import { dateIsoIn } from '../../../../lib/format';
+import type { Appointment, Patient } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
 import { FormSheet } from '../../../../components/FormSheet';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  createAppointmentMutation,
+  getClinicOptions,
+  listClinicStaffOptions,
+  listPatientsOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type Props = {
   open: boolean;
@@ -29,11 +33,14 @@ function patientLabel(row: Patient): string {
 
 export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Props) {
   const { user } = useAuth();
-  const slug = user?.clinicSlug ?? undefined;
-  const clinic = useClinic(slug);
-  const staff = useClinicStaff(open ? slug : undefined);
-  const patients = usePatients(undefined, false, open && !patient);
-  const create = useCreateAppointment();
+  const slug = user?.clinicSlug ?? '';
+  const clinic = useQuery({ ...getClinicOptions({ path: { slug } }), enabled: slug !== '' });
+  const staff = useQuery({ ...listClinicStaffOptions({ path: { slug } }), enabled: open && slug !== '' });
+  const patients = useQuery({
+    ...listPatientsOptions({ query: { includeArchived: false } }),
+    enabled: open && !patient,
+  });
+  const create = useMutation(createAppointmentMutation());
   const timeZone = clinic.data?.timezone;
   const today = dateIsoIn(new Date().toISOString(), timeZone);
   const [chosen, setChosen] = useState<Patient | null>(null);
@@ -68,11 +75,13 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
     if (!selected || !startsAt || !reason.trim()) return;
     try {
       const booked = await create.mutateAsync({
-        petId: selected.pet.id,
-        vetUserId,
-        startsAt,
-        durationMinutes,
-        reason: reason.trim(),
+        body: {
+          petId: selected.pet.id,
+          vetUserId,
+          startsAt,
+          durationMinutes,
+          reason: reason.trim(),
+        },
       });
       onBooked(booked);
     } catch (err) {

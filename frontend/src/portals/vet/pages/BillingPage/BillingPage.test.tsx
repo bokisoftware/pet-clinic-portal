@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoiceSummary, RevenueSummary } from '../../../../api/billing';
+import type { InvoiceSummaryResponse, RevenueSummary } from '../../../../api/generated/billing';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -21,7 +21,7 @@ const summary: RevenueSummary = {
   ],
 };
 
-function many(count: number): InvoiceSummary[] {
+function many(count: number): InvoiceSummaryResponse[] {
   return Array.from({ length: count }, (_, i) =>
     invoiceSummary(`b1000000-0000-4000-8000-${String(i).padStart(12, '0')}`, {
       number: `INV-2026-${String(i + 1).padStart(4, '0')}`,

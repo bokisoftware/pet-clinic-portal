@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Client, CreateClientInput, CreatePatientInput } from '../../../../api/types';
+import type { AddClientBody, Client, CreatePatientBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -34,8 +34,8 @@ function conflict(path: string, message: string) {
 }
 
 describe('PatientFormDialog', { timeout: 20_000 }, () => {
-  let clientPosts: CreateClientInput[];
-  let patientPosts: CreatePatientInput[];
+  let clientPosts: AddClientBody[];
+  let patientPosts: CreatePatientBody[];
   let patientResponse: () => Response;
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -49,13 +49,13 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     server.use(
       http.get('/api/v1/clients', () => HttpResponse.json([linda, mia])),
       http.post('/api/v1/clients', async ({ request }) => {
-        const body = (await request.json()) as CreateClientInput;
+        const body = (await request.json()) as AddClientBody;
         clientPosts.push(body);
         if (body.email === mia.email) return conflict('email', 'Already registered at this clinic');
         return HttpResponse.json({ ...linda, ...body, id: linda.id }, { status: 201 });
       }),
       http.post('/api/v1/patients', async ({ request }) => {
-        patientPosts.push((await request.json()) as CreatePatientInput);
+        patientPosts.push((await request.json()) as CreatePatientBody);
         return patientResponse();
       }),
     );

@@ -4,8 +4,9 @@ import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import { useStartConversation } from '../../api/hooks/useConversations';
-import type { ConversationDetail } from '../../api/types';
+import { useMutation } from '@tanstack/react-query';
+import { startConversationMutation } from '../../api/generated/portal/@tanstack/react-query.gen';
+import type { ConversationDetail } from '../../api/generated/portal';
 import { applyServerErrors } from '../../lib/saveBarForm';
 import { FormSheet } from '../FormSheet';
 
@@ -22,7 +23,7 @@ type Props = {
 type Values = { subject: string; petId: string; body: string };
 
 export function NewConversationSheet({ open, title, pets, petId, ownerId, onClose, onStarted }: Props) {
-  const start = useStartConversation();
+  const start = useMutation(startConversationMutation());
   const form = useForm<Values>({ defaultValues: { subject: '', petId: petId ?? '', body: '' } });
   const rootError = form.formState.errors.root?.message;
 
@@ -33,10 +34,12 @@ export function NewConversationSheet({ open, title, pets, petId, ownerId, onClos
   async function submit(values: Values) {
     try {
       const detail = await start.mutateAsync({
-        subject: values.subject.trim(),
-        body: values.body.trim(),
-        ...(values.petId ? { petId: values.petId } : {}),
-        ...(ownerId ? { ownerId } : {}),
+        body: {
+          subject: values.subject.trim(),
+          body: values.body.trim(),
+          ...(values.petId ? { petId: values.petId } : {}),
+          ...(ownerId ? { ownerId } : {}),
+        },
       });
       onStarted(detail);
     } catch (err) {

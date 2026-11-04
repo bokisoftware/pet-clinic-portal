@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import type { SignupInput } from '../../api/hooks/useAuthApi';
+import type { SignUpClinicBody } from '../../api/generated/portal';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { applyServerErrors } from '../../lib/saveBarForm';
@@ -24,7 +24,7 @@ function browserTimeZone(): string {
 export function SignupPage() {
   const { signup } = useAuth();
   const navigate = useNavigate();
-  const form = useForm<SignupInput>({
+  const form = useForm<SignUpClinicBody>({
     defaultValues: {
       clinicName: '',
       address: '',
@@ -35,7 +35,7 @@ export function SignupPage() {
     },
   });
 
-  async function submit(values: SignupInput) {
+  async function submit(values: SignUpClinicBody) {
     try {
       const me = await signup({
         ...values,
@@ -51,7 +51,7 @@ export function SignupPage() {
   }
 
   const text = (
-    name: keyof SignupInput,
+    name: keyof SignUpClinicBody,
     label: string,
     extra: { type?: string; autoComplete?: string } = {},
   ) => (

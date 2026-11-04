@@ -4,30 +4,32 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useNavigate, useSearchParams } from 'react-router';
-import { formatCents, type InvoiceSummary } from '../../../../../api/billing';
-import { formatDate } from '../../../../../api/format';
-import { usePetInvoices } from '../../../../../api/hooks/useInvoices';
+import { formatCents } from '../../../../../lib/format';
+import type { InvoiceSummaryResponse } from '../../../../../api/generated/billing';
+import { formatDate } from '../../../../../lib/format';
 import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { invoiceStatusLabel, invoiceStatusTone } from '../../../lib/invoices';
 import { InvoiceSheet } from '../InvoiceSheet';
+import { useQuery } from '@tanstack/react-query';
+import { petInvoicesQuery } from '../../../lib/queries';
 
 type Props = { petId: string };
 
 const INVOICE_PARAM = 'invoice';
 
-function dateOf(invoice: InvoiceSummary): string {
+function dateOf(invoice: InvoiceSummaryResponse): string {
   return invoice.issuedAt ?? invoice.createdAt;
 }
 
-function statusOf(invoice: InvoiceSummary) {
+function statusOf(invoice: InvoiceSummaryResponse) {
   return <StatusDot tone={invoiceStatusTone(invoice.status)} label={invoiceStatusLabel(invoice.status)} />;
 }
 
 export function PatientInvoices({ petId }: Props) {
-  const invoices = usePetInvoices(petId);
+  const invoices = useQuery(petInvoicesQuery(petId));
   const [params, setParams] = useSearchParams();
   const openId = params.get(INVOICE_PARAM);
   const navigate = useNavigate();
@@ -39,7 +41,7 @@ export function PatientInvoices({ petId }: Props) {
     previousOpenId.current = openId;
   }, [openId]);
 
-  function hrefOf(invoice: InvoiceSummary): string {
+  function hrefOf(invoice: InvoiceSummaryResponse): string {
     const next = new URLSearchParams(params);
     next.set(INVOICE_PARAM, invoice.id);
     return `?${next.toString()}`;
@@ -55,7 +57,7 @@ export function PatientInvoices({ petId }: Props) {
     setParams(next, { replace: true });
   }
 
-  const columns: Column<InvoiceSummary>[] = [
+  const columns: Column<InvoiceSummaryResponse>[] = [
     { key: 'number', header: 'Number', render: (i) => i.number, sortValue: (i) => i.number },
     {
       key: 'date',

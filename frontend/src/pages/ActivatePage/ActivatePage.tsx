@@ -6,7 +6,8 @@ import Typography from '@mui/material/Typography';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/client';
-import { useClinic } from '../../api/hooks/useClinics';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
@@ -19,7 +20,10 @@ export function ActivatePage() {
   const { clinicSlug = '' } = useParams();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
-  const clinic = useClinic(clinicSlug);
+  const clinic = useQuery({
+    ...getClinicOptions({ path: { slug: clinicSlug } }),
+    enabled: clinicSlug !== '',
+  });
   const { activate } = useAuth();
   const navigate = useNavigate();
   const form = useForm<Values>({ defaultValues: { password: '' } });

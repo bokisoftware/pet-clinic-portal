@@ -8,8 +8,8 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller, type Control } from 'react-hook-form';
-import type { Clinic, KnowledgeArticle } from '../../../../../api/types';
-import { formatDate } from '../../../../../api/format';
+import type { Clinic, KnowledgeArticle } from '../../../../../api/generated/portal';
+import { formatDate } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { SPECIES, type ArticleFormValues } from '../article';
 

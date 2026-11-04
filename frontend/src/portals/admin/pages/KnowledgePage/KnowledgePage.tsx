@@ -5,10 +5,8 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { formatDate } from '../../../../api/format';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
-import { useKnowledgeArticles } from '../../../../api/hooks/useKnowledge';
-import type { KnowledgeArticle } from '../../../../api/types';
+import { formatDate } from '../../../../lib/format';
+import type { KnowledgeArticle } from '../../../../api/generated/portal';
 import { DataTable } from '../../../../components/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -17,6 +15,11 @@ import { PageHeader } from '../../../../components/PageHeader';
 import { StatusDot } from '../../../../components/StatusDot';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
+import { useQuery } from '@tanstack/react-query';
+import {
+  listAllClinicsOptions,
+  listKnowledgeArticlesOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 const STATUS_OPTIONS = [
   { value: 'published', label: 'Published' },
@@ -47,8 +50,8 @@ function ArticleStatus({ article }: { article: KnowledgeArticle }) {
 }
 
 export function KnowledgePage() {
-  const articles = useKnowledgeArticles();
-  const clinics = useAdminClinics();
+  const articles = useQuery(listKnowledgeArticlesOptions());
+  const clinics = useQuery(listAllClinicsOptions());
   const [params] = useSearchParams();
   const scope = params.get('scope');
   const status = params.get('status');

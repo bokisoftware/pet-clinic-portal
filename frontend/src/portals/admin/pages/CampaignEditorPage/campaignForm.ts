@@ -1,9 +1,9 @@
 import type {
   AudienceFilter,
-  Campaign,
-  CreateCampaignInput,
-  UpdateCampaignInput,
-} from '../../../../api/campaigns';
+  CampaignResponse,
+  CreateCampaignRequest,
+  UpdateCampaignRequest,
+} from '../../../../api/generated/campaigns';
 
 export type TriState = 'any' | 'yes' | 'no';
 
@@ -70,7 +70,7 @@ function boolOf(value: TriState): boolean | undefined {
   return undefined;
 }
 
-export function valuesOf(campaign: Campaign): CampaignFormValues {
+export function valuesOf(campaign: CampaignResponse): CampaignFormValues {
   return {
     clinicId: campaign.clinicId,
     name: campaign.name,
@@ -124,7 +124,7 @@ export function audienceKey(audience: AudienceFilter): string {
   ]);
 }
 
-export function createInput(values: CampaignFormValues, withClinic: boolean): CreateCampaignInput {
+export function createInput(values: CampaignFormValues, withClinic: boolean): CreateCampaignRequest {
   return {
     clinicId: withClinic ? values.clinicId : null,
     name: values.name.trim(),
@@ -137,7 +137,7 @@ export function createInput(values: CampaignFormValues, withClinic: boolean): Cr
   };
 }
 
-export function updateInput(values: CampaignFormValues): UpdateCampaignInput {
+export function updateInput(values: CampaignFormValues): UpdateCampaignRequest {
   return {
     name: values.name.trim(),
     audience: audienceOf(values),
@@ -149,7 +149,7 @@ export function updateInput(values: CampaignFormValues): UpdateCampaignInput {
   };
 }
 
-export function audienceInput(audience: AudienceFilter): UpdateCampaignInput {
+export function audienceInput(audience: AudienceFilter): UpdateCampaignRequest {
   return {
     name: null,
     audience,

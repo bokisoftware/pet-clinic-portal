@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CreateRecordInput, UpdatePetInput } from '../../../../api/types';
+import type { CreateRecordBody, UpdatePetBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
@@ -52,7 +52,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     calls = [];
     server.use(
       http.patch('/api/v1/pets/:id', async ({ params, request }) => {
-        const body = (await request.json()) as UpdatePetInput;
+        const body = (await request.json()) as UpdatePetBody;
         calls.push({ method: 'PATCH', path: String(params['id']), body });
         data.pets = data.pets.map((p) => (p.id === params['id'] ? { ...p, ...body } : p));
         return HttpResponse.json(data.pets.find((p) => p.id === params['id']));
@@ -83,7 +83,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
         );
       }),
       http.post('/api/v1/pets/:id/records', async ({ params, request }) => {
-        const body = (await request.json()) as CreateRecordInput;
+        const body = (await request.json()) as CreateRecordBody;
         calls.push({ method: 'POST records', path: String(params['id']), body });
         return HttpResponse.json({ ...maxRecords[0]!, ...body }, { status: 201 });
       }),

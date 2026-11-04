@@ -133,7 +133,7 @@ async def upload_file(
     connection: ConnectionDep,
     runtime: RuntimeDep,
     file: Annotated[UploadFile, File()],
-    appointment_id: Annotated[UUID | None, Form(alias="appointmentId")] = None,
+    appointment_id: Annotated[UUID | None, Form()] = None,
     title: Annotated[str | None, Form(max_length=MAX_TITLE_CHARS)] = None,
 ) -> StoredFileResponse:
     pet = await visible_pet(connection, principal, pet_id)

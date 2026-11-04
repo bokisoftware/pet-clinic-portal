@@ -1,4 +1,4 @@
-import type { ChatMessage, Conversation, ConversationDetail } from '../api/types';
+import type { Conversation, ConversationDetail, Message } from '../api/generated/portal';
 import { vetUser } from './fixtures';
 import { OWNER_ID, PET_ID } from './vet-fixtures';
 
@@ -21,7 +21,7 @@ export function conversation(id: string, over: Partial<Conversation> = {}): Conv
   };
 }
 
-export function chatMessage(id: string, over: Partial<ChatMessage> = {}): ChatMessage {
+export function chatMessage(id: string, over: Partial<Message> = {}): Message {
   return {
     id,
     body: 'He shakes his head at night.',
@@ -34,7 +34,7 @@ export function chatMessage(id: string, over: Partial<ChatMessage> = {}): ChatMe
 
 export function detail(
   base: Conversation,
-  messages: ChatMessage[],
+  messages: Message[],
   otherReadAt: string | null = null,
 ): ConversationDetail {
   return { conversation: base, messages, otherReadAt };

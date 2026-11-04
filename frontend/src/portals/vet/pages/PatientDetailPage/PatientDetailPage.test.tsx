@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoiceSummary } from '../../../../api/billing';
-import type { ExtractedRecords, WeightTrend } from '../../../../api/insights';
-import type { Appointment, Patient, RecordItem } from '../../../../api/types';
+import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
+import type { ExtractResponse, WeightTrendResponse } from '../../../../api/generated/insights';
+import type { Appointment, Patient, PetRecord } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { clinic, vetUser } from '../../../../test-utils/fixtures';
@@ -24,7 +24,7 @@ import { PatientDetailPage } from './PatientDetailPage';
 const PATH = '/clinic/patients/:petId';
 const ROUTE = `/clinic/patients/${toShortId(PET_ID)}`;
 
-function record(id: string, over: Partial<RecordItem>): RecordItem {
+function record(id: string, over: Partial<PetRecord>): PetRecord {
   return {
     id,
     petId: PET_ID,
@@ -39,7 +39,7 @@ function record(id: string, over: Partial<RecordItem>): RecordItem {
   };
 }
 
-const records: RecordItem[] = [
+const records: PetRecord[] = [
   record('f1000000-0000-4000-8000-000000000001', {
     kind: 'vaccination',
     occurredAt: '2025-06-01T10:00:00Z',
@@ -53,7 +53,7 @@ const records: RecordItem[] = [
   record('f1000000-0000-4000-8000-000000000003', { kind: 'note', data: { text: 'Nervous at the vet' } }),
 ];
 
-const trend: WeightTrend = {
+const trend: WeightTrendResponse = {
   petId: PET_ID,
   points: 3,
   history: [
@@ -89,14 +89,14 @@ const visits: Appointment[] = [
   }),
 ];
 
-const invoices: InvoiceSummary[] = [
+const invoices: InvoiceSummaryResponse[] = [
   invoiceSummary('f3000000-0000-4000-8000-000000000001', { number: 'INV-2026-0001', status: 'paid' }),
 ];
 
 describe('PatientDetailPage', { timeout: 20000 }, () => {
   let current: Patient;
   let created: unknown[];
-  let extractResult: ExtractedRecords;
+  let extractResult: ExtractResponse;
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -127,12 +127,9 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       http.post('/api/v1/pets/:id/records', async ({ request }) => {
         const body = await request.json();
         created.push(body);
-        return HttpResponse.json(
-          record('f1000000-0000-4000-8000-000000000099', body as Partial<RecordItem>),
-          {
-            status: 201,
-          },
-        );
+        return HttpResponse.json(record('f1000000-0000-4000-8000-000000000099', body as Partial<PetRecord>), {
+          status: 201,
+        });
       }),
       http.get('/api/v1/appointments', () => HttpResponse.json(visits)),
       http.get('/api/insights/pets/:petId/weight-trend', () => HttpResponse.json(trend)),

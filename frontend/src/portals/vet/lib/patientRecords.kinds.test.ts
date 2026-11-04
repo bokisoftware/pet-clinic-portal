@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isRecordKind } from '../../../lib/records';
 import { describeData, toCandidate, vaccinationStatuses } from './patientRecords';
-import type { RecordItem } from '../../../api/types';
+import type { PetRecord } from '../../../api/generated/portal';
 
 describe('patient record import candidates', () => {
   it('keeps a valid next-due date on a vaccination and drops a malformed one', () => {
@@ -139,7 +139,7 @@ describe('patient record import candidates', () => {
         occurredAt: '2025-01-01T00:00:00Z',
         data: { vaccine: 'lepto', nextDueAt: '2025-06-01' },
       },
-    ] as RecordItem[];
+    ] as PetRecord[];
     expect(vaccinationStatuses(records, new Date(2026, 5, 1))).toEqual([
       { vaccine: 'Lepto', givenAt: '2026-01-01T00:00:00Z', nextDueAt: null, state: 'none' },
     ]);

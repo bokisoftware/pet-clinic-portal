@@ -10,8 +10,22 @@ from documents.pdf.render import Letterhead
 from documents.pdf.snippets import render_snippets
 
 type TemplateKind = Literal["visit_report", "invoice"]
+type TemplateSection = Literal[
+    "reason",
+    "visit",
+    "summary",
+    "medications",
+    "vaccinations",
+    "labs",
+    "imaging",
+    "procedures",
+    "weights",
+    "notes",
+    "lines",
+    "payment",
+]
 
-SECTIONS: Final[dict[TemplateKind, tuple[str, ...]]] = {
+SECTIONS: Final[dict[TemplateKind, tuple[TemplateSection, ...]]] = {
     "visit_report": (
         "reason",
         "visit",

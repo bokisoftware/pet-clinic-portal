@@ -1,20 +1,24 @@
 import './InvoicesPage.css';
 import Box from '@mui/material/Box';
 import { useSearchParams } from 'react-router';
-import { useOwnerInvoices } from '../../../../api/hooks/useOwnerInvoices';
-import { usePets } from '../../../../api/hooks/usePets';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterSelect } from '../../components/FilterSelect';
 import { InvoiceTable } from '../../components/InvoiceTable';
-import { INVOICE_STATUSES, invoiceLabel } from '../../lib/invoices';
+import { INVOICE_STATUSES, invoiceLabel, OWNER_PAGE_SIZE } from '../../lib/invoices';
+import { useQuery } from '@tanstack/react-query';
+import { listPetsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listInvoicesOptions } from '../../../../api/generated/billing/@tanstack/react-query.gen';
 
 export function InvoicesPage() {
   const [params] = useSearchParams();
-  const invoices = useOwnerInvoices();
-  const pets = usePets();
+  const invoices = useQuery({
+    ...listInvoicesOptions({ query: { pageSize: OWNER_PAGE_SIZE } }),
+    select: (page) => page.items,
+  });
+  const pets = useQuery(listPetsOptions());
   const petFilter = toUuid(params.get('pet') ?? '');
   const statusFilter = params.get('status') ?? '';
   const all = invoices.data ?? [];

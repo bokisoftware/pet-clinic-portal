@@ -1,7 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
-import type { InvoiceDetail, InvoiceSummary } from '../api/billing';
-import type { WeightTrend } from '../api/insights';
-import type { Appointment, Availability, Pet, RecordItem, StaffMember } from '../api/types';
+import type { InvoiceDetailResponse, InvoiceSummaryResponse } from '../api/generated/billing';
+import type { WeightTrendResponse } from '../api/generated/insights';
+import type { Appointment, Availability, Pet, PetRecord, StaffMember } from '../api/generated/portal';
 import { clinic, ownerUser } from './fixtures';
 
 export const NOW = new Date('2026-06-15T09:00:00.000Z');
@@ -110,8 +110,8 @@ export const pastCancelled = appointment({
 export const ownerAppointments = [upcomingCheckup, soonLimp, pastDental, pastCancelled];
 
 function record(
-  over: Partial<RecordItem> & Pick<RecordItem, 'id' | 'kind' | 'occurredAt' | 'data'>,
-): RecordItem {
+  over: Partial<PetRecord> & Pick<PetRecord, 'id' | 'kind' | 'occurredAt' | 'data'>,
+): PetRecord {
   return {
     petId: maxPet.id,
     clinicId: clinic.id,
@@ -122,7 +122,7 @@ function record(
   };
 }
 
-export const maxRecords: RecordItem[] = [
+export const maxRecords: PetRecord[] = [
   record({
     id: '99999999-9999-4999-8999-999999999991',
     kind: 'weight',
@@ -159,7 +159,7 @@ export const maxRecords: RecordItem[] = [
   }),
 ];
 
-export const pepperRecords: RecordItem[] = [
+export const pepperRecords: PetRecord[] = [
   record({
     id: '99999999-9999-4999-8999-999999999996',
     petId: pepperPet.id,
@@ -169,7 +169,7 @@ export const pepperRecords: RecordItem[] = [
   }),
 ];
 
-export const issuedInvoice: InvoiceDetail = {
+export const issuedInvoice: InvoiceDetailResponse = {
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
   number: 'NP-2026-0042',
   status: 'issued',
@@ -208,7 +208,7 @@ export const issuedInvoice: InvoiceDetail = {
   payment: null,
 };
 
-export const paidInvoice: InvoiceDetail = {
+export const paidInvoice: InvoiceDetailResponse = {
   ...issuedInvoice,
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
   number: 'NP-2026-0017',
@@ -228,7 +228,7 @@ export const paidInvoice: InvoiceDetail = {
   },
 };
 
-export function summaryOf(invoice: InvoiceDetail): InvoiceSummary {
+export function summaryOf(invoice: InvoiceDetailResponse): InvoiceSummaryResponse {
   return {
     id: invoice.id,
     number: invoice.number,
@@ -247,7 +247,7 @@ export function summaryOf(invoice: InvoiceDetail): InvoiceSummary {
   };
 }
 
-export const maxWeightTrend: WeightTrend = {
+export const maxWeightTrend: WeightTrendResponse = {
   petId: maxPet.id,
   points: 2,
   history: [
@@ -283,9 +283,9 @@ export function availabilityFor(date: string, vetUserId: string, durationMinutes
 export type OwnerData = {
   pets: Pet[];
   appointments: Appointment[];
-  records: Record<string, RecordItem[]>;
+  records: Record<string, PetRecord[]>;
   staff: StaffMember[];
-  invoices: InvoiceDetail[];
+  invoices: InvoiceDetailResponse[];
 };
 
 export function ownerData(): OwnerData {

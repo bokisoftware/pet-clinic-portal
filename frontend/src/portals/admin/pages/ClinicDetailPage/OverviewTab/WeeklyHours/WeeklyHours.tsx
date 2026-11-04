@@ -3,7 +3,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Clinic } from '../../../../../../api/types';
+import type { Clinic } from '../../../../../../api/generated/portal';
 import { todayKey } from '../../../../../../lib/clinic';
 import { OverviewPanel } from '../OverviewPanel';
 

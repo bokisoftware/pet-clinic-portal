@@ -1,9 +1,9 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PriceListItem } from '../../../../api/billing';
-import type { DocumentTemplate, DocumentTemplateInput, LetterheadInput } from '../../../../api/documents';
-import type { Clinic, Me, UpdateClinicInput } from '../../../../api/types';
+import type { PriceListItemDto } from '../../../../api/generated/billing';
+import type { LetterheadBody, TemplateBody, TemplateResponse } from '../../../../api/generated/documents';
+import type { Clinic, Me, UpdateClinicBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -12,17 +12,17 @@ import { priceList, team } from '../../../../test-utils/vet-fixtures';
 import { ClinicSettingsPage } from './ClinicSettingsPage';
 
 type Calls = {
-  clinicPatches: UpdateClinicInput[];
+  clinicPatches: UpdateClinicBody[];
   staffPatches: { userId: string; body: unknown }[];
   deactivated: string[];
-  prices: PriceListItem[][];
+  prices: PriceListItemDto[][];
   passwords: unknown[];
 };
 
 let calls: Calls;
 let current: Clinic;
-let letterheadSaves: LetterheadInput[];
-let templates: DocumentTemplate[];
+let letterheadSaves: LetterheadBody[];
+let templates: TemplateResponse[];
 
 function renderAs(user: Me) {
   setSession('tok', user);
@@ -62,7 +62,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
         }),
       ),
       http.put('/api/documents/clinics/:id/letterhead', async ({ request }) => {
-        const body = (await request.json()) as LetterheadInput;
+        const body = (await request.json()) as LetterheadBody;
         letterheadSaves.push(body);
         return HttpResponse.json({ ...body, hasLogo: false });
       }),
@@ -71,13 +71,13 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       ),
       http.get('/api/documents/clinics/:id/templates', () => HttpResponse.json(templates)),
       http.post('/api/documents/clinics/:id/templates', async ({ request }) => {
-        const body = (await request.json()) as DocumentTemplateInput;
+        const body = (await request.json()) as TemplateBody;
         const created = { ...body, id: 't0000000-0000-4000-8000-000000000001', clinicId: clinic.id };
         templates = [created];
         return HttpResponse.json(created, { status: 201 });
       }),
       http.patch('/api/documents/templates/:id', async ({ request }) => {
-        const body = (await request.json()) as Partial<DocumentTemplateInput>;
+        const body = (await request.json()) as Partial<TemplateBody>;
         templates = templates.map((t) => ({ ...t, ...body }));
         return HttpResponse.json(templates[0]);
       }),
@@ -92,7 +92,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       ),
       http.get('/api/v1/clinics/:slug', () => HttpResponse.json(current)),
       http.patch('/api/v1/clinics/:id', async ({ request }) => {
-        const body = (await request.json()) as UpdateClinicInput;
+        const body = (await request.json()) as UpdateClinicBody;
         calls.clinicPatches.push(body);
         current = { ...current, ...body } as Clinic;
         return HttpResponse.json(current);
@@ -109,7 +109,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       }),
       http.get('/api/billing/price-list', () => HttpResponse.json(priceList)),
       http.put('/api/billing/price-list', async ({ request }) => {
-        const body = (await request.json()) as { items: PriceListItem[] };
+        const body = (await request.json()) as { items: PriceListItemDto[] };
         calls.prices.push(body.items);
         return HttpResponse.json({ ...priceList, items: body.items });
       }),

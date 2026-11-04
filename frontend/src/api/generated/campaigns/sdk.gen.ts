@@ -18,13 +18,13 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const listCampaigns = <ThrowOnError extends boolean = false>(options?: Options<ListCampaignsData, ThrowOnError>): RequestResult<ListCampaignsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListCampaignsResponses, unknown, ThrowOnError>({
+export const listCampaigns = <ThrowOnError extends boolean = true>(options?: Options<ListCampaignsData, ThrowOnError>): RequestResult<ListCampaignsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListCampaignsResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns',
     ...options
 });
 
-export const createCampaign = <ThrowOnError extends boolean = false>(options: Options<CreateCampaignData, ThrowOnError>): RequestResult<CreateCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateCampaignResponses, unknown, ThrowOnError>({
+export const createCampaign = <ThrowOnError extends boolean = true>(options: Options<CreateCampaignData, ThrowOnError>): RequestResult<CreateCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateCampaignResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns',
     ...options,
@@ -34,19 +34,19 @@ export const createCampaign = <ThrowOnError extends boolean = false>(options: Op
     }
 });
 
-export const cancelCampaign = <ThrowOnError extends boolean = false>(options: Options<CancelCampaignData, ThrowOnError>): RequestResult<CancelCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).delete<CancelCampaignResponses, unknown, ThrowOnError>({
+export const cancelCampaign = <ThrowOnError extends boolean = true>(options: Options<CancelCampaignData, ThrowOnError>): RequestResult<CancelCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).delete<CancelCampaignResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}',
     ...options
 });
 
-export const getCampaign = <ThrowOnError extends boolean = false>(options: Options<GetCampaignData, ThrowOnError>): RequestResult<GetCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCampaignResponses, unknown, ThrowOnError>({
+export const getCampaign = <ThrowOnError extends boolean = true>(options: Options<GetCampaignData, ThrowOnError>): RequestResult<GetCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCampaignResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}',
     ...options
 });
 
-export const updateCampaign = <ThrowOnError extends boolean = false>(options: Options<UpdateCampaignData, ThrowOnError>): RequestResult<UpdateCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).patch<UpdateCampaignResponses, unknown, ThrowOnError>({
+export const updateCampaign = <ThrowOnError extends boolean = true>(options: Options<UpdateCampaignData, ThrowOnError>): RequestResult<UpdateCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).patch<UpdateCampaignResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}',
     ...options,
@@ -56,19 +56,19 @@ export const updateCampaign = <ThrowOnError extends boolean = false>(options: Op
     }
 });
 
-export const previewCampaignAudience = <ThrowOnError extends boolean = false>(options: Options<PreviewCampaignAudienceData, ThrowOnError>): RequestResult<PreviewCampaignAudienceResponses, unknown, ThrowOnError> => (options.client ?? client).post<PreviewCampaignAudienceResponses, unknown, ThrowOnError>({
+export const previewCampaignAudience = <ThrowOnError extends boolean = true>(options: Options<PreviewCampaignAudienceData, ThrowOnError>): RequestResult<PreviewCampaignAudienceResponses, unknown, ThrowOnError> => (options.client ?? client).post<PreviewCampaignAudienceResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}/audience-preview',
     ...options
 });
 
-export const sendCampaignTest = <ThrowOnError extends boolean = false>(options: Options<SendCampaignTestData, ThrowOnError>): RequestResult<SendCampaignTestResponses, unknown, ThrowOnError> => (options.client ?? client).post<SendCampaignTestResponses, unknown, ThrowOnError>({
+export const sendCampaignTest = <ThrowOnError extends boolean = true>(options: Options<SendCampaignTestData, ThrowOnError>): RequestResult<SendCampaignTestResponses, unknown, ThrowOnError> => (options.client ?? client).post<SendCampaignTestResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}/test',
     ...options
 });
 
-export const sendCampaign = <ThrowOnError extends boolean = false>(options: Options<SendCampaignData, ThrowOnError>): RequestResult<SendCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).post<SendCampaignResponses, unknown, ThrowOnError>({
+export const sendCampaign = <ThrowOnError extends boolean = true>(options: Options<SendCampaignData, ThrowOnError>): RequestResult<SendCampaignResponses, unknown, ThrowOnError> => (options.client ?? client).post<SendCampaignResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}/send',
     ...options,
@@ -78,13 +78,13 @@ export const sendCampaign = <ThrowOnError extends boolean = false>(options: Opti
     }
 });
 
-export const getCampaignStats = <ThrowOnError extends boolean = false>(options: Options<GetCampaignStatsData, ThrowOnError>): RequestResult<GetCampaignStatsResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCampaignStatsResponses, unknown, ThrowOnError>({
+export const getCampaignStats = <ThrowOnError extends boolean = true>(options: Options<GetCampaignStatsData, ThrowOnError>): RequestResult<GetCampaignStatsResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCampaignStatsResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}/stats',
     ...options
 });
 
-export const previewAudience = <ThrowOnError extends boolean = false>(options: Options<PreviewAudienceData, ThrowOnError>): RequestResult<PreviewAudienceResponses, unknown, ThrowOnError> => (options.client ?? client).post<PreviewAudienceResponses, unknown, ThrowOnError>({
+export const previewAudience = <ThrowOnError extends boolean = true>(options: Options<PreviewAudienceData, ThrowOnError>): RequestResult<PreviewAudienceResponses, unknown, ThrowOnError> => (options.client ?? client).post<PreviewAudienceResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/audience-preview',
     ...options,
@@ -94,7 +94,7 @@ export const previewAudience = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
-export const recordDeliveryClick = <ThrowOnError extends boolean = false>(options: Options<RecordDeliveryClickData, ThrowOnError>): RequestResult<RecordDeliveryClickResponses, unknown, ThrowOnError> => (options.client ?? client).post<RecordDeliveryClickResponses, unknown, ThrowOnError>({
+export const recordDeliveryClick = <ThrowOnError extends boolean = true>(options: Options<RecordDeliveryClickData, ThrowOnError>): RequestResult<RecordDeliveryClickResponses, unknown, ThrowOnError> => (options.client ?? client).post<RecordDeliveryClickResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/deliveries/{id}/click',
     ...options,

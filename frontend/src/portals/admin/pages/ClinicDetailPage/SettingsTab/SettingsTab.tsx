@@ -1,7 +1,7 @@
 import './SettingsTab.css';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
-import type { Clinic } from '../../../../../api/types';
+import type { Clinic } from '../../../../../api/generated/portal';
 import { AdminGeneralSection } from './AdminGeneralSection';
 import { AdminHoursSection } from './AdminHoursSection';
 

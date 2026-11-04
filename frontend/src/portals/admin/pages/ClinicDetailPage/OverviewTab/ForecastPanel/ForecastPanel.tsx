@@ -1,15 +1,22 @@
 import './ForecastPanel.css';
-import { useAdminDemandForecast } from '../../../../../../api/hooks/useAdminInsights';
 import { EmptyState } from '../../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../../components/LoadingState';
 import { ForecastChart } from '../../../../components/ForecastChart';
 import { OverviewPanel } from '../OverviewPanel';
+import { useQuery } from '@tanstack/react-query';
+import { getClinicForecast } from '../../../../../../api/generated/insights';
+import { getClinicForecastQueryKey } from '../../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { nullWhenMissing } from '../nullWhenMissing';
 
 type Props = { clinicId: string };
 
 export function ForecastPanel({ clinicId }: Props) {
-  const forecast = useAdminDemandForecast(clinicId);
+  const forecast = useQuery({
+    queryKey: getClinicForecastQueryKey({ path: { clinic_id: clinicId } }),
+    queryFn: ({ signal }) =>
+      nullWhenMissing(() => getClinicForecast({ path: { clinic_id: clinicId }, signal })),
+  });
 
   return (
     <OverviewPanel

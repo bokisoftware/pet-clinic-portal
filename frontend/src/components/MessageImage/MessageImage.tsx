@@ -1,12 +1,20 @@
 import './MessageImage.css';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
-import { useAttachmentUrl } from '../../api/hooks/useConversations';
+import { useQuery } from '@tanstack/react-query';
+import { getMessageAttachmentOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { MANUAL_REFRESH } from '../../api/queryClient';
+import { toObjectUrl } from '../../lib/objectUrl';
 
 type Props = { conversationId: string; attachment: { id: string; width: number; height: number } };
 
 export function MessageImage({ conversationId, attachment }: Props) {
-  const url = useAttachmentUrl(conversationId, attachment.id);
+  const url = useQuery({
+    ...getMessageAttachmentOptions({ path: { id: conversationId, attachmentId: attachment.id } }),
+    staleTime: Infinity,
+    meta: MANUAL_REFRESH,
+    select: toObjectUrl,
+  });
   if (url.isError)
     return (
       <Typography variant="body2" className="message-image missing">

@@ -6,12 +6,12 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link as RouterLink, useParams } from 'react-router';
-import type { Pet } from '../../../../api/types';
+import type { Pet } from '../../../../api/generated/portal';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
 import type { Tone } from '../../../../lib/status';
 import { toShortId } from '../../../../lib/ids';
-import { formatCalendarDate } from '../../../../api/format';
+import { formatCalendarDate } from '../../../../lib/format';
 import type { VaccinationDue, VaccinationState } from '../../lib/vaccinations';
 
 type Props = { vaccinations: VaccinationDue[]; pets?: Pet[]; bookable?: boolean };

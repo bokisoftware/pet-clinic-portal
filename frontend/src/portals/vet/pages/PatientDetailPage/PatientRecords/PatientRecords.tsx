@@ -1,9 +1,9 @@
 import './PatientRecords.css';
-import type { RecordItem } from '../../../../../api/types';
+import type { PetRecord } from '../../../../../api/generated/portal';
 import { RecordCategoryView } from '../../../../../components/RecordCategoryView';
 import { RecordList } from '../../../components/RecordList';
 
-type Props = { records: RecordItem[] };
+type Props = { records: PetRecord[] };
 
 export function PatientRecords({ records }: Props) {
   return (

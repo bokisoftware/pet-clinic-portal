@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CreateAppointmentInput } from '../../../../api/types';
+import type { CreateAppointmentBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
@@ -31,7 +31,7 @@ function renderBooking(search = '') {
 
 describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
-  let posted: CreateAppointmentInput[];
+  let posted: CreateAppointmentBody[];
   let availabilityQueries: string[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -61,7 +61,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
         });
       }),
       http.post('/api/v1/appointments', async ({ request }) => {
-        const body = (await request.json()) as CreateAppointmentInput;
+        const body = (await request.json()) as CreateAppointmentBody;
         posted.push(body);
         return HttpResponse.json({ ...upcomingCheckup, ...body }, { status: 201 });
       }),

@@ -7,12 +7,16 @@ import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client';
-import { useClients, useCreateClient } from '../../../../api/hooks/useClients';
-import { useCreatePatient } from '../../../../api/hooks/usePatients';
-import type { Client, CreateClientInput, Patient } from '../../../../api/types';
+import type { AddClientBody, Client, Patient } from '../../../../api/generated/portal';
 import { PetFields } from '../../../../components/PetFields';
 import { FormSheet } from '../../../../components/FormSheet';
 import { petFormValues, toPetInput, type PetFormValues } from '../../../../lib/petForm';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  addClientMutation,
+  createPatientMutation,
+  listClientsOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
 
 type Props = {
   open: boolean;
@@ -23,9 +27,9 @@ type Props = {
 type NewClientOption = { newClient: true; inputValue: string };
 type ClientOption = Client | NewClientOption;
 
-const EMPTY_CLIENT: CreateClientInput = { displayName: '', email: '', phone: '' };
+const EMPTY_CLIENT: AddClientBody = { displayName: '', email: '', phone: '' };
 
-const CLIENT_FIELDS: { name: keyof CreateClientInput; label: string; type: string; testId: string }[] = [
+const CLIENT_FIELDS: { name: keyof AddClientBody; label: string; type: string; testId: string }[] = [
   { name: 'displayName', label: 'Client name', type: 'text', testId: 'client-name-input' },
   { name: 'email', label: 'Email', type: 'email', testId: 'client-email-input' },
   { name: 'phone', label: 'Phone', type: 'tel', testId: 'client-phone-input' },
@@ -48,11 +52,11 @@ function applyFieldErrors<T extends FieldValues>(form: UseFormReturn<T>, err: un
 }
 
 export function PatientFormDialog({ open, onClose, onCreated }: Props) {
-  const clients = useClients(open);
-  const createClient = useCreateClient();
-  const createPatient = useCreatePatient();
+  const clients = useQuery({ ...listClientsOptions(), enabled: open });
+  const createClient = useMutation(addClientMutation());
+  const createPatient = useMutation(createPatientMutation());
   const petForm = useForm<PetFormValues>({ defaultValues: petFormValues() });
-  const clientForm = useForm<CreateClientInput>({ defaultValues: EMPTY_CLIENT });
+  const clientForm = useForm<AddClientBody>({ defaultValues: EMPTY_CLIENT });
   const [client, setClient] = useState<ClientOption | null>(null);
   const [clientError, setClientError] = useState<string | undefined>();
   const [rootError, setRootError] = useState<string | undefined>();
@@ -70,7 +74,7 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
   async function ownerIdFor(option: ClientOption): Promise<string | undefined> {
     if (!isNew(option)) return option.id;
     try {
-      const created = await createClient.mutateAsync(clientForm.getValues());
+      const created = await createClient.mutateAsync({ body: clientForm.getValues() });
       setClient(created);
       return created.id;
     } catch (err) {
@@ -93,7 +97,7 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
     try {
       const ownerId = await ownerIdFor(client);
       if (!ownerId) return;
-      onCreated(await createPatient.mutateAsync({ ownerId, ...toPetInput(petForm.getValues()) }));
+      onCreated(await createPatient.mutateAsync({ body: { ownerId, ...toPetInput(petForm.getValues()) } }));
     } catch (err) {
       if (!applyFieldErrors(petForm, err)) setRootError(errorMessage(err, SAVE_FAILED));
     } finally {

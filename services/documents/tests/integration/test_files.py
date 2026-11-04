@@ -39,7 +39,7 @@ async def upload(
 async def test_owner_uploads_a_photo_and_both_sides_see_it_with_a_preview(api: ApiHarness) -> None:
     await known_pet(api)
     created = await upload(
-        api, owner(), image_bytes("JPEG"), "../Max's paw?.jpg", title="Paw", appointmentId=str(APPOINTMENT_ID)
+        api, owner(), image_bytes("JPEG"), "../Max's paw?.jpg", title="Paw", appointment_id=str(APPOINTMENT_ID)
     )
     assert created.status_code == 201, created.text
     body = created.json()
@@ -79,7 +79,7 @@ async def test_uploads_are_checked(api: ApiHarness) -> None:
     assert (await upload(api, vet(), b"GIF89a....")).status_code == 415
     assert (await upload(api, vet(), b"")).status_code == 400
     assert (await upload(api, vet(), b"\xff\xd8\xff broken")).status_code == 415
-    assert (await upload(api, vet(), image_bytes(), appointmentId=str(uuid4()))).status_code == 400
+    assert (await upload(api, vet(), image_bytes(), appointment_id=str(uuid4()))).status_code == 400
     assert (await upload(api, admin(), image_bytes())).status_code == 403
     assert (await upload(api, vet(OTHER_CLINIC_ID), image_bytes())).status_code == 404
     assert (await upload(api, owner(OTHER_OWNER_USER_ID), image_bytes())).status_code == 404

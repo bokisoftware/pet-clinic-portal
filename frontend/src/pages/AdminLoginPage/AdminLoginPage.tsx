@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography';
 import { Navigate, useNavigate } from 'react-router';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import type { LoginCredentials } from '../../api/hooks/useAuthApi';
+import type { LoginCredentials } from '../../components/LoginForm/LoginForm.types';
 import { LoginForm } from '../../components/LoginForm';
 import { ADMIN_DEMO_ACCOUNTS } from '../../lib/demoAccounts';
 import { PublicPage } from '../../components/PublicPage';

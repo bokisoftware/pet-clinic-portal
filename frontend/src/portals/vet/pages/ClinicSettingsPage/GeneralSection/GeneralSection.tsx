@@ -8,7 +8,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ContentCopyIcon from '@mui/icons-material/ContentCopyOutlined';
-import type { Clinic, UpdateClinicInput } from '../../../../../api/types';
+import type { Clinic, UpdateClinicBody } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 
@@ -17,7 +17,7 @@ type Values = { name: string; address: string; timezone: string; slug: string };
 type Props = {
   clinic: Clinic;
   canEdit: boolean;
-  onSave: (patch: UpdateClinicInput) => Promise<void>;
+  onSave: (patch: UpdateClinicBody) => Promise<void>;
 };
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
@@ -27,8 +27,8 @@ function toValues(clinic: Clinic): Values {
   return { name: clinic.name, address: clinic.address, timezone: clinic.timezone, slug: clinic.slug };
 }
 
-export function changedFields(before: Values, after: Values): UpdateClinicInput {
-  const patch: UpdateClinicInput = {};
+export function changedFields(before: Values, after: Values): UpdateClinicBody {
+  const patch: UpdateClinicBody = {};
   if (after.name.trim() !== before.name) patch.name = after.name.trim();
   if (after.address.trim() !== before.address) patch.address = after.address.trim();
   if (after.timezone !== before.timezone) patch.timezone = after.timezone;

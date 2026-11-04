@@ -1,5 +1,6 @@
 import './DemoBanner.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '@mui/material/Button';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -15,7 +16,11 @@ import InfoIcon from '@mui/icons-material/InfoOutlined';
 import AiIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import EventsIcon from '@mui/icons-material/StreamOutlined';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
-import { useDemoSession, type DemoRole } from '../../api/hooks/useDemo';
+import {
+  getDemoSessionOptions,
+  getDemoSessionQueryKey,
+} from '../../api/generated/portal/@tanstack/react-query.gen';
+import { aiFallbackUsed, subscribeAiFallback } from '../../lib/aiFallback';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { markRoute } from '../../lib/scenarios';
@@ -23,6 +28,9 @@ import { requestTour, type TourPortal } from '../../lib/tours';
 import { EventsPanel } from '../EventsPanel';
 import { ScenariosPanel } from '../ScenariosPanel';
 import { usePhone } from '../../lib/usePhone';
+import type { DemoRole } from '../../api/generated/portal';
+
+const SESSION_REFRESH_MS = 60 * 1000;
 
 const SWITCH_LABELS: Record<DemoRole, { full: string; short: string }> = {
   owner: { full: 'View as pet owner', short: 'Owner' },
@@ -37,7 +45,16 @@ function aiLabel(session: { aiExhausted: boolean; aiCallsLeft: number } | undefi
 export function DemoBanner() {
   const { user, switchDemo } = useAuth();
   const navigate = useNavigate();
-  const session = useDemoSession(user?.demo === true);
+  const queryClient = useQueryClient();
+  const session = useQuery({
+    ...getDemoSessionOptions(),
+    enabled: user?.demo === true,
+    refetchInterval: SESSION_REFRESH_MS,
+  });
+  const fellBack = useSyncExternalStore(subscribeAiFallback, aiFallbackUsed, aiFallbackUsed);
+  useEffect(() => {
+    if (fellBack) void queryClient.invalidateQueries({ queryKey: getDemoSessionQueryKey() });
+  }, [fellBack, queryClient]);
   const [switching, setSwitching] = useState(false);
   const [switchFailed, setSwitchFailed] = useState(false);
   const [scenarios, setScenarios] = useState(false);

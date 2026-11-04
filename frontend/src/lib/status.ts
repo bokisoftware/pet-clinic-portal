@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '../api/types';
+import type { AppointmentStatus } from '../api/generated/portal';
 
 export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
 

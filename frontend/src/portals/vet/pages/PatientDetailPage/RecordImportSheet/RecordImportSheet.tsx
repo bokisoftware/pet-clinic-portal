@@ -12,15 +12,17 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import { errorMessage } from '../../../../../api/client';
-import { fetchSampleLetter } from '../../../../../api/demoAssets';
-import { formatDate } from '../../../../../api/format';
-import { useCreateRecord } from '../../../../../api/hooks/useRecords';
-import { useVetPatientRecordImport } from '../../../../../api/hooks/useVetPatientRecordImport';
+import { fetchSampleLetter } from '../../../../../lib/demoAssets';
+import { formatDate } from '../../../../../lib/format';
 import { FormSheet } from '../../../../../components/FormSheet';
 import { RECORD_KIND_LABEL } from '../../../../../lib/records';
 import { describeData, toCandidate, type RecordCandidate } from '../../../lib/patientRecords';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { useAuth } from '../../../../../auth/useAuth';
+import { useMutation } from '@tanstack/react-query';
+import { createRecordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { extractRecordsMutation } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { NO_REFRESH } from '../../../../../api/queryClient';
 
 type Props = { open: boolean; petId: string; onClose: () => void; onImported: (count: number) => void };
 
@@ -31,8 +33,8 @@ const MAX_BYTES = 5 * 1024 * 1024;
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   const { user } = useAuth();
-  const extract = useVetPatientRecordImport();
-  const createRecord = useCreateRecord(petId);
+  const extract = useMutation({ ...extractRecordsMutation(), meta: NO_REFRESH });
+  const createRecord = useMutation(createRecordMutation());
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [extraction, setExtraction] = useState<Extraction | null>(null);
@@ -92,7 +94,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
     }
     setError(null);
     try {
-      const result = await extract.mutateAsync(file);
+      const result = await extract.mutateAsync({ body: { file } });
       const candidates = result.records.map(toCandidate).filter((c) => c !== null);
       const dropped = result.dropped + result.records.length - candidates.length;
       setExtraction({ candidates, dropped, truncated: result.truncated });
@@ -113,7 +115,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       for (const index of chosen) {
         const candidate = extraction.candidates[index];
         if (!candidate) continue;
-        await createRecord.mutateAsync(candidate.input);
+        await createRecord.mutateAsync({ path: { id: petId }, body: candidate.input });
         added += 1;
         setSelected((current) => {
           const next = new Set(current);

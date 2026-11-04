@@ -4,10 +4,8 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import type { Campaign, CampaignStatus } from '../../../../api/campaigns';
-import { formatDate } from '../../../../api/format';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
-import { useCampaigns } from '../../../../api/hooks/useCampaigns';
+import type { CampaignResponse, CampaignStatus } from '../../../../api/generated/campaigns';
+import { formatDate } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { DataTable } from '../../../../components/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable';
@@ -27,12 +25,15 @@ import {
 } from '../../../../lib/campaigns';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { listAllClinicsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listCampaignsOptions } from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
 
-function when(campaign: Campaign): string {
+function when(campaign: CampaignResponse): string {
   return campaign.sentAt ?? campaign.scheduledAt ?? campaign.updatedAt;
 }
 
-function rates(campaign: Campaign): { opened: number; clicked: number; delivered: number } {
+function rates(campaign: CampaignResponse): { opened: number; clicked: number; delivered: number } {
   const people = campaign.summary.people;
   const recipients = Number(people.recipients);
   return {
@@ -42,7 +43,7 @@ function rates(campaign: Campaign): { opened: number; clicked: number; delivered
   };
 }
 
-function rateText(campaign: Campaign, key: 'opened' | 'clicked'): string {
+function rateText(campaign: CampaignResponse, key: 'opened' | 'clicked'): string {
   const r = rates(campaign);
   return r.delivered > 0 ? formatRate(r[key]) : '–';
 }
@@ -52,20 +53,25 @@ export function CampaignsPage() {
   const admin = user?.role === 'admin';
   const base = campaignsBase(user);
   const [params] = useSearchParams();
-  const clinics = useAdminClinics(admin);
+  const clinics = useQuery({ ...listAllClinicsOptions(), enabled: admin });
   const clinicParam = params.get('clinic');
   const statusParam = params.get('status');
   const status: CampaignStatus | undefined = CAMPAIGN_STATUSES.find((s) => s === statusParam);
   const realClinics = (clinics.data ?? []).filter((c) => !c.demoSandbox);
   const realIds = new Set(realClinics.map((c) => c.id));
   const clinicId = admin && clinicParam ? toUuid(clinicParam) : undefined;
-  const campaigns = useCampaigns({ clinicId, status }, !admin || clinics.isSuccess);
+  const campaigns = useQuery({
+    ...listCampaignsOptions({ query: { ...(clinicId ? { clinicId } : {}), ...(status ? { status } : {}) } }),
+    enabled: !admin || clinics.isSuccess,
+    placeholderData: keepPreviousData,
+    select: (page) => page.items,
+  });
   const rows = (campaigns.data ?? []).filter((c) => !admin || realIds.has(c.clinicId));
-  const href = (campaign: Campaign) =>
+  const href = (campaign: CampaignResponse) =>
     isEditable(campaign) ? `${base}/${toShortId(campaign.id)}/edit` : `${base}/${toShortId(campaign.id)}`;
   const newHref = clinicParam ? `${base}/new?clinic=${clinicParam}` : `${base}/new`;
 
-  const columns: Column<Campaign>[] = [
+  const columns: Column<CampaignResponse>[] = [
     {
       key: 'name',
       header: 'Campaign',
@@ -81,8 +87,8 @@ export function CampaignsPage() {
           {
             key: 'clinic',
             header: 'Clinic',
-            render: (c: Campaign) => c.clinicName ?? '',
-            sortValue: (c: Campaign) => c.clinicName ?? '',
+            render: (c: CampaignResponse) => c.clinicName ?? '',
+            sortValue: (c: CampaignResponse) => c.clinicName ?? '',
             hideOnNarrow: true,
           },
         ]

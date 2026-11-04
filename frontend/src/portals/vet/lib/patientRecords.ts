@@ -1,6 +1,6 @@
 import { isRecordKind, RECORD_KINDS, describeRecord } from '../../../lib/records';
-import type { CreateRecordInput, RecordItem, RecordKind } from '../../../api/types';
-import { DAY_MS } from '../../../api/format';
+import type { CreateRecordBody, PetRecord, RecordKind } from '../../../api/generated/portal';
+import { DAY_MS } from '../../../lib/format';
 
 export const VET_RECORD_KINDS: readonly RecordKind[] = RECORD_KINDS;
 
@@ -15,7 +15,7 @@ export type VaccinationStatus = {
 
 const DUE_SOON_DAYS = 30;
 
-export function vaccinationStatuses(records: RecordItem[], today: Date = new Date()): VaccinationStatus[] {
+export function vaccinationStatuses(records: PetRecord[], today: Date = new Date()): VaccinationStatus[] {
   const latest = new Map<string, VaccinationStatus>();
   for (const record of records) {
     if (record.kind !== 'vaccination' || !('vaccine' in record.data)) continue;
@@ -48,7 +48,7 @@ function stateOf(nextDueAt: string | null, today: Date): VaccinationState {
   return 'current';
 }
 
-export type RecordCandidate = { kind: RecordKind; occurredAt: string; input: CreateRecordInput };
+export type RecordCandidate = { kind: RecordKind; occurredAt: string; input: CreateRecordBody };
 
 type Fields = Record<string, unknown>;
 
@@ -77,7 +77,7 @@ function medicationOf(value: unknown): { name: string; dosage: string; durationD
   return days ? { name, dosage, durationDays: Math.round(days) } : { name, dosage };
 }
 
-function dataOf(kind: RecordKind, data: Fields): CreateRecordInput['data'] | null {
+function dataOf(kind: RecordKind, data: Fields): CreateRecordBody['data'] | null {
   switch (kind) {
     case 'weight': {
       const kg = positiveNumber(data['kg']);
@@ -162,6 +162,6 @@ export function toCandidate(raw: Fields): RecordCandidate | null {
   return { kind, occurredAt: day, input: { kind, occurredAt, data: parsed } };
 }
 
-export function describeData(input: CreateRecordInput): string {
+export function describeData(input: CreateRecordBody): string {
   return describeRecord(input);
 }

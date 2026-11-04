@@ -9,17 +9,21 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
-import type { PriceList, PriceListItem } from '../../../../../api/billing';
-import { usePriceList, useReplacePriceList } from '../../../../../api/hooks/usePriceList';
+import type { PriceListItemDto, PriceListResponse } from '../../../../../api/generated/billing';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  getPriceListOptions,
+  replacePriceListMutation,
+} from '../../../../../api/generated/billing/@tanstack/react-query.gen';
 
 type Row = { code: string; name: string; price: string };
 type Values = { items: Row[] };
 
-export function toRows(list: PriceList): Values {
+export function toRows(list: PriceListResponse): Values {
   return {
     items: list.items.map((item) => ({
       code: item.code,
@@ -29,7 +33,7 @@ export function toRows(list: PriceList): Values {
   };
 }
 
-export function toItems(values: Values): PriceListItem[] {
+export function toItems(values: Values): PriceListItemDto[] {
   return values.items.map((row) => ({
     code: row.code.trim().toUpperCase(),
     name: row.name.trim(),
@@ -40,8 +44,8 @@ export function toItems(values: Values): PriceListItem[] {
 type Props = { canEdit: boolean };
 
 export function PricesSection({ canEdit }: Props) {
-  const list = usePriceList();
-  const replace = useReplacePriceList();
+  const list = useQuery(getPriceListOptions());
+  const replace = useMutation(replacePriceListMutation());
   const form = useForm<Values>({ defaultValues: { items: [] } });
   const rows = useFieldArray({ control: form.control, name: 'items' });
 
@@ -50,7 +54,7 @@ export function PricesSection({ canEdit }: Props) {
   }, [list.data, form]);
 
   useSaveBarForm('prices', form, async (values) => {
-    await replace.mutateAsync(toItems(values));
+    await replace.mutateAsync({ body: { items: toItems(values) } });
   });
 
   const currency = list.data?.currency ?? 'EUR';

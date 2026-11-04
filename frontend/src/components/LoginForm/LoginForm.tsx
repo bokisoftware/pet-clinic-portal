@@ -9,7 +9,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
 import { DEMO_PASSWORD, demoAccountsEnabled, type DemoAccount } from '../../lib/demoAccounts';
 import { ApiError } from '../../api/client';
-import type { LoginCredentials } from '../../api/hooks/useAuthApi';
+import type { LoginCredentials } from './LoginForm.types';
 
 type Props = {
   onSubmit: (values: LoginCredentials) => Promise<void>;

@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { StoredFile } from '../../api/documents';
+import type { FileResponse } from '../../api/generated/documents';
 import { clearSession, setSession } from '../../auth/store';
 import { vetUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
@@ -11,7 +11,7 @@ import { FileGallery } from './FileGallery';
 
 const APPOINTMENT_ID = 'a0000000-0000-4000-8000-000000000001';
 
-function stored(id: string, over: Partial<StoredFile> = {}): StoredFile {
+function stored(id: string, over: Partial<FileResponse> = {}): FileResponse {
   return {
     id,
     petId: PET_ID,
@@ -37,7 +37,7 @@ const png = () =>
   });
 
 describe('FileGallery', { timeout: 20_000 }, () => {
-  let files: StoredFile[];
+  let files: FileResponse[];
   let uploads: string[];
   let deleted: string[];
 

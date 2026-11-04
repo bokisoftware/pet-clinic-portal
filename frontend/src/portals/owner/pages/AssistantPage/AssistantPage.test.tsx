@@ -1,7 +1,11 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AssistantConversation, AssistantReply, AssistantStoredMessage } from '../../../../api/types';
+import type {
+  AssistantAnswer,
+  AssistantConversation,
+  AssistantMessage,
+} from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
@@ -33,7 +37,7 @@ function renderAssistant(path = BASE) {
   });
 }
 
-const reply: Omit<AssistantReply, 'conversationId' | 'title'> = {
+const reply: Omit<AssistantAnswer, 'conversationId' | 'title'> = {
   answer: 'Ear scratching is often an infection. Book a check.',
   citations: [
     { articleId: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1', label: 'Ear infections in dogs' },
@@ -42,7 +46,7 @@ const reply: Omit<AssistantReply, 'conversationId' | 'title'> = {
   suggestedAppointment: { urgency: 'soon', durationMinutes: 60 },
 };
 
-type Store = { conversations: AssistantConversation[]; messages: Record<string, AssistantStoredMessage[]> };
+type Store = { conversations: AssistantConversation[]; messages: Record<string, AssistantMessage[]> };
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
@@ -50,8 +54,8 @@ function message(
   id: string,
   role: 'user' | 'assistant',
   content: string,
-  over: Partial<AssistantStoredMessage> = {},
-): AssistantStoredMessage {
+  over: Partial<AssistantMessage> = {},
+): AssistantMessage {
   return { id, role, content, citations: [], createdAt: daysAgo(40), ...over };
 }
 

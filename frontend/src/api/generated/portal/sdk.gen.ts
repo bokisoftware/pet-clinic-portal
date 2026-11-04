@@ -18,22 +18,22 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/v1/health', ...options });
+export const getHealth = <ThrowOnError extends boolean = true>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/v1/health', ...options });
 
 /**
  * Whether this server runs the public demo, and the human-check site key
  */
-export const getDemoConfig = <ThrowOnError extends boolean = false>(options?: Options<GetDemoConfigData, ThrowOnError>): RequestResult<GetDemoConfigResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetDemoConfigResponses, unknown, ThrowOnError>({ url: '/api/v1/demo/config', ...options });
+export const getDemoConfig = <ThrowOnError extends boolean = true>(options?: Options<GetDemoConfigData, ThrowOnError>): RequestResult<GetDemoConfigResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetDemoConfigResponses, unknown, ThrowOnError>({ url: '/api/v1/demo/config', ...options });
 
 /**
  * The seeded accounts the login pages offer; an empty list when demo accounts are off
  */
-export const listDemoAccounts = <ThrowOnError extends boolean = false>(options?: Options<ListDemoAccountsData, ThrowOnError>): RequestResult<ListDemoAccountsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListDemoAccountsResponses, unknown, ThrowOnError>({ url: '/api/v1/demo/accounts', ...options });
+export const listDemoAccounts = <ThrowOnError extends boolean = true>(options?: Options<ListDemoAccountsData, ThrowOnError>): RequestResult<ListDemoAccountsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListDemoAccountsResponses, unknown, ThrowOnError>({ url: '/api/v1/demo/accounts', ...options });
 
 /**
  * Lease a private sandbox clinic for about two hours and sign in as its vet
  */
-export const startDemo = <ThrowOnError extends boolean = false>(options: Options<StartDemoData, ThrowOnError>): RequestResult<StartDemoResponses, StartDemoErrors, ThrowOnError> => (options.client ?? client).post<StartDemoResponses, StartDemoErrors, ThrowOnError>({
+export const startDemo = <ThrowOnError extends boolean = true>(options: Options<StartDemoData, ThrowOnError>): RequestResult<StartDemoResponses, StartDemoErrors, ThrowOnError> => (options.client ?? client).post<StartDemoResponses, StartDemoErrors, ThrowOnError>({
     url: '/api/v1/demo/start',
     ...options,
     headers: {
@@ -45,7 +45,7 @@ export const startDemo = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Switch between the sandbox's vet and its pet owner
  */
-export const switchDemoRole = <ThrowOnError extends boolean = false>(options: Options<SwitchDemoRoleData, ThrowOnError>): RequestResult<SwitchDemoRoleResponses, SwitchDemoRoleErrors, ThrowOnError> => (options.client ?? client).post<SwitchDemoRoleResponses, SwitchDemoRoleErrors, ThrowOnError>({
+export const switchDemoRole = <ThrowOnError extends boolean = true>(options: Options<SwitchDemoRoleData, ThrowOnError>): RequestResult<SwitchDemoRoleResponses, SwitchDemoRoleErrors, ThrowOnError> => (options.client ?? client).post<SwitchDemoRoleResponses, SwitchDemoRoleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/demo/switch',
     ...options,
@@ -58,7 +58,7 @@ export const switchDemoRole = <ThrowOnError extends boolean = false>(options: Op
 /**
  * End the visitor’s session now and hand the sandbox back to the pool
  */
-export const endDemo = <ThrowOnError extends boolean = false>(options?: Options<EndDemoData, ThrowOnError>): RequestResult<EndDemoResponses, EndDemoErrors, ThrowOnError> => (options?.client ?? client).post<EndDemoResponses, EndDemoErrors, ThrowOnError>({
+export const endDemo = <ThrowOnError extends boolean = true>(options?: Options<EndDemoData, ThrowOnError>): RequestResult<EndDemoResponses, EndDemoErrors, ThrowOnError> => (options?.client ?? client).post<EndDemoResponses, EndDemoErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/demo/end',
     ...options
@@ -67,7 +67,7 @@ export const endDemo = <ThrowOnError extends boolean = false>(options?: Options<
 /**
  * The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left
  */
-export const getDemoSession = <ThrowOnError extends boolean = false>(options?: Options<GetDemoSessionData, ThrowOnError>): RequestResult<GetDemoSessionResponses, GetDemoSessionErrors, ThrowOnError> => (options?.client ?? client).get<GetDemoSessionResponses, GetDemoSessionErrors, ThrowOnError>({
+export const getDemoSession = <ThrowOnError extends boolean = true>(options?: Options<GetDemoSessionData, ThrowOnError>): RequestResult<GetDemoSessionResponses, GetDemoSessionErrors, ThrowOnError> => (options?.client ?? client).get<GetDemoSessionResponses, GetDemoSessionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/demo/session',
     ...options
@@ -76,7 +76,7 @@ export const getDemoSession = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Which guided-scenario steps the sandbox data shows as done since the session started
  */
-export const getDemoScenarioProgress = <ThrowOnError extends boolean = false>(options?: Options<GetDemoScenarioProgressData, ThrowOnError>): RequestResult<GetDemoScenarioProgressResponses, GetDemoScenarioProgressErrors, ThrowOnError> => (options?.client ?? client).get<GetDemoScenarioProgressResponses, GetDemoScenarioProgressErrors, ThrowOnError>({
+export const getDemoScenarioProgress = <ThrowOnError extends boolean = true>(options?: Options<GetDemoScenarioProgressData, ThrowOnError>): RequestResult<GetDemoScenarioProgressResponses, GetDemoScenarioProgressErrors, ThrowOnError> => (options?.client ?? client).get<GetDemoScenarioProgressResponses, GetDemoScenarioProgressErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/demo/scenarios',
     ...options
@@ -85,7 +85,7 @@ export const getDemoScenarioProgress = <ThrowOnError extends boolean = false>(op
 /**
  * The sandbox clinic's most recent outbox events: type, topic, time, delivery state and trace id
  */
-export const listDemoEvents = <ThrowOnError extends boolean = false>(options?: Options<ListDemoEventsData, ThrowOnError>): RequestResult<ListDemoEventsResponses, ListDemoEventsErrors, ThrowOnError> => (options?.client ?? client).get<ListDemoEventsResponses, ListDemoEventsErrors, ThrowOnError>({
+export const listDemoEvents = <ThrowOnError extends boolean = true>(options?: Options<ListDemoEventsData, ThrowOnError>): RequestResult<ListDemoEventsResponses, ListDemoEventsErrors, ThrowOnError> => (options?.client ?? client).get<ListDemoEventsResponses, ListDemoEventsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/demo/events',
     ...options
@@ -94,7 +94,7 @@ export const listDemoEvents = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Remember that the visitor finished or skipped a portal tour; null restarts it
  */
-export const saveDemoTutorial = <ThrowOnError extends boolean = false>(options: Options<SaveDemoTutorialData, ThrowOnError>): RequestResult<SaveDemoTutorialResponses, SaveDemoTutorialErrors, ThrowOnError> => (options.client ?? client).put<SaveDemoTutorialResponses, SaveDemoTutorialErrors, ThrowOnError>({
+export const saveDemoTutorial = <ThrowOnError extends boolean = true>(options: Options<SaveDemoTutorialData, ThrowOnError>): RequestResult<SaveDemoTutorialResponses, SaveDemoTutorialErrors, ThrowOnError> => (options.client ?? client).put<SaveDemoTutorialResponses, SaveDemoTutorialErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/demo/tutorial/{portal}',
     ...options,
@@ -107,12 +107,12 @@ export const saveDemoTutorial = <ThrowOnError extends boolean = false>(options: 
 /**
  * The rules the web app follows: the record kinds an owner may add and the appointment lengths
  */
-export const getMeta = <ThrowOnError extends boolean = false>(options?: Options<GetMetaData, ThrowOnError>): RequestResult<GetMetaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetMetaResponses, unknown, ThrowOnError>({ url: '/api/v1/meta', ...options });
+export const getMeta = <ThrowOnError extends boolean = true>(options?: Options<GetMetaData, ThrowOnError>): RequestResult<GetMetaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetMetaResponses, unknown, ThrowOnError>({ url: '/api/v1/meta', ...options });
 
 /**
  * Register an owner account at a clinic
  */
-export const registerOwner = <ThrowOnError extends boolean = false>(options: Options<RegisterOwnerData, ThrowOnError>): RequestResult<RegisterOwnerResponses, RegisterOwnerErrors, ThrowOnError> => (options.client ?? client).post<RegisterOwnerResponses, RegisterOwnerErrors, ThrowOnError>({
+export const registerOwner = <ThrowOnError extends boolean = true>(options: Options<RegisterOwnerData, ThrowOnError>): RequestResult<RegisterOwnerResponses, RegisterOwnerErrors, ThrowOnError> => (options.client ?? client).post<RegisterOwnerResponses, RegisterOwnerErrors, ThrowOnError>({
     url: '/api/v1/auth/register',
     ...options,
     headers: {
@@ -124,7 +124,7 @@ export const registerOwner = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Create a clinic and its first vet, who manages it
  */
-export const signUpClinic = <ThrowOnError extends boolean = false>(options: Options<SignUpClinicData, ThrowOnError>): RequestResult<SignUpClinicResponses, SignUpClinicErrors, ThrowOnError> => (options.client ?? client).post<SignUpClinicResponses, SignUpClinicErrors, ThrowOnError>({
+export const signUpClinic = <ThrowOnError extends boolean = true>(options: Options<SignUpClinicData, ThrowOnError>): RequestResult<SignUpClinicResponses, SignUpClinicErrors, ThrowOnError> => (options.client ?? client).post<SignUpClinicResponses, SignUpClinicErrors, ThrowOnError>({
     url: '/api/v1/auth/signup',
     ...options,
     headers: {
@@ -136,7 +136,7 @@ export const signUpClinic = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Set a password from a clinic invite link and log in
  */
-export const activateAccount = <ThrowOnError extends boolean = false>(options: Options<ActivateAccountData, ThrowOnError>): RequestResult<ActivateAccountResponses, ActivateAccountErrors, ThrowOnError> => (options.client ?? client).post<ActivateAccountResponses, ActivateAccountErrors, ThrowOnError>({
+export const activateAccount = <ThrowOnError extends boolean = true>(options: Options<ActivateAccountData, ThrowOnError>): RequestResult<ActivateAccountResponses, ActivateAccountErrors, ThrowOnError> => (options.client ?? client).post<ActivateAccountResponses, ActivateAccountErrors, ThrowOnError>({
     url: '/api/v1/auth/activate',
     ...options,
     headers: {
@@ -148,7 +148,7 @@ export const activateAccount = <ThrowOnError extends boolean = false>(options: O
 /**
  * Switch the session to another role this account holds (vet ⇄ admin)
  */
-export const switchRole = <ThrowOnError extends boolean = false>(options: Options<SwitchRoleData, ThrowOnError>): RequestResult<SwitchRoleResponses, SwitchRoleErrors, ThrowOnError> => (options.client ?? client).post<SwitchRoleResponses, SwitchRoleErrors, ThrowOnError>({
+export const switchRole = <ThrowOnError extends boolean = true>(options: Options<SwitchRoleData, ThrowOnError>): RequestResult<SwitchRoleResponses, SwitchRoleErrors, ThrowOnError> => (options.client ?? client).post<SwitchRoleResponses, SwitchRoleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/auth/role',
     ...options,
@@ -161,7 +161,7 @@ export const switchRole = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Log in as owner/vet (with clinicSlug) or admin (without)
  */
-export const logIn = <ThrowOnError extends boolean = false>(options: Options<LogInData, ThrowOnError>): RequestResult<LogInResponses, LogInErrors, ThrowOnError> => (options.client ?? client).post<LogInResponses, LogInErrors, ThrowOnError>({
+export const logIn = <ThrowOnError extends boolean = true>(options: Options<LogInData, ThrowOnError>): RequestResult<LogInResponses, LogInErrors, ThrowOnError> => (options.client ?? client).post<LogInResponses, LogInErrors, ThrowOnError>({
     url: '/api/v1/auth/login',
     ...options,
     headers: {
@@ -173,17 +173,17 @@ export const logIn = <ThrowOnError extends boolean = false>(options: Options<Log
 /**
  * Exchange the refresh cookie for a new access token; 204 when there is no session
  */
-export const refreshSession = <ThrowOnError extends boolean = false>(options?: Options<RefreshSessionData, ThrowOnError>): RequestResult<RefreshSessionResponses, RefreshSessionErrors, ThrowOnError> => (options?.client ?? client).post<RefreshSessionResponses, RefreshSessionErrors, ThrowOnError>({ url: '/api/v1/auth/refresh', ...options });
+export const refreshSession = <ThrowOnError extends boolean = true>(options?: Options<RefreshSessionData, ThrowOnError>): RequestResult<RefreshSessionResponses, RefreshSessionErrors, ThrowOnError> => (options?.client ?? client).post<RefreshSessionResponses, RefreshSessionErrors, ThrowOnError>({ url: '/api/v1/auth/refresh', ...options });
 
 /**
  * Clear the refresh cookie
  */
-export const logOut = <ThrowOnError extends boolean = false>(options?: Options<LogOutData, ThrowOnError>): RequestResult<LogOutResponses, unknown, ThrowOnError> => (options?.client ?? client).post<LogOutResponses, unknown, ThrowOnError>({ url: '/api/v1/auth/logout', ...options });
+export const logOut = <ThrowOnError extends boolean = true>(options?: Options<LogOutData, ThrowOnError>): RequestResult<LogOutResponses, unknown, ThrowOnError> => (options?.client ?? client).post<LogOutResponses, unknown, ThrowOnError>({ url: '/api/v1/auth/logout', ...options });
 
 /**
  * Profile of the authenticated user
  */
-export const getMe = <ThrowOnError extends boolean = false>(options?: Options<GetMeData, ThrowOnError>): RequestResult<GetMeResponses, GetMeErrors, ThrowOnError> => (options?.client ?? client).get<GetMeResponses, GetMeErrors, ThrowOnError>({
+export const getMe = <ThrowOnError extends boolean = true>(options?: Options<GetMeData, ThrowOnError>): RequestResult<GetMeResponses, GetMeErrors, ThrowOnError> => (options?.client ?? client).get<GetMeResponses, GetMeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/me',
     ...options
@@ -192,7 +192,7 @@ export const getMe = <ThrowOnError extends boolean = false>(options?: Options<Ge
 /**
  * Update the name, and for pet owners the phone, of the authenticated user
  */
-export const updateMe = <ThrowOnError extends boolean = false>(options: Options<UpdateMeData, ThrowOnError>): RequestResult<UpdateMeResponses, UpdateMeErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMeResponses, UpdateMeErrors, ThrowOnError>({
+export const updateMe = <ThrowOnError extends boolean = true>(options: Options<UpdateMeData, ThrowOnError>): RequestResult<UpdateMeResponses, UpdateMeErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMeResponses, UpdateMeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/me',
     ...options,
@@ -205,7 +205,7 @@ export const updateMe = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * Change the password; every other session ends and this one gets new tokens
  */
-export const changePassword = <ThrowOnError extends boolean = false>(options: Options<ChangePasswordData, ThrowOnError>): RequestResult<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError> => (options.client ?? client).post<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError>({
+export const changePassword = <ThrowOnError extends boolean = true>(options: Options<ChangePasswordData, ThrowOnError>): RequestResult<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError> => (options.client ?? client).post<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/me/password',
     ...options,
@@ -218,7 +218,7 @@ export const changePassword = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Create a clinic (admin)
  */
-export const createClinic = <ThrowOnError extends boolean = false>(options: Options<CreateClinicData, ThrowOnError>): RequestResult<CreateClinicResponses, CreateClinicErrors, ThrowOnError> => (options.client ?? client).post<CreateClinicResponses, CreateClinicErrors, ThrowOnError>({
+export const createClinic = <ThrowOnError extends boolean = true>(options: Options<CreateClinicData, ThrowOnError>): RequestResult<CreateClinicResponses, CreateClinicErrors, ThrowOnError> => (options.client ?? client).post<CreateClinicResponses, CreateClinicErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clinics',
     ...options,
@@ -231,12 +231,12 @@ export const createClinic = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Clinic by slug
  */
-export const getClinic = <ThrowOnError extends boolean = false>(options: Options<GetClinicData, ThrowOnError>): RequestResult<GetClinicResponses, GetClinicErrors, ThrowOnError> => (options.client ?? client).get<GetClinicResponses, GetClinicErrors, ThrowOnError>({ url: '/api/v1/clinics/{slug}', ...options });
+export const getClinic = <ThrowOnError extends boolean = true>(options: Options<GetClinicData, ThrowOnError>): RequestResult<GetClinicResponses, GetClinicErrors, ThrowOnError> => (options.client ?? client).get<GetClinicResponses, GetClinicErrors, ThrowOnError>({ url: '/api/v1/clinics/{slug}', ...options });
 
 /**
  * Update a clinic (admin, or a vet of the clinic)
  */
-export const updateClinic = <ThrowOnError extends boolean = false>(options: Options<UpdateClinicData, ThrowOnError>): RequestResult<UpdateClinicResponses, UpdateClinicErrors, ThrowOnError> => (options.client ?? client).patch<UpdateClinicResponses, UpdateClinicErrors, ThrowOnError>({
+export const updateClinic = <ThrowOnError extends boolean = true>(options: Options<UpdateClinicData, ThrowOnError>): RequestResult<UpdateClinicResponses, UpdateClinicErrors, ThrowOnError> => (options.client ?? client).patch<UpdateClinicResponses, UpdateClinicErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clinics/{id}',
     ...options,
@@ -249,7 +249,7 @@ export const updateClinic = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Deactivate a clinic, its staff and owners; cancel open appointments (admin)
  */
-export const deactivateClinic = <ThrowOnError extends boolean = false>(options: Options<DeactivateClinicData, ThrowOnError>): RequestResult<DeactivateClinicResponses, DeactivateClinicErrors, ThrowOnError> => (options.client ?? client).post<DeactivateClinicResponses, DeactivateClinicErrors, ThrowOnError>({
+export const deactivateClinic = <ThrowOnError extends boolean = true>(options: Options<DeactivateClinicData, ThrowOnError>): RequestResult<DeactivateClinicResponses, DeactivateClinicErrors, ThrowOnError> => (options.client ?? client).post<DeactivateClinicResponses, DeactivateClinicErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clinics/{id}/deactivate',
     ...options
@@ -258,12 +258,12 @@ export const deactivateClinic = <ThrowOnError extends boolean = false>(options: 
 /**
  * Active vets of a clinic
  */
-export const listClinicStaff = <ThrowOnError extends boolean = false>(options: Options<ListClinicStaffData, ThrowOnError>): RequestResult<ListClinicStaffResponses, ListClinicStaffErrors, ThrowOnError> => (options.client ?? client).get<ListClinicStaffResponses, ListClinicStaffErrors, ThrowOnError>({ url: '/api/v1/clinics/{slug}/staff', ...options });
+export const listClinicStaff = <ThrowOnError extends boolean = true>(options: Options<ListClinicStaffData, ThrowOnError>): RequestResult<ListClinicStaffResponses, ListClinicStaffErrors, ThrowOnError> => (options.client ?? client).get<ListClinicStaffResponses, ListClinicStaffErrors, ThrowOnError>({ url: '/api/v1/clinics/{slug}/staff', ...options });
 
 /**
  * Create a vet in this clinic (admin or clinic manager)
  */
-export const createStaffMember = <ThrowOnError extends boolean = false>(options: Options<CreateStaffMemberData, ThrowOnError>): RequestResult<CreateStaffMemberResponses, CreateStaffMemberErrors, ThrowOnError> => (options.client ?? client).post<CreateStaffMemberResponses, CreateStaffMemberErrors, ThrowOnError>({
+export const createStaffMember = <ThrowOnError extends boolean = true>(options: Options<CreateStaffMemberData, ThrowOnError>): RequestResult<CreateStaffMemberResponses, CreateStaffMemberErrors, ThrowOnError> => (options.client ?? client).post<CreateStaffMemberResponses, CreateStaffMemberErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clinics/{id}/staff',
     ...options,
@@ -276,7 +276,7 @@ export const createStaffMember = <ThrowOnError extends boolean = false>(options:
 /**
  * Every vet of the clinic with email, status and manager flag (admin or clinic staff)
  */
-export const listClinicTeam = <ThrowOnError extends boolean = false>(options: Options<ListClinicTeamData, ThrowOnError>): RequestResult<ListClinicTeamResponses, ListClinicTeamErrors, ThrowOnError> => (options.client ?? client).get<ListClinicTeamResponses, ListClinicTeamErrors, ThrowOnError>({
+export const listClinicTeam = <ThrowOnError extends boolean = true>(options: Options<ListClinicTeamData, ThrowOnError>): RequestResult<ListClinicTeamResponses, ListClinicTeamErrors, ThrowOnError> => (options.client ?? client).get<ListClinicTeamResponses, ListClinicTeamErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clinics/{id}/team',
     ...options
@@ -285,7 +285,7 @@ export const listClinicTeam = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Update a staff member (admin, or the vet themself)
  */
-export const updateStaffMember = <ThrowOnError extends boolean = false>(options: Options<UpdateStaffMemberData, ThrowOnError>): RequestResult<UpdateStaffMemberResponses, UpdateStaffMemberErrors, ThrowOnError> => (options.client ?? client).patch<UpdateStaffMemberResponses, UpdateStaffMemberErrors, ThrowOnError>({
+export const updateStaffMember = <ThrowOnError extends boolean = true>(options: Options<UpdateStaffMemberData, ThrowOnError>): RequestResult<UpdateStaffMemberResponses, UpdateStaffMemberErrors, ThrowOnError> => (options.client ?? client).patch<UpdateStaffMemberResponses, UpdateStaffMemberErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clinics/{id}/staff/{userId}',
     ...options,
@@ -298,7 +298,7 @@ export const updateStaffMember = <ThrowOnError extends boolean = false>(options:
 /**
  * Deactivate a vet and cancel their open appointments (admin or clinic manager)
  */
-export const deactivateStaffMember = <ThrowOnError extends boolean = false>(options: Options<DeactivateStaffMemberData, ThrowOnError>): RequestResult<DeactivateStaffMemberResponses, DeactivateStaffMemberErrors, ThrowOnError> => (options.client ?? client).post<DeactivateStaffMemberResponses, DeactivateStaffMemberErrors, ThrowOnError>({
+export const deactivateStaffMember = <ThrowOnError extends boolean = true>(options: Options<DeactivateStaffMemberData, ThrowOnError>): RequestResult<DeactivateStaffMemberResponses, DeactivateStaffMemberErrors, ThrowOnError> => (options.client ?? client).post<DeactivateStaffMemberResponses, DeactivateStaffMemberErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clinics/{id}/staff/{userId}/deactivate',
     ...options
@@ -307,12 +307,12 @@ export const deactivateStaffMember = <ThrowOnError extends boolean = false>(opti
 /**
  * Free slots of a vet on a date (the clinic's own vets also see slots within the next hour)
  */
-export const getAvailability = <ThrowOnError extends boolean = false>(options: Options<GetAvailabilityData, ThrowOnError>): RequestResult<GetAvailabilityResponses, GetAvailabilityErrors, ThrowOnError> => (options.client ?? client).get<GetAvailabilityResponses, GetAvailabilityErrors, ThrowOnError>({ url: '/api/v1/clinics/{slug}/availability', ...options });
+export const getAvailability = <ThrowOnError extends boolean = true>(options: Options<GetAvailabilityData, ThrowOnError>): RequestResult<GetAvailabilityResponses, GetAvailabilityErrors, ThrowOnError> => (options.client ?? client).get<GetAvailabilityResponses, GetAvailabilityErrors, ThrowOnError>({ url: '/api/v1/clinics/{slug}/availability', ...options });
 
 /**
  * Pet owners of a clinic (vet: own clinic; admin: ?clinicId required)
  */
-export const listClients = <ThrowOnError extends boolean = false>(options?: Options<ListClientsData, ThrowOnError>): RequestResult<ListClientsResponses, ListClientsErrors, ThrowOnError> => (options?.client ?? client).get<ListClientsResponses, ListClientsErrors, ThrowOnError>({
+export const listClients = <ThrowOnError extends boolean = true>(options?: Options<ListClientsData, ThrowOnError>): RequestResult<ListClientsResponses, ListClientsErrors, ThrowOnError> => (options?.client ?? client).get<ListClientsResponses, ListClientsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clients',
     ...options
@@ -321,7 +321,7 @@ export const listClients = <ThrowOnError extends boolean = false>(options?: Opti
 /**
  * Add a pet owner to my clinic; they get portal access through an invite link
  */
-export const addClient = <ThrowOnError extends boolean = false>(options: Options<AddClientData, ThrowOnError>): RequestResult<AddClientResponses, AddClientErrors, ThrowOnError> => (options.client ?? client).post<AddClientResponses, AddClientErrors, ThrowOnError>({
+export const addClient = <ThrowOnError extends boolean = true>(options: Options<AddClientData, ThrowOnError>): RequestResult<AddClientResponses, AddClientErrors, ThrowOnError> => (options.client ?? client).post<AddClientResponses, AddClientErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clients',
     ...options,
@@ -334,7 +334,7 @@ export const addClient = <ThrowOnError extends boolean = false>(options: Options
 /**
  * A one-time portal invite link for a client without portal access (valid 7 days)
  */
-export const createClientInvite = <ThrowOnError extends boolean = false>(options: Options<CreateClientInviteData, ThrowOnError>): RequestResult<CreateClientInviteResponses, CreateClientInviteErrors, ThrowOnError> => (options.client ?? client).post<CreateClientInviteResponses, CreateClientInviteErrors, ThrowOnError>({
+export const createClientInvite = <ThrowOnError extends boolean = true>(options: Options<CreateClientInviteData, ThrowOnError>): RequestResult<CreateClientInviteResponses, CreateClientInviteErrors, ThrowOnError> => (options.client ?? client).post<CreateClientInviteResponses, CreateClientInviteErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/clients/{id}/invite',
     ...options
@@ -343,7 +343,7 @@ export const createClientInvite = <ThrowOnError extends boolean = false>(options
 /**
  * Search UK-authorised veterinary medicines by name or active substance (VMD Product Information Database, Open Government Licence v3.0); products for the given species come first
  */
-export const searchMedications = <ThrowOnError extends boolean = false>(options: Options<SearchMedicationsData, ThrowOnError>): RequestResult<SearchMedicationsResponses, SearchMedicationsErrors, ThrowOnError> => (options.client ?? client).get<SearchMedicationsResponses, SearchMedicationsErrors, ThrowOnError>({
+export const searchMedications = <ThrowOnError extends boolean = true>(options: Options<SearchMedicationsData, ThrowOnError>): RequestResult<SearchMedicationsResponses, SearchMedicationsErrors, ThrowOnError> => (options.client ?? client).get<SearchMedicationsResponses, SearchMedicationsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/medications',
     ...options
@@ -352,7 +352,7 @@ export const searchMedications = <ThrowOnError extends boolean = false>(options:
 /**
  * Conversations (owner: own; vet: the clinic's inbox, ?mine for assigned to me)
  */
-export const listConversations = <ThrowOnError extends boolean = false>(options?: Options<ListConversationsData, ThrowOnError>): RequestResult<ListConversationsResponses, ListConversationsErrors, ThrowOnError> => (options?.client ?? client).get<ListConversationsResponses, ListConversationsErrors, ThrowOnError>({
+export const listConversations = <ThrowOnError extends boolean = true>(options?: Options<ListConversationsData, ThrowOnError>): RequestResult<ListConversationsResponses, ListConversationsErrors, ThrowOnError> => (options?.client ?? client).get<ListConversationsResponses, ListConversationsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations',
     ...options
@@ -361,7 +361,7 @@ export const listConversations = <ThrowOnError extends boolean = false>(options?
 /**
  * Start a conversation (owner: with the clinic; vet: with a client, ownerId required)
  */
-export const startConversation = <ThrowOnError extends boolean = false>(options: Options<StartConversationData, ThrowOnError>): RequestResult<StartConversationResponses, StartConversationErrors, ThrowOnError> => (options.client ?? client).post<StartConversationResponses, StartConversationErrors, ThrowOnError>({
+export const startConversation = <ThrowOnError extends boolean = true>(options: Options<StartConversationData, ThrowOnError>): RequestResult<StartConversationResponses, StartConversationErrors, ThrowOnError> => (options.client ?? client).post<StartConversationResponses, StartConversationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations',
     ...options,
@@ -374,7 +374,7 @@ export const startConversation = <ThrowOnError extends boolean = false>(options:
 /**
  * How many conversations have messages I have not read
  */
-export const getUnreadConversationCount = <ThrowOnError extends boolean = false>(options?: Options<GetUnreadConversationCountData, ThrowOnError>): RequestResult<GetUnreadConversationCountResponses, GetUnreadConversationCountErrors, ThrowOnError> => (options?.client ?? client).get<GetUnreadConversationCountResponses, GetUnreadConversationCountErrors, ThrowOnError>({
+export const getUnreadConversationCount = <ThrowOnError extends boolean = true>(options?: Options<GetUnreadConversationCountData, ThrowOnError>): RequestResult<GetUnreadConversationCountResponses, GetUnreadConversationCountErrors, ThrowOnError> => (options?.client ?? client).get<GetUnreadConversationCountResponses, GetUnreadConversationCountErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/unread-count',
     ...options
@@ -383,7 +383,7 @@ export const getUnreadConversationCount = <ThrowOnError extends boolean = false>
 /**
  * One conversation with its messages
  */
-export const getConversation = <ThrowOnError extends boolean = false>(options: Options<GetConversationData, ThrowOnError>): RequestResult<GetConversationResponses, GetConversationErrors, ThrowOnError> => (options.client ?? client).get<GetConversationResponses, GetConversationErrors, ThrowOnError>({
+export const getConversation = <ThrowOnError extends boolean = true>(options: Options<GetConversationData, ThrowOnError>): RequestResult<GetConversationResponses, GetConversationErrors, ThrowOnError> => (options.client ?? client).get<GetConversationResponses, GetConversationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}',
     ...options
@@ -392,7 +392,7 @@ export const getConversation = <ThrowOnError extends boolean = false>(options: O
 /**
  * Close, reopen or assign a conversation (clinic staff)
  */
-export const updateConversation = <ThrowOnError extends boolean = false>(options: Options<UpdateConversationData, ThrowOnError>): RequestResult<UpdateConversationResponses, UpdateConversationErrors, ThrowOnError> => (options.client ?? client).patch<UpdateConversationResponses, UpdateConversationErrors, ThrowOnError>({
+export const updateConversation = <ThrowOnError extends boolean = true>(options: Options<UpdateConversationData, ThrowOnError>): RequestResult<UpdateConversationResponses, UpdateConversationErrors, ThrowOnError> => (options.client ?? client).patch<UpdateConversationResponses, UpdateConversationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}',
     ...options,
@@ -405,7 +405,7 @@ export const updateConversation = <ThrowOnError extends boolean = false>(options
 /**
  * Reply in a conversation; a closed conversation opens again
  */
-export const sendMessage = <ThrowOnError extends boolean = false>(options: Options<SendMessageData, ThrowOnError>): RequestResult<SendMessageResponses, SendMessageErrors, ThrowOnError> => (options.client ?? client).post<SendMessageResponses, SendMessageErrors, ThrowOnError>({
+export const sendMessage = <ThrowOnError extends boolean = true>(options: Options<SendMessageData, ThrowOnError>): RequestResult<SendMessageResponses, SendMessageErrors, ThrowOnError> => (options.client ?? client).post<SendMessageResponses, SendMessageErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}/messages',
     ...options,
@@ -418,7 +418,7 @@ export const sendMessage = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Send a photo (multipart field `file`, JPEG, PNG, WebP or AVIF up to 5 MB, re-encoded without metadata)
  */
-export const sendImage = <ThrowOnError extends boolean = false>(options: Options<SendImageData, ThrowOnError>): RequestResult<SendImageResponses, SendImageErrors, ThrowOnError> => (options.client ?? client).post<SendImageResponses, SendImageErrors, ThrowOnError>({
+export const sendImage = <ThrowOnError extends boolean = true>(options: Options<SendImageData, ThrowOnError>): RequestResult<SendImageResponses, SendImageErrors, ThrowOnError> => (options.client ?? client).post<SendImageResponses, SendImageErrors, ThrowOnError>({
     ...formDataBodySerializer,
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}/images',
@@ -432,7 +432,7 @@ export const sendImage = <ThrowOnError extends boolean = false>(options: Options
 /**
  * The image of a message
  */
-export const getMessageAttachment = <ThrowOnError extends boolean = false>(options: Options<GetMessageAttachmentData, ThrowOnError>): RequestResult<GetMessageAttachmentResponses, GetMessageAttachmentErrors, ThrowOnError> => (options.client ?? client).get<GetMessageAttachmentResponses, GetMessageAttachmentErrors, ThrowOnError>({
+export const getMessageAttachment = <ThrowOnError extends boolean = true>(options: Options<GetMessageAttachmentData, ThrowOnError>): RequestResult<GetMessageAttachmentResponses, GetMessageAttachmentErrors, ThrowOnError> => (options.client ?? client).get<GetMessageAttachmentResponses, GetMessageAttachmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}/attachments/{attachmentId}',
     ...options
@@ -441,7 +441,7 @@ export const getMessageAttachment = <ThrowOnError extends boolean = false>(optio
 /**
  * Mark a conversation read up to now
  */
-export const markConversationRead = <ThrowOnError extends boolean = false>(options: Options<MarkConversationReadData, ThrowOnError>): RequestResult<MarkConversationReadResponses, MarkConversationReadErrors, ThrowOnError> => (options.client ?? client).post<MarkConversationReadResponses, MarkConversationReadErrors, ThrowOnError>({
+export const markConversationRead = <ThrowOnError extends boolean = true>(options: Options<MarkConversationReadData, ThrowOnError>): RequestResult<MarkConversationReadResponses, MarkConversationReadErrors, ThrowOnError> => (options.client ?? client).post<MarkConversationReadResponses, MarkConversationReadErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}/read',
     ...options
@@ -450,7 +450,7 @@ export const markConversationRead = <ThrowOnError extends boolean = false>(optio
 /**
  * Draft a reply with the local model from the thread and the pet's records; nothing is sent
  */
-export const draftConversationReply = <ThrowOnError extends boolean = false>(options: Options<DraftConversationReplyData, ThrowOnError>): RequestResult<DraftConversationReplyResponses, DraftConversationReplyErrors, ThrowOnError> => (options.client ?? client).post<DraftConversationReplyResponses, DraftConversationReplyErrors, ThrowOnError>({
+export const draftConversationReply = <ThrowOnError extends boolean = true>(options: Options<DraftConversationReplyData, ThrowOnError>): RequestResult<DraftConversationReplyResponses, DraftConversationReplyErrors, ThrowOnError> => (options.client ?? client).post<DraftConversationReplyResponses, DraftConversationReplyErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}/draft-reply',
     ...options
@@ -459,7 +459,7 @@ export const draftConversationReply = <ThrowOnError extends boolean = false>(opt
 /**
  * Up to three short replies the local model suggests for whoever is viewing the thread; nothing is sent
  */
-export const suggestQuickReplies = <ThrowOnError extends boolean = false>(options: Options<SuggestQuickRepliesData, ThrowOnError>): RequestResult<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError> => (options.client ?? client).post<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError>({
+export const suggestQuickReplies = <ThrowOnError extends boolean = true>(options: Options<SuggestQuickRepliesData, ThrowOnError>): RequestResult<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError> => (options.client ?? client).post<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}/quick-replies',
     ...options
@@ -468,7 +468,7 @@ export const suggestQuickReplies = <ThrowOnError extends boolean = false>(option
 /**
  * The active owners of a clinic that a campaign audience filter selects (service token only)
  */
-export const selectCampaignAudience = <ThrowOnError extends boolean = false>(options: Options<SelectCampaignAudienceData, ThrowOnError>): RequestResult<SelectCampaignAudienceResponses, SelectCampaignAudienceErrors, ThrowOnError> => (options.client ?? client).post<SelectCampaignAudienceResponses, SelectCampaignAudienceErrors, ThrowOnError>({
+export const selectCampaignAudience = <ThrowOnError extends boolean = true>(options: Options<SelectCampaignAudienceData, ThrowOnError>): RequestResult<SelectCampaignAudienceResponses, SelectCampaignAudienceErrors, ThrowOnError> => (options.client ?? client).post<SelectCampaignAudienceResponses, SelectCampaignAudienceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/internal/campaign-audience',
     ...options,
@@ -481,7 +481,7 @@ export const selectCampaignAudience = <ThrowOnError extends boolean = false>(opt
 /**
  * Email, name, role, clinic and manager flag of one user (service token only)
  */
-export const getUserContact = <ThrowOnError extends boolean = false>(options: Options<GetUserContactData, ThrowOnError>): RequestResult<GetUserContactResponses, GetUserContactErrors, ThrowOnError> => (options.client ?? client).get<GetUserContactResponses, GetUserContactErrors, ThrowOnError>({
+export const getUserContact = <ThrowOnError extends boolean = true>(options: Options<GetUserContactData, ThrowOnError>): RequestResult<GetUserContactResponses, GetUserContactErrors, ThrowOnError> => (options.client ?? client).get<GetUserContactResponses, GetUserContactErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/internal/users/{id}/contact',
     ...options
@@ -490,7 +490,7 @@ export const getUserContact = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Everything a visit report needs: the appointment, clinic, pet, owner, vet and that day’s records (service token only)
  */
-export const getReportData = <ThrowOnError extends boolean = false>(options: Options<GetReportDataData, ThrowOnError>): RequestResult<GetReportDataResponses, GetReportDataErrors, ThrowOnError> => (options.client ?? client).get<GetReportDataResponses, GetReportDataErrors, ThrowOnError>({
+export const getReportData = <ThrowOnError extends boolean = true>(options: Options<GetReportDataData, ThrowOnError>): RequestResult<GetReportDataResponses, GetReportDataErrors, ThrowOnError> => (options.client ?? client).get<GetReportDataResponses, GetReportDataErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/internal/appointments/{id}/report-data',
     ...options
@@ -499,7 +499,7 @@ export const getReportData = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * My pets
  */
-export const listPets = <ThrowOnError extends boolean = false>(options?: Options<ListPetsData, ThrowOnError>): RequestResult<ListPetsResponses, ListPetsErrors, ThrowOnError> => (options?.client ?? client).get<ListPetsResponses, ListPetsErrors, ThrowOnError>({
+export const listPets = <ThrowOnError extends boolean = true>(options?: Options<ListPetsData, ThrowOnError>): RequestResult<ListPetsResponses, ListPetsErrors, ThrowOnError> => (options?.client ?? client).get<ListPetsResponses, ListPetsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets',
     ...options
@@ -508,7 +508,7 @@ export const listPets = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Add a pet (clinic copied from the owner)
  */
-export const createPet = <ThrowOnError extends boolean = false>(options: Options<CreatePetData, ThrowOnError>): RequestResult<CreatePetResponses, CreatePetErrors, ThrowOnError> => (options.client ?? client).post<CreatePetResponses, CreatePetErrors, ThrowOnError>({
+export const createPet = <ThrowOnError extends boolean = true>(options: Options<CreatePetData, ThrowOnError>): RequestResult<CreatePetResponses, CreatePetErrors, ThrowOnError> => (options.client ?? client).post<CreatePetResponses, CreatePetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets',
     ...options,
@@ -521,7 +521,7 @@ export const createPet = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Archive one of my pets; cancels its future appointments
  */
-export const archivePet = <ThrowOnError extends boolean = false>(options: Options<ArchivePetData, ThrowOnError>): RequestResult<ArchivePetResponses, ArchivePetErrors, ThrowOnError> => (options.client ?? client).delete<ArchivePetResponses, ArchivePetErrors, ThrowOnError>({
+export const archivePet = <ThrowOnError extends boolean = true>(options: Options<ArchivePetData, ThrowOnError>): RequestResult<ArchivePetResponses, ArchivePetErrors, ThrowOnError> => (options.client ?? client).delete<ArchivePetResponses, ArchivePetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}',
     ...options
@@ -530,7 +530,7 @@ export const archivePet = <ThrowOnError extends boolean = false>(options: Option
 /**
  * One of my pets
  */
-export const getPet = <ThrowOnError extends boolean = false>(options: Options<GetPetData, ThrowOnError>): RequestResult<GetPetResponses, GetPetErrors, ThrowOnError> => (options.client ?? client).get<GetPetResponses, GetPetErrors, ThrowOnError>({
+export const getPet = <ThrowOnError extends boolean = true>(options: Options<GetPetData, ThrowOnError>): RequestResult<GetPetResponses, GetPetErrors, ThrowOnError> => (options.client ?? client).get<GetPetResponses, GetPetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}',
     ...options
@@ -539,7 +539,7 @@ export const getPet = <ThrowOnError extends boolean = false>(options: Options<Ge
 /**
  * Update one of my pets
  */
-export const updatePet = <ThrowOnError extends boolean = false>(options: Options<UpdatePetData, ThrowOnError>): RequestResult<UpdatePetResponses, UpdatePetErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePetResponses, UpdatePetErrors, ThrowOnError>({
+export const updatePet = <ThrowOnError extends boolean = true>(options: Options<UpdatePetData, ThrowOnError>): RequestResult<UpdatePetResponses, UpdatePetErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePetResponses, UpdatePetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}',
     ...options,
@@ -552,7 +552,7 @@ export const updatePet = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Remove the photo of one of my pets
  */
-export const removePetPhoto = <ThrowOnError extends boolean = false>(options: Options<RemovePetPhotoData, ThrowOnError>): RequestResult<RemovePetPhotoResponses, RemovePetPhotoErrors, ThrowOnError> => (options.client ?? client).delete<RemovePetPhotoResponses, RemovePetPhotoErrors, ThrowOnError>({
+export const removePetPhoto = <ThrowOnError extends boolean = true>(options: Options<RemovePetPhotoData, ThrowOnError>): RequestResult<RemovePetPhotoResponses, RemovePetPhotoErrors, ThrowOnError> => (options.client ?? client).delete<RemovePetPhotoResponses, RemovePetPhotoErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/photo',
     ...options
@@ -561,7 +561,7 @@ export const removePetPhoto = <ThrowOnError extends boolean = false>(options: Op
 /**
  * The photo of one of my pets (image bytes; ETag + If-None-Match)
  */
-export const getPetPhoto = <ThrowOnError extends boolean = false>(options: Options<GetPetPhotoData, ThrowOnError>): RequestResult<GetPetPhotoResponses, GetPetPhotoErrors, ThrowOnError> => (options.client ?? client).get<GetPetPhotoResponses, GetPetPhotoErrors, ThrowOnError>({
+export const getPetPhoto = <ThrowOnError extends boolean = true>(options: Options<GetPetPhotoData, ThrowOnError>): RequestResult<GetPetPhotoResponses, GetPetPhotoErrors, ThrowOnError> => (options.client ?? client).get<GetPetPhotoResponses, GetPetPhotoErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/photo',
     ...options
@@ -570,7 +570,7 @@ export const getPetPhoto = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Replace the photo of one of my pets (multipart field `file`, max 5 MB)
  */
-export const replacePetPhoto = <ThrowOnError extends boolean = false>(options: Options<ReplacePetPhotoData, ThrowOnError>): RequestResult<ReplacePetPhotoResponses, ReplacePetPhotoErrors, ThrowOnError> => (options.client ?? client).put<ReplacePetPhotoResponses, ReplacePetPhotoErrors, ThrowOnError>({
+export const replacePetPhoto = <ThrowOnError extends boolean = true>(options: Options<ReplacePetPhotoData, ThrowOnError>): RequestResult<ReplacePetPhotoResponses, ReplacePetPhotoErrors, ThrowOnError> => (options.client ?? client).put<ReplacePetPhotoResponses, ReplacePetPhotoErrors, ThrowOnError>({
     ...formDataBodySerializer,
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/photo',
@@ -584,7 +584,7 @@ export const replacePetPhoto = <ThrowOnError extends boolean = false>(options: O
 /**
  * Short summary of the patient's history, written by the local model (vet of the clinic)
  */
-export const getPatientSynopsis = <ThrowOnError extends boolean = false>(options: Options<GetPatientSynopsisData, ThrowOnError>): RequestResult<GetPatientSynopsisResponses, GetPatientSynopsisErrors, ThrowOnError> => (options.client ?? client).get<GetPatientSynopsisResponses, GetPatientSynopsisErrors, ThrowOnError>({
+export const getPatientSynopsis = <ThrowOnError extends boolean = true>(options: Options<GetPatientSynopsisData, ThrowOnError>): RequestResult<GetPatientSynopsisResponses, GetPatientSynopsisErrors, ThrowOnError> => (options.client ?? client).get<GetPatientSynopsisResponses, GetPatientSynopsisErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/patients/{id}/synopsis',
     ...options
@@ -593,7 +593,7 @@ export const getPatientSynopsis = <ThrowOnError extends boolean = false>(options
 /**
  * Patients of a clinic (vet: own clinic; admin: ?clinicId required)
  */
-export const listPatients = <ThrowOnError extends boolean = false>(options?: Options<ListPatientsData, ThrowOnError>): RequestResult<ListPatientsResponses, ListPatientsErrors, ThrowOnError> => (options?.client ?? client).get<ListPatientsResponses, ListPatientsErrors, ThrowOnError>({
+export const listPatients = <ThrowOnError extends boolean = true>(options?: Options<ListPatientsData, ThrowOnError>): RequestResult<ListPatientsResponses, ListPatientsErrors, ThrowOnError> => (options?.client ?? client).get<ListPatientsResponses, ListPatientsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/patients',
     ...options
@@ -602,7 +602,7 @@ export const listPatients = <ThrowOnError extends boolean = false>(options?: Opt
 /**
  * Add a patient for a client of my clinic
  */
-export const createPatient = <ThrowOnError extends boolean = false>(options: Options<CreatePatientData, ThrowOnError>): RequestResult<CreatePatientResponses, CreatePatientErrors, ThrowOnError> => (options.client ?? client).post<CreatePatientResponses, CreatePatientErrors, ThrowOnError>({
+export const createPatient = <ThrowOnError extends boolean = true>(options: Options<CreatePatientData, ThrowOnError>): RequestResult<CreatePatientResponses, CreatePatientErrors, ThrowOnError> => (options.client ?? client).post<CreatePatientResponses, CreatePatientErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/patients',
     ...options,
@@ -615,7 +615,7 @@ export const createPatient = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * One patient (vet: same clinic; admin: ?clinicId required)
  */
-export const getPatient = <ThrowOnError extends boolean = false>(options: Options<GetPatientData, ThrowOnError>): RequestResult<GetPatientResponses, GetPatientErrors, ThrowOnError> => (options.client ?? client).get<GetPatientResponses, GetPatientErrors, ThrowOnError>({
+export const getPatient = <ThrowOnError extends boolean = true>(options: Options<GetPatientData, ThrowOnError>): RequestResult<GetPatientResponses, GetPatientErrors, ThrowOnError> => (options.client ?? client).get<GetPatientResponses, GetPatientErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/patients/{id}',
     ...options
@@ -624,7 +624,7 @@ export const getPatient = <ThrowOnError extends boolean = false>(options: Option
 /**
  * The photo of a patient (image bytes; ETag + If-None-Match)
  */
-export const getPatientPhoto = <ThrowOnError extends boolean = false>(options: Options<GetPatientPhotoData, ThrowOnError>): RequestResult<GetPatientPhotoResponses, GetPatientPhotoErrors, ThrowOnError> => (options.client ?? client).get<GetPatientPhotoResponses, GetPatientPhotoErrors, ThrowOnError>({
+export const getPatientPhoto = <ThrowOnError extends boolean = true>(options: Options<GetPatientPhotoData, ThrowOnError>): RequestResult<GetPatientPhotoResponses, GetPatientPhotoErrors, ThrowOnError> => (options.client ?? client).get<GetPatientPhotoResponses, GetPatientPhotoErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/patients/{id}/photo',
     ...options
@@ -633,7 +633,7 @@ export const getPatientPhoto = <ThrowOnError extends boolean = false>(options: O
 /**
  * Replace the photo of a patient (multipart field `file`, max 5 MB)
  */
-export const replacePatientPhoto = <ThrowOnError extends boolean = false>(options: Options<ReplacePatientPhotoData, ThrowOnError>): RequestResult<ReplacePatientPhotoResponses, ReplacePatientPhotoErrors, ThrowOnError> => (options.client ?? client).put<ReplacePatientPhotoResponses, ReplacePatientPhotoErrors, ThrowOnError>({
+export const replacePatientPhoto = <ThrowOnError extends boolean = true>(options: Options<ReplacePatientPhotoData, ThrowOnError>): RequestResult<ReplacePatientPhotoResponses, ReplacePatientPhotoErrors, ThrowOnError> => (options.client ?? client).put<ReplacePatientPhotoResponses, ReplacePatientPhotoErrors, ThrowOnError>({
     ...formDataBodySerializer,
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/patients/{id}/photo',
@@ -647,7 +647,7 @@ export const replacePatientPhoto = <ThrowOnError extends boolean = false>(option
 /**
  * A pet's records, newest first (owner: own; vet: same clinic; admin: ?clinicId)
  */
-export const listPetRecords = <ThrowOnError extends boolean = false>(options: Options<ListPetRecordsData, ThrowOnError>): RequestResult<ListPetRecordsResponses, ListPetRecordsErrors, ThrowOnError> => (options.client ?? client).get<ListPetRecordsResponses, ListPetRecordsErrors, ThrowOnError>({
+export const listPetRecords = <ThrowOnError extends boolean = true>(options: Options<ListPetRecordsData, ThrowOnError>): RequestResult<ListPetRecordsResponses, ListPetRecordsErrors, ThrowOnError> => (options.client ?? client).get<ListPetRecordsResponses, ListPetRecordsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/records',
     ...options
@@ -656,7 +656,7 @@ export const listPetRecords = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Add a record (owner: weight/medication/note; vet: every kind)
  */
-export const createRecord = <ThrowOnError extends boolean = false>(options: Options<CreateRecordData, ThrowOnError>): RequestResult<CreateRecordResponses, CreateRecordErrors, ThrowOnError> => (options.client ?? client).post<CreateRecordResponses, CreateRecordErrors, ThrowOnError>({
+export const createRecord = <ThrowOnError extends boolean = true>(options: Options<CreateRecordData, ThrowOnError>): RequestResult<CreateRecordResponses, CreateRecordErrors, ThrowOnError> => (options.client ?? client).post<CreateRecordResponses, CreateRecordErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/records',
     ...options,
@@ -669,7 +669,7 @@ export const createRecord = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Turn raw visit notes into a structured visit draft (vet, same clinic); nothing is saved
  */
-export const structureVisitNotes = <ThrowOnError extends boolean = false>(options: Options<StructureVisitNotesData, ThrowOnError>): RequestResult<StructureVisitNotesResponses, StructureVisitNotesErrors, ThrowOnError> => (options.client ?? client).post<StructureVisitNotesResponses, StructureVisitNotesErrors, ThrowOnError>({
+export const structureVisitNotes = <ThrowOnError extends boolean = true>(options: Options<StructureVisitNotesData, ThrowOnError>): RequestResult<StructureVisitNotesResponses, StructureVisitNotesErrors, ThrowOnError> => (options.client ?? client).post<StructureVisitNotesResponses, StructureVisitNotesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/visit-notes/structure',
     ...options,
@@ -682,7 +682,7 @@ export const structureVisitNotes = <ThrowOnError extends boolean = false>(option
 /**
  * Rewrite a vet's quick notes as a clean clinical note, prose or SOAP (vet, same clinic); nothing is saved
  */
-export const refineNotes = <ThrowOnError extends boolean = false>(options: Options<RefineNotesData, ThrowOnError>): RequestResult<RefineNotesResponses, RefineNotesErrors, ThrowOnError> => (options.client ?? client).post<RefineNotesResponses, RefineNotesErrors, ThrowOnError>({
+export const refineNotes = <ThrowOnError extends boolean = true>(options: Options<RefineNotesData, ThrowOnError>): RequestResult<RefineNotesResponses, RefineNotesErrors, ThrowOnError> => (options.client ?? client).post<RefineNotesResponses, RefineNotesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/notes/refine',
     ...options,
@@ -695,7 +695,7 @@ export const refineNotes = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * A plain-language explanation of one lab, imaging, visit, medication or allergy record (same readers as the pet; cached per record)
  */
-export const getRecordExplanation = <ThrowOnError extends boolean = false>(options: Options<GetRecordExplanationData, ThrowOnError>): RequestResult<GetRecordExplanationResponses, GetRecordExplanationErrors, ThrowOnError> => (options.client ?? client).get<GetRecordExplanationResponses, GetRecordExplanationErrors, ThrowOnError>({
+export const getRecordExplanation = <ThrowOnError extends boolean = true>(options: Options<GetRecordExplanationData, ThrowOnError>): RequestResult<GetRecordExplanationResponses, GetRecordExplanationErrors, ThrowOnError> => (options.client ?? client).get<GetRecordExplanationResponses, GetRecordExplanationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/records/{recordId}/explanation',
     ...options
@@ -704,7 +704,7 @@ export const getRecordExplanation = <ThrowOnError extends boolean = false>(optio
 /**
  * One record (same readers as its pet)
  */
-export const getRecord = <ThrowOnError extends boolean = false>(options: Options<GetRecordData, ThrowOnError>): RequestResult<GetRecordResponses, GetRecordErrors, ThrowOnError> => (options.client ?? client).get<GetRecordResponses, GetRecordErrors, ThrowOnError>({
+export const getRecord = <ThrowOnError extends boolean = true>(options: Options<GetRecordData, ThrowOnError>): RequestResult<GetRecordResponses, GetRecordErrors, ThrowOnError> => (options.client ?? client).get<GetRecordResponses, GetRecordErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/records/{id}',
     ...options
@@ -713,7 +713,7 @@ export const getRecord = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Pre-visit brief (vet of the clinic): reason, triage, last records, due vaccinations, weight trend
  */
-export const getAppointmentBrief = <ThrowOnError extends boolean = false>(options: Options<GetAppointmentBriefData, ThrowOnError>): RequestResult<GetAppointmentBriefResponses, GetAppointmentBriefErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentBriefResponses, GetAppointmentBriefErrors, ThrowOnError>({
+export const getAppointmentBrief = <ThrowOnError extends boolean = true>(options: Options<GetAppointmentBriefData, ThrowOnError>): RequestResult<GetAppointmentBriefResponses, GetAppointmentBriefErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentBriefResponses, GetAppointmentBriefErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/brief',
     ...options
@@ -722,7 +722,7 @@ export const getAppointmentBrief = <ThrowOnError extends boolean = false>(option
 /**
  * Pre-visit synopsis of the patient's history, written by the local model (vet of the clinic)
  */
-export const getAppointmentSynopsis = <ThrowOnError extends boolean = false>(options: Options<GetAppointmentSynopsisData, ThrowOnError>): RequestResult<GetAppointmentSynopsisResponses, GetAppointmentSynopsisErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentSynopsisResponses, GetAppointmentSynopsisErrors, ThrowOnError>({
+export const getAppointmentSynopsis = <ThrowOnError extends boolean = true>(options: Options<GetAppointmentSynopsisData, ThrowOnError>): RequestResult<GetAppointmentSynopsisResponses, GetAppointmentSynopsisErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentSynopsisResponses, GetAppointmentSynopsisErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/synopsis',
     ...options
@@ -731,7 +731,7 @@ export const getAppointmentSynopsis = <ThrowOnError extends boolean = false>(opt
 /**
  * Draft owner-facing home-care instructions from the records of a completed visit (vet of the clinic)
  */
-export const draftHomeCare = <ThrowOnError extends boolean = false>(options: Options<DraftHomeCareData, ThrowOnError>): RequestResult<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError> => (options.client ?? client).post<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError>({
+export const draftHomeCare = <ThrowOnError extends boolean = true>(options: Options<DraftHomeCareData, ThrowOnError>): RequestResult<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError> => (options.client ?? client).post<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/home-care/draft',
     ...options
@@ -740,7 +740,7 @@ export const draftHomeCare = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * How to prepare for the visit, written by the model and cached for a day (owner: own pets; vet)
  */
-export const getAppointmentPrep = <ThrowOnError extends boolean = false>(options: Options<GetAppointmentPrepData, ThrowOnError>): RequestResult<GetAppointmentPrepResponses, GetAppointmentPrepErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentPrepResponses, GetAppointmentPrepErrors, ThrowOnError>({
+export const getAppointmentPrep = <ThrowOnError extends boolean = true>(options: Options<GetAppointmentPrepData, ThrowOnError>): RequestResult<GetAppointmentPrepResponses, GetAppointmentPrepErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentPrepResponses, GetAppointmentPrepErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/prep',
     ...options
@@ -749,7 +749,7 @@ export const getAppointmentPrep = <ThrowOnError extends boolean = false>(options
 /**
  * Appointments (owner: own pets; vet: own clinic, ?mine; admin: ?clinicId + filters)
  */
-export const listAppointments = <ThrowOnError extends boolean = false>(options?: Options<ListAppointmentsData, ThrowOnError>): RequestResult<ListAppointmentsResponses, ListAppointmentsErrors, ThrowOnError> => (options?.client ?? client).get<ListAppointmentsResponses, ListAppointmentsErrors, ThrowOnError>({
+export const listAppointments = <ThrowOnError extends boolean = true>(options?: Options<ListAppointmentsData, ThrowOnError>): RequestResult<ListAppointmentsResponses, ListAppointmentsErrors, ThrowOnError> => (options?.client ?? client).get<ListAppointmentsResponses, ListAppointmentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments',
     ...options
@@ -758,7 +758,7 @@ export const listAppointments = <ThrowOnError extends boolean = false>(options?:
 /**
  * Book an appointment (owner: own pet, requested; vet: a patient of the clinic, confirmed)
  */
-export const createAppointment = <ThrowOnError extends boolean = false>(options: Options<CreateAppointmentData, ThrowOnError>): RequestResult<CreateAppointmentResponses, CreateAppointmentErrors, ThrowOnError> => (options.client ?? client).post<CreateAppointmentResponses, CreateAppointmentErrors, ThrowOnError>({
+export const createAppointment = <ThrowOnError extends boolean = true>(options: Options<CreateAppointmentData, ThrowOnError>): RequestResult<CreateAppointmentResponses, CreateAppointmentErrors, ThrowOnError> => (options.client ?? client).post<CreateAppointmentResponses, CreateAppointmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments',
     ...options,
@@ -771,7 +771,7 @@ export const createAppointment = <ThrowOnError extends boolean = false>(options:
 /**
  * One appointment
  */
-export const getAppointment = <ThrowOnError extends boolean = false>(options: Options<GetAppointmentData, ThrowOnError>): RequestResult<GetAppointmentResponses, GetAppointmentErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentResponses, GetAppointmentErrors, ThrowOnError>({
+export const getAppointment = <ThrowOnError extends boolean = true>(options: Options<GetAppointmentData, ThrowOnError>): RequestResult<GetAppointmentResponses, GetAppointmentErrors, ThrowOnError> => (options.client ?? client).get<GetAppointmentResponses, GetAppointmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}',
     ...options
@@ -780,7 +780,7 @@ export const getAppointment = <ThrowOnError extends boolean = false>(options: Op
 /**
  * requested → confirmed (vet of the clinic, admin)
  */
-export const confirmAppointment = <ThrowOnError extends boolean = false>(options: Options<ConfirmAppointmentData, ThrowOnError>): RequestResult<ConfirmAppointmentResponses, ConfirmAppointmentErrors, ThrowOnError> => (options.client ?? client).post<ConfirmAppointmentResponses, ConfirmAppointmentErrors, ThrowOnError>({
+export const confirmAppointment = <ThrowOnError extends boolean = true>(options: Options<ConfirmAppointmentData, ThrowOnError>): RequestResult<ConfirmAppointmentResponses, ConfirmAppointmentErrors, ThrowOnError> => (options.client ?? client).post<ConfirmAppointmentResponses, ConfirmAppointmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/confirm',
     ...options
@@ -789,7 +789,7 @@ export const confirmAppointment = <ThrowOnError extends boolean = false>(options
 /**
  * Cancel (owner: own, ≥2h before; vet/admin: always, with a reason)
  */
-export const cancelAppointment = <ThrowOnError extends boolean = false>(options: Options<CancelAppointmentData, ThrowOnError>): RequestResult<CancelAppointmentResponses, CancelAppointmentErrors, ThrowOnError> => (options.client ?? client).post<CancelAppointmentResponses, CancelAppointmentErrors, ThrowOnError>({
+export const cancelAppointment = <ThrowOnError extends boolean = true>(options: Options<CancelAppointmentData, ThrowOnError>): RequestResult<CancelAppointmentResponses, CancelAppointmentErrors, ThrowOnError> => (options.client ?? client).post<CancelAppointmentResponses, CancelAppointmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/cancel',
     ...options,
@@ -802,7 +802,7 @@ export const cancelAppointment = <ThrowOnError extends boolean = false>(options:
 /**
  * confirmed → completed (assigned vet)
  */
-export const completeAppointment = <ThrowOnError extends boolean = false>(options: Options<CompleteAppointmentData, ThrowOnError>): RequestResult<CompleteAppointmentResponses, CompleteAppointmentErrors, ThrowOnError> => (options.client ?? client).post<CompleteAppointmentResponses, CompleteAppointmentErrors, ThrowOnError>({
+export const completeAppointment = <ThrowOnError extends boolean = true>(options: Options<CompleteAppointmentData, ThrowOnError>): RequestResult<CompleteAppointmentResponses, CompleteAppointmentErrors, ThrowOnError> => (options.client ?? client).post<CompleteAppointmentResponses, CompleteAppointmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/complete',
     ...options
@@ -811,7 +811,7 @@ export const completeAppointment = <ThrowOnError extends boolean = false>(option
 /**
  * confirmed → no_show (vet of the clinic, admin)
  */
-export const markAppointmentNoShow = <ThrowOnError extends boolean = false>(options: Options<MarkAppointmentNoShowData, ThrowOnError>): RequestResult<MarkAppointmentNoShowResponses, MarkAppointmentNoShowErrors, ThrowOnError> => (options.client ?? client).post<MarkAppointmentNoShowResponses, MarkAppointmentNoShowErrors, ThrowOnError>({
+export const markAppointmentNoShow = <ThrowOnError extends boolean = true>(options: Options<MarkAppointmentNoShowData, ThrowOnError>): RequestResult<MarkAppointmentNoShowResponses, MarkAppointmentNoShowErrors, ThrowOnError> => (options.client ?? client).post<MarkAppointmentNoShowResponses, MarkAppointmentNoShowErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/no-show',
     ...options
@@ -820,7 +820,7 @@ export const markAppointmentNoShow = <ThrowOnError extends boolean = false>(opti
 /**
  * My inbox, newest first
  */
-export const listNotifications = <ThrowOnError extends boolean = false>(options?: Options<ListNotificationsData, ThrowOnError>): RequestResult<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError> => (options?.client ?? client).get<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError>({
+export const listNotifications = <ThrowOnError extends boolean = true>(options?: Options<ListNotificationsData, ThrowOnError>): RequestResult<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError> => (options?.client ?? client).get<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/notifications',
     ...options
@@ -829,7 +829,7 @@ export const listNotifications = <ThrowOnError extends boolean = false>(options?
 /**
  * My unread count
  */
-export const getUnreadNotificationCount = <ThrowOnError extends boolean = false>(options?: Options<GetUnreadNotificationCountData, ThrowOnError>): RequestResult<GetUnreadNotificationCountResponses, GetUnreadNotificationCountErrors, ThrowOnError> => (options?.client ?? client).get<GetUnreadNotificationCountResponses, GetUnreadNotificationCountErrors, ThrowOnError>({
+export const getUnreadNotificationCount = <ThrowOnError extends boolean = true>(options?: Options<GetUnreadNotificationCountData, ThrowOnError>): RequestResult<GetUnreadNotificationCountResponses, GetUnreadNotificationCountErrors, ThrowOnError> => (options?.client ?? client).get<GetUnreadNotificationCountResponses, GetUnreadNotificationCountErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/notifications/unread-count',
     ...options
@@ -838,7 +838,7 @@ export const getUnreadNotificationCount = <ThrowOnError extends boolean = false>
 /**
  * Mark all of mine read
  */
-export const markAllNotificationsRead = <ThrowOnError extends boolean = false>(options?: Options<MarkAllNotificationsReadData, ThrowOnError>): RequestResult<MarkAllNotificationsReadResponses, MarkAllNotificationsReadErrors, ThrowOnError> => (options?.client ?? client).post<MarkAllNotificationsReadResponses, MarkAllNotificationsReadErrors, ThrowOnError>({
+export const markAllNotificationsRead = <ThrowOnError extends boolean = true>(options?: Options<MarkAllNotificationsReadData, ThrowOnError>): RequestResult<MarkAllNotificationsReadResponses, MarkAllNotificationsReadErrors, ThrowOnError> => (options?.client ?? client).post<MarkAllNotificationsReadResponses, MarkAllNotificationsReadErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/notifications/read-all',
     ...options
@@ -847,7 +847,7 @@ export const markAllNotificationsRead = <ThrowOnError extends boolean = false>(o
 /**
  * Mark one of mine read
  */
-export const markNotificationRead = <ThrowOnError extends boolean = false>(options: Options<MarkNotificationReadData, ThrowOnError>): RequestResult<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError> => (options.client ?? client).post<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError>({
+export const markNotificationRead = <ThrowOnError extends boolean = true>(options: Options<MarkNotificationReadData, ThrowOnError>): RequestResult<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError> => (options.client ?? client).post<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/notifications/{id}/read',
     ...options
@@ -856,7 +856,7 @@ export const markNotificationRead = <ThrowOnError extends boolean = false>(optio
 /**
  * Everyone with admin access: admin accounts and vets who are also administrators
  */
-export const listAdministrators = <ThrowOnError extends boolean = false>(options?: Options<ListAdministratorsData, ThrowOnError>): RequestResult<ListAdministratorsResponses, ListAdministratorsErrors, ThrowOnError> => (options?.client ?? client).get<ListAdministratorsResponses, ListAdministratorsErrors, ThrowOnError>({
+export const listAdministrators = <ThrowOnError extends boolean = true>(options?: Options<ListAdministratorsData, ThrowOnError>): RequestResult<ListAdministratorsResponses, ListAdministratorsErrors, ThrowOnError> => (options?.client ?? client).get<ListAdministratorsResponses, ListAdministratorsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/administrators',
     ...options
@@ -865,7 +865,7 @@ export const listAdministrators = <ThrowOnError extends boolean = false>(options
 /**
  * Give a vet admin access, by email
  */
-export const addAdministrator = <ThrowOnError extends boolean = false>(options: Options<AddAdministratorData, ThrowOnError>): RequestResult<AddAdministratorResponses, AddAdministratorErrors, ThrowOnError> => (options.client ?? client).post<AddAdministratorResponses, AddAdministratorErrors, ThrowOnError>({
+export const addAdministrator = <ThrowOnError extends boolean = true>(options: Options<AddAdministratorData, ThrowOnError>): RequestResult<AddAdministratorResponses, AddAdministratorErrors, ThrowOnError> => (options.client ?? client).post<AddAdministratorResponses, AddAdministratorErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/administrators',
     ...options,
@@ -878,7 +878,7 @@ export const addAdministrator = <ThrowOnError extends boolean = false>(options: 
 /**
  * Take admin access away from a vet (never the last administrator)
  */
-export const removeAdministrator = <ThrowOnError extends boolean = false>(options: Options<RemoveAdministratorData, ThrowOnError>): RequestResult<RemoveAdministratorResponses, RemoveAdministratorErrors, ThrowOnError> => (options.client ?? client).delete<RemoveAdministratorResponses, RemoveAdministratorErrors, ThrowOnError>({
+export const removeAdministrator = <ThrowOnError extends boolean = true>(options: Options<RemoveAdministratorData, ThrowOnError>): RequestResult<RemoveAdministratorResponses, RemoveAdministratorErrors, ThrowOnError> => (options.client ?? client).delete<RemoveAdministratorResponses, RemoveAdministratorErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/administrators/{id}',
     ...options
@@ -887,7 +887,7 @@ export const removeAdministrator = <ThrowOnError extends boolean = false>(option
 /**
  * A weekly briefing for one clinic written by the local model from billing, insights and the api's own numbers; every point cites its facts
  */
-export const getClinicBriefing = <ThrowOnError extends boolean = false>(options: Options<GetClinicBriefingData, ThrowOnError>): RequestResult<GetClinicBriefingResponses, GetClinicBriefingErrors, ThrowOnError> => (options.client ?? client).get<GetClinicBriefingResponses, GetClinicBriefingErrors, ThrowOnError>({
+export const getClinicBriefing = <ThrowOnError extends boolean = true>(options: Options<GetClinicBriefingData, ThrowOnError>): RequestResult<GetClinicBriefingResponses, GetClinicBriefingErrors, ThrowOnError> => (options.client ?? client).get<GetClinicBriefingResponses, GetClinicBriefingErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/clinics/{id}/briefing',
     ...options
@@ -896,7 +896,7 @@ export const getClinicBriefing = <ThrowOnError extends boolean = false>(options:
 /**
  * Every clinic, active or not (admin)
  */
-export const listAllClinics = <ThrowOnError extends boolean = false>(options?: Options<ListAllClinicsData, ThrowOnError>): RequestResult<ListAllClinicsResponses, ListAllClinicsErrors, ThrowOnError> => (options?.client ?? client).get<ListAllClinicsResponses, ListAllClinicsErrors, ThrowOnError>({
+export const listAllClinics = <ThrowOnError extends boolean = true>(options?: Options<ListAllClinicsData, ThrowOnError>): RequestResult<ListAllClinicsResponses, ListAllClinicsErrors, ThrowOnError> => (options?.client ?? client).get<ListAllClinicsResponses, ListAllClinicsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/clinics',
     ...options
@@ -905,7 +905,7 @@ export const listAllClinics = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Knowledge articles (admin)
  */
-export const listKnowledgeArticles = <ThrowOnError extends boolean = false>(options?: Options<ListKnowledgeArticlesData, ThrowOnError>): RequestResult<ListKnowledgeArticlesResponses, ListKnowledgeArticlesErrors, ThrowOnError> => (options?.client ?? client).get<ListKnowledgeArticlesResponses, ListKnowledgeArticlesErrors, ThrowOnError>({
+export const listKnowledgeArticles = <ThrowOnError extends boolean = true>(options?: Options<ListKnowledgeArticlesData, ThrowOnError>): RequestResult<ListKnowledgeArticlesResponses, ListKnowledgeArticlesErrors, ThrowOnError> => (options?.client ?? client).get<ListKnowledgeArticlesResponses, ListKnowledgeArticlesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/knowledge',
     ...options
@@ -914,7 +914,7 @@ export const listKnowledgeArticles = <ThrowOnError extends boolean = false>(opti
 /**
  * Create an article; chunks and embeds it (admin)
  */
-export const createKnowledgeArticle = <ThrowOnError extends boolean = false>(options: Options<CreateKnowledgeArticleData, ThrowOnError>): RequestResult<CreateKnowledgeArticleResponses, CreateKnowledgeArticleErrors, ThrowOnError> => (options.client ?? client).post<CreateKnowledgeArticleResponses, CreateKnowledgeArticleErrors, ThrowOnError>({
+export const createKnowledgeArticle = <ThrowOnError extends boolean = true>(options: Options<CreateKnowledgeArticleData, ThrowOnError>): RequestResult<CreateKnowledgeArticleResponses, CreateKnowledgeArticleErrors, ThrowOnError> => (options.client ?? client).post<CreateKnowledgeArticleResponses, CreateKnowledgeArticleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/knowledge',
     ...options,
@@ -927,7 +927,7 @@ export const createKnowledgeArticle = <ThrowOnError extends boolean = false>(opt
 /**
  * Draft an article body from its title with the local model (admin); nothing is saved
  */
-export const draftKnowledgeArticle = <ThrowOnError extends boolean = false>(options: Options<DraftKnowledgeArticleData, ThrowOnError>): RequestResult<DraftKnowledgeArticleResponses, DraftKnowledgeArticleErrors, ThrowOnError> => (options.client ?? client).post<DraftKnowledgeArticleResponses, DraftKnowledgeArticleErrors, ThrowOnError>({
+export const draftKnowledgeArticle = <ThrowOnError extends boolean = true>(options: Options<DraftKnowledgeArticleData, ThrowOnError>): RequestResult<DraftKnowledgeArticleResponses, DraftKnowledgeArticleErrors, ThrowOnError> => (options.client ?? client).post<DraftKnowledgeArticleResponses, DraftKnowledgeArticleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/knowledge/draft',
     ...options,
@@ -940,7 +940,7 @@ export const draftKnowledgeArticle = <ThrowOnError extends boolean = false>(opti
 /**
  * Ask a natural-language question over clinic data (admin); read-only tools, max 5 calls
  */
-export const askClinicData = <ThrowOnError extends boolean = false>(options: Options<AskClinicDataData, ThrowOnError>): RequestResult<AskClinicDataResponses, AskClinicDataErrors, ThrowOnError> => (options.client ?? client).post<AskClinicDataResponses, AskClinicDataErrors, ThrowOnError>({
+export const askClinicData = <ThrowOnError extends boolean = true>(options: Options<AskClinicDataData, ThrowOnError>): RequestResult<AskClinicDataResponses, AskClinicDataErrors, ThrowOnError> => (options.client ?? client).post<AskClinicDataResponses, AskClinicDataErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/ask',
     ...options,
@@ -953,7 +953,7 @@ export const askClinicData = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Update an article; re-embeds when the body changed (admin)
  */
-export const updateKnowledgeArticle = <ThrowOnError extends boolean = false>(options: Options<UpdateKnowledgeArticleData, ThrowOnError>): RequestResult<UpdateKnowledgeArticleResponses, UpdateKnowledgeArticleErrors, ThrowOnError> => (options.client ?? client).patch<UpdateKnowledgeArticleResponses, UpdateKnowledgeArticleErrors, ThrowOnError>({
+export const updateKnowledgeArticle = <ThrowOnError extends boolean = true>(options: Options<UpdateKnowledgeArticleData, ThrowOnError>): RequestResult<UpdateKnowledgeArticleResponses, UpdateKnowledgeArticleErrors, ThrowOnError> => (options.client ?? client).patch<UpdateKnowledgeArticleResponses, UpdateKnowledgeArticleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/knowledge/{id}',
     ...options,
@@ -966,7 +966,7 @@ export const updateKnowledgeArticle = <ThrowOnError extends boolean = false>(opt
 /**
  * Dashboard figures for one clinic or every clinic except the demo sandboxes (admin): KPIs against the period before, weekly outcomes, no-show trend, new patients, visit reasons, species and busiest times
  */
-export const getAnalyticsDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetAnalyticsDashboardData, ThrowOnError>): RequestResult<GetAnalyticsDashboardResponses, GetAnalyticsDashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetAnalyticsDashboardResponses, GetAnalyticsDashboardErrors, ThrowOnError>({
+export const getAnalyticsDashboard = <ThrowOnError extends boolean = true>(options?: Options<GetAnalyticsDashboardData, ThrowOnError>): RequestResult<GetAnalyticsDashboardResponses, GetAnalyticsDashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetAnalyticsDashboardResponses, GetAnalyticsDashboardErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/analytics/dashboard',
     ...options
@@ -975,7 +975,7 @@ export const getAnalyticsDashboard = <ThrowOnError extends boolean = false>(opti
 /**
  * An AI reading of the dashboard figures (admin): three to six findings, each citing the figure it rests on, and follow-up questions; cached per clinic, period and day
  */
-export const getAnalyticsInsights = <ThrowOnError extends boolean = false>(options?: Options<GetAnalyticsInsightsData, ThrowOnError>): RequestResult<GetAnalyticsInsightsResponses, GetAnalyticsInsightsErrors, ThrowOnError> => (options?.client ?? client).get<GetAnalyticsInsightsResponses, GetAnalyticsInsightsErrors, ThrowOnError>({
+export const getAnalyticsInsights = <ThrowOnError extends boolean = true>(options?: Options<GetAnalyticsInsightsData, ThrowOnError>): RequestResult<GetAnalyticsInsightsResponses, GetAnalyticsInsightsErrors, ThrowOnError> => (options?.client ?? client).get<GetAnalyticsInsightsResponses, GetAnalyticsInsightsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/admin/analytics/insights',
     ...options
@@ -984,7 +984,7 @@ export const getAnalyticsInsights = <ThrowOnError extends boolean = false>(optio
 /**
  * Ask the assistant about one of my pets (grounded in its records and the clinic's knowledge); without a conversationId it starts a conversation
  */
-export const askAssistant = <ThrowOnError extends boolean = false>(options: Options<AskAssistantData, ThrowOnError>): RequestResult<AskAssistantResponses, AskAssistantErrors, ThrowOnError> => (options.client ?? client).post<AskAssistantResponses, AskAssistantErrors, ThrowOnError>({
+export const askAssistant = <ThrowOnError extends boolean = true>(options: Options<AskAssistantData, ThrowOnError>): RequestResult<AskAssistantResponses, AskAssistantErrors, ThrowOnError> => (options.client ?? client).post<AskAssistantResponses, AskAssistantErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/pets/{id}/assistant',
     ...options,
@@ -997,7 +997,7 @@ export const askAssistant = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * My assistant conversations, newest first, optionally for one pet
  */
-export const listAssistantConversations = <ThrowOnError extends boolean = false>(options?: Options<ListAssistantConversationsData, ThrowOnError>): RequestResult<ListAssistantConversationsResponses, ListAssistantConversationsErrors, ThrowOnError> => (options?.client ?? client).get<ListAssistantConversationsResponses, ListAssistantConversationsErrors, ThrowOnError>({
+export const listAssistantConversations = <ThrowOnError extends boolean = true>(options?: Options<ListAssistantConversationsData, ThrowOnError>): RequestResult<ListAssistantConversationsResponses, ListAssistantConversationsErrors, ThrowOnError> => (options?.client ?? client).get<ListAssistantConversationsResponses, ListAssistantConversationsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/assistant/conversations',
     ...options
@@ -1006,7 +1006,7 @@ export const listAssistantConversations = <ThrowOnError extends boolean = false>
 /**
  * Delete one of my assistant conversations and its messages
  */
-export const deleteAssistantConversation = <ThrowOnError extends boolean = false>(options: Options<DeleteAssistantConversationData, ThrowOnError>): RequestResult<DeleteAssistantConversationResponses, DeleteAssistantConversationErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAssistantConversationResponses, DeleteAssistantConversationErrors, ThrowOnError>({
+export const deleteAssistantConversation = <ThrowOnError extends boolean = true>(options: Options<DeleteAssistantConversationData, ThrowOnError>): RequestResult<DeleteAssistantConversationResponses, DeleteAssistantConversationErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAssistantConversationResponses, DeleteAssistantConversationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/assistant/conversations/{id}',
     ...options
@@ -1015,7 +1015,7 @@ export const deleteAssistantConversation = <ThrowOnError extends boolean = false
 /**
  * One of my assistant conversations with its messages, oldest first
  */
-export const getAssistantConversation = <ThrowOnError extends boolean = false>(options: Options<GetAssistantConversationData, ThrowOnError>): RequestResult<GetAssistantConversationResponses, GetAssistantConversationErrors, ThrowOnError> => (options.client ?? client).get<GetAssistantConversationResponses, GetAssistantConversationErrors, ThrowOnError>({
+export const getAssistantConversation = <ThrowOnError extends boolean = true>(options: Options<GetAssistantConversationData, ThrowOnError>): RequestResult<GetAssistantConversationResponses, GetAssistantConversationErrors, ThrowOnError> => (options.client ?? client).get<GetAssistantConversationResponses, GetAssistantConversationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/assistant/conversations/{id}',
     ...options
@@ -1024,7 +1024,7 @@ export const getAssistantConversation = <ThrowOnError extends boolean = false>(o
 /**
  * Draft a campaign with AI from a one-line goal (administrators and clinic managers)
  */
-export const draftCampaign = <ThrowOnError extends boolean = false>(options: Options<DraftCampaignData, ThrowOnError>): RequestResult<DraftCampaignResponses, DraftCampaignErrors, ThrowOnError> => (options.client ?? client).post<DraftCampaignResponses, DraftCampaignErrors, ThrowOnError>({
+export const draftCampaign = <ThrowOnError extends boolean = true>(options: Options<DraftCampaignData, ThrowOnError>): RequestResult<DraftCampaignResponses, DraftCampaignErrors, ThrowOnError> => (options.client ?? client).post<DraftCampaignResponses, DraftCampaignErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/campaigns/draft',
     ...options,

@@ -1,4 +1,4 @@
-import type { AnalyticsKpi, AnalyticsPeriod } from '../../../../api/types';
+import type { AnalyticsPeriod, Kpi } from '../../../../api/generated/portal';
 
 export const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
   { value: '30d', label: '30 days' },
@@ -26,7 +26,7 @@ export const WEEKDAYS = [
   { key: 7, label: 'Sun', title: 'Sunday' },
 ];
 
-const UP_IS_GOOD: Record<AnalyticsKpi['id'], boolean | null> = {
+const UP_IS_GOOD: Record<Kpi['id'], boolean | null> = {
   appointments: true,
   completion_rate: true,
   no_show_rate: false,
@@ -61,14 +61,14 @@ export function formatMoney(cents: number, currency: string): string {
   }).format(units);
 }
 
-export function formatKpiValue(kpi: AnalyticsKpi, value: number | null = kpi.value): string {
+export function formatKpiValue(kpi: Kpi, value: number | null = kpi.value): string {
   if (value === null) return 'No data';
   if (kpi.unit === 'rate') return percent(value);
   if (kpi.unit === 'money') return formatMoney(value, kpi.currency ?? 'EUR');
   return formatCount(value);
 }
 
-export function formatChange(kpi: AnalyticsKpi): string | null {
+export function formatChange(kpi: Kpi): string | null {
   if (kpi.change === null) return null;
   const sign = kpi.change > 0 ? '+' : kpi.change < 0 ? '−' : '';
   if (kpi.unit === 'rate') return `${sign}${(Math.round(Math.abs(kpi.change) * 1000) / 10).toFixed(1)} pts`;
@@ -77,7 +77,7 @@ export function formatChange(kpi: AnalyticsKpi): string | null {
 
 export type ChangeTone = 'good' | 'bad' | 'flat';
 
-export function changeTone(kpi: AnalyticsKpi): ChangeTone {
+export function changeTone(kpi: Kpi): ChangeTone {
   const upIsGood = UP_IS_GOOD[kpi.id];
   if (kpi.change === null || upIsGood === null || Math.abs(kpi.change) < 0.0005) return 'flat';
   return kpi.change > 0 === upIsGood ? 'good' : 'bad';

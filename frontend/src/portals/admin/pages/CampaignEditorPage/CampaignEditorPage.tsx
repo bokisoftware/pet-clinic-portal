@@ -11,21 +11,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError, errorMessage } from '../../../../api/client';
-import type { AudienceFilter, Campaign, TestSendResult } from '../../../../api/campaigns';
-import { formatDateTime } from '../../../../api/format';
-import { useAdminClinics } from '../../../../api/hooks/useAdmin';
-import {
-  useAudiencePreview,
-  useAudiencePreviewFor,
-  useCampaign,
-  useCampaignDraft,
-  useCancelCampaign,
-  useCreateCampaign,
-  useSendCampaign,
-  useTestCampaign,
-  useUpdateCampaign,
-} from '../../../../api/hooks/useCampaigns';
-import { useClinic } from '../../../../api/hooks/useClinics';
+import type { AudienceFilter, CampaignResponse, TestSendResult } from '../../../../api/generated/campaigns';
+import { formatDateTime } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -61,6 +48,22 @@ import { EditorSection } from './EditorSection';
 import { RecipientsCard } from './RecipientsCard';
 import { SendPanel } from './SendPanel';
 import type { SendMode } from './SendPanel/SendPanel';
+import { useQuery, keepPreviousData, useMutation } from '@tanstack/react-query';
+import {
+  listAllClinicsOptions,
+  draftCampaignMutation,
+  getClinicOptions,
+} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import {
+  cancelCampaignMutation,
+  createCampaignMutation,
+  getCampaignOptions,
+  sendCampaignMutation,
+  sendCampaignTestMutation,
+  updateCampaignMutation,
+} from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
+import { previewAudience, previewCampaignAudience } from '../../../../api/generated/campaigns';
+import { NO_REFRESH } from '../../../../api/queryClient';
 
 export const AUDIENCE_SYNC_MS = 500;
 
@@ -91,16 +94,19 @@ export function CampaignEditorPage() {
   const phone = usePhone();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const campaign = useCampaign(id);
-  const clinics = useAdminClinics(admin);
-  const ownClinic = useClinic(admin ? undefined : (user?.clinicSlug ?? undefined));
-  const create = useCreateCampaign();
-  const update = useUpdateCampaign();
-  const syncAudience = useUpdateCampaign();
-  const cancel = useCancelCampaign();
-  const sendCampaign = useSendCampaign();
-  const test = useTestCampaign();
-  const draft = useCampaignDraft();
+  const campaign = useQuery({ ...getCampaignOptions({ path: { id: id ?? '' } }), enabled: id !== undefined });
+  const clinics = useQuery({ ...listAllClinicsOptions(), enabled: admin });
+  const ownClinic = useQuery({
+    ...getClinicOptions({ path: { slug: user?.clinicSlug ?? '' } }),
+    enabled: !admin && Boolean(user?.clinicSlug),
+  });
+  const create = useMutation(createCampaignMutation());
+  const update = useMutation(updateCampaignMutation());
+  const syncAudience = useMutation(updateCampaignMutation());
+  const cancel = useMutation(cancelCampaignMutation());
+  const sendCampaign = useMutation(sendCampaignMutation());
+  const test = useMutation({ ...sendCampaignTestMutation(), meta: NO_REFRESH });
+  const draft = useMutation({ ...draftCampaignMutation(), meta: NO_REFRESH });
 
   const clinicParam = params.get('clinic');
   const initialClinic = admin ? (clinicParam ? toUuid(clinicParam) : '') : (user?.clinicId ?? '');
@@ -133,8 +139,19 @@ export function CampaignEditorPage() {
     key: formKey,
   }));
   const synced = isNew ? formKey === counted.key : data !== undefined && formKey === savedKey;
-  const savedPreview = useAudiencePreview(data?.id, savedKey ?? '', data !== undefined && editable);
-  const newPreview = useAudiencePreviewFor(values.clinicId, counted.audience, counted.key, isNew);
+  const savedPreview = useQuery({
+    queryKey: ['previewCampaignAudience', data?.id, savedKey],
+    queryFn: async () => (await previewCampaignAudience({ path: { id: data?.id ?? '' } })).data,
+    enabled: data !== undefined && editable,
+    placeholderData: keepPreviousData,
+  });
+  const newPreview = useQuery({
+    queryKey: ['previewAudience', values.clinicId, counted.key],
+    queryFn: async () =>
+      (await previewAudience({ body: { clinicId: values.clinicId, audience: counted.audience } })).data,
+    enabled: isNew && values.clinicId !== '',
+    placeholderData: keepPreviousData,
+  });
   const preview = isNew ? newPreview : savedPreview;
   const syncMutate = syncAudience.mutate;
   const busy =
@@ -156,7 +173,7 @@ export function CampaignEditorPage() {
     const timer = setTimeout(() => {
       setAudienceError(null);
       syncMutate(
-        { id: data.id, body: audienceInput(audienceRef.current) },
+        { path: { id: data.id }, body: audienceInput(audienceRef.current) },
         {
           onError: (error) =>
             setAudienceError(campaignErrorMessage(error, 'The audience could not be saved.')),
@@ -213,21 +230,21 @@ export function CampaignEditorPage() {
     setPageError(campaignErrorMessage(error, fallback));
   }
 
-  async function save(): Promise<Campaign | null> {
+  async function save(): Promise<CampaignResponse | null> {
     setPageError(null);
     const found = validate(values, admin && isNew);
     setErrors(found);
     if (Object.keys(found).length > 0) return null;
     try {
       if (!data) {
-        const created = await create.mutateAsync(createInput(values, admin));
+        const created = await create.mutateAsync({ body: createInput(values, admin) });
         leaving.current = true;
         setNotice('Draft saved');
         void navigate(`${base}/${toShortId(created.id)}/edit`, { replace: true });
         return created;
       }
       if (!changed(values, valuesOf(data))) return data;
-      const updated = await update.mutateAsync({ id: data.id, body: updateInput(values) });
+      const updated = await update.mutateAsync({ path: { id: data.id }, body: updateInput(values) });
       setNotice('Saved');
       return updated;
     } catch (error) {
@@ -250,8 +267,8 @@ export function CampaignEditorPage() {
     if (!current) return;
     try {
       const result = await sendCampaign.mutateAsync({
-        id: current.id,
-        scheduledAt: mode === 'later' ? new Date(when).toISOString() : null,
+        path: { id: current.id },
+        body: { scheduledAt: mode === 'later' ? new Date(when).toISOString() : null },
       });
       leaving.current = true;
       void navigate(`${base}/${toShortId(result.id)}`);
@@ -264,7 +281,7 @@ export function CampaignEditorPage() {
     setConfirmCancel(false);
     if (!data) return;
     try {
-      await cancel.mutateAsync(data.id);
+      await cancel.mutateAsync({ path: { id: data.id } });
       leaving.current = true;
       void navigate(`${base}/${toShortId(data.id)}`);
     } catch (error) {
@@ -276,7 +293,7 @@ export function CampaignEditorPage() {
     const current = await save();
     if (!current) return;
     try {
-      setNotice(testNotice(await test.mutateAsync(current.id)));
+      setNotice(testNotice(await test.mutateAsync({ path: { id: current.id } })));
     } catch (error) {
       fail(error, 'The test could not be sent. Try again.');
     }
@@ -296,7 +313,7 @@ export function CampaignEditorPage() {
       return;
     }
     try {
-      const result = await draft.mutateAsync({ clinicId: values.clinicId, goal: goal.trim() });
+      const result = await draft.mutateAsync({ body: { clinicId: values.clinicId, goal: goal.trim() } });
       set({
         name: result.name,
         subject: result.subject,

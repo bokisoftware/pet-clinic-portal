@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Briefing, UpdateClinicInput } from '../../../../api/types';
+import type { Briefing, UpdateClinicBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import {
@@ -66,7 +66,7 @@ const briefing: Briefing = {
 };
 
 describe('ClinicDetailPage', () => {
-  let patches: UpdateClinicInput[] = [];
+  let patches: UpdateClinicBody[] = [];
   let deactivated: string[] = [];
   let restoreCharts: () => void = () => undefined;
 
@@ -96,7 +96,7 @@ describe('ClinicDetailPage', () => {
         ),
       ),
       http.patch('/api/v1/clinics/:id', async ({ request }) => {
-        const body = (await request.json()) as UpdateClinicInput;
+        const body = (await request.json()) as UpdateClinicBody;
         patches.push(body);
         return HttpResponse.json({ ...northPaws, ...body });
       }),
@@ -300,7 +300,7 @@ describe('ClinicDetailPage', () => {
   it('settings place server field errors on the field and other failures in an alert', async () => {
     server.use(
       http.patch('/api/v1/clinics/:id', async ({ request }) => {
-        const body = (await request.json()) as UpdateClinicInput;
+        const body = (await request.json()) as UpdateClinicBody;
         if (body.openingHours)
           return HttpResponse.json(
             {

@@ -1184,7 +1184,7 @@ export const zCreateRecordBody = z.object({
     data: zRecordData
 });
 
-export const zRecord = z.object({
+export const zPetRecord = z.object({
     id: z.uuid(),
     petId: z.uuid(),
     clinicId: z.uuid(),
@@ -1231,7 +1231,7 @@ export const zAppointmentBrief = z.object({
     reason: z.string(),
     triageNote: z.string().nullable(),
     urgency: zUrgency.nullable(),
-    lastRecords: z.array(zRecord),
+    lastRecords: z.array(zPetRecord),
     dueVaccinations: z.array(zDueVaccination),
     lastWeight: zLastWeight.nullable()
 });
@@ -1799,7 +1799,7 @@ export const zListPetRecordsQuery = z.object({
 /**
  * Default Response
  */
-export const zListPetRecordsResponse = z.array(zRecord);
+export const zListPetRecordsResponse = z.array(zPetRecord);
 
 export const zCreateRecordBody2 = zCreateRecordBody;
 
@@ -1810,7 +1810,7 @@ export const zCreateRecordPath = z.object({
 /**
  * Default Response
  */
-export const zCreateRecordResponse = zRecord;
+export const zCreateRecordResponse = zPetRecord;
 
 export const zStructureVisitNotesBody = zStructureNotesBody;
 
@@ -1859,7 +1859,7 @@ export const zGetRecordQuery = z.object({
 /**
  * Default Response
  */
-export const zGetRecordResponse = zRecord;
+export const zGetRecordResponse = zPetRecord;
 
 export const zGetAppointmentBriefPath = z.object({
     id: z.uuid()
