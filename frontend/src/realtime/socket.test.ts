@@ -5,6 +5,7 @@ import { vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';
 import { connectSocket, disconnectSocket, socket } from './socket';
 import { handleRefreshSession } from '../api/generated/portal/msw.gen';
+import { type SocketWithAuth } from './socket.test.types';
 
 function failConnect(message: string) {
   for (const listener of socket.listeners('connect_error')) listener(new Error(message));
@@ -23,7 +24,7 @@ describe('socket', () => {
   it('does not connect on import and authenticates with the current access token', () => {
     expect(socket.connected).toBe(false);
     setSession('tok-9', vetUser);
-    const auth = (socket as unknown as { auth: (cb: (data: object) => void) => void }).auth;
+    const auth = (socket as unknown as SocketWithAuth).auth;
     const seen: object[] = [];
     auth((data) => seen.push(data));
     clearSession();

@@ -1,11 +1,12 @@
 import { renderHook, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test-utils/router';
 import { TabBar } from '.';
 import { useTab } from './TabBar';
 import type { TabItem } from './TabBar.types';
+import type { WrapperProps } from './TabBar.test.types';
 
 const tabs: TabItem<'overview' | 'team' | 'settings'>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },
@@ -24,7 +25,7 @@ describe('useTab', () => {
   });
 
   it('throws when no tabs are given', () => {
-    const wrapper = ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>;
+    const wrapper = ({ children }: WrapperProps) => <MemoryRouter>{children}</MemoryRouter>;
     expect(() => renderHook(() => useTab([]), { wrapper })).toThrow('useTab needs at least one tab');
   });
 });

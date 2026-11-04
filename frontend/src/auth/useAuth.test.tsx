@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -9,11 +8,12 @@ import { createTestQueryClient, TestProviders } from '../test-utils/router';
 import { clearSession, getAuthState, setSession } from './store';
 import { useAuth, useAuthBootstrap } from './useAuth';
 import { handleLogIn, handleLogOut, handleRefreshSession } from '../api/generated/portal/msw.gen';
+import type { WrapperProps } from './useAuth.test.types';
 
 function setup() {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(['pets'], ['stale']);
-  const wrapper = ({ children }: { children: ReactNode }) => (
+  const wrapper = ({ children }: WrapperProps) => (
     <TestProviders queryClient={queryClient}>{children}</TestProviders>
   );
   return { queryClient, ...renderHook(() => useAuth(), { wrapper }) };

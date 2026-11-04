@@ -6,8 +6,7 @@ import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
 import clsx from 'clsx';
 import { PetAvatar } from '../../../../../components/PetAvatar';
-import { describeAge } from '../../../../../lib/pets';
-import { speciesLabel } from '../../../../../lib/pets';
+import { describeAge, speciesLabel } from '../../../../../lib/pets';
 import type { Props } from './PetPicker.types';
 
 export function PetPicker({ pets, value, onChange }: Props) {

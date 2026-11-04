@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
@@ -6,7 +6,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { createMemoryRouter, RouterProvider, useLocation, type RouteObject } from 'react-router';
 import { createQueryClient } from '../api/queryClient';
 import { theme } from '../app/theme';
-import type { RouterRender, Options } from './router.types';
+import type { RouterRender, Options, TestProvidersProps } from './router.types';
 
 export function createTestQueryClient(): QueryClient {
   return createQueryClient({ queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } });
@@ -17,7 +17,7 @@ export function LocationProbe() {
   return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
 }
 
-export function TestProviders({ queryClient, children }: { queryClient: QueryClient; children: ReactNode }) {
+export function TestProviders({ queryClient, children }: TestProvidersProps) {
   return (
     <ThemeProvider theme={theme}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

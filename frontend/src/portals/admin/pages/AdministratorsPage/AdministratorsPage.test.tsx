@@ -43,7 +43,7 @@ describe('AdministratorsPage', () => {
       handleListAllClinics(() => HttpResponse.json([clinic])),
       handleListAdministrators(() => HttpResponse.json(list)),
       handleAddAdministrator(async ({ request }) => {
-        const body = (await request.json()) as { email: string };
+        const body = await request.json();
         granted.push(body);
         if (body.email === 'nobody@test.com')
           return HttpResponse.json(

@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PetRecord } from '../../../api/generated/portal';
-import { formatCents } from '../../../lib/format';
+import { formatCents, formatCalendarDate, hourIn } from '../../../lib/format';
 import { BOOKING_STEPS, durationFrom } from './booking';
 import { formatDayMonth, formatWeekdayDate } from './dates';
-import { formatCalendarDate, hourIn } from '../../../lib/format';
 import { INVOICE_STATUSES, invoiceLabel, invoiceTone } from './invoices';
 import { speciesLabel } from '../../../lib/pets';
 import { isRecordKind, RECORD_KIND_LABEL } from '../../../lib/records';

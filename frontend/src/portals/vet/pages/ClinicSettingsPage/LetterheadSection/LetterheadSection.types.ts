@@ -11,3 +11,9 @@ export type Values = {
 };
 
 export type Props = { clinicId: string; letterhead: LetterheadResponse; canEdit: boolean };
+
+export type LetterheadField = {
+  name: Exclude<keyof Values, 'address' | 'accentColor' | 'footer'>;
+  label: string;
+  required?: boolean;
+};

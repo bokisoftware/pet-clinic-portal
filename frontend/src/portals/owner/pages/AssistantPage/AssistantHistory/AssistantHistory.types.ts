@@ -10,3 +10,5 @@ export type Props = {
   onOpen: (conversation: AssistantConversation) => void;
   onDelete: (conversation: AssistantConversation) => void;
 };
+
+export type MenuTarget = { anchor: HTMLElement; conversation: AssistantConversation };

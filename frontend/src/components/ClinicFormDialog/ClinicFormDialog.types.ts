@@ -1,5 +1,4 @@
-import type { Clinic, CreateClinicBody } from '../../api/generated/portal';
-import { type OpeningHours } from '../../api/generated/portal';
+import { type Clinic, type CreateClinicBody, type OpeningHours } from '../../api/generated/portal';
 
 export type Day = keyof OpeningHours;
 
@@ -20,3 +19,5 @@ export type Props = {
   onSubmit: (body: CreateClinicBody) => Promise<void>;
   onClose: () => void;
 };
+
+export type TextFieldName = 'slug' | 'name' | 'address' | 'timezone';

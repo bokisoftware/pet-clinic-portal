@@ -28,7 +28,7 @@ describe('ActivatePage', () => {
     server.use(
       handleGetClinic(() => HttpResponse.json(clinic)),
       handleActivateAccount(async ({ request }) => {
-        const body = (await request.json()) as { token: string };
+        const body = await request.json();
         bodies.push(body);
         if (body.token !== 'good-token')
           return HttpResponse.json(

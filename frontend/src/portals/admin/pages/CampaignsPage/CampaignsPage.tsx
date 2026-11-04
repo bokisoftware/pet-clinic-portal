@@ -28,12 +28,13 @@ import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { listAllClinicsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { listCampaignsOptions } from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
+import type { RateName, Rates } from './CampaignsPage.types';
 
 function when(campaign: CampaignResponse): string {
   return campaign.sentAt ?? campaign.scheduledAt ?? campaign.updatedAt;
 }
 
-function rates(campaign: CampaignResponse): { opened: number; clicked: number; delivered: number } {
+function rates(campaign: CampaignResponse): Rates {
   const people = campaign.summary.people;
   const recipients = Number(people.recipients);
   return {
@@ -43,7 +44,7 @@ function rates(campaign: CampaignResponse): { opened: number; clicked: number; d
   };
 }
 
-function rateText(campaign: CampaignResponse, key: 'opened' | 'clicked'): string {
+function rateText(campaign: CampaignResponse, key: RateName): string {
   const r = rates(campaign);
   return r.delivered > 0 ? formatRate(r[key]) : '–';
 }

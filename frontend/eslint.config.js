@@ -33,7 +33,7 @@ const typesInTypesFiles = {
     schema: [],
     messages: {
       declaration:
-        'Declare types in the sibling .types.ts file. Types of api data come from src/api/generated only.',
+        'Name the type in the sibling .types.ts file. Types of api data come from src/api/generated only.',
     },
   },
   create(context) {
@@ -42,6 +42,9 @@ const typesInTypesFiles = {
     return {
       TSTypeAliasDeclaration: report,
       TSInterfaceDeclaration: report,
+      TSTypeLiteral: report,
+      'TSUnionType:not(TSUnionType TSUnionType):not(TSTypeParameterInstantiation > TSUnionType)[types.0.type="TSLiteralType"]':
+        report,
       'TSModuleDeclaration[kind="global"]': report,
     };
   },

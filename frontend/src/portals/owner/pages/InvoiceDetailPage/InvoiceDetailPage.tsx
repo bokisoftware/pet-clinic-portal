@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { useParams } from 'react-router';
 import { PdfButton } from '../../../../components/PdfButton';
-import { formatCalendarDate, formatDate, formatDateTime } from '../../../../lib/format';
+import { formatCalendarDate, formatDate, formatDateTime, formatCents } from '../../../../lib/format';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { ObjectHeader } from '../../../../components/ObjectHeader/ObjectHeader';
@@ -14,7 +14,6 @@ import { toUuid } from '../../../../lib/ids';
 import { invoiceLabel, invoiceTone } from '../../lib/invoices';
 import { InvoiceLines } from './InvoiceLines';
 import { PayDialog } from './PayDialog';
-import { formatCents } from '../../../../lib/format';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   getInvoiceOptions,

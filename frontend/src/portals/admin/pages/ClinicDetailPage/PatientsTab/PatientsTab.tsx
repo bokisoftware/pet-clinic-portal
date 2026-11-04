@@ -10,7 +10,7 @@ import { StatusDot } from '../../../../../components/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-import type { PatientRow, Props } from './PatientsTab.types';
+import type { PatientRow, Props, PetStatusProps } from './PatientsTab.types';
 
 const SPECIES_OPTIONS = [
   { value: 'dog', label: 'Dog' },
@@ -30,7 +30,7 @@ function speciesLabel(species: string): string {
   return SPECIES_OPTIONS.find((option) => option.value === species)?.label ?? species;
 }
 
-function PetStatus({ row }: { row: PatientRow }) {
+function PetStatus({ row }: PetStatusProps) {
   return row.pet.archivedAt ? (
     <StatusDot label="archived" tone="neutral" />
   ) : (

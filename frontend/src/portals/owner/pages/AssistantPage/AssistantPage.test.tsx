@@ -1,7 +1,11 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AssistantAnswer, AssistantMessage } from '../../../../api/generated/portal';
+import {
+  type AssistantAnswer,
+  type AssistantMessage,
+  type AssistantMessageRole,
+} from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
@@ -18,7 +22,7 @@ import {
   handleListAssistantConversations,
   handleListPets,
 } from '../../../../api/generated/portal/msw.gen';
-import type { Store } from './AssistantPage.test.types';
+import type { AskedQuestion, Store } from './AssistantPage.test.types';
 
 const BASE = '/portal/north-paws/assistant';
 const OLD_ID = '77777777-7777-4777-8777-777777777771';
@@ -49,7 +53,7 @@ const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISO
 
 function message(
   id: string,
-  role: 'user' | 'assistant',
+  role: AssistantMessageRole,
   content: string,
   over: Partial<AssistantMessage> = {},
 ): AssistantMessage {
@@ -96,7 +100,7 @@ function seededStore(): Store {
 describe('owner AssistantPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
   let store: Store;
-  let asked: { petId: string; body: unknown }[];
+  let asked: AskedQuestion[];
   let deleted: string[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -108,7 +112,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     deleted = [];
     server.use(
       handleAskAssistant(async ({ params, request }) => {
-        const body = (await request.json()) as { question: string; conversationId?: string };
+        const body = await request.json();
         const petId = String(params['id']);
         asked.push({ petId, body });
         const id = body.conversationId ?? NEW_ID;

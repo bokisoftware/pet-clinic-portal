@@ -1,5 +1,10 @@
 import { isRecordKind, RECORD_KINDS, describeRecord } from '../../../lib/records';
-import type { CreateRecordBody, PetRecord, RecordKind } from '../../../api/generated/portal';
+import {
+  type CreateRecordBody,
+  type PetRecord,
+  type RecordKind,
+  type VisitMedication,
+} from '../../../api/generated/portal';
 import { DAY_MS } from '../../../lib/format';
 import type { VaccinationState, VaccinationStatus, RecordCandidate, Fields } from './patientRecords.types';
 
@@ -56,7 +61,7 @@ function isoDate(value: unknown): string | null {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 
-function medicationOf(value: unknown): { name: string; dosage: string; durationDays?: number } | null {
+function medicationOf(value: unknown): VisitMedication | null {
   if (!isFields(value)) return null;
   const name = text(value['name']);
   const dosage = text(value['dosage']);

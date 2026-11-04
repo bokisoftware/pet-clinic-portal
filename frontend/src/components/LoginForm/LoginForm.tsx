@@ -8,12 +8,11 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
 import { ApiError } from '../../api/client';
-import type { LoginCredentials } from './LoginForm.types';
+import type { LoginCredentials, Props } from './LoginForm.types';
 import { useQuery } from '@tanstack/react-query';
 import { listDemoAccountsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zLogInBody } from '../../api/generated/portal/zod.gen';
-import type { Props } from './LoginForm.types';
 
 export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }: Props) {
   const demo = useQuery({

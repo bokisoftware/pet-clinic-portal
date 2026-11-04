@@ -21,6 +21,7 @@ import {
   handleGetAppointmentPrep,
   handleListAppointments,
 } from '../../../../api/generated/portal/msw.gen';
+import type { Cancellation } from './AppointmentsPage.test.types';
 
 const renderAppointments = (search = '') =>
   renderRoute(<AppointmentsPage />, {
@@ -30,7 +31,7 @@ const renderAppointments = (search = '') =>
 
 describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
-  let cancelled: { id: string; body: unknown }[];
+  let cancelled: Cancellation[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());

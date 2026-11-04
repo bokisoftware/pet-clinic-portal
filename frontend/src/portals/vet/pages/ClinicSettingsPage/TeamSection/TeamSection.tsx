@@ -27,7 +27,7 @@ import {
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-import type { Member, Props } from './TeamSection.types';
+import type { Member, Props, MenuTarget } from './TeamSection.types';
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinicId } }));
@@ -35,7 +35,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const update = useMutation(updateStaffMemberMutation());
   const deactivate = useMutation(deactivateStaffMemberMutation());
   const [adding, setAdding] = useState(false);
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; member: Member } | null>(null);
+  const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [leaving, setLeaving] = useState<Member | null>(null);
   const [roleError, setRoleError] = useState<string | null>(null);
 

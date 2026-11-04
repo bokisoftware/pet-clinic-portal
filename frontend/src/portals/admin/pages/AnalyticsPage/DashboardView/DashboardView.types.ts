@@ -10,3 +10,5 @@ export type Props = {
   highlight: string | null;
   insights: ReactNode;
 };
+
+export type BusiestHour = { hour: number; count: number };

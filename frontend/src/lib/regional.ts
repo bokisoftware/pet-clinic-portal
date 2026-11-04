@@ -1,4 +1,4 @@
-import type { Regional, DateOrder } from './regional.types';
+import type { Regional, DateOrder, DateOrderOption } from './regional.types';
 
 const NONE: Regional = { timeZone: null, dateOrder: null, hourCycle: null };
 
@@ -43,7 +43,7 @@ export function isoDate(date: Date, timeZone: string | undefined): string {
   }).format(date);
 }
 
-export const DATE_ORDERS: { value: DateOrder; example: string }[] = [
+export const DATE_ORDERS: DateOrderOption[] = [
   { value: 'dmy', example: '2 Nov 2026' },
   { value: 'mdy', example: 'Nov 2, 2026' },
   { value: 'ymd', example: '2026-11-02' },

@@ -1,6 +1,7 @@
-import type { TemplateKind, TemplateSection } from '../../../../../../api/generated/documents';
+import type { TemplateKind } from '../../../../../../api/generated/documents';
+import type { SectionOption } from './sections.types';
 
-export const SECTIONS: Record<TemplateKind, { value: TemplateSection; label: string }[]> = {
+export const SECTIONS: Record<TemplateKind, SectionOption[]> = {
   visit_report: [
     { value: 'reason', label: 'Reason for the visit' },
     { value: 'visit', label: 'Findings and diagnosis' },

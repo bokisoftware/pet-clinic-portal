@@ -19,7 +19,7 @@ describe('RegionalSection', () => {
     setSession('tok', ownerUser);
     server.use(
       handleUpdateMe(async ({ request }) => {
-        const body = (await request.json()) as { preferences: object };
+        const body = await request.json();
         patches.push(body);
         return HttpResponse.json({
           ...ownerUser,

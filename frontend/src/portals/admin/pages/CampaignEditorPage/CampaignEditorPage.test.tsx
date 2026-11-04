@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type {
-  AudienceFilter,
-  CampaignResponse,
-  CreateCampaignRequest,
-  UpdateCampaignRequest,
+import {
+  type CampaignResponse,
+  type CreateCampaignRequest,
+  type UpdateCampaignRequest,
+  type SendCampaignRequest,
 } from '../../../../api/generated/campaigns';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -37,6 +37,8 @@ import {
   handleSendCampaignTest,
   handleUpdateCampaign,
 } from '../../../../api/generated/campaigns/msw.gen';
+import type { PreviewRequest } from './CampaignEditorPage.test.types';
+import { type DraftCampaignBody } from '../../../../api/generated/portal';
 
 const SHORT = toShortId(CAMPAIGN_ID);
 
@@ -66,10 +68,10 @@ describe('CampaignEditorPage', () => {
   let stored: CampaignResponse;
   let created: CreateCampaignRequest[] = [];
   let patched: UpdateCampaignRequest[] = [];
-  let sent: { scheduledAt: string | null }[] = [];
-  let drafts: { clinicId: string; goal: string }[] = [];
+  let sent: SendCampaignRequest[] = [];
+  let drafts: DraftCampaignBody[] = [];
   let previews = 0;
-  let newPreviews: { clinicId: string | null; audience: AudienceFilter | null }[] = [];
+  let newPreviews: PreviewRequest[] = [];
   let tests = 0;
   let cancelled = 0;
 
@@ -122,14 +124,15 @@ describe('CampaignEditorPage', () => {
         return HttpResponse.json(preview);
       }),
       handlePreviewAudience(async ({ request }) => {
-        const body = (await request.json()) as { clinicId: string | null; audience: AudienceFilter | null };
+        const body = await request.json();
         newPreviews.push(body);
         return HttpResponse.json(
           body.audience?.vaccinationDue ? { count: 2, sample: preview.sample } : preview,
         );
       }),
       handleSendCampaign(async ({ request }) => {
-        const body = (await request.json()) as { scheduledAt: string | null };
+        const body = await request.json();
+        if (!body) return HttpResponse.json({}, { status: 400 });
         sent.push(body);
         stored = body.scheduledAt
           ? { ...stored, status: 'scheduled', scheduledAt: body.scheduledAt }
@@ -146,7 +149,7 @@ describe('CampaignEditorPage', () => {
         return HttpResponse.json(stored);
       }),
       handleDraftCampaign(async ({ request }) => {
-        const body = (await request.json()) as { clinicId: string; goal: string };
+        const body = await request.json();
         drafts.push(body);
         return HttpResponse.json({
           name: 'Vaccination reminder',

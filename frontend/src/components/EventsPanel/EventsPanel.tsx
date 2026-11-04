@@ -9,14 +9,15 @@ import CloseIcon from '@mui/icons-material/Close';
 import { formatTime } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { listDemoEventsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
-import type { Tone } from '../../lib/status.types';
+
 import { EmptyState } from '../EmptyState';
 import { ErrorState } from '../ErrorState';
 import { LoadingState } from '../LoadingState';
 import { StatusDot } from '../StatusDot';
-import type { Props, EventStatus } from './EventsPanel.types';
+import type { Props, StatusLook } from './EventsPanel.types';
+import { type SandboxEventStatus } from '../../api/generated/portal';
 
-const STATUS: Record<EventStatus, { label: string; tone: Tone }> = {
+const STATUS: Record<SandboxEventStatus, StatusLook> = {
   published: { label: 'Published', tone: 'success' },
   pending: { label: 'Waiting for Kafka', tone: 'warning' },
   failed: { label: 'Gave up', tone: 'error' },

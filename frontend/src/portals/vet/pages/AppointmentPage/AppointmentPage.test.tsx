@@ -2,12 +2,13 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
-import type {
-  Appointment,
-  AppointmentBrief,
-  Me,
-  PetRecord,
-  VisitData,
+import {
+  type Appointment,
+  type AppointmentBrief,
+  type Me,
+  type PetRecord,
+  type VisitData,
+  type CreateRecordBody,
 } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -44,6 +45,7 @@ import {
   handleGetPriceList,
   handleListInvoices,
 } from '../../../../api/generated/billing/msw.gen';
+import { type PostedAction, type ResolverInfo } from './AppointmentPage.test.types';
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
 const PATH = '/clinic/appointments/:appointmentId';
@@ -83,7 +85,7 @@ function brief(of: Appointment): AppointmentBrief {
 
 describe('AppointmentPage', { timeout: 20000 }, () => {
   let current: Appointment;
-  let posted: { action: string; body: unknown }[];
+  let posted: PostedAction[];
   let invoices: InvoiceSummaryResponse[];
 
   function renderAs(user: Me, route = ROUTE) {
@@ -92,7 +94,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
   }
 
   function action(name: string, status: Appointment['status']) {
-    return async ({ request }: { request: Request }) => {
+    return async ({ request }: ResolverInfo) => {
       const text = await request.text();
       posted.push({ action: name, body: text ? JSON.parse(text) : null });
       current = { ...current, status };
@@ -211,7 +213,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
     current = { ...current, status: 'confirmed' };
     server.use(
       handleRefineNotes(async ({ request }) => {
-        const body = (await request.json()) as { notes: string; format: string };
+        const body = await request.json();
         return HttpResponse.json({ refined: `Refined (${body.format}): ${body.notes}` });
       }),
     );
@@ -293,13 +295,11 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
     await user.type(input, '\n\nCall us any time.');
     await user.click(within(sheet).getByTestId('send-home-care-button'));
     expect(await screen.findByTestId('home-care-sent')).toHaveTextContent('sent to Mia Owner');
-    const record = posted.find((p) => p.action === 'record')?.body as {
-      kind: string;
-      data: { text: string };
-    };
+    const record = posted.find((p) => p.action === 'record')?.body as CreateRecordBody;
     expect(record.kind).toBe('note');
-    expect(record.data.text.startsWith('Home care after the visit on 17 June 2026:')).toBe(true);
-    expect(record.data.text.endsWith('Call us any time.')).toBe(true);
+    const note = 'text' in record.data ? record.data.text : '';
+    expect(note.startsWith('Home care after the visit on 17 June 2026:')).toBe(true);
+    expect(note.endsWith('Call us any time.')).toBe(true);
     await waitFor(() => expect(screen.queryByTestId('home-care-sheet')).not.toBeInTheDocument());
   });
 
@@ -320,7 +320,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
     await user.type(screen.getByTestId('home-care-text-input'), 'Rest and a quiet week.');
     await user.click(screen.getByTestId('send-home-care-button'));
     expect(await screen.findByTestId('home-care-sent')).toBeInTheDocument();
-    expect((posted.at(-1)?.body as { data: { text: string } }).data.text).toBe('Rest and a quiet week.');
+    expect((posted.at(-1)?.body as CreateRecordBody).data).toEqual({ text: 'Rest and a quiet week.' });
     cleanup();
     current = { ...current, status: 'confirmed' };
     renderAs(vetUser);

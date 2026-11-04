@@ -4,7 +4,11 @@ import Link from '@mui/material/Link';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import type { Conversation } from '../../../../api/generated/portal';
+import {
+  type Conversation,
+  draftConversationReply,
+  type ListConversationsData,
+} from '../../../../api/generated/portal';
 import { ConversationList } from '../../../../components/ConversationList';
 import { ConversationThread } from '../../../../components/ConversationThread';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -16,7 +20,6 @@ import { ThreadActions } from './ThreadActions';
 import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listConversationsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { draftConversationReply, type ListConversationsData } from '../../../../api/generated/portal';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
 
 const BASE = '/clinic/inbox';

@@ -1,6 +1,6 @@
 import { dateTimeFormat } from '../../../../lib/regional';
 import type { Appointment, OpeningHours } from '../../../../api/generated/portal';
-import type { PlacedAppointment } from './calendar.types';
+import type { PlacedAppointment, VisibleRange } from './calendar.types';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DEFAULT_RANGE = { start: 8 * 60, end: 18 * 60 };
@@ -30,7 +30,7 @@ export function visibleRange(
   hours: OpeningHours | undefined,
   days: string[],
   placed: PlacedAppointment[],
-): { start: number; end: number } {
+): VisibleRange {
   let start = Number.POSITIVE_INFINITY;
   let end = Number.NEGATIVE_INFINITY;
   for (const day of days) {

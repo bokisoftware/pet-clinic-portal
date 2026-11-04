@@ -42,7 +42,7 @@ import {
   handleMarkNotificationRead,
 } from '../../api/generated/portal/msw.gen';
 import { handleRecordDeliveryClick } from '../../api/generated/campaigns/msw.gen';
-import type { Handler } from './NotificationBell.test.types';
+import type { Handler, RecordedClick } from './NotificationBell.test.types';
 
 const vet = {
   id: 'v1',
@@ -181,13 +181,14 @@ describe('NotificationBell', () => {
         body: 'A vaccination is due.\n\nBook a visit in the portal.',
         data: { deliveryId: 'd1', campaignId: 'k1', title: 'Time for a vaccination check', body: '', link },
       });
-    let clicks: { id: string; link: unknown; at: string }[] = [];
+    let clicks: RecordedClick[] = [];
 
     beforeEach(() => {
       clicks = [];
       server.use(
         handleRecordDeliveryClick(async ({ params, request }) => {
-          const body = (await request.json()) as { link: unknown };
+          const body = await request.json();
+          if (!body) return HttpResponse.json({}, { status: 400 });
           await delay(50);
           clicks.push({
             id: String(params['id']),

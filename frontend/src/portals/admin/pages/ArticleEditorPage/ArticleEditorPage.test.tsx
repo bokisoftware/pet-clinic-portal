@@ -1,7 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated/portal';
+import {
+  type CreateKnowledgeArticleBody,
+  type KnowledgeArticle,
+  type DraftKnowledgeArticleBody,
+} from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
@@ -16,6 +20,7 @@ import {
   handleListKnowledgeArticles,
   handleUpdateKnowledgeArticle,
 } from '../../../../api/generated/portal/msw.gen';
+import type { PatchedArticle } from './ArticleEditorPage.test.types';
 
 const puppies = articles[0]!;
 const parking = articles[1]!;
@@ -41,8 +46,8 @@ function renderEditor(articleParam: string) {
 describe('ArticleEditorPage', () => {
   let stored: KnowledgeArticle[] = [];
   let created: CreateKnowledgeArticleBody[] = [];
-  let patched: { id: string; body: Partial<CreateKnowledgeArticleBody> }[] = [];
-  let drafts: { title: string; species?: string[] }[] = [];
+  let patched: PatchedArticle[] = [];
+  let drafts: DraftKnowledgeArticleBody[] = [];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -67,7 +72,7 @@ describe('ArticleEditorPage', () => {
         return HttpResponse.json(stored.find((a) => a.id === params['id']));
       }),
       handleDraftKnowledgeArticle(async ({ request }) => {
-        const body = (await request.json()) as { title: string; species?: string[] };
+        const body = await request.json();
         drafts.push(body);
         return HttpResponse.json({ body: `Draft about ${body.title}.\n\n- point one\n- point two` });
       }),

@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/EditOutlined';
-import type { TemplateResponse } from '../../../../../api/generated/documents';
+import { type TemplateResponse, previewTemplatePdf } from '../../../../../api/generated/documents';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
@@ -24,7 +24,6 @@ import {
   deleteTemplateMutation,
   listTemplatesOptions,
 } from '../../../../../api/generated/documents/@tanstack/react-query.gen';
-import { previewTemplatePdf } from '../../../../../api/generated/documents';
 import type { Props } from './TemplatesSection.types';
 
 const KIND_LABEL = { visit_report: 'Visit report', invoice: 'Invoice' } as const;

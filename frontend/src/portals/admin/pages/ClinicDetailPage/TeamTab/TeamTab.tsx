@@ -23,7 +23,7 @@ import {
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-import type { Props } from './TeamTab.types';
+import type { Props, MemberStatusProps } from './TeamTab.types';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
@@ -35,7 +35,7 @@ const ROLE_OPTIONS = [
   { value: 'vet', label: 'Vet' },
 ];
 
-function MemberStatus({ member }: { member: StaffDetail }) {
+function MemberStatus({ member }: MemberStatusProps) {
   return (
     <StatusDot
       label={member.isActive ? 'active' : 'inactive'}

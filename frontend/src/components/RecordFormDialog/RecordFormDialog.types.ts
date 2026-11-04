@@ -1,4 +1,12 @@
-import type { CreateRecordBody, NoteFormat, PetSpecies, RecordKind } from '../../api/generated/portal';
+import {
+  type CreateRecordBody,
+  type NoteFormat,
+  type PetSpecies,
+  type RecordKind,
+  type AllergySeverity,
+  type ImagingModality,
+  type LabFlag,
+} from '../../api/generated/portal';
 
 export type RecordFormValues = {
   kind: RecordKind;
@@ -10,23 +18,29 @@ export type RecordFormValues = {
   dosage: string;
   durationDays: string;
   diagnosis: string;
-  medications: { name: string; dosage: string; durationDays: string }[];
+  medications: MedicationRow[];
   followUpAt: string;
   text: string;
   test: string;
   result: string;
   unit: string;
   referenceRange: string;
-  flag: '' | 'low' | 'normal' | 'high';
-  modality: 'xray' | 'ultrasound' | 'ct' | 'mri' | 'other';
+  flag: LabFlag | '';
+  modality: ImagingModality;
   region: string;
   findings: string;
   procedure: string;
   notes: string;
   substance: string;
   reaction: string;
-  severity: 'mild' | 'moderate' | 'severe';
+  severity: AllergySeverity;
 };
+
+export type MedicationRow = { name: string; dosage: string; durationDays: string };
+
+export type ChoiceField = keyof Pick<RecordFormValues, 'flag' | 'modality' | 'severity'>;
+
+export type ChoiceOption = { value: string; label: string };
 
 export type Props = {
   open: boolean;
@@ -38,3 +52,5 @@ export type Props = {
 };
 
 export type RefinableField = 'text' | 'findings' | 'notes';
+
+export type Validation = true | string;

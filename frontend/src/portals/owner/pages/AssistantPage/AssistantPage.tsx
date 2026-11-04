@@ -10,7 +10,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import HistoryIcon from '@mui/icons-material/History';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/client';
-import type { ChatMessage, ChatReply } from './AssistantPage.types';
+import type { ChatMessage, ChatReply, Pending, Failure } from './AssistantPage.types';
 import { threadAfterAnswer, toChatMessage } from './chatMessages';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { DemoWarning } from '../../../../components/DemoWarning';
@@ -24,7 +24,7 @@ import { markScenarioStep } from '../../../../lib/scenarios';
 import { usePhone } from '../../../../lib/usePhone';
 import { AssistantHistory } from './AssistantHistory';
 import { ChatPanel } from './ChatPanel';
-import type { AssistantConversation } from '../../../../api/generated/portal';
+import { type AssistantConversation, type AssistantThread } from '../../../../api/generated/portal';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   listPetsOptions,
@@ -35,9 +35,7 @@ import {
   listAssistantConversationsOptions,
   listAssistantConversationsQueryKey,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { type AssistantThread } from '../../../../api/generated/portal';
 import { NO_REFRESH } from '../../../../api/queryClient';
-import type { Pending, Failure } from './AssistantPage.types';
 
 export function AssistantPage() {
   const { clinicSlug = '', conversationId: rawConversationId } = useParams();

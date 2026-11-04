@@ -22,7 +22,7 @@ import {
   handleGetAnalyticsInsights,
   handleListAllClinics,
 } from '../../../../api/generated/portal/msw.gen';
-import type { AskBody } from './AnalyticsPage.test.types';
+import type { AskBody, Reply } from './AnalyticsPage.test.types';
 
 function renderPage(route = '/admin/analytics') {
   return renderRoute(<AnalyticsPage />, { path: '/admin/analytics', route });
@@ -325,7 +325,7 @@ describe('AnalyticsPage', () => {
   });
 
   it('shows an error with retry and an empty line for the analysis', async () => {
-    let reply: 'fail' | 'empty' = 'fail';
+    let reply: Reply = 'fail';
     server.use(
       handleGetAnalyticsInsights(() =>
         reply === 'fail'

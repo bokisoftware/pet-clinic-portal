@@ -1,7 +1,6 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PriceListItemDto } from '../../../../api/generated/billing';
 import type { LetterheadBody, TemplateBody, TemplateResponse } from '../../../../api/generated/documents';
 import type { Clinic, Me, UpdateClinicBody } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
@@ -128,9 +127,9 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       }),
       handleGetPriceList(() => HttpResponse.json(priceList)),
       handleReplacePriceList(async ({ request }) => {
-        const body = (await request.json()) as { items: PriceListItemDto[] };
-        calls.prices.push(body.items);
-        return HttpResponse.json({ ...priceList, items: body.items });
+        const body = await request.json();
+        calls.prices.push(body.items ?? []);
+        return HttpResponse.json({ ...priceList, items: body.items ?? [] });
       }),
       handleChangePassword(async ({ request }) => {
         calls.passwords.push(await request.json());

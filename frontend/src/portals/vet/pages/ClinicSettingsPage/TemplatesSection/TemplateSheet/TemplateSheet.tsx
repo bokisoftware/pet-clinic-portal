@@ -12,7 +12,12 @@ import TextField from '@mui/material/TextField';
 import { SECTIONS } from './sections';
 import { FormSheet } from '../../../../../../components/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
-import type { TemplateKind, TemplateResponse } from '../../../../../../api/generated/documents';
+import {
+  type TemplateKind,
+  type TemplateResponse,
+  type TemplateBody,
+  type TemplatePatch,
+} from '../../../../../../api/generated/documents';
 import { useMutation } from '@tanstack/react-query';
 import {
   createTemplateMutation,
@@ -20,7 +25,6 @@ import {
 } from '../../../../../../api/generated/documents/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/documents/zod.gen';
-import { type TemplateBody, type TemplatePatch } from '../../../../../../api/generated/documents';
 import type { Props, Values } from './TemplateSheet.types';
 
 const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';

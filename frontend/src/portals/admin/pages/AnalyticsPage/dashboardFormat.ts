@@ -1,7 +1,7 @@
-import type { AnalyticsPeriod, Kpi } from '../../../../api/generated/portal';
-import type { ChangeTone } from './dashboardFormat.types';
+import { type AnalyticsPeriod, type Kpi, type PetSpecies } from '../../../../api/generated/portal';
+import type { ChangeTone, PeriodOption } from './dashboardFormat.types';
 
-export const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
+export const PERIODS: PeriodOption[] = [
   { value: '30d', label: '30 days' },
   { value: '90d', label: '90 days' },
   { value: '12m', label: '12 months' },
@@ -110,7 +110,7 @@ export function hourLabel(hour: number): string {
   return String(hour).padStart(2, '0');
 }
 
-export const SPECIES_LABEL: Record<string, string> = {
+export const SPECIES_LABEL: Record<PetSpecies, string> = {
   dog: 'Dogs',
   cat: 'Cats',
   rabbit: 'Rabbits',

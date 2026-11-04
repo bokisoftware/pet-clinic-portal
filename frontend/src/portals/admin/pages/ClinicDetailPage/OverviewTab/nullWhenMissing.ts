@@ -1,6 +1,7 @@
 import { ApiError } from '../../../../../api/client';
+import { type Loaded } from './nullWhenMissing.types';
 
-export async function nullWhenMissing<T>(load: () => Promise<{ data: T }>): Promise<T | null> {
+export async function nullWhenMissing<T>(load: () => Promise<Loaded<T>>): Promise<T | null> {
   try {
     return (await load()).data;
   } catch (error) {

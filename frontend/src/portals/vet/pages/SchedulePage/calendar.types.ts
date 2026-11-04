@@ -11,3 +11,5 @@ export type PlacedAppointment = {
   lane: number;
   lanes: number;
 };
+
+export type VisibleRange = { start: number; end: number };

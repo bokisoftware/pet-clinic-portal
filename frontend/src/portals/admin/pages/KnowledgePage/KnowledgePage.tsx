@@ -20,6 +20,7 @@ import {
   listAllClinicsOptions,
   listKnowledgeArticlesOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { ArticleStatusProps } from './KnowledgePage.types';
 
 const STATUS_OPTIONS = [
   { value: 'published', label: 'Published' },
@@ -34,7 +35,7 @@ function speciesText(article: KnowledgeArticle): string {
   return article.species?.length ? article.species.join(', ') : 'All species';
 }
 
-function ArticleStatus({ article }: { article: KnowledgeArticle }) {
+function ArticleStatus({ article }: ArticleStatusProps) {
   return (
     <Stack direction="row" className="article-status">
       <StatusDot

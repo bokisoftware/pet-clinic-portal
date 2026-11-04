@@ -1,5 +1,6 @@
 import { dateTimeFormat } from '../../../lib/regional';
 import type { HistoryGroup } from './historyGroups.types';
+import { type AssistantConversation } from '../../../api/generated/portal';
 
 const DAY_MS = 86_400_000;
 
@@ -12,7 +13,10 @@ function labelFor(updated: Date, startOfToday: number): string {
   return dateTimeFormat({ month: 'long', year: 'numeric' }).format(updated);
 }
 
-export function groupByAge<T extends { updatedAt: string }>(items: T[], now = new Date()): HistoryGroup<T>[] {
+export function groupByAge<T extends Pick<AssistantConversation, 'updatedAt'>>(
+  items: T[],
+  now = new Date(),
+): HistoryGroup<T>[] {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
   const groups: HistoryGroup<T>[] = [];

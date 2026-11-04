@@ -1,7 +1,7 @@
-import type { TourPortal } from '../../lib/tours.types';
+import { type Portal } from '../../api/generated/portal';
 
 export type Props = {
-  portal: TourPortal;
+  portal: Portal;
   phone: boolean;
   onMenu: (open: boolean) => void;
   onActive: (active: boolean) => void;

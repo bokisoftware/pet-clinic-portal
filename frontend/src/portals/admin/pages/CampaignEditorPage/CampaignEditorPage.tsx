@@ -10,8 +10,13 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
-import { ApiError, errorMessage } from '../../../../api/client';
-import type { AudienceFilter, CampaignResponse, TestSendResult } from '../../../../api/generated/campaigns';
+import { errorMessage, fieldErrorsOf } from '../../../../api/client';
+import {
+  type CampaignResponse,
+  type TestSendResult,
+  previewAudience,
+  previewCampaignAudience,
+} from '../../../../api/generated/campaigns';
 import { formatDateTime } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
@@ -62,8 +67,8 @@ import {
   updateCampaignMutation,
   getCampaignQueryKey,
 } from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
-import { previewAudience, previewCampaignAudience } from '../../../../api/generated/campaigns';
 import { NO_REFRESH } from '../../../../api/queryClient';
+import type { TextFieldName, CountedAudience } from './CampaignEditorPage.types';
 
 export const AUDIENCE_SYNC_MS = 500;
 
@@ -139,7 +144,7 @@ export function CampaignEditorPage() {
   const savedKey = data ? audienceKey(data.audience) : null;
   const audienceRef = useRef(formAudience);
   audienceRef.current = formAudience;
-  const [counted, setCounted] = useState<{ audience: AudienceFilter; key: string }>(() => ({
+  const [counted, setCounted] = useState<CountedAudience>(() => ({
     audience: formAudience,
     key: formKey,
   }));
@@ -220,17 +225,10 @@ export function CampaignEditorPage() {
   }
 
   function fail(error: unknown, fallback: string) {
-    if (error instanceof ApiError && Array.isArray(error.details)) {
-      const fields = fieldErrorsFrom(
-        error.details.filter(
-          (d): d is { path: string; message: string } =>
-            typeof d === 'object' && d !== null && 'path' in d && 'message' in d,
-        ),
-      );
-      if (Object.keys(fields).length > 0) {
-        setErrors((current) => ({ ...current, ...fields }));
-        return;
-      }
+    const fields = fieldErrorsFrom(fieldErrorsOf(error));
+    if (Object.keys(fields).length > 0) {
+      setErrors((current) => ({ ...current, ...fields }));
+      return;
     }
     setPageError(campaignErrorMessage(error, fallback));
   }
@@ -361,18 +359,13 @@ export function CampaignEditorPage() {
     return <Navigate to={`${base}/${toShortId(data.id)}`} replace />;
   }
 
-  function setText(key: 'name' | 'subject' | 'ctaLabel' | 'ctaUrl', value: string) {
+  function setText(key: TextFieldName, value: string) {
     const patch: Partial<CampaignFormValues> = {};
     patch[key] = value;
     set(patch);
   }
 
-  const field = (
-    key: 'name' | 'subject' | 'ctaLabel' | 'ctaUrl',
-    label: string,
-    maxLength: number,
-    placeholder?: string,
-  ) => (
+  const field = (key: TextFieldName, label: string, maxLength: number, placeholder?: string) => (
     <TextField
       label={label}
       value={values[key]}

@@ -13,8 +13,9 @@ import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
 import { PublicPage } from '../../components/PublicPage';
+import type { Step } from './DemoStartPage.types';
 
-const STEPS: { title: string; body: string }[] = [
+const STEPS: Step[] = [
   {
     title: 'You start as the vet',
     body: 'You are Dr. Mary Johnson, who runs the clinic. A short tour shows where everything is.',

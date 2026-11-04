@@ -1,16 +1,16 @@
-import { AppointmentStatus } from '../../../../../../api/generated/portal';
-import type { StatusCount, VetCount } from './activity.types';
+import { AppointmentStatus, type Appointment } from '../../../../../../api/generated/portal';
+import type { DateRange, StatusCount, VetCount } from './activity.types';
 
 export const STATUS_ORDER = Object.values(AppointmentStatus);
 
-export function countByStatus(items: readonly { status: AppointmentStatus }[]): StatusCount[] {
+export function countByStatus(items: readonly Pick<Appointment, 'status'>[]): StatusCount[] {
   return STATUS_ORDER.map((status) => ({
     status,
     count: items.filter((item) => item.status === status).length,
   })).filter((entry) => entry.count > 0);
 }
 
-export function countByVet(items: readonly { vetUserId: string; vetDisplayName: string }[]): VetCount[] {
+export function countByVet(items: readonly Pick<Appointment, 'vetUserId' | 'vetDisplayName'>[]): VetCount[] {
   const byVet = new Map<string, VetCount>();
   for (const item of items) {
     const entry = byVet.get(item.vetUserId) ?? {
@@ -24,7 +24,7 @@ export function countByVet(items: readonly { vetUserId: string; vetDisplayName: 
   return [...byVet.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-export function lastDaysRange(days: number, now: Date = new Date()): { from: string; to: string } {
+export function lastDaysRange(days: number, now: Date = new Date()): DateRange {
   const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
   return { from: from.toISOString(), to: now.toISOString() };
 }

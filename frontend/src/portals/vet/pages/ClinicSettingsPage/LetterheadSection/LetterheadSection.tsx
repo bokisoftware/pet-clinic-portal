@@ -20,14 +20,10 @@ import {
 } from '../../../../../api/generated/documents/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import { toObjectUrl } from '../../../../../lib/objectUrl';
-import type { Values, Props } from './LetterheadSection.types';
+import type { Values, Props, LetterheadField } from './LetterheadSection.types';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const FIELDS: {
-  name: Exclude<keyof Values, 'address' | 'accentColor' | 'footer'>;
-  label: string;
-  required?: boolean;
-}[] = [
+const FIELDS: LetterheadField[] = [
   { name: 'clinicName', label: 'Name on documents', required: true },
   { name: 'phone', label: 'Phone' },
   { name: 'email', label: 'Email' },

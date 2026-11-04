@@ -1,3 +1,3 @@
-import type { TourPortal } from '../../lib/tours.types';
+import { type Portal } from '../../api/generated/portal';
 
-export type Props = { portal: TourPortal };
+export type Props = { portal: Portal };

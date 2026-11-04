@@ -9,6 +9,7 @@ import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { RegisterPage } from '../RegisterPage';
 import { OwnerLoginPage } from './OwnerLoginPage';
 import { handleGetClinic, handleLogIn, handleRegisterOwner } from '../../api/generated/portal/msw.gen';
+import { type FieldError } from '../../api/generated/portal';
 
 function renderAt(route: string) {
   return renderRoute(null, {
@@ -21,7 +22,7 @@ function renderAt(route: string) {
   });
 }
 
-const errorBody = (code: string, message: string, details?: { path: string; message: string }[]) => ({
+const errorBody = (code: string, message: string, details?: FieldError[]) => ({
   error: { code, message, ...(details ? { details } : {}) },
 });
 

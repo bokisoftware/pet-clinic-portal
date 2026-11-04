@@ -2,9 +2,9 @@ import { ApiError } from '../api/client';
 import { CampaignStatus, type CampaignResponse } from '../api/generated/campaigns';
 import type { Me } from '../api/generated/portal';
 import type { Tone } from './status.types';
-import type { LinkTarget } from './campaigns.types';
+import type { LinkTarget, StatusLook } from './campaigns.types';
 
-const STATUS: Record<CampaignStatus, { label: string; tone: Tone }> = {
+const STATUS: Record<CampaignStatus, StatusLook> = {
   draft: { label: 'Draft', tone: 'neutral' },
   scheduled: { label: 'Scheduled', tone: 'warning' },
   sending: { label: 'Sending', tone: 'primary' },

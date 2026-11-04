@@ -6,8 +6,7 @@ import Typography from '@mui/material/Typography';
 import { Link, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { toShortId } from '../../../../lib/ids';
-import { describeAge, sexLabel } from '../../../../lib/pets';
-import { speciesLabel } from '../../../../lib/pets';
+import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetCard.types';
 
 export function PetCard({ pet }: Props) {

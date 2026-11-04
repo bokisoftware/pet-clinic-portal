@@ -4,13 +4,14 @@ import type {
   CreateCampaignRequest,
   UpdateCampaignRequest,
 } from '../../../../api/generated/campaigns';
-import { PetSpecies } from '../../../../api/generated/portal';
+import { PetSpecies, type FieldError } from '../../../../api/generated/portal';
 import type {
   TriState,
   CampaignFormValues,
   FieldKey,
   FieldErrors,
   AudienceValues,
+  ScheduleBounds,
 } from './campaignForm.types';
 
 const SPECIES_LABEL: Record<PetSpecies, string> = {
@@ -194,7 +195,7 @@ const SERVER_FIELDS: Record<string, FieldKey> = {
   scheduledAt: 'scheduledAt',
 };
 
-export function fieldErrorsFrom(details: { path: string; message: string }[]): FieldErrors {
+export function fieldErrorsFrom(details: FieldError[]): FieldErrors {
   const errors: FieldErrors = {};
   for (const detail of details) {
     const key = SERVER_FIELDS[detail.path];
@@ -211,7 +212,7 @@ export function localInput(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function scheduleBounds(now: Date): { min: string; max: string } {
+export function scheduleBounds(now: Date): ScheduleBounds {
   const max = new Date(now.getTime() + MAX_SCHEDULE_DAYS * 24 * 60 * 60 * 1000);
   return { min: localInput(now), max: localInput(max) };
 }

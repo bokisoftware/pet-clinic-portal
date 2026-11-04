@@ -2,9 +2,9 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { labelEvery, niceMax, ticks } from './chartScale';
 import { useElementWidth } from './useElementWidth';
-import type { Callback } from './useElementWidth.test.types';
+import type { Callback, FakeObserver } from './useElementWidth.test.types';
 
-const observers: { callback: Callback; disconnect: ReturnType<typeof vi.fn> }[] = [];
+const observers: FakeObserver[] = [];
 
 class FakeResizeObserver {
   disconnect = vi.fn();

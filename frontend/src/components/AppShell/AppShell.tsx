@@ -29,6 +29,7 @@ import { describeTodayHours } from '../../lib/clinic';
 import { regionalKey } from '../../lib/regional';
 import { usePhone } from '../../lib/usePhone';
 import type { Props } from './AppShell.types';
+import { type StaffRole } from '../../api/generated/portal';
 
 const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)';
 
@@ -53,11 +54,9 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
     void navigate(target, { replace: true });
   }
 
-  const otherRole = user?.roles.find(
-    (role): role is 'vet' | 'admin' => role !== user.role && role !== 'owner',
-  );
+  const otherRole = user?.roles.find((role): role is StaffRole => role !== user.role && role !== 'owner');
 
-  async function onSwitch(role: 'vet' | 'admin') {
+  async function onSwitch(role: StaffRole) {
     setSwitching(true);
     setSwitchError(null);
     try {

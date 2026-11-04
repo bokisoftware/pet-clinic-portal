@@ -6,9 +6,9 @@ import { ApiError } from '../api/client';
 import { SaveBarContext } from './saveBar';
 import type { SaveBarApi, SaveBarSection } from './saveBar.types';
 import { useSaveBarForm } from './saveBarForm';
-import type { Values } from './saveBarForm.test.types';
+import type { Values, ProfileFormProps } from './saveBarForm.test.types';
 
-function ProfileForm({ persist }: { persist: (values: Values) => Promise<void> }) {
+function ProfileForm({ persist }: ProfileFormProps) {
   const form = useForm<Values>({ defaultValues: { name: 'Mia', phone: '' } });
   useSaveBarForm('profile', form, persist);
   const { errors } = form.formState;

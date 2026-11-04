@@ -2,15 +2,16 @@ import './ThreadActions.css';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import type { ConversationDetail } from '../../../../../api/generated/portal';
+
 import { useAuth } from '../../../../../auth/useAuth';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   listClinicStaffOptions,
   updateConversationMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { Props } from './ThreadActions.types';
 
-export function ThreadActions({ detail }: { detail: ConversationDetail }) {
+export function ThreadActions({ detail }: Props) {
   const { user } = useAuth();
   const clinicSlug = user?.clinicSlug ?? '';
   const staff = useQuery({

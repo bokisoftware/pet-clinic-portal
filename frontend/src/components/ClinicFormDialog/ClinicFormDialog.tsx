@@ -11,7 +11,7 @@ import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zCreateClinicBody } from '../../api/generated/portal/zod.gen';
-import type { Day, HoursValue, ClinicFormValues, Props } from './ClinicFormDialog.types';
+import type { Day, HoursValue, ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 const DAY_LABEL: Record<Day, string> = {
@@ -104,12 +104,7 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
     }
   }
 
-  const text = (
-    name: 'slug' | 'name' | 'address' | 'timezone',
-    label: string,
-    testId: string,
-    disabled = false,
-  ) => (
+  const text = (name: TextFieldName, label: string, testId: string, disabled = false) => (
     <Controller
       name={name}
       control={form.control}

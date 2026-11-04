@@ -16,6 +16,7 @@ import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zSignUpClinicBody } from '../../api/generated/portal/zod.gen';
+import type { TextFieldExtra } from './SignupPage.types';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
@@ -57,11 +58,7 @@ export function SignupPage() {
     }
   }
 
-  const text = (
-    name: keyof SignUpClinicBody,
-    label: string,
-    extra: { type?: string; autoComplete?: string } = {},
-  ) => (
+  const text = (name: keyof SignUpClinicBody, label: string, extra: TextFieldExtra = {}) => (
     <Controller
       name={name}
       control={form.control}

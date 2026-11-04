@@ -16,9 +16,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
-import { formatCents } from '../../../../lib/format';
+import { formatCents, formatCalendarDate, formatDate } from '../../../../lib/format';
 import { errorMessage } from '../../../../api/client';
-import { formatCalendarDate, formatDate } from '../../../../lib/format';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { StatusDot } from '../../../../components/StatusDot';
 import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices';
@@ -30,7 +29,7 @@ import {
   removeInvoiceLineMutation,
   voidInvoiceMutation,
 } from '../../../../api/generated/billing/@tanstack/react-query.gen';
-import type { Props } from './InvoiceView.types';
+import type { DateFact, Props } from './InvoiceView.types';
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
   const isDraft = invoice.status === 'draft';
@@ -56,9 +55,7 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
     }
   }
 
-  const dates: { label: string; value: string }[] = [
-    { label: 'Service date', value: formatCalendarDate(invoice.serviceDate) },
-  ];
+  const dates: DateFact[] = [{ label: 'Service date', value: formatCalendarDate(invoice.serviceDate) }];
   if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) });
   if (invoice.paidAt) dates.push({ label: 'Paid', value: formatDate(invoice.paidAt) });
   if (invoice.voidedAt) dates.push({ label: 'Voided', value: formatDate(invoice.voidedAt) });

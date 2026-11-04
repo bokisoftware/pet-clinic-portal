@@ -7,8 +7,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Link, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { toShortId } from '../../../../lib/ids';
-import { describeAge } from '../../../../lib/pets';
-import { speciesLabel } from '../../../../lib/pets';
+import { describeAge, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetTile.types';
 
 export function PetTile({ pet }: Props) {

@@ -13,9 +13,8 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { formatCents } from '../../../../lib/format';
+import { formatCents, formatDate } from '../../../../lib/format';
 import type { InvoiceStatus, InvoiceSummaryResponse } from '../../../../api/generated/billing';
-import { formatDate } from '../../../../lib/format';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -32,8 +31,9 @@ import {
   listInvoicesOptions,
 } from '../../../../api/generated/billing/@tanstack/react-query.gen';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
+import type { StatusOption } from './BillingPage.types';
 
-const STATUSES: { value: InvoiceStatus; label: string; tone: Tone }[] = [
+const STATUSES: StatusOption[] = [
   { value: 'draft', label: 'Draft', tone: 'neutral' },
   { value: 'issued', label: 'Issued', tone: 'warning' },
   { value: 'paid', label: 'Paid', tone: 'success' },

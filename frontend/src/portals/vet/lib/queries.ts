@@ -1,5 +1,5 @@
 import type { AppointmentRisk } from '../../../api/generated/insights';
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, type QueryFunctionContext } from '@tanstack/react-query';
 import { listAppointmentRisksOptions } from '../../../api/generated/insights/@tanstack/react-query.gen';
 import { listInvoices, type InvoiceSummaryResponse } from '../../../api/generated/billing';
 import { listInvoicesQueryKey } from '../../../api/generated/billing/@tanstack/react-query.gen';
@@ -25,7 +25,7 @@ export function petInvoicesQuery(petId: string) {
   return {
     queryKey: [...listInvoicesQueryKey({ query }), 'allPages'] as const,
     enabled: petId !== '',
-    queryFn: async ({ signal }: { signal: AbortSignal }): Promise<InvoiceSummaryResponse[]> => {
+    queryFn: async ({ signal }: Pick<QueryFunctionContext, 'signal'>): Promise<InvoiceSummaryResponse[]> => {
       const items: InvoiceSummaryResponse[] = [];
       for (let page = 1; ; page += 1) {
         const { data } = await listInvoices({ query: { ...query, page }, signal });

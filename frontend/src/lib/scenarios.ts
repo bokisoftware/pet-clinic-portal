@@ -1,4 +1,4 @@
-import type { ScenarioStep, Scenario } from './scenarios.types';
+import type { ScenarioStep, Scenario, RouteTick } from './scenarios.types';
 
 export const SCENARIOS: Scenario[] = [
   {
@@ -80,7 +80,7 @@ export function scenarioHref(step: ScenarioStep, clinicSlug: string): string {
   return step.role === 'vet' ? `/clinic/${step.path}` : `/portal/${clinicSlug}/${step.path}`;
 }
 
-const ROUTE_TICKS: { pattern: RegExp; keys: string[] }[] = [
+const ROUTE_TICKS: RouteTick[] = [
   { pattern: /^\/clinic\/patients\/[^/]+/, keys: ['import.opened', 'insights.weight'] },
   { pattern: /^\/clinic\/today/, keys: ['insights.noshow'] },
   { pattern: /^\/portal\/[^/]+\/assistant/, keys: ['assistant.opened'] },

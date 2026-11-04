@@ -78,7 +78,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
         return HttpResponse.json({ count: 0 });
       }),
       handleSendMessage(async ({ request }) => {
-        const body = ((await request.json()) as { body: string }).body;
+        const body = (await request.json()).body;
         sent.push(body);
         current = { ...current, messages: [...current.messages, { ...clinicReply, body }] };
         return HttpResponse.json(current.messages, { status: 201 });
@@ -90,10 +90,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
         HttpResponse.json({ suggestions: ['Could you send a photo of the ear?'] }),
       ),
       handleUpdateConversation(async ({ request }) => {
-        const body = (await request.json()) as {
-          status?: 'open' | 'closed';
-          assignedVetUserId?: string | null;
-        };
+        const body = await request.json();
         patches.push(body);
         current = {
           ...current,

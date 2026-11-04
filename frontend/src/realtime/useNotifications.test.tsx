@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,6 +18,8 @@ import {
   handleMarkAllNotificationsRead,
   handleMarkNotificationRead,
 } from '../api/generated/portal/msw.gen';
+import type { InvalidateSpy, WrapperProps } from './useNotifications.test.types';
+import { type InvalidateQueryFilters } from '@tanstack/react-query';
 
 function notification(id: string, over: Partial<Notification> = {}): Notification {
   return {
@@ -42,14 +43,14 @@ function fire(event: string, payload?: unknown) {
 function setup() {
   const queryClient = createTestQueryClient();
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
-  const wrapper = ({ children }: { children: ReactNode }) => (
+  const wrapper = ({ children }: WrapperProps) => (
     <TestProviders queryClient={queryClient}>{children}</TestProviders>
   );
   return { queryClient, invalidate, ...renderHook(() => useNotifications(), { wrapper }) };
 }
 
-function invalidatedKeys(invalidate: { mock: { calls: unknown[][] } }) {
-  return invalidate.mock.calls.map((call) => (call[0] as { queryKey: unknown }).queryKey);
+function invalidatedKeys(invalidate: InvalidateSpy) {
+  return invalidate.mock.calls.map((call) => (call[0] as InvalidateQueryFilters).queryKey);
 }
 
 describe('useNotifications', () => {

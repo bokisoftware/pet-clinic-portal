@@ -7,3 +7,7 @@ export type Props = {
   label: string;
   testId: string;
 };
+
+export type PlotPoint = { x: number; y: number | null };
+
+export type Point = { x: number; y: number };

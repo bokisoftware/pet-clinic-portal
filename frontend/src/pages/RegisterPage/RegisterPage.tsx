@@ -17,9 +17,9 @@ import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zRegisterOwnerBody } from '../../api/generated/portal/zod.gen';
-import type { Values } from './RegisterPage.types';
+import type { Values, Field } from './RegisterPage.types';
 
-const FIELDS: { name: keyof Values; label: string; type: string; autoComplete: string; testId: string }[] = [
+const FIELDS: Field[] = [
   {
     name: 'displayName',
     label: 'Name',

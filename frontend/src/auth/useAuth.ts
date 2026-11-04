@@ -10,18 +10,16 @@ import {
   startDemo as requestDemo,
   switchDemoRole,
   switchRole as requestRole,
+  type ActivateAccountBody,
+  type DemoRole,
+  type LogInBody,
+  type RegisterOwnerBody,
+  type SignUpClinicBody,
+  type SwitchRoleBody,
 } from '../api/generated/portal';
 import { resetAiFallback } from '../lib/aiFallback';
 import { endSession, getAuthState, setSession, subscribeAuth } from './store';
-import type {
-  ActivateAccountBody,
-  DemoRole,
-  LogInBody,
-  RegisterOwnerBody,
-  Session,
-  SignUpClinicBody,
-  SwitchRoleBody,
-} from '../api/generated/portal';
+import type { SessionReply } from './useAuth.types';
 
 let bootstrapped = false;
 
@@ -37,7 +35,7 @@ export function useAuth() {
   const state = useSyncExternalStore(subscribeAuth, getAuthState, getAuthState);
   const queryClient = useQueryClient();
 
-  function start({ data }: { data: Session }) {
+  function start({ data }: SessionReply) {
     queryClient.clear();
     setSession(data.accessToken, data.user);
     return data.user;

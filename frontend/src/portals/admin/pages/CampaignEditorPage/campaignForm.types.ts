@@ -24,3 +24,5 @@ export type AudienceValues = Pick<
   CampaignFormValues,
   'species' | 'vaccinationDue' | 'noVisitForMonths' | 'upcomingAppointment'
 >;
+
+export type ScheduleBounds = { min: string; max: string };

@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiError } from '../../api/client';
-import { getFileContent, getFilePreview } from '../../api/generated/documents';
+import { getFileContent, getFilePreview, type FileResponse } from '../../api/generated/documents';
 import {
   deleteFileMutation,
   listAppointmentFilesOptions,
@@ -24,7 +24,6 @@ import { ErrorState } from '../ErrorState';
 import { FileTile } from '../FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
 import { LoadingState } from '../LoadingState';
-import type { FileResponse } from '../../api/generated/documents';
 import type { Props } from './FileGallery.types';
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;

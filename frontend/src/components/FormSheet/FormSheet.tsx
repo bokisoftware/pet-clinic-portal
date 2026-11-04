@@ -1,5 +1,5 @@
 import './FormSheet.css';
-import { forwardRef, useEffect, useRef, type ReactElement, type Ref } from 'react';
+import { forwardRef, useEffect, useRef, type Ref } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -9,18 +9,14 @@ import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Slide from '@mui/material/Slide';
-import type { TransitionProps } from '@mui/material/transitions';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import clsx from 'clsx';
 import { usePhone } from '../../lib/usePhone';
-import type { Props } from './FormSheet.types';
+import type { Props, SlideInProps } from './FormSheet.types';
 
 let sheetsOpened = 0;
 
-const SlideIn = forwardRef(function SlideIn(
-  props: TransitionProps & { children: ReactElement },
-  ref: Ref<unknown>,
-) {
+const SlideIn = forwardRef(function SlideIn(props: SlideInProps, ref: Ref<unknown>) {
   return <Slide direction="left" ref={ref} {...props} />;
 });
 

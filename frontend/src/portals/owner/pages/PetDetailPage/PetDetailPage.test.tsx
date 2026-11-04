@@ -28,6 +28,7 @@ import {
   handleReplacePetPhoto,
   handleUpdatePet,
 } from '../../../../api/generated/portal/msw.gen';
+import type { RecordedCall } from './PetDetailPage.test.types';
 
 function renderPet(id: string, search = '') {
   return renderRoute(null, {
@@ -49,7 +50,7 @@ function renderPet(id: string, search = '') {
 
 describe('owner PetDetailPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
-  let calls: { method: string; path: string; body?: unknown }[];
+  let calls: RecordedCall[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());

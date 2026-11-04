@@ -7,9 +7,9 @@ import { ApiError } from '../../api/client';
 import { useSaveBarForm } from '../../lib/saveBarForm';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { SaveBar } from '.';
-import type { Persist } from './SaveBar.test.types';
+import type { Persist, PageProps, NameSectionProps } from './SaveBar.test.types';
 
-function NameSection({ id, initial, persist }: { id: string; initial: string; persist: Persist }) {
+function NameSection({ id, initial, persist }: NameSectionProps) {
   const form = useForm({ defaultValues: { name: initial } });
   useSaveBarForm(id, form, persist);
   const { errors } = form.formState;
@@ -22,7 +22,7 @@ function NameSection({ id, initial, persist }: { id: string; initial: string; pe
   );
 }
 
-function Page({ profile, hours }: { profile: Persist; hours: Persist }) {
+function Page({ profile, hours }: PageProps) {
   const [showHours, setShowHours] = useState(true);
   return (
     <SaveBar>

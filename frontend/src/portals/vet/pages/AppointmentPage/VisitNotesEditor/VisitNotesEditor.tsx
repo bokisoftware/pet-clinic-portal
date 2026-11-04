@@ -14,7 +14,12 @@ import StopIcon from '@mui/icons-material/Stop';
 import clsx from 'clsx';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
-import type { NoteFormat, PetRecord, VisitData } from '../../../../../api/generated/portal';
+import {
+  type NoteFormat,
+  type PetRecord,
+  type VisitData,
+  refineNotes,
+} from '../../../../../api/generated/portal';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { appendSpeech, useDictation } from '../../../../../lib/useDictation';
 import type { Transcript } from '../../../../../lib/useDictation.types';
@@ -22,7 +27,6 @@ import {
   createRecordMutation,
   structureVisitNotesMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-import { refineNotes } from '../../../../../api/generated/portal';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Medication, Draft, Props } from './VisitNotesEditor.types';
 
@@ -106,11 +110,7 @@ export function VisitNotesEditor({ appointment }: Props) {
     if (!draft) return;
     setError(null);
     try {
-      const data: {
-        diagnosis: string;
-        medications: { name: string; dosage: string; durationDays?: number }[];
-        followUpAt?: string;
-      } = {
+      const data: VisitData = {
         diagnosis: draft.diagnosis.trim(),
         medications: draft.medications.map((m) =>
           m.durationDays

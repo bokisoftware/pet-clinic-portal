@@ -5,11 +5,11 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../charts/chartScale';
 import { useElementWidth } from '../../charts/useElementWidth';
-import type { Props } from './LineChart.types';
+import type { Props, Point, PlotPoint } from './LineChart.types';
 
-function segments(points: { x: number; y: number | null }[]): { x: number; y: number }[][] {
-  const out: { x: number; y: number }[][] = [];
-  let current: { x: number; y: number }[] = [];
+function segments(points: PlotPoint[]): Point[][] {
+  const out: Point[][] = [];
+  let current: Point[] = [];
   for (const point of points) {
     if (point.y === null) {
       if (current.length) out.push(current);

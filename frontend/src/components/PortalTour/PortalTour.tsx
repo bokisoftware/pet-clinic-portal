@@ -1,7 +1,7 @@
 import './PortalTour.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { saveDemoTutorial } from '../../api/generated/portal';
+import { saveDemoTutorial, type TutorialState } from '../../api/generated/portal';
 import {
   getDemoSessionOptions,
   getDemoSessionQueryKey,
@@ -39,7 +39,7 @@ export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
     if (phone) onMenu(step?.inMenu === true);
   }, [phone, step, onMenu]);
 
-  async function close(state: 'finished' | 'skipped') {
+  async function close(state: TutorialState) {
     setIndex(null);
     if (phone) onMenu(false);
     if (!demo) return;

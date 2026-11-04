@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Clinic } from '../../api/generated/portal';
+import { type Clinic, type Portal } from '../../api/generated/portal';
 
 export type NavItem = {
   to: string;
@@ -11,7 +11,7 @@ export type NavItem = {
 
 export type Props = {
   title: string;
-  portal: 'owner' | 'vet' | 'admin';
+  portal: Portal;
   nav: NavItem[];
   clinic?: Clinic | undefined;
 };

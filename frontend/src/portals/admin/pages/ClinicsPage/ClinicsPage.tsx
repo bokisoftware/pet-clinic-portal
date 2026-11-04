@@ -24,7 +24,7 @@ import {
   createClinicMutation,
   listClinicTeamOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import type { View } from './ClinicsPage.types';
+import type { View, ClinicStatusProps } from './ClinicsPage.types';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
@@ -44,15 +44,11 @@ function tabsFor(clinics: AdminClinic[] | undefined): TabItem<View>[] {
   ];
 }
 
-function hasId(value: unknown): value is { id: string } {
-  return typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string';
-}
-
 function clinicHref(clinic: Clinic): string {
   return `/admin/clinics/${toShortId(clinic.id)}`;
 }
 
-function ClinicStatus({ clinic }: { clinic: Clinic }) {
+function ClinicStatus({ clinic }: ClinicStatusProps) {
   return (
     <StatusDot
       label={clinic.isActive ? 'active' : 'inactive'}
@@ -202,7 +198,7 @@ export function ClinicsPage() {
         onClose={() => setCreating(false)}
         onSubmit={async (body) => {
           const created = await create.mutateAsync({ body });
-          if (hasId(created)) void navigate(`/admin/clinics/${toShortId(created.id)}`, { replace: true });
+          void navigate(`/admin/clinics/${toShortId(created.id)}`, { replace: true });
         }}
       />
     </section>

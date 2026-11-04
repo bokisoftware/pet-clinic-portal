@@ -25,20 +25,20 @@ import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { markRoute } from '../../lib/scenarios';
 import { requestTour } from '../../lib/tours';
-import type { TourPortal } from '../../lib/tours.types';
 import { EventsPanel } from '../EventsPanel';
 import { ScenariosPanel } from '../ScenariosPanel';
 import { usePhone } from '../../lib/usePhone';
-import type { DemoRole } from '../../api/generated/portal';
+import { type DemoRole, type Portal, type DemoSession } from '../../api/generated/portal';
+import { type SwitchLabel } from './DemoBanner.types';
 
 const SESSION_REFRESH_MS = 60 * 1000;
 
-const SWITCH_LABELS: Record<DemoRole, { full: string; short: string }> = {
+const SWITCH_LABELS: Record<DemoRole, SwitchLabel> = {
   owner: { full: 'View as pet owner', short: 'Owner' },
   vet: { full: 'View as vet', short: 'Vet' },
 };
 
-function aiLabel(session: { aiExhausted: boolean; aiCallsLeft: number } | undefined): string | null {
+function aiLabel(session: DemoSession | undefined): string | null {
   if (!session) return null;
   return session.aiExhausted ? 'AI used up' : `${session.aiCallsLeft} AI requests left`;
 }
@@ -86,7 +86,7 @@ export function DemoBanner() {
 
   if (!user?.demo) return null;
 
-  const portal: TourPortal = user.role;
+  const portal: Portal = user.role;
   const target: DemoRole = user.role === 'owner' ? 'vet' : 'owner';
   const ai = switchFailed ? 'Switching failed. Try again.' : aiLabel(session.data);
 

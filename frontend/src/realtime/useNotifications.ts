@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Notification, NotificationPage } from '../api/generated/portal';
+import { type NotificationPage, type UnreadNotificationCount } from '../api/generated/portal';
 import {
   getUnreadNotificationCountOptions,
   getUnreadNotificationCountQueryKey,
@@ -12,6 +12,7 @@ import {
 import { NO_REFRESH, refreshServerData } from '../api/queryClient';
 import { useAuth } from '../auth/useAuth';
 import { socket } from './socket';
+import type { NotificationPush } from './useNotifications.types';
 
 const LIST = { query: { limit: 20 } };
 
@@ -24,7 +25,7 @@ export function useNotifications() {
 
   useEffect(() => {
     if (!enabled) return;
-    const onNew = ({ notification }: { notification: Notification }) => {
+    const onNew = ({ notification }: NotificationPush) => {
       queryClient.setQueryData<NotificationPage>(listNotificationsQueryKey(LIST), (page) =>
         page
           ? { ...page, items: [notification, ...page.items.filter((n) => n.id !== notification.id)] }
@@ -35,7 +36,7 @@ export function useNotifications() {
         getUnreadNotificationCountQueryKey(),
       ]);
     };
-    const onCount = ({ count }: { count: number }) => {
+    const onCount = ({ count }: UnreadNotificationCount) => {
       queryClient.setQueryData(getUnreadNotificationCountQueryKey(), { count });
     };
     const onConnect = () => {

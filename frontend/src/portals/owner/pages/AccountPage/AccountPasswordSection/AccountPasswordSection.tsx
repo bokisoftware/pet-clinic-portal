@@ -9,7 +9,7 @@ import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useMutation } from '@tanstack/react-query';
 import { changePasswordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { setSession } from '../../../../../auth/store';
-import type { Errors } from './AccountPasswordSection.types';
+import type { Errors, PasswordResult } from './AccountPasswordSection.types';
 
 const MIN_LENGTH = 8;
 
@@ -22,7 +22,7 @@ export function AccountPasswordSection() {
   const [newPassword, setNewPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<Errors>({});
-  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [result, setResult] = useState<PasswordResult | null>(null);
   const canSubmit = Boolean(currentPassword && newPassword && confirm) && !change.isPending;
 
   async function submit(event: FormEvent) {

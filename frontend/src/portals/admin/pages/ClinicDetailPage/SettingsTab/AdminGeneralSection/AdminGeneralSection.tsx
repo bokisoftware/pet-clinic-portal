@@ -14,7 +14,7 @@ import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zUpdateClinicBody } from '../../../../../../api/generated/portal/zod.gen';
-import type { Props } from './AdminGeneralSection.types';
+import type { Props, TextFieldName } from './AdminGeneralSection.types';
 
 const TIME_ZONES = timeZones();
 
@@ -52,7 +52,7 @@ export function AdminGeneralSection({ clinic }: Props) {
 
   useSaveBarSection('general', { dirty: isDirty, save, discard: () => form.reset() });
 
-  const text = (name: 'name' | 'address', label: string, testId: string) => (
+  const text = (name: TextFieldName, label: string, testId: string) => (
     <Controller
       name={name}
       control={form.control}

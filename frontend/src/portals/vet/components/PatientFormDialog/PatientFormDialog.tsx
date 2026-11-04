@@ -20,11 +20,11 @@ import {
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/portal/zod.gen';
-import type { Props, NewClientOption, ClientOption } from './PatientFormDialog.types';
+import type { Props, NewClientOption, ClientOption, ClientField } from './PatientFormDialog.types';
 
 const EMPTY_CLIENT: AddClientBody = { displayName: '', email: '', phone: '' };
 
-const CLIENT_FIELDS: { name: keyof AddClientBody; label: string; type: string; testId: string }[] = [
+const CLIENT_FIELDS: ClientField[] = [
   { name: 'displayName', label: 'Client name', type: 'text', testId: 'client-name-input' },
   { name: 'email', label: 'Email', type: 'email', testId: 'client-email-input' },
   { name: 'phone', label: 'Phone', type: 'tel', testId: 'client-phone-input' },

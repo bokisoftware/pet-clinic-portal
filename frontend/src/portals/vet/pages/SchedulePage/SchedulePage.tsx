@@ -35,6 +35,7 @@ import {
   listClinicStaffOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { appointmentRisksQuery } from '../../lib/queries';
+import type { CalendarWindow } from './SchedulePage.types';
 
 export function localDateIso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -52,7 +53,7 @@ function weekStart(dateIso: string): string {
   return shiftDays(dateIso, -offset);
 }
 
-export function windowFor(view: View, dateIso: string): { from: string; to: string; days: string[] } {
+export function windowFor(view: View, dateIso: string): CalendarWindow {
   const start = view === 'day' ? dateIso : weekStart(dateIso);
   const count = view === 'day' ? 1 : 7;
   const days = Array.from({ length: count }, (_, i) => shiftDays(start, i));

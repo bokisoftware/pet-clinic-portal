@@ -8,7 +8,7 @@ import clsx from 'clsx';
 import { DAY_MS, formatDate, formatKg } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { cssVars } from '../../../../../lib/cssVars';
-import type { Props, PlotPoint } from './WeightTrendChart.types';
+import type { Props, PlotPoint, WeightPoint } from './WeightTrendChart.types';
 
 const HEIGHT = 200;
 const PAD = { top: 12, right: 12, bottom: 28, left: 44 };
@@ -100,7 +100,7 @@ export function WeightTrendChart({ trend }: Props) {
   const x = (time: number) =>
     PAD.left + (end === start ? innerWidth / 2 : ((time - start) / (end - start)) * innerWidth);
   const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight;
-  const path = (points: { time: number; kg: number }[]) =>
+  const path = (points: WeightPoint[]) =>
     points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.time).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
 
   const tickCount = width < 480 ? 3 : 5;

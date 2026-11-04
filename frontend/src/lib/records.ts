@@ -1,6 +1,6 @@
 import { formatCalendarDate, formatKg } from './format';
-import { RecordKind, type PetRecord } from '../api/generated/portal';
-import type { RecordCategory } from './records.types';
+import { RecordKind, type PetRecord, type LabFlag, type ImagingModality } from '../api/generated/portal';
+import { type RecordCategory, type Allergy } from './records.types';
 
 export const RECORD_KINDS = Object.values(RecordKind);
 
@@ -34,7 +34,7 @@ export function isCategoryId(value: unknown): value is RecordCategory['id'] {
   return RECORD_CATEGORIES.some((category) => category.id === value);
 }
 
-const MODALITY: Record<string, string> = {
+const MODALITY: Record<ImagingModality, string> = {
   xray: 'X-ray',
   ultrasound: 'Ultrasound',
   ct: 'CT',
@@ -58,7 +58,7 @@ export function describeRecord(record: Pick<PetRecord, 'kind' | 'data'>): string
     case 'lab':
       return 'test' in d ? `${d.test}: ${d.result}${d.unit ? ` ${d.unit}` : ''}` : '';
     case 'imaging':
-      return 'modality' in d ? `${MODALITY[d.modality] ?? 'Imaging'}, ${d.region}` : '';
+      return 'modality' in d ? `${MODALITY[d.modality]}, ${d.region}` : '';
     case 'procedure':
       return 'procedure' in d ? d.procedure : '';
     case 'allergy':
@@ -85,14 +85,14 @@ export function recordDetails(record: Pick<PetRecord, 'kind' | 'data'>): string[
   return [];
 }
 
-export function labFlag(record: Pick<PetRecord, 'kind' | 'data'>): 'low' | 'high' | null {
+export function labFlag(record: Pick<PetRecord, 'kind' | 'data'>): Extract<LabFlag, 'low' | 'high'> | null {
   const d = record.data;
   if (record.kind !== 'lab' || !('test' in d)) return null;
   return d.flag === 'low' || d.flag === 'high' ? d.flag : null;
 }
 
-export function allergiesOf(records: readonly PetRecord[]): { substance: string; severity: string }[] {
-  const seen = new Map<string, { substance: string; severity: string }>();
+export function allergiesOf(records: readonly PetRecord[]): Allergy[] {
+  const seen = new Map<string, Allergy>();
   for (const record of records) {
     const d = record.data;
     if (record.kind !== 'allergy' || !('substance' in d)) continue;

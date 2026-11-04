@@ -5,6 +5,7 @@ import type { SpeechRecognitionLike } from '../../../../../lib/useDictation.type
 import { renderWithProviders } from '../../../../../test-utils/render';
 import { appointment } from '../../../../../test-utils/vet-fixtures';
 import { toDraft, VisitNotesEditor } from './VisitNotesEditor';
+import type { TranscriptPart } from './VisitNotesEditor.test.types';
 
 class StubRecognition implements SpeechRecognitionLike {
   static instances: StubRecognition[] = [];
@@ -27,7 +28,7 @@ class StubRecognition implements SpeechRecognitionLike {
     this.onend?.();
   }
 
-  speak(parts: { text: string; isFinal: boolean }[]) {
+  speak(parts: TranscriptPart[]) {
     const results = parts.map((part) => ({ isFinal: part.isFinal, length: 1, 0: { transcript: part.text } }));
     this.onresult?.({ resultIndex: 0, results: { ...results, length: results.length } });
   }

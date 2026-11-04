@@ -25,7 +25,7 @@ import {
   wholePercent,
 } from '../dashboardFormat';
 import { KpiTile } from '../KpiTile';
-import type { Props } from './DashboardView.types';
+import type { Props, BusiestHour } from './DashboardView.types';
 
 const TILE_SKELETONS = 7;
 const CHART_SKELETONS = 4;
@@ -93,7 +93,7 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
   ];
   const species = dashboard.speciesMix.items.map((item) => ({
     key: item.species,
-    label: SPECIES_LABEL[item.species] ?? item.species,
+    label: SPECIES_LABEL[item.species],
     count: item.count,
     share: item.share,
   }));
@@ -109,7 +109,7 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
     : [];
   const noShowRate = dashboard.kpis.find((kpi) => kpi.id === 'no_show_rate')?.value;
   const newPatientTotal = patients.buckets.reduce((sum, b) => sum + b.count, 0);
-  const busiestHour = times.byHour.reduce<{ hour: number; count: number } | null>(
+  const busiestHour = times.byHour.reduce<BusiestHour | null>(
     (top, h) => (top === null || h.count > top.count ? h : top),
     null,
   );

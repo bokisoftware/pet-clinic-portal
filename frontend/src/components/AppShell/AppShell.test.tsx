@@ -26,13 +26,14 @@ import {
   handleSwitchDemoRole,
   handleSwitchRole,
 } from '../../api/generated/portal/msw.gen';
+import type { Props } from './AppShell.test.types';
 
 const nav: NavItem[] = [
   { to: '/clinic/today', label: 'Today', testId: 'nav-today', icon: <span>T</span> },
   { to: '/clinic/patients', label: 'Patients', testId: 'nav-patients', icon: <span>P</span> },
 ];
 
-function renderShell(props: { withClinic?: boolean; route?: string } = {}) {
+function renderShell(props: Props = {}) {
   return renderRoute(null, {
     route: props.route ?? '/clinic/today',
     routes: [
