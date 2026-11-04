@@ -61,7 +61,7 @@ lines() {
   for f in scripts/*.sh; do lines "$f" '^[[:space:]]*#' | grep -v "^$f:1:#!"; done
   for f in backend/Dockerfile frontend/Dockerfile e2e/Dockerfile; do lines "$f" '^[[:space:]]*#' | grep -v ':# syntax='; done
   for f in docker-compose*.yml; do lines "$f" '(^|[[:space:]])#'; done
-  for f in services/billing/src/Billing.Api/Dockerfile services/campaigns/src/Campaigns.Api/Dockerfile services/insights/Dockerfile services/documents/Dockerfile; do lines "$f" '^[[:space:]]*#' | grep -v ':# syntax='; done
+  for f in services/billing/Dockerfile services/campaigns/Dockerfile services/insights/Dockerfile services/documents/Dockerfile; do lines "$f" '^[[:space:]]*#' | grep -v ':# syntax='; done
   for f in deploy/podman/*.sh; do lines "$f" '^[[:space:]]*#' | grep -v "^$f:1:#!"; done
   find deploy contracts -name '*.yaml' -o -name '*.yml' -o -name '*.env' -o -name '*.example' | while read -r f; do lines "$f" '(^|[[:space:]])#'; done
   for f in Makefile .env.example backend/.env.example frontend/nginx.conf; do lines "$f" '^[[:space:]]*#'; done

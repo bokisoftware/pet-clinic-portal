@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>PetPortal.Billing.Contracts</PackageId>
+    <Description>HTTP DTOs and published integration events of the billing service.</Description>
+  </PropertyGroup>
+</Project>

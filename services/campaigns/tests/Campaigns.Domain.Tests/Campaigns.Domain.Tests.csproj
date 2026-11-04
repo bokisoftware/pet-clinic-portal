@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Campaigns.Domain/Campaigns.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -8,7 +8,8 @@
 3. Run the gates locally before pushing: `make check`, and `make test-int` when you touched the
    api's data access, `make test-e2e` when you touched a page. Services and tools have their own:
    `make -C services/insights check`, `make -C services/documents check`,
-   `cd services/billing && ./coverage.sh`, `cd services/campaigns && ./coverage.sh`, `make seedgen-check`, `make meddata-check`.
+   `cd services/billing && ./coverage.sh`, `cd services/campaigns && ./coverage.sh` (layout in
+   `docs/services-structure.md`), `make seedgen-check`, `make meddata-check`.
 4. Open a pull request.
    `make coverage` checks the line minimums of every package and `make test-e2e-platform` runs the
    whole platform end to end.

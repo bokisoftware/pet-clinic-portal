@@ -5,6 +5,25 @@ invoices from the api's Kafka events, publishes its own invoice events through a
 serves an HTTP API under `/api/billing`. It has its own Postgres database (`billing`) and
 reads no other service's data.
 
+## Layout
+
+Five projects under `src/` and one test project per layer under `tests/`, laid out as described in
+[docs/services-structure.md](../../docs/services-structure.md). Build settings, package versions,
+the SDK pin and the analyzer rules are shared with campaigns from `services/`. The Kafka consumer, outbox
+relay, migrator, health, telemetry and JWT code comes from `services/building-blocks`.
+
+| Project | Holds |
+|---|---|
+| `Billing.Domain` | invoices, payments, price lists, billable records, clinic value objects; no references |
+| `Billing.Contracts` | the HTTP DTOs and the published `petportal.invoice.*` events (`InvoiceEventData`, `InvoiceEvents`); no references |
+| `Billing.Application` | use cases by feature (invoices, price lists, billable records, appointments, scheduling, summaries), repository interfaces, the consumed appointment and record events |
+| `Billing.Infrastructure` | EF Core (`Persistence/`), the messaging topology (`Messaging/`), hosted workers, health checks |
+| `Billing.Api` | minimal API endpoints, JWT auth, ProblemDetails mapping, OpenTelemetry setup, `Program.cs` |
+
+`Billing.ArchitectureTests` (the shared rules of `PetPortal.BuildingBlocks.Testing`) fails when a project references a layer the rule does not allow, a
+unit-test project references more than the project it tests, a file declares more than one
+top-level type, or a source file has a comment.
+
 ## What it does
 
 - Consumes `petportal.appointments` and `petportal.records` (consumer group `billing`,
@@ -71,7 +90,7 @@ reads no other service's data.
 ## Run
 
 ```sh
-docker build -t pet-portal-billing:dev -f src/Billing.Api/Dockerfile .
+docker build -t pet-portal-billing:dev -f billing/Dockerfile ..
 docker run --rm --network pet-portal_default -p 8080:8080 \
   -e ConnectionStrings__Billing="Host=db;Database=billing;Username=pet_portal;Password=pet_portal" \
   -e Kafka__BootstrapServers=kafka:9092 \
@@ -85,11 +104,14 @@ success (Kafka down is still healthy, the database is not). On start the service
 database if it is missing and applies the migrations, retrying until Postgres answers. The Kafka consumer and relay retry
 with backoff until the broker is reachable; the HTTP API works meanwhile.
 
-The `pet-portal_default` network is the compose stack's, where `db` and `kafka` resolve. On the
-host: `dotnet run --project src/Billing.Api` with the same settings as environment variables,
-pointed at the stack's published ports
-(`Host=localhost;Port=7410;Database=billing;Username=pet_portal;Password=pet_portal`,
-`Kafka__BootstrapServers=localhost:7411`).
+The image is built with `services/` as the context, so the shared build files are in it. The
+`pet-portal_default` network is the compose stack's, where `db` and `kafka` resolve.
+
+On the host, `JWT_SECRET=... dotnet run --project src/Billing.Api` starts the `http` launch profile
+on http://localhost:7441 in the Development environment: `appsettings.Development.json` points it
+at a `billing_dev` database on the stack's Postgres (port 7410). Kafka is left at its default on
+purpose; set `Kafka__BootstrapServers=localhost:7411` and a separate `Kafka__ConsumerGroupId` only
+if a second billing should publish real invoice events next to the stack's.
 
 ## Configuration
 
@@ -174,9 +196,13 @@ dotnet test
 ```
 
 Integration tests start Postgres and Kafka with Testcontainers, so Docker must be running.
-`coverage.sh` prints line, branch and method coverage of `Billing.Api` (migrations excluded)
-and fails below `MIN_LINE_COVERAGE` (default 90). A unit test parses every `.cs` file under
-`src/` and `tests/` and fails on any comment.
+Only `Billing.Api.IntegrationTests` needs Docker; the other test projects run without it.
+`coverage.sh` prints line, branch and method coverage of the five `Billing.*` projects
+(migrations excluded) and fails below `MIN_LINE_COVERAGE` (default 90).
+
+`openapi.json` is written by `dotnet build` of `Billing.Api` (Microsoft.Extensions.ApiDescription.Server);
+an integration test fails when it differs from the document the service serves. Then `make client`
+regenerates `frontend/src/api/billing.generated.ts`.
 
 New migrations: `./add-migration.sh <Name>` (runs `dotnet ef` and strips the generated
 comments).

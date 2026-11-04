@@ -153,8 +153,8 @@ services:
 
   billing:
     build:
-      context: ./services/billing
-      dockerfile: src/Billing.Api/Dockerfile
+      context: ./services
+      dockerfile: billing/Dockerfile
     profiles: [platform]
     <<: *backend-env
     environment:
@@ -176,8 +176,8 @@ services:
 
   campaigns:
     build:
-      context: ./services/campaigns
-      dockerfile: src/Campaigns.Api/Dockerfile
+      context: ./services
+      dockerfile: campaigns/Dockerfile
     profiles: [platform]
     <<: *backend-env
     environment:

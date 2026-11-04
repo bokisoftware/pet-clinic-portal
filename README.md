@@ -27,8 +27,8 @@ show how the seams are cut and tested, not because the load demands them.
 |---|---|
 | TypeScript api | `backend/src/app.ts` (wiring), `backend/src/services/appointments.service.ts`, `backend/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
-| .NET billing | `services/billing/src/Billing.Api/Application/Handlers/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs` |
-| .NET campaigns | `services/campaigns/src/Campaigns.Api/Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
+| .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs`, [docs/services-structure.md](docs/services-structure.md) |
+| .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
 | Python documents | `services/documents/README.md` and its PDF rendering |
 | AI | `backend/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
@@ -394,12 +394,15 @@ latest file. Contains public sector information licensed under the Open Governme
 | `make test-e2e-layout` | the geometry gate alone: every page and overlay at desktop and phone size with normal and 10% larger fonts; fails when anything sticks out of its card, dialog, menu or the screen, or text is cut off while its row has room |
 | `make serve-app` | rebuild and restart only the api and web of the serve stack with the same switches as `make serve` |
 | `make hooks` | point git at `.githooks`, whose pre-push runs `make check` and `make test-e2e-layout` |
-| `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, billing 90%, campaigns 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
+| `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, .NET building blocks 85%, billing 90%, campaigns 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
 | `make seedgen-check` / `make meddata-check` | ruff, mypy and pytest for the two Python tools |
 | `make ui-tour` | screenshots of every page of the running dev stack at 1440 and 390 px; fails on console errors |
 
 Billing: `cd services/billing && ./coverage.sh` (xUnit, Testcontainers Postgres and Kafka).
 Campaigns: `cd services/campaigns && ./coverage.sh` (xUnit, Testcontainers Postgres, Kafka and Mailpit).
+Building blocks: `cd services/building-blocks && ./coverage.sh` (the shared .NET code, measured over every .NET test).
+All .NET projects in one go: `cd services && dotnet test services.slnx`; only the
+`*.Api.IntegrationTests` projects need Docker.
 Insights: `make -C services/insights check` (ruff, mypy --strict, pytest with Testcontainers).
 Documents: `make -C services/documents check` (same tools; PDF tests need Pango on the host, which
 the image ships).
@@ -418,13 +421,13 @@ Run `make help` for the full list.
 | `make down` / `make logs` | stop everything; follow both apis and both web apps |
 | `make reset` | drop the databases and Kafka, migrate, seed |
 | `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration |
-| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, campaigns, insights and documents (`make -C services/insights openapi`, `make -C services/documents openapi` or `make campaigns-openapi` first after changing that service) |
+| `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, campaigns, insights and documents (`make -C services/insights openapi`, `make -C services/documents openapi` or `make dotnet-openapi` first after changing that service) |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
 | `make demo-reset` / `make demo-assets` | the demo reset (`make mail-clear`, `make reset`, then `make serve`, which seeds the campaigns); render the sample referral letter offered for records import |
 | `make seed-campaigns` | seed the demo campaigns into the running campaigns service (`make up` and `make serve` run it; clinics that already have campaigns are skipped) |
 | `make mail` / `make mail-clear` | print the Mailpit UI address; delete every message in Mailpit (with `MAILPIT_UI_AUTH` when set) |
-| `make campaigns-openapi` | rewrite `services/campaigns/openapi.json` from the service (needs the .NET 10 SDK and Docker) |
+| `make dotnet-openapi` | rewrite `services/billing/openapi.json` and `services/campaigns/openapi.json` (`dotnet build` generates them; needs the .NET 10 SDK) |
 | `make seedgen` / `make meddata` | regenerate the seed data; rebuild the medication list |
 | `make lock` / `make clean-deps` | regenerate lockfiles; drop the `node_modules` volumes after a lockfile change |
 

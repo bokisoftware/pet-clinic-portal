@@ -9,6 +9,25 @@ catches it and shows it to the operator in its own UI. The service never reads m
 not know Mailpit exists. Design: ADR 0026; spec: `docs/plans/campaigns.md`; environments, the SMTP
 settings, switching to a real provider and troubleshooting: [`docs/email.md`](../../docs/email.md).
 
+## Layout
+
+Five projects under `src/` and one test project per layer under `tests/`, laid out as described in
+[docs/services-structure.md](../../docs/services-structure.md). Build settings, package versions,
+the SDK pin and the analyzer rules are shared with billing from `services/`. The Kafka consumer, outbox
+relay, migrator, health, telemetry and JWT code comes from `services/building-blocks`.
+
+| Project | Holds |
+|---|---|
+| `Campaigns.Domain` | campaigns, audience filters, deliveries and their events, unsubscribes; no references |
+| `Campaigns.Contracts` | the HTTP DTOs and the published `petportal.campaign.*` events (`CampaignMessageData`, `CampaignSentData`, `CampaignEvents`); no references |
+| `Campaigns.Application` | use cases by feature (campaigns, deliveries, tracking, mail, seeding), repository and query interfaces, the consumed appointment, invoice and notification events |
+| `Campaigns.Infrastructure` | EF Core (`Persistence/`), the messaging topology (`Messaging/`), the api directory client and service tokens, MailKit, hosted workers, health checks |
+| `Campaigns.Api` | minimal API endpoints, JWT auth, ProblemDetails mapping, OpenTelemetry setup, `Program.cs` |
+
+`Campaigns.ArchitectureTests` (the shared rules of `PetPortal.BuildingBlocks.Testing`) fails when a project references a layer the rule does not allow, a
+unit-test project references more than the project it tests, a file declares more than one
+top-level type, or a source file has a comment.
+
 ## What it does
 
 - **Campaigns** belong to one clinic: name, audience filter, channels (in-app, email), subject,
@@ -71,7 +90,7 @@ settings, switching to a real provider and troubleshooting: [`docs/email.md`](..
   from `tools/seedgen`) from standard input and, holding the dispatcher's lock, creates for each
   clinic without campaigns the planned sent, scheduled and draft campaigns. Sent ones resolve their
   audience through the api, mail every recipient now and record deliveries, events, opens, clicks,
-  in-app reads and unsubscribes with times backdated to the planned send (`Application/Seeding`).
+  in-app reads and unsubscribes with times backdated to the planned send (`Campaigns.Application/Seeding`).
   `make seed-campaigns` runs it in the running container; more in `docs/email.md`.
 
 ## Who can do what
@@ -119,7 +138,7 @@ Schemas and examples: `contracts/events/`; the unit tests validate produced even
 ## Run
 
 ```sh
-docker build -t pet-portal-campaigns:dev -f src/Campaigns.Api/Dockerfile .
+docker build -t pet-portal-campaigns:dev -f campaigns/Dockerfile ..
 docker run --rm --network pet-portal_default -p 8082:8080 \
   -e ConnectionStrings__Campaigns="Host=db;Database=campaigns;Username=pet_portal;Password=pet_portal" \
   -e Kafka__BootstrapServers=kafka:9092 \
@@ -135,6 +154,12 @@ resolve; `http://localhost:7400` is the stack's web (`WEB_PORT`). The image list
 non-root user; `dotnet Campaigns.Api.dll --health` is its
 `HEALTHCHECK`. On start it creates the database if missing and applies the migrations, retrying
 until Postgres answers. The consumer, relay and dispatcher retry with back-off.
+
+On the host, `JWT_SECRET=... dotnet run --project src/Campaigns.Api` starts the `http` launch
+profile on http://localhost:7442 in the Development environment: a `campaigns_dev` database on the
+stack's Postgres (7410), the dev api on 7402 for audiences and contacts, and the stack's Mailpit SMTP
+on 7421. Kafka stays at its default, so this instance publishes no campaign events next to the
+stack's.
 
 ## Configuration
 
@@ -174,11 +199,10 @@ through Mailpit's SMTP and check what arrived through Mailpit's HTTP API from th
 replace the api with an in-memory directory; the unit tests check the SMTP login against a small
 in-process SMTP server; the api's side of the contract is tested in
 `backend/test/integration/campaigns.test.ts`. `coverage.sh` fails below `MIN_LINE_COVERAGE`
-(default 90). A unit test fails on any comment in `src/` or `tests/`.
+(default 90). Only `Campaigns.Api.IntegrationTests` needs Docker.
 
-`openapi.json` is checked by an integration test against the document the service serves;
-`UPDATE_OPENAPI=1 dotnet test tests/Campaigns.IntegrationTests --filter OpenApi_document` (or
-`make campaigns-openapi` from the root) rewrites it, then `make client` regenerates
+`openapi.json` is written by `dotnet build` of `Campaigns.Api`; an integration test fails when it
+differs from the document the service serves. Then `make client` regenerates
 `frontend/src/api/campaigns.generated.ts`.
 
 New migrations: `./add-migration.sh <Name>`.

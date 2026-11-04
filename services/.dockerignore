@@ -1,4 +1,12 @@
 *
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!.editorconfig
+!building-blocks/src
+!billing/src
+!billing/demo-billing.json
+!campaigns/src
 !shared/pyproject.toml
 !shared/src
 !insights/pyproject.toml
@@ -7,4 +15,6 @@
 !documents/pyproject.toml
 !documents/uv.lock
 !documents/src
+**/bin
+**/obj
 **/__pycache__

@@ -32,7 +32,7 @@ MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)
 .PHONY: help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
-        coverage demo-reset seed-campaigns seed-documents seed-report mail mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
+        coverage demo-reset seed-campaigns seed-documents seed-report mail mail-clear dotnet-openapi demo-assets seedgen seedgen-check meddata meddata-check \
         kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
@@ -170,9 +170,10 @@ ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px in
 	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-7401} -e TOUR_AI=$${TOUR_AI:-0} \
 		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
 
-coverage: ## coverage with enforced minimums for every package (billing and campaigns need the .NET 10 SDK, insights and documents need uv)
+coverage: ## coverage with enforced minimums for every package (the .NET building blocks, billing and campaigns need the .NET 10 SDK and Docker, insights and documents need uv)
 	$(COMPOSE_TEST) --profile test run --rm backend-test pnpm test:coverage
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm test:coverage
+	cd services/building-blocks && MIN_LINE_COVERAGE=85 ./coverage.sh
 	cd services/billing && MIN_LINE_COVERAGE=90 ./coverage.sh
 	cd services/campaigns && MIN_LINE_COVERAGE=90 ./coverage.sh
 	$(MAKE) -C services/insights check
@@ -206,8 +207,8 @@ mail: ## print the address of the Mailpit UI, where every email the stack sends 
 mail-clear: ## delete every message in Mailpit (DELETE /api/v1/messages, with MAILPIT_UI_AUTH when set); a no-op when Mailpit is not running
 	-curl -fsS $${MAILPIT_UI_AUTH:+-u "$$MAILPIT_UI_AUTH"} -X DELETE $(MAILPIT_URL)/api/v1/messages && echo
 
-campaigns-openapi: ## write services/campaigns/openapi.json from the document the service serves in its integration test host (needs the .NET 10 SDK and Docker)
-	cd services/campaigns && UPDATE_OPENAPI=1 dotnet test tests/Campaigns.IntegrationTests --filter OpenApi_document
+dotnet-openapi: ## rewrite services/billing/openapi.json and services/campaigns/openapi.json (dotnet build generates them; needs the .NET 10 SDK)
+	cd services && dotnet build services.slnx
 
 demo-assets: ## render the sample referral letter the demo offers for records import
 	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
@@ -293,8 +294,8 @@ kube-down: ## delete the kind cluster
 podman-images: ## build the runtime images with podman as petportal/<name>:local
 	podman build --target runtime -t petportal/api:local backend
 	podman build --target runtime -t petportal/web:local frontend
-	podman build -t petportal/billing:local -f services/billing/src/Billing.Api/Dockerfile services/billing
-	podman build -t petportal/campaigns:local -f services/campaigns/src/Campaigns.Api/Dockerfile services/campaigns
+	podman build -t petportal/billing:local -f services/billing/Dockerfile services
+	podman build -t petportal/campaigns:local -f services/campaigns/Dockerfile services
 	podman build -t petportal/insights:local -f services/insights/Dockerfile services
 	podman build -t petportal/documents:local -f services/documents/Dockerfile services
 

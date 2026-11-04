@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Billing.Api/Billing.Api.csproj" />
+    <Project Path="src/Billing.Application/Billing.Application.csproj" />
+    <Project Path="src/Billing.Contracts/Billing.Contracts.csproj" />
+    <Project Path="src/Billing.Domain/Billing.Domain.csproj" />
+    <Project Path="src/Billing.Infrastructure/Billing.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Billing.Api.IntegrationTests/Billing.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Billing.Api.Tests/Billing.Api.Tests.csproj" />
+    <Project Path="tests/Billing.Application.Tests/Billing.Application.Tests.csproj" />
+    <Project Path="tests/Billing.ArchitectureTests/Billing.ArchitectureTests.csproj" />
+    <Project Path="tests/Billing.Domain.Tests/Billing.Domain.Tests.csproj" />
+    <Project Path="tests/Billing.Infrastructure.Tests/Billing.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Project Path="../building-blocks/tests/PetPortal.BuildingBlocks.Testing/PetPortal.BuildingBlocks.Testing.csproj" />
+</Solution>

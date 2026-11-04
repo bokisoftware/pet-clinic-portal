@@ -7,8 +7,8 @@ results_dir="TestResults/coverage"
 
 rm -rf "$results_dir"
 dotnet tool restore >/dev/null
-dotnet test Campaigns.sln \
-  --settings coverage.runsettings \
+dotnet test Campaigns.slnx -m:4 \
+  --settings ../coverage.runsettings \
   --collect:"XPlat Code Coverage" \
   --results-directory "$results_dir"
 dotnet reportgenerator \

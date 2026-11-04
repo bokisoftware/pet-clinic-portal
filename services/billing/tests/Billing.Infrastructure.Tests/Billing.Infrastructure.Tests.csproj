@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Billing.Infrastructure/Billing.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Billing.Domain.Tests/Support/TestInvoices.cs" Link="Support/TestInvoices.cs" />
+    <Compile Include="../../../building-blocks/tests/PetPortal.BuildingBlocks.Infrastructure.Tests/Support/ActivityRecorder.cs" Link="Support/ActivityRecorder.cs" />
+  </ItemGroup>
+</Project>

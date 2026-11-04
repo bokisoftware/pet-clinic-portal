@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Campaigns.Api/Campaigns.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Campaigns.Infrastructure.Tests/Support/StubHandler.cs" Link="Support/StubHandler.cs" />
+  </ItemGroup>
+</Project>

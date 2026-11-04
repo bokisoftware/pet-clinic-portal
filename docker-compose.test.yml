@@ -157,8 +157,8 @@ services:
 
   billing-e2e:
     build:
-      context: ./services/billing
-      dockerfile: src/Billing.Api/Dockerfile
+      context: ./services
+      dockerfile: billing/Dockerfile
     environment:
       JWT_SECRET: test-secret-test-secret-test-secret
       ConnectionStrings__Billing: Host=db-test;Database=billing;Username=pet_portal;Password=pet_portal
@@ -192,8 +192,8 @@ services:
 
   campaigns-e2e:
     build:
-      context: ./services/campaigns
-      dockerfile: src/Campaigns.Api/Dockerfile
+      context: ./services
+      dockerfile: campaigns/Dockerfile
     environment:
       JWT_SECRET: test-secret-test-secret-test-secret
       ConnectionStrings__Campaigns: Host=db-test;Database=campaigns;Username=pet_portal;Password=pet_portal
