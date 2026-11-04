@@ -15,6 +15,7 @@ import type { Config } from './common/config.js';
 import { registerDemoGuard } from './common/demo-guard.js';
 import { createErrorTracker, type ErrorTracker } from './common/error-tracking.js';
 import { createErrorHandler, errorMessage, notFoundHandler } from './common/errors.js';
+import { hoistNamedSchemas } from './common/openapi.js';
 import { InsightsHttpClient, type ClinicInsightsSource } from './common/insights-client.js';
 import { buildLoggerOptions, createLogger } from './common/logger.js';
 import { registerMetrics } from './common/metrics.js';
@@ -39,6 +40,7 @@ import { conversationsController } from './controllers/conversations.controller.
 import { demoController } from './controllers/demo.controller.js';
 import { internalController } from './controllers/internal.controller.js';
 import { medicationsController } from './controllers/medications.controller.js';
+import { metaController } from './controllers/meta.controller.js';
 import { notificationsController } from './controllers/notifications.controller.js';
 import { patientsController } from './controllers/patients.controller.js';
 import { petsController } from './controllers/pets.controller.js';
@@ -95,6 +97,7 @@ import { BriefingService } from './services/briefing.service.js';
 import { CampaignsService } from './services/campaigns.service.js';
 import { ClientsService } from './services/clients.service.js';
 import { ClinicsService } from './services/clinics.service.js';
+import { DemoAccountsService } from './services/demo-accounts.service.js';
 import { DemoService } from './services/demo.service.js';
 import { MedicationsService } from './services/medications.service.js';
 import { MessagingService } from './services/messaging.service.js';
@@ -128,6 +131,7 @@ export type Repos = {
 
 export type Services = {
   demo: DemoService;
+  demoAccounts: DemoAccountsService;
   aiBudget: AiBudgetService;
   auth: AuthService;
   clinics: ClinicsService;
@@ -249,6 +253,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   );
   const services: Services = {
     demo,
+    demoAccounts: new DemoAccountsService(config.demoAccounts),
     aiBudget,
     auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock, repos.rateLimits, {
       demoSessions: demo,
@@ -434,6 +439,10 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
         securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
       },
     },
+    transformObject: (documentObject) =>
+      'openapiObject' in documentObject
+        ? hoistNamedSchemas(documentObject.openapiObject)
+        : documentObject.swaggerObject,
   });
   await app.register(swaggerUi, { routePrefix: '/api/docs' });
 
@@ -474,7 +483,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   };
   app.get(
     '/api/v1/health',
-    { schema: { tags: ['health'], response: { 200: HealthResponse } } },
+    { schema: { operationId: 'getHealth', tags: ['health'], response: { 200: HealthResponse } } },
     healthHandler,
   );
   app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);
@@ -490,6 +499,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(
     demoController({
       demo: deps.services.demo,
+      accounts: deps.services.demoAccounts,
       budget: deps.services.aiBudget,
       auth: deps.services.auth,
       tokens: deps.tokens,
@@ -499,6 +509,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     }),
     { prefix: '/api/v1/demo' },
   );
+  await app.register(metaController(), { prefix: '/api/v1/meta' });
   await app.register(authController(deps.services.auth, deps.tokens, opts.config.cookieSecure), {
     prefix: '/api/v1',
   });

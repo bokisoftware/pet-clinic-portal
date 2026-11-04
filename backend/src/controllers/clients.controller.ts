@@ -28,6 +28,7 @@ export function clientsController(service: ClientsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('vet', 'admin'),
         schema: {
+          operationId: 'listClients',
           tags: ['clients'],
           summary: 'Pet owners of a clinic (vet: own clinic; admin: ?clinicId required)',
           ...secured,
@@ -43,6 +44,7 @@ export function clientsController(service: ClientsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'addClient',
           tags: ['clients'],
           summary: 'Add a pet owner to my clinic; they get portal access through an invite link',
           ...secured,
@@ -59,6 +61,7 @@ export function clientsController(service: ClientsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'createClientInvite',
           tags: ['clients'],
           summary: 'A one-time portal invite link for a client without portal access (valid 7 days)',
           ...secured,

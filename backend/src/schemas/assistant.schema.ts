@@ -1,28 +1,38 @@
 import { Type } from '@sinclair/typebox';
-import { DateTimeOut, Id } from './common.schema.js';
+import { UrgencySchema } from './appointments.schema.js';
+import { DateTimeOut, Id, StringEnum } from './common.schema.js';
 
-export const AskBody = Type.Object({
-  question: Type.String({ minLength: 1, maxLength: 1000, pattern: '\\S' }),
-  conversationId: Type.Optional(Id),
-});
+export const AskBody = Type.Object(
+  {
+    question: Type.String({ minLength: 1, maxLength: 1000, pattern: '\\S' }),
+    conversationId: Type.Optional(Id),
+  },
+  { title: 'AskAssistantBody' },
+);
 
 export const CitationSchema = Type.Object(
   { recordId: Type.Optional(Id), articleId: Type.Optional(Id), label: Type.String() },
-  { $id: 'Citation' },
+  { title: 'Citation' },
 );
 
-const SuggestedAppointmentSchema = Type.Object({
-  urgency: Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')]),
-  durationMinutes: Type.Integer(),
-});
+const SuggestedAppointmentSchema = Type.Object(
+  {
+    urgency: UrgencySchema,
+    durationMinutes: Type.Integer(),
+  },
+  { title: 'SuggestedAppointment' },
+);
 
-export const AskResponse = Type.Object({
-  conversationId: Id,
-  title: Type.String(),
-  answer: Type.String(),
-  citations: Type.Array(CitationSchema),
-  suggestedAppointment: Type.Optional(SuggestedAppointmentSchema),
-});
+export const AskResponse = Type.Object(
+  {
+    conversationId: Id,
+    title: Type.String(),
+    answer: Type.String(),
+    citations: Type.Array(CitationSchema),
+    suggestedAppointment: Type.Optional(SuggestedAppointmentSchema),
+  },
+  { title: 'AssistantAnswer' },
+);
 
 export const AssistantConversationSchema = Type.Object(
   {
@@ -33,26 +43,29 @@ export const AssistantConversationSchema = Type.Object(
     createdAt: DateTimeOut,
     updatedAt: DateTimeOut,
   },
-  { $id: 'AssistantConversation' },
+  { title: 'AssistantConversation' },
 );
 
 export const AssistantMessageSchema = Type.Object(
   {
     id: Id,
-    role: Type.Union([Type.Literal('user'), Type.Literal('assistant')]),
+    role: StringEnum(['user', 'assistant'], { title: 'AssistantMessageRole' }),
     content: Type.String(),
     citations: Type.Array(CitationSchema),
     suggestedAppointment: Type.Optional(SuggestedAppointmentSchema),
     createdAt: DateTimeOut,
   },
-  { $id: 'AssistantMessage' },
+  { title: 'AssistantMessage' },
 );
 
 export const AssistantConversationListResponse = Type.Array(AssistantConversationSchema);
 
-export const AssistantThreadResponse = Type.Object({
-  conversation: AssistantConversationSchema,
-  messages: Type.Array(AssistantMessageSchema),
-});
+export const AssistantThreadResponse = Type.Object(
+  {
+    conversation: AssistantConversationSchema,
+    messages: Type.Array(AssistantMessageSchema),
+  },
+  { title: 'AssistantThread' },
+);
 
 export const AssistantConversationsQuery = Type.Object({ petId: Type.Optional(Id) });

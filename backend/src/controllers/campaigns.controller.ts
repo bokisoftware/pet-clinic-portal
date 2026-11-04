@@ -11,6 +11,7 @@ export function campaignsController(service: CampaignsService): FastifyPluginAsy
       {
         preHandler: requireRole('admin', 'vet'),
         schema: {
+          operationId: 'draftCampaign',
           tags: ['campaigns'],
           summary: 'Draft a campaign with AI from a one-line goal (administrators and clinic managers)',
           ...secured,

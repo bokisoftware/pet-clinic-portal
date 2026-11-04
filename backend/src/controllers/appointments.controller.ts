@@ -13,6 +13,7 @@ import {
   SynopsisResponse,
 } from '../schemas/appointments.schema.js';
 import { errorResponses, IdParams, secured } from '../schemas/common.schema.js';
+import { withExplainable } from '../schemas/records.schema.js';
 import type { AppointmentDetail, AppointmentsService, Brief } from '../services/appointments.service.js';
 
 function toResponse(view: AppointmentDetail) {
@@ -40,7 +41,7 @@ function toResponse(view: AppointmentDetail) {
 }
 
 function toBrief(b: Brief) {
-  return { ...b, appointment: toResponse(b.appointment) };
+  return { ...b, appointment: toResponse(b.appointment), lastRecords: b.lastRecords.map(withExplainable) };
 }
 
 export function appointmentsController(service: AppointmentsService): FastifyPluginAsyncTypebox {
@@ -50,6 +51,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'getAppointmentBrief',
           tags: ['appointments'],
           summary:
             'Pre-visit brief (vet of the clinic): reason, triage, last records, due vaccinations, weight trend',
@@ -66,6 +68,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'getAppointmentSynopsis',
           tags: ['appointments'],
           summary:
             "Pre-visit synopsis of the patient's history, written by the local model (vet of the clinic)",
@@ -82,6 +85,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'draftHomeCare',
           tags: ['appointments'],
           summary:
             'Draft owner-facing home-care instructions from the records of a completed visit (vet of the clinic)',
@@ -98,6 +102,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'getAppointmentPrep',
           tags: ['appointments'],
           summary:
             'How to prepare for the visit, written by the model and cached for a day (owner: own pets; vet)',
@@ -114,6 +119,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'listAppointments',
           tags: ['appointments'],
           summary: 'Appointments (owner: own pets; vet: own clinic, ?mine; admin: ?clinicId + filters)',
           ...secured,
@@ -133,6 +139,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'createAppointment',
           tags: ['appointments'],
           summary: 'Book an appointment (owner: own pet, requested; vet: a patient of the clinic, confirmed)',
           ...secured,
@@ -149,6 +156,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'getAppointment',
           tags: ['appointments'],
           summary: 'One appointment',
           ...secured,
@@ -166,6 +174,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('vet', 'admin'),
         schema: {
+          operationId: 'confirmAppointment',
           tags: ['appointments'],
           summary: 'requested → confirmed (vet of the clinic, admin)',
           ...secured,
@@ -183,6 +192,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'cancelAppointment',
           tags: ['appointments'],
           summary: 'Cancel (owner: own, ≥2h before; vet/admin: always, with a reason)',
           ...secured,
@@ -203,6 +213,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'completeAppointment',
           tags: ['appointments'],
           summary: 'confirmed → completed (assigned vet)',
           ...secured,
@@ -218,6 +229,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       {
         preHandler: requireRole('vet', 'admin'),
         schema: {
+          operationId: 'markAppointmentNoShow',
           tags: ['appointments'],
           summary: 'confirmed → no_show (vet of the clinic, admin)',
           ...secured,

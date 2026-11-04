@@ -15,6 +15,8 @@ import type { RecordsRepo } from '../domain/repositories/records.repository.js';
 import type { Pet } from '../domain/schema/pets.js';
 import type { RecordRow } from '../domain/schema/records.js';
 import {
+  EXPLAINABLE_RECORD_KINDS,
+  OWNER_RECORD_KINDS,
   RECORD_DATA_SCHEMAS,
   VisitData,
   type RecordKind,
@@ -24,8 +26,8 @@ import type { NotificationsService } from './notifications.service.js';
 
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown };
 
-export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(['weight', 'medication', 'note', 'allergy']);
-export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set(['lab', 'imaging', 'visit']);
+export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(OWNER_RECORD_KINDS);
+export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set(EXPLAINABLE_RECORD_KINDS);
 
 export class RecordsService {
   private readonly agent: RecordsAgent;

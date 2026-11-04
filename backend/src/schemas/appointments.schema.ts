@@ -1,20 +1,13 @@
 import { Type } from '@sinclair/typebox';
-import { AdminClinicId, DateTime, DateTimeOut, Id, Nullable } from './common.schema.js';
+import { AdminClinicId, DateTime, DateTimeOut, Id, Nullable, StringEnum } from './common.schema.js';
 import { RecordResponse } from './records.schema.js';
 
-export const AppointmentStatusSchema = Type.Union([
-  Type.Literal('requested'),
-  Type.Literal('confirmed'),
-  Type.Literal('completed'),
-  Type.Literal('cancelled'),
-  Type.Literal('no_show'),
-]);
+export const AppointmentStatusSchema = StringEnum(
+  ['requested', 'confirmed', 'completed', 'cancelled', 'no_show'],
+  { title: 'AppointmentStatus' },
+);
 
-export const UrgencySchema = Type.Union([
-  Type.Literal('routine'),
-  Type.Literal('soon'),
-  Type.Literal('urgent'),
-]);
+export const UrgencySchema = StringEnum(['routine', 'soon', 'urgent'], { title: 'Urgency' });
 
 export const AppointmentResponse = Type.Object(
   {
@@ -37,22 +30,28 @@ export const AppointmentResponse = Type.Object(
     ownerDisplayName: Type.String(),
     vetDisplayName: Type.String(),
   },
-  { $id: 'Appointment' },
+  { title: 'Appointment' },
 );
 
 export const AppointmentListResponse = Type.Array(AppointmentResponse);
 
-export const CreateAppointmentBody = Type.Object({
-  petId: Id,
-  vetUserId: Id,
-  startsAt: DateTime,
-  durationMinutes: Type.Integer(),
-  reason: Type.String({ minLength: 1, maxLength: 500 }),
-});
+export const CreateAppointmentBody = Type.Object(
+  {
+    petId: Id,
+    vetUserId: Id,
+    startsAt: DateTime,
+    durationMinutes: Type.Integer({ description: 'One of the appointmentDurations of GET /api/v1/meta' }),
+    reason: Type.String({ minLength: 1, maxLength: 500 }),
+  },
+  { title: 'CreateAppointmentBody' },
+);
 
-export const CancelAppointmentBody = Type.Object({
-  reason: Type.Optional(Type.String({ maxLength: 500 })),
-});
+export const CancelAppointmentBody = Type.Object(
+  {
+    reason: Type.Optional(Type.String({ maxLength: 500 })),
+  },
+  { title: 'CancelAppointmentBody' },
+);
 
 export const AppointmentsQuery = Type.Object({
   clinicId: AdminClinicId,
@@ -67,27 +66,38 @@ export const AppointmentQuery = Type.Object({
   clinicId: AdminClinicId,
 });
 
-export const BriefResponse = Type.Object({
-  appointment: AppointmentResponse,
-  reason: Type.String(),
-  triageNote: Nullable(Type.String()),
-  urgency: Nullable(UrgencySchema),
-  lastRecords: Type.Array(RecordResponse),
-  dueVaccinations: Type.Array(
-    Type.Object({ recordId: Id, vaccine: Type.String(), nextDueAt: Type.String(), overdue: Type.Boolean() }),
-  ),
-  lastWeight: Nullable(
-    Type.Object({
-      kg: Type.Number(),
-      occurredAt: DateTimeOut,
-      trend: Nullable(Type.Union([Type.Literal('up'), Type.Literal('down'), Type.Literal('stable')])),
-      deltaKg: Nullable(Type.Number()),
-    }),
-  ),
-});
+export const WeightTrendDirection = StringEnum(['up', 'down', 'stable'], { title: 'WeightTrendDirection' });
 
-export const SynopsisResponse = Type.Object({ lines: Type.Array(Type.String()) });
+export const BriefResponse = Type.Object(
+  {
+    appointment: AppointmentResponse,
+    reason: Type.String(),
+    triageNote: Nullable(Type.String()),
+    urgency: Nullable(UrgencySchema),
+    lastRecords: Type.Array(RecordResponse),
+    dueVaccinations: Type.Array(
+      Type.Object(
+        { recordId: Id, vaccine: Type.String(), nextDueAt: Type.String(), overdue: Type.Boolean() },
+        { title: 'DueVaccination' },
+      ),
+    ),
+    lastWeight: Nullable(
+      Type.Object(
+        {
+          kg: Type.Number(),
+          occurredAt: DateTimeOut,
+          trend: Nullable(WeightTrendDirection),
+          deltaKg: Nullable(Type.Number()),
+        },
+        { title: 'LastWeight' },
+      ),
+    ),
+  },
+  { title: 'AppointmentBrief' },
+);
 
-export const HomeCareDraftResponse = Type.Object({ text: Type.String() });
+export const SynopsisResponse = Type.Object({ lines: Type.Array(Type.String()) }, { title: 'Synopsis' });
 
-export const PrepResponse = Type.Object({ lines: Type.Array(Type.String()) });
+export const HomeCareDraftResponse = Type.Object({ text: Type.String() }, { title: 'HomeCareDraft' });
+
+export const PrepResponse = Type.Object({ lines: Type.Array(Type.String()) }, { title: 'VisitPrep' });

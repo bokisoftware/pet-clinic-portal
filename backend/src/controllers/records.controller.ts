@@ -12,6 +12,7 @@ import {
   RefinedNotesResponse,
   StructureNotesBody,
   VisitData,
+  withExplainable,
 } from '../schemas/records.schema.js';
 import type { RecordsService } from '../services/records.service.js';
 
@@ -22,6 +23,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'listPetRecords',
           tags: ['records'],
           summary: "A pet's records, newest first (owner: own; vet: same clinic; admin: ?clinicId)",
           ...secured,
@@ -30,7 +32,10 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
           response: { 200: RecordListResponse, ...errorResponses(400, 401, 403, 404) },
         },
       },
-      async (request) => service.listForPet(request.user, request.params.id, request.query.clinicId),
+      async (request) =>
+        (await service.listForPet(request.user, request.params.id, request.query.clinicId)).map(
+          withExplainable,
+        ),
     );
 
     app.post(
@@ -38,6 +43,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'createRecord',
           tags: ['records'],
           summary: 'Add a record (owner: weight/medication/note; vet: every kind)',
           ...secured,
@@ -47,7 +53,9 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
         },
       },
       async (request, reply) =>
-        reply.status(201).send(await service.create(request.user, request.params.id, request.body)),
+        reply
+          .status(201)
+          .send(withExplainable(await service.create(request.user, request.params.id, request.body))),
     );
 
     app.post(
@@ -55,6 +63,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'structureVisitNotes',
           tags: ['records'],
           summary: 'Turn raw visit notes into a structured visit draft (vet, same clinic); nothing is saved',
           ...secured,
@@ -71,6 +80,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'refineNotes',
           tags: ['records'],
           summary:
             "Rewrite a vet's quick notes as a clean clinical note, prose or SOAP (vet, same clinic); nothing is saved",
@@ -95,6 +105,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'getRecordExplanation',
           tags: ['records'],
           summary:
             'A plain-language explanation of one lab, imaging, visit, medication or allergy record (same readers as the pet; cached per record)',
@@ -119,6 +130,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'getRecord',
           tags: ['records'],
           summary: 'One record (same readers as its pet)',
           ...secured,
@@ -127,7 +139,8 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
           response: { 200: RecordResponse, ...errorResponses(400, 401, 403, 404) },
         },
       },
-      async (request) => service.getById(request.user, request.params.id, request.query.clinicId),
+      async (request) =>
+        withExplainable(await service.getById(request.user, request.params.id, request.query.clinicId)),
     );
   };
 }

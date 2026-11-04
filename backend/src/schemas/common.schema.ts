@@ -1,4 +1,20 @@
-import { Type, type TSchema } from '@sinclair/typebox';
+import { Kind, Type, TypeRegistry, type SchemaOptions, type TSchema, type TUnsafe } from '@sinclair/typebox';
+
+const STRING_ENUM = 'StringEnum';
+
+if (!TypeRegistry.Has(STRING_ENUM)) {
+  TypeRegistry.Set<{ enum: readonly string[] }>(
+    STRING_ENUM,
+    (schema, value) => typeof value === 'string' && schema.enum.includes(value),
+  );
+}
+
+export function StringEnum<const T extends readonly string[]>(
+  values: T,
+  options: SchemaOptions & { title: string },
+): TUnsafe<T[number]> {
+  return Type.Unsafe<T[number]>({ ...options, [Kind]: STRING_ENUM, type: 'string', enum: [...values] });
+}
 
 export const Id = Type.String({ format: 'uuid' });
 
@@ -24,7 +40,10 @@ export function Nullable<T extends TSchema>(schema: T) {
   return Type.Union([schema, Type.Null()]);
 }
 
-export const FieldErrorSchema = Type.Object({ path: Type.String(), message: Type.String() });
+export const FieldErrorSchema = Type.Object(
+  { path: Type.String(), message: Type.String() },
+  { title: 'FieldError' },
+);
 
 export const ErrorResponse = Type.Object(
   {
@@ -34,15 +53,18 @@ export const ErrorResponse = Type.Object(
       details: Type.Optional(Type.Array(FieldErrorSchema)),
     }),
   },
-  { $id: 'ErrorResponse' },
+  { title: 'ErrorResponse' },
 );
 
 export const NoBody = Type.Unsafe<undefined>({ type: 'null' });
 
-export const HealthResponse = Type.Object({
-  status: Type.Literal('ok'),
-  db: Type.Union([Type.Literal('ok'), Type.Literal('fail')]),
-});
+export const HealthResponse = Type.Object(
+  {
+    status: Type.Literal('ok'),
+    db: StringEnum(['ok', 'fail'], { title: 'DatabaseHealth' }),
+  },
+  { title: 'Health' },
+);
 
 export const secured = { security: [{ bearerAuth: [] }] };
 

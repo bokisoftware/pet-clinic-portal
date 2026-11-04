@@ -20,6 +20,7 @@ export function internalController(
       {
         preHandler: requireService,
         schema: {
+          operationId: 'selectCampaignAudience',
           tags: ['internal'],
           summary:
             'The active owners of a clinic that a campaign audience filter selects (service token only)',
@@ -36,6 +37,7 @@ export function internalController(
       {
         preHandler: requireService,
         schema: {
+          operationId: 'getUserContact',
           tags: ['internal'],
           summary: 'Email, name, role, clinic and manager flag of one user (service token only)',
           ...secured,
@@ -51,6 +53,7 @@ export function internalController(
       {
         preHandler: requireService,
         schema: {
+          operationId: 'getReportData',
           tags: ['internal'],
           summary:
             'Everything a visit report needs: the appointment, clinic, pet, owner, vet and that day’s records (service token only)',

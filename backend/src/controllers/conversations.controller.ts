@@ -65,6 +65,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'listConversations',
           tags: ['messages'],
           summary: "Conversations (owner: own; vet: the clinic's inbox, ?mine for assigned to me)",
           ...secured,
@@ -81,6 +82,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'getUnreadConversationCount',
           tags: ['messages'],
           summary: 'How many conversations have messages I have not read',
           ...secured,
@@ -95,6 +97,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'startConversation',
           tags: ['messages'],
           summary: 'Start a conversation (owner: with the clinic; vet: with a client, ownerId required)',
           ...secured,
@@ -117,6 +120,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'getConversation',
           tags: ['messages'],
           summary: 'One conversation with its messages',
           ...secured,
@@ -139,6 +143,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'sendMessage',
           tags: ['messages'],
           summary: 'Reply in a conversation; a closed conversation opens again',
           ...secured,
@@ -158,6 +163,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'sendImage',
           tags: ['messages'],
           consumes: ['multipart/form-data'],
           summary:
@@ -180,6 +186,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'getMessageAttachment',
           tags: ['messages'],
           summary: 'The image of a message',
           ...secured,
@@ -202,6 +209,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'markConversationRead',
           tags: ['messages'],
           summary: 'Mark a conversation read up to now',
           ...secured,
@@ -220,6 +228,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'updateConversation',
           tags: ['messages'],
           summary: 'Close, reopen or assign a conversation (clinic staff)',
           ...secured,
@@ -237,6 +246,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'draftConversationReply',
           tags: ['messages'],
           summary:
             "Draft a reply with the local model from the thread and the pet's records; nothing is sent",
@@ -253,6 +263,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       {
         preHandler: requireRole('owner', 'vet'),
         schema: {
+          operationId: 'suggestQuickReplies',
           tags: ['messages'],
           summary:
             'Up to three short replies the local model suggests for whoever is viewing the thread; nothing is sent',

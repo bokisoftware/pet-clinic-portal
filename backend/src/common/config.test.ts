@@ -81,4 +81,13 @@ describe('parseConfig', () => {
       }).errorTracking,
     ).toEqual({ dsn: 'https://key@errors.example.com/1', environment: 'demo', release: 'api@abc123' });
   });
+  it('offers the demo accounts by default and the admin one only when asked', () => {
+    expect(parseConfig(base).demoAccounts).toEqual({ enabled: true, admin: false });
+    expect(parseConfig({ ...base, DEMO_ACCOUNTS: 'false', DEMO_ADMIN_ACCOUNT: 'true' }).demoAccounts).toEqual(
+      {
+        enabled: false,
+        admin: true,
+      },
+    );
+  });
 });

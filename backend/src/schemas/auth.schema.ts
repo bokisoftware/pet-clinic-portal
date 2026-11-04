@@ -1,33 +1,43 @@
 import { Type } from '@sinclair/typebox';
-import { ClinicSlug, Id, Nullable } from './common.schema.js';
+import { ClinicSlug, Id, Nullable, StringEnum } from './common.schema.js';
 
-export const RoleSchema = Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]);
+export const RoleSchema = StringEnum(['owner', 'vet', 'admin'], { title: 'Role' });
 
-export const RegisterBody = Type.Object({
-  clinicSlug: ClinicSlug,
-  email: Type.String({ format: 'email', maxLength: 254 }),
-  password: Type.String({ minLength: 8, maxLength: 128 }),
-  displayName: Type.String({ minLength: 1, maxLength: 120 }),
-  phone: Type.String({ minLength: 3, maxLength: 40 }),
-});
+export const RegisterBody = Type.Object(
+  {
+    clinicSlug: ClinicSlug,
+    email: Type.String({ format: 'email', maxLength: 254 }),
+    password: Type.String({ minLength: 8, maxLength: 128 }),
+    displayName: Type.String({ minLength: 1, maxLength: 120 }),
+    phone: Type.String({ minLength: 3, maxLength: 40 }),
+  },
+  { title: 'RegisterOwnerBody' },
+);
 
-export const SignupBody = Type.Object({
-  clinicName: Type.String({ minLength: 2, maxLength: 120 }),
-  address: Type.String({ minLength: 1, maxLength: 200 }),
-  timezone: Type.String({ minLength: 1, maxLength: 64 }),
-  displayName: Type.String({ minLength: 1, maxLength: 120 }),
-  email: Type.String({ format: 'email', maxLength: 254 }),
-  password: Type.String({ minLength: 8, maxLength: 128 }),
-});
+export const SignupBody = Type.Object(
+  {
+    clinicName: Type.String({ minLength: 2, maxLength: 120 }),
+    address: Type.String({ minLength: 1, maxLength: 200 }),
+    timezone: Type.String({ minLength: 1, maxLength: 64 }),
+    displayName: Type.String({ minLength: 1, maxLength: 120 }),
+    email: Type.String({ format: 'email', maxLength: 254 }),
+    password: Type.String({ minLength: 8, maxLength: 128 }),
+  },
+  { title: 'SignUpClinicBody' },
+);
 
-const DateOrderSchema = Type.Union([Type.Literal('dmy'), Type.Literal('mdy'), Type.Literal('ymd')]);
-const HourCycleSchema = Type.Union([Type.Literal('h12'), Type.Literal('h23')]);
+const DateOrderSchema = StringEnum(['dmy', 'mdy', 'ymd'], { title: 'DateOrder' });
+const HourCycleSchema = StringEnum(['h12', 'h23'], { title: 'HourCycle' });
+const StaffRoleSchema = StringEnum(['vet', 'admin'], { title: 'StaffRole' });
 
-export const PreferencesSchema = Type.Object({
-  timeZone: Nullable(Type.String()),
-  dateOrder: Nullable(DateOrderSchema),
-  hourCycle: Nullable(HourCycleSchema),
-});
+export const PreferencesSchema = Type.Object(
+  {
+    timeZone: Nullable(Type.String()),
+    dateOrder: Nullable(DateOrderSchema),
+    hourCycle: Nullable(HourCycleSchema),
+  },
+  { title: 'Preferences' },
+);
 
 export const UpdateProfileBody = Type.Object(
   {
@@ -40,33 +50,45 @@ export const UpdateProfileBody = Type.Object(
           dateOrder: Type.Optional(Nullable(DateOrderSchema)),
           hourCycle: Type.Optional(Nullable(HourCycleSchema)),
         },
-        { minProperties: 1 },
+        { minProperties: 1, title: 'PreferencesPatch' },
       ),
     ),
   },
-  { minProperties: 1 },
+  { minProperties: 1, title: 'UpdateMeBody' },
 );
 
-export const ChangePasswordBody = Type.Object({
-  currentPassword: Type.String({ minLength: 1, maxLength: 128 }),
-  newPassword: Type.String({ minLength: 8, maxLength: 128 }),
-});
+export const ChangePasswordBody = Type.Object(
+  {
+    currentPassword: Type.String({ minLength: 1, maxLength: 128 }),
+    newPassword: Type.String({ minLength: 8, maxLength: 128 }),
+  },
+  { title: 'ChangePasswordBody' },
+);
 
-export const ActivateBody = Type.Object({
-  token: Type.String({ minLength: 20, maxLength: 100 }),
-  password: Type.String({ minLength: 8, maxLength: 128 }),
-});
+export const ActivateBody = Type.Object(
+  {
+    token: Type.String({ minLength: 20, maxLength: 100 }),
+    password: Type.String({ minLength: 8, maxLength: 128 }),
+  },
+  { title: 'ActivateAccountBody' },
+);
 
-export const LoginBody = Type.Object({
-  clinicSlug: Type.Optional(ClinicSlug),
-  as: Type.Optional(Type.Union([Type.Literal('vet'), Type.Literal('admin')])),
-  email: Type.String({ format: 'email', maxLength: 254 }),
-  password: Type.String({ minLength: 1, maxLength: 128 }),
-});
+export const LoginBody = Type.Object(
+  {
+    clinicSlug: Type.Optional(ClinicSlug),
+    as: Type.Optional(StaffRoleSchema),
+    email: Type.String({ format: 'email', maxLength: 254 }),
+    password: Type.String({ minLength: 1, maxLength: 128 }),
+  },
+  { title: 'LogInBody' },
+);
 
-export const SwitchRoleBody = Type.Object({
-  role: Type.Union([Type.Literal('vet'), Type.Literal('admin')]),
-});
+export const SwitchRoleBody = Type.Object(
+  {
+    role: StaffRoleSchema,
+  },
+  { title: 'SwitchRoleBody' },
+);
 
 export const MeResponse = Type.Object(
   {
@@ -82,12 +104,15 @@ export const MeResponse = Type.Object(
     preferences: PreferencesSchema,
     demo: Type.Boolean(),
   },
-  { $id: 'Me' },
+  { title: 'Me' },
 );
 
-export const AuthResponse = Type.Object({
-  accessToken: Type.String(),
-  user: MeResponse,
-});
+export const AuthResponse = Type.Object(
+  {
+    accessToken: Type.String(),
+    user: MeResponse,
+  },
+  { title: 'Session' },
+);
 
-export const LogoutResponse = Type.Object({ ok: Type.Literal(true) });
+export const LogoutResponse = Type.Object({ ok: Type.Literal(true) }, { title: 'LogoutResult' });

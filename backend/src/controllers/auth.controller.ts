@@ -36,6 +36,7 @@ export function authController(
       '/auth/register',
       {
         schema: {
+          operationId: 'registerOwner',
           tags: ['auth'],
           summary: 'Register an owner account at a clinic',
           body: RegisterBody,
@@ -49,6 +50,7 @@ export function authController(
       '/auth/signup',
       {
         schema: {
+          operationId: 'signUpClinic',
           tags: ['auth'],
           summary: 'Create a clinic and its first vet, who manages it',
           body: SignupBody,
@@ -62,6 +64,7 @@ export function authController(
       '/auth/activate',
       {
         schema: {
+          operationId: 'activateAccount',
           tags: ['auth'],
           summary: 'Set a password from a clinic invite link and log in',
           body: ActivateBody,
@@ -76,6 +79,7 @@ export function authController(
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'switchRole',
           tags: ['auth'],
           summary: 'Switch the session to another role this account holds (vet ⇄ admin)',
           ...secured,
@@ -91,6 +95,7 @@ export function authController(
       '/auth/login',
       {
         schema: {
+          operationId: 'logIn',
           tags: ['auth'],
           summary: 'Log in as owner/vet (with clinicSlug) or admin (without)',
           body: LoginBody,
@@ -104,6 +109,7 @@ export function authController(
       '/auth/refresh',
       {
         schema: {
+          operationId: 'refreshSession',
           tags: ['auth'],
           summary: 'Exchange the refresh cookie for a new access token; 204 when there is no session',
           response: { 200: AuthResponse, 204: NoBody, ...errorResponses(401) },
@@ -119,7 +125,12 @@ export function authController(
     app.post(
       '/auth/logout',
       {
-        schema: { tags: ['auth'], summary: 'Clear the refresh cookie', response: { 200: LogoutResponse } },
+        schema: {
+          operationId: 'logOut',
+          tags: ['auth'],
+          summary: 'Clear the refresh cookie',
+          response: { 200: LogoutResponse },
+        },
       },
       async (_request, reply) => {
         reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(cookieSecure));
@@ -132,6 +143,7 @@ export function authController(
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'getMe',
           tags: ['auth'],
           summary: 'Profile of the authenticated user',
           ...secured,
@@ -146,6 +158,7 @@ export function authController(
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'updateMe',
           tags: ['auth'],
           summary: 'Update the name, and for pet owners the phone, of the authenticated user',
           ...secured,
@@ -162,6 +175,7 @@ export function authController(
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'changePassword',
           tags: ['auth'],
           summary: 'Change the password; every other session ends and this one gets new tokens',
           ...secured,

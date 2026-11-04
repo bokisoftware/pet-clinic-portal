@@ -17,6 +17,7 @@ export function notificationsController(service: NotificationsService): FastifyP
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'listNotifications',
           tags: ['notifications'],
           summary: 'My inbox, newest first',
           ...secured,
@@ -32,6 +33,7 @@ export function notificationsController(service: NotificationsService): FastifyP
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'getUnreadNotificationCount',
           tags: ['notifications'],
           summary: 'My unread count',
           ...secured,
@@ -46,6 +48,7 @@ export function notificationsController(service: NotificationsService): FastifyP
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'markAllNotificationsRead',
           tags: ['notifications'],
           summary: 'Mark all of mine read',
           ...secured,
@@ -60,6 +63,7 @@ export function notificationsController(service: NotificationsService): FastifyP
       {
         preHandler: requireAuth,
         schema: {
+          operationId: 'markNotificationRead',
           tags: ['notifications'],
           summary: 'Mark one of mine read',
           ...secured,

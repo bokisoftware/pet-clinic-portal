@@ -42,6 +42,7 @@ export function patientsController(
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'getPatientSynopsis',
           tags: ['patients'],
           summary: "Short summary of the patient's history, written by the local model (vet of the clinic)",
           ...secured,
@@ -57,6 +58,7 @@ export function patientsController(
       {
         preHandler: requireRole('vet', 'admin'),
         schema: {
+          operationId: 'listPatients',
           tags: ['patients'],
           summary: 'Patients of a clinic (vet: own clinic; admin: ?clinicId required)',
           ...secured,
@@ -79,6 +81,7 @@ export function patientsController(
       {
         preHandler: requireRole('vet'),
         schema: {
+          operationId: 'createPatient',
           tags: ['patients'],
           summary: 'Add a patient for a client of my clinic',
           ...secured,
@@ -97,6 +100,7 @@ export function patientsController(
       {
         preHandler: requireRole('vet', 'admin'),
         schema: {
+          operationId: 'getPatient',
           tags: ['patients'],
           summary: 'One patient (vet: same clinic; admin: ?clinicId required)',
           ...secured,
@@ -114,6 +118,7 @@ export function patientsController(
       {
         preHandler: requireRole('vet', 'admin'),
         schema: {
+          operationId: 'getPatientPhoto',
           tags: ['patients'],
           summary: 'The photo of a patient (image bytes; ETag + If-None-Match)',
           ...secured,
@@ -134,6 +139,7 @@ export function patientsController(
       {
         preHandler: requireRole('vet', 'admin'),
         schema: {
+          operationId: 'replacePatientPhoto',
           tags: ['patients'],
           summary: 'Replace the photo of a patient (multipart field `file`, max 5 MB)',
           ...secured,

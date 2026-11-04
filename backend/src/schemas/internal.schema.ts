@@ -7,42 +7,57 @@ import { RecordDataSchema, RecordKindSchema } from './records.schema.js';
 
 export const ReportDataResponse = Type.Object(
   {
-    appointment: Type.Object({
-      id: Id,
-      startsAt: DateTimeOut,
-      endsAt: DateTimeOut,
-      status: AppointmentStatusSchema,
-      reason: Type.String(),
-      triageNote: Nullable(Type.String()),
-    }),
-    clinic: Type.Object({ id: Id, name: Type.String(), address: Type.String(), timezone: Type.String() }),
-    pet: Type.Object({
-      id: Id,
-      name: Type.String(),
-      species: Type.String(),
-      breed: Nullable(Type.String()),
-      sex: Type.String(),
-      birthDate: Nullable(DateOnly),
-      microchip: Nullable(Type.String()),
-    }),
-    owner: Type.Object({
-      id: Id,
-      userId: Id,
-      displayName: Type.String(),
-      email: Type.String(),
-      phone: Type.String(),
-    }),
-    vet: Type.Object({ id: Id, displayName: Type.String() }),
+    appointment: Type.Object(
+      {
+        id: Id,
+        startsAt: DateTimeOut,
+        endsAt: DateTimeOut,
+        status: AppointmentStatusSchema,
+        reason: Type.String(),
+        triageNote: Nullable(Type.String()),
+      },
+      { title: 'ReportAppointment' },
+    ),
+    clinic: Type.Object(
+      { id: Id, name: Type.String(), address: Type.String(), timezone: Type.String() },
+      { title: 'ReportClinic' },
+    ),
+    pet: Type.Object(
+      {
+        id: Id,
+        name: Type.String(),
+        species: Type.String(),
+        breed: Nullable(Type.String()),
+        sex: Type.String(),
+        birthDate: Nullable(DateOnly),
+        microchip: Nullable(Type.String()),
+      },
+      { title: 'ReportPet' },
+    ),
+    owner: Type.Object(
+      {
+        id: Id,
+        userId: Id,
+        displayName: Type.String(),
+        email: Type.String(),
+        phone: Type.String(),
+      },
+      { title: 'ReportOwner' },
+    ),
+    vet: Type.Object({ id: Id, displayName: Type.String() }, { title: 'ReportVet' }),
     records: Type.Array(
-      Type.Object({
-        kind: RecordKindSchema,
-        occurredAt: DateTimeOut,
-        data: RecordDataSchema,
-        summary: Nullable(Type.String()),
-      }),
+      Type.Object(
+        {
+          kind: RecordKindSchema,
+          occurredAt: DateTimeOut,
+          data: RecordDataSchema,
+          summary: Nullable(Type.String()),
+        },
+        { title: 'ReportRecord' },
+      ),
     ),
   },
-  { $id: 'ReportData' },
+  { title: 'ReportData' },
 );
 
 export const AudienceFilterSchema = Type.Object(
@@ -52,22 +67,25 @@ export const AudienceFilterSchema = Type.Object(
     noVisitForMonths: Type.Optional(Type.Integer({ minimum: 1, maximum: 120 })),
     upcomingAppointment: Type.Optional(Type.Boolean()),
   },
-  { additionalProperties: false, $id: 'CampaignAudienceFilter' },
+  { additionalProperties: false, title: 'CampaignAudienceFilter' },
 );
 
 export const CampaignAudienceBody = Type.Object(
   { clinicId: Id, filter: AudienceFilterSchema },
-  { additionalProperties: false },
+  { additionalProperties: false, title: 'SelectCampaignAudienceBody' },
 );
 
 export const CampaignAudienceResponse = Type.Object(
   {
     clinicName: Type.String(),
     recipients: Type.Array(
-      Type.Object({ userId: Id, ownerId: Id, email: Type.String(), displayName: Type.String() }),
+      Type.Object(
+        { userId: Id, ownerId: Id, email: Type.String(), displayName: Type.String() },
+        { title: 'CampaignRecipient' },
+      ),
     ),
   },
-  { $id: 'CampaignAudience' },
+  { title: 'CampaignAudience' },
 );
 
 export const UserContactResponse = Type.Object(
@@ -81,5 +99,5 @@ export const UserContactResponse = Type.Object(
     isManager: Type.Boolean(),
     isActive: Type.Boolean(),
   },
-  { $id: 'UserContact' },
+  { title: 'UserContact' },
 );

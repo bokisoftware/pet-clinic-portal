@@ -44,6 +44,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'listAllClinics',
           tags: ['admin'],
           summary: 'Every clinic, active or not (admin)',
           ...secured,
@@ -58,6 +59,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'listKnowledgeArticles',
           tags: ['admin'],
           summary: 'Knowledge articles (admin)',
           ...secured,
@@ -72,6 +74,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'createKnowledgeArticle',
           tags: ['admin'],
           summary: 'Create an article; chunks and embeds it (admin)',
           ...secured,
@@ -87,6 +90,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'draftKnowledgeArticle',
           tags: ['admin'],
           summary: 'Draft an article body from its title with the local model (admin); nothing is saved',
           ...secured,
@@ -104,6 +108,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'askClinicData',
           tags: ['admin'],
           summary: 'Ask a natural-language question over clinic data (admin); read-only tools, max 5 calls',
           ...secured,
@@ -119,6 +124,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       {
         preHandler: requireRole('admin'),
         schema: {
+          operationId: 'updateKnowledgeArticle',
           tags: ['admin'],
           summary: 'Update an article; re-embeds when the body changed (admin)',
           ...secured,
