@@ -7,8 +7,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import type { AppointmentRisk } from '../../../../../api/generated/insights';
-import type { Appointment, OpeningHours } from '../../../../../api/generated/portal';
+import type { OpeningHours } from '../../../../../api/generated/portal';
 import { toShortId } from '../../../../../lib/ids';
 import { cssVars } from '../../../../../lib/cssVars';
 import {
@@ -20,25 +19,7 @@ import {
   weekdayOf,
   toMinutes,
 } from '../calendar';
-
-export type CalendarColumn = {
-  key: string;
-  title: string;
-  subtitle?: string | undefined;
-  date: string;
-  isToday: boolean;
-  appointments: Appointment[];
-  dayTestId: boolean;
-};
-
-type Props = {
-  columns: CalendarColumn[];
-  hours: OpeningHours | undefined;
-  timeZone: string | undefined;
-  risks: Map<string, AppointmentRisk> | undefined;
-  showVet: boolean;
-  dayTestIdOnGrid?: string | undefined;
-};
+import type { Props } from './CalendarGrid.types';
 
 const PX_PER_MINUTE = 1.6;
 

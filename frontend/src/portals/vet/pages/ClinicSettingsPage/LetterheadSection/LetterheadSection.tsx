@@ -20,18 +20,7 @@ import {
 } from '../../../../../api/generated/documents/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import { toObjectUrl } from '../../../../../lib/objectUrl';
-
-type Values = {
-  clinicName: string;
-  address: string;
-  phone: string;
-  email: string;
-  website: string;
-  accentColor: string;
-  footer: string;
-};
-
-type Props = { clinicId: string; letterhead: LetterheadResponse; canEdit: boolean };
+import type { Values, Props } from './LetterheadSection.types';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const FIELDS: {

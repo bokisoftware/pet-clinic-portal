@@ -5,13 +5,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Link, useParams } from 'react-router';
-import type { Pet } from '../../../../api/generated/portal';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { toShortId } from '../../../../lib/ids';
 import { describeAge } from '../../../../lib/pets';
 import { speciesLabel } from '../../../../lib/pets';
-
-type Props = { pet: Pet };
+import type { Props } from './PetTile.types';
 
 export function PetTile({ pet }: Props) {
   const { clinicSlug = '' } = useParams();

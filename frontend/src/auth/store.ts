@@ -1,13 +1,6 @@
 import type { Me, Role } from '../api/generated/portal';
 import { setRegional } from '../lib/regional';
-
-export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
-
-export type AuthState = {
-  status: AuthStatus;
-  accessToken: string | null;
-  user: Me | null;
-};
+import type { AuthState } from './store.types';
 
 let state: AuthState = { status: 'loading', accessToken: null, user: null };
 let logoutGeneration = 0;

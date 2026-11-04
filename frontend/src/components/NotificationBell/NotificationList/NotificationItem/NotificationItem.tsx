@@ -2,10 +2,9 @@ import './NotificationItem.css';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Notification, NotificationKind } from '../../../../api/generated/portal';
+import type { NotificationKind } from '../../../../api/generated/portal';
 import { firstLine } from '../../../../lib/campaigns';
-
-type Props = { notification: Notification; onSelect: (notification: Notification) => void };
+import type { Props } from './NotificationItem.types';
 
 const KIND_LABEL: Record<NotificationKind, string> = {
   'appointment.requested': 'New booking',

@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test-utils/router';
 import { TabBar } from '.';
-import { useTab, type TabItem } from './TabBar';
+import { useTab } from './TabBar';
+import type { TabItem } from './TabBar.types';
 
 const tabs: TabItem<'overview' | 'team' | 'settings'>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },

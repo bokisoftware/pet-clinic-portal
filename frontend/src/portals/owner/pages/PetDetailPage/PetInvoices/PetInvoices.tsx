@@ -6,8 +6,7 @@ import { InvoiceTable } from '../../../components/InvoiceTable';
 import { useQuery } from '@tanstack/react-query';
 import { listInvoicesOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
 import { OWNER_PAGE_SIZE } from '../../../lib/invoices';
-
-type Props = { petId: string };
+import type { Props } from './PetInvoices.types';
 
 export function PetInvoices({ petId }: Props) {
   const invoices = useQuery({

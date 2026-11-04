@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/client';
 import { renderWithProviders } from '../../test-utils/render';
 import { RecordFormDialog } from '.';
-import { toRecordInput, type RecordFormValues } from './RecordFormDialog';
+import { toRecordInput } from './RecordFormDialog';
+import type { RecordFormValues } from './RecordFormDialog.types';
 
 const OWNER_KINDS = ['weight', 'medication', 'note'] as const;
 const VET_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as const;

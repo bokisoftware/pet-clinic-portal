@@ -24,9 +24,9 @@ import { toShortId } from '../../../../lib/ids';
 import { dateTimeFormat } from '../../../../lib/regional';
 import { VetBookingDialog } from '../../components/VetBookingDialog';
 import { AgendaList } from './AgendaList';
-import type { Scope, View } from './calendar';
+import type { Scope, View } from './calendar.types';
 import { CalendarGrid } from './CalendarGrid';
-import type { CalendarColumn } from './CalendarGrid/CalendarGrid';
+import type { CalendarColumn } from './CalendarGrid/CalendarGrid.types';
 import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {

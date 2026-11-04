@@ -15,8 +15,7 @@ import {
   handleListClinicTeam,
   handleUpdateStaffMember,
 } from '../../../../../api/generated/portal/msw.gen';
-
-type Call = { method: string; userId?: string; body?: unknown };
+import type { Call } from './TeamTab.test.types';
 
 function names() {
   return screen.getAllByTestId('staff-name').map((node) => node.textContent);

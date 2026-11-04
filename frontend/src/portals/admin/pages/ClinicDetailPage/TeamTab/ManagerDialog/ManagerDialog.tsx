@@ -9,13 +9,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import { errorMessage } from '../../../../../../api/client';
 import type { StaffDetail } from '../../../../../../api/generated/portal';
-
-type Props = {
-  member: StaffDetail | null;
-  busy: boolean;
-  onConfirm: (member: StaffDetail) => Promise<void>;
-  onClose: () => void;
-};
+import type { Props } from './ManagerDialog.types';
 
 export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);

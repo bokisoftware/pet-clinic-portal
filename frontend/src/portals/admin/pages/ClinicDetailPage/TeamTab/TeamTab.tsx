@@ -5,10 +5,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { useSearchParams } from 'react-router';
-import type { Clinic, StaffDetail } from '../../../../../api/generated/portal';
+import type { StaffDetail } from '../../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../../components/DataTable';
-import type { Column } from '../../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { StaffFormDialog } from '../../../../../components/StaffFormDialog';
@@ -23,6 +23,7 @@ import {
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { Props } from './TeamTab.types';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
@@ -43,8 +44,6 @@ function MemberStatus({ member }: { member: StaffDetail }) {
     />
   );
 }
-
-type Props = { clinic: Clinic };
 
 export function TeamTab({ clinic }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));

@@ -1,12 +1,11 @@
 import type { CampaignResponse, CampaignStats } from '../../../../api/generated/campaigns';
-import type { BarSeries } from '../../components/BarChart/BarChart';
-import type { RankedItem } from '../../components/RankedBars/RankedBars';
+import type { BarSeries } from '../../components/BarChart/BarChart.types';
+import type { RankedItem } from '../../components/RankedBars/RankedBars.types';
 import { dateTimeFormat } from '../../../../lib/regional';
 import { linkTarget, ratio } from '../../../../lib/campaigns';
+import type { Funnel, Timeline } from './campaignStats.types';
 
 const HOUR_MS = 60 * 60 * 1000;
-
-export type Funnel = { recipients: number; delivered: number; opened: number; clicked: number };
 
 export function funnelOf(stats: CampaignStats): Funnel {
   return {
@@ -78,8 +77,6 @@ export function linkItems(stats: CampaignStats): RankedItem[] {
     share: ratio(Number(link.clicks), total),
   }));
 }
-
-export type Timeline = { categories: string[]; titles: string[]; series: BarSeries[] };
 
 export function timelineOf(stats: CampaignStats, channels: CampaignResponse['channels']): Timeline {
   const points = stats.timeline;

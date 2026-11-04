@@ -8,25 +8,12 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
-import { cssVars, type CssVars } from '../../lib/cssVars';
-import type { TourStep } from '../../lib/tours';
-
-type Props = {
-  steps: TourStep[];
-  index: number;
-  onIndex: (index: number) => void;
-  onFinish: () => void;
-  onSkip: () => void;
-  docked?: boolean;
-};
-
-type Box = { top: number; left: number; width: number; height: number };
+import { cssVars } from '../../lib/cssVars';
+import type { Props, Box, Band } from './Tour.types';
 
 const FIND_ATTEMPTS = 20;
 const FIND_INTERVAL_MS = 50;
 const SPOTLIGHT_PAD = 6;
-
-type Band = { side: 'top' | 'left' | 'right' | 'bottom'; vars: CssVars };
 
 function dimBands(box: Box | null): Band[] {
   const top = box ? Math.max(0, box.top - SPOTLIGHT_PAD) : 0;

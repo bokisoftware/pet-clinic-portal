@@ -15,8 +15,7 @@ import { usePhone } from '../../../../../lib/usePhone';
 import { useQuery } from '@tanstack/react-query';
 import { getInvoiceOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
 import { getInvoicePdf } from '../../../../../api/generated/documents';
-
-type Props = { invoiceId: string | null; onClose: () => void };
+import type { Props } from './InvoiceSheet.types';
 
 export function InvoiceSheet({ invoiceId, onClose }: Props) {
   const phone = usePhone();

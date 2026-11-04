@@ -7,6 +7,7 @@ import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
 import { getRevenueSummaryOptions } from '../../../../../../api/generated/billing/@tanstack/react-query.gen';
+import type { Props } from './RevenuePanel.types';
 
 const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });
 const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat(undefined, {
@@ -18,8 +19,6 @@ const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat(undefined, {
 function monthDate(month: string): Date {
   return new Date(`${month}-01T00:00:00Z`);
 }
-
-type Props = { clinicId: string };
 
 export function RevenuePanel({ clinicId }: Props) {
   const revenue = useQuery(getRevenueSummaryOptions({ query: { clinicId } }));

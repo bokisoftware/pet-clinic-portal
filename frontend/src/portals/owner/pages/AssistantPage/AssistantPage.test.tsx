@@ -1,23 +1,14 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type {
-  AssistantAnswer,
-  AssistantConversation,
-  AssistantMessage,
-} from '../../../../api/generated/portal';
+import type { AssistantAnswer, AssistantMessage } from '../../../../api/generated/portal';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
-import {
-  maxPet,
-  ownerData,
-  ownerHandlers,
-  pepperPet,
-  type OwnerData,
-} from '../../../../test-utils/owner-fixtures';
+import { maxPet, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { AssistantPage } from './AssistantPage';
 import {
@@ -27,6 +18,7 @@ import {
   handleListAssistantConversations,
   handleListPets,
 } from '../../../../api/generated/portal/msw.gen';
+import type { Store } from './AssistantPage.test.types';
 
 const BASE = '/portal/north-paws/assistant';
 const OLD_ID = '77777777-7777-4777-8777-777777777771';
@@ -52,8 +44,6 @@ const reply: Omit<AssistantAnswer, 'conversationId' | 'title'> = {
   ],
   suggestedAppointment: { urgency: 'soon', durationMinutes: 60 },
 };
-
-type Store = { conversations: AssistantConversation[]; messages: Record<string, AssistantMessage[]> };
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 

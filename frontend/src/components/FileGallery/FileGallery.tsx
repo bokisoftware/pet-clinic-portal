@@ -25,15 +25,7 @@ import { FileTile } from '../FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
 import { LoadingState } from '../LoadingState';
 import type { FileResponse } from '../../api/generated/documents';
-
-export type FileScope = { petId: string; appointmentId?: string | undefined };
-
-type Props = {
-  scope: FileScope;
-  title?: string | undefined;
-  canDelete: (file: FileResponse) => boolean;
-  testId?: string | undefined;
-};
+import type { Props } from './FileGallery.types';
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const ACCEPTED_FILES = 'image/jpeg,image/png,application/pdf,application/dicom,.dcm';

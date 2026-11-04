@@ -1,8 +1,7 @@
 import './DemoWarning.css';
 import Alert from '@mui/material/Alert';
 import { useAuth } from '../../auth/useAuth';
-
-type Props = { what: string };
+import type { Props } from './DemoWarning.types';
 
 export function DemoWarning({ what }: Props) {
   const { user } = useAuth();

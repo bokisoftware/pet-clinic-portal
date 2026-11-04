@@ -5,13 +5,8 @@ import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
-import {
-  NOW,
-  ownerData,
-  ownerHandlers,
-  pepperPet,
-  type OwnerData,
-} from '../../../../test-utils/owner-fixtures';
+import { NOW, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { HomePage } from './HomePage';
 import {

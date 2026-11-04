@@ -5,28 +5,13 @@ import type {
   UpdateCampaignRequest,
 } from '../../../../api/generated/campaigns';
 import { PetSpecies } from '../../../../api/generated/portal';
-
-export type TriState = 'any' | 'yes' | 'no';
-
-export type CampaignFormValues = {
-  clinicId: string;
-  name: string;
-  species: string[];
-  vaccinationDue: TriState;
-  noVisitForMonths: string;
-  upcomingAppointment: TriState;
-  inApp: boolean;
-  email: boolean;
-  subject: string;
-  body: string;
-  ctaLabel: string;
-  ctaUrl: string;
-};
-
-export type FieldKey =
-  'clinicId' | 'name' | 'audience' | 'channels' | 'subject' | 'body' | 'ctaLabel' | 'ctaUrl' | 'scheduledAt';
-
-export type FieldErrors = Partial<Record<FieldKey, string>>;
+import type {
+  TriState,
+  CampaignFormValues,
+  FieldKey,
+  FieldErrors,
+  AudienceValues,
+} from './campaignForm.types';
 
 const SPECIES_LABEL: Record<PetSpecies, string> = {
   dog: 'Dogs',
@@ -86,11 +71,6 @@ export function valuesOf(campaign: CampaignResponse): CampaignFormValues {
     ctaUrl: campaign.ctaUrl ?? '',
   };
 }
-
-export type AudienceValues = Pick<
-  CampaignFormValues,
-  'species' | 'vaccinationDue' | 'noVisitForMonths' | 'upcomingAppointment'
->;
 
 export function audienceValues(audience: AudienceFilter): AudienceValues {
   return {

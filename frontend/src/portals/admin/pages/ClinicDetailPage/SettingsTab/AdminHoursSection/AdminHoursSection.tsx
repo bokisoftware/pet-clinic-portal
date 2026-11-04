@@ -10,15 +10,12 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client';
 import type { Clinic } from '../../../../../../api/generated/portal';
-import {
-  toOpeningHours,
-  toValues,
-  type ClinicFormValues,
-} from '../../../../../../components/ClinicFormDialog/ClinicFormDialog';
+import { toOpeningHours, toValues } from '../../../../../../components/ClinicFormDialog/ClinicFormDialog';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { HoursValues, Props } from './AdminHoursSection.types';
 
 const DAYS = [
   { key: 'mon', label: 'Monday' },
@@ -30,13 +27,9 @@ const DAYS = [
   { key: 'sun', label: 'Sunday' },
 ] as const;
 
-type HoursValues = Pick<ClinicFormValues, 'hours'>;
-
 function hoursOf(clinic: Clinic): HoursValues {
   return { hours: toValues(clinic).hours };
 }
-
-type Props = { clinic: Clinic };
 
 export function AdminHoursSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());

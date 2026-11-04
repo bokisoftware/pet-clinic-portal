@@ -1,8 +1,4 @@
-import type { Me } from '../api/generated/portal';
-
-export type Regional = Me['preferences'];
-export type DateOrder = NonNullable<Regional['dateOrder']>;
-export type HourCycle = NonNullable<Regional['hourCycle']>;
+import type { Regional, DateOrder } from './regional.types';
 
 const NONE: Regional = { timeZone: null, dateOrder: null, hourCycle: null };
 

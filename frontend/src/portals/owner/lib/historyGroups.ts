@@ -1,8 +1,7 @@
 import { dateTimeFormat } from '../../../lib/regional';
+import type { HistoryGroup } from './historyGroups.types';
 
 const DAY_MS = 86_400_000;
-
-export type HistoryGroup<T> = { label: string; items: T[] };
 
 function labelFor(updated: Date, startOfToday: number): string {
   const time = updated.getTime();

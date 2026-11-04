@@ -22,7 +22,7 @@ import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { SettingsSection } from '../../../../components/SettingsSection';
 import { StatusDot } from '../../../../components/StatusDot';
-import type { Tone } from '../../../../lib/status';
+import type { Tone } from '../../../../lib/status.types';
 import { toShortId } from '../../../../lib/ids';
 import { RevenueChart } from './RevenueChart';
 import { usePhone } from '../../../../lib/usePhone';

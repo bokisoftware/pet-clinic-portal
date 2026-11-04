@@ -1,15 +1,6 @@
 import type { PetRecord } from '../../../api/generated/portal';
 import { addDaysIso } from '../../../lib/format';
-
-export type VaccinationState = 'overdue' | 'due' | 'current';
-
-export type VaccinationDue = {
-  petId: string;
-  vaccine: string;
-  givenAt: string;
-  nextDueAt: string;
-  state: VaccinationState;
-};
+import type { VaccinationState, VaccinationDue } from './vaccinations.types';
 
 export const DUE_SOON_DAYS = 45;
 

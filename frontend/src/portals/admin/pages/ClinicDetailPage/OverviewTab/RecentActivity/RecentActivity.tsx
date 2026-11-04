@@ -9,8 +9,7 @@ import { ActivityBars } from './ActivityBars';
 import { OverviewPanel } from '../OverviewPanel';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listAppointmentsOptions } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type Props = { clinicId: string };
+import type { Props } from './RecentActivity.types';
 
 export function RecentActivity({ clinicId }: Props) {
   const [range] = useState(() => lastDaysRange(30));

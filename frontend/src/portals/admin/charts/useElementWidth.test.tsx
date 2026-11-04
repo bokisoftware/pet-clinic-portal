@@ -2,8 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { labelEvery, niceMax, ticks } from './chartScale';
 import { useElementWidth } from './useElementWidth';
-
-type Callback = (entries: { contentRect: { width: number } }[]) => void;
+import type { Callback } from './useElementWidth.test.types';
 
 const observers: { callback: Callback; disconnect: ReturnType<typeof vi.fn> }[] = [];
 

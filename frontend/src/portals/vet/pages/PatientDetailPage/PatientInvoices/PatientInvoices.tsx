@@ -7,7 +7,8 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { formatCents } from '../../../../../lib/format';
 import type { InvoiceSummaryResponse } from '../../../../../api/generated/billing';
 import { formatDate } from '../../../../../lib/format';
-import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
+import { DataTable } from '../../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
@@ -15,8 +16,7 @@ import { invoiceStatusLabel, invoiceStatusTone } from '../../../lib/invoices';
 import { InvoiceSheet } from '../InvoiceSheet';
 import { useQuery } from '@tanstack/react-query';
 import { petInvoicesQuery } from '../../../lib/queries';
-
-type Props = { petId: string };
+import type { Props } from './PatientInvoices.types';
 
 const INVOICE_PARAM = 'invoice';
 

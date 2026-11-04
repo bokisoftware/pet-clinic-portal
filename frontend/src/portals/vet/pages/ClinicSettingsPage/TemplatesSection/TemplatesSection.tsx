@@ -25,8 +25,7 @@ import {
   listTemplatesOptions,
 } from '../../../../../api/generated/documents/@tanstack/react-query.gen';
 import { previewTemplatePdf } from '../../../../../api/generated/documents';
-
-type Props = { clinicId: string; canEdit: boolean };
+import type { Props } from './TemplatesSection.types';
 
 const KIND_LABEL = { visit_report: 'Visit report', invoice: 'Invoice' } as const;
 

@@ -1,5 +1,4 @@
 import './TodayAppointmentRow.css';
-import type { ReactNode } from 'react';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import Stack from '@mui/material/Stack';
@@ -7,11 +6,11 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
 import { formatTime } from '../../../../../lib/format';
-import type { Appointment } from '../../../../../api/generated/portal';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { toShortId } from '../../../../../lib/ids';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
 import { dateTimeFormat, displayZone } from '../../../../../lib/regional';
+import type { Props } from './TodayAppointmentRow.types';
 
 export function formatDayAndTime(iso: string, timeZone: string | undefined): string {
   return dateTimeFormat({
@@ -23,14 +22,6 @@ export function formatDayAndTime(iso: string, timeZone: string | undefined): str
     timeZone: displayZone(timeZone),
   }).format(new Date(iso));
 }
-
-type Props = {
-  appointment: Appointment;
-  timeZone: string | undefined;
-  withDate?: boolean | undefined;
-  aside?: ReactNode | undefined;
-  action?: ReactNode | undefined;
-};
 
 export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, action }: Props) {
   return (

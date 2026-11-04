@@ -1,9 +1,7 @@
 import './WeightVerdict.css';
 import Box from '@mui/material/Box';
-import type { WeightTrendResponse } from '../../../../api/generated/insights';
 import { StatusDot } from '../../../../components/StatusDot';
-
-type Props = { trend: WeightTrendResponse };
+import type { Props } from './WeightVerdict.types';
 
 const VERDICT_LABEL = { stable: 'Stable', gaining: 'Gaining', losing: 'Losing' } as const;
 

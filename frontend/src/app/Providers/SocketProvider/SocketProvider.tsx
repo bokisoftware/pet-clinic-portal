@@ -1,10 +1,9 @@
 import './SocketProvider.css';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../../auth/useAuth';
 import { connectSocket, disconnectSocket } from '../../../realtime/socket';
-
-type Props = { children: ReactNode };
+import type { Props } from './SocketProvider.types';
 
 export function SocketProvider({ children }: Props) {
   const { status, user } = useAuth();

@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/client';
-import { SaveBarContext, type SaveBarApi, type SaveBarSection } from './saveBar';
+import { SaveBarContext } from './saveBar';
+import type { SaveBarApi, SaveBarSection } from './saveBar.types';
 import { useSaveBarForm } from './saveBarForm';
-
-type Values = { name: string; phone: string };
+import type { Values } from './saveBarForm.test.types';
 
 function ProfileForm({ persist }: { persist: (values: Values) => Promise<void> }) {
   const form = useForm<Values>({ defaultValues: { name: 'Mia', phone: '' } });

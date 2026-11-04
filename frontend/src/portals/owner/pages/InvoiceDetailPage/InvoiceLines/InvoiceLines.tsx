@@ -8,10 +8,8 @@ import TableFooter from '@mui/material/TableFooter';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import { formatCents } from '../../../../../lib/format';
-import type { InvoiceDetailResponse } from '../../../../../api/generated/billing';
 import { usePhone } from '../../../../../lib/usePhone';
-
-type Props = { invoice: InvoiceDetailResponse };
+import type { Props } from './InvoiceLines.types';
 
 export function InvoiceLines({ invoice }: Props) {
   const phone = usePhone();

@@ -1,6 +1,5 @@
 import type { Clinic } from '../api/generated/portal';
-
-type DayKey = keyof Clinic['openingHours'];
+import type { DayKey } from './clinic.types';
 const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 export function todayKey(timeZone: string, now: Date = new Date()): DayKey {

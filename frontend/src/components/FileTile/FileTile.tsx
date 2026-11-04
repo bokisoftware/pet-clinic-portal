@@ -14,12 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getFileThumbnailOptions } from '../../api/generated/documents/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
 import { toObjectUrl } from '../../lib/objectUrl';
-
-type Props = {
-  file: FileResponse;
-  onOpen: () => void;
-  onDelete?: (() => void) | undefined;
-};
+import type { Props } from './FileTile.types';
 
 const KIND_LABEL = { image: 'Photo', pdf: 'PDF', dicom: 'DICOM' } as const;
 

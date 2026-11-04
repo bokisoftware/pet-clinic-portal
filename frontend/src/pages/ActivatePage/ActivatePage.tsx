@@ -15,8 +15,7 @@ import { LoadingState } from '../../components/LoadingState';
 import { PublicPage } from '../../components/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zActivateAccountBody } from '../../api/generated/portal/zod.gen';
-
-type Values = { password: string };
+import type { Values } from './ActivatePage.types';
 
 export function ActivatePage() {
   const { clinicSlug = '' } = useParams();

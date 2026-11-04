@@ -1,25 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
-import { render, type RenderResult } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material/styles';
 import { createMemoryRouter, RouterProvider, useLocation, type RouteObject } from 'react-router';
 import { createQueryClient } from '../api/queryClient';
 import { theme } from '../app/theme';
-
-export type RouterRender = RenderResult & {
-  router: ReturnType<typeof createMemoryRouter>;
-  queryClient: QueryClient;
-  user: ReturnType<typeof userEvent.setup>;
-};
-
-type Options = {
-  route?: string;
-  path?: string;
-  routes?: RouteObject[];
-  queryClient?: QueryClient;
-  userOptions?: Parameters<typeof userEvent.setup>[0];
-};
+import type { RouterRender, Options } from './router.types';
 
 export function createTestQueryClient(): QueryClient {
   return createQueryClient({ queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } });

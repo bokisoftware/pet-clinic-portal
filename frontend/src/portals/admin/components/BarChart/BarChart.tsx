@@ -7,9 +7,7 @@ import clsx from 'clsx';
 import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../charts/chartScale';
 import { useElementWidth } from '../../charts/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
-
-export type BarTone = 'primary' | 'muted' | 'accent' | 'faint';
-export type BarSeries = { key: string; label: string; tone: BarTone; values: (number | null)[] };
+import type { Props } from './BarChart.types';
 
 const STACK_GAP = 2;
 
@@ -17,17 +15,6 @@ function topRounded(x: number, y: number, width: number, height: number, radius:
   const r = Math.max(0, Math.min(radius, width / 2, height));
   return `M${x},${y + height}V${y + r}Q${x},${y} ${x + r},${y}H${x + width - r}Q${x + width},${y} ${x + width},${y + r}V${y + height}Z`;
 }
-
-type Props = {
-  categories: string[];
-  series: BarSeries[];
-  formatValue: (value: number) => string;
-  formatTick?: ((value: number) => string) | undefined;
-  tooltipTitles?: string[] | undefined;
-  label: string;
-  testId: string;
-  stacked?: boolean | undefined;
-};
 
 export function BarChart({
   categories,

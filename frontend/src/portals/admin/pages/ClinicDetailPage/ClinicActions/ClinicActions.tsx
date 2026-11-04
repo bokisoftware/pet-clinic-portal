@@ -7,12 +7,10 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import type { Clinic } from '../../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { useMutation } from '@tanstack/react-query';
 import { deactivateClinicMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type Props = { clinic: Clinic };
+import type { Props } from './ClinicActions.types';
 
 export function ClinicActions({ clinic }: Props) {
   const deactivate = useMutation(deactivateClinicMutation());

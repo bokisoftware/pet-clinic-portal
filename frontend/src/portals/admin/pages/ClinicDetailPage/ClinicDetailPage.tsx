@@ -6,7 +6,7 @@ import type { Clinic } from '../../../../api/generated/portal';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { ObjectHeader } from '../../../../components/ObjectHeader';
-import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader.types';
 import { SaveBar } from '../../../../components/SaveBar';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar } from '../../../../components/TabBar';

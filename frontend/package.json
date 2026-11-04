@@ -12,7 +12,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check .",
+    "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check . && node scripts/check-contract-copies.mjs",
     "format": "prettier --write .",
     "test": "vitest run",
     "generate:client": "openapi-ts && node scripts/finish-generated.mjs",

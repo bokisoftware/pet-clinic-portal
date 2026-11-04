@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { TourStep } from '../../lib/tours';
+import type { TourStep } from '../../lib/tours.types';
 import { renderWithProviders } from '../../test-utils/render';
 import { Tour } from './Tour';
 

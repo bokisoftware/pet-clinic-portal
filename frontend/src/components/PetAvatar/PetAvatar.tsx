@@ -8,16 +8,9 @@ import {
 } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
 import { toObjectUrl } from '../../lib/objectUrl';
-import type { Pet } from '../../api/generated/portal';
 import { useAuth } from '../../auth/useAuth';
 import { SpeciesIcon } from '../SpeciesIcon';
-
-type Props = {
-  pet: Pick<Pet, 'id' | 'photoUpdatedAt' | 'name' | 'species'>;
-  size?: 'sm' | 'md' | 'lg' | 'cover';
-  clinicId?: string;
-  className?: string;
-};
+import type { Props } from './PetAvatar.types';
 
 export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
   const { user } = useAuth();

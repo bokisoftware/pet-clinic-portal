@@ -3,10 +3,8 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, useParams } from 'react-router';
 import { homeFor, loginFor } from '../../../auth/store';
 import { useAuth } from '../../../auth/useAuth';
-import type { Role } from '../../../api/generated/portal';
 import { LoadingState } from '../../../components/LoadingState';
-
-type Props = { role: Role };
+import type { Props } from './RoleGate.types';
 
 export function RoleGate({ role }: Props) {
   const { status, user, logout, switchRole } = useAuth();

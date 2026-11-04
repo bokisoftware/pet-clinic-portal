@@ -5,13 +5,11 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
 import { formatTime } from '../../../../../lib/format';
-import type { Appointment } from '../../../../../api/generated/portal';
 import { toShortId } from '../../../../../lib/ids';
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
-
-type Props = { appointment: Appointment };
+import type { Props } from './AppointmentCard.types';
 
 export function AppointmentCard({ appointment }: Props) {
   const timeZone = useClinicTimeZone();

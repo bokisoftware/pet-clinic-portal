@@ -13,8 +13,7 @@ import { setSession } from '../../../../../auth/store';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zChangePasswordBody } from '../../../../../api/generated/portal/zod.gen';
 import * as z from 'zod';
-
-type Values = { currentPassword: string; newPassword: string; repeat: string };
+import type { Values } from './PasswordSection.types';
 const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' };
 
 const PASSWORD_FORM = zChangePasswordBody

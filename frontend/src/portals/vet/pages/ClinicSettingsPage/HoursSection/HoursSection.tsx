@@ -6,9 +6,10 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import type { Clinic, OpeningHours, UpdateClinicBody } from '../../../../../api/generated/portal';
+import type { OpeningHours } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
+import type { Values, Props } from './HoursSection.types';
 
 export const WEEK = [
   ['mon', 'Monday'],
@@ -19,10 +20,6 @@ export const WEEK = [
   ['sat', 'Saturday'],
   ['sun', 'Sunday'],
 ] as const;
-
-type Day = (typeof WEEK)[number][0];
-type DayValues = { open: boolean; from: string; to: string };
-type Values = Record<Day, DayValues>;
 
 const DEFAULT_SPAN = { from: '09:00', to: '17:00' };
 
@@ -43,8 +40,6 @@ export function toOpeningHours(values: Values): OpeningHours {
   }
   return hours;
 }
-
-type Props = { clinic: Clinic; canEdit: boolean; onSave: (patch: UpdateClinicBody) => Promise<void> };
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({ defaultValues: toHoursValues(clinic.openingHours) });

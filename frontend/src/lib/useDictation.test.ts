@@ -1,13 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  appendSpeech,
-  dictationErrorText,
-  transcriptOf,
-  useDictation,
-  type SpeechRecognitionEventLike,
-  type SpeechRecognitionLike,
-} from './useDictation';
+import { appendSpeech, dictationErrorText, transcriptOf, useDictation } from './useDictation';
+import type { SpeechRecognitionEventLike, SpeechRecognitionLike } from './useDictation.types';
 
 class StubRecognition implements SpeechRecognitionLike {
   static instances: StubRecognition[] = [];

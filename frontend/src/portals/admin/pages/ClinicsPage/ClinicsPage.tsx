@@ -9,12 +9,13 @@ import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import type { AdminClinic, Clinic } from '../../../../api/generated/portal';
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog';
 import { DataTable } from '../../../../components/DataTable';
-import type { Column } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { StatusDot } from '../../../../components/StatusDot';
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
+import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { toShortId } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery, useMutation, useQueries } from '@tanstack/react-query';
@@ -23,13 +24,12 @@ import {
   createClinicMutation,
   listClinicTeamOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { View } from './ClinicsPage.types';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
 ];
-
-type View = 'clinics' | 'demo';
 
 function tabsFor(clinics: AdminClinic[] | undefined): TabItem<View>[] {
   const demo = clinics?.filter((clinic) => clinic.demoSandbox).length;

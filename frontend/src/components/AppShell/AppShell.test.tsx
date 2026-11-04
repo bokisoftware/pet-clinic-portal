@@ -14,7 +14,7 @@ vi.mock('../../realtime/socket', () => ({
 }));
 
 import { AppShell } from '.';
-import type { NavItem } from './AppShell';
+import type { NavItem } from './AppShell.types';
 import {
   handleGetDemoSession,
   handleGetUnreadNotificationCount,

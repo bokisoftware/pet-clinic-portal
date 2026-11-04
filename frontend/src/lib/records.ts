@@ -1,5 +1,6 @@
 import { formatCalendarDate, formatKg } from './format';
 import { RecordKind, type PetRecord } from '../api/generated/portal';
+import type { RecordCategory } from './records.types';
 
 export const RECORD_KINDS = Object.values(RecordKind);
 
@@ -13,12 +14,6 @@ export const RECORD_KIND_LABEL: Record<RecordKind, string> = {
   procedure: 'Procedure',
   weight: 'Weight',
   allergy: 'Allergy',
-};
-
-export type RecordCategory = {
-  id: 'clinical' | 'preventive' | 'medications' | 'diagnostics' | 'procedures' | 'measurements' | 'alerts';
-  label: string;
-  kinds: readonly RecordKind[];
 };
 
 export const RECORD_CATEGORIES: readonly RecordCategory[] = [

@@ -1,16 +1,10 @@
 import './MessagingWorkspace.css';
-import type { ReactNode } from 'react';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
 import { EmptyState } from '../EmptyState';
 import { usePhone } from '../../lib/usePhone';
-
-type Props = {
-  toolbar?: ReactNode | undefined;
-  list: ReactNode;
-  thread: ReactNode | null;
-};
+import type { Props } from './MessagingWorkspace.types';
 
 export function MessagingWorkspace({ toolbar, list, thread }: Props) {
   const phone = usePhone();

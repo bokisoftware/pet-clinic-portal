@@ -1,4 +1,5 @@
 import type { AnalyticsPeriod, Kpi } from '../../../../api/generated/portal';
+import type { ChangeTone } from './dashboardFormat.types';
 
 export const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
   { value: '30d', label: '30 days' },
@@ -74,8 +75,6 @@ export function formatChange(kpi: Kpi): string | null {
   if (kpi.unit === 'rate') return `${sign}${(Math.round(Math.abs(kpi.change) * 1000) / 10).toFixed(1)} pts`;
   return `${sign}${Math.round(Math.abs(kpi.change) * 100)}%`;
 }
-
-export type ChangeTone = 'good' | 'bad' | 'flat';
 
 export function changeTone(kpi: Kpi): ChangeTone {
   const upIsGood = UP_IS_GOOD[kpi.id];

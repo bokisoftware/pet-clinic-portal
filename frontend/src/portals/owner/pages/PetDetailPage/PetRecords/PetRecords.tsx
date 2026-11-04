@@ -2,7 +2,6 @@ import './PetRecords.css';
 import { useState } from 'react';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
-import type { PetRecord } from '../../../../../api/generated/portal';
 import { RecordCategoryView } from '../../../../../components/RecordCategoryView';
 import { RecordFormDialog } from '../../../../../components/RecordFormDialog';
 import { PetRecordList } from '../../../components/PetRecordList';
@@ -11,8 +10,7 @@ import {
   createRecordMutation,
   getMetaOptions,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type Props = { petId: string; records: PetRecord[] };
+import type { Props } from './PetRecords.types';
 
 export function PetRecords({ petId, records }: Props) {
   const [adding, setAdding] = useState(false);

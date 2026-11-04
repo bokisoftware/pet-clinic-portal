@@ -1,12 +1,5 @@
 import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated/portal';
-
-export type ArticleFormValues = {
-  clinicId: string;
-  title: string;
-  body: string;
-  species: string[];
-  published: boolean;
-};
+import type { ArticleFormValues, BodyBlock } from './article.types';
 
 export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleFormValues {
   return {
@@ -28,8 +21,6 @@ export function toArticleInput(values: ArticleFormValues): CreateKnowledgeArticl
     published: values.published,
   };
 }
-
-export type BodyBlock = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] };
 
 const BULLET = /^\s*[-*•]\s+/;
 

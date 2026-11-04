@@ -40,14 +40,13 @@ import {
   updateInput,
   validate,
   valuesOf,
-  type CampaignFormValues,
-  type FieldErrors,
 } from './campaignForm';
+import type { CampaignFormValues, FieldErrors } from './campaignForm.types';
 import { CampaignPreview } from './CampaignPreview';
 import { EditorSection } from './EditorSection';
 import { RecipientsCard } from './RecipientsCard';
 import { SendPanel } from './SendPanel';
-import type { SendMode } from './SendPanel/SendPanel';
+import type { SendMode } from './SendPanel/SendPanel.types';
 import { useQuery, keepPreviousData, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,

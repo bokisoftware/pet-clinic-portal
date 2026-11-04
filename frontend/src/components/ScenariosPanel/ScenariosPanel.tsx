@@ -19,15 +19,9 @@ import {
   getDemoSessionOptions,
 } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { useAuth } from '../../auth/useAuth';
-import {
-  clientTicks,
-  scenarioHref,
-  SCENARIOS,
-  subscribeScenarios,
-  type ScenarioStep,
-} from '../../lib/scenarios';
-
-type Props = { open: boolean; onClose: () => void };
+import { clientTicks, scenarioHref, SCENARIOS, subscribeScenarios } from '../../lib/scenarios';
+import type { ScenarioStep } from '../../lib/scenarios.types';
+import type { Props } from './ScenariosPanel.types';
 
 export function ScenariosPanel({ open, onClose }: Props) {
   const server = useQuery({ ...getDemoScenarioProgressOptions(), enabled: open, refetchInterval: 15_000 });

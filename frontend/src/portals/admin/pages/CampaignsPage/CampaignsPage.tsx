@@ -8,7 +8,7 @@ import type { CampaignResponse, CampaignStatus } from '../../../../api/generated
 import { formatDate } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { DataTable } from '../../../../components/DataTable';
-import type { Column } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';

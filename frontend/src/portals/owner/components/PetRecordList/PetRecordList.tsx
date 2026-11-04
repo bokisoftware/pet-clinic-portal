@@ -7,13 +7,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { formatDate } from '../../../../lib/format';
-import type { PetRecord } from '../../../../api/generated/portal';
 import { RecordExplainPanel } from '../../../../components/RecordExplainPanel';
 import { RecordKindIcon } from '../../../../components/RecordKindIcon';
 import { describeRecord, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
 import { EmptyState } from '../../../../components/EmptyState';
-
-type Props = { records: PetRecord[]; emptyMessage: string };
+import type { Props } from './PetRecordList.types';
 
 export function PetRecordList({ records, emptyMessage }: Props) {
   const [explaining, setExplaining] = useState<string | null>(null);

@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import type { Patient } from '../../../../api/generated/portal';
-import type { Column } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { DataTable } from '../../../../components/DataTable';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';

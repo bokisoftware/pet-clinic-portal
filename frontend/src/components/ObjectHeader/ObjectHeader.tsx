@@ -1,24 +1,11 @@
 import './ObjectHeader.css';
-import type { ReactNode } from 'react';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link as RouterLink } from 'react-router';
-
-export type ObjectFact = { label: string; value: ReactNode; testId?: string | undefined };
-
-type Props = {
-  avatar?: ReactNode | undefined;
-  title: ReactNode;
-  badges?: ReactNode | undefined;
-  facts?: ObjectFact[] | undefined;
-  actions?: ReactNode | undefined;
-  back?: { to: string; label: string; testId?: string | undefined } | undefined;
-  tabs?: ReactNode | undefined;
-  testId?: string | undefined;
-};
+import type { Props } from './ObjectHeader.types';
 
 export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs, testId }: Props) {
   return (

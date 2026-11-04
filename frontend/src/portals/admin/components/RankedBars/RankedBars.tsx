@@ -4,10 +4,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { cssVars } from '../../../../lib/cssVars';
-
-export type RankedItem = { key: string; label: string; count: number; share: number };
-
-type Props = { items: RankedItem[]; label: string; testId: string; formatShare: (share: number) => string };
+import type { Props } from './RankedBars.types';
 
 export function RankedBars({ items, label, testId, formatShare }: Props) {
   const top = Math.max(0, ...items.map((item) => item.count));

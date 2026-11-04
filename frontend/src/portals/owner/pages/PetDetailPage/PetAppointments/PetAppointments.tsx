@@ -1,13 +1,12 @@
 import './PetAppointments.css';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import type { Appointment, Pet } from '../../../../../api/generated/portal';
+import type { Appointment } from '../../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { AppointmentTable } from '../../../components/AppointmentTable';
 import { useMutation } from '@tanstack/react-query';
 import { cancelAppointmentMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type Props = { pet: Pet; appointments: Appointment[]; timeZone: string | undefined };
+import type { Props } from './PetAppointments.types';
 
 export function PetAppointments({ pet, appointments, timeZone }: Props) {
   const cancel = useMutation(cancelAppointmentMutation());

@@ -10,11 +10,7 @@ import { useSaveBarSection } from '../../../../../lib/saveBar';
 import { useMutation } from '@tanstack/react-query';
 import { updateMeMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { updateSessionUser } from '../../../../../auth/store';
-
-type Props = { profile: Me };
-
-type Values = { displayName: string; phone: string };
-type Errors = Partial<Record<keyof Values, string>>;
+import type { Props, Values, Errors } from './AccountProfileSection.types';
 
 function valuesOf(profile: Me): Values {
   return { displayName: profile.displayName, phone: profile.phone ?? '' };

@@ -29,14 +29,7 @@ import {
   handleUpdateStaffMember,
 } from '../../../../api/generated/portal/msw.gen';
 import { handleGetPriceList, handleReplacePriceList } from '../../../../api/generated/billing/msw.gen';
-
-type Calls = {
-  clinicPatches: UpdateClinicBody[];
-  staffPatches: { userId: string; body: unknown }[];
-  deactivated: string[];
-  prices: PriceListItemDto[][];
-  passwords: unknown[];
-};
+import type { Calls } from './ClinicSettingsPage.test.types';
 
 let calls: Calls;
 let current: Clinic;

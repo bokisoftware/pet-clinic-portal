@@ -7,51 +7,13 @@ import Alert from '@mui/material/Alert';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { ApiError, fieldErrorsOf } from '../../api/client';
 import { nowLocalInput } from '../../lib/format';
-import type { CreateRecordBody, NoteFormat, PetSpecies, RecordKind } from '../../api/generated/portal';
+import type { CreateRecordBody, RecordKind } from '../../api/generated/portal';
 import { RECORD_KIND_LABEL } from '../../lib/records';
 import { MedicationField } from '../MedicationField';
 import { VisitMedications } from './VisitMedications';
 import { RefineNotePanel } from '../RefineNotePanel';
 import { FormSheet } from '../FormSheet';
-
-export type RecordFormValues = {
-  kind: RecordKind;
-  occurredAt: string;
-  kg: string;
-  vaccine: string;
-  nextDueAt: string;
-  name: string;
-  dosage: string;
-  durationDays: string;
-  diagnosis: string;
-  medications: { name: string; dosage: string; durationDays: string }[];
-  followUpAt: string;
-  text: string;
-  test: string;
-  result: string;
-  unit: string;
-  referenceRange: string;
-  flag: '' | 'low' | 'normal' | 'high';
-  modality: 'xray' | 'ultrasound' | 'ct' | 'mri' | 'other';
-  region: string;
-  findings: string;
-  procedure: string;
-  notes: string;
-  substance: string;
-  reaction: string;
-  severity: 'mild' | 'moderate' | 'severe';
-};
-
-type Props = {
-  open: boolean;
-  kinds: readonly RecordKind[];
-  onSubmit: (body: CreateRecordBody) => Promise<void>;
-  onClose: () => void;
-  onRefine?: ((notes: string, format: NoteFormat) => Promise<string>) | undefined;
-  species?: PetSpecies | undefined;
-};
-
-type RefinableField = 'text' | 'findings' | 'notes';
+import type { RecordFormValues, Props, RefinableField } from './RecordFormDialog.types';
 
 const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   occurredAt: 'occurredAt',

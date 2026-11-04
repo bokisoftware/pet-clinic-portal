@@ -3,13 +3,9 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Appointment } from '../../../../../api/generated/portal';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { AppointmentCard } from '../AppointmentCard';
-
-export type AgendaDay = { date: string; label: string; isToday: boolean; appointments: Appointment[] };
-
-type Props = { days: AgendaDay[] };
+import type { Props } from './AgendaList.types';
 
 export function AgendaList({ days }: Props) {
   const total = days.reduce((sum, day) => sum + day.appointments.length, 0);

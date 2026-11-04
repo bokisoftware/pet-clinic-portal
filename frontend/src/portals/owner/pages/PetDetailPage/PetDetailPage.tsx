@@ -19,10 +19,12 @@ import { ErrorState } from '../../../../components/ErrorState';
 import { useAuth } from '../../../../auth/useAuth';
 import { FileGallery } from '../../../../components/FileGallery';
 import { LoadingState } from '../../../../components/LoadingState';
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { ObjectHeader } from '../../../../components/ObjectHeader/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader.types';
 import { PetFormDialog } from '../../../../components/PetFormDialog';
 import { StatusDot } from '../../../../components/StatusDot';
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
+import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { toUuid } from '../../../../lib/ids';
 import { describeAge, sexLabel } from '../../../../lib/pets';
 import { formatCalendarDate } from '../../../../lib/format';
@@ -42,8 +44,7 @@ import {
   removePetPhotoMutation,
   updatePetMutation,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type PetTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files';
+import type { PetTab } from './PetDetailPage.types';
 
 const TABS: readonly TabItem<PetTab>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },

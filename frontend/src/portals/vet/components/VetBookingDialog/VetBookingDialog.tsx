@@ -5,7 +5,7 @@ import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import { errorMessage } from '../../../../api/client';
 import { dateIsoIn } from '../../../../lib/format';
-import type { Appointment, Patient } from '../../../../api/generated/portal';
+import type { Patient } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
 import { FormSheet } from '../../../../components/FormSheet';
@@ -17,16 +17,7 @@ import {
   listPatientsOptions,
   getMetaOptions,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type Props = {
-  open: boolean;
-  patient?: Patient | undefined;
-  date?: string | undefined;
-  onClose: () => void;
-  onBooked: (appointment: Appointment) => void;
-};
-
-type Errors = Partial<Record<'patient' | 'slot' | 'reason' | 'root', string | undefined>>;
+import type { Props, Errors } from './VetBookingDialog.types';
 
 function patientLabel(row: Patient): string {
   return `${row.pet.name} · ${row.owner.displayName}`;

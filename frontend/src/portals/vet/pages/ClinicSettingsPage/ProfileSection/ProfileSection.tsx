@@ -5,13 +5,11 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
-import type { StaffDetail, UpdateStaffMemberBody } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zUpdateStaffMemberBody } from '../../../../../api/generated/portal/zod.gen';
-
-type Values = { displayName: string; specialties: string[] };
+import type { Values, Props } from './ProfileSection.types';
 
 const COMMON_SPECIALTIES = [
   'general',
@@ -23,8 +21,6 @@ const COMMON_SPECIALTIES = [
   'internal medicine',
   'ophthalmology',
 ];
-
-type Props = { me: StaffDetail; onSave: (patch: UpdateStaffMemberBody) => Promise<void> };
 
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({

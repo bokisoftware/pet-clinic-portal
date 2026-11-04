@@ -16,17 +16,14 @@ import { fetchSampleLetter } from '../../../../../lib/demoAssets';
 import { formatDate } from '../../../../../lib/format';
 import { FormSheet } from '../../../../../components/FormSheet';
 import { RECORD_KIND_LABEL } from '../../../../../lib/records';
-import { describeData, toCandidate, type RecordCandidate } from '../../../lib/patientRecords';
+import { describeData, toCandidate } from '../../../lib/patientRecords';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { useAuth } from '../../../../../auth/useAuth';
 import { useMutation } from '@tanstack/react-query';
 import { createRecordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { extractRecordsMutation } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
-
-type Props = { open: boolean; petId: string; onClose: () => void; onImported: (count: number) => void };
-
-type Extraction = { candidates: RecordCandidate[]; dropped: number; truncated: boolean };
+import type { Props, Extraction } from './RecordImportSheet.types';
 
 const ACCEPT = 'application/pdf,text/plain';
 const MAX_BYTES = 5 * 1024 * 1024;

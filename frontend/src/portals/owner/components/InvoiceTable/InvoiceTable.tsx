@@ -1,5 +1,4 @@
 import './InvoiceTable.css';
-import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -7,19 +6,12 @@ import { useParams } from 'react-router';
 import { formatCents } from '../../../../lib/format';
 import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
 import { formatDate } from '../../../../lib/format';
-import { DataTable, type Column } from '../../../../components/DataTable/DataTable';
+import { DataTable } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { StatusDot } from '../../../../components/StatusDot';
 import { toShortId } from '../../../../lib/ids';
 import { invoiceLabel, invoiceTone } from '../../lib/invoices';
-
-type Props = {
-  invoices: InvoiceSummaryResponse[];
-  showPet: boolean;
-  searchable: boolean;
-  emptyMessage: string;
-  testId: string;
-  toolbar?: ReactNode;
-};
+import type { Props } from './InvoiceTable.types';
 
 function dateOf(invoice: InvoiceSummaryResponse): string {
   return invoice.issuedAt ?? invoice.createdAt;

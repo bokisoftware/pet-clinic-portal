@@ -19,10 +19,9 @@ import {
 } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { getClinicBriefing } from '../../../../../../api/generated/portal';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../../../api/queryClient';
+import type { Props } from './BriefingPanel.types';
 
 const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
-
-type Props = { clinicId: string };
 
 function factLine(briefing: Briefing, ids: string[]): string {
   return ids

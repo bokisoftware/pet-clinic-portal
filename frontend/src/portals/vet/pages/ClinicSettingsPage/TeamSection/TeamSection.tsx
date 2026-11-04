@@ -12,9 +12,9 @@ import Typography from '@mui/material/Typography';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { errorMessage } from '../../../../../api/client';
-import type { StaffDetail } from '../../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
-import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
+import { DataTable } from '../../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { SettingsSection } from '../../../../../components/SettingsSection';
@@ -27,10 +27,7 @@ import {
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type Member = StaffDetail & { isManager: boolean };
-
-type Props = { clinicId: string; currentUserId: string; isManager: boolean };
+import type { Member, Props } from './TeamSection.types';
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinicId } }));

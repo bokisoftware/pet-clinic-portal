@@ -3,10 +3,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
-
-export type FilterOption = { value: string; label: string };
-
-type Props = { param: string; label: string; options: FilterOption[]; testId: string };
+import type { Props } from './FilterSelect.types';
 
 export function FilterSelect({ param, label, options, testId }: Props) {
   const [params, setParams] = useSearchParams();

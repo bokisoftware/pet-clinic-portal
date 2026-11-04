@@ -15,10 +15,9 @@ import { getClinicRetention } from '../../../../../../api/generated/insights';
 import { getClinicRetentionQueryKey } from '../../../../../../api/generated/insights/@tanstack/react-query.gen';
 import { nullWhenMissing } from '../nullWhenMissing';
 import { listPatientsOptions } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import type { Props } from './RetentionPanel.types';
 
 const SHOWN = 8;
-
-type Props = { clinicId: string };
 
 export function RetentionPanel({ clinicId }: Props) {
   const retention = useQuery({

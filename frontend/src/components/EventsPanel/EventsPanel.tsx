@@ -9,15 +9,12 @@ import CloseIcon from '@mui/icons-material/Close';
 import { formatTime } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { listDemoEventsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
-import type { Tone } from '../../lib/status';
+import type { Tone } from '../../lib/status.types';
 import { EmptyState } from '../EmptyState';
 import { ErrorState } from '../ErrorState';
 import { LoadingState } from '../LoadingState';
 import { StatusDot } from '../StatusDot';
-
-type Props = { open: boolean; onClose: () => void };
-
-type EventStatus = 'published' | 'pending' | 'failed';
+import type { Props, EventStatus } from './EventsPanel.types';
 
 const STATUS: Record<EventStatus, { label: string; tone: Tone }> = {
   published: { label: 'Published', tone: 'success' },

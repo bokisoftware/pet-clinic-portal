@@ -9,8 +9,7 @@ import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useMutation } from '@tanstack/react-query';
 import { changePasswordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { setSession } from '../../../../../auth/store';
-
-type Errors = { currentPassword?: string; newPassword?: string; confirm?: string };
+import type { Errors } from './AccountPasswordSection.types';
 
 const MIN_LENGTH = 8;
 

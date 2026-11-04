@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { SpeechRecognitionLike } from '../../../../../lib/useDictation';
+import type { SpeechRecognitionLike } from '../../../../../lib/useDictation.types';
 import { renderWithProviders } from '../../../../../test-utils/render';
 import { appointment } from '../../../../../test-utils/vet-fixtures';
 import { toDraft, VisitNotesEditor } from './VisitNotesEditor';

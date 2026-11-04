@@ -11,9 +11,9 @@ import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zCreateClinicBody } from '../../api/generated/portal/zod.gen';
+import type { Day, HoursValue, ClinicFormValues, Props } from './ClinicFormDialog.types';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-type Day = (typeof DAYS)[number];
 const DAY_LABEL: Record<Day, string> = {
   mon: 'Monday',
   tue: 'Tuesday',
@@ -22,15 +22,6 @@ const DAY_LABEL: Record<Day, string> = {
   fri: 'Friday',
   sat: 'Saturday',
   sun: 'Sunday',
-};
-
-export type HoursValue = { open: boolean; from: string; to: string };
-export type ClinicFormValues = {
-  slug: string;
-  name: string;
-  address: string;
-  timezone: string;
-  hours: Record<Day, HoursValue>;
 };
 
 const DEFAULT_HOURS: Record<Day, HoursValue> = {
@@ -75,14 +66,6 @@ export function toClinicInput(v: ClinicFormValues): CreateClinicBody {
     openingHours: toOpeningHours(v.hours),
   };
 }
-
-type Props = {
-  open: boolean;
-  clinic?: Clinic;
-  allowSlug?: boolean;
-  onSubmit: (body: CreateClinicBody) => Promise<void>;
-  onClose: () => void;
-};
 
 export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
   const form = useForm<ClinicFormValues>({

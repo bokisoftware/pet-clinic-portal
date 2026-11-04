@@ -7,8 +7,6 @@ import { clearSession, setSession } from '../../auth/store';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { LocationProbe } from '../../test-utils/router';
-
-type Handler = (...args: unknown[]) => void;
 const { handlers, fakeSocket } = vi.hoisted(() => {
   const handlers = new Map<string, Set<Handler>>();
   const fakeSocket = {
@@ -44,6 +42,7 @@ import {
   handleMarkNotificationRead,
 } from '../../api/generated/portal/msw.gen';
 import { handleRecordDeliveryClick } from '../../api/generated/campaigns/msw.gen';
+import type { Handler } from './NotificationBell.test.types';
 
 const vet = {
   id: 'v1',

@@ -14,20 +14,17 @@ import StopIcon from '@mui/icons-material/Stop';
 import clsx from 'clsx';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
-import type { Appointment, NoteFormat, PetRecord, VisitData } from '../../../../../api/generated/portal';
+import type { NoteFormat, PetRecord, VisitData } from '../../../../../api/generated/portal';
 import { DemoWarning } from '../../../../../components/DemoWarning';
-import { appendSpeech, useDictation, type Transcript } from '../../../../../lib/useDictation';
+import { appendSpeech, useDictation } from '../../../../../lib/useDictation';
+import type { Transcript } from '../../../../../lib/useDictation.types';
 import {
   createRecordMutation,
   structureVisitNotesMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { refineNotes } from '../../../../../api/generated/portal';
 import { NO_REFRESH } from '../../../../../api/queryClient';
-
-type Medication = { name: string; dosage: string; durationDays: string };
-type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string };
-
-type Props = { appointment: Appointment };
+import type { Medication, Draft, Props } from './VisitNotesEditor.types';
 
 export function toDraft(d: VisitData): Draft {
   return {

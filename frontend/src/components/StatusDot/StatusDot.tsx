@@ -3,9 +3,7 @@ import Stack from '@mui/material/Stack';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Tone } from '../../lib/status';
-
-type Props = { label: string; tone: Tone; testId?: string; className?: string };
+import type { Props } from './StatusDot.types';
 
 export function StatusDot({ label, tone, testId, className }: Props) {
   return (

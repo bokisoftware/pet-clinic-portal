@@ -1,5 +1,5 @@
 import type { InvoiceStatus } from '../../../api/generated/billing';
-import type { Tone } from '../../../lib/status';
+import type { Tone } from '../../../lib/status.types';
 
 const INVOICE_TONE: Record<InvoiceStatus, Tone> = {
   draft: 'neutral',

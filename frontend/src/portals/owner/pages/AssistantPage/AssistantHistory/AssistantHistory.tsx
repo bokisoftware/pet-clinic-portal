@@ -17,17 +17,7 @@ import type { AssistantConversation } from '../../../../../api/generated/portal'
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { groupByAge } from '../../../lib/historyGroups';
-
-type Props = {
-  conversations: AssistantConversation[] | undefined;
-  failed: boolean;
-  activeId: string | undefined;
-  disabled: boolean;
-  onRetry: () => void;
-  onNew: () => void;
-  onOpen: (conversation: AssistantConversation) => void;
-  onDelete: (conversation: AssistantConversation) => void;
-};
+import type { Props } from './AssistantHistory.types';
 
 export function AssistantHistory({
   conversations,

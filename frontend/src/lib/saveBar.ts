@@ -1,12 +1,5 @@
 import { createContext, useContext, useEffect, useRef } from 'react';
-
-export type SaveBarSection = {
-  dirty: boolean;
-  save: () => Promise<boolean>;
-  discard: () => void;
-};
-
-export type SaveBarApi = { report: (id: string, section: SaveBarSection | null) => void };
+import type { SaveBarSection, SaveBarApi } from './saveBar.types';
 
 export const SaveBarContext = createContext<SaveBarApi | null>(null);
 

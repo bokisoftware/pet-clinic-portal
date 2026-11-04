@@ -5,8 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getMessageAttachmentOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
 import { toObjectUrl } from '../../lib/objectUrl';
-
-type Props = { conversationId: string; attachment: { id: string; width: number; height: number } };
+import type { Props } from './MessageImage.types';
 
 export function MessageImage({ conversationId, attachment }: Props) {
   const url = useQuery({

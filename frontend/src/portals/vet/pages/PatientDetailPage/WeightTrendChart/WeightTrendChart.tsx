@@ -5,14 +5,10 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { WeightTrendResponse } from '../../../../../api/generated/insights';
 import { DAY_MS, formatDate, formatKg } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { cssVars } from '../../../../../lib/cssVars';
-
-type Props = { trend: WeightTrendResponse };
-
-type PlotPoint = { time: number; kg: number; projected: boolean };
+import type { Props, PlotPoint } from './WeightTrendChart.types';
 
 const HEIGHT = 200;
 const PAD = { top: 12, right: 12, bottom: 28, left: 44 };

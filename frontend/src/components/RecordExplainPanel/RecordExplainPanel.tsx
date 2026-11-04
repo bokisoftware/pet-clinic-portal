@@ -12,10 +12,8 @@ import { errorMessage } from '../../api/client';
 import { useQuery } from '@tanstack/react-query';
 import { getRecordExplanationOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
-import type { PetRecord } from '../../api/generated/portal';
 import { RECORD_KIND_LABEL } from '../../lib/records';
-
-type Props = { record: PetRecord; onClose: () => void };
+import type { Props } from './RecordExplainPanel.types';
 
 export function RecordExplainPanel({ record, onClose }: Props) {
   const explanation = useQuery({

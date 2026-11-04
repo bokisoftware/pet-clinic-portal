@@ -17,7 +17,6 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { formatCents } from '../../../../lib/format';
-import type { InvoiceDetailResponse } from '../../../../api/generated/billing';
 import { errorMessage } from '../../../../api/client';
 import { formatCalendarDate, formatDate } from '../../../../lib/format';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
@@ -31,8 +30,7 @@ import {
   removeInvoiceLineMutation,
   voidInvoiceMutation,
 } from '../../../../api/generated/billing/@tanstack/react-query.gen';
-
-type Props = { invoice: InvoiceDetailResponse; showNumber?: boolean };
+import type { Props } from './InvoiceView.types';
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
   const isDraft = invoice.status === 'draft';

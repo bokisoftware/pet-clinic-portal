@@ -1,6 +1,5 @@
 import type { PetRecord } from '../../../api/generated/portal';
-
-export type WeightPoint = { at: string; kg: number };
+import type { WeightPoint } from './weights.types';
 
 export function weightSeries(records: PetRecord[]): WeightPoint[] {
   return records

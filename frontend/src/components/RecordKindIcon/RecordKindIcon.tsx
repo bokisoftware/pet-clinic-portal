@@ -12,6 +12,7 @@ import ProcedureIcon from '@mui/icons-material/HealingOutlined';
 import AllergyIcon from '@mui/icons-material/WarningAmberOutlined';
 import clsx from 'clsx';
 import type { RecordKind } from '../../api/generated/portal';
+import type { Props } from './RecordKindIcon.types';
 
 const ICON: Record<RecordKind, ReactNode> = {
   visit: <StethoscopeIcon fontSize="small" />,
@@ -24,8 +25,6 @@ const ICON: Record<RecordKind, ReactNode> = {
   weight: <MonitorWeightIcon fontSize="small" />,
   allergy: <AllergyIcon fontSize="small" />,
 };
-
-type Props = { kind: RecordKind; className?: string | undefined };
 
 export function RecordKindIcon({ kind, className }: Props) {
   return <Box className={clsx('record-kind-icon', kind, className)}>{ICON[kind]}</Box>;

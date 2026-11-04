@@ -3,10 +3,9 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatKg, formatKgChange, type WeightPoint } from '../../lib/weights';
+import { formatKg, formatKgChange } from '../../lib/weights';
 import { formatDayMonth } from '../../lib/dates';
-
-type Props = { points: WeightPoint[] };
+import type { Props } from './WeightChart.types';
 
 const HEIGHT = 168;
 const PAD = { top: 16, right: 12, bottom: 26, left: 40 };

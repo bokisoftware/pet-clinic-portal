@@ -8,14 +8,7 @@ import { FormSheet } from '../../../../components/FormSheet';
 import { useMutation } from '@tanstack/react-query';
 import { createClientInviteMutation } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
-
-type Props = {
-  open: boolean;
-  ownerId: string;
-  ownerName: string;
-  onClose: () => void;
-  onCopied: () => void;
-};
+import type { Props } from './ClientInviteDialog.types';
 
 export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied }: Props) {
   const invite = useMutation({ ...createClientInviteMutation(), meta: NO_REFRESH });

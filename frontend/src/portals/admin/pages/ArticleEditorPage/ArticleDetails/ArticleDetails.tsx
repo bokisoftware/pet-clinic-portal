@@ -7,18 +7,11 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { Controller, type Control } from 'react-hook-form';
-import type { Clinic, KnowledgeArticle } from '../../../../../api/generated/portal';
+import { Controller } from 'react-hook-form';
 import { formatDate } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
-import type { ArticleFormValues } from '../article';
 import { SPECIES } from '../../../../../lib/petForm';
-
-type Props = {
-  control: Control<ArticleFormValues>;
-  clinics: Clinic[];
-  article: KnowledgeArticle | undefined;
-};
+import type { Props } from './ArticleDetails.types';
 
 export function ArticleDetails({ control, clinics, article }: Props) {
   return (

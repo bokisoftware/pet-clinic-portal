@@ -1,13 +1,5 @@
 import './FormSheet.css';
-import {
-  forwardRef,
-  useEffect,
-  useRef,
-  type FormEventHandler,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-} from 'react';
+import { forwardRef, useEffect, useRef, type ReactElement, type Ref } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -21,20 +13,7 @@ import type { TransitionProps } from '@mui/material/transitions';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import clsx from 'clsx';
 import { usePhone } from '../../lib/usePhone';
-
-type Props = {
-  open: boolean;
-  title: string;
-  onClose: () => void;
-  onSubmit: FormEventHandler<HTMLFormElement>;
-  submitLabel: string;
-  submitting: boolean;
-  submitTestId: string;
-  className: string;
-  testId: string;
-  maxWidth?: 'xs' | 'sm' | 'md';
-  children: ReactNode;
-};
+import type { Props } from './FormSheet.types';
 
 let sheetsOpened = 0;
 

@@ -6,24 +6,12 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { useMutation } from '@tanstack/react-query';
 import { startConversationMutation } from '../../api/generated/portal/@tanstack/react-query.gen';
-import type { ConversationDetail } from '../../api/generated/portal';
 import { applyServerErrors } from '../../lib/saveBarForm';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zStartConversationBody } from '../../api/generated/portal/zod.gen';
 import { type StartConversationBody } from '../../api/generated/portal';
-
-type Props = {
-  open: boolean;
-  title: string;
-  pets: { id: string; name: string }[];
-  petId?: string | undefined;
-  ownerId?: string | undefined;
-  onClose: () => void;
-  onStarted: (detail: ConversationDetail) => void;
-};
-
-type Values = { subject: string; petId: string; body: string };
+import type { Props, Values } from './NewConversationSheet.types';
 
 export function NewConversationSheet({ open, title, pets, petId, ownerId, onClose, onStarted }: Props) {
   const start = useMutation(startConversationMutation());

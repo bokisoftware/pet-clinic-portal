@@ -6,8 +6,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useQuery } from '@tanstack/react-query';
 import { suggestQuickReplies } from '../../api/generated/portal';
 import { MANUAL_REFRESH } from '../../api/queryClient';
-
-type Props = { conversationId: string; lastMessageId: string; onPick: (text: string) => void };
+import type { Props } from './QuickReplies.types';
 
 export function QuickReplies({ conversationId, lastMessageId, onPick }: Props) {
   const { data } = useQuery({

@@ -1,5 +1,5 @@
 import './ChartCard.css';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -14,19 +14,7 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import TableRowsOutlinedIcon from '@mui/icons-material/TableRowsOutlined';
 import clsx from 'clsx';
 import { EmptyState } from '../../../../components/EmptyState';
-
-export type ChartTable = { columns: string[]; rows: { key: string; cells: string[] }[] };
-
-type Props = {
-  figure: string;
-  title: string;
-  aside?: string | undefined;
-  highlighted: boolean;
-  wide?: boolean | undefined;
-  empty: string | null;
-  table: ChartTable;
-  children: ReactNode;
-};
+import type { Props } from './ChartCard.types';
 
 export function ChartCard({
   figure,

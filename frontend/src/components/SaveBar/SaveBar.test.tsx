@@ -7,8 +7,7 @@ import { ApiError } from '../../api/client';
 import { useSaveBarForm } from '../../lib/saveBarForm';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { SaveBar } from '.';
-
-type Persist = (values: { name: string }) => Promise<void>;
+import type { Persist } from './SaveBar.test.types';
 
 function NameSection({ id, initial, persist }: { id: string; initial: string; persist: Persist }) {
   const form = useForm({ defaultValues: { name: initial } });

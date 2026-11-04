@@ -27,6 +27,26 @@ const noComments = {
   },
 };
 
+const typesInTypesFiles = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      declaration:
+        'Declare types in the sibling .types.ts file. Types of api data come from src/api/generated only.',
+    },
+  },
+  create(context) {
+    if (context.filename.endsWith('.types.ts')) return {};
+    const report = (node) => context.report({ node, messageId: 'declaration' });
+    return {
+      TSTypeAliasDeclaration: report,
+      TSInterfaceDeclaration: report,
+      'TSModuleDeclaration[kind="global"]': report,
+    };
+  },
+};
+
 export default tseslint.config(
   {
     ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/api/*.generated.ts', 'src/api/generated/**'],
@@ -70,12 +90,20 @@ export default tseslint.config(
     },
   },
   {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
     files: ['vite.config.ts', 'eslint.config.js', 'openapi-ts.config.ts'],
     rules: { 'import/no-default-export': 'off' },
   },
   {
     files: ['**/*.{ts,tsx,js,mjs,cjs}'],
-    plugins: { local: { rules: { 'no-comments': noComments } } },
+    plugins: { local: { rules: { 'no-comments': noComments, 'types-in-types-files': typesInTypesFiles } } },
     rules: { 'local/no-comments': 'error' },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'local/types-in-types-files': 'error' },
   },
 );

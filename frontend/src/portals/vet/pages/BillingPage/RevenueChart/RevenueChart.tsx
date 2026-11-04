@@ -5,10 +5,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { formatCents } from '../../../../../lib/format';
 import { cssVars } from '../../../../../lib/cssVars';
-
-export type RevenueMonth = { month: string; issuedCents: number; paidCents: number };
-
-type Props = { months: RevenueMonth[]; currency: string };
+import type { Props } from './RevenueChart.types';
 
 function monthLabel(month: string): string {
   return new Intl.DateTimeFormat(undefined, { month: 'short' }).format(new Date(`${month}-15T12:00:00Z`));

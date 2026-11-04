@@ -4,13 +4,9 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { NO_VISIT_MONTHS, SPECIES, type AudienceValues, type TriState } from '../campaignForm';
-
-type Props = {
-  values: AudienceValues;
-  onChange: (patch: Partial<AudienceValues>) => void;
-  error?: string | undefined;
-};
+import { NO_VISIT_MONTHS, SPECIES } from '../campaignForm';
+import type { TriState } from '../campaignForm.types';
+import type { Props } from './AudienceFields.types';
 
 const VACCINATION: { value: TriState; label: string }[] = [
   { value: 'any', label: 'Any' },

@@ -10,14 +10,7 @@ import { formatDate } from '../../../../lib/format';
 import type { PetRecord } from '../../../../api/generated/portal';
 import { RecordKindIcon } from '../../../../components/RecordKindIcon';
 import { describeRecord, labFlag, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
-
-type Props = {
-  records: PetRecord[];
-  groupByYear?: boolean;
-  itemTestId?: string;
-  testId?: string;
-  className?: string;
-};
+import type { Props } from './RecordList.types';
 
 function yearOf(record: PetRecord): string {
   return String(new Date(record.occurredAt).getFullYear());

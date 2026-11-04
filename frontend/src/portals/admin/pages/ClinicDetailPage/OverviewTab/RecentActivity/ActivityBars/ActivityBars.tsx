@@ -5,12 +5,8 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Tone } from '../../../../../../../lib/status';
 import { StatusDot } from '../../../../../../../components/StatusDot';
-
-export type ActivityRow = { id: string; label: string; count: number; tone?: Tone };
-
-type Props = { title: string; rows: ActivityRow[]; total: number; testId: string };
+import type { Props } from './ActivityBars.types';
 
 export function ActivityBars({ title, rows, total, testId }: Props) {
   return (

@@ -7,15 +7,9 @@ import {
   getDemoSessionQueryKey,
 } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { useAuth } from '../../auth/useAuth';
-import { onTourRequest, stepsFor, type TourPortal } from '../../lib/tours';
+import { onTourRequest, stepsFor } from '../../lib/tours';
 import { Tour } from '../Tour';
-
-type Props = {
-  portal: TourPortal;
-  phone: boolean;
-  onMenu: (open: boolean) => void;
-  onActive: (active: boolean) => void;
-};
+import type { Props } from './PortalTour.types';
 
 export function PortalTour({ portal, phone, onMenu, onActive }: Props) {
   const { user } = useAuth();

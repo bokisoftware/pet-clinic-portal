@@ -1,15 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { server } from './msw';
-
-export type RecordedRequest = {
-  method: string;
-  path: string;
-  query: Record<string, string>;
-  body: unknown;
-  authorization: string | null;
-};
-
-type Reply = (request: RecordedRequest) => unknown;
+import type { RecordedRequest, Reply } from './logic-requests.types';
 
 async function bodyOf(request: Request): Promise<unknown> {
   const type = request.headers.get('content-type') ?? '';

@@ -1,5 +1,5 @@
 import './AppShell.css';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -25,25 +25,10 @@ import { homeFor, loginFor } from '../../auth/store';
 import { DemoBanner } from '../DemoBanner';
 import { NotificationBell } from '../NotificationBell';
 import { PortalTour } from '../PortalTour';
-import type { Clinic } from '../../api/generated/portal';
 import { describeTodayHours } from '../../lib/clinic';
 import { regionalKey } from '../../lib/regional';
 import { usePhone } from '../../lib/usePhone';
-
-export type NavItem = {
-  to: string;
-  label: string;
-  testId: string;
-  icon: ReactNode;
-  badge?: number | undefined;
-};
-
-type Props = {
-  title: string;
-  portal: 'owner' | 'vet' | 'admin';
-  nav: NavItem[];
-  clinic?: Clinic | undefined;
-};
+import type { Props } from './AppShell.types';
 
 const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)';
 

@@ -4,12 +4,10 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatTime } from '../../../../../lib/format';
-import type { Appointment } from '../../../../../api/generated/portal';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
 import { dateTimeFormat, displayZone } from '../../../../../lib/regional';
-
-type Props = { appointments: Appointment[]; timeZone: string | undefined };
+import type { Props } from './UpcomingVisitList.types';
 
 function part(iso: string, options: Intl.DateTimeFormatOptions, timeZone: string | undefined): string {
   return dateTimeFormat({ ...options, timeZone: displayZone(timeZone) }).format(new Date(iso));

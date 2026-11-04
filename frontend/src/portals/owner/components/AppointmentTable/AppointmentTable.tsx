@@ -1,32 +1,18 @@
 import './AppointmentTable.css';
-import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatTime } from '../../../../lib/format';
-import type { Appointment, Pet } from '../../../../api/generated/portal';
-import { DataTable, type Column } from '../../../../components/DataTable/DataTable';
+import type { Appointment } from '../../../../api/generated/portal';
+import { DataTable } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status';
 import { canOwnerCancel } from '../../lib/appointments';
 import { formatWeekdayDate } from '../../lib/dates';
-
-type Props = {
-  appointments: Appointment[];
-  pets: Pet[];
-  now: number;
-  timeZone: string | undefined;
-  order: 'asc' | 'desc';
-  showPet: boolean;
-  emptyMessage: string;
-  testId: string;
-  toolbar?: ReactNode;
-  searchable?: boolean;
-  onCancel: (appointment: Appointment) => void;
-  onPrepare?: (appointment: Appointment) => void;
-};
+import type { Props } from './AppointmentTable.types';
 
 export function AppointmentTable({
   appointments,

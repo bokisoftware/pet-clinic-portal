@@ -5,12 +5,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
 import clsx from 'clsx';
-import type { Pet } from '../../../../../api/generated/portal';
 import { PetAvatar } from '../../../../../components/PetAvatar';
 import { describeAge } from '../../../../../lib/pets';
 import { speciesLabel } from '../../../../../lib/pets';
-
-type Props = { pets: Pet[]; value: string; onChange: (petId: string) => void };
+import type { Props } from './PetPicker.types';
 
 export function PetPicker({ pets, value, onChange }: Props) {
   return (

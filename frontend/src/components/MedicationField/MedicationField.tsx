@@ -6,16 +6,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { searchMedicationsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
-import type { Medication, PetSpecies } from '../../api/generated/portal';
-
-type Props = {
-  value: string;
-  onChange: (value: string) => void;
-  label: string;
-  testId: string;
-  species?: PetSpecies | undefined;
-  error?: string | undefined;
-};
+import type { Medication } from '../../api/generated/portal';
+import type { Props } from './MedicationField.types';
 
 const SEARCH_DELAY_MS = 250;
 

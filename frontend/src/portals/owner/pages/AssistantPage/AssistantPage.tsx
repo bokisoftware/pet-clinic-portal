@@ -37,9 +37,7 @@ import {
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { type AssistantThread } from '../../../../api/generated/portal';
 import { NO_REFRESH } from '../../../../api/queryClient';
-
-type Pending = { key: string; question: string };
-type Failure = { key: string; question: string; message: string };
+import type { Pending, Failure } from './AssistantPage.types';
 
 export function AssistantPage() {
   const { clinicSlug = '', conversationId: rawConversationId } = useParams();

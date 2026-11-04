@@ -5,13 +5,8 @@ import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
-import {
-  issuedInvoice,
-  ownerData,
-  ownerHandlers,
-  paidInvoice,
-  type OwnerData,
-} from '../../../../test-utils/owner-fixtures';
+import { issuedInvoice, ownerData, ownerHandlers, paidInvoice } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { InvoiceDetailPage } from './InvoiceDetailPage';
 import { handlePayInvoice } from '../../../../api/generated/billing/msw.gen';

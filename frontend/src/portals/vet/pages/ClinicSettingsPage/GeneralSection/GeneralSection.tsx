@@ -13,14 +13,7 @@ import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zUpdateClinicBody } from '../../../../../api/generated/portal/zod.gen';
-
-type Values = { name: string; address: string; timezone: string; slug: string };
-
-type Props = {
-  clinic: Clinic;
-  canEdit: boolean;
-  onSave: (patch: UpdateClinicBody) => Promise<void>;
-};
+import type { Values, Props } from './GeneralSection.types';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 function toValues(clinic: Clinic): Values {

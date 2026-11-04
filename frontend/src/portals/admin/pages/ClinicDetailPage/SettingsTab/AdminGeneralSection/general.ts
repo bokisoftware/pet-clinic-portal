@@ -1,6 +1,5 @@
 import type { Clinic, UpdateClinicBody } from '../../../../../../api/generated/portal';
-
-export type GeneralValues = { name: string; slug: string; address: string; timezone: string };
+import type { GeneralValues } from './general.types';
 
 export const GENERAL_FIELDS = ['name', 'slug', 'address', 'timezone'] as const;
 

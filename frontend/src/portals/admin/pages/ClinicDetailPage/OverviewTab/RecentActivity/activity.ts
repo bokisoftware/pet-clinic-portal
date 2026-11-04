@@ -1,9 +1,7 @@
 import { AppointmentStatus } from '../../../../../../api/generated/portal';
+import type { StatusCount, VetCount } from './activity.types';
 
 export const STATUS_ORDER = Object.values(AppointmentStatus);
-
-export type StatusCount = { status: AppointmentStatus; count: number };
-export type VetCount = { vetUserId: string; name: string; count: number };
 
 export function countByStatus(items: readonly { status: AppointmentStatus }[]): StatusCount[] {
   return STATUS_ORDER.map((status) => ({

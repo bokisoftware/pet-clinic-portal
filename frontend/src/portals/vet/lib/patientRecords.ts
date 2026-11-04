@@ -1,17 +1,9 @@
 import { isRecordKind, RECORD_KINDS, describeRecord } from '../../../lib/records';
 import type { CreateRecordBody, PetRecord, RecordKind } from '../../../api/generated/portal';
 import { DAY_MS } from '../../../lib/format';
+import type { VaccinationState, VaccinationStatus, RecordCandidate, Fields } from './patientRecords.types';
 
 export const VET_RECORD_KINDS: readonly RecordKind[] = RECORD_KINDS;
-
-export type VaccinationState = 'overdue' | 'due' | 'current' | 'none';
-
-export type VaccinationStatus = {
-  vaccine: string;
-  givenAt: string;
-  nextDueAt: string | null;
-  state: VaccinationState;
-};
 
 const DUE_SOON_DAYS = 30;
 
@@ -47,10 +39,6 @@ function stateOf(nextDueAt: string | null, today: Date): VaccinationState {
   if (due - start <= DUE_SOON_DAYS * DAY_MS) return 'due';
   return 'current';
 }
-
-export type RecordCandidate = { kind: RecordKind; occurredAt: string; input: CreateRecordBody };
-
-type Fields = Record<string, unknown>;
 
 function isFields(value: unknown): value is Fields {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

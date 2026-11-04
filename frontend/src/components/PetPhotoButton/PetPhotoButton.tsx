@@ -6,11 +6,9 @@ import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
 import { errorMessage, fieldErrorsOf } from '../../api/client';
 import { useMutation } from '@tanstack/react-query';
 import { replacePatientPhoto, replacePetPhoto } from '../../api/generated/portal';
-import type { Pet } from '../../api/generated/portal';
 import { PetAvatar } from '../PetAvatar';
 import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
-
-type Props = { pet: Pet; scope: 'pets' | 'patients'; onError: (message: string | null) => void };
+import type { Props } from './PetPhotoButton.types';
 
 export function PetPhotoButton({ pet, scope, onError }: Props) {
   const upload = useMutation({

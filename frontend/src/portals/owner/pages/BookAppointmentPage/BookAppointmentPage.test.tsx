@@ -14,8 +14,8 @@ import {
   pepperPet,
   upcomingCheckup,
   vetBen,
-  type OwnerData,
 } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { BookAppointmentPage } from './BookAppointmentPage';
 import {

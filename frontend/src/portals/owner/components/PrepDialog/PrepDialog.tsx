@@ -7,14 +7,12 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 import { formatTime } from '../../../../lib/format';
-import type { Appointment } from '../../../../api/generated/portal';
 import { DemoWarning } from '../../../../components/DemoWarning';
 import { formatWeekdayDate } from '../../lib/dates';
 import { useQuery } from '@tanstack/react-query';
 import { getAppointmentPrepOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
-
-type Props = { appointment: Appointment | null; timeZone: string | undefined; onClose: () => void };
+import type { Props } from './PrepDialog.types';
 
 const PREP_STALE_MS = 24 * 60 * 60 * 1000;
 

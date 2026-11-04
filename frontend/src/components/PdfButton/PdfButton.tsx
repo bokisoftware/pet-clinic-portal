@@ -3,15 +3,7 @@ import { useCallback, useState } from 'react';
 import Button from '@mui/material/Button';
 import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import { FileViewerDialog } from '../FileViewerDialog';
-
-type Props = {
-  label: string;
-  title: string;
-  filename: string;
-  load: () => Promise<Blob>;
-  testId: string;
-  variant?: 'outlined' | 'text' | undefined;
-};
+import type { Props } from './PdfButton.types';
 
 export function PdfButton({ label, title, filename, load, testId, variant = 'outlined' }: Props) {
   const [open, setOpen] = useState(false);

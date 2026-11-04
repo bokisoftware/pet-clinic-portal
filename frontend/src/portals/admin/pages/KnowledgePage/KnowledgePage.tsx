@@ -8,7 +8,7 @@ import { Link as RouterLink, useSearchParams } from 'react-router';
 import { formatDate } from '../../../../lib/format';
 import type { KnowledgeArticle } from '../../../../api/generated/portal';
 import { DataTable } from '../../../../components/DataTable';
-import type { Column } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';

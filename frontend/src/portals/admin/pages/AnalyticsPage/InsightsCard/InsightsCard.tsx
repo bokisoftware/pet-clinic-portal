@@ -11,25 +11,11 @@ import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import clsx from 'clsx';
-import type { AnalyticsInsights } from '../../../../../api/generated/portal';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { StatusDot } from '../../../../../components/StatusDot';
+import type { Props } from './InsightsCard.types';
 
 const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
-
-type Props = {
-  insights: AnalyticsInsights | undefined;
-  loading: boolean;
-  error: boolean;
-  regenerating: boolean;
-  regenerateFailed: boolean;
-  onRetry: () => void;
-  onRegenerate: () => void;
-  highlight: string | null;
-  onSelect: (figure: string) => void;
-  onAsk: (question: string) => void;
-  askDisabled: boolean;
-};
 
 export function InsightsCard({
   insights,

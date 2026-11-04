@@ -1,11 +1,9 @@
 import './DashboardView.css';
-import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
-import type { AnalyticsDashboard } from '../../../../../api/generated/portal';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { usePhone } from '../../../../../lib/usePhone';
 import { BarChart } from '../../../components/BarChart';
@@ -27,16 +25,7 @@ import {
   wholePercent,
 } from '../dashboardFormat';
 import { KpiTile } from '../KpiTile';
-
-type Props = {
-  dashboard: AnalyticsDashboard | undefined;
-  loading: boolean;
-  error: boolean;
-  stale: boolean;
-  onRetry: () => void;
-  highlight: string | null;
-  insights: ReactNode;
-};
+import type { Props } from './DashboardView.types';
 
 const TILE_SKELETONS = 7;
 const CHART_SKELETONS = 4;

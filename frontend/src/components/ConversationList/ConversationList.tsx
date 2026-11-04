@@ -8,19 +8,11 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link as RouterLink } from 'react-router';
 import { dateIsoIn, formatTime } from '../../lib/format';
-import type { Conversation } from '../../api/generated/portal';
 import { dateTimeFormat, displayZone } from '../../lib/regional';
 import { urgencyTone } from '../../lib/status';
 import { EmptyState } from '../EmptyState';
 import { StatusDot } from '../StatusDot';
-
-type Props = {
-  conversations: Conversation[];
-  selectedId: string | undefined;
-  hrefFor: (conversation: Conversation) => string;
-  counterpartOf: (conversation: Conversation) => string;
-  emptyMessage: string;
-};
+import type { Props } from './ConversationList.types';
 
 function when(iso: string): string {
   const today = dateIsoIn(new Date().toISOString());

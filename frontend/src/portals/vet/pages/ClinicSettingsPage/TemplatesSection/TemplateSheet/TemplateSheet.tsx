@@ -21,22 +21,7 @@ import {
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/documents/zod.gen';
 import { type TemplateBody, type TemplatePatch } from '../../../../../../api/generated/documents';
-
-type Props = {
-  open: boolean;
-  clinicId: string;
-  template: TemplateResponse | null;
-  onClose: () => void;
-};
-
-type Values = {
-  kind: TemplateKind;
-  name: string;
-  isDefault: boolean;
-  intro: string;
-  closing: string;
-  sections: string[];
-};
+import type { Props, Values } from './TemplateSheet.types';
 
 const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';
 

@@ -22,8 +22,7 @@ import {
   handleGetAnalyticsInsights,
   handleListAllClinics,
 } from '../../../../api/generated/portal/msw.gen';
-
-type AskBody = { question: string; clinicId?: string };
+import type { AskBody } from './AnalyticsPage.test.types';
 
 function renderPage(route = '/admin/analytics') {
   return renderRoute(<AnalyticsPage />, { path: '/admin/analytics', route });

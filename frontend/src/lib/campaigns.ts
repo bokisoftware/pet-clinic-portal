@@ -1,7 +1,8 @@
 import { ApiError } from '../api/client';
 import { CampaignStatus, type CampaignResponse } from '../api/generated/campaigns';
 import type { Me } from '../api/generated/portal';
-import type { Tone } from './status';
+import type { Tone } from './status.types';
+import type { LinkTarget } from './campaigns.types';
 
 const STATUS: Record<CampaignStatus, { label: string; tone: Tone }> = {
   draft: { label: 'Draft', tone: 'neutral' },
@@ -80,8 +81,6 @@ export function campaignErrorMessage(error: unknown, fallback: string): string {
       return fallback;
   }
 }
-
-export type LinkTarget = { kind: 'app'; path: string } | { kind: 'external'; url: string };
 
 export function linkTarget(link: string, origin: string = window.location.origin): LinkTarget | null {
   if (link.startsWith('/') && !link.startsWith('//')) return { kind: 'app', path: link };

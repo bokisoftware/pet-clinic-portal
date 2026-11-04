@@ -4,11 +4,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatDateTime } from '../../../../../lib/format';
 import type { Appointment } from '../../../../../api/generated/portal';
-import { DataTable, type Column } from '../../../../../components/DataTable/DataTable';
+import { DataTable } from '../../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../../components/DataTable/DataTable.types';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
-
-type Props = { appointments: Appointment[]; timeZone: string | undefined };
+import type { Props } from './PatientAppointments.types';
 
 function statusOf(appointment: Appointment) {
   return (

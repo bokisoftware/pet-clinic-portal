@@ -11,10 +11,7 @@ import type {
 import type { ForecastResponse, NoShowStatsResponse } from '../api/generated/insights';
 
 import { clinic } from './fixtures';
-import { type Appointment, type Patient } from '../api/generated/portal';
-
-export type PatientRow = Patient;
-export type AppointmentRow = Appointment;
+import type { PatientRow, AppointmentRow } from './admin-fixtures.types';
 
 export const northPaws: Clinic = clinic;
 

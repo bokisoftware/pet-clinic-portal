@@ -3,7 +3,6 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import { todayIso } from '../../../../../lib/format';
-import type { PetRecord } from '../../../../../api/generated/portal';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { Panel } from '../../../components/Panel';
 import { PetRecordList } from '../../../components/PetRecordList';
@@ -14,8 +13,7 @@ import { vaccinationsOf } from '../../../lib/vaccinations';
 import { weightSeries } from '../../../lib/weights';
 import { useQuery } from '@tanstack/react-query';
 import { getPetWeightTrendOptions } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
-
-type Props = { petId: string; records: PetRecord[] };
+import type { Props } from './PetOverview.types';
 
 const RECENT_SHOWN = 4;
 

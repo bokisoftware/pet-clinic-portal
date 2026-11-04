@@ -1,13 +1,10 @@
 import './PetFields.css';
-import { Controller, type Control } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
-import { SEXES, SPECIES, type PetFormValues } from '../../lib/petForm';
-
-type Props = {
-  control: Control<PetFormValues>;
-};
+import { SEXES, SPECIES } from '../../lib/petForm';
+import type { Props } from './PetFields.types';
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);

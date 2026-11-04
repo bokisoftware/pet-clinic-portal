@@ -8,8 +8,7 @@ import { InvoiceView } from '../../../components/InvoiceView';
 import { useQuery } from '@tanstack/react-query';
 import { getInvoiceOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
 import { petInvoicesQuery } from '../../../lib/queries';
-
-type Props = { appointmentId: string; petId: string };
+import type { Props } from './AppointmentInvoice.types';
 
 const POLL_MS = 3000;
 const POLL_ATTEMPTS = 10;

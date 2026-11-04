@@ -6,7 +6,6 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/client';
-import type { ClinicDataAnswer } from '../../../../api/generated/portal';
 import { PageHeader } from '../../../../components/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
@@ -26,8 +25,7 @@ import {
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { getAnalyticsInsights } from '../../../../api/generated/portal';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../api/queryClient';
-
-export type AnalyticsEntry = { id: number; question: string; scope: string; answer: ClinicDataAnswer | null };
+import type { AnalyticsEntry } from './AnalyticsPage.types';
 
 function figureElement(figure: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(

@@ -5,16 +5,14 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import type { Clinic } from '../../../../../api/generated/portal';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { toShortId } from '../../../../../lib/ids';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicBriefingOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
+import type { Props } from './ClinicBriefingCard.types';
 
 const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
-
-type Props = { clinic: Clinic };
 
 export function ClinicBriefingCard({ clinic }: Props) {
   const query = useQuery({

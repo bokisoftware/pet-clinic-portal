@@ -12,8 +12,8 @@ import {
   ownerHandlers,
   pepperPet,
   upcomingCheckup,
-  type OwnerData,
 } from '../../../../test-utils/owner-fixtures';
+import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { AppointmentsPage } from './AppointmentsPage';
 import {

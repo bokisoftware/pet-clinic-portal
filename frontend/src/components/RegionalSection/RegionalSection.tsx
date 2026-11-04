@@ -9,16 +9,10 @@ import { useMutation } from '@tanstack/react-query';
 import { updateMeMutation } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { updateSessionUser } from '../../auth/store';
 import type { Me } from '../../api/generated/portal';
-import { DATE_ORDERS, type DateOrder, type HourCycle } from '../../lib/regional';
+import { DATE_ORDERS } from '../../lib/regional';
 import { useSaveBarForm } from '../../lib/saveBarForm';
 import { SettingsSection } from '../SettingsSection';
-
-type Props = {
-  preferences: Me['preferences'];
-  defaultTimeZone?: string | undefined;
-};
-
-type Values = { timeZone: string; dateOrder: DateOrder | ''; hourCycle: HourCycle | '' };
+import type { Props, Values } from './RegionalSection.types';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 

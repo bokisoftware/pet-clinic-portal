@@ -10,10 +10,8 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import clsx from 'clsx';
-import type { AnalyticsEntry } from '../AnalyticsPage';
 import { describe, toolLabel } from '../analyticsTrace';
-
-type Props = { entry: AnalyticsEntry; clinicName: (id: string) => string | undefined };
+import type { Props } from './AnswerCard.types';
 
 export function AnswerCard({ entry, clinicName }: Props) {
   const [traceOpen, setTraceOpen] = useState(false);

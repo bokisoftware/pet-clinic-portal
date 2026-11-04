@@ -14,7 +14,7 @@ import type { Administrator } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../components/DataTable';
-import type { Column } from '../../../../components/DataTable/DataTable';
+import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../components/ErrorState';
 import { FormSheet } from '../../../../components/FormSheet';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -29,8 +29,7 @@ import {
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zAddAdministratorBody } from '../../../../api/generated/portal/zod.gen';
-
-type GrantValues = { email: string };
+import type { GrantValues } from './AdministratorsPage.types';
 
 export function AdministratorsPage() {
   const { user } = useAuth();

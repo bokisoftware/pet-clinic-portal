@@ -18,10 +18,12 @@ import type { Appointment } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
-import { ObjectHeader, type ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader';
+import { ObjectHeader } from '../../../../components/ObjectHeader/ObjectHeader';
+import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeader.types';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
-import { TabBar, useTab, type TabItem } from '../../../../components/TabBar/TabBar';
+import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
+import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { FileGallery } from '../../../../components/FileGallery';
 import { PdfButton } from '../../../../components/PdfButton';
 import { toUuid } from '../../../../lib/ids';
@@ -42,8 +44,7 @@ import {
   markAppointmentNoShowMutation,
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { getVisitReportPdf } from '../../../../api/generated/documents';
-
-type AppointmentTab = 'brief' | 'visit-notes' | 'invoice' | 'files';
+import type { AppointmentTab } from './AppointmentPage.types';
 
 const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' };
 const NOTES_TAB: TabItem<AppointmentTab> = {

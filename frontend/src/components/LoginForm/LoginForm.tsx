@@ -11,16 +11,9 @@ import { ApiError } from '../../api/client';
 import type { LoginCredentials } from './LoginForm.types';
 import { useQuery } from '@tanstack/react-query';
 import { listDemoAccountsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
-import { type DemoAccountPortal } from '../../api/generated/portal';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zLogInBody } from '../../api/generated/portal/zod.gen';
-
-type Props = {
-  onSubmit: (values: LoginCredentials) => Promise<void>;
-  disabled?: boolean;
-  demoPortal?: DemoAccountPortal | undefined;
-  clinicSlug?: string | undefined;
-};
+import type { Props } from './LoginForm.types';
 
 export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }: Props) {
   const demo = useQuery({

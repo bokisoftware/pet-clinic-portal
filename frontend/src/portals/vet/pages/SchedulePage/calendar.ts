@@ -1,15 +1,6 @@
 import { dateTimeFormat } from '../../../../lib/regional';
 import type { Appointment, OpeningHours } from '../../../../api/generated/portal';
-
-export type View = 'day' | 'week';
-export type Scope = 'mine' | 'clinic';
-export type PlacedAppointment = {
-  appointment: Appointment;
-  startMinute: number;
-  endMinute: number;
-  lane: number;
-  lanes: number;
-};
+import type { PlacedAppointment } from './calendar.types';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DEFAULT_RANGE = { start: 8 * 60, end: 18 * 60 };

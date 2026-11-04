@@ -14,6 +14,7 @@ import {
 } from '../api/generated/portal/msw.gen';
 import { handleGetPetWeightTrend } from '../api/generated/insights/msw.gen';
 import { handleGetInvoice, handleListInvoices } from '../api/generated/billing/msw.gen';
+import type { OwnerData } from './owner-fixtures.types';
 
 export const NOW = new Date('2026-06-15T09:00:00.000Z');
 
@@ -291,14 +292,6 @@ export function availabilityFor(date: string, vetUserId: string, durationMinutes
     ],
   };
 }
-
-export type OwnerData = {
-  pets: Pet[];
-  appointments: Appointment[];
-  records: Record<string, PetRecord[]>;
-  staff: StaffMember[];
-  invoices: InvoiceDetailResponse[];
-};
 
 export function ownerData(): OwnerData {
   return {

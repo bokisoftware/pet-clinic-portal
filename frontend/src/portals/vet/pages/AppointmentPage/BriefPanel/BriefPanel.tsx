@@ -8,7 +8,6 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
 import { formatDate, formatKg } from '../../../../../lib/format';
-import type { Appointment } from '../../../../../api/generated/portal';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { HistorySummary } from '../../../../../components/HistorySummary';
@@ -21,8 +20,7 @@ import {
   getAppointmentBriefOptions,
   getAppointmentSynopsisOptions,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-
-type Props = { appointment: Appointment };
+import type { Props } from './BriefPanel.types';
 
 function signed(kg: number): string {
   return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${formatKg(Math.abs(kg))}`;

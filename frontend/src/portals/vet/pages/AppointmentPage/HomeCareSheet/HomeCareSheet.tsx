@@ -7,7 +7,6 @@ import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
-import type { Appointment } from '../../../../../api/generated/portal';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { FormSheet } from '../../../../../components/FormSheet';
 import { useMutation } from '@tanstack/react-query';
@@ -16,8 +15,7 @@ import {
   draftHomeCareMutation,
 } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
-
-type Props = { appointment: Appointment; open: boolean; onClose: () => void; onSent: () => void };
+import type { Props } from './HomeCareSheet.types';
 
 export const HOME_CARE_MAX_CHARS = 2000;
 

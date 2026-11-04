@@ -6,9 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
 import clsx from 'clsx';
-import type { StaffMember } from '../../../../../api/generated/portal';
-
-type Props = { staff: StaffMember[]; value: string | undefined; onChange: (vetUserId: string) => void };
+import type { Props } from './ClinicStaffPicker.types';
 
 function initialsOf(name: string): string {
   return name

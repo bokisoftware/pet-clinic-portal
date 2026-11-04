@@ -1,5 +1,5 @@
 import './ConversationThread.css';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -16,29 +16,19 @@ import clsx from 'clsx';
 import { Link as RouterLink } from 'react-router';
 import { errorMessage } from '../../api/client';
 import { formatDateTime } from '../../lib/format';
-import type { ConversationDetail, ConversationTriage } from '../../api/generated/portal';
+import type { ConversationTriage } from '../../api/generated/portal';
 import { StatusDot } from '../StatusDot';
 import { DemoWarning } from '../DemoWarning';
 import { MessageImage } from '../MessageImage';
 import { QuickReplies } from '../QuickReplies';
 import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
 import { urgencyTone } from '../../lib/status';
+import type { Props } from './ConversationThread.types';
 
 const TRIAGE_ACTION: Record<ConversationTriage['suggestedAction'], string> = {
   reply: 'A reply should do',
   book: 'Suggest a visit',
   call: 'Call the owner',
-};
-
-type Props = {
-  detail: ConversationDetail;
-  viewerIsClinic: boolean;
-  subtitle: ReactNode;
-  back?: { to: string; label: string } | undefined;
-  actions?: ReactNode | undefined;
-  onSend: (body: string) => Promise<void>;
-  onSendPhoto?: ((file: File) => Promise<void>) | undefined;
-  onDraft?: (() => Promise<string>) | undefined;
 };
 
 export function ConversationThread({

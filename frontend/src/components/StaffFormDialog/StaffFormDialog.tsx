@@ -6,18 +6,11 @@ import Alert from '@mui/material/Alert';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
-import type { CreateStaffMemberBody, StaffMember, UpdateStaffMemberBody } from '../../api/generated/portal';
+import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zCreateStaffMemberBody, zUpdateStaffMemberBody } from '../../api/generated/portal/zod.gen';
-
-export type StaffFormValues = {
-  email: string;
-  password: string;
-  displayName: string;
-  specialties: string;
-  isManager: boolean;
-};
+import type { StaffFormValues, Props } from './StaffFormDialog.types';
 
 export function toCreateStaffInput(v: StaffFormValues): CreateStaffMemberBody {
   return {
@@ -39,14 +32,6 @@ export function splitSpecialties(value: string): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
-
-type Props = {
-  open: boolean;
-  staff?: StaffMember | undefined;
-  onCreate: (body: CreateStaffMemberBody) => Promise<void>;
-  onUpdate: (body: UpdateStaffMemberBody) => Promise<void>;
-  onClose: () => void;
-};
 
 export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Props) {
   const form = useForm<StaffFormValues>({

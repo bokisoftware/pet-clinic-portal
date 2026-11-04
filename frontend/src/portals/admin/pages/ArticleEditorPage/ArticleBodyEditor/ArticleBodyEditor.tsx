@@ -10,22 +10,8 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import type { ChangeEvent, Ref } from 'react';
 import { bodyBlocks } from '../article';
-
-type Mode = 'write' | 'preview';
-
-type Props = {
-  value: string;
-  onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  onBlur: () => void;
-  inputRef: Ref<HTMLInputElement>;
-  error?: string | undefined;
-  canDraft: boolean;
-  drafting: boolean;
-  draftError: string | null;
-  onDraft: () => void;
-};
+import type { Mode, Props } from './ArticleBodyEditor.types';
 
 export function ArticleBodyEditor({
   value,

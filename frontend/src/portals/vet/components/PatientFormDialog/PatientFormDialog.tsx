@@ -7,10 +7,11 @@ import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client';
-import type { AddClientBody, Client, Patient } from '../../../../api/generated/portal';
+import type { AddClientBody } from '../../../../api/generated/portal';
 import { PetFields } from '../../../../components/PetFields';
 import { FormSheet } from '../../../../components/FormSheet';
-import { petFormValues, toPetInput, type PetFormValues } from '../../../../lib/petForm';
+import { petFormValues, toPetInput } from '../../../../lib/petForm';
+import type { PetFormValues } from '../../../../lib/petForm.types';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   addClientMutation,
@@ -19,15 +20,7 @@ import {
 } from '../../../../api/generated/portal/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/portal/zod.gen';
-
-type Props = {
-  open: boolean;
-  onClose: () => void;
-  onCreated: (patient: Patient) => void;
-};
-
-type NewClientOption = { newClient: true; inputValue: string };
-type ClientOption = Client | NewClientOption;
+import type { Props, NewClientOption, ClientOption } from './PatientFormDialog.types';
 
 const EMPTY_CLIENT: AddClientBody = { displayName: '', email: '', phone: '' };
 

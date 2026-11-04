@@ -10,16 +10,7 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import CheckIcon from '@mui/icons-material/Check';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
-
-export type FilterOption = { value: string; label: string };
-
-type Props = {
-  param: string;
-  label: string;
-  options: FilterOption[];
-  allLabel?: string;
-  testId: string;
-};
+import type { Props } from './FilterMenu.types';
 
 export function FilterMenu({ param, label, options, allLabel = 'All', testId }: Props) {
   const [params, setParams] = useSearchParams();

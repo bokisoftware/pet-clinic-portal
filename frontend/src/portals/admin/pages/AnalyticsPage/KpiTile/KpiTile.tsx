@@ -5,10 +5,8 @@ import Typography from '@mui/material/Typography';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import clsx from 'clsx';
-import type { Kpi } from '../../../../../api/generated/portal';
 import { changeTone, formatChange, formatKpiValue } from '../dashboardFormat';
-
-type Props = { kpi: Kpi; periodLabel: string; highlighted: boolean };
+import type { Props } from './KpiTile.types';
 
 export function KpiTile({ kpi, periodLabel, highlighted }: Props) {
   const change = formatChange(kpi);

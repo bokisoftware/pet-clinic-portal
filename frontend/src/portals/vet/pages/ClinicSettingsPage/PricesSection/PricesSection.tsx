@@ -19,9 +19,7 @@ import {
   getPriceListOptions,
   replacePriceListMutation,
 } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
-
-type Row = { code: string; name: string; price: string };
-type Values = { items: Row[] };
+import type { Values, Props } from './PricesSection.types';
 
 export function toRows(list: PriceListResponse): Values {
   return {
@@ -40,8 +38,6 @@ export function toItems(values: Values): PriceListItemDto[] {
     unitPriceCents: Math.round(Number(row.price) * 100),
   }));
 }
-
-type Props = { canEdit: boolean };
 
 export function PricesSection({ canEdit }: Props) {
   const list = useQuery(getPriceListOptions());
