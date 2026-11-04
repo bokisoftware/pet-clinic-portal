@@ -4,7 +4,7 @@ Date: 2026-11-01
 
 ## Status
 
-Accepted. Extends ADR 0007 (socket.io for real-time).
+Accepted. Extends ADR 0007 (socket.io for real-time). Changed 2026-11-04: fan-out across instances is on (below).
 
 ## Context
 
@@ -38,3 +38,14 @@ instance today, but the demo and Kubernetes manifests can run more.
 
 - Photos add sharp, a native dependency, to the api image.
 - Payloads over `NOTIFY` are limited to 8 KB; socket events carry only ids, so they fit.
+
+## Changed (2026-11-04)
+
+Two api instances now run at once on one database: the production build (`make serve`) and the dev
+app (`make up`, services `api-dev` and `web-dev`). The socket.io Postgres adapter
+(`@socket.io/postgres-adapter`, MIT) is therefore on in the server (`buildApp({ realtimeFanout:
+true })` in `src/server.ts`): every emit is relayed to the other instances over `LISTEN/NOTIFY`, and
+payloads above Postgres's notification limit go through the `socket_io_attachments` table
+(migration 0027). It uses its own pool of two connections. Tests build the app without it, except
+`test/integration/realtime-fanout.test.ts`, which connects a browser socket to one instance and
+emits from another.

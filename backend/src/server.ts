@@ -13,7 +13,7 @@ async function main(): Promise<void> {
     throw err;
   }
 
-  const app = await buildApp({ config });
+  const app = await buildApp({ config, realtimeFanout: true });
 
   const shutdown = (signal: string) => {
     app.log.info({ signal }, 'shutting down');

@@ -5,6 +5,7 @@ x-openrouter-node: &openrouter-node
 
 services:
   api: *openrouter-node
+  api-dev: *openrouter-node
   seed: *openrouter-node
   insights:
     environment:

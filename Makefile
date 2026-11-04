@@ -29,7 +29,7 @@ ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
 MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
 MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),8025)
 
-.PHONY: help up serve down reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
+.PHONY: help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
         coverage demo-reset seed-campaigns seed-documents seed-report mail mail-clear campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
@@ -41,13 +41,15 @@ help: ## list targets
 backend/.env:
 	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
 
-up: backend/.env ## db + kafka + local models + api (watch) + web (vite); TELEMETRY=1 adds the telemetry stack, ERRORS=1 GlitchTip
-	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d $(TELEMETRY_SERVICES))
-	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d $(ERRORS_SERVICES))
-	$(COMPOSE_DEV) --profile ai --profile platform up --build -d db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank api web
+up: backend/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload) next to make serve, on the same database, Kafka and services; starts the shared services only if they are not running
+	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d --no-recreate $(TELEMETRY_SERVICES))
+	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d --no-recreate $(ERRORS_SERVICES))
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank
+	$(COMPOSE_DEV) --profile dev up --build -d api-dev web-dev
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
-	@echo "web: http://localhost:$${WEB_DEV_PORT:-5173}  api: http://localhost:$${API_DEV_PORT:-3000}"
+	@echo "dev web: http://localhost:$${WEB_DEV_PORT:-5173}  dev api: http://localhost:$${API_DEV_PORT:-3000}  (make serve keeps running on WEB_PORT)"
+
 
 serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
@@ -59,8 +61,11 @@ serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0
 	-$(MAKE) seed-documents
 	@echo "web: http://localhost:$${WEB_PORT:-8080}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-8080}"
 
-down: ## stop everything
-	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform down --remove-orphans
+down: ## stop everything, the production app and the dev app
+	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform --profile dev down --remove-orphans
+
+dev-stop: ## stop only the dev app (api-dev, web-dev); make serve and the shared services keep running
+	$(COMPOSE_DEV) --profile dev stop api-dev web-dev
 
 reset: backend/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events; the next make up or make serve seeds the demo campaigns and files)
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans
@@ -68,8 +73,8 @@ reset: backend/.env ## drop the databases, Kafka and the caught Mailpit messages
 	$(MAKE) migrate
 	$(MAKE) seed
 
-logs: ## follow api and web logs
-	$(COMPOSE_DEV) logs -f api web
+logs: ## follow the logs of the production api and web and of the dev api and web, whichever are running
+	$(COMPOSE_DEV) --profile dev logs -f api web api-dev web-dev
 
 shell-api: ## shell in the api container
 	$(COMPOSE_DEV) exec api sh

@@ -16,6 +16,15 @@ services:
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-local}
 
+  api-dev:
+    environment:
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-dev}
+
+  web-dev:
+    environment:
+      VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+
   web:
     build:
       args:

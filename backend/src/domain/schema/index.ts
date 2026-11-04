@@ -15,3 +15,4 @@ export * from './medications.js';
 export * from './ai-usage.js';
 export * from './demo.js';
 export * from './rate-limits.js';
+export * from './realtime.js';

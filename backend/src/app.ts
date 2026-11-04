@@ -389,6 +389,7 @@ export type BuildOptions = {
   config: Config;
   overrides?: DepOverrides;
   errorTracker?: ErrorTracker;
+  realtimeFanout?: boolean;
 };
 
 declare module 'fastify' {
@@ -421,7 +422,10 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     attachFieldsToBody: true,
     limits: { files: 1, fileSize: MAX_UPLOAD_BYTES, fields: 2, fieldSize: 1024 },
   });
-  await app.register(socketPlugin, { jwt: opts.config.jwt });
+  await app.register(socketPlugin, {
+    jwt: opts.config.jwt,
+    fanoutDatabaseUrl: opts.realtimeFanout ? opts.config.databaseUrl : undefined,
+  });
   await app.register(swagger, {
     openapi: {
       openapi: '3.1.0',

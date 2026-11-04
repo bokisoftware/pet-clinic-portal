@@ -1,5 +1,7 @@
+import { createAdapter } from '@socket.io/postgres-adapter';
 import type { FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
+import pg from 'pg';
 import { Server } from 'socket.io';
 import { verifyToken, type JwtUser } from '../auth.js';
 import type { JwtConfig } from '../config.js';
@@ -12,8 +14,13 @@ declare module 'fastify' {
 
 type SocketData = { user: JwtUser };
 
-export const socketPlugin = fp<{ jwt: JwtConfig }>(
-  async (app: FastifyInstance, opts: { jwt: JwtConfig }) => {
+export type SocketPluginOptions = { jwt: JwtConfig; fanoutDatabaseUrl?: string | undefined };
+
+export const FANOUT_TABLE = 'socket_io_attachments';
+const FANOUT_POOL_SIZE = 2;
+
+export const socketPlugin = fp<SocketPluginOptions>(
+  async (app: FastifyInstance, opts: SocketPluginOptions) => {
     const io = new Server<Record<string, never>, Record<string, never>, Record<string, never>, SocketData>(
       app.server,
       {
@@ -21,6 +28,14 @@ export const socketPlugin = fp<{ jwt: JwtConfig }>(
         serveClient: false,
       },
     );
+
+    const fanoutPool = opts.fanoutDatabaseUrl
+      ? new pg.Pool({ connectionString: opts.fanoutDatabaseUrl, max: FANOUT_POOL_SIZE })
+      : null;
+    if (fanoutPool) {
+      fanoutPool.on('error', (err) => app.log.warn({ err }, 'socket fan-out connection lost; it reconnects'));
+      io.adapter(createAdapter(fanoutPool, { tableName: FANOUT_TABLE }));
+    }
 
     io.use((socket, next) => {
       let user: JwtUser;
@@ -48,6 +63,7 @@ export const socketPlugin = fp<{ jwt: JwtConfig }>(
     app.decorate('io', io);
     app.addHook('onClose', async () => {
       await io.close();
+      await fanoutPool?.end();
     });
   },
   { name: 'socket-plugin' },

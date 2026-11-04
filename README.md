@@ -116,9 +116,42 @@ make reset              # databases and Kafka from scratch, migrate, seed
 make up                 # db, Kafka, the services, local models, api (watch) and web (vite)
 ```
 
+### Production and dev side by side
+
+Two copies of the app can run at the same time on the same database, Kafka, services, local
+models and Mailpit:
+
+| | Start | Web | Picks up a change |
+|---|---|---|---|
+| Production build | `make serve` | `http://localhost:${WEB_PORT}` (8080 by default) | only after `make serve-app` (api and web, about a minute) or `make serve` (everything) |
+| Dev | `make up` | `http://localhost:${WEB_DEV_PORT}` (5173 by default) | at once: Vite hot-reloads `frontend/src`, the api restarts on every save in `backend/src` |
+
+The dev pair are their own containers, `api-dev` and `web-dev` (compose profile `dev`), so neither
+command replaces the other. `make up` starts the shared services only when they are not already
+running and leaves them as `make serve` configured them. The usual loop: edit with `make up`
+running, check the dev URL, then `make serve-app` to rebuild production. `make dev-stop` stops only
+the dev pair, `make down` stops everything, and `make logs` follows both apis and both web apps.
+
+What sharing means in practice:
+
+- **One database.** Data created in either app shows in both. A migration (`make migrate`) changes
+  the schema for both; keep migrations additive while the older build still runs.
+- **One Kafka consumer group.** The two apis behave like two replicas: each event is handled once,
+  by either of them, and the result lands in the shared database. Live updates reach browsers on
+  both apps: the socket.io Postgres adapter relays every push between the apis with
+  `LISTEN/NOTIFY` (table `socket_io_attachments` for large ones, ADR 0024). The outbox relay runs
+  in one api at a time behind an advisory lock.
+- **One login cookie per browser.** Browsers do not separate cookies by port, so signing in or out
+  on one URL does the same on the other in that browser. Use a second browser or a private window
+  to be two people at once.
+- **The other services run once.** Billing, campaigns, insights and documents are shared images;
+  after changing one of them, rebuild it with `make serve`. Campaign email links point at
+  `PUBLIC_BASE_URL`, the production URL when `make serve` started campaigns.
+
 | What | URL |
 |---|---|
-| Web (dev) | http://localhost:5173 |
+| Web (dev, `make up`) | http://localhost:5173 (`WEB_DEV_PORT`) |
+| Web (production build, `make serve`) | http://localhost:8080 (`WEB_PORT`) |
 | API docs | http://localhost:3000/api/docs |
 | Billing API docs | http://localhost:5173/api/billing/openapi.json |
 | Campaigns API docs | http://localhost:5173/api/campaigns/openapi.json |
@@ -309,7 +342,8 @@ latest file. Contains public sector information licensed under the Open Governme
 - **Production images on the tailnet:** `make serve` runs the built frontend behind nginx and the
   API with `NODE_ENV=production` on `0.0.0.0:${WEB_PORT}`; any device on the tailnet opens
   `http://<tailscale-ip>:${WEB_PORT}`. The connection is plain HTTP inside WireGuard, so
-  `docker-compose.serve.yml` sets `COOKIE_SECURE=false`. `make up` switches back. Every email goes
+  `docker-compose.serve.yml` sets `COOKIE_SECURE=false`. `make up` runs the dev app next to it (see
+  "Production and dev side by side"). Every email goes
   to Mailpit on `BIND_ADDR`:`MAILPIT_PORT` (`make mail` prints it); a self-hosted deployment that
   exposes it must set `MAILPIT_UI_AUTH`, and one that should send real mail sets the `SMTP_*` and
   `MAIL_FROM_*` variables instead ([`docs/email.md`](docs/email.md)).
@@ -358,7 +392,9 @@ Run `make help` for the full list.
 
 | Command | Does |
 |---|---|
-| `make up` / `make down` / `make logs` | start, stop, follow the dev stack |
+| `make up` / `make dev-stop` | start or stop the dev app (`api-dev`, `web-dev`) next to the production build |
+| `make serve` / `make serve-app` | start the production build; rebuild only its api and web |
+| `make down` / `make logs` | stop everything; follow both apis and both web apps |
 | `make reset` | drop the databases and Kafka, migrate, seed |
 | `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration |
 | `make openapi` / `make client` | export `backend/openapi.json`; regenerate the typed clients for api, billing, campaigns, insights and documents (`make -C services/insights openapi`, `make -C services/documents openapi` or `make campaigns-openapi` first after changing that service) |

@@ -1,6 +1,6 @@
 # api
 
-Node 24, Fastify 5, TypeBox, Drizzle on Postgres with pgvector, kafkajs, socket.io.
+Node 24, Fastify 5, TypeBox, Drizzle on Postgres with pgvector, kafkajs, socket.io with the Postgres adapter (pushes reach browsers connected to any api instance; ADR 0024).
 
 **Owns** clinics, users and roles, pets and their photos, appointments, medical records, messages
 and their images, notifications, the medication list, clinic briefings, the knowledge base, the AI

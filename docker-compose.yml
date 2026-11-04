@@ -94,6 +94,33 @@ services:
       timeout: 3s
       retries: 20
 
+  api-dev:
+    profiles: [dev]
+    build: { context: ./backend, target: dev }
+    <<: *backend-env
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    expose: ["3000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  web-dev:
+    profiles: [dev]
+    build: { context: ./frontend, target: dev }
+    depends_on:
+      api-dev: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   kafka:
     image: apache/kafka:4.1.0
     profiles: [platform]
