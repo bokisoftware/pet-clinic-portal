@@ -6,6 +6,7 @@ import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { isFormPath } from '../../lib/formPaths';
 import { errorMessage, fieldErrorsOf } from '../../api/problems';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
@@ -42,7 +43,7 @@ export function RegisterPage() {
     } catch (err) {
       const details = fieldErrorsOf(err);
       for (const d of details) {
-        if (d.path in values) form.setError(d.path as keyof Values, { message: d.message });
+        if (isFormPath(values, d.path)) form.setError(d.path, { message: d.message });
       }
       if (details.length === 0) {
         form.setError('root', {

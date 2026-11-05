@@ -1,5 +1,9 @@
 import type { AudienceFilter, TestSendResult } from '../../../../../api/generated';
 import type { PreviewAudienceQuery } from './CampaignEditor.types';
+import type { FieldKey } from '../campaignForm.types';
+import { FIELD_KEYS } from '../campaignForm';
+import { oneOf } from '../../../../../lib/oneOf';
+import { AUDIENCE_FIELDS } from './CampaignEditor.constants';
 import { formatDateTime } from '../../../../../lib/format';
 
 export function testNotice(result: TestSendResult): string {
@@ -25,4 +29,10 @@ export function audienceQuery(clinicId: string, audience: AudienceFilter): Previ
   if (typeof audience.upcomingAppointment === 'boolean')
     query.upcomingAppointment = audience.upcomingAppointment;
   return query;
+}
+
+export function errorKeyOf(key: string): FieldKey | undefined {
+  if (key === 'inApp' || key === 'email') return 'channels';
+  if (AUDIENCE_FIELDS.includes(key)) return 'audience';
+  return oneOf(FIELD_KEYS, key);
 }

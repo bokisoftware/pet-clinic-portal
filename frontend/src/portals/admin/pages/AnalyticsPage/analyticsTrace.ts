@@ -13,7 +13,8 @@ export function describe(value: unknown, clinicName: (id: string) => string | un
   if (value === null || value === undefined) return '';
   if (Array.isArray(value)) return `${value.length} ${value.length === 1 ? 'row' : 'rows'}`;
   if (typeof value !== 'object') return String(value);
-  return Object.entries(value as Record<string, unknown>)
+  const entries: [string, unknown][] = Object.entries(value);
+  return entries
     .filter(([, v]) => v !== undefined && v !== null)
     .map(([k, v]) => {
       const key = k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();

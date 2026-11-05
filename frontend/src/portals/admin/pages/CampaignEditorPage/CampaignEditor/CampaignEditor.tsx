@@ -65,7 +65,7 @@ import { RecipientsCard } from '../RecipientsCard';
 import { SendPanel } from '../SendPanel';
 import type { SendMode } from '../SendPanel/SendPanel.types';
 import { AUDIENCE_FIELDS, AUDIENCE_SYNC_MS, EVERYONE_KEY } from './CampaignEditor.constants';
-import { audienceQuery, sendMessage, testNotice } from './CampaignEditor.helpers';
+import { audienceQuery, errorKeyOf, sendMessage, testNotice } from './CampaignEditor.helpers';
 import { noticeOf } from '../../../../../lib/navigationNotice';
 import type { Props, TextFieldName } from './CampaignEditor.types';
 
@@ -158,10 +158,10 @@ export function CampaignEditor({ campaign: data }: Props) {
     setValues((current) => ({ ...current, ...patch }));
     const keys = Object.keys(patch);
     if (keys.some((key) => AUDIENCE_FIELDS.includes(key))) scheduleSync(audienceOf({ ...values, ...patch }));
-    const cleared = keys.map((key) => (key === 'inApp' || key === 'email' ? 'channels' : key));
+    const cleared = keys.map((key) => errorKeyOf(key));
     setErrors((current) => {
       const next = { ...current };
-      for (const key of cleared) delete next[key as keyof FieldErrors];
+      for (const key of cleared) if (key) delete next[key];
       return next;
     });
   }

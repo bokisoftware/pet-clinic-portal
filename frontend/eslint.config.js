@@ -109,4 +109,9 @@ export default tseslint.config(
     files: ['src/**/*.{ts,tsx}'],
     rules: { 'local/types-in-types-files': 'error' },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/test-utils/**', 'src/api/generated/**'],
+    rules: { '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }] },
+  },
 );

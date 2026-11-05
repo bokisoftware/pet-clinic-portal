@@ -30,6 +30,20 @@ export const SPECIES = Object.values(PetSpecies).map((value) => ({ value, label:
 
 export const NO_VISIT_MONTHS = ['3', '6', '12', '24'];
 
+export const TRI_STATES: readonly TriState[] = ['any', 'yes', 'no'];
+
+export const FIELD_KEYS: readonly FieldKey[] = [
+  'clinicId',
+  'name',
+  'audience',
+  'channels',
+  'subject',
+  'body',
+  'ctaLabel',
+  'ctaUrl',
+  'scheduledAt',
+];
+
 export const MAX_SCHEDULE_DAYS = 90;
 
 const CAMPAIGN_FORM = zCreateCampaignRequest.superRefine((body, ctx) => {

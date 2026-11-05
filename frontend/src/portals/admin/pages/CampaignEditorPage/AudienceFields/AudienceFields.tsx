@@ -4,8 +4,8 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { NO_VISIT_MONTHS, SPECIES } from '../campaignForm';
-import type { TriState } from '../campaignForm.types';
+import { NO_VISIT_MONTHS, SPECIES, TRI_STATES } from '../campaignForm';
+import { oneOf } from '../../../../../lib/oneOf';
 import type { Props } from './AudienceFields.types';
 import { VACCINATION, UPCOMING } from './AudienceFields.constants';
 
@@ -52,7 +52,7 @@ export function AudienceFields({ values, onChange, error }: Props) {
           select
           label="Vaccination"
           value={values.vaccinationDue}
-          onChange={(event) => onChange({ vaccinationDue: event.target.value as TriState })}
+          onChange={(event) => onChange({ vaccinationDue: oneOf(TRI_STATES, event.target.value) ?? 'any' })}
           slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'audience-vaccination' } }}
         >
           {VACCINATION.map((option) => (
@@ -83,7 +83,9 @@ export function AudienceFields({ values, onChange, error }: Props) {
           select
           label="Upcoming visit"
           value={values.upcomingAppointment}
-          onChange={(event) => onChange({ upcomingAppointment: event.target.value as TriState })}
+          onChange={(event) =>
+            onChange({ upcomingAppointment: oneOf(TRI_STATES, event.target.value) ?? 'any' })
+          }
           slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'audience-upcoming' } }}
         >
           {UPCOMING.map((option) => (

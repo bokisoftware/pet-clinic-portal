@@ -11,7 +11,8 @@ import TextField from '@mui/material/TextField';
 import { SECTIONS } from './sections';
 import { FormSheet } from '../../../../../../components/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
-import type { TemplateKind } from '../../../../../../api/generated';
+import { TemplateKind } from '../../../../../../api/generated';
+import { oneOf } from '../../../../../../lib/oneOf';
 import { useMutation } from '@tanstack/react-query';
 import {
   createTemplateMutation,
@@ -63,10 +64,12 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
             disabled={template !== null}
             onChange={(event) => {
               field.onChange(event.target.value);
-              form.setValue(
-                'sections',
-                SECTIONS[event.target.value as TemplateKind].map((section) => section.value),
-              );
+              const kind = oneOf(Object.values(TemplateKind), event.target.value);
+              if (kind)
+                form.setValue(
+                  'sections',
+                  SECTIONS[kind].map((section) => section.value),
+                );
             }}
             data-testid="template-kind-select"
           >
