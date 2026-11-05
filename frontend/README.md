@@ -1,14 +1,14 @@
 # web
 
-React 19, MUI 7, TanStack Query, React Router and react-hook-form, served by nginx in production.
+React 19, MUI 7, TanStack Query, React Router and react-hook-form, served as static files behind the gateway in production.
 
-**The contract is generated (ADR 0028).** Hey API reads the OpenAPI document of each backend and
-writes `src/api/generated/<service>/` (`portal`, `billing`, `campaigns`, `insights`,
-`documents`): the types with enums as runtime objects, the SDK, TanStack Query options, keys and
+**The contract is generated (ADRs 0028 and 0029).** Hey API reads the merged OpenAPI document of
+all five backends (`services/gateway/openapi.json`) and writes `src/api/generated/`: the types with enums as runtime objects, the SDK, TanStack Query options, keys and
 mutations, Zod schemas, faker data and MSW handlers. Components call those options with
 `useQuery` and `useMutation` directly; a successful mutation refreshes the server data on screen.
-`src/api/client.ts` configures the five clients (base URL, bearer token, refresh and retry after a
-401, one `ApiError`). Forms validate their request body with the generated Zod schema through
+The generated client takes its settings from `src/api/clientConfig.ts`: same-origin credentials and
+`authFetch` (bearer token, one refresh and retry after a 401). Calls use relative URLs; a failed
+call throws the generated `ProblemDetails`, read by `src/api/problems.ts`. Forms validate their request body with the generated Zod schema through
 `src/lib/bodyResolver.ts`, and tests mock the network with the generated MSW handlers. Every type
 that is not generated lives in a `.types.ts` file next to the module that uses it; ESLint enforces
 it, and `pnpm lint` fails on a hand-typed copy of an api enum.
@@ -76,13 +76,14 @@ opens the link, an app path with the router and anything else in a new tab.
 service over SMTP and, in every stack here, lands in Mailpit, which the operator reads in its own UI
 (`../docs/email.md`).
 
-**Run alone:** `make up` serves it from `web-dev` with Vite on host port 7401 (`WEB_DEV_PORT`); `make test-web` runs the
+**Run alone:** `make up` serves it from `web-dev` with Vite on host port 7401 (`WEB_DEV_PORT`), which
+proxies `/api` and `/socket.io` to `gateway-dev`; `make test-web` runs the
 component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lines and statements,
 90% branches and 86% functions. `make contract` regenerates the client after a backend changes; during
-`make up` the `client-watch` service does it for the api on every save. End-to-end tests are in
+`make up`, `openapi-watch`, `merge-watch` and `client-watch` do it for the api on every save. End-to-end tests are in
 `e2e/` (`make test-e2e`).
 
-**Worth reading:** `src/components/AppShell/AppShell.tsx`, `src/api/client.ts` (token refresh and
+**Worth reading:** `src/components/AppShell/AppShell.tsx`, `src/api/authFetch.ts` (token refresh and
 the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/Tour/Tour.tsx`,
 `src/portals/vet/pages/TodayPage/`, `src/portals/vet/pages/AppointmentPage/HomeCareSheet/` (an AI draft the vet edits in a `FormSheet` before it is filed as a record) and `src/portals/owner/components/PrepDialog/` (the owner's how-to-prepare checklist).
 

@@ -4,7 +4,7 @@ import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
 import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
 import type { LoginCredentials } from '../../components/LoginForm/LoginForm.types';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';

@@ -5,8 +5,8 @@ import { LoadingState } from '../../../../../../components/LoadingState';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicNoShowStats } from '../../../../../../api/generated/insights';
-import { getClinicNoShowStatsQueryKey } from '../../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { getClinicNoShowStats } from '../../../../../../api/generated';
+import { getClinicNoShowStatsQueryKey } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { nullWhenMissing } from '../nullWhenMissing';
 import type { Props } from './NoShowPanel.types';
 

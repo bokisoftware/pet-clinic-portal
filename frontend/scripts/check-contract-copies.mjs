@@ -6,12 +6,10 @@ const SRC = 'src';
 const GENERATED = join(SRC, 'api/generated');
 
 const enums = [];
-for (const service of readdirSync(GENERATED)) {
-  const text = readFileSync(join(GENERATED, service, 'types.gen.ts'), 'utf8');
-  for (const match of text.matchAll(/export const (\w+) = \{([^}]*)\} as const;/g)) {
-    const values = [...match[2].matchAll(/:\s*'([^']*)'/g)].map((value) => value[1]);
-    if (values.length > 1) enums.push({ name: `${service}.${match[1]}`, values: new Set(values) });
-  }
+const types = readFileSync(join(GENERATED, 'types.gen.ts'), 'utf8');
+for (const match of types.matchAll(/export const (\w+) = \{([^}]*)\} as const;/g)) {
+  const values = [...match[2].matchAll(/:\s*'([^']*)'/g)].map((value) => value[1]);
+  if (values.length > 1) enums.push({ name: match[1], values: new Set(values) });
 }
 
 function filesIn(dir) {

@@ -1,9 +1,9 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
+import { problemBody } from '../../test-utils/problems';
 import { renderRoute } from '../../test-utils/router';
 import { ClinicFormDialog } from '.';
-import type { Clinic } from '../../api/generated/portal';
+import type { Clinic } from '../../api/generated';
 import { toClinicInput, toValues } from './ClinicFormDialog';
 
 const clinic: Clinic = {
@@ -92,12 +92,12 @@ describe('ClinicFormDialog', { timeout: 20000 }, () => {
     const onSubmit = vi
       .fn()
       .mockRejectedValueOnce(
-        new ApiError(400, 'VALIDATION', 'Invalid', [
+        problemBody(400, 'Invalid', [
           { path: 'slug', message: 'Slug taken' },
           { path: 'openingHours.mon', message: 'close before open' },
         ]),
       )
-      .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'Admins only'))
+      .mockRejectedValueOnce(problemBody(403, 'Admins only'))
       .mockRejectedValueOnce(new Error('offline'));
     const onClose = vi.fn();
     const { user } = renderRoute(

@@ -4,7 +4,7 @@ import { clearSession, getAuthState, setSession } from '../auth/store';
 import { vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';
 import { connectSocket, disconnectSocket, socket } from './socket';
-import { handleRefreshSession } from '../api/generated/portal/msw.gen';
+import { handleRefreshSession } from '../api/generated/msw.gen';
 import { type SocketWithAuth } from './socket.test.types';
 
 function failConnect(message: string) {

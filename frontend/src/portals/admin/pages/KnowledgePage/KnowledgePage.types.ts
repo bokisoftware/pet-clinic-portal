@@ -1,3 +1,3 @@
-import type { KnowledgeArticle } from '../../../../api/generated/portal';
+import type { KnowledgeArticle } from '../../../../api/generated';
 
 export type ArticleStatusProps = { article: KnowledgeArticle };

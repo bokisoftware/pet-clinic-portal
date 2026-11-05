@@ -1,4 +1,4 @@
-import type { FileResponse } from '../../api/generated/documents';
+import type { FileResponse } from '../../api/generated';
 
 export type Props = {
   file: FileResponse;

@@ -1,4 +1,4 @@
-import type { InvoiceStatus } from '../../../api/generated/billing';
+import type { InvoiceStatus } from '../../../api/generated';
 import type { Tone } from '../../../lib/status.types';
 
 const INVOICE_TONE: Record<InvoiceStatus, Tone> = {

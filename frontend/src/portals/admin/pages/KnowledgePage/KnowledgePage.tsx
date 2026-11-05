@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import { formatDate } from '../../../../lib/format';
-import type { KnowledgeArticle } from '../../../../api/generated/portal';
+import type { KnowledgeArticle } from '../../../../api/generated';
 import { DataTable } from '../../../../components/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -19,7 +19,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,
   listKnowledgeArticlesOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { ArticleStatusProps } from './KnowledgePage.types';
 
 const STATUS_OPTIONS = [

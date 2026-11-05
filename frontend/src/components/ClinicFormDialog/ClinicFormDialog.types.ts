@@ -1,4 +1,4 @@
-import { type Clinic, type CreateClinicBody, type OpeningHours } from '../../api/generated/portal';
+import { type Clinic, type CreateClinicBody, type OpeningHours } from '../../api/generated';
 
 export type Day = keyof OpeningHours;
 

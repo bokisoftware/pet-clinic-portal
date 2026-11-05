@@ -16,10 +16,7 @@ import InfoIcon from '@mui/icons-material/InfoOutlined';
 import AiIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import EventsIcon from '@mui/icons-material/StreamOutlined';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
-import {
-  getDemoSessionOptions,
-  getDemoSessionQueryKey,
-} from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getDemoSessionOptions, getDemoSessionQueryKey } from '../../api/generated/@tanstack/react-query.gen';
 import { aiFallbackUsed, subscribeAiFallback } from '../../lib/aiFallback';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
@@ -28,7 +25,7 @@ import { requestTour } from '../../lib/tours';
 import { EventsPanel } from '../EventsPanel';
 import { ScenariosPanel } from '../ScenariosPanel';
 import { usePhone } from '../../lib/usePhone';
-import { type DemoRole, type Portal, type DemoSession } from '../../api/generated/portal';
+import { type DemoRole, type Portal, type DemoSession } from '../../api/generated';
 import { type SwitchLabel } from './DemoBanner.types';
 
 const SESSION_REFRESH_MS = 60 * 1000;

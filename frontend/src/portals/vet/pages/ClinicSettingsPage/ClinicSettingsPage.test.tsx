@@ -1,8 +1,14 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LetterheadBody, TemplateBody, TemplateResponse } from '../../../../api/generated/documents';
-import type { Clinic, Me, UpdateClinicBody } from '../../../../api/generated/portal';
+import type {
+  LetterheadBody,
+  TemplateBody,
+  TemplateResponse,
+  Clinic,
+  Me,
+  UpdateClinicBody,
+} from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -18,16 +24,15 @@ import {
   handleReplaceLetterheadLogo,
   handleSaveLetterhead,
   handleUpdateTemplate,
-} from '../../../../api/generated/documents/msw.gen';
-import {
   handleChangePassword,
   handleDeactivateStaffMember,
   handleGetClinic,
   handleListClinicTeam,
   handleUpdateClinic,
   handleUpdateStaffMember,
-} from '../../../../api/generated/portal/msw.gen';
-import { handleGetPriceList, handleReplacePriceList } from '../../../../api/generated/billing/msw.gen';
+  handleGetPriceList,
+  handleReplacePriceList,
+} from '../../../../api/generated/msw.gen';
 import type { Calls } from './ClinicSettingsPage.test.types';
 import { problem } from '../../../../test-utils/problems';
 

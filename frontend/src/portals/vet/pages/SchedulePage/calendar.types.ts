@@ -1,4 +1,4 @@
-import type { Appointment } from '../../../../api/generated/portal';
+import type { Appointment } from '../../../../api/generated';
 
 export type View = 'day' | 'week';
 

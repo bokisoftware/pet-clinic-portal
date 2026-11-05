@@ -7,7 +7,7 @@ import Paper from '@mui/material/Paper';
 import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
 import { useBlocker, useNavigate, useParams } from 'react-router';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/apiError';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/problems';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -24,10 +24,10 @@ import {
   draftKnowledgeArticleMutation,
   listKnowledgeArticlesOptions,
   updateKnowledgeArticleMutation,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
 import { bodyResolver } from '../../../../lib/bodyResolver';
-import { zCreateKnowledgeArticleBody } from '../../../../api/generated/portal/zod.gen';
+import { zCreateKnowledgeArticleBody } from '../../../../api/generated/zod.gen';
 
 const FIELD_PATHS = ['title', 'body', 'clinicId'] as const;
 

@@ -1,4 +1,4 @@
-import type { Conversation } from '../../api/generated/portal';
+import type { Conversation } from '../../api/generated';
 
 export type Props = {
   conversations: Conversation[];

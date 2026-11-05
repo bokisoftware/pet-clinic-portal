@@ -1,4 +1,4 @@
-import type { AddClientBody, Client, Patient } from '../../../../api/generated/portal';
+import type { AddClientBody, Client, Patient } from '../../../../api/generated';
 
 export type Props = {
   open: boolean;

@@ -1,5 +1,5 @@
 import type { TourStep } from './tours.types';
-import { type Portal } from '../api/generated/portal';
+import { type Portal } from '../api/generated';
 
 const nav = (id: string) => `[data-testid="${id}"]`;
 

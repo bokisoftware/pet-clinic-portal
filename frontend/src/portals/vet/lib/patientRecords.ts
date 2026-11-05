@@ -1,6 +1,10 @@
 import { RECORD_KINDS, describeRecord } from '../../../lib/records';
-import type { CreateRecordBody, PetRecord, RecordKind } from '../../../api/generated/portal';
-import type { RecordCandidate as ExtractedRecord } from '../../../api/generated/insights';
+import type {
+  CreateRecordBody,
+  PetRecord,
+  RecordKind,
+  RecordCandidate as ExtractedRecord,
+} from '../../../api/generated';
 import { DAY_MS } from '../../../lib/format';
 import type { VaccinationState, VaccinationStatus, RecordCandidate } from './patientRecords.types';
 

@@ -1,5 +1,5 @@
 import { formatCalendarDate, formatKg } from './format';
-import { RecordKind, type PetRecord, type LabFlag, type ImagingModality } from '../api/generated/portal';
+import { RecordKind, type PetRecord, type LabFlag, type ImagingModality } from '../api/generated';
 import { type RecordCategory, type Allergy } from './records.types';
 
 export const RECORD_KINDS = Object.values(RecordKind);

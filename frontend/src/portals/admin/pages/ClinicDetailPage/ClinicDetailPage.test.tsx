@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Briefing, UpdateClinicBody } from '../../../../api/generated/portal';
+import type { Briefing, UpdateClinicBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import {
@@ -29,13 +29,11 @@ import {
   handleListClinicTeam,
   handleListPatients,
   handleUpdateClinic,
-} from '../../../../api/generated/portal/msw.gen';
-import { handleGetRevenueSummary } from '../../../../api/generated/billing/msw.gen';
-import {
+  handleGetRevenueSummary,
   handleGetClinicForecast,
   handleGetClinicNoShowStats,
   handleGetClinicRetention,
-} from '../../../../api/generated/insights/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const notFound = () => problem(404, 'unknown clinic');

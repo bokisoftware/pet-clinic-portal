@@ -1,4 +1,4 @@
-import type { Slot } from '../../api/generated/portal';
+import type { Slot } from '../../api/generated';
 
 export type Props = {
   slots: Slot[] | undefined;

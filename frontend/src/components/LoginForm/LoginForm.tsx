@@ -7,12 +7,12 @@ import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
-import { ApiError } from '../../api/apiError';
+import { isProblem } from '../../api/problems';
 import type { LoginCredentials, Props } from './LoginForm.types';
 import { useQuery } from '@tanstack/react-query';
-import { listDemoAccountsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { listDemoAccountsOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zLogInBody } from '../../api/generated/portal/zod.gen';
+import { zLogInBody } from '../../api/generated/zod.gen';
 
 export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }: Props) {
   const demo = useQuery({
@@ -36,9 +36,7 @@ export function LoginForm({ onSubmit, disabled = false, demoPortal, clinicSlug }
       await onSubmit(values);
     } catch (err) {
       const message =
-        err instanceof ApiError && err.status === 401
-          ? 'Invalid credentials'
-          : 'Logging in failed. Try again.';
+        isProblem(err) && err.status === 401 ? 'Invalid credentials' : 'Logging in failed. Try again.';
       form.setError('root', { message });
     }
   }

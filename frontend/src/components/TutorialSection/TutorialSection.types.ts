@@ -1,3 +1,3 @@
-import { type Portal } from '../../api/generated/portal';
+import { type Portal } from '../../api/generated';
 
 export type Props = { portal: Portal };

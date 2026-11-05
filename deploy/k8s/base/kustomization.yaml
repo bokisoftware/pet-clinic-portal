@@ -22,6 +22,7 @@ resources:
   - insights.yaml
   - documents.yaml
   - web.yaml
+  - gateway.yaml
   - ingress.yaml
 
 configMapGenerator:
@@ -37,8 +38,8 @@ configMapGenerator:
     envs: [insights.env]
   - name: documents-config
     envs: [documents.env]
-  - name: web-config
-    envs: [web.env]
+  - name: gateway-config
+    envs: [gateway.env]
 
 secretGenerator:
   - name: petportal-secrets
@@ -47,6 +48,7 @@ secretGenerator:
 images:
   - name: petportal/api
   - name: petportal/web
+  - name: petportal/gateway
   - name: petportal/billing
   - name: petportal/campaigns
   - name: petportal/insights

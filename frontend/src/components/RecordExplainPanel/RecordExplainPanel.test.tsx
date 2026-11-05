@@ -8,7 +8,7 @@ import { server } from '../../test-utils/msw';
 import { maxRecords } from '../../test-utils/owner-fixtures';
 import { renderWithProviders } from '../../test-utils/render';
 import { RecordExplainPanel } from './RecordExplainPanel';
-import { handleGetRecordExplanation } from '../../api/generated/portal/msw.gen';
+import { handleGetRecordExplanation } from '../../api/generated/msw.gen';
 import { problem } from '../../test-utils/problems';
 
 const visit = maxRecords.find((r) => r.kind === 'visit')!;

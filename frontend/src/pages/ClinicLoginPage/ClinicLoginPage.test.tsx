@@ -9,7 +9,7 @@ import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { AdminLoginPage } from '../AdminLoginPage';
 import { NotFoundPage } from '../NotFoundPage';
 import { ClinicLoginPage } from './ClinicLoginPage';
-import { handleLogIn, handleListDemoAccounts } from '../../api/generated/portal/msw.gen';
+import { handleLogIn, handleListDemoAccounts } from '../../api/generated/msw.gen';
 
 function renderAt(route: string) {
   return renderRoute(null, {

@@ -3,7 +3,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatDateTime } from '../../../../../lib/format';
-import type { Appointment } from '../../../../../api/generated/portal';
+import type { Appointment } from '../../../../../api/generated';
 import { DataTable } from '../../../../../components/DataTable/DataTable';
 import type { Column } from '../../../../../components/DataTable/DataTable.types';
 import { StatusDot } from '../../../../../components/StatusDot';

@@ -4,7 +4,7 @@ import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { InvoiceTable } from '../../../components/InvoiceTable';
 import { useQuery } from '@tanstack/react-query';
-import { listInvoicesOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
+import { listInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { OWNER_PAGE_SIZE } from '../../../lib/invoices';
 import type { Props } from './PetInvoices.types';
 

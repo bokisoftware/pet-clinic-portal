@@ -6,7 +6,7 @@ import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { InvoiceView } from '../../../components/InvoiceView';
 import { useQuery } from '@tanstack/react-query';
-import { getInvoiceOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
+import { getInvoiceOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { petInvoicesQuery } from '../../../lib/queries';
 import type { Props } from './AppointmentInvoice.types';
 

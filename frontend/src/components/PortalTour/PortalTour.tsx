@@ -1,11 +1,8 @@
 import './PortalTour.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { saveDemoTutorial, type TutorialState } from '../../api/generated/portal';
-import {
-  getDemoSessionOptions,
-  getDemoSessionQueryKey,
-} from '../../api/generated/portal/@tanstack/react-query.gen';
+import { saveDemoTutorial, type TutorialState } from '../../api/generated';
+import { getDemoSessionOptions, getDemoSessionQueryKey } from '../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../auth/useAuth';
 import { onTourRequest, stepsFor } from '../../lib/tours';
 import { Tour } from '../Tour';

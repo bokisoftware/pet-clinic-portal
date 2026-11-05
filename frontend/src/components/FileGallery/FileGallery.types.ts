@@ -1,4 +1,4 @@
-import type { FileResponse } from '../../api/generated/documents';
+import type { FileResponse } from '../../api/generated';
 
 export type FileScope = { petId: string; appointmentId?: string | undefined };
 

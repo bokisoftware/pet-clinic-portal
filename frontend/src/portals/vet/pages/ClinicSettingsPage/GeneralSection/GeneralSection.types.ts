@@ -1,4 +1,4 @@
-import type { Clinic, UpdateClinicBody } from '../../../../../api/generated/portal';
+import type { Clinic, UpdateClinicBody } from '../../../../../api/generated';
 
 export type Values = { name: string; address: string; timezone: string; slug: string };
 

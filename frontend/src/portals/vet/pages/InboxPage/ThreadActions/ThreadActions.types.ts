@@ -1,3 +1,3 @@
-import type { ConversationDetail } from '../../../../../api/generated/portal';
+import type { ConversationDetail } from '../../../../../api/generated';
 
 export type Props = { detail: ConversationDetail };

@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { useSearchParams } from 'react-router';
-import type { StaffDetail } from '../../../../../api/generated/portal';
+import type { StaffDetail } from '../../../../../api/generated';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../../components/DataTable';
 import type { Column } from '../../../../../components/DataTable/DataTable.types';
@@ -22,7 +22,7 @@ import {
   deactivateStaffMemberMutation,
   listClinicTeamOptions,
   updateStaffMemberMutation,
-} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props, MemberStatusProps } from './TeamTab.types';
 
 const STATUS_OPTIONS = [

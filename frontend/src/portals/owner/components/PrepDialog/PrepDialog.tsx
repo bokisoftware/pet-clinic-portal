@@ -10,7 +10,7 @@ import { formatTime } from '../../../../lib/format';
 import { DemoWarning } from '../../../../components/DemoWarning';
 import { formatWeekdayDate } from '../../lib/dates';
 import { useQuery } from '@tanstack/react-query';
-import { getAppointmentPrepOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getAppointmentPrepOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
 import type { Props } from './PrepDialog.types';
 

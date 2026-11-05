@@ -1,4 +1,4 @@
-import { AppointmentStatus, type Appointment } from '../../../../../../api/generated/portal';
+import { AppointmentStatus, type Appointment } from '../../../../../../api/generated';
 import type { DateRange, StatusCount, VetCount } from './activity.types';
 
 export const STATUS_ORDER = Object.values(AppointmentStatus);

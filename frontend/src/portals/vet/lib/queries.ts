@@ -1,8 +1,9 @@
-import type { AppointmentRisk } from '../../../api/generated/insights';
+import { type AppointmentRisk, listInvoices, type InvoiceSummaryResponse } from '../../../api/generated';
 import { queryOptions, type QueryFunctionContext } from '@tanstack/react-query';
-import { listAppointmentRisksOptions } from '../../../api/generated/insights/@tanstack/react-query.gen';
-import { listInvoices, type InvoiceSummaryResponse } from '../../../api/generated/billing';
-import { listInvoicesQueryKey } from '../../../api/generated/billing/@tanstack/react-query.gen';
+import {
+  listAppointmentRisksOptions,
+  listInvoicesQueryKey,
+} from '../../../api/generated/@tanstack/react-query.gen';
 
 const PET_INVOICES_PAGE = 100;
 

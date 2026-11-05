@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Administrator } from '../../../../api/generated/portal';
+import type { Administrator } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { adminUser, clinic } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -12,7 +12,7 @@ import {
   handleListAdministrators,
   handleListAllClinics,
   handleRemoveAdministrator,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const root: Administrator = {

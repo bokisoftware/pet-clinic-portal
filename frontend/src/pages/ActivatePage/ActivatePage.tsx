@@ -5,16 +5,16 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage } from '../../api/apiError';
+import { errorMessage } from '../../api/problems';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
 import { LoadingState } from '../../components/LoadingState';
 import { PublicPage } from '../../components/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zActivateAccountBody } from '../../api/generated/portal/zod.gen';
+import { zActivateAccountBody } from '../../api/generated/zod.gen';
 import type { Values } from './ActivatePage.types';
 
 export function ActivatePage() {

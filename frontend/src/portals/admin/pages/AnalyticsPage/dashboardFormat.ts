@@ -1,4 +1,4 @@
-import { type AnalyticsPeriod, type Kpi, type PetSpecies } from '../../../../api/generated/portal';
+import { type AnalyticsPeriod, type Kpi, type PetSpecies } from '../../../../api/generated';
 import type { ChangeTone, PeriodOption } from './dashboardFormat.types';
 
 export const PERIODS: PeriodOption[] = [

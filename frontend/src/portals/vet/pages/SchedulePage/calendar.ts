@@ -1,5 +1,5 @@
 import { dateTimeFormat } from '../../../../lib/regional';
-import type { Appointment, OpeningHours } from '../../../../api/generated/portal';
+import type { Appointment, OpeningHours } from '../../../../api/generated';
 import type { PlacedAppointment, VisibleRange } from './calendar.types';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;

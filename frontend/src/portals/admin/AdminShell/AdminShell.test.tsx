@@ -11,7 +11,7 @@ import {
   handleGetUnreadNotificationCount,
   handleListNotifications,
   handleLogOut,
-} from '../../../api/generated/portal/msw.gen';
+} from '../../../api/generated/msw.gen';
 
 function renderShell(route = '/admin/clinics') {
   return renderRoute(null, {

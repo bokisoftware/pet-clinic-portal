@@ -1,4 +1,4 @@
-import type { StaffDetail } from '../../../../../api/generated/portal';
+import type { StaffDetail } from '../../../../../api/generated';
 
 export type Member = StaffDetail & { isManager: boolean };
 

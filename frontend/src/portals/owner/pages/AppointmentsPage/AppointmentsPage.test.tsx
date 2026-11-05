@@ -20,7 +20,7 @@ import {
   handleCancelAppointment,
   handleGetAppointmentPrep,
   handleListAppointments,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import type { Cancellation } from './AppointmentsPage.test.types';
 import { problem } from '../../../../test-utils/problems';
 

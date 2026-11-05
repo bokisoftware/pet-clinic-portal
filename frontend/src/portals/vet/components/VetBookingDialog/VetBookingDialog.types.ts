@@ -1,4 +1,4 @@
-import type { Appointment, Patient } from '../../../../api/generated/portal';
+import type { Appointment, Patient } from '../../../../api/generated';
 
 export type Props = {
   open: boolean;

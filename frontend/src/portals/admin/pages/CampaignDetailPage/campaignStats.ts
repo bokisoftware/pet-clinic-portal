@@ -1,4 +1,4 @@
-import type { CampaignResponse, CampaignStats } from '../../../../api/generated/campaigns';
+import type { CampaignResponse, CampaignStats } from '../../../../api/generated';
 import type { BarSeries } from '../../components/BarChart/BarChart.types';
 import type { RankedItem } from '../../components/RankedBars/RankedBars.types';
 import { dateTimeFormat } from '../../../../lib/regional';

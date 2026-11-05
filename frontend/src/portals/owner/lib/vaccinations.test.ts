@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PetRecord } from '../../../api/generated/portal';
+import type { PetRecord } from '../../../api/generated';
 import { groupByVisit, vaccinationsOf } from './vaccinations';
 
 function vaccination(vaccine: string, occurredAt: string, nextDueAt?: string): PetRecord {

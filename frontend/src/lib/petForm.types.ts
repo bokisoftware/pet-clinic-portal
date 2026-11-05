@@ -1,4 +1,4 @@
-import type { PetSex, PetSpecies } from '../api/generated/portal';
+import type { PetSex, PetSpecies } from '../api/generated';
 
 export type PetFormValues = {
   name: string;

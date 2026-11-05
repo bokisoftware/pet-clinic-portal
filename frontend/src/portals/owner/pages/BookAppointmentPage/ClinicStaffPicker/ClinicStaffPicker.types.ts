@@ -1,4 +1,4 @@
-import type { StaffMember } from '../../../../../api/generated/portal';
+import type { StaffMember } from '../../../../../api/generated';
 
 export type Props = {
   staff: StaffMember[];

@@ -16,8 +16,7 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { CampaignsPage } from './CampaignsPage';
-import { handleListAllClinics } from '../../../../api/generated/portal/msw.gen';
-import { handleListCampaigns } from '../../../../api/generated/campaigns/msw.gen';
+import { handleListAllClinics, handleListCampaigns } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 describe('CampaignsPage', () => {
@@ -176,11 +175,7 @@ describe('CampaignsPage', () => {
 
   it('explains a failure in plain words', async () => {
     setSession('tok', managerUser);
-    server.use(
-      handleListCampaigns(() =>
-        HttpResponse.json({ title: 'A service this needs is not available.' }, { status: 502 }),
-      ),
-    );
+    server.use(handleListCampaigns(() => problem(502, 'A service this needs is not available.')));
     renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
     expect(await screen.findByText(/mail service is not answering/)).toBeInTheDocument();
   });

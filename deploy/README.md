@@ -9,8 +9,8 @@ uses:
   `docker-compose.telemetry.yml` (ADR 0025), the k8s `telemetry` component and the Podman
   telemetry pods. Its `kustomization.yaml` turns the files into ConfigMaps.
 
-Both run the same nine workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
-campaigns, Mailpit (catches every email campaigns sends over SMTP; its UI is for the operator, see Mail below), insights, documents and web (nginx serving the built SPA and proxying `/api/*` and `/socket.io/`). The api
+Both run the same ten workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
+campaigns, Mailpit (catches every email campaigns sends over SMTP; its UI is for the operator, see Mail below), insights, documents, web (nginx serving the built SPA) and the gateway (nginx routing `/api/*` and `/socket.io/` to the services and everything else to web; ADR 0029). The Ingress points at the gateway. The api
 runs with `AI_PROVIDER=fake`, so nothing needs a GPU. Insights AI features (records import) and
 the api assistant need the local models, which are optional.
 Links in campaign emails use `PUBLIC_BASE_URL` from `base/campaigns.env`
@@ -39,19 +39,19 @@ With Podman: `make podman-images`.
 | `k8s/components/demo` | Public demo mode for the api: `DEMO_MODE`, `TRUST_PROXY`, `JWT_ACCESS_TTL=15m` (shorter than the 120 minute lease), the `DEMO_*` limits, and Turnstile keys and the IP salt from the Secret `petportal-demo` |
 | `k8s/components/mailpit-ui` | The Mailpit UI behind an Ingress path `/mailpit` with Mailpit's own basic auth (`MP_UI_AUTH` from the Secret `mailpit-ui`) |
 | `k8s/components/telemetry` | OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana (configs from `telemetry/`), and the `OTEL_*` settings for api, billing, campaigns, insights and documents |
-| `k8s/overlays/local` | kind: images `:local`, seed, the Mailpit UI at `/mailpit`, ingress-nginx, one web replica, `COOKIE_SECURE=false`, dev secrets |
+| `k8s/overlays/local` | kind: images `:local`, seed, the Mailpit UI at `/mailpit`, ingress-nginx, one web and one gateway replica, `COOKIE_SECURE=false`, dev secrets |
 | `k8s/overlays/local-demo` | `local` plus the demo component and a dev `petportal-demo` Secret (no Turnstile) |
 | `k8s/overlays/local-telemetry` | `local` plus the telemetry component |
 | `k8s/overlays/cluster` | Template for a real cluster: registry images, real secrets, real host |
 
 Every workload runs as a non-root user with a read-only root filesystem, no capabilities and the
 `RuntimeDefault` seccomp profile, except Kafka, whose image writes its generated config into the
-image filesystem. nginx runs as uid 101 on port 80 through the pod sysctl
+image filesystem. nginx (web and gateway) runs as uid 101 on port 80 through the pod sysctl
 `net.ipv4.ip_unprivileged_port_start=0`.
 
 Probes: api `GET /health`; billing, campaigns, insights and documents `GET /health` for readiness and a TCP check for
 liveness, because their `/health` fails while Postgres is down and a restart would not help;
-Postgres `pg_isready`; Kafka `kafka-broker-api-versions.sh` for readiness.
+Postgres `pg_isready`; Kafka `kafka-broker-api-versions.sh` for readiness; gateway `GET /healthz`.
 
 ## Run on kind
 
@@ -149,8 +149,8 @@ into `api-config` the way the demo component does.
 
 Assumptions: a default StorageClass for the two 5 Gi PVCs, cluster DNS at
 `kube-dns.kube-system.svc.cluster.local` with the domain `cluster.local`, and the namespace
-`petportal`. nginx resolves billing, insights and documents at request time with its own resolver, which
-does not use search domains, so `k8s/base/web.env` holds their full names. Changing the namespace
+`petportal`. The gateway resolves web, api, billing, campaigns, insights and documents at request time with its own resolver, which
+does not use search domains, so `k8s/base/gateway.env` holds their full names. Changing the namespace
 or cluster domain means changing that file.
 
 The `migrate` Job deletes itself an hour after it finishes, so the next `kubectl apply` runs the

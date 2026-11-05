@@ -11,6 +11,10 @@ services:
     image: pet-portal-web:serve
     restart: unless-stopped
 
+  gateway:
+    image: pet-portal-gateway:serve
+    restart: unless-stopped
+
   db:
     restart: unless-stopped
 

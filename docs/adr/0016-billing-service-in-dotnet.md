@@ -30,7 +30,7 @@ second runtime in the platform.
 
 ## Consequences
 
-- The browser calls billing directly through nginx (`/api/billing/`); the api calls it
+- The browser calls billing directly through the gateway (`/api/billing/`, ADR 0029); the api calls it
   server-to-server with its service token for the assistant's invoice context, the admin briefings
   and analytics, and the demo's scenarios.
 - Money is integer cents with an ISO currency taken from the clinic's time zone: USD for an

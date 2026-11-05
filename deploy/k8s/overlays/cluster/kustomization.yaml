@@ -13,6 +13,9 @@ images:
   - name: petportal/web
     newName: registry.example.com/petportal/web
     newTag: "1.0.0"
+  - name: petportal/gateway
+    newName: registry.example.com/petportal/gateway
+    newTag: "1.0.0"
   - name: petportal/billing
     newName: registry.example.com/petportal/billing
     newTag: "1.0.0"
@@ -40,7 +43,7 @@ secretGenerator:
 patches:
   - target:
       kind: Ingress
-      name: web
+      name: gateway
     patch: |-
       - op: replace
         path: /spec/rules/0/host

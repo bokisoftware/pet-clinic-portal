@@ -1,4 +1,4 @@
-import type { AnalyticsInsights } from '../../../../../api/generated/portal';
+import type { AnalyticsInsights } from '../../../../../api/generated';
 
 export type Props = {
   insights: AnalyticsInsights | undefined;

@@ -31,7 +31,7 @@ MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(
 MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)
 
 .PHONY: help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
-        openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents contract contract-check \
+        openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents openapi-gateway contract contract-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
         coverage demo-reset seed-campaigns seed-documents seed-report mail mail-clear dotnet-openapi campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
@@ -47,18 +47,18 @@ up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite ho
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d --no-recreate $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d --no-recreate $(ERRORS_SERVICES))
 	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank
-	$(COMPOSE_DEV) --profile dev up --build -d api-dev web-dev openapi-watch client-watch
+	$(COMPOSE_DEV) --profile dev up --build -d api-dev gateway-dev web-dev openapi-watch merge-watch client-watch
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
 	@echo "dev web: http://localhost:$${WEB_DEV_PORT:-7401}  dev api: http://localhost:$${API_DEV_PORT:-7402}  (make serve keeps running on WEB_PORT)"
 
 
-serve: services/portal/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
+serve: services/portal/.env ## production images: the gateway on 0.0.0.0:WEB_PORT in front of the web app, the api and the services, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents llm embed rerank
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
-	$(COMPOSE_SERVE) up --build -d --wait api web
+	$(COMPOSE_SERVE) up --build -d --wait api web gateway
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
 	@echo "web: http://localhost:$${WEB_PORT:-7400}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-7400}"
@@ -66,8 +66,8 @@ serve: services/portal/.env ## production images: built frontend behind nginx on
 down: ## stop everything, the production app and the dev app
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform --profile dev down --remove-orphans
 
-dev-stop: ## stop only the dev app (api-dev, web-dev and the contract watchers); make serve and the shared services keep running
-	$(COMPOSE_DEV) --profile dev stop api-dev web-dev openapi-watch client-watch
+dev-stop: ## stop only the dev app (api-dev, gateway-dev, web-dev and the contract watchers); make serve and the shared services keep running
+	$(COMPOSE_DEV) --profile dev stop api-dev gateway-dev web-dev openapi-watch merge-watch client-watch
 
 reset: services/portal/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events; the next make up or make serve seeds the demo campaigns and files)
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans
@@ -103,7 +103,8 @@ generate: services/portal/.env ## drizzle-kit generate → services/portal/src/d
 seed: services/portal/.env ## load seed data (idempotent)
 	$(COMPOSE_DEV) --profile tools run --rm --build seed
 
-openapi: openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents ## export the five OpenAPI documents (api, billing, campaigns, insights, documents) in containers
+openapi: openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents ## export the five OpenAPI documents in containers and merge them into the gateway document
+	$(MAKE) openapi-gateway
 
 openapi-portal: services/portal/.env ## export services/portal/openapi.json from the api dev image
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export
@@ -121,10 +122,15 @@ openapi-insights openapi-documents: services/portal/.env ## export services/<ins
 	$(OPENAPI_RUN) --build -v $(CURDIR)/services:/contract -e PYTHONPATH=/contract/$(@:openapi-%=%)/src:/contract/libraries/petportal-service/src \
 		$(@:openapi-%=%) python -m $(@:openapi-%=%).openapi_export /contract/$(@:openapi-%=%)/openapi.json
 
-client: ## generate the typed API clients from the backend, billing, campaigns, insights and documents OpenAPI documents
+REDOCLY := redocly/cli:1.34.5
+
+openapi-gateway: ## merge the five documents into services/gateway/openapi.json; fails when two services publish the same path or operation, or one schema name with different content
+	docker run --rm --user $(UID):$(GID) -v $(CURDIR)/services:/services --entrypoint sh $(REDOCLY) /services/gateway/merge-openapi.sh
+
+client: ## generate the typed API client from the merged gateway document
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
 
-CONTRACT_FILES := services/portal/openapi.json services/billing/openapi.json services/campaigns/openapi.json services/insights/openapi.json services/documents/openapi.json frontend/src/api
+CONTRACT_FILES := services/gateway/openapi.json services/portal/openapi.json services/billing/openapi.json services/campaigns/openapi.json services/insights/openapi.json services/documents/openapi.json frontend/src/api
 
 contract: openapi client ## regenerate the whole web contract: the five OpenAPI documents, then everything Hey API generates from them
 
@@ -170,16 +176,16 @@ test-e2e-platform: ## playwright against api + web + Kafka, billing, campaigns, 
 
 test-e2e-snapshots: ## regenerate the screenshot baselines in tests/visual inside the Playwright image
 	mkdir -p e2e/report
-	$(E2E_COMPOSE) build api-e2e web-e2e e2e
+	$(E2E_COMPOSE) build api-e2e web-e2e gateway-e2e e2e
 	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=visual --project=visual-phone --update-snapshots; \
 	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
 
-serve-app: ## rebuild and restart only the api and web of the serve stack, with the same AI, demo, telemetry and errors switches as make serve
-	$(COMPOSE_SERVE) up --build -d --wait --no-deps api web
+serve-app: ## rebuild and restart only the api, web and gateway of the serve stack, with the same AI, demo, telemetry and errors switches as make serve
+	$(COMPOSE_SERVE) up --build -d --wait --no-deps api web gateway
 
 test-e2e-layout: ## the geometry gate alone: every page and overlay at desktop and phone size, normal and 10% larger fonts
 	mkdir -p e2e/report
-	$(E2E_COMPOSE) build api-e2e web-e2e e2e
+	$(E2E_COMPOSE) build api-e2e web-e2e gateway-e2e e2e
 	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=smoke --project=layout --project=layout-wide --project=layout-phone --project=layout-phone-wide; \
 	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
 
@@ -282,7 +288,7 @@ prod-build: ## build the runtime images (through compose, which uses BuildKit) a
 KIND         ?= kind
 KUBECTL      ?= kubectl
 KIND_CLUSTER ?= petportal
-KUBE_IMAGES  := api web billing campaigns insights documents
+KUBE_IMAGES  := api web gateway billing campaigns insights documents
 INGRESS_NGINX := https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
 KUBECONFORM  := ghcr.io/yannh/kubeconform:v0.7.0
 KUBE_VERSION := 1.34.0
@@ -315,6 +321,7 @@ kube-down: ## delete the kind cluster
 podman-images: ## build the runtime images with podman as petportal/<name>:local
 	podman build --target runtime -t petportal/api:local services/portal
 	podman build --target runtime -t petportal/web:local frontend
+	podman build -t petportal/gateway:local services/gateway
 	podman build -t petportal/billing:local -f services/billing/Dockerfile services
 	podman build -t petportal/campaigns:local -f services/campaigns/Dockerfile services
 	podman build -t petportal/insights:local -f services/insights/Dockerfile services

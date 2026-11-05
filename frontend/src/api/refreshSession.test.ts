@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../auth/store';
 import { server } from '../test-utils/msw';
 import { vetUser } from '../test-utils/fixtures';
-import { handleRefreshSession } from './generated/portal/msw.gen';
+import { handleRefreshSession } from './generated/msw.gen';
 import { refreshSession } from './refreshSession';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

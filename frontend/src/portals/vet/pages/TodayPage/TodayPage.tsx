@@ -20,8 +20,8 @@ import {
   confirmAppointmentMutation,
   getClinicOptions,
   listAppointmentsOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { listInvoicesOptions } from '../../../../api/generated/billing/@tanstack/react-query.gen';
+  listInvoicesOptions,
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { appointmentRisksQuery } from '../../lib/queries';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
 

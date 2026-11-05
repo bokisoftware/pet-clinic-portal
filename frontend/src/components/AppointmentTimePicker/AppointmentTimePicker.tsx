@@ -6,7 +6,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { addDaysIso, todayIso } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
-import { getAvailabilityOptions, getMetaOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getAvailabilityOptions, getMetaOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { ErrorState } from '../ErrorState';
 
 import { SlotPicker } from '../SlotPicker';

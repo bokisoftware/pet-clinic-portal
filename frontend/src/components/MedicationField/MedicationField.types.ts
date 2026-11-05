@@ -1,4 +1,4 @@
-import type { PetSpecies } from '../../api/generated/portal';
+import type { PetSpecies } from '../../api/generated';
 
 export type Props = {
   value: string;

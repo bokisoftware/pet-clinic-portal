@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import type { AdminClinic, Clinic } from '../../../../api/generated/portal';
+import type { AdminClinic, Clinic } from '../../../../api/generated';
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog';
 import { DataTable } from '../../../../components/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable.types';
@@ -23,7 +23,7 @@ import {
   listAllClinicsOptions,
   createClinicMutation,
   listClinicTeamOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { View, ClinicStatusProps } from './ClinicsPage.types';
 
 const STATUS_OPTIONS = [

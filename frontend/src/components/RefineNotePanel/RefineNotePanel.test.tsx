@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
+import { problemBody } from '../../test-utils/problems';
 import { renderWithProviders } from '../../test-utils/render';
 import { RefineNotePanel } from './RefineNotePanel';
 
@@ -27,7 +27,7 @@ describe('RefineNotePanel', () => {
   it('shows the error with a retry, and keeps the original on Keep mine', async () => {
     const refine = vi
       .fn()
-      .mockRejectedValueOnce(new ApiError(502, 'UPSTREAM', 'The model is busy'))
+      .mockRejectedValueOnce(problemBody(502, 'The model is busy'))
       .mockRejectedValueOnce(new Error('boom'))
       .mockResolvedValueOnce('Fine.');
     const onClose = vi.fn();

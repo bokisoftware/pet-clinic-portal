@@ -6,7 +6,7 @@ import { clinic, ownerUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { ActivatePage } from './ActivatePage';
-import { handleActivateAccount, handleGetClinic } from '../../api/generated/portal/msw.gen';
+import { handleActivateAccount, handleGetClinic } from '../../api/generated/msw.gen';
 import { problem } from '../../test-utils/problems';
 
 function renderActivate(search: string) {

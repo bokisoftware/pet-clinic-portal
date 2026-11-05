@@ -1,5 +1,4 @@
-import type { PriceListItemDto } from '../../../../api/generated/billing';
-import type { UpdateClinicBody } from '../../../../api/generated/portal';
+import type { PriceListItemDto, UpdateClinicBody } from '../../../../api/generated';
 
 export type Calls = {
   clinicPatches: UpdateClinicBody[];

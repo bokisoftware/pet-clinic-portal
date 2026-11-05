@@ -14,7 +14,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import { formatCents, formatDate } from '../../../../lib/format';
-import type { InvoiceStatus, InvoiceSummaryResponse } from '../../../../api/generated/billing';
+import type { InvoiceStatus, InvoiceSummaryResponse } from '../../../../api/generated';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -29,7 +29,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   getRevenueSummaryOptions,
   listInvoicesOptions,
-} from '../../../../api/generated/billing/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
 import type { StatusOption } from './BillingPage.types';
 

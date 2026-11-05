@@ -8,7 +8,7 @@ import { server } from '../../../../test-utils/msw';
 import { issuedInvoice, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
 import { renderRoute } from '../../../../test-utils/router';
 import { InvoicesPage } from './InvoicesPage';
-import { handleListInvoices } from '../../../../api/generated/billing/msw.gen';
+import { handleListInvoices } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const renderInvoices = (search = '') =>

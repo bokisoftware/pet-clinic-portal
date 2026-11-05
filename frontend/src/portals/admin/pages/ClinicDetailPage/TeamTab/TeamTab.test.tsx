@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../../../api/generated/portal';
+import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../../../api/generated';
 import { clearSession, setSession } from '../../../../../auth/store';
 import { northPaws, southTails, team, vetAnn } from '../../../../../test-utils/admin-fixtures';
 import { adminUser } from '../../../../../test-utils/fixtures';
@@ -14,7 +14,7 @@ import {
   handleDeactivateStaffMember,
   handleListClinicTeam,
   handleUpdateStaffMember,
-} from '../../../../../api/generated/portal/msw.gen';
+} from '../../../../../api/generated/msw.gen';
 import type { Call } from './TeamTab.test.types';
 import { problem } from '../../../../../test-utils/problems';
 

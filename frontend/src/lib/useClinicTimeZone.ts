@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
-import { getClinicOptions } from '../api/generated/portal/@tanstack/react-query.gen';
+import { getClinicOptions } from '../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../auth/useAuth';
 
 export function useClinicTimeZone(): string | undefined {

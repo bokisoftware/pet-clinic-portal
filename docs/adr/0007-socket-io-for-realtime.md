@@ -28,7 +28,7 @@ persisted first and pushed second; a failed push is logged and never fails the r
 
 ## Consequences
 
-- The frontend proxies `/socket.io` through vite (dev) and nginx (runtime), so the browser talks
+- The gateway routes `/socket.io` to the api (Vite proxies to the dev gateway), so the browser talks
   to one origin and CORS is never configured.
 - Several api instances share their sockets through the Socket.IO Postgres adapter, so a push
   from one instance reaches sockets on another (ADR 0024).

@@ -15,7 +15,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate, useSearchParams } from 'react-router';
 import { dateIsoIn } from '../../../../lib/format';
-import type { Appointment } from '../../../../api/generated/portal';
+import type { Appointment } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -33,7 +33,7 @@ import {
   getClinicOptions,
   listAppointmentsOptions,
   listClinicStaffOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { appointmentRisksQuery } from '../../lib/queries';
 import type { CalendarWindow } from './SchedulePage.types';
 

@@ -1,4 +1,4 @@
-import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated/portal';
+import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated';
 import type { ArticleFormValues, BodyBlock } from './article.types';
 
 export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleFormValues {

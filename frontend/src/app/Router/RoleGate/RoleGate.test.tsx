@@ -6,7 +6,7 @@ import { clearSession, setSession } from '../../../auth/store';
 import { server } from '../../../test-utils/msw';
 import { renderWithProviders } from '../../../test-utils/render';
 import { RoleGate } from './RoleGate';
-import { handleLogOut, handleSwitchRole } from '../../../api/generated/portal/msw.gen';
+import { handleLogOut, handleSwitchRole } from '../../../api/generated/msw.gen';
 import { problem } from '../../../test-utils/problems';
 
 const owner = {

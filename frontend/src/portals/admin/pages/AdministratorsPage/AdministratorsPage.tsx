@@ -10,7 +10,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/PersonRemoveOutlined';
-import type { Administrator } from '../../../../api/generated/portal';
+import type { Administrator } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../components/DataTable';
@@ -26,9 +26,9 @@ import {
   addAdministratorMutation,
   listAdministratorsOptions,
   removeAdministratorMutation,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../lib/bodyResolver';
-import { zAddAdministratorBody } from '../../../../api/generated/portal/zod.gen';
+import { zAddAdministratorBody } from '../../../../api/generated/zod.gen';
 import type { GrantValues } from './AdministratorsPage.types';
 
 export function AdministratorsPage() {

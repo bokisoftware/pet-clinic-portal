@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import { AppointmentStatus, type Appointment } from '../../../../api/generated/portal';
+import { AppointmentStatus, type Appointment } from '../../../../api/generated';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -22,7 +22,7 @@ import {
   listPetsOptions,
   listAppointmentsOptions,
   cancelAppointmentMutation,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { View } from './AppointmentsPage.types';
 
 const TABS: readonly TabItem<View>[] = [

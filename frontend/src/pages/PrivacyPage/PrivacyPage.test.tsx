@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { handleGetDemoConfig } from '../../api/generated/portal/msw.gen';
+import { handleGetDemoConfig } from '../../api/generated/msw.gen';
 import { demoOff, server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { PrivacyPage } from './PrivacyPage';

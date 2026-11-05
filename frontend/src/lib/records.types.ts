@@ -1,4 +1,4 @@
-import { type RecordKind, type AllergyData } from '../api/generated/portal';
+import { type RecordKind, type AllergyData } from '../api/generated';
 
 export type RecordCategory = {
   id: 'clinical' | 'preventive' | 'medications' | 'diagnostics' | 'procedures' | 'measurements' | 'alerts';

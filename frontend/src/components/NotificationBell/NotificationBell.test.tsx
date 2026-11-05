@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Notification } from '../../api/generated/portal';
+import type { Notification } from '../../api/generated';
 import { clearSession, setSession } from '../../auth/store';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
@@ -40,8 +40,8 @@ import {
   handleListNotifications,
   handleMarkAllNotificationsRead,
   handleMarkNotificationRead,
-} from '../../api/generated/portal/msw.gen';
-import { handleRecordDeliveryClick } from '../../api/generated/campaigns/msw.gen';
+  handleRecordDeliveryClick,
+} from '../../api/generated/msw.gen';
 import type { Handler, RecordedClick } from './NotificationBell.test.types';
 import { problem } from '../../test-utils/problems';
 
@@ -252,7 +252,7 @@ describe('NotificationBell', () => {
     });
 
     it('navigates even when recording the click fails', async () => {
-      server.use(handleRecordDeliveryClick(() => HttpResponse.json({ title: 'Forbidden' }, { status: 403 })));
+      server.use(handleRecordDeliveryClick(() => problem(403, 'Forbidden')));
       items = [campaign('/portal/north-paws/pets')];
       renderWithProviders(
         <>

@@ -17,7 +17,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { formatCents, formatCalendarDate, formatDate } from '../../../../lib/format';
-import { errorMessage } from '../../../../api/apiError';
+import { errorMessage } from '../../../../api/problems';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { StatusDot } from '../../../../components/StatusDot';
 import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices';
@@ -28,7 +28,7 @@ import {
   issueInvoiceMutation,
   removeInvoiceLineMutation,
   voidInvoiceMutation,
-} from '../../../../api/generated/billing/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { DateFact, Props } from './InvoiceView.types';
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {

@@ -7,8 +7,8 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
-import { errorMessage } from '../../../../../api/apiError';
-import type { LetterheadResponse } from '../../../../../api/generated/documents';
+import { errorMessage } from '../../../../../api/problems';
+import type { LetterheadResponse } from '../../../../../api/generated';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { cssVars } from '../../../../../lib/cssVars';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
@@ -17,7 +17,7 @@ import {
   getLetterheadLogoOptions,
   replaceLetterheadLogoMutation,
   saveLetterheadMutation,
-} from '../../../../../api/generated/documents/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import { toObjectUrl } from '../../../../../lib/objectUrl';
 import type { Values, Props, LetterheadField } from './LetterheadSection.types';

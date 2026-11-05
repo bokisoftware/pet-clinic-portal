@@ -11,7 +11,7 @@ import ImagingIcon from '@mui/icons-material/SettingsOverscanOutlined';
 import ProcedureIcon from '@mui/icons-material/HealingOutlined';
 import AllergyIcon from '@mui/icons-material/WarningAmberOutlined';
 import clsx from 'clsx';
-import type { RecordKind } from '../../api/generated/portal';
+import type { RecordKind } from '../../api/generated';
 import type { Props } from './RecordKindIcon.types';
 
 const ICON: Record<RecordKind, ReactNode> = {

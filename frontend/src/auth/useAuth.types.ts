@@ -1,3 +1,3 @@
-import type { Session } from '../api/generated/portal';
+import type { Session } from '../api/generated';
 
 export type SessionReply = { data: Session };

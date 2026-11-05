@@ -1,3 +1,3 @@
-import type { Notification } from '../api/generated/portal';
+import type { Notification } from '../api/generated';
 
 export type NotificationPush = { notification: Notification };

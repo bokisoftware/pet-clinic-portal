@@ -300,7 +300,19 @@ spec:
       image: petportal/web:local
       imagePullPolicy: IfNotPresent
       env:
-        - name: API_UPSTREAM
+        - name: LISTEN_PORT
+          value: "8090"
+    - name: gateway
+      image: petportal/gateway:local
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: DNS_RESOLVER
+          value: 127.0.0.1
+        - name: WEB_UPSTREAM
+          value: 127.0.0.1
+        - name: WEB_PORT
+          value: "8090"
+        - name: PORTAL_UPSTREAM
           value: 127.0.0.1
         - name: BILLING_UPSTREAM
           value: 127.0.0.1
@@ -314,8 +326,6 @@ spec:
           value: 127.0.0.1
         - name: DOCUMENTS_PORT
           value: "8001"
-        - name: DNS_RESOLVER
-          value: 127.0.0.1
       ports:
         - containerPort: 80
           hostPort: 8088

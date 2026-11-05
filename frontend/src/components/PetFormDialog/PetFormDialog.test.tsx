@@ -1,8 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
-import type { Pet } from '../../api/generated/portal';
+import { problemBody } from '../../test-utils/problems';
+import type { Pet } from '../../api/generated';
 import { renderWithProviders } from '../../test-utils/render';
 import { PetFormDialog } from '.';
 import { toPetInput } from '../../lib/petForm';
@@ -67,9 +67,7 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
     const onSubmit = vi
       .fn()
       .mockRejectedValue(
-        new ApiError(409, 'CONFLICT', 'dup', [
-          { path: 'microchip', message: 'Already registered at this clinic' },
-        ]),
+        problemBody(409, 'dup', [{ path: 'microchip', message: 'Already registered at this clinic' }]),
       );
     renderWithProviders(<PetFormDialog open pet={pet} onSubmit={onSubmit} onClose={vi.fn()} />);
     expect(screen.getByTestId('pet-name-input')).toHaveValue('Max');
@@ -82,7 +80,7 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
   it('shows the API message, or a generic one, when the error has no field details', async () => {
     const onSubmit = vi
       .fn()
-      .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'Not your pet'))
+      .mockRejectedValueOnce(problemBody(403, 'Not your pet'))
       .mockRejectedValueOnce(new Error('offline'));
     const onClose = vi.fn();
     renderWithProviders(<PetFormDialog open pet={pet} onSubmit={onSubmit} onClose={onClose} />);

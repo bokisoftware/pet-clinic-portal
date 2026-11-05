@@ -8,7 +8,7 @@ import { setPhone } from '../../../../../test-utils/media';
 import { server } from '../../../../../test-utils/msw';
 import { renderRoute } from '../../../../../test-utils/router';
 import { PatientsTab } from './PatientsTab';
-import { handleListPatients } from '../../../../../api/generated/portal/msw.gen';
+import { handleListPatients } from '../../../../../api/generated/msw.gen';
 import { problem } from '../../../../../test-utils/problems';
 
 function petNames() {

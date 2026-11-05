@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CreateRecordBody, UpdatePetBody } from '../../../../api/generated/portal';
+import type { CreateRecordBody, UpdatePetBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
@@ -27,7 +27,7 @@ import {
   handleRemovePetPhoto,
   handleReplacePetPhoto,
   handleUpdatePet,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import type { RecordedCall } from './PetDetailPage.test.types';
 import { problem } from '../../../../test-utils/problems';
 

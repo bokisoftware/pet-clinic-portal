@@ -60,17 +60,18 @@ services:
       retries: 40
     profiles: [e2e]
 
-  web-e2e: &web-e2e
+  web-e2e:
     build: { context: ./frontend, target: runtime }
+    profiles: [e2e, e2e-platform]
+
+  gateway-e2e: &gateway-e2e
+    build: { context: ./services/gateway }
     environment:
-      API_UPSTREAM: api-e2e
+      PORTAL_UPSTREAM: api-e2e
+      WEB_UPSTREAM: web-e2e
     depends_on:
+      web-e2e: { condition: service_healthy }
       api-e2e: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ || exit 1"]
-      interval: 3s
-      timeout: 3s
-      retries: 40
     profiles: [e2e]
 
   e2e: &e2e
@@ -89,12 +90,12 @@ services:
       - ./e2e/report:/app/report
       - ./services/portal/src/domain/seed/manifest.json:/app/seed-manifest.json:ro
     environment:
-      BASE_URL: "http://web-e2e"
+      BASE_URL: "http://gateway-e2e"
       API_URL: "http://api-e2e:3000"
       SEED_MANIFEST: /app/seed-manifest.json
       NODE_OPTIONS: --dns-result-order=ipv4first
     depends_on:
-      web-e2e: { condition: service_healthy }
+      gateway-e2e: { condition: service_healthy }
     profiles: [e2e]
 
   kafka-e2e:
@@ -204,7 +205,7 @@ services:
       Mail__SmtpHost: mailpit-e2e
       Mail__SmtpPort: "1025"
       Mail__SmtpSecurity: None
-      PUBLIC_BASE_URL: http://web-platform-e2e
+      PUBLIC_BASE_URL: http://gateway-platform-e2e
       DEMO_MODE: "true"
     expose: ["8080"]
     healthcheck:
@@ -262,15 +263,17 @@ services:
       kafka-e2e: { condition: service_healthy }
     profiles: [e2e-platform]
 
-  web-platform-e2e:
-    <<: *web-e2e
+  gateway-platform-e2e:
+    <<: *gateway-e2e
     environment:
-      API_UPSTREAM: api-platform-e2e
+      PORTAL_UPSTREAM: api-platform-e2e
+      WEB_UPSTREAM: web-e2e
       BILLING_UPSTREAM: billing-e2e
       CAMPAIGNS_UPSTREAM: campaigns-e2e
       INSIGHTS_UPSTREAM: insights-e2e
       DOCUMENTS_UPSTREAM: documents-e2e
     depends_on:
+      web-e2e: { condition: service_healthy }
       api-platform-e2e: { condition: service_healthy }
       billing-e2e: { condition: service_healthy }
       campaigns-e2e: { condition: service_healthy }
@@ -325,14 +328,14 @@ services:
   e2e-platform:
     <<: *e2e
     environment:
-      BASE_URL: "http://web-platform-e2e"
+      BASE_URL: "http://gateway-platform-e2e"
       API_URL: "http://api-platform-e2e:3000"
       SEED_MANIFEST: /app/seed-manifest.json
       NODE_OPTIONS: --dns-result-order=ipv4first
       E2E_STACK: platform
       MAILPIT_URL: "http://mailpit-e2e:8025"
     depends_on:
-      web-platform-e2e: { condition: service_healthy }
+      gateway-platform-e2e: { condition: service_healthy }
       mailpit-e2e: { condition: service_healthy }
       consumers-caught-up-e2e: { condition: service_completed_successfully }
     profiles: [e2e-platform]

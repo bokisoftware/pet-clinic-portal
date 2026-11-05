@@ -1,8 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AppointmentRisk } from '../../../../api/generated/insights';
-import type { Appointment } from '../../../../api/generated/portal';
+import type { AppointmentRisk, Appointment } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
@@ -16,8 +15,8 @@ import {
   handleListAppointments,
   handleListClinicStaff,
   handleListPatients,
-} from '../../../../api/generated/portal/msw.gen';
-import { handleListAppointmentRisks } from '../../../../api/generated/insights/msw.gen';
+  handleListAppointmentRisks,
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 describe('SchedulePage windows', () => {

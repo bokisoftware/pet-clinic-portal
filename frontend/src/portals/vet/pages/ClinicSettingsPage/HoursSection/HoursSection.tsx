@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import type { OpeningHours } from '../../../../../api/generated/portal';
+import type { OpeningHours } from '../../../../../api/generated';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import type { Values, Props } from './HoursSection.types';

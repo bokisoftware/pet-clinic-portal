@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
+import { problemBody } from '../../test-utils/problems';
 import { ConfirmDialog } from '.';
 
 describe('ConfirmDialog', () => {
@@ -27,7 +27,7 @@ describe('ConfirmDialog', () => {
   });
 
   it('shows the API error message when confirming fails', async () => {
-    const onConfirm = vi.fn().mockRejectedValue(new ApiError(409, 'CONFLICT', 'Max has open invoices'));
+    const onConfirm = vi.fn().mockRejectedValue(problemBody(409, 'Max has open invoices'));
     render(<ConfirmDialog open title="Archive Max?" onConfirm={onConfirm} onClose={vi.fn()} />);
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(await screen.findByTestId('confirm-error')).toHaveTextContent('Max has open invoices');

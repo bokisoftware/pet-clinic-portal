@@ -9,14 +9,14 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ApiError } from '../../api/apiError';
-import { getFileContent, getFilePreview, type FileResponse } from '../../api/generated/documents';
+import { isProblem } from '../../api/problems';
+import { getFileContent, getFilePreview, type FileResponse } from '../../api/generated';
 import {
   deleteFileMutation,
   listAppointmentFilesOptions,
   listPetFilesOptions,
   uploadFileMutation,
-} from '../../api/generated/documents/@tanstack/react-query.gen';
+} from '../../api/generated/@tanstack/react-query.gen';
 import { toObjectUrl } from '../../lib/objectUrl';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { EmptyState } from '../EmptyState';
@@ -80,9 +80,7 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
           body: scope.appointmentId ? { file, appointment_id: scope.appointmentId } : { file },
         });
       } catch (err) {
-        problems.push(
-          err instanceof ApiError ? `${file.name}: ${err.message}` : `${file.name} could not be uploaded.`,
-        );
+        problems.push(isProblem(err) ? `${file.name}: ${err.detail}` : `${file.name} could not be uploaded.`);
       }
     }
     setErrors(problems);

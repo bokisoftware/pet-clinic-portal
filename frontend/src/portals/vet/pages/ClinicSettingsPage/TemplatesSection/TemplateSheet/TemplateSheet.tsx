@@ -17,14 +17,14 @@ import {
   type TemplateResponse,
   type TemplateBody,
   type TemplatePatch,
-} from '../../../../../../api/generated/documents';
+} from '../../../../../../api/generated';
 import { useMutation } from '@tanstack/react-query';
 import {
   createTemplateMutation,
   updateTemplateMutation,
-} from '../../../../../../api/generated/documents/@tanstack/react-query.gen';
+} from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
-import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/documents/zod.gen';
+import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/zod.gen';
 import type { Props, Values } from './TemplateSheet.types';
 
 const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';

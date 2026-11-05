@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describeData, vaccinationStatuses } from './patientRecords';
-import type { PetRecord } from '../../../api/generated/portal';
+import type { PetRecord } from '../../../api/generated';
 
 describe('patient record kinds', () => {
   it('describes each kind of record data for the review list', () => {

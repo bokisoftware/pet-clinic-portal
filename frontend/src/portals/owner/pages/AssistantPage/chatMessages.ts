@@ -1,4 +1,4 @@
-import type { AssistantAnswer, AssistantMessage, AssistantThread } from '../../../../api/generated/portal';
+import type { AssistantAnswer, AssistantMessage, AssistantThread } from '../../../../api/generated';
 import type { ChatMessage, ChatReply } from './AssistantPage.types';
 
 export function toChatMessage(message: AssistantMessage): ChatMessage {

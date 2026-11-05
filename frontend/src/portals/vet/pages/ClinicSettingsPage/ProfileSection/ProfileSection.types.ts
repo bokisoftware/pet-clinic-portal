@@ -1,4 +1,4 @@
-import type { StaffDetail, UpdateStaffMemberBody } from '../../../../../api/generated/portal';
+import type { StaffDetail, UpdateStaffMemberBody } from '../../../../../api/generated';
 
 export type Values = { displayName: string; specialties: string[] };
 

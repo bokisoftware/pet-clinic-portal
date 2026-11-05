@@ -12,7 +12,7 @@ import { WeightVerdict } from '../../../components/WeightVerdict';
 import { vaccinationsOf } from '../../../lib/vaccinations';
 import { weightSeries } from '../../../lib/weights';
 import { useQuery } from '@tanstack/react-query';
-import { getPetWeightTrendOptions } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { getPetWeightTrendOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './PetOverview.types';
 
 const RECENT_SHOWN = 4;

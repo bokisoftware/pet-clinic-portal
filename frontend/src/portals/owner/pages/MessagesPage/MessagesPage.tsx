@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import { useNavigate, useParams } from 'react-router';
-import type { Conversation } from '../../../../api/generated/portal';
+import type { Conversation } from '../../../../api/generated';
 import { ConversationList } from '../../../../components/ConversationList';
 import { ConversationThread } from '../../../../components/ConversationThread';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -19,7 +19,7 @@ import {
   listPetsOptions,
   getClinicOptions,
   listConversationsOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
 
 export function MessagesPage() {

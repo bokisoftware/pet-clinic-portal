@@ -25,7 +25,7 @@ import {
   handleSaveDemoTutorial,
   handleSwitchDemoRole,
   handleSwitchRole,
-} from '../../api/generated/portal/msw.gen';
+} from '../../api/generated/msw.gen';
 import type { Props } from './AppShell.test.types';
 import { problem } from '../../test-utils/problems';
 

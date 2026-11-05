@@ -1,11 +1,8 @@
 import './PetAvatar.css';
 import clsx from 'clsx';
 import { useQuery } from '@tanstack/react-query';
-import { getPatientPhoto, getPetPhoto } from '../../api/generated/portal';
-import {
-  getPatientPhotoQueryKey,
-  getPetPhotoQueryKey,
-} from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getPatientPhoto, getPetPhoto } from '../../api/generated';
+import { getPatientPhotoQueryKey, getPetPhotoQueryKey } from '../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
 import { toObjectUrl } from '../../lib/objectUrl';
 import { useAuth } from '../../auth/useAuth';

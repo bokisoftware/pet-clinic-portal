@@ -1,4 +1,4 @@
-import type { AudiencePreview } from '../../../../../api/generated/campaigns';
+import type { AudiencePreview } from '../../../../../api/generated';
 
 export type Props = {
   preview: AudiencePreview | undefined;

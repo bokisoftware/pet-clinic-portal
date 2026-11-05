@@ -1,4 +1,4 @@
-import type { Clinic } from '../api/generated/portal';
+import type { Clinic } from '../api/generated';
 import type { DayKey } from './clinic.types';
 const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 

@@ -1,4 +1,4 @@
-import { type DemoRole } from '../api/generated/portal';
+import { type DemoRole } from '../api/generated';
 export type ScenarioStep = { key: string; label: string; role: DemoRole; path: string };
 
 export type Scenario = { id: string; title: string; summary: string; steps: ScenarioStep[] };

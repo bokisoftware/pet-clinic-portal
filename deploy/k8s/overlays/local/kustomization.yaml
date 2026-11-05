@@ -15,6 +15,8 @@ images:
     newTag: local
   - name: petportal/web
     newTag: local
+  - name: petportal/gateway
+    newTag: local
   - name: petportal/billing
     newTag: local
   - name: petportal/campaigns
@@ -52,7 +54,7 @@ patches:
           nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
   - target:
       kind: Deployment
-      name: web
+      name: (web|gateway)
     patch: |-
       - op: replace
         path: /spec/replicas

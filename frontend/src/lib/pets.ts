@@ -1,5 +1,5 @@
 import { DAY_MS } from './format';
-import type { Pet, PetSpecies } from '../api/generated/portal';
+import type { Pet, PetSpecies } from '../api/generated';
 
 export function describeAge(birthDate: string | null, now: Date = new Date()): string | null {
   if (!birthDate) return null;

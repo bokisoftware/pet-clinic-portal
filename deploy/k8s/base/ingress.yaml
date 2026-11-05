@@ -1,11 +1,11 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: web
+  name: gateway
   labels:
-    app.kubernetes.io/name: web
+    app.kubernetes.io/name: gateway
     app.kubernetes.io/instance: petportal
-    app.kubernetes.io/component: frontend
+    app.kubernetes.io/component: gateway
 spec:
   rules:
     - host: petportal.localtest.me
@@ -15,6 +15,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: web
+                name: gateway
                 port:
                   name: http

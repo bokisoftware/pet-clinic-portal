@@ -1,4 +1,4 @@
-import type { NoteFormat } from '../../api/generated/portal';
+import type { NoteFormat } from '../../api/generated';
 
 export type Props = {
   source: string;

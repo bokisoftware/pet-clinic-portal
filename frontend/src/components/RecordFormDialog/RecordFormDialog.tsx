@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { ApiError, fieldErrorsOf } from '../../api/apiError';
+import { fieldErrorsOf, isProblem } from '../../api/problems';
 import { nowLocalInput } from '../../lib/format';
 import {
   type CreateRecordBody,
@@ -16,7 +16,7 @@ import {
   type MedicationData,
   type VaccinationData,
   type VisitData,
-} from '../../api/generated/portal';
+} from '../../api/generated';
 import { RECORD_KIND_LABEL } from '../../lib/records';
 import { MedicationField } from '../MedicationField';
 import { VisitMedications } from './VisitMedications';
@@ -244,8 +244,8 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
       if (!shown)
         form.setError('root', {
           message:
-            err instanceof ApiError && details.length === 0
-              ? err.message
+            isProblem(err) && details.length === 0
+              ? err.detail
               : 'Saving failed. Check the fields and try again.',
         });
     }

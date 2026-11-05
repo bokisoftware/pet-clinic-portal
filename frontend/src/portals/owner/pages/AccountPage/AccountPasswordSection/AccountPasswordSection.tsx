@@ -4,10 +4,10 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
-import { errorMessage, fieldErrorsOf } from '../../../../../api/apiError';
+import { errorMessage, fieldErrorsOf } from '../../../../../api/problems';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useMutation } from '@tanstack/react-query';
-import { changePasswordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { changePasswordMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { setSession } from '../../../../../auth/store';
 import type { Errors, PasswordResult } from './AccountPasswordSection.types';
 

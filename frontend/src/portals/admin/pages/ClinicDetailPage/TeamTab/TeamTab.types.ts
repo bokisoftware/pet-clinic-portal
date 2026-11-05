@@ -1,4 +1,4 @@
-import type { StaffDetail, Clinic } from '../../../../../api/generated/portal';
+import type { StaffDetail, Clinic } from '../../../../../api/generated';
 
 export type Props = { clinic: Clinic };
 

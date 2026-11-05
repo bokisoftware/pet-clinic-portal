@@ -1,10 +1,11 @@
-import type {
-  AudienceFilter,
-  CampaignResponse,
-  CreateCampaignRequest,
-  UpdateCampaignRequest,
-} from '../../../../api/generated/campaigns';
-import { PetSpecies, type FieldError } from '../../../../api/generated/portal';
+import {
+  type AudienceFilter,
+  type CampaignResponse,
+  type CreateCampaignRequest,
+  type UpdateCampaignRequest,
+  PetSpecies,
+  type FieldError,
+} from '../../../../api/generated';
 import type {
   TriState,
   CampaignFormValues,

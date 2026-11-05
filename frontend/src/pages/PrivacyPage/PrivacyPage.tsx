@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
 import { PublicPage } from '../../components/PublicPage';
 import { useQuery } from '@tanstack/react-query';
-import { getDemoConfigOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { type Section } from './PrivacyPage.types';
 
 function sections(humanCheck: boolean): Section[] {

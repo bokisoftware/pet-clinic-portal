@@ -2,13 +2,13 @@ import './PetFormDialog.css';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/apiError';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
 import { petFormValues, toPetInput } from '../../lib/petForm';
 import type { PetFormValues } from '../../lib/petForm.types';
 import { FormSheet } from '../FormSheet';
 import { PetFields } from '../PetFields';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zCreatePetBody } from '../../api/generated/portal/zod.gen';
+import { zCreatePetBody } from '../../api/generated/zod.gen';
 import type { Props } from './PetFormDialog.types';
 
 export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {

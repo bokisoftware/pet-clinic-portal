@@ -7,7 +7,7 @@ import { server } from '../test-utils/msw';
 import { createTestQueryClient, TestProviders } from '../test-utils/router';
 import { clearSession, getAuthState, setSession } from './store';
 import { useAuth, useAuthBootstrap } from './useAuth';
-import { handleLogIn, handleLogOut, handleRefreshSession } from '../api/generated/portal/msw.gen';
+import { handleLogIn, handleLogOut, handleRefreshSession } from '../api/generated/msw.gen';
 import type { WrapperProps } from './useAuth.test.types';
 import { problem } from '../test-utils/problems';
 
@@ -100,7 +100,7 @@ describe('useAuth', () => {
     const { result } = setup();
     await expect(result.current.login({ email: 'a@b.c', password: 'x' })).rejects.toMatchObject({
       status: 401,
-      message: 'Wrong',
+      detail: 'Wrong',
     });
     expect(result.current.status).toBe('anonymous');
   });

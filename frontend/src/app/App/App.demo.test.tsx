@@ -3,11 +3,7 @@ import { HttpResponse } from 'msw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { server } from '../../test-utils/msw';
 import { App } from './App';
-import {
-  handleGetDemoConfig,
-  handleRefreshSession,
-  handleStartDemo,
-} from '../../api/generated/portal/msw.gen';
+import { handleGetDemoConfig, handleRefreshSession, handleStartDemo } from '../../api/generated/msw.gen';
 import { problem } from '../../test-utils/problems';
 
 describe('App in demo mode', () => {

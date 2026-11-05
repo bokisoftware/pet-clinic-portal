@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
-import type { PriceListItemDto, PriceListResponse } from '../../../../../api/generated/billing';
+import type { PriceListItemDto, PriceListResponse } from '../../../../../api/generated';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { SettingsSection } from '../../../../../components/SettingsSection';
@@ -18,7 +18,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   getPriceListOptions,
   replacePriceListMutation,
-} from '../../../../../api/generated/billing/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Values, Props } from './PricesSection.types';
 
 export function toRows(list: PriceListResponse): Values {

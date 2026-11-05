@@ -1,3 +1,3 @@
-import type { PetRecord } from '../../../../../api/generated/portal';
+import type { PetRecord } from '../../../../../api/generated';
 
 export type Props = { petId: string; records: PetRecord[] };

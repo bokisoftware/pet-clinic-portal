@@ -16,7 +16,7 @@ import {
   type RegisterOwnerBody,
   type SignUpClinicBody,
   type SwitchRoleBody,
-} from '../api/generated/portal';
+} from '../api/generated';
 import { resetAiFallback } from '../lib/aiFallback';
 import { endSession, getAuthState, setSession, subscribeAuth } from './store';
 import type { SessionReply } from './useAuth.types';

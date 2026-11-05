@@ -1,4 +1,4 @@
-import type { Appointment } from '../../../../../api/generated/portal';
+import type { Appointment } from '../../../../../api/generated';
 
 export type Medication = { name: string; dosage: string; durationDays: string };
 

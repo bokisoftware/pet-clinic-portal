@@ -6,14 +6,14 @@ import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { errorMessage, SAVE_FAILED } from '../../../../../api/apiError';
+import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { FormSheet } from '../../../../../components/FormSheet';
 import { useMutation } from '@tanstack/react-query';
 import {
   createRecordMutation,
   draftHomeCareMutation,
-} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Props } from './HomeCareSheet.types';
 

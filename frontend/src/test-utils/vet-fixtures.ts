@@ -3,8 +3,10 @@ import type {
   InvoicePageResponse,
   InvoiceSummaryResponse,
   PriceListResponse,
-} from '../api/generated/billing';
-import type { Appointment, Patient, StaffDetail } from '../api/generated/portal';
+  Appointment,
+  Patient,
+  StaffDetail,
+} from '../api/generated';
 import { clinic, managerUser, vetUser } from './fixtures';
 
 export const PET_ID = '66666666-6666-4666-8666-666666666666';

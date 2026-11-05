@@ -6,10 +6,7 @@ import { RecordCategoryView } from '../../../../../components/RecordCategoryView
 import { RecordFormDialog } from '../../../../../components/RecordFormDialog';
 import { PetRecordList } from '../../../components/PetRecordList';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-  createRecordMutation,
-  getMetaOptions,
-} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { createRecordMutation, getMetaOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './PetRecords.types';
 
 export function PetRecords({ petId, records }: Props) {

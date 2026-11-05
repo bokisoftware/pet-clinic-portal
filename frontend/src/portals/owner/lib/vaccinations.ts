@@ -1,4 +1,4 @@
-import type { PetRecord } from '../../../api/generated/portal';
+import type { PetRecord } from '../../../api/generated';
 import { addDaysIso } from '../../../lib/format';
 import type { VaccinationState, VaccinationDue } from './vaccinations.types';
 

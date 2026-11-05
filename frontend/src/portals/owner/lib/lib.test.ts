@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { PetRecord } from '../../../api/generated/portal';
+import type { PetRecord } from '../../../api/generated';
 import { formatCents, formatCalendarDate, hourIn } from '../../../lib/format';
 import { BOOKING_STEPS, durationFrom } from './booking';
 import { formatDayMonth, formatWeekdayDate } from './dates';

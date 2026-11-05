@@ -25,6 +25,6 @@ details typed in despite the warnings).
 | Information disclosure | Prompts retained by a model provider | OpenRouter routing with `data_collection: deny` and zero data retention | Trust in OpenRouter's enforcement |
 | Denial of service | Run up the AI bill | Budgets per session, per /64 network per day and globally in calls and dollars, falling back to the fake model; a credit limit set on the key at OpenRouter | A distributed attacker can still spend the global daily budget, which then only degrades AI answers |
 | Denial of service | Lease every sandbox | Turnstile, sessions per network per hour, "demo is busy" | Many networks could still fill the pool for two hours |
-| Denial of service | Large uploads | Size limits at nginx and in each service | |
+| Denial of service | Large uploads | Size limits at the gateway and in each service | |
 | Elevation of privilege | Switch the demo session to admin | `POST /auth/role` is blocked for demo sessions; sandbox users hold no admin role | |
 | Elevation of privilege | Prompt injection makes an agent act | Agents only read; every write needs a person to accept it | Injected text can still mislead an answer |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PetRecord } from '../api/generated/portal';
+import type { PetRecord } from '../api/generated';
 import {
   allergiesOf,
   describeRecord,

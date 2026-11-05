@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CreateAppointmentBody } from '../../../../api/generated/portal';
+import type { CreateAppointmentBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -14,7 +14,7 @@ import {
   handleGetClinic,
   handleListClinicStaff,
   handleListPatients,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const rex = patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex' });

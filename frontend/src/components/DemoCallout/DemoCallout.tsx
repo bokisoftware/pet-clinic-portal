@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import RocketIcon from '@mui/icons-material/RocketLaunchOutlined';
 import { Link as RouterLink } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { getDemoConfigOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.gen';
 
 export function DemoCallout() {
   const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });

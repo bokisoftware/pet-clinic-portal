@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw';
-import type { FieldError, ProblemDetails } from '../api/generated/portal';
+import type { FieldError, ProblemDetails } from '../api/generated';
 
 export function problemBody(status: number, detail: string, errors?: FieldError[]): ProblemDetails {
   const body = { type: 'about:blank', title: 'Error', status, detail, code: 'ERROR' };

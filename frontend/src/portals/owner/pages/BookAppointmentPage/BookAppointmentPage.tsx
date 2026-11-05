@@ -11,7 +11,7 @@ import Stepper from '@mui/material/Stepper';
 import TextField from '@mui/material/TextField';
 import clsx from 'clsx';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage } from '../../../../api/apiError';
+import { errorMessage } from '../../../../api/problems';
 import { clinicTimeNote, formatTime, todayIso } from '../../../../lib/format';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -31,7 +31,7 @@ import {
   createAppointmentMutation,
   listClinicStaffOptions,
   getMetaOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 
 const PET = 0;
 const VET = 1;

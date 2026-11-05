@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getAuthState } from '../../auth/store';
 import { server } from '../../test-utils/msw';
 import { App } from './App';
-import { handleRefreshSession } from '../../api/generated/portal/msw.gen';
+import { handleRefreshSession } from '../../api/generated/msw.gen';
 
 describe('App', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

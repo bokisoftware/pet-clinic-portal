@@ -1,4 +1,4 @@
-import type { CreatePetBody, Pet } from '../../api/generated/portal';
+import type { CreatePetBody, Pet } from '../../api/generated';
 
 export type Props = {
   open: boolean;

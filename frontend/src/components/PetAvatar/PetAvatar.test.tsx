@@ -6,7 +6,7 @@ import { ownerUser, vetUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
 import { renderRoute } from '../../test-utils/router';
 import { PetAvatar } from '.';
-import { handleGetPatientPhoto, handleGetPetPhoto } from '../../api/generated/portal/msw.gen';
+import { handleGetPatientPhoto, handleGetPetPhoto } from '../../api/generated/msw.gen';
 
 const pet = { id: 'p1', name: 'Max', species: 'dog' as const, photoUpdatedAt: '2026-05-01T00:00:00.000Z' };
 

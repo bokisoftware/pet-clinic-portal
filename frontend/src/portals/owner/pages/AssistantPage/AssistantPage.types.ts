@@ -1,4 +1,4 @@
-import type { AssistantAnswer } from '../../../../api/generated/portal';
+import type { AssistantAnswer } from '../../../../api/generated';
 
 export type ChatReply = Pick<AssistantAnswer, 'answer' | 'citations' | 'suggestedAppointment'>;
 

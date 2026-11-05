@@ -3,11 +3,14 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../auth/store';
 import { server } from '../test-utils/msw';
 import { vetUser } from '../test-utils/fixtures';
-import { getMe, logIn, updateMe } from './generated/portal';
-import { handleGetMe, handleLogIn, handleRefreshSession, handleUpdateMe } from './generated/portal/msw.gen';
-import { listInvoices } from './generated/billing';
-import { handleListInvoices } from './generated/billing/msw.gen';
-import { ApiError } from './apiError';
+import { getMe, logIn, updateMe, listInvoices } from './generated';
+import {
+  handleGetMe,
+  handleLogIn,
+  handleRefreshSession,
+  handleUpdateMe,
+  handleListInvoices,
+} from './generated/msw.gen';
 import { problem } from '../test-utils/problems';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -15,7 +18,7 @@ afterAll(() => server.close());
 
 const unauthorized = () => problem(401, 'expired');
 
-describe('the generated clients', () => {
+describe('the generated client', () => {
   afterEach(() => {
     server.resetHandlers();
     clearSession();
@@ -54,13 +57,13 @@ describe('the generated clients', () => {
     expect(bodies).toEqual([{ displayName: 'Dr New' }, { displayName: 'Dr New' }]);
   });
 
-  it('throw the original 401 as an ApiError when the refresh fails', async () => {
+  it('throw the original 401 problem when the refresh fails', async () => {
     setSession('expired', vetUser);
     server.use(
       handleGetMe(unauthorized),
       handleRefreshSession(() => HttpResponse.json({}, { status: 401 })),
     );
-    await expect(getMe()).rejects.toMatchObject({ status: 401, message: 'expired' });
+    await expect(getMe()).rejects.toMatchObject({ status: 401, detail: 'expired' });
     expect(getAuthState().status).toBe('anonymous');
   });
 
@@ -73,7 +76,10 @@ describe('the generated clients', () => {
         return HttpResponse.json({}, { status: 401 });
       }),
     );
-    await expect(logIn({ body: { email: 'a@b.c', password: 'x' } })).rejects.toBeInstanceOf(ApiError);
+    await expect(logIn({ body: { email: 'a@b.c', password: 'x' } })).rejects.toMatchObject({
+      status: 401,
+      detail: 'Wrong password',
+    });
     expect(refreshes).toBe(0);
   });
 
@@ -84,8 +90,8 @@ describe('the generated clients', () => {
     );
     await expect(listInvoices()).rejects.toMatchObject({
       status: 400,
-      message: 'Too large',
-      details: [{ path: 'pageSize', message: 'Too large' }],
+      detail: 'Too large',
+      errors: [{ path: 'pageSize', message: 'Too large' }],
     });
   });
 });

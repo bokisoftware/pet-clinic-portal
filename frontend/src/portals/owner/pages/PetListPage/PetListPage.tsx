@@ -7,7 +7,7 @@ import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import SearchIcon from '@mui/icons-material/Search';
 import { useSearchParams } from 'react-router';
-import type { Pet } from '../../../../api/generated/portal';
+import type { Pet } from '../../../../api/generated';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -15,10 +15,7 @@ import { PageHeader } from '../../../../components/PageHeader';
 import { PetFormDialog } from '../../../../components/PetFormDialog';
 import { PetCard } from '../../components/PetCard';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import {
-  listPetsOptions,
-  createPetMutation,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listPetsOptions, createPetMutation } from '../../../../api/generated/@tanstack/react-query.gen';
 
 const SEARCH_FROM = 7;
 

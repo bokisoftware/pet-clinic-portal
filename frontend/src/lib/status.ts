@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '../api/generated/portal';
+import type { AppointmentStatus } from '../api/generated';
 import type { Tone } from './status.types';
 
 const STATUS_TONE: Record<AppointmentStatus, Tone> = {

@@ -5,8 +5,8 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { searchMedicationsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
-import type { Medication } from '../../api/generated/portal';
+import { searchMedicationsOptions } from '../../api/generated/@tanstack/react-query.gen';
+import type { Medication } from '../../api/generated';
 import type { Props } from './MedicationField.types';
 
 const SEARCH_DELAY_MS = 250;

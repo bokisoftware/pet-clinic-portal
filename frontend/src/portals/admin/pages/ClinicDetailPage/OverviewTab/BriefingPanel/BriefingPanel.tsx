@@ -9,14 +9,14 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import { type Briefing, getClinicBriefing } from '../../../../../../api/generated/portal';
+import { type Briefing, getClinicBriefing } from '../../../../../../api/generated';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { StatusDot } from '../../../../../../components/StatusDot';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getClinicBriefingOptions,
   getClinicBriefingQueryKey,
-} from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../../../api/queryClient';
 import type { Props } from './BriefingPanel.types';
 

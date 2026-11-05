@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../api/apiError';
+import { problemBody } from '../test-utils/problems';
 import { adminUser, managerUser, ownerUser, vetUser } from '../test-utils/fixtures';
 import {
   campaignErrorMessage,
@@ -49,7 +49,7 @@ describe('campaigns helpers', () => {
   });
 
   it('says what went wrong in plain words for each status', () => {
-    const problem = (status: number, message = 'detail') => new ApiError(status, 'PROBLEM', message);
+    const problem = (status: number, message = 'detail') => problemBody(status, message);
     expect(campaignErrorMessage(problem(409), 'x')).toMatch(/already gone out/);
     expect(campaignErrorMessage(problem(422), 'x')).toMatch(/No pet owners match/);
     expect(campaignErrorMessage(problem(429), 'x')).toMatch(/demo has sent as many campaigns/);

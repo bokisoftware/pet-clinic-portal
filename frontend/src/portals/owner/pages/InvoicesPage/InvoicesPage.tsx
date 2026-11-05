@@ -9,8 +9,7 @@ import { FilterSelect } from '../../components/FilterSelect';
 import { InvoiceTable } from '../../components/InvoiceTable';
 import { INVOICE_STATUSES, invoiceLabel, OWNER_PAGE_SIZE } from '../../lib/invoices';
 import { useQuery } from '@tanstack/react-query';
-import { listPetsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { listInvoicesOptions } from '../../../../api/generated/billing/@tanstack/react-query.gen';
+import { listPetsOptions, listInvoicesOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 
 export function InvoicesPage() {
   const [params] = useSearchParams();

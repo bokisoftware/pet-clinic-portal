@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
+import { problemBody } from '../../test-utils/problems';
 import { useSaveBarForm } from '../../lib/saveBarForm';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { SaveBar } from '.';
@@ -94,7 +94,7 @@ describe('SaveBar', { timeout: 20000 }, () => {
 
   it('keeps the bar with a failure message and places server field errors on the field', async () => {
     const profile = vi.fn<Persist>(async () => {
-      throw new ApiError(400, 'VALIDATION', 'Invalid', [{ path: 'name', message: 'Name taken' }]);
+      throw problemBody(400, 'Invalid', [{ path: 'name', message: 'Name taken' }]);
     });
     const hours = vi.fn<Persist>(async () => undefined);
     const { user } = renderPage(profile, hours);
@@ -108,7 +108,7 @@ describe('SaveBar', { timeout: 20000 }, () => {
 
   it('shows the API message as a form error when no field matches', async () => {
     const profile = vi.fn<Persist>(async () => {
-      throw new ApiError(409, 'CONFLICT', 'Clinic was changed by someone else');
+      throw problemBody(409, 'Clinic was changed by someone else');
     });
     const { user } = renderPage(profile);
     await user.type(screen.getByRole('textbox', { name: 'profile' }), '!');

@@ -1,8 +1,8 @@
 # Generated contract
 
 The web app talks to five backends (the Node api, billing and campaigns in .NET, insights and
-documents in Python). Everything the web app knows about them is generated from their OpenAPI
-documents with Hey API (`@hey-api/openapi-ts`): types, enum constants, the typed calls, TanStack
+documents in Python), all behind one gateway (ADR 0029). Everything the web app knows about them
+is generated from their merged OpenAPI document with Hey API (`@hey-api/openapi-ts`): types, enum constants, the typed calls, TanStack
 Query options and keys, Zod validators and MSW mock handlers. Nothing about the contract is written
 by hand in the frontend.
 
@@ -19,22 +19,27 @@ by hand in the frontend.
 - Rules the web app needs come from the api, not from frontend constants: which record kinds an
   owner may add, which records can be explained (a field on the record), the allowed appointment
   lengths, and the demo accounts (served by the api only when demo accounts are on).
+- Every service answers errors with the same problem details body and publishes the same
+  `ProblemDetails`, `FieldError` and `bearerAuth` components; health endpoints stay out of the
+  documents.
 - `make openapi` exports all five documents (in containers; nothing extra on the host):
-  `services/portal/openapi.json`, `services/{billing,campaigns,insights,documents}/openapi.json`.
+  `services/portal/openapi.json`, `services/{billing,campaigns,insights,documents}/openapi.json`,
+  and merges them with Redocly into `services/gateway/openapi.json`. The merge fails when two
+  services publish the same path or operation, or one schema name with different content.
 
 ## Frontend: generated, then used directly
 
-- `frontend/openapi-ts.config.ts` runs Hey API once per backend into
-  `frontend/src/api/generated/<service>/` (`portal`, `billing`, `campaigns`, `insights`,
-  `documents`) with: the TypeScript plugin with enums emitted as runtime JavaScript objects, the
+- `frontend/openapi-ts.config.ts` runs Hey API once over the merged document into
+  `frontend/src/api/generated/` with: the TypeScript plugin with enums emitted as runtime JavaScript objects, the
   SDK with the fetch client, the `@tanstack/react-query` plugin (query options, query keys, mutation
   options), the `zod` plugin, the `@faker-js/faker` plugin and the `msw` plugin. Generated files
   are committed and never edited; `frontend/scripts/finish-generated.mjs` marks the generator's
   runtime files unchecked because they do not compile under `exactOptionalPropertyTypes`.
-- `frontend/src/api/` keeps only: the generated folders, one `client.ts` that configures the five
-  generated clients (base URL, credentials, the auth interceptor with token refresh, error
-  unwrapping), and the query client setup. `hooks/`, `types.ts` and the per-service wrapper files
-  are deleted.
+- `frontend/src/api/` keeps only: the generated folder; `clientConfig.ts`, the generator's runtime
+  config (same-origin credentials and `authFetch`, which adds the token and refreshes and retries
+  once after a 401); `problems.ts`, which recognises the thrown `ProblemDetails` with the
+  generated validator; and the query client setup. Calls use relative URLs, since the gateway
+  serves the page and every api on one origin.
 - Components call the generated query and mutation options with `useQuery`, `useMutation` and
   `useQueries` directly. A successful mutation refreshes the server data on screen
   (`src/api/queryClient.ts`); targeted invalidation uses the generated query keys. Logic that
@@ -51,7 +56,7 @@ by hand in the frontend.
 
 ## Where types live
 
-- API types are imported from `src/api/generated/<service>` only. No aliases, no copies, no casts
+- API types are imported from `src/api/generated` only. No aliases, no copies, no casts
   of API data (`as`).
 - Every other type lives in a `<Name>.types.ts` file in the folder of the component, hook or module
   it belongs to (component props included). `.ts` and `.tsx` implementation files declare no
@@ -66,8 +71,9 @@ by hand in the frontend.
 - `make contract` = `make openapi` + `make client`. `make contract-check` regenerates and fails if
   any document or generated file differs from what is committed; it is part of `make check`, so the
   pre-push hook runs it.
-- During `make up`, a dev-only watcher regenerates the document and the generated client of a
-  backend when its source changes, so the dev app on 7401 sees new endpoints without a manual step.
+- During `make up`, dev-only watchers export the api's document when its source changes
+  (`openapi-watch`), merge the documents (`merge-watch`) and regenerate the client
+  (`client-watch`), so the dev app on 7401 sees new endpoints without a manual step.
 - `pnpm lint` (part of `make check`) fails when frontend code copies all values of an api enum
   (`scripts/check-contract-copies.mjs`), and ESLint rejects type declarations outside `.types.ts`
   files.

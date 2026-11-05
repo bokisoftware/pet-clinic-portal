@@ -1,6 +1,5 @@
-import { ApiError } from '../api/apiError';
-import { CampaignStatus, type CampaignResponse } from '../api/generated/campaigns';
-import type { Me } from '../api/generated/portal';
+import { isProblem } from '../api/problems';
+import { CampaignStatus, type CampaignResponse, type Me } from '../api/generated';
 import type { Tone } from './status.types';
 import type { LinkTarget, StatusLook } from './campaigns.types';
 
@@ -60,10 +59,10 @@ export function paragraphs(text: string): string[] {
 }
 
 export function campaignErrorMessage(error: unknown, fallback: string): string {
-  if (!(error instanceof ApiError)) return fallback;
+  if (!isProblem(error)) return fallback;
   switch (error.status) {
     case 400:
-      return error.message;
+      return error.detail;
     case 403:
       return 'Only clinic managers and administrators can run campaigns.';
     case 404:

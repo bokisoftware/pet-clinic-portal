@@ -30,7 +30,7 @@ import {
   handleGetUnreadNotificationCount,
   handleListNotifications,
   handleLogOut,
-} from '../../../api/generated/portal/msw.gen';
+} from '../../../api/generated/msw.gen';
 
 describe('VetShell', () => {
   let loggedOut = 0;

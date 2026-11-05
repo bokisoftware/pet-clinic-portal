@@ -8,11 +8,11 @@ import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ContentCopyIcon from '@mui/icons-material/ContentCopyOutlined';
-import type { Clinic, UpdateClinicBody } from '../../../../../api/generated/portal';
+import type { Clinic, UpdateClinicBody } from '../../../../../api/generated';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { zUpdateClinicBody } from '../../../../../api/generated/portal/zod.gen';
+import { zUpdateClinicBody } from '../../../../../api/generated/zod.gen';
 import type { Values, Props } from './GeneralSection.types';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');

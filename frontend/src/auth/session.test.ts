@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { refreshSession } from '../api/refreshSession';
 import { server } from '../test-utils/msw';
 import { endSession, getAuthState } from './store';
-import { handleRefreshSession } from '../api/generated/portal/msw.gen';
+import { handleRefreshSession } from '../api/generated/msw.gen';
 
 const me = {
   id: 'u1',

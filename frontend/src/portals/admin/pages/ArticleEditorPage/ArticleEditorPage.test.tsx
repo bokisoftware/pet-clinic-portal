@@ -5,7 +5,7 @@ import {
   type CreateKnowledgeArticleBody,
   type KnowledgeArticle,
   type DraftKnowledgeArticleBody,
-} from '../../../../api/generated/portal';
+} from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
@@ -19,7 +19,7 @@ import {
   handleListAllClinics,
   handleListKnowledgeArticles,
   handleUpdateKnowledgeArticle,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import type { PatchedArticle } from './ArticleEditorPage.test.types';
 import { problem } from '../../../../test-utils/problems';
 

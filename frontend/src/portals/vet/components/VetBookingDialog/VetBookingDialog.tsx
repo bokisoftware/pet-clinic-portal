@@ -3,9 +3,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
-import { errorMessage } from '../../../../api/apiError';
+import { errorMessage } from '../../../../api/problems';
 import { dateIsoIn } from '../../../../lib/format';
-import type { Patient } from '../../../../api/generated/portal';
+import type { Patient } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
 import { FormSheet } from '../../../../components/FormSheet';
@@ -16,7 +16,7 @@ import {
   listClinicStaffOptions,
   listPatientsOptions,
   getMetaOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { Props, Errors } from './VetBookingDialog.types';
 
 function patientLabel(row: Patient): string {

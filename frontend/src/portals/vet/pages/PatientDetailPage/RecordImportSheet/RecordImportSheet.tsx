@@ -11,7 +11,7 @@ import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
-import { errorMessage } from '../../../../../api/apiError';
+import { errorMessage } from '../../../../../api/problems';
 import { fetchSampleLetter } from '../../../../../lib/demoAssets';
 import { formatDate } from '../../../../../lib/format';
 import { FormSheet } from '../../../../../components/FormSheet';
@@ -20,8 +20,10 @@ import { describeData, toCandidate } from '../../../lib/patientRecords';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { useAuth } from '../../../../../auth/useAuth';
 import { useMutation } from '@tanstack/react-query';
-import { createRecordMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-import { extractRecordsMutation } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
+import {
+  createRecordMutation,
+  extractRecordsMutation,
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Props, Extraction } from './RecordImportSheet.types';
 

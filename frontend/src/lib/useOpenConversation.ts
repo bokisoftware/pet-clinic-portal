@@ -5,7 +5,7 @@ import {
   markConversationReadMutation,
   sendImageMutation,
   sendMessageMutation,
-} from '../api/generated/portal/@tanstack/react-query.gen';
+} from '../api/generated/@tanstack/react-query.gen';
 
 export function useOpenConversation(id: string | undefined) {
   const path = { id: id ?? '' };

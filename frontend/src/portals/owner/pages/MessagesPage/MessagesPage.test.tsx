@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ConversationDetail, StartConversationBody } from '../../../../api/generated/portal';
+import type { ConversationDetail, StartConversationBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { clinic, ownerUser, vetUser } from '../../../../test-utils/fixtures';
@@ -24,7 +24,7 @@ import {
   handleMarkConversationRead,
   handleStartConversation,
   handleSuggestQuickReplies,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 vi.mock('../../../../realtime/socket', () => ({

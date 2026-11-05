@@ -15,11 +15,8 @@ import { invoiceLabel, invoiceTone } from '../../lib/invoices';
 import { InvoiceLines } from './InvoiceLines';
 import { PayDialog } from './PayDialog';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-  getInvoiceOptions,
-  payInvoiceMutation,
-} from '../../../../api/generated/billing/@tanstack/react-query.gen';
-import { getInvoicePdf } from '../../../../api/generated/documents';
+import { getInvoiceOptions, payInvoiceMutation } from '../../../../api/generated/@tanstack/react-query.gen';
+import { getInvoicePdf } from '../../../../api/generated';
 
 export function InvoiceDetailPage() {
   const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams();

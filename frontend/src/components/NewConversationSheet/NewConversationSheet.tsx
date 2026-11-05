@@ -5,12 +5,12 @@ import Alert from '@mui/material/Alert';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { useMutation } from '@tanstack/react-query';
-import { startConversationMutation } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { startConversationMutation } from '../../api/generated/@tanstack/react-query.gen';
 import { applyServerErrors } from '../../lib/saveBarForm';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zStartConversationBody } from '../../api/generated/portal/zod.gen';
-import { type StartConversationBody } from '../../api/generated/portal';
+import { zStartConversationBody } from '../../api/generated/zod.gen';
+import { type StartConversationBody } from '../../api/generated';
 import type { Props, Values } from './NewConversationSheet.types';
 
 export function NewConversationSheet({ open, title, pets, petId, ownerId, onClose, onStarted }: Props) {

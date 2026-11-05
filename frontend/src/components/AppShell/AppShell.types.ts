@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type Clinic, type Portal } from '../../api/generated/portal';
+import { type Clinic, type Portal } from '../../api/generated';
 
 export type NavItem = {
   to: string;

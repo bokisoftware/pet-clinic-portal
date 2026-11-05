@@ -4,7 +4,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatTime } from '../../../../lib/format';
-import type { Appointment } from '../../../../api/generated/portal';
+import type { Appointment } from '../../../../api/generated';
 import { DataTable } from '../../../../components/DataTable/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { PetAvatar } from '../../../../components/PetAvatar';

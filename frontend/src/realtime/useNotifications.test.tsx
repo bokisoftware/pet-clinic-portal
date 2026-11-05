@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Notification } from '../api/generated/portal';
+import type { Notification } from '../api/generated';
 import { clearSession, setSession } from '../auth/store';
 import { vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';
@@ -11,13 +11,13 @@ import { useNotifications } from './useNotifications';
 import {
   getUnreadNotificationCountQueryKey,
   listNotificationsQueryKey,
-} from '../api/generated/portal/@tanstack/react-query.gen';
+} from '../api/generated/@tanstack/react-query.gen';
 import {
   handleGetUnreadNotificationCount,
   handleListNotifications,
   handleMarkAllNotificationsRead,
   handleMarkNotificationRead,
-} from '../api/generated/portal/msw.gen';
+} from '../api/generated/msw.gen';
 import type { InvalidateSpy, WrapperProps } from './useNotifications.test.types';
 import { type InvalidateQueryFilters } from '@tanstack/react-query';
 

@@ -4,7 +4,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useQuery } from '@tanstack/react-query';
-import { suggestQuickReplies } from '../../api/generated/portal';
+import { suggestQuickReplies } from '../../api/generated';
 import { MANUAL_REFRESH } from '../../api/queryClient';
 import type { Props } from './QuickReplies.types';
 

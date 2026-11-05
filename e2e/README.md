@@ -6,7 +6,7 @@ Playwright end-to-end tests against the production images of the api, web and se
 
 | Target                    | Compose project           | What runs                                                                              | Specs                               |
 | ------------------------- | ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------- |
-| `make test-e2e`           | `pet-portal-e2e`          | `db-test`, `api-e2e`, `web-e2e`, runner `e2e`                                          | everything except `tests/platform/` |
+| `make test-e2e`           | `pet-portal-e2e`          | `db-test`, `api-e2e`, `web-e2e`, `gateway-e2e`, runner `e2e`                           | everything except `tests/platform/` |
 | `make test-e2e-platform`  | `pet-portal-e2e-platform` | the above plus Kafka, billing, campaigns, Mailpit, insights, documents and an LLM stub | `tests/platform/` only              |
 | `make test-e2e-snapshots` | `pet-portal-e2e`          | the fast stack                                                                         | rewrites the screenshot baselines   |
 
@@ -15,15 +15,15 @@ and next to `make test-int` (which uses `db-test` in the default project). Each 
 containers and volumes when it ends.
 
 **Fast stack** (`e2e` profile of `docker-compose.test.yml`): Postgres on tmpfs, the api runtime image
-(migrates, seeds, serves with `DEMO_MODE=true`, `AI_PROVIDER=fake`, jobs and events off), nginx with
-the built SPA, and the runner (the Playwright image with `tests/`, `fixtures/`, `stubs/` and the
+(migrates, seeds, serves with `DEMO_MODE=true`, `AI_PROVIDER=fake`, jobs and events off), the web image with the
+built SPA, the gateway in front of both (the runner's `BASE_URL`), and the runner (the Playwright image with `tests/`, `fixtures/`, `stubs/` and the
 config mounted). Tests that need billing data here mock it with `fixtures/billing.ts`; the campaign
 pages get theirs from `fixtures/campaigns.ts`, since the campaigns service only runs in the
 platform stack.
 
 **Platform stack** (`e2e-platform` profile): the same api with `EVENTS_ENABLED=true`, Kafka on tmpfs,
 billing (scheduler every 5 s, drafts auto-issued without grace, demo auto-pay after 21 days),
-campaigns (due campaigns picked up every 2 s, links pointing at `http://web-platform-e2e`) with
+campaigns (due campaigns picked up every 2 s, links pointing at `http://gateway-platform-e2e`) with
 Mailpit, insights, documents, and `llm-e2e`, a Node stub of the OpenAI-compatible chat API (`stubs/llm.ts`).
 Insights has no fake model of its own, so records import talks to the stub: for a document that
 mentions Hillside Animal Hospital and Biscuit it answers with six records from the sample referral

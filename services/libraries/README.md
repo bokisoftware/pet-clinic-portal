@@ -10,7 +10,7 @@ library is kebab-case with a `pyproject.toml`. Layout and layer rules:
 | `PetPortal.Messaging.Abstractions` | CloudEvents envelope and parser, `OutgoingCloudEvent<T>`, `OutboxMessage`, `TraceParent`, `ProcessedEvent`, `IProcessedEventLog`, `IIntegrationEventProcessor`; no packages | `<Svc>.Application` |
 | `PetPortal.Hosting` | `DatabaseMigrator<TDbContext>`, `AddServiceDatabase`, the database health check, `PostgresDatabase`, `JwtSigningKey`, `ServiceDiagnostics`, retry backoff | `<Svc>.Infrastructure` |
 | `PetPortal.Messaging.Kafka` | `KafkaConsumerWorker`, `OutboxRelayWorker<TDbContext>`, `KafkaOutboxPublisher`, `KafkaTopicProvisioner`, the Kafka health check, the EF configurations of the outbox and processed-event tables, `KafkaTraceContext`, `OutboxBacklogGauge<TDbContext>`; `AddKafkaMessaging` | `<Svc>.Infrastructure` |
-| `PetPortal.Hosting.AspNetCore` | `/health` endpoints and the image's `--health` probe, `AddServiceTelemetry`, the bearer and query-enum OpenAPI transformers, `ProducesProblems`, `BuildTimeDocument` | `<Svc>.Api` |
+| `PetPortal.Hosting.AspNetCore` | `/health` endpoints and the image's `--health` probe, `AddServiceTelemetry`, problem details (`AddServiceProblemDetails`, `Problem`, `ProducesProblems`), `AddServiceOpenApi` with the bearer, problem and query-enum transformers, `BuildTimeDocument` | `<Svc>.Api` |
 | `PetPortal.Testing.Architecture` | `CodeRuleTests` (no comments, one top-level type per file) and `ServiceLayerTests` (project and assembly references of a service) | `<Svc>.ArchitectureTests` |
 | `petportal-service` | the FastAPI app base, settings, auth, health, telemetry and Kafka code of the Python services | insights, documents |
 

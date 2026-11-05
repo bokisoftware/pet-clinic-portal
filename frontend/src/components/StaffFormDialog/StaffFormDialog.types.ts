@@ -1,4 +1,4 @@
-import type { CreateStaffMemberBody, StaffMember, UpdateStaffMemberBody } from '../../api/generated/portal';
+import type { CreateStaffMemberBody, StaffMember, UpdateStaffMemberBody } from '../../api/generated';
 
 export type StaffFormValues = {
   email: string;

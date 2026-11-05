@@ -21,7 +21,7 @@ class SignalTolerantRequest extends NativeRequest {
   }
 
   constructor(input: RequestInfo | URL, init?: RequestInit) {
-    super(input, compatibleInit(init));
+    super(typeof input === 'string' ? new URL(input, globalThis.location.href) : input, compatibleInit(init));
   }
 }
 

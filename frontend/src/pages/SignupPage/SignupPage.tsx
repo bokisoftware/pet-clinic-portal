@@ -8,14 +8,14 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import type { SignUpClinicBody } from '../../api/generated/portal';
+import type { SignUpClinicBody } from '../../api/generated';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { applyServerErrors } from '../../lib/saveBarForm';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zSignUpClinicBody } from '../../api/generated/portal/zod.gen';
+import { zSignUpClinicBody } from '../../api/generated/zod.gen';
 import type { TextFieldExtra } from './SignupPage.types';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');

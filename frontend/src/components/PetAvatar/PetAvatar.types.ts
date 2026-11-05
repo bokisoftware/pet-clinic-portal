@@ -1,4 +1,4 @@
-import type { Pet } from '../../api/generated/portal';
+import type { Pet } from '../../api/generated';
 
 export type Props = {
   pet: Pick<Pet, 'id' | 'photoUpdatedAt' | 'name' | 'species'>;

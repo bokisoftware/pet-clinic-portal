@@ -34,7 +34,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getCampaignOptions,
   getCampaignStatsOptions,
-} from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 
 const NOT_SENT = 'Numbers appear once the campaign is sent.';
 

@@ -1,5 +1,4 @@
-import type { AppointmentRisk } from '../../../../../api/generated/insights';
-import type { Appointment, OpeningHours } from '../../../../../api/generated/portal';
+import type { AppointmentRisk, Appointment, OpeningHours } from '../../../../../api/generated';
 
 export type CalendarColumn = {
   key: string;

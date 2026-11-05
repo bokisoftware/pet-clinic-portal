@@ -7,8 +7,8 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import { errorMessage } from '../../../../../../api/apiError';
-import type { StaffDetail } from '../../../../../../api/generated/portal';
+import { errorMessage } from '../../../../../../api/problems';
+import type { StaffDetail } from '../../../../../../api/generated';
 import type { Props } from './ManagerDialog.types';
 
 export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {

@@ -9,7 +9,7 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import HistoryIcon from '@mui/icons-material/History';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage } from '../../../../api/apiError';
+import { errorMessage } from '../../../../api/problems';
 import type { ChatMessage, ChatReply, Pending, Failure } from './AssistantPage.types';
 import { threadAfterAnswer, toChatMessage } from './chatMessages';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
@@ -24,7 +24,7 @@ import { markScenarioStep } from '../../../../lib/scenarios';
 import { usePhone } from '../../../../lib/usePhone';
 import { AssistantHistory } from './AssistantHistory';
 import { ChatPanel } from './ChatPanel';
-import { type AssistantConversation, type AssistantThread } from '../../../../api/generated/portal';
+import { type AssistantConversation, type AssistantThread } from '../../../../api/generated';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   listPetsOptions,
@@ -34,7 +34,7 @@ import {
   getAssistantConversationQueryKey,
   listAssistantConversationsOptions,
   listAssistantConversationsQueryKey,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
 
 export function AssistantPage() {

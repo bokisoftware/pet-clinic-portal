@@ -1,4 +1,4 @@
-import { refreshSession as requestRefresh } from './generated/portal/sdk.gen';
+import { refreshSession as requestRefresh } from './generated/sdk.gen';
 import { clearSession, sessionGeneration, setSession } from '../auth/store';
 
 let refreshInFlight: Promise<boolean> | null = null;

@@ -7,7 +7,7 @@ import { adminUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { OverviewPage } from './OverviewPage';
-import { handleGetClinicBriefing, handleListAllClinics } from '../../../../api/generated/portal/msw.gen';
+import { handleGetClinicBriefing, handleListAllClinics } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 describe('admin OverviewPage', () => {

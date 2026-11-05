@@ -60,6 +60,7 @@ One repository. The Node packages (`services/portal`, `frontend`, `e2e`) each ha
 frontend/                     React app: owner, clinic and admin portals, route-gated by role
 e2e/                          Playwright, runs against the containerized stack
 services/
+  gateway/                    nginx: the single entry point, and the merged OpenAPI document (ADR 0029)
   portal/                     TypeScript, Fastify: the main api
   billing/                    .NET 10: price lists, invoices, payments (ADR 0016)
   campaigns/                  .NET 10: campaigns, deliveries, tracking, transactional email over SMTP (ADR 0026)
@@ -164,16 +165,18 @@ frontend/
     components/               shared components (AppShell, NotificationBell, FormSheet, SaveBar, DataTable,
                               PageHeader, ObjectHeader, MessagingWorkspace, PortalTour, DemoBanner, ...)
     api/
-      generated/<service>/    Hey API output per backend (portal, billing, campaigns, insights, documents):
-                              types.gen.ts, sdk.gen.ts, @tanstack/react-query.gen.ts, zod.gen.ts,
-                              msw.gen.ts, @faker-js/; committed, never edited
-      client.ts               configures the five generated clients (token, refresh, ApiError)
+      generated/              Hey API output from the merged gateway document: types.gen.ts, sdk.gen.ts,
+                              @tanstack/react-query.gen.ts, zod.gen.ts, msw.gen.ts, @faker-js/;
+                              committed, never edited
+      clientConfig.ts         the generated client's runtime config: credentials and authFetch
+      authFetch.ts            bearer token, one refresh and retry after a 401
+      problems.ts             recognises the ProblemDetails a failed call throws
       queryClient.ts          the query client; a successful mutation refreshes the data on screen
     auth/                     store.ts (access token in memory, refresh via cookie), useAuth.ts
     realtime/                 socket.ts, useNotifications.ts, notificationLink.ts
     lib/                      pure helpers (ids, pets, clinic, regional formats, records, tours, ...)
   Dockerfile                  build stage → nginx:alpine
-  nginx.conf                  serves the SPA; proxies /api, /socket.io and the service prefixes
+  nginx.conf                  serves the built files only
 ```
 
 ```
@@ -375,13 +378,13 @@ With `DEMO_MODE=true` (ADR 0023):
 
 `common/errors.ts` defines `AppError` and its subclasses: `NotFoundError` 404, `ValidationError` 400, `UnauthorizedError` 401 (`DemoSessionEndedError` is one), `ForbiddenError` 403, `ConflictError` 409, `RateLimitError` 429, `UpstreamError` 502, `BusyError` 503.
 
-One error handler maps `AppError` to `{ error: { code, message, details? } }` with its status; Fastify validation errors to 400; JWT errors to 401; oversized uploads to 413; unique-constraint violations to 409; everything else to 500 with the message hidden, logged and reported to the error tracker. Services throw; controllers never catch.
+One error handler maps `AppError` to an RFC 9457 problem details body (`application/problem+json`: `type`, `title`, `status`, `detail`, `code`, optional `errors` of `{ path, message }`) with its status, the body every service sends (ADR 0029); Fastify validation errors to 400; JWT errors to 401; oversized uploads to 413; unique-constraint violations to 409; everything else to 500 with the message hidden, logged and reported to the error tracker. Services throw; controllers never catch.
 
 ---
 
 ## 10. API Surface (v1)
 
-All routes under `/api/v1`. Every route declares request and response schemas, so `services/portal/openapi.json` is complete. The service APIs (`/api/billing`, `/api/campaigns`, `/api/insights`, `/api/documents`) are documented in their own OpenAPI documents and READMEs.
+All routes under `/api/v1`. Every route declares request and response schemas, so `services/portal/openapi.json` is complete. The service APIs (`/api/billing`, `/api/campaigns`, `/api/insights`, `/api/documents`) are documented in their own OpenAPI documents and READMEs; `services/gateway/openapi.json` merges all five and the gateway serves it at `/api/openapi.json`.
 
 ```
 GET    /health                                   public  { status, db }
@@ -552,7 +555,7 @@ Each job runs on demand through `jobs/run.ts`: `make job-vaccination-reminders`,
 - `data-testid`: `notification-bell`, `notification-badge`, `notification-menu`, `notification-item`, `notification-mark-all-read`.
 
 ### 12.8 Proxying
-`frontend/nginx.conf` and the Vite dev server proxy `/api/billing/`, `/api/campaigns/`, `/api/insights/` and `/api/documents/` to their services, `/api/` to the API, and `/socket.io/` to the API with WebSocket upgrade. The browser talks to one origin, so CORS is never configured.
+The gateway (`services/gateway/gateway.conf`) routes `/api/billing/`, `/api/campaigns/`, `/api/insights/` and `/api/documents/` to their services, `/api/` to the API, `/socket.io/` to the API with WebSocket upgrade, and everything else to the web container. The Vite dev server proxies `/api` and `/socket.io` to the dev gateway. The browser talks to one origin, so CORS is never configured.
 
 ### 12.9 Tests
 - Unit: `NotificationsService` with an in-memory repository and `FakePublisher` (dedupe, recipient checks, unread count); each emitting service asserts recipient and kind.
@@ -762,9 +765,9 @@ Enforced by ESLint, Stylelint and `scripts/check-components.mjs`, all part of `m
 16. Responsive rules are media queries in the same CSS file. Every page works at 390 px: below 720 px the `AppShell` sidebar becomes a drawer opened from a top bar, forms open as full-screen `FormSheet` pages, tables sit in a `TableContainer` with the global `table-scroll` class, and running text is capped at 72ch (`.measure`).
 
 ### 18.4 Data and state
-17. Components call the generated TanStack Query options and mutations (`api/generated/<service>/@tanstack/react-query.gen.ts`) with `useQuery` and `useMutation`, and the generated SDK for one-off calls. Nothing calls `fetch` for api data; `scripts/audit.sh` fails on `fetch(` outside `src/api/` (the sample-letter loader in `lib/demoAssets.ts` reads a static file). Types of api data come only from `api/generated`; every other type lives in a `.types.ts` file next to its module (ESLint enforces it).
+17. Components call the generated TanStack Query options and mutations (`api/generated/@tanstack/react-query.gen.ts`) with `useQuery` and `useMutation`, and the generated SDK for one-off calls. Nothing calls `fetch` for api data; `scripts/audit.sh` fails on `fetch(` outside `src/api/` (the sample-letter loader in `lib/demoAssets.ts` reads a static file). Types of api data come only from `api/generated`; every other type lives in a `.types.ts` file next to its module (ESLint enforces it).
 18. Server state lives in TanStack Query, auth in `auth/store.ts`, everything else in local component state.
-19. Forms: react-hook-form with MUI inputs, validated against the generated Zod schema of their request body (`lib/bodyResolver.ts`). The API is the authority: `details` from an error response are shown field by field. Settings forms use the `SaveBar` (dirty tracking, discard, a guard when leaving with unsaved changes).
+19. Forms: react-hook-form with MUI inputs, validated against the generated Zod schema of their request body (`lib/bodyResolver.ts`). The API is the authority: the `errors` of a problem response are shown field by field. Settings forms use the `SaveBar` (dirty tracking, discard, a guard when leaving with unsaved changes).
 20. Every page renders `LoadingState` while pending and `ErrorState` on error.
 
 ### 18.5 Testability
@@ -800,15 +803,16 @@ Nothing is run on the host except `docker`, `docker compose`, `make` and `git`. 
 
 ### Images
 - **Backend** (`services/portal/Dockerfile`): `base` → `deps` → `dev` (source bind-mounted, `tsx watch` with the inspector on 9229) and `build` → `runtime` (`node:24-alpine`, non-root, `node --import ./dist/telemetry.js dist/server.js`, health check on `/health`).
-- **Frontend** (`frontend/Dockerfile`): `deps` → `dev` (Vite) and `build` → `runtime` (`nginx:alpine` with `nginx.conf`).
+- **Frontend** (`frontend/Dockerfile`): `deps` → `dev` (Vite) and `build` → `runtime` (`nginx:alpine` serving the built files).
+- **Gateway** (`services/gateway/Dockerfile`): `nginx:alpine` with `gateway.conf` and the merged document; upstreams come from environment variables and resolve per request.
 - **E2E** (`e2e/Dockerfile`): the Playwright image, `pnpm playwright test`, reports in the bind-mounted `e2e/report/`.
 - Billing and campaigns build from `services/<name>/src/<Name>.Api/Dockerfile`, insights and documents from `services/<name>/Dockerfile`.
 
 ### Compose
-- `docker-compose.yml`: `db` (pgvector, host port 7410), `kafka` (7411) and `kafka-ui` (7412), `mailpit` (SMTP 7421, UI 7420), `billing`, `campaigns`, `insights`, `documents` (profile `platform`); `llm`, `embed`, `rerank` (llama.cpp, 7430–7432, profile `ai`); `api` and `web` (runtime images, web on `WEB_PORT`, 7400); `api-dev` and `web-dev` (profile `dev`); `migrate`, `seed`, `tools` (profile `tools`). Ports bind to `BIND_ADDR` (127.0.0.1 by default). `node_modules` lives in named volumes, never bind-mounted from the host.
+- `docker-compose.yml`: `db` (pgvector, host port 7410), `kafka` (7411) and `kafka-ui` (7412), `mailpit` (SMTP 7421, UI 7420), `billing`, `campaigns`, `insights`, `documents` (profile `platform`); `llm`, `embed`, `rerank` (llama.cpp, 7430–7432, profile `ai`); `api`, `web` and `gateway` (runtime images, the gateway on `WEB_PORT`, 7400); `api-dev`, `gateway-dev`, `web-dev` and the contract watchers (profile `dev`); `migrate`, `seed`, `tools` (profile `tools`). Ports bind to `BIND_ADDR` (127.0.0.1 by default). `node_modules` lives in named volumes, never bind-mounted from the host.
 - `docker-compose.dev.yml`: bind mounts and watch mode; dev API on host port 7402 (inspector 7403), dev web on 7401.
-- `docker-compose.serve.yml`: production images for `make serve`, web on `0.0.0.0:WEB_PORT`.
-- `docker-compose.test.yml`: `db-test` on tmpfs, `backend-test`, the e2e stack (`api-e2e`, `web-e2e`, `e2e`) and the platform stack (`*-e2e` services, a stub model server, `e2e-platform`).
+- `docker-compose.serve.yml`: production images for `make serve`, the gateway on `0.0.0.0:WEB_PORT`.
+- `docker-compose.test.yml`: `db-test` on tmpfs, `backend-test`, the e2e stack (`api-e2e`, `web-e2e`, `gateway-e2e`, `e2e`) and the platform stack (`*-e2e` services, a stub model server, `e2e-platform`).
 - `docker-compose.openrouter.yml`, `docker-compose.demo.yml`, `docker-compose.telemetry.yml` (collector, Tempo, Loki, Prometheus, Grafana on 7440), `docker-compose.errors.yml` (GlitchTip on 7450): added by the Makefile from the root `.env` switches.
 
 ### Makefile

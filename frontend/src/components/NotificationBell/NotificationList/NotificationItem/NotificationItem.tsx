@@ -2,7 +2,7 @@ import './NotificationItem.css';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { NotificationKind } from '../../../../api/generated/portal';
+import type { NotificationKind } from '../../../../api/generated';
 import { firstLine } from '../../../../lib/campaigns';
 import type { Props } from './NotificationItem.types';
 

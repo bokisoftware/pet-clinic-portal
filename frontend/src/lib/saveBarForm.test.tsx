@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../api/apiError';
+import { problemBody } from '../test-utils/problems';
 import { SaveBarContext } from './saveBar';
 import type { SaveBarApi, SaveBarSection } from './saveBar.types';
 import { useSaveBarForm } from './saveBarForm';
@@ -77,7 +77,7 @@ describe('useSaveBarForm', () => {
 
   it('places server field errors on the matching inputs', async () => {
     const { current, user } = setup(async () => {
-      throw new ApiError(400, 'VALIDATION', 'Invalid', [{ path: 'phone', message: 'Not a phone number' }]);
+      throw problemBody(400, 'Invalid', [{ path: 'phone', message: 'Not a phone number' }]);
     });
     await user.type(screen.getByLabelText('Phone'), 'abc');
     let saved = true;
@@ -92,7 +92,7 @@ describe('useSaveBarForm', () => {
 
   it('shows the API message at the form root when no field matches', async () => {
     const { current, user } = setup(async () => {
-      throw new ApiError(409, 'CONFLICT', 'Someone else changed this', [{ path: 'other', message: 'x' }]);
+      throw problemBody(409, 'Someone else changed this', [{ path: 'other', message: 'x' }]);
     });
     await user.type(screen.getByLabelText('Phone'), '1');
     await act(async () => {

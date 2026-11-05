@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
+import type { InvoiceSummaryResponse } from '../../../../api/generated';
 
 export type Props = {
   invoices: InvoiceSummaryResponse[];

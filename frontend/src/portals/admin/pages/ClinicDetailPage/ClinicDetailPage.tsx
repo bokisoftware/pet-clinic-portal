@@ -2,7 +2,7 @@ import './ClinicDetailPage.css';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { useParams } from 'react-router';
-import type { Clinic } from '../../../../api/generated/portal';
+import type { Clinic } from '../../../../api/generated';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { ObjectHeader } from '../../../../components/ObjectHeader';
@@ -19,7 +19,7 @@ import { PatientsTab } from './PatientsTab';
 import { SettingsTab } from './SettingsTab';
 import { TeamTab } from './TeamTab';
 import { useQuery } from '@tanstack/react-query';
-import { listAllClinicsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listAllClinicsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 
 const TABS = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },

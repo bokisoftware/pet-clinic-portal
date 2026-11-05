@@ -1,9 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoicePageResponse } from '../../../../api/generated/billing';
-import type { AppointmentRisk } from '../../../../api/generated/insights';
-import type { Appointment } from '../../../../api/generated/portal';
+import type { InvoicePageResponse, AppointmentRisk, Appointment } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -14,9 +12,9 @@ import {
   handleConfirmAppointment,
   handleGetClinic,
   handleListAppointments,
-} from '../../../../api/generated/portal/msw.gen';
-import { handleListInvoices } from '../../../../api/generated/billing/msw.gen';
-import { handleListAppointmentRisks } from '../../../../api/generated/insights/msw.gen';
+  handleListInvoices,
+  handleListAppointmentRisks,
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const todays = appointment('b0000000-0000-4000-8000-000000000001', {

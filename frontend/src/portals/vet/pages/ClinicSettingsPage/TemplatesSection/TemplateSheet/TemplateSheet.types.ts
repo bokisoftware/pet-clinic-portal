@@ -1,4 +1,4 @@
-import type { TemplateKind, TemplateResponse } from '../../../../../../api/generated/documents';
+import type { TemplateKind, TemplateResponse } from '../../../../../../api/generated';
 
 export type Props = {
   open: boolean;

@@ -2,7 +2,7 @@ import './MessageImage.css';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
-import { getMessageAttachmentOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getMessageAttachmentOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
 import { toObjectUrl } from '../../lib/objectUrl';
 import type { Props } from './MessageImage.types';

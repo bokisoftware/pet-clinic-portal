@@ -1,4 +1,4 @@
-import type { Clinic, UpdateClinicBody } from '../../../../../api/generated/portal';
+import type { Clinic, UpdateClinicBody } from '../../../../../api/generated';
 import type { WEEK } from './HoursSection';
 
 export type Day = (typeof WEEK)[number][0];

@@ -5,11 +5,11 @@ import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/apiError';
-import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../api/generated/portal';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
+import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../api/generated';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zCreateStaffMemberBody, zUpdateStaffMemberBody } from '../../api/generated/portal/zod.gen';
+import { zCreateStaffMemberBody, zUpdateStaffMemberBody } from '../../api/generated/zod.gen';
 import type { StaffFormValues, Props } from './StaffFormDialog.types';
 
 export function toCreateStaffInput(v: StaffFormValues): CreateStaffMemberBody {

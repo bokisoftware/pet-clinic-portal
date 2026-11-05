@@ -1,4 +1,4 @@
-import { type FileKind } from '../../api/generated/documents';
+import { type FileKind } from '../../api/generated';
 export type Props = {
   open: boolean;
   title: string;

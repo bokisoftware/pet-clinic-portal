@@ -11,9 +11,9 @@ import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
-import { errorMessage } from '../../../../api/apiError';
+import { errorMessage } from '../../../../api/problems';
 import { allergiesOf } from '../../../../lib/records';
-import type { Pet } from '../../../../api/generated/portal';
+import type { Pet } from '../../../../api/generated';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { useAuth } from '../../../../auth/useAuth';
@@ -42,7 +42,7 @@ import {
   listPetRecordsOptions,
   removePetPhotoMutation,
   updatePetMutation,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { PetTab } from './PetDetailPage.types';
 
 const TABS: readonly TabItem<PetTab>[] = [

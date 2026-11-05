@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Clinic, CreateClinicBody } from '../../../../api/generated/portal';
+import type { Clinic, CreateClinicBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { adminClinics, demoClinic, northPaws, southTails, team } from '../../../../test-utils/admin-fixtures';
@@ -14,7 +14,7 @@ import {
   handleCreateClinic,
   handleListAllClinics,
   handleListClinicTeam,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const created: Clinic = {

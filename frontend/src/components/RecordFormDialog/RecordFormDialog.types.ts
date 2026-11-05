@@ -6,7 +6,7 @@ import {
   type AllergySeverity,
   type ImagingModality,
   type LabFlag,
-} from '../../api/generated/portal';
+} from '../../api/generated';
 
 export type RecordFormValues = {
   kind: RecordKind;

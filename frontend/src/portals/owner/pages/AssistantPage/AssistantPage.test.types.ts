@@ -1,4 +1,4 @@
-import type { AssistantConversation, AssistantMessage } from '../../../../api/generated/portal';
+import type { AssistantConversation, AssistantMessage } from '../../../../api/generated';
 
 export type Store = { conversations: AssistantConversation[]; messages: Record<string, AssistantMessage[]> };
 

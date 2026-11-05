@@ -1,4 +1,4 @@
-import { PetSex, PetSpecies, type CreatePetBody, type Pet } from '../api/generated/portal';
+import { PetSex, PetSpecies, type CreatePetBody, type Pet } from '../api/generated';
 import type { PetFormValues } from './petForm.types';
 
 export const SPECIES = Object.values(PetSpecies);

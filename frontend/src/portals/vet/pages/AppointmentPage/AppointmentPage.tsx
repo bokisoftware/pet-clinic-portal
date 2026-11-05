@@ -12,9 +12,9 @@ import Link from '@mui/material/Link';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import TextField from '@mui/material/TextField';
 import { Link as RouterLink, useParams } from 'react-router';
-import { errorMessage } from '../../../../api/apiError';
+import { errorMessage } from '../../../../api/problems';
 import { formatDateTime, formatTime } from '../../../../lib/format';
-import type { Appointment } from '../../../../api/generated/portal';
+import { type Appointment, getVisitReportPdf } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -42,8 +42,7 @@ import {
   getAppointmentOptions,
   getPatientOptions,
   markAppointmentNoShowMutation,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { getVisitReportPdf } from '../../../../api/generated/documents';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { AppointmentTab } from './AppointmentPage.types';
 
 const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' };

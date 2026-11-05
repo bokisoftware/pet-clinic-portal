@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getClinicOptions,
   getUnreadConversationCountOptions,
-} from '../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../api/generated/@tanstack/react-query.gen';
 import { useConversationUpdates } from '../../../realtime/useConversationUpdates';
 
 export function OwnerShell() {

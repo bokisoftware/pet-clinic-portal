@@ -4,8 +4,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { EventsPanel } from './EventsPanel';
-import { handleListDemoEvents } from '../../api/generated/portal/msw.gen';
-import { type SandboxEvent } from '../../api/generated/portal';
+import { handleListDemoEvents } from '../../api/generated/msw.gen';
+import { type SandboxEvent } from '../../api/generated';
 
 const event = (over: Partial<SandboxEvent>): SandboxEvent => ({
   id: '00000000-0000-4000-8000-0000000000e1',

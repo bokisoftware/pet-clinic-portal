@@ -12,21 +12,16 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
 import clsx from 'clsx';
-import { errorMessage, SAVE_FAILED } from '../../../../../api/apiError';
+import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
-import {
-  type NoteFormat,
-  type PetRecord,
-  type VisitData,
-  refineNotes,
-} from '../../../../../api/generated/portal';
+import { type NoteFormat, type PetRecord, type VisitData, refineNotes } from '../../../../../api/generated';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { appendSpeech, useDictation } from '../../../../../lib/useDictation';
 import type { Transcript } from '../../../../../lib/useDictation.types';
 import {
   createRecordMutation,
   structureVisitNotesMutation,
-} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Medication, Draft, Props } from './VisitNotesEditor.types';
 

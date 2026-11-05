@@ -8,7 +8,7 @@ import {
   type Conversation,
   draftConversationReply,
   type ListConversationsData,
-} from '../../../../api/generated/portal';
+} from '../../../../api/generated';
 import { ConversationList } from '../../../../components/ConversationList';
 import { ConversationThread } from '../../../../components/ConversationThread';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -19,7 +19,7 @@ import { toShortId, toUuid } from '../../../../lib/ids';
 import { ThreadActions } from './ThreadActions';
 import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { listConversationsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listConversationsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
 
 const BASE = '/clinic/inbox';

@@ -8,7 +8,7 @@ import { Link as RouterLink } from 'react-router';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { toShortId } from '../../../../../lib/ids';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicBriefingOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getClinicBriefingOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import type { Props } from './ClinicBriefingCard.types';
 

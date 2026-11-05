@@ -1,4 +1,4 @@
-import type { Conversation, ConversationDetail, Message } from '../api/generated/portal';
+import type { Conversation, ConversationDetail, Message } from '../api/generated';
 import { vetUser } from './fixtures';
 import { OWNER_ID, PET_ID } from './vet-fixtures';
 

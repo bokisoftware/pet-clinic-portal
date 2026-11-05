@@ -8,7 +8,7 @@ in its own Postgres database (`insights`) from Kafka and publishes insight event
 
 Served under `/api/insights` (the proxy forwards the prefix). OpenAPI: `/api/insights/openapi.json`,
 docs: `/api/insights/docs`. Bearer JWT from the api (HS256, `JWT_SECRET`, claims `sub`, `role`,
-optional `clinicId`, 30 s leeway). Errors are `{"error": {"code", "message"}}`.
+optional `clinicId`, 30 s leeway). Errors are RFC 9457 problem details (`application/problem+json`), the same body every service sends.
 
 | Method and path | Roles | Returns |
 |---|---|---|

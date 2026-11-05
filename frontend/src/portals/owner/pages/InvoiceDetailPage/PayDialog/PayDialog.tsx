@@ -7,7 +7,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
-import { errorMessage } from '../../../../../api/apiError';
+import { errorMessage } from '../../../../../api/problems';
 import type { Props } from './PayDialog.types';
 
 export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {

@@ -5,15 +5,15 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/apiError';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/problems';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
 import { generalValuesOf, isGeneralField, timeZones, toGeneralInput } from './general';
 import type { GeneralValues } from './general.types';
 import { useMutation } from '@tanstack/react-query';
-import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
-import { zUpdateClinicBody } from '../../../../../../api/generated/portal/zod.gen';
+import { zUpdateClinicBody } from '../../../../../../api/generated/zod.gen';
 import type { Props, TextFieldName } from './AdminGeneralSection.types';
 
 const TIME_ZONES = timeZones();

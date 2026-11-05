@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../api/apiError';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../api/problems';
 import { useSaveBarSection } from './saveBar';
 
 export function applyServerErrors<T extends FieldValues>(form: UseFormReturn<T>, error: unknown): void {

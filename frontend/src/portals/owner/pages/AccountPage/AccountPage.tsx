@@ -12,7 +12,7 @@ import { AccountPasswordSection } from './AccountPasswordSection';
 import { AccountProfileSection } from './AccountProfileSection';
 import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
 import { useQuery } from '@tanstack/react-query';
-import { getMeOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { getMeOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 
 export function AccountPage() {
   const profile = useQuery(getMeOptions());

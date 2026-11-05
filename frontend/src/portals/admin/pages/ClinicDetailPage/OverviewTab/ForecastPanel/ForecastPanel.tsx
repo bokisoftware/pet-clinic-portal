@@ -5,8 +5,8 @@ import { LoadingState } from '../../../../../../components/LoadingState';
 import { ForecastChart } from '../../../../components/ForecastChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicForecast } from '../../../../../../api/generated/insights';
-import { getClinicForecastQueryKey } from '../../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { getClinicForecast } from '../../../../../../api/generated';
+import { getClinicForecastQueryKey } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { nullWhenMissing } from '../nullWhenMissing';
 import type { Props } from './ForecastPanel.types';
 

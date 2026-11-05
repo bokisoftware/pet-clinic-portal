@@ -14,7 +14,8 @@ petportal-service = { path = "../libraries/petportal-service", editable = true }
 
 | Module | What it holds |
 |---|---|
-| `petportal_service.errors` | `ApiError`, the `{"error": {"code", "message"}}` body, exception handlers, `error_responses()` for OpenAPI |
+| `petportal_service.errors` | `ApiError`, the `ProblemDetails` and `FieldError` models every service sends as `application/problem+json`, exception handlers, `error_responses()` for OpenAPI |
+| `petportal_service.json_schema` | schema hooks: optional fields left out instead of null, components without titles, so the documents merge with the other services' |
 | `petportal_service.auth` | HS256 JWT decoding into `Principal`, `require_roles()`, `service_token()`. The secret is read from `request.app.state.runtime.settings.jwt_secret` |
 | `petportal_service.upload_limit` | ASGI middleware that rejects oversized uploads before the body is read |
 | `petportal_service.logging_setup` | JSON logs on stdout, with `traceId` and `spanId` inside a span |

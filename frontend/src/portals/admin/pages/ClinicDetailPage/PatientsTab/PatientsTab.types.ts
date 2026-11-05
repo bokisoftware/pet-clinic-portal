@@ -1,4 +1,4 @@
-import type { Patient } from '../../../../../api/generated/portal';
+import type { Patient } from '../../../../../api/generated';
 
 export type PatientRow = Patient;
 

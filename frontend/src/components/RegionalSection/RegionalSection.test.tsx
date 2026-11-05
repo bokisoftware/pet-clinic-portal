@@ -7,7 +7,7 @@ import { server } from '../../test-utils/msw';
 import { renderRoute } from '../../test-utils/router';
 import { SaveBar } from '../SaveBar';
 import { RegionalSection } from './RegionalSection';
-import { handleUpdateMe } from '../../api/generated/portal/msw.gen';
+import { handleUpdateMe } from '../../api/generated/msw.gen';
 
 describe('RegionalSection', () => {
   let patches: unknown[];

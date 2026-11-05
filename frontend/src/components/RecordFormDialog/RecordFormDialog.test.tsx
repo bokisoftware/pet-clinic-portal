@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
+import { problemBody } from '../../test-utils/problems';
 import { renderWithProviders } from '../../test-utils/render';
 import { RecordFormDialog } from '.';
 import { toRecordInput } from './RecordFormDialog';
@@ -218,9 +218,7 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
     const onSubmit = vi
       .fn()
       .mockRejectedValue(
-        new ApiError(400, 'VALIDATION_ERROR', 'bad', [
-          { path: 'occurredAt', message: 'Cannot be in the future' },
-        ]),
+        problemBody(400, 'bad', [{ path: 'occurredAt', message: 'Cannot be in the future' }]),
       );
     renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} onSubmit={onSubmit} onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('record-kg-input'), '30');
@@ -253,7 +251,7 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   it('puts server field errors on the matching field', async () => {
     const onSubmit = vi
       .fn()
-      .mockRejectedValue(new ApiError(400, 'VALIDATION', 'Invalid', [{ path: 'text', message: 'Too long' }]));
+      .mockRejectedValue(problemBody(400, 'Invalid', [{ path: 'text', message: 'Too long' }]));
     renderWithProviders(<RecordFormDialog open kinds={['note']} onSubmit={onSubmit} onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('record-note-input'), 'Itchy');
     await userEvent.click(screen.getByTestId('save-record-button'));
@@ -264,10 +262,8 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   it('shows the API message without details and a generic one for unmapped details', async () => {
     const onSubmit = vi
       .fn()
-      .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'Pet is archived'))
-      .mockRejectedValueOnce(
-        new ApiError(400, 'VALIDATION', 'Invalid', [{ path: 'data.medications.0', message: 'Bad' }]),
-      );
+      .mockRejectedValueOnce(problemBody(403, 'Pet is archived'))
+      .mockRejectedValueOnce(problemBody(400, 'Invalid', [{ path: 'data.medications.0', message: 'Bad' }]));
     renderWithProviders(<RecordFormDialog open kinds={['note']} onSubmit={onSubmit} onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('record-note-input'), 'Itchy');
     await userEvent.click(screen.getByTestId('save-record-button'));

@@ -1,4 +1,4 @@
-import type { DemoAccountPortal, LogInBody } from '../../api/generated/portal';
+import type { DemoAccountPortal, LogInBody } from '../../api/generated';
 
 export type LoginCredentials = Pick<LogInBody, 'email' | 'password'>;
 

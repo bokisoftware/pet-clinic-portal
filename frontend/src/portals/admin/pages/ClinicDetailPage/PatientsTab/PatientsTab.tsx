@@ -9,7 +9,7 @@ import { LoadingState } from '../../../../../components/LoadingState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
-import { listPatientsOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listPatientsOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { PatientRow, Props, PetStatusProps } from './PatientsTab.types';
 
 const SPECIES_OPTIONS = [

@@ -10,13 +10,13 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage, fieldErrorsOf } from '../../../../api/apiError';
+import { errorMessage, fieldErrorsOf } from '../../../../api/problems';
 import {
   type CampaignResponse,
   type TestSendResult,
   previewAudience,
   previewCampaignAudience,
-} from '../../../../api/generated/campaigns';
+} from '../../../../api/generated';
 import { formatDateTime } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
@@ -57,8 +57,6 @@ import {
   listAllClinicsOptions,
   draftCampaignMutation,
   getClinicOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import {
   cancelCampaignMutation,
   createCampaignMutation,
   getCampaignOptions,
@@ -66,7 +64,7 @@ import {
   sendCampaignTestMutation,
   updateCampaignMutation,
   getCampaignQueryKey,
-} from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
 import type { TextFieldName, CountedAudience } from './CampaignEditorPage.types';
 

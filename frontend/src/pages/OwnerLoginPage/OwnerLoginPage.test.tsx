@@ -8,7 +8,7 @@ import { authResult } from '../../test-utils/owner-session';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { RegisterPage } from '../RegisterPage';
 import { OwnerLoginPage } from './OwnerLoginPage';
-import { handleGetClinic, handleLogIn, handleRegisterOwner } from '../../api/generated/portal/msw.gen';
+import { handleGetClinic, handleLogIn, handleRegisterOwner } from '../../api/generated/msw.gen';
 import { problem } from '../../test-utils/problems';
 
 function renderAt(route: string) {

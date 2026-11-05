@@ -11,10 +11,12 @@ import { ErrorState } from '../../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../../components/LoadingState';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicRetention } from '../../../../../../api/generated/insights';
-import { getClinicRetentionQueryKey } from '../../../../../../api/generated/insights/@tanstack/react-query.gen';
+import { getClinicRetention } from '../../../../../../api/generated';
+import {
+  getClinicRetentionQueryKey,
+  listPatientsOptions,
+} from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { nullWhenMissing } from '../nullWhenMissing';
-import { listPatientsOptions } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
 import type { Props } from './RetentionPanel.types';
 
 const SHOWN = 8;

@@ -1,4 +1,4 @@
-import type { CreateRecordBody, RecordKind } from '../../../api/generated/portal';
+import type { CreateRecordBody, RecordKind } from '../../../api/generated';
 
 export type VaccinationState = 'overdue' | 'due' | 'current' | 'none';
 

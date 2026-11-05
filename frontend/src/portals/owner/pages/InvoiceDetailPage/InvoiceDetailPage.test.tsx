@@ -9,7 +9,7 @@ import { issuedInvoice, ownerData, ownerHandlers, paidInvoice } from '../../../.
 import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { InvoiceDetailPage } from './InvoiceDetailPage';
-import { handlePayInvoice } from '../../../../api/generated/billing/msw.gen';
+import { handlePayInvoice } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const renderInvoice = (id: string) =>

@@ -6,7 +6,8 @@ import {
   type CreateCampaignRequest,
   type UpdateCampaignRequest,
   type SendCampaignRequest,
-} from '../../../../api/generated/campaigns';
+  type DraftCampaignBody,
+} from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { northPaws } from '../../../../test-utils/admin-fixtures';
@@ -26,8 +27,6 @@ import {
   handleDraftCampaign,
   handleGetClinic,
   handleListAllClinics,
-} from '../../../../api/generated/portal/msw.gen';
-import {
   handleCancelCampaign,
   handleCreateCampaign,
   handleGetCampaign,
@@ -36,9 +35,8 @@ import {
   handleSendCampaign,
   handleSendCampaignTest,
   handleUpdateCampaign,
-} from '../../../../api/generated/campaigns/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import type { PreviewRequest } from './CampaignEditorPage.test.types';
-import { type DraftCampaignBody } from '../../../../api/generated/portal';
 import { problem } from '../../../../test-utils/problems';
 
 const SHORT = toShortId(CAMPAIGN_ID);

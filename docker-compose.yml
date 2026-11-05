@@ -82,17 +82,24 @@ services:
 
   web:
     build: { context: ./frontend, target: runtime }
-    environment:
-      DNS_RESOLVER: 127.0.0.11
+    expose: ["80"]
+
+  gateway:
+    build: { context: ./services/gateway }
     ports:
       - "${WEB_PORT:-7400}:80"
     depends_on:
+      web: { condition: service_healthy }
       api: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+
+  gateway-dev:
+    profiles: [dev]
+    build: { context: ./services/gateway }
+    environment:
+      PORTAL_UPSTREAM: api-dev
+      WEB_UPSTREAM: web-dev
+      WEB_PORT: "5173"
+    expose: ["80"]
 
   api-dev:
     profiles: [dev]
@@ -118,6 +125,19 @@ services:
       NODE_ENV: development
     command: ["pnpm", "exec", "tsx", "watch", "--clear-screen=false", "src/openapi-export.ts"]
 
+  merge-watch:
+    profiles: [dev]
+    image: redocly/cli:1.34.5
+    user: "${UID:-1000}:${GID:-1000}"
+    entrypoint: ["node", "/services/gateway/watch-merge.mjs"]
+    volumes:
+      - ./services/portal/openapi.json:/services/portal/openapi.json:ro
+      - ./services/billing/openapi.json:/services/billing/openapi.json:ro
+      - ./services/campaigns/openapi.json:/services/campaigns/openapi.json:ro
+      - ./services/insights/openapi.json:/services/insights/openapi.json:ro
+      - ./services/documents/openapi.json:/services/documents/openapi.json:ro
+      - ./services/gateway:/services/gateway
+
   client-watch:
     profiles: [dev]
     build: { context: ./frontend, target: dev }
@@ -127,7 +147,7 @@ services:
     profiles: [dev]
     build: { context: ./frontend, target: dev }
     depends_on:
-      api-dev: { condition: service_started }
+      gateway-dev: { condition: service_started }
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ || exit 1"]
       interval: 5s

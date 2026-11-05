@@ -7,7 +7,7 @@ import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { ClinicBriefingCard } from './ClinicBriefingCard';
 import { useQuery } from '@tanstack/react-query';
-import { listAllClinicsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listAllClinicsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 
 export function OverviewPage() {
   const clinics = useQuery(listAllClinicsOptions());

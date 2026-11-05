@@ -19,7 +19,7 @@ import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import ClinicIcon from '@mui/icons-material/LocalHospitalOutlined';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import clsx from 'clsx';
-import { errorMessage } from '../../api/apiError';
+import { errorMessage } from '../../api/problems';
 import { useAuth } from '../../auth/useAuth';
 import { homeFor, loginFor } from '../../auth/store';
 import { DemoBanner } from '../DemoBanner';
@@ -29,7 +29,7 @@ import { describeTodayHours } from '../../lib/clinic';
 import { regionalKey } from '../../lib/regional';
 import { usePhone } from '../../lib/usePhone';
 import type { Props } from './AppShell.types';
-import { type StaffRole } from '../../api/generated/portal';
+import { type StaffRole } from '../../api/generated';
 
 const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)';
 

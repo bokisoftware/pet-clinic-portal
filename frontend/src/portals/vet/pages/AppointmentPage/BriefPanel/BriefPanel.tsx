@@ -19,7 +19,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getAppointmentBriefOptions,
   getAppointmentSynopsisOptions,
-} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './BriefPanel.types';
 
 function signed(kg: number): string {

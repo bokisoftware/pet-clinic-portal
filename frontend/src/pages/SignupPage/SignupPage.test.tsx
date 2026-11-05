@@ -7,7 +7,7 @@ import { server } from '../../test-utils/msw';
 import { authResult } from '../../test-utils/owner-session';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { SignupPage } from './SignupPage';
-import { handleSignUpClinic } from '../../api/generated/portal/msw.gen';
+import { handleSignUpClinic } from '../../api/generated/msw.gen';
 import { problem } from '../../test-utils/problems';
 
 function renderSignup() {

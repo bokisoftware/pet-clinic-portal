@@ -7,7 +7,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import type { OpeningHours } from '../../../../../api/generated/portal';
+import type { OpeningHours } from '../../../../../api/generated';
 import { toShortId } from '../../../../../lib/ids';
 import { cssVars } from '../../../../../lib/cssVars';
 import {

@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import { formatDate, formatDateTime } from '../../../../../lib/format';
-import type { Appointment } from '../../../../../api/generated/portal';
+import type { Appointment } from '../../../../../api/generated';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { HistorySummary } from '../../../../../components/HistorySummary';
@@ -21,8 +21,10 @@ import { vaccinationStatuses } from '../../../lib/patientRecords';
 import type { VaccinationStatus } from '../../../lib/patientRecords.types';
 import { WeightTrendChart } from '../WeightTrendChart';
 import { useQuery } from '@tanstack/react-query';
-import { getPatientSynopsisOptions } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
-import { getPetWeightTrendOptions } from '../../../../../api/generated/insights/@tanstack/react-query.gen';
+import {
+  getPatientSynopsisOptions,
+  getPetWeightTrendOptions,
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './PatientOverview.types';
 
 const UPCOMING_SHOWN = 4;

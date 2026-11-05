@@ -5,7 +5,7 @@ import {
   type AssistantAnswer,
   type AssistantMessage,
   type AssistantMessageRole,
-} from '../../../../api/generated/portal';
+} from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { ownerUser } from '../../../../test-utils/fixtures';
@@ -21,7 +21,7 @@ import {
   handleGetAssistantConversation,
   handleListAssistantConversations,
   handleListPets,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import type { AskedQuestion, Store } from './AssistantPage.test.types';
 import { problem } from '../../../../test-utils/problems';
 

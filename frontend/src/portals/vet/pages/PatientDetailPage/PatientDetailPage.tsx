@@ -19,12 +19,7 @@ import MoreIcon from '@mui/icons-material/MoreVert';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import { useNavigate, useParams } from 'react-router';
 import { formatCalendarDate } from '../../../../lib/format';
-import {
-  type NoteFormat,
-  type Patient,
-  refineNotes,
-  type Appointment,
-} from '../../../../api/generated/portal';
+import { type NoteFormat, type Patient, refineNotes, type Appointment } from '../../../../api/generated';
 import { ErrorState } from '../../../../components/ErrorState';
 import { FileGallery } from '../../../../components/FileGallery';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -55,7 +50,7 @@ import {
   getPatientOptions,
   listAppointmentsOptions,
   listPetRecordsOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { PatientTab } from './PatientDetailPage.types';
 
 const TABS: readonly TabItem<PatientTab>[] = [

@@ -30,6 +30,6 @@ cluster and without Docker.
 
 ## Consequences
 
-- nginx in Kubernetes resolves billing and insights through the cluster DNS with full service
-  names, set in `web.env`.
+- The gateway in Kubernetes resolves the web app, the api and the services through the cluster
+  DNS with full service names, set in `gateway.env` (ADR 0029).
 - The manifests are validated with kubeconform (`make kube-check`).

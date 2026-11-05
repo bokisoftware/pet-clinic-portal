@@ -1,9 +1,14 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
-import type { ExtractResponse, WeightTrendResponse } from '../../../../api/generated/insights';
-import type { Appointment, Patient, PetRecord } from '../../../../api/generated/portal';
+import type {
+  InvoiceSummaryResponse,
+  ExtractResponse,
+  WeightTrendResponse,
+  Appointment,
+  Patient,
+  PetRecord,
+} from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { clinic, vetUser } from '../../../../test-utils/fixtures';
@@ -31,13 +36,12 @@ import {
   handleListClinicStaff,
   handleListPetRecords,
   handleReplacePatientPhoto,
-} from '../../../../api/generated/portal/msw.gen';
-import { handleExtractRecords, handleGetPetWeightTrend } from '../../../../api/generated/insights/msw.gen';
-import {
+  handleExtractRecords,
+  handleGetPetWeightTrend,
   handleGetInvoice,
   handleGetPriceList,
   handleListInvoices,
-} from '../../../../api/generated/billing/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const PATH = '/clinic/patients/:petId';

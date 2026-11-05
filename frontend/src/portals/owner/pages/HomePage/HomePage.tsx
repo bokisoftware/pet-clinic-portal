@@ -21,7 +21,7 @@ import {
   listPetsOptions,
   listAppointmentsOptions,
   listPetRecordsOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 
 const UPCOMING_SHOWN = 3;
 

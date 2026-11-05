@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type NotificationPage, type UnreadNotificationCount } from '../api/generated/portal';
+import { type NotificationPage, type UnreadNotificationCount } from '../api/generated';
 import {
   getUnreadNotificationCountOptions,
   getUnreadNotificationCountQueryKey,
@@ -8,7 +8,7 @@ import {
   listNotificationsQueryKey,
   markAllNotificationsReadMutation,
   markNotificationReadMutation,
-} from '../api/generated/portal/@tanstack/react-query.gen';
+} from '../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH, refreshServerData } from '../api/queryClient';
 import { useAuth } from '../auth/useAuth';
 import { socket } from './socket';

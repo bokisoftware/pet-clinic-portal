@@ -1,5 +1,4 @@
-import type { InvoiceDetailResponse } from '../api/generated/billing';
-import type { Appointment, Pet, PetRecord, StaffMember } from '../api/generated/portal';
+import type { InvoiceDetailResponse, Appointment, Pet, PetRecord, StaffMember } from '../api/generated';
 
 export type OwnerData = {
   pets: Pet[];

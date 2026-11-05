@@ -18,8 +18,5 @@ function markUnchecked(path) {
   if (!text.startsWith(DIRECTIVE)) writeFileSync(path, DIRECTIVE + text);
 }
 
-for (const service of readdirSync(ROOT)) {
-  const base = join(ROOT, service);
-  for (const dir of RUNTIME_DIRS) for (const path of filesIn(join(base, dir))) markUnchecked(path);
-  for (const file of RUNTIME_FILES) markUnchecked(join(base, file));
-}
+for (const dir of RUNTIME_DIRS) for (const path of filesIn(join(ROOT, dir))) markUnchecked(path);
+for (const file of RUNTIME_FILES) markUnchecked(join(ROOT, file));

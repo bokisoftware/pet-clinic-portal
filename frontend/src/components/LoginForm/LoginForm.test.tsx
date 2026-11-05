@@ -1,9 +1,9 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
-import type { DemoAccount } from '../../api/generated/portal';
-import { handleListDemoAccounts } from '../../api/generated/portal/msw.gen';
+import { problemBody } from '../../test-utils/problems';
+import type { DemoAccount } from '../../api/generated';
+import { handleListDemoAccounts } from '../../api/generated/msw.gen';
 import { server } from '../../test-utils/msw';
 import { renderWithProviders } from '../../test-utils/render';
 import { LoginForm } from '.';
@@ -61,7 +61,7 @@ describe('LoginForm', () => {
   });
 
   it('shows a friendly message on 401 and a generic one otherwise', async () => {
-    const onSubmit = vi.fn().mockRejectedValueOnce(new ApiError(401, 'UNAUTHORIZED', 'Invalid credentials'));
+    const onSubmit = vi.fn().mockRejectedValueOnce(problemBody(401, 'Invalid credentials'));
     renderWithProviders(<LoginForm onSubmit={onSubmit} />);
     await userEvent.type(screen.getByTestId('email-input'), 'a@b.co');
     await userEvent.type(screen.getByTestId('password-input'), 'x');

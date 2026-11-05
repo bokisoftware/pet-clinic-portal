@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Kpi } from '../../../../api/generated/portal';
+import type { Kpi } from '../../../../api/generated';
 import {
   changeTone,
   formatChange,

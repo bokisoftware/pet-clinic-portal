@@ -25,14 +25,17 @@ from the backend without any check failing.
   that lived in service code moved into the schema where the web app needs it (the clinic
   address pattern), and the documents service names its template sections.
 - **Hey API generates the whole client.** `frontend/openapi-ts.config.ts` runs
-  `@hey-api/openapi-ts` once per backend into `frontend/src/api/generated/<service>/`: types with
-  enums as runtime objects, the SDK on the fetch client, TanStack Query options, query keys and
+  `@hey-api/openapi-ts` once, over the merged document the gateway publishes (ADR 0029), into
+  `frontend/src/api/generated/`: types with enums as runtime objects, the SDK on the fetch client, TanStack Query options, query keys and
   mutations, Zod schemas, faker data and MSW handlers. Generated files are committed and never
   edited; `scripts/finish-generated.mjs` only marks the generator's runtime files unchecked
   because they do not compile under `exactOptionalPropertyTypes`.
-- **One client module.** `src/api/client.ts` configures the five generated clients: base URL,
-  the bearer token, a refresh and one retry after a 401, and one `ApiError` for the error bodies
-  of all five services.
+- **One client, configured by the generator.** The generated client reads its settings from
+  `src/api/clientConfig.ts` (the generator's runtime config file): same-origin credentials and
+  `authFetch`, which adds the bearer token and refreshes and retries once after a 401. Calls use
+  relative URLs; the gateway serves the page and every api on one origin. A failed call throws the
+  generated `ProblemDetails` body, which `src/api/problems.ts` recognises with the generated
+  validator.
 - **Components call the generated options directly** with `useQuery` and `useMutation`. A
   successful mutation refreshes the server data on screen (`src/api/queryClient.ts`), so no
   component keeps lists of cache keys. Queries that are costly or download files opt out with
@@ -47,11 +50,12 @@ from the backend without any check failing.
 
 ## Gates
 
-- `make contract` exports the five documents and regenerates the client. `make contract-check`
+- `make contract` exports the five documents, merges them into the gateway document and
+  regenerates the client. `make contract-check`
   does the same and fails when the result differs from what is committed; it runs first in
   `make check`, so the pre-push hook runs it.
 - During `make up`, `openapi-watch` rewrites `services/portal/openapi.json` when the api's source
-  changes and `client-watch` regenerates the portal client from it.
+  changes, `merge-watch` merges the documents again and `client-watch` regenerates the client.
 - ESLint rejects type declarations outside `.types.ts` files, and `make lint` fails when frontend
   code copies all values of an api enum instead of reading the generated object.
 
@@ -62,4 +66,4 @@ from the backend without any check failing.
 - Field limits and messages in forms are the api's; a form shows "Required" and "At least 8
   characters" rather than field-specific copy.
 - The billing and campaigns documents carry no field limits for some bodies (the price list), so
-  those forms keep their own rules until the .NET services declare them.
+  those forms keep their own rules.

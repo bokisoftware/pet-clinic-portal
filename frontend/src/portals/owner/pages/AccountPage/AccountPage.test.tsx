@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Me } from '../../../../api/generated/portal';
+import type { Me } from '../../../../api/generated';
 import { clearSession, getAuthState, setSession } from '../../../../auth/store';
 import { clinic, ownerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -12,7 +12,7 @@ import {
   handleGetClinic,
   handleGetMe,
   handleUpdateMe,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const renderAccount = () =>

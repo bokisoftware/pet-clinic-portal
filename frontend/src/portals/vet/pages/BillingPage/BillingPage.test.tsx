@@ -1,14 +1,15 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoiceSummaryResponse, RevenueSummary } from '../../../../api/generated/billing';
+import type { InvoiceSummaryResponse, RevenueSummary } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { invoiceSummary } from '../../../../test-utils/vet-fixtures';
 import { BillingPage, invoiceTone } from './BillingPage';
-import { handleGetRevenueSummary, handleListInvoices } from '../../../../api/generated/billing/msw.gen';
+import { handleGetRevenueSummary, handleListInvoices } from '../../../../api/generated/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const summary: RevenueSummary = {
   from: '2026-01-01',
@@ -109,7 +110,7 @@ describe('BillingPage', () => {
   });
 
   it('offers a retry when invoices fail to load', async () => {
-    server.use(handleListInvoices(() => HttpResponse.json({ title: 'Down' }, { status: 503 })));
+    server.use(handleListInvoices(() => problem(503, 'Down')));
     renderRoute(<BillingPage />, { path: '/clinic/billing' });
     expect(await screen.findByText('Invoices could not be loaded.')).toBeInTheDocument();
   });

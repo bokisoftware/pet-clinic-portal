@@ -1,4 +1,4 @@
-import { type AppointmentStatus, type ListAppointmentsData } from '../../../../../../api/generated/portal';
+import { type AppointmentStatus, type ListAppointmentsData } from '../../../../../../api/generated';
 
 export type StatusCount = { status: AppointmentStatus; count: number };
 

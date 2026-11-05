@@ -7,7 +7,7 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { OWNER_ID } from '../../../../test-utils/vet-fixtures';
 import { ClientInviteDialog } from './ClientInviteDialog';
-import { handleCreateClientInvite } from '../../../../api/generated/portal/msw.gen';
+import { handleCreateClientInvite } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const PATH = '/portal/north-paws/activate?token=abc';

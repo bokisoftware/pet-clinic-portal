@@ -17,7 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getDemoScenarioProgressOptions,
   getDemoSessionOptions,
-} from '../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../auth/useAuth';
 import { clientTicks, scenarioHref, SCENARIOS, subscribeScenarios } from '../../lib/scenarios';
 import type { ScenarioStep } from '../../lib/scenarios.types';

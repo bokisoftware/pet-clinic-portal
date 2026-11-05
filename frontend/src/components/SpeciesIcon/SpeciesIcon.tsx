@@ -3,7 +3,7 @@ import { mdiBird, mdiCat, mdiDog, mdiRabbitVariant, mdiTurtle } from '@mdi/js';
 import PetsIcon from '@mui/icons-material/Pets';
 import SvgIcon from '@mui/material/SvgIcon';
 import clsx from 'clsx';
-import type { PetSpecies } from '../../api/generated/portal';
+import type { PetSpecies } from '../../api/generated';
 import type { Props } from './SpeciesIcon.types';
 
 const MDI_GLYPH: Partial<Record<PetSpecies, string>> = {

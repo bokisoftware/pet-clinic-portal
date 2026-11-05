@@ -8,7 +8,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   listClinicStaffOptions,
   updateConversationMutation,
-} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './ThreadActions.types';
 
 export function ThreadActions({ detail }: Props) {

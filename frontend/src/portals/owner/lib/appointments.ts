@@ -1,4 +1,4 @@
-import type { Appointment } from '../../../api/generated/portal';
+import type { Appointment } from '../../../api/generated';
 
 export const OWNER_CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000;
 

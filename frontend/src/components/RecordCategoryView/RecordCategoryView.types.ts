@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { PetRecord } from '../../api/generated/portal';
+import type { PetRecord } from '../../api/generated';
 
 export type Props = {
   records: PetRecord[];

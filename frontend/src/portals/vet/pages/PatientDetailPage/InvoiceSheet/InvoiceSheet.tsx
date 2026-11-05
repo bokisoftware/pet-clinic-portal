@@ -13,8 +13,8 @@ import { InvoiceView } from '../../../components/InvoiceView';
 import { PdfButton } from '../../../../../components/PdfButton';
 import { usePhone } from '../../../../../lib/usePhone';
 import { useQuery } from '@tanstack/react-query';
-import { getInvoiceOptions } from '../../../../../api/generated/billing/@tanstack/react-query.gen';
-import { getInvoicePdf } from '../../../../../api/generated/documents';
+import { getInvoiceOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
+import { getInvoicePdf } from '../../../../../api/generated';
 import type { Props } from './InvoiceSheet.types';
 
 export function InvoiceSheet({ invoiceId, onClose }: Props) {

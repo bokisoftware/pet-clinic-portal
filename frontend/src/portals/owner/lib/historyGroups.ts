@@ -1,6 +1,6 @@
 import { dateTimeFormat } from '../../../lib/regional';
 import type { HistoryGroup } from './historyGroups.types';
-import { type AssistantConversation } from '../../../api/generated/portal';
+import { type AssistantConversation } from '../../../api/generated';
 
 const DAY_MS = 86_400_000;
 

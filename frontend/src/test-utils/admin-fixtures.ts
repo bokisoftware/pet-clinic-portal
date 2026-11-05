@@ -1,5 +1,5 @@
-import type { RevenueSummary } from '../api/generated/billing';
 import type {
+  RevenueSummary,
   AdminClinic,
   AnalyticsDashboard,
   AnalyticsInsights,
@@ -7,8 +7,9 @@ import type {
   ClinicDataAnswer,
   KnowledgeArticle,
   StaffDetail,
-} from '../api/generated/portal';
-import type { ForecastResponse, NoShowStatsResponse } from '../api/generated/insights';
+  ForecastResponse,
+  NoShowStatsResponse,
+} from '../api/generated';
 
 import { clinic } from './fixtures';
 import type { PatientRow, AppointmentRow } from './admin-fixtures.types';

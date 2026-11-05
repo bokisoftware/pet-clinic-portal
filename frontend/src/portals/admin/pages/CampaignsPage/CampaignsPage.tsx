@@ -4,7 +4,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import type { CampaignResponse, CampaignStatus } from '../../../../api/generated/campaigns';
+import type { CampaignResponse, CampaignStatus } from '../../../../api/generated';
 import { formatDate } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { DataTable } from '../../../../components/DataTable';
@@ -26,8 +26,10 @@ import {
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { listAllClinicsOptions } from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { listCampaignsOptions } from '../../../../api/generated/campaigns/@tanstack/react-query.gen';
+import {
+  listAllClinicsOptions,
+  listCampaignsOptions,
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import type { RateName, Rates } from './CampaignsPage.types';
 
 function when(campaign: CampaignResponse): string {

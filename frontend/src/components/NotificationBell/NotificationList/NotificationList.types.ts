@@ -1,4 +1,4 @@
-import type { Notification } from '../../../api/generated/portal';
+import type { Notification } from '../../../api/generated';
 
 export type Props = {
   items: Notification[];

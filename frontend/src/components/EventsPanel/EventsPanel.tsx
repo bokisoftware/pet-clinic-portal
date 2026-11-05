@@ -8,14 +8,14 @@ import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import { formatTime } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
-import { listDemoEventsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { listDemoEventsOptions } from '../../api/generated/@tanstack/react-query.gen';
 
 import { EmptyState } from '../EmptyState';
 import { ErrorState } from '../ErrorState';
 import { LoadingState } from '../LoadingState';
 import { StatusDot } from '../StatusDot';
 import type { Props, StatusLook } from './EventsPanel.types';
-import { type SandboxEventStatus } from '../../api/generated/portal';
+import { type SandboxEventStatus } from '../../api/generated';
 
 const STATUS: Record<SandboxEventStatus, StatusLook> = {
   published: { label: 'Published', tone: 'success' },

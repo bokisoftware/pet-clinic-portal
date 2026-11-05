@@ -1,6 +1,5 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './api/client';
 import { App } from './app/App';
 import { initErrorTracking } from './lib/errorTracking';
 

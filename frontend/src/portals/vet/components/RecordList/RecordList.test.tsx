@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { PetRecord } from '../../../../api/generated/portal';
+import type { PetRecord } from '../../../../api/generated';
 import { RecordList } from './RecordList';
 
 function record(id: string, over: Partial<PetRecord>): PetRecord {

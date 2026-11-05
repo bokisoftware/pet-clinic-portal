@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AnalyticsDashboard } from '../../../../../api/generated/portal';
+import type { AnalyticsDashboard } from '../../../../../api/generated';
 
 export type Props = {
   dashboard: AnalyticsDashboard | undefined;

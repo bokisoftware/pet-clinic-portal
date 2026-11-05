@@ -1,7 +1,14 @@
 import { HttpResponse, type HttpHandler } from 'msw';
-import type { InvoiceDetailResponse, InvoiceSummaryResponse } from '../api/generated/billing';
-import type { WeightTrendResponse } from '../api/generated/insights';
-import type { Appointment, Availability, Pet, PetRecord, StaffMember } from '../api/generated/portal';
+import type {
+  InvoiceDetailResponse,
+  InvoiceSummaryResponse,
+  WeightTrendResponse,
+  Appointment,
+  Availability,
+  Pet,
+  PetRecord,
+  StaffMember,
+} from '../api/generated';
 import { clinic, ownerUser } from './fixtures';
 import {
   handleGetAvailability,
@@ -11,9 +18,10 @@ import {
   handleListClinicStaff,
   handleListPetRecords,
   handleListPets,
-} from '../api/generated/portal/msw.gen';
-import { handleGetPetWeightTrend } from '../api/generated/insights/msw.gen';
-import { handleGetInvoice, handleListInvoices } from '../api/generated/billing/msw.gen';
+  handleGetPetWeightTrend,
+  handleGetInvoice,
+  handleListInvoices,
+} from '../api/generated/msw.gen';
 import type { OwnerData } from './owner-fixtures.types';
 
 export const NOW = new Date('2026-06-15T09:00:00.000Z');

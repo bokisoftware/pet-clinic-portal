@@ -1,4 +1,4 @@
-import type { LetterheadResponse } from '../../../../../api/generated/documents';
+import type { LetterheadResponse } from '../../../../../api/generated';
 
 export type Values = {
   clinicName: string;

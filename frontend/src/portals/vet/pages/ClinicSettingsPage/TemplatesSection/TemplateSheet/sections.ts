@@ -1,4 +1,4 @@
-import type { TemplateKind } from '../../../../../../api/generated/documents';
+import type { TemplateKind } from '../../../../../../api/generated';
 import type { SectionOption } from './sections.types';
 
 export const SECTIONS: Record<TemplateKind, SectionOption[]> = {

@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { InvoiceDetailResponse } from '../../../../api/generated/billing';
+import type { InvoiceDetailResponse } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
@@ -14,7 +14,7 @@ import {
   handleIssueInvoice,
   handleRemoveInvoiceLine,
   handleVoidInvoice,
-} from '../../../../api/generated/billing/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const INVOICE_ID = 'e0000000-0000-4000-8000-000000000001';

@@ -6,11 +6,11 @@ import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/apiError';
-import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated/portal';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
+import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zCreateClinicBody } from '../../api/generated/portal/zod.gen';
+import { zCreateClinicBody } from '../../api/generated/zod.gen';
 import type { Day, HoursValue, ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;

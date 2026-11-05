@@ -8,13 +8,13 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/apiError';
-import type { Clinic } from '../../../../../../api/generated/portal';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/problems';
+import type { Clinic } from '../../../../../../api/generated';
 import { toOpeningHours, toValues } from '../../../../../../components/ClinicFormDialog/ClinicFormDialog';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
 import { useMutation } from '@tanstack/react-query';
-import { updateClinicMutation } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { HoursValues, Props } from './AdminHoursSection.types';
 
 const DAYS = [

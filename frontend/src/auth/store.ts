@@ -1,4 +1,4 @@
-import type { Me, Role } from '../api/generated/portal';
+import type { Me, Role } from '../api/generated';
 import { setRegional } from '../lib/regional';
 import type { AuthState } from './store.types';
 

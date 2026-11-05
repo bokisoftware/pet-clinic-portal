@@ -1,5 +1,4 @@
-import type { AudiencePreview, CampaignResponse, CampaignStats } from '../api/generated/campaigns';
-import type { AdminClinic } from '../api/generated/portal';
+import type { AudiencePreview, CampaignResponse, CampaignStats, AdminClinic } from '../api/generated';
 import { northPaws, southTails } from './admin-fixtures';
 
 export const CAMPAIGN_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccc0001';

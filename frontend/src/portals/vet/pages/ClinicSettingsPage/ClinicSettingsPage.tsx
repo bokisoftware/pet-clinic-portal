@@ -26,9 +26,9 @@ import {
   listClinicTeamOptions,
   updateClinicMutation,
   updateStaffMemberMutation,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { getLetterheadOptions } from '../../../../api/generated/documents/@tanstack/react-query.gen';
-import { type UpdateClinicBody } from '../../../../api/generated/portal';
+  getLetterheadOptions,
+} from '../../../../api/generated/@tanstack/react-query.gen';
+import { type UpdateClinicBody } from '../../../../api/generated';
 
 const SECTIONS = [
   ['general', 'Clinic'],

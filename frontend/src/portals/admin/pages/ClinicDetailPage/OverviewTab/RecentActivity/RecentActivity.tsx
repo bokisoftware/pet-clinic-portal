@@ -8,7 +8,7 @@ import { countByStatus, countByVet, lastDaysRange } from './activity';
 import { ActivityBars } from './ActivityBars';
 import { OverviewPanel } from '../OverviewPanel';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { listAppointmentsOptions } from '../../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { listAppointmentsOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './RecentActivity.types';
 
 export function RecentActivity({ clinicId }: Props) {

@@ -84,7 +84,9 @@ services/
 │   └── tests/
 │
 ├── documents/                       # Python
-└── insights/                        # Python
+├── insights/                        # Python
+├── portal/                          # TypeScript, Fastify: the main api (own Dockerfile and context)
+└── gateway/                         # nginx entry point; merge-openapi.sh joins the five documents into openapi.json
 ```
 
 ## Dependency rule
@@ -145,6 +147,11 @@ Namespaces follow the folder (`IDE0130` is an error), so a type in
   `InvoiceEventData`, not with `Billing.Contracts`.
 
 ## OpenAPI
+
+Every service publishes the same `ProblemDetails`, `FieldError` and `bearerAuth` components
+(ADR 0029); `PetPortal.Hosting.AspNetCore` adds them for billing and campaigns with
+`AddServiceProblemDetails` and `AddServiceOpenApi`. `make openapi-gateway` merges the five
+documents into `services/gateway/openapi.json` and fails on a clash.
 
 `dotnet build` of `<Svc>.Api` writes `services/<svc>/openapi.json`
 (Microsoft.Extensions.ApiDescription.Server). During that run the app gets placeholder settings and

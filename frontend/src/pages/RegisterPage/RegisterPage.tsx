@@ -6,9 +6,9 @@ import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
-import { errorMessage, fieldErrorsOf } from '../../api/apiError';
+import { errorMessage, fieldErrorsOf } from '../../api/problems';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
+import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorState } from '../../components/ErrorState';
@@ -16,7 +16,7 @@ import { LoadingState } from '../../components/LoadingState';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zRegisterOwnerBody } from '../../api/generated/portal/zod.gen';
+import { zRegisterOwnerBody } from '../../api/generated/zod.gen';
 import type { Values, Field } from './RegisterPage.types';
 
 const FIELDS: Field[] = [

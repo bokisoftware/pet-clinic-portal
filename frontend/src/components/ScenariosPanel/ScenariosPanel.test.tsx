@@ -8,7 +8,7 @@ import { renderRoute } from '../../test-utils/router';
 import { clearSession, setSession } from '../../auth/store';
 import { vetUser } from '../../test-utils/fixtures';
 import { ScenariosPanel } from './ScenariosPanel';
-import { handleGetDemoScenarioProgress, handleGetDemoSession } from '../../api/generated/portal/msw.gen';
+import { handleGetDemoScenarioProgress, handleGetDemoSession } from '../../api/generated/msw.gen';
 
 describe('ScenariosPanel', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

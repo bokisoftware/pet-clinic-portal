@@ -1,4 +1,4 @@
-import type { Me } from '../../api/generated/portal';
+import type { Me } from '../../api/generated';
 import type { DateOrder, HourCycle } from '../../lib/regional.types';
 
 export type Props = {

@@ -9,7 +9,7 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { KnowledgePage } from './KnowledgePage';
-import { handleListAllClinics, handleListKnowledgeArticles } from '../../../../api/generated/portal/msw.gen';
+import { handleListAllClinics, handleListKnowledgeArticles } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 function titles() {

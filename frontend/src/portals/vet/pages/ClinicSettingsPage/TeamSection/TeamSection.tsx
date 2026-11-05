@@ -11,7 +11,7 @@ import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
-import { errorMessage } from '../../../../../api/apiError';
+import { errorMessage } from '../../../../../api/problems';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../../components/DataTable/DataTable';
 import type { Column } from '../../../../../components/DataTable/DataTable.types';
@@ -26,7 +26,7 @@ import {
   deactivateStaffMemberMutation,
   listClinicTeamOptions,
   updateStaffMemberMutation,
-} from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Member, Props, MenuTarget } from './TeamSection.types';
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {

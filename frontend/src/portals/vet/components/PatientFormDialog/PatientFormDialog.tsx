@@ -6,8 +6,8 @@ import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/apiError';
-import type { AddClientBody } from '../../../../api/generated/portal';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/problems';
+import type { AddClientBody } from '../../../../api/generated';
 import { PetFields } from '../../../../components/PetFields';
 import { FormSheet } from '../../../../components/FormSheet';
 import { petFormValues, toPetInput } from '../../../../lib/petForm';
@@ -17,9 +17,9 @@ import {
   addClientMutation,
   createPatientMutation,
   listClientsOptions,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../lib/bodyResolver';
-import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/portal/zod.gen';
+import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/zod.gen';
 import type { Props, NewClientOption, ClientOption, ClientField } from './PatientFormDialog.types';
 
 const EMPTY_CLIENT: AddClientBody = { displayName: '', email: '', phone: '' };

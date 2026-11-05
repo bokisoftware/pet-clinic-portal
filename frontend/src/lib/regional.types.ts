@@ -1,4 +1,4 @@
-import type { Me } from '../api/generated/portal';
+import type { Me } from '../api/generated';
 
 export type Regional = Me['preferences'];
 

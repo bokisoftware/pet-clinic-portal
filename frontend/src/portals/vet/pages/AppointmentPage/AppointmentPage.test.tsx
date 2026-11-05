@@ -1,15 +1,15 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { InvoiceSummaryResponse } from '../../../../api/generated/billing';
 import {
+  type InvoiceSummaryResponse,
   type Appointment,
   type AppointmentBrief,
   type Me,
   type PetRecord,
   type VisitData,
   type CreateRecordBody,
-} from '../../../../api/generated/portal';
+} from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
 import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
@@ -39,12 +39,10 @@ import {
   handleCancelAppointment,
   handleCompleteAppointment,
   handleConfirmAppointment,
-} from '../../../../api/generated/portal/msw.gen';
-import {
   handleGetInvoice,
   handleGetPriceList,
   handleListInvoices,
-} from '../../../../api/generated/billing/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import { type PostedAction, type ResolverInfo } from './AppointmentPage.test.types';
 import { problem } from '../../../../test-utils/problems';
 

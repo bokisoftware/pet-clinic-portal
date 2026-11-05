@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { zUpdateStaffMemberBody } from '../../../../../api/generated/portal/zod.gen';
+import { zUpdateStaffMemberBody } from '../../../../../api/generated/zod.gen';
 import type { Values, Props } from './ProfileSection.types';
 
 const COMMON_SPECIALTIES = [

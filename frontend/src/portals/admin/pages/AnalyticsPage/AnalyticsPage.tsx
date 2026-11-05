@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
-import { errorMessage } from '../../../../api/apiError';
+import { errorMessage } from '../../../../api/problems';
 import { PageHeader } from '../../../../components/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
@@ -22,8 +22,8 @@ import {
   getAnalyticsDashboardOptions,
   getAnalyticsInsightsOptions,
   getAnalyticsInsightsQueryKey,
-} from '../../../../api/generated/portal/@tanstack/react-query.gen';
-import { getAnalyticsInsights } from '../../../../api/generated/portal';
+} from '../../../../api/generated/@tanstack/react-query.gen';
+import { getAnalyticsInsights } from '../../../../api/generated';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../api/queryClient';
 import type { AnalyticsEntry } from './AnalyticsPage.types';
 

@@ -1,4 +1,4 @@
-import type { AssistantConversation } from '../../../../../api/generated/portal';
+import type { AssistantConversation } from '../../../../../api/generated';
 
 export type Props = {
   conversations: AssistantConversation[] | undefined;

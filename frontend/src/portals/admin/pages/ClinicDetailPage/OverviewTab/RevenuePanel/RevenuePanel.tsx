@@ -6,7 +6,7 @@ import { LoadingState } from '../../../../../../components/LoadingState';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
-import { getRevenueSummaryOptions } from '../../../../../../api/generated/billing/@tanstack/react-query.gen';
+import { getRevenueSummaryOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './RevenuePanel.types';
 
 const MONTH_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });

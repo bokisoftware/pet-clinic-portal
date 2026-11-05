@@ -27,7 +27,7 @@ show how the seams are cut and tested, not because the load demands them.
 |---|---|
 | TypeScript api | `services/portal/src/app.ts` (wiring), `services/portal/src/services/appointments.service.ts`, `services/portal/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
-| Web contract | `frontend/openapi-ts.config.ts`, `frontend/src/api/client.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADR 0028 |
+| Web contract | `services/gateway/merge-openapi.sh`, `frontend/openapi-ts.config.ts`, `frontend/src/api/clientConfig.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADRs 0028 and 0029 |
 | .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs`, [docs/services-structure.md](docs/services-structure.md) |
 | .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
@@ -42,12 +42,13 @@ show how the seams are cut and tested, not because the load demands them.
 
 ```mermaid
 flowchart LR
-  browser[Browser] --> web[web: nginx + React]
-  web -->|/api/v1| api[api: Node 24, Fastify]
-  web -->|/api/billing| billing[billing: .NET 10]
-  web -->|/api/campaigns| campaigns[campaigns: .NET 10]
-  web -->|/api/insights| insights[insights: Python 3.12, FastAPI]
-  web -->|/api/documents| documents[documents: Python 3.12, FastAPI]
+  browser[Browser] --> gateway[gateway: nginx]
+  gateway --> web[web: React, static files]
+  gateway -->|/api/v1| api[api: Node 24, Fastify]
+  gateway -->|/api/billing| billing[billing: .NET 10]
+  gateway -->|/api/campaigns| campaigns[campaigns: .NET 10]
+  gateway -->|/api/insights| insights[insights: Python 3.12, FastAPI]
+  gateway -->|/api/documents| documents[documents: Python 3.12, FastAPI]
   api --> pg[(Postgres + pgvector)]
   api -->|outbox relay| kafka{{Kafka}}
   kafka --> billing
@@ -73,6 +74,7 @@ flowchart LR
 | Service | Language | Owns |
 |---|---|---|
 | `api` (`services/portal/`) | TypeScript, Fastify 5, Drizzle | clinics, users, pets, appointments, records, knowledge, notifications, the AI assistant and agents |
+| `gateway` (`services/gateway/`) | nginx | the single entry point: routes `/api/*` and `/socket.io` to the services and everything else to `web`; serves the merged OpenAPI document at `/api/openapi.json` |
 | `web` (`frontend/`) | React 19, MUI 7, TanStack Query | the three portals |
 | `billing` (`services/billing/`) | C#, ASP.NET Core minimal API, EF Core | price lists, invoices, payments |
 | `campaigns` (`services/campaigns/`) | C#, ASP.NET Core minimal API, EF Core, MailKit | campaigns to pet owners (in-app and email), deliveries, opens and clicks, unsubscribes, transactional email; sends over SMTP only |
@@ -113,7 +115,8 @@ projects on the same machine. Each moves with the variable in brackets in the ro
 | What | Address |
 |---|---|
 | Web, reachable from other devices | http://localhost:7400 (`WEB_PORT`) |
-| API docs | http://localhost:7400/api/docs (the api has no host port; nginx proxies `/api`) |
+| API docs | http://localhost:7400/api/docs (the api has no host port; the gateway routes `/api`) |
+| Merged OpenAPI document | http://localhost:7400/api/openapi.json |
 | Billing, campaigns, insights, documents API docs | http://localhost:7400/api/billing/openapi.json, `/api/campaigns/openapi.json`, `/api/insights/docs`, `/api/documents/docs` |
 
 **Dev (`make up`)**
@@ -364,8 +367,8 @@ latest file. Contains public sector information licensed under the Open Governme
 
 ## Running it elsewhere
 
-- **Production images on the tailnet:** `make serve` runs the built frontend behind nginx and the
-  API with `NODE_ENV=production` on `0.0.0.0:${WEB_PORT}`; any device on the tailnet opens
+- **Production images on the tailnet:** `make serve` runs the gateway in front of the built
+  frontend, the API (`NODE_ENV=production`) and the services on `0.0.0.0:${WEB_PORT}`; any device on the tailnet opens
   `http://<tailscale-ip>:${WEB_PORT}`. The connection is plain HTTP inside WireGuard, so
   `docker-compose.serve.yml` sets `COOKIE_SECURE=false`. `make up` runs the dev app next to it (see
   "Production and dev side by side"). Every email goes

@@ -21,7 +21,7 @@ import {
   handleGetAnalyticsDashboard,
   handleGetAnalyticsInsights,
   handleListAllClinics,
-} from '../../../../api/generated/portal/msw.gen';
+} from '../../../../api/generated/msw.gen';
 import type { AskBody, Reply } from './AnalyticsPage.test.types';
 import { problem } from '../../../../test-utils/problems';
 

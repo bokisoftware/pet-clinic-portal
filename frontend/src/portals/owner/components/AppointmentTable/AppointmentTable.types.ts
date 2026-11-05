@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Appointment, Pet } from '../../../../api/generated/portal';
+import type { Appointment, Pet } from '../../../../api/generated';
 
 export type Props = {
   appointments: Appointment[];

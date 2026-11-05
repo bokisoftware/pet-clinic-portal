@@ -6,7 +6,7 @@ import { vetUser } from '../../test-utils/fixtures';
 import { server } from '../../test-utils/msw';
 import { renderRoute } from '../../test-utils/router';
 import { DemoStartPage } from '.';
-import { handleGetDemoConfig, handleStartDemo } from '../../api/generated/portal/msw.gen';
+import { handleGetDemoConfig, handleStartDemo } from '../../api/generated/msw.gen';
 
 const config = { enabled: true, turnstileSiteKey: null, resetHourUtc: 3, leaseMinutes: 120 };
 

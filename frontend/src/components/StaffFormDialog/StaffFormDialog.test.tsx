@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/apiError';
-import type { StaffMember } from '../../api/generated/portal';
+import { problemBody } from '../../test-utils/problems';
+import type { StaffMember } from '../../api/generated';
 import { renderRoute } from '../../test-utils/router';
 import { StaffFormDialog } from '.';
 import { splitSpecialties, toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog';
@@ -91,10 +91,8 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
   it('shows server field errors on the field and other failures as a form error', async () => {
     const onCreate = vi
       .fn()
-      .mockRejectedValueOnce(
-        new ApiError(409, 'CONFLICT', 'Taken', [{ path: 'email', message: 'Email already in use' }]),
-      )
-      .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'Only managers can add staff'))
+      .mockRejectedValueOnce(problemBody(409, 'Taken', [{ path: 'email', message: 'Email already in use' }]))
+      .mockRejectedValueOnce(problemBody(403, 'Only managers can add staff'))
       .mockRejectedValueOnce(new Error('offline'));
     const onClose = vi.fn();
     const { user } = renderRoute(

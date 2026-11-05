@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { errorMessage, fieldErrorsOf } from '../../../../../api/apiError';
-import type { Me } from '../../../../../api/generated/portal';
+import { errorMessage, fieldErrorsOf } from '../../../../../api/problems';
+import type { Me } from '../../../../../api/generated';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../lib/saveBar';
 import { useMutation } from '@tanstack/react-query';
-import { updateMeMutation } from '../../../../../api/generated/portal/@tanstack/react-query.gen';
+import { updateMeMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { updateSessionUser } from '../../../../../auth/store';
 import type { Props, Values, Errors } from './AccountProfileSection.types';
 

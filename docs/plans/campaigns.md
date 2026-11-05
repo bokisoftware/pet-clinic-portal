@@ -22,7 +22,7 @@ its own web UI; sending through a real provider is a change of configuration (se
 - **web**: Campaigns pages for admins and clinic managers and campaign notifications in the bell.
   There is no mail page in the app.
 
-nginx routes `/api/campaigns/` to the service, like `/api/billing/`.
+The gateway routes `/api/campaigns/` to the service, like `/api/billing/`.
 
 ## Who can do what
 

@@ -9,7 +9,8 @@ import { adminUser, managerUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { CampaignDetailPage } from './CampaignDetailPage';
-import { handleGetCampaign, handleGetCampaignStats } from '../../../../api/generated/campaigns/msw.gen';
+import { handleGetCampaign, handleGetCampaignStats } from '../../../../api/generated/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 function renderDetail(id: string, path = '/clinic/campaigns/:campaignId') {
   return renderRoute(<CampaignDetailPage />, {
@@ -96,11 +97,11 @@ describe('CampaignDetailPage', () => {
   });
 
   it('says why the campaign or its numbers could not be loaded', async () => {
-    server.use(handleGetCampaignStats(() => HttpResponse.json({ title: 'Upstream' }, { status: 502 })));
+    server.use(handleGetCampaignStats(() => problem(502, 'Upstream')));
     renderDetail(sentCampaign.id);
     expect(await screen.findByText(/mail service is not answering/)).toBeInTheDocument();
     cleanup();
-    server.use(handleGetCampaign(() => HttpResponse.json({ title: 'Not found' }, { status: 404 })));
+    server.use(handleGetCampaign(() => problem(404, 'Not found')));
     renderDetail(sentCampaign.id);
     expect(await screen.findByText(/This campaign was not found/)).toBeInTheDocument();
   });
