@@ -24,7 +24,7 @@ import { extractRecordsMutation } from '../../../../../api/generated/@tanstack/r
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Props } from './RecordImportSheet.types';
 import { addRecords, extractionOf, importFailure, without } from './RecordImportSheet.helpers';
-import { ACCEPT, MAX_BYTES } from './RecordImportSheet.constants';
+import { ACCEPT } from './RecordImportSheet.constants';
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   const { user } = useAuth();
@@ -52,11 +52,6 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
     setError(null);
     extract.reset();
     if (!next) return;
-    if (next.size > MAX_BYTES) {
-      setFile(null);
-      setError('Larger than 5 MB');
-      return;
-    }
     setFile(next);
   }
 

@@ -63,14 +63,6 @@ describe('PetPhotoButton', () => {
     expect(onError).toHaveBeenLastCalledWith(null);
   });
 
-  it('rejects files larger than 5 MB without uploading', async () => {
-    const onError = vi.fn();
-    const { user } = renderRoute(<PetPhotoButton pet={maxPet} scope="pets" onError={onError} />);
-    await user.upload(screen.getByLabelText('Photo file'), png('big.png', 5 * 1024 * 1024 + 1));
-    expect(onError).toHaveBeenLastCalledWith('Larger than 5 MB');
-    expect(uploads).toEqual([]);
-  });
-
   it('reports the server field message, or the API message without details', async () => {
     server.use(
       handleReplacePetPhoto(() => problem(400, 'Invalid', [{ path: 'file', message: 'Not an image' }])),

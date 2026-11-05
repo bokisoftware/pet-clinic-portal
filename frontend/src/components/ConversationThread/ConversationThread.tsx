@@ -19,7 +19,7 @@ import { StatusDot } from '../StatusDot';
 import { DemoWarning } from '../DemoWarning';
 import { MessageImage } from '../MessageImage';
 import { QuickReplies } from '../QuickReplies';
-import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
+import { PHOTO_TYPES } from '../../lib/photos';
 import { urgencyTone } from '../../lib/status';
 import type { Props } from './ConversationThread.types';
 import { TRIAGE_ACTION } from './ConversationThread.constants';
@@ -47,9 +47,8 @@ export function ConversationThread({
   const draft = useMutation({ ...draftConversationReplyMutation(), meta: NO_REFRESH });
   const photoInput = useRef<HTMLInputElement | null>(null);
   const [body, setBody] = useState('');
-  const [tooLarge, setTooLarge] = useState(false);
   const sending = reply.isPending || photo.isPending;
-  const error = composerError(tooLarge, reply.error, photo.error, draft.error);
+  const error = composerError(reply.error, photo.error, draft.error);
   const end = useRef<HTMLDivElement | null>(null);
   const count = detail.messages.length;
 
@@ -58,7 +57,6 @@ export function ConversationThread({
   }, [count, id]);
 
   function dismiss() {
-    setTooLarge(false);
     reply.reset();
     photo.reset();
     draft.reset();
@@ -75,8 +73,7 @@ export function ConversationThread({
     if (photoInput.current) photoInput.current.value = '';
     if (!file) return;
     dismiss();
-    if (file.size > MAX_PHOTO_BYTES) setTooLarge(true);
-    else photo.mutate({ path: { id }, body: { file } });
+    photo.mutate({ path: { id }, body: { file } });
   }
 
   function requestDraft() {

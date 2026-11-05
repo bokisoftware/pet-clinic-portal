@@ -134,12 +134,14 @@ describe('FileGallery', { timeout: 20_000 }, () => {
     expect(await screen.findAllByTestId('file-tile')).toHaveLength(1);
     expect(screen.queryByTestId('file-delete')).not.toBeInTheDocument();
     const big = new File(['x'], 'huge.png', { type: 'image/png' });
-    Object.defineProperty(big, 'size', { value: 26 * 1024 * 1024 });
+    server.use(handleUploadFile(() => problem(413, 'The file is larger than 25 MB'), { once: true }));
     await user.upload(screen.getByTestId('file-input'), [
       big,
       new File(['ok'], 'paw.png', { type: 'image/png' }),
     ]);
-    expect(await screen.findByTestId('upload-error')).toHaveTextContent('huge.png is larger than 25 MB.');
+    expect(await screen.findByTestId('upload-error')).toHaveTextContent(
+      'huge.png: The file is larger than 25 MB',
+    );
     await waitFor(() => expect(uploads).toHaveLength(1));
     expect(uploads[0]).toBe(`/api/documents/pets/${PET_ID}/files`);
     await user.upload(screen.getByTestId('file-input'), new File(['x'], 'bad.png', { type: 'image/png' }));

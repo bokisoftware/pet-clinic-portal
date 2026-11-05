@@ -344,10 +344,13 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     await user.click(await screen.findByTestId('patient-actions-button'));
     await user.click(await screen.findByTestId('import-records-button'));
     const sheet = await screen.findByTestId('record-import-sheet');
-    const big = new File(['x'], 'big.pdf', { type: 'application/pdf' });
-    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
-    await user.upload(within(sheet).getByTestId('import-file-input'), big);
-    expect(within(sheet).getByTestId('import-error')).toHaveTextContent('Larger than 5 MB');
+    server.use(handleExtractRecords(() => problem(413, 'The file is larger than 5 MB'), { once: true }));
+    await user.upload(
+      within(sheet).getByTestId('import-file-input'),
+      new File(['x'], 'big.pdf', { type: 'application/pdf' }),
+    );
+    await user.click(within(sheet).getByTestId('read-document-button'));
+    expect(await within(sheet).findByTestId('import-error')).toHaveTextContent('larger than 5 MB');
     await user.upload(
       within(sheet).getByTestId('import-file-input'),
       new File(['notes'], 'notes.txt', { type: 'text/plain' }),
@@ -358,15 +361,11 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(screen.queryByTestId('record-import-sheet')).not.toBeInTheDocument());
   });
 
-  it('shows the photo upload error from the server and rejects files over 5 MB', async () => {
+  it('shows the photo upload error from the server and dismisses it', async () => {
     const { user } = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
     const input = await screen.findByTestId('photo-input');
     await user.upload(input, new File(['png'], 'rex.png', { type: 'image/png' }));
     expect(await screen.findByTestId('photo-error')).toHaveTextContent('Not an image');
-    const big = new File(['x'], 'big.png', { type: 'image/png' });
-    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
-    await user.upload(input, big);
-    expect(await screen.findByTestId('photo-error')).toHaveTextContent('Larger than 5 MB');
     await user.click(within(screen.getByTestId('photo-error')).getByRole('button'));
     await waitFor(() => expect(screen.queryByTestId('photo-error')).not.toBeInTheDocument());
   });

@@ -7,7 +7,7 @@ import { errorMessage, fieldErrorsOf } from '../../api/problems';
 import { useMutation } from '@tanstack/react-query';
 import { replacePatientPhoto, replacePetPhoto } from '../../api/generated';
 import { PetAvatar } from '../PetAvatar';
-import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
+import { PHOTO_TYPES } from '../../lib/photos';
 import type { Props } from './PetPhotoButton.types';
 
 export function PetPhotoButton({ pet, scope, onError }: Props) {
@@ -27,10 +27,6 @@ export function PetPhotoButton({ pet, scope, onError }: Props) {
   function onPick(file: File | undefined) {
     if (!file) return;
     onError(null);
-    if (file.size > MAX_PHOTO_BYTES) {
-      onError('Larger than 5 MB');
-      return;
-    }
     upload.mutate(file, {
       onError: (error) => onError(fieldErrorsOf(error)[0]?.message ?? errorMessage(error, 'Upload failed')),
       onSettled: clearInput,

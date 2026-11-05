@@ -224,13 +224,9 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     expect(screen.queryByTestId('photo-error')).not.toBeInTheDocument();
   });
 
-  it('rejects photos over 5 MB locally and shows upload field errors from the server', async () => {
+  it('shows upload field errors from the server', async () => {
     const { user } = renderPet(maxPet.id);
     const input = await screen.findByTestId('photo-input');
-    const big = new File(['x'], 'big.png', { type: 'image/png' });
-    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
-    await user.upload(input, big);
-    expect(await screen.findByTestId('photo-error')).toHaveTextContent('Larger than 5 MB');
     await user.upload(input, new File(['x'], 'small.png', { type: 'image/png' }));
     expect(await screen.findByText('Not an image')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'PUT photo')).toBe(true);

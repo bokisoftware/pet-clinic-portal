@@ -174,13 +174,11 @@ describe('ConversationThread', () => {
     expect(screen.getByTestId('triage-action')).toHaveTextContent('Call the owner');
   });
 
-  it('refuses photos over 5 MB before sending', async () => {
-    let sent = 0;
+  it('shows why the service refused a photo', async () => {
     server.use(
-      handleSendImage(() => {
-        sent++;
-        return HttpResponse.json(photoMessage, { status: 201 });
-      }),
+      handleSendImage(() =>
+        problem(400, 'The file is too large', [{ path: 'file', message: 'Larger than 5 MB' }]),
+      ),
     );
     renderWithProviders(
       <ConversationThread
@@ -191,10 +189,9 @@ describe('ConversationThread', () => {
         canDraft={false}
       />,
     );
-    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.jpg', { type: 'image/jpeg' });
+    const big = new File(['x'], 'big.jpg', { type: 'image/jpeg' });
     await userEvent.upload(screen.getByTestId('photo-input'), big);
-    expect(await screen.findByTestId('composer-error')).toHaveTextContent('larger than 5 MB');
-    expect(sent).toBe(0);
+    expect(await screen.findByTestId('composer-error')).toHaveTextContent('Larger than 5 MB');
   });
 
   it('sends a reply, clears the composer and shows why a send failed', async () => {

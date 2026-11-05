@@ -24,7 +24,7 @@ import { FileTile } from '../FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
 import { LoadingState } from '../LoadingState';
 import type { Props } from './FileGallery.types';
-import { MAX_FILE_BYTES, ACCEPTED_FILES } from './FileGallery.constants';
+import { ACCEPTED_FILES } from './FileGallery.constants';
 import { contentUrl, previewUrl } from './FileGallery.helpers';
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
@@ -59,10 +59,6 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
     const problems: string[] = [];
     setErrors([]);
     for (const file of chosen) {
-      if (file.size > MAX_FILE_BYTES) {
-        problems.push(`${file.name} is larger than 25 MB.`);
-        continue;
-      }
       try {
         await upload.mutateAsync({
           path: { pet_id: scope.petId },
