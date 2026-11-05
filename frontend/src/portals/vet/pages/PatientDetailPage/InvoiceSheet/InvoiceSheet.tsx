@@ -13,8 +13,10 @@ import { InvoiceView } from '../../../components/InvoiceView';
 import { PdfButton } from '../../../../../components/PdfButton';
 import { usePhone } from '../../../../../lib/usePhone';
 import { useQuery } from '@tanstack/react-query';
-import { getInvoiceOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import { getInvoicePdf } from '../../../../../api/generated';
+import {
+  getInvoiceOptions,
+  getInvoicePdfOptions,
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './InvoiceSheet.types';
 
 export function InvoiceSheet({ invoiceId, onClose }: Props) {
@@ -49,7 +51,7 @@ export function InvoiceSheet({ invoiceId, onClose }: Props) {
             label="PDF"
             title={`Invoice ${invoice.data.number}`}
             filename={`invoice-${invoice.data.number}.pdf`}
-            load={async () => (await getInvoicePdf({ path: { invoice_id: invoiceId } })).data}
+            pdf={getInvoicePdfOptions({ path: { invoice_id: invoiceId } })}
             testId="invoice-pdf-button"
           />
         )}

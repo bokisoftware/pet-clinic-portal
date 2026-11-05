@@ -1,5 +1,5 @@
 import './FileViewerDialog.css';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -16,37 +16,15 @@ import { cssVars } from '../../lib/cssVars';
 import { ErrorState } from '../ErrorState';
 import { usePhone } from '../../lib/usePhone';
 import type { Props } from './FileViewerDialog.types';
-import { ZOOMS } from './FileViewerDialog.constants';
+import { ACTUAL_SIZE_STEP, ZOOMS } from './FileViewerDialog.constants';
+import { errorMessage } from '../../api/problems';
+import { useObjectUrl } from '../../lib/useObjectUrl';
 
-export function FileViewerDialog({ open, title, subtitle, kind, load, filename, onClose }: Props) {
+export function FileViewerDialog({ open, title, subtitle, kind, content, filename, onClose }: Props) {
   const phone = usePhone();
-  const [url, setUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [zoom, setZoom] = useState(2);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!open) return;
-    let current = true;
-    let created: string | null = null;
-    setUrl(null);
-    setFailed(false);
-    setZoom(2);
-    load().then(
-      (loaded) => {
-        created = loaded;
-        if (current) setUrl(loaded);
-        else URL.revokeObjectURL(loaded);
-      },
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-      if (created) URL.revokeObjectURL(created);
-    };
-  }, [open, load, attempt]);
-
-  const zoomRef = cssVars({ '--zoom': String(ZOOMS[zoom]) });
+  const url = useObjectUrl(content.data);
+  const [zoomStep, setZoomStep] = useState(ACTUAL_SIZE_STEP);
+  const zoomRef = cssVars({ '--zoom': String(ZOOMS[zoomStep]) });
 
   return (
     <Dialog
@@ -76,8 +54,8 @@ export function FileViewerDialog({ open, title, subtitle, kind, load, filename, 
                 <span>
                   <IconButton
                     aria-label="Zoom out"
-                    disabled={zoom === 0}
-                    onClick={() => setZoom((z) => z - 1)}
+                    disabled={zoomStep === 0}
+                    onClick={() => setZoomStep((step) => step - 1)}
                   >
                     <ZoomOutIcon />
                   </IconButton>
@@ -87,8 +65,8 @@ export function FileViewerDialog({ open, title, subtitle, kind, load, filename, 
                 <span>
                   <IconButton
                     aria-label="Zoom in"
-                    disabled={zoom === ZOOMS.length - 1}
-                    onClick={() => setZoom((z) => z + 1)}
+                    disabled={zoomStep === ZOOMS.length - 1}
+                    onClick={() => setZoomStep((step) => step + 1)}
                     data-testid="zoom-in"
                   >
                     <ZoomInIcon />
@@ -113,9 +91,12 @@ export function FileViewerDialog({ open, title, subtitle, kind, load, filename, 
         </Stack>
       </Stack>
       <Box className="stage" ref={zoomRef}>
-        {!url && !failed && <Skeleton variant="rectangular" className="loading" />}
-        {failed && (
-          <ErrorState message="This file could not be opened." onRetry={() => setAttempt((n) => n + 1)} />
+        {!url && !content.isError && <Skeleton variant="rectangular" className="loading" />}
+        {content.isError && (
+          <ErrorState
+            message={errorMessage(content.error, 'This file could not be opened.')}
+            onRetry={() => void content.refetch()}
+          />
         )}
         {url && kind === 'image' && <Box component="img" src={url} alt={title} className="image" />}
         {url && kind === 'pdf' && <Box component="iframe" src={url} title={title} className="pdf" />}

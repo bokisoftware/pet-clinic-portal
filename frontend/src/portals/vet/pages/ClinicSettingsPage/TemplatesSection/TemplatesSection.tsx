@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/EditOutlined';
-import { type TemplateResponse, previewTemplatePdf } from '../../../../../api/generated';
+import type { TemplateResponse } from '../../../../../api/generated';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { EmptyState } from '../../../../../components/EmptyState';
 import { ErrorState } from '../../../../../components/ErrorState';
@@ -23,6 +23,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   deleteTemplateMutation,
   listTemplatesOptions,
+  previewTemplatePdfOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './TemplatesSection.types';
 import { KIND_LABEL } from './TemplatesSection.constants';
@@ -84,7 +85,7 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
                   label="Preview"
                   title={`Preview: ${template.name}`}
                   filename={`${template.name}.pdf`}
-                  load={async () => (await previewTemplatePdf({ path: { template_id: template.id } })).data}
+                  pdf={previewTemplatePdfOptions({ path: { template_id: template.id } })}
                   testId="template-preview-button"
                 />
                 {canEdit && (

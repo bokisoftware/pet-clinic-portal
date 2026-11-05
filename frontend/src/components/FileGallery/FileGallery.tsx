@@ -1,5 +1,5 @@
 import './FileGallery.css';
-import { useCallback, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -13,6 +13,8 @@ import { isProblem } from '../../api/problems';
 import type { FileResponse } from '../../api/generated';
 import {
   deleteFileMutation,
+  getFileContentOptions,
+  getFilePreviewOptions,
   listAppointmentFilesOptions,
   listPetFilesOptions,
   uploadFileMutation,
@@ -25,7 +27,9 @@ import { FileViewerDialog } from '../FileViewerDialog';
 import { LoadingState } from '../LoadingState';
 import type { Props } from './FileGallery.types';
 import { ACCEPTED_FILES } from './FileGallery.constants';
-import { contentUrl, previewUrl } from './FileGallery.helpers';
+import { dicomSubtitle } from './FileGallery.helpers';
+import { MANUAL_REFRESH } from '../../api/queryClient';
+import { useSheetFor } from '../../lib/useSheet';
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
   const petFiles = useQuery({
@@ -41,17 +45,23 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
   const remove = useMutation(deleteFileMutation());
   const input = useRef<HTMLInputElement | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
-  const [viewing, setViewing] = useState<FileResponse | null>(null);
+  const viewer = useSheetFor<FileResponse>();
+  const viewing = viewer.value;
+  const fileId = { path: { file_id: viewing?.id ?? '' } };
+  const usesPreview = viewing !== null && viewing.kind !== 'pdf' && viewing.hasPreview;
+  const preview = useQuery({
+    ...getFilePreviewOptions(fileId),
+    enabled: viewer.open && usesPreview,
+    staleTime: Infinity,
+    meta: MANUAL_REFRESH,
+  });
+  const original = useQuery({
+    ...getFileContentOptions(fileId),
+    enabled: viewer.open && viewing !== null && !usesPreview,
+    staleTime: Infinity,
+    meta: MANUAL_REFRESH,
+  });
   const [deleting, setDeleting] = useState<FileResponse | null>(null);
-  const loadViewing = useCallback(
-    () =>
-      viewing
-        ? viewing.kind === 'pdf'
-          ? contentUrl(viewing.id)
-          : previewUrl(viewing)
-        : Promise.reject(new Error('none')),
-    [viewing],
-  );
 
   async function onChoose(event: ChangeEvent<HTMLInputElement>) {
     const chosen = [...(event.target.files ?? [])];
@@ -122,26 +132,21 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
             <FileTile
               key={file.id}
               file={file}
-              onOpen={() => setViewing(file)}
+              onOpen={() => viewer.show(file)}
               onDelete={canDelete(file) ? () => setDeleting(file) : undefined}
             />
           ))}
         </Box>
       )}
       <FileViewerDialog
-        open={viewing !== null}
+        key={viewer.key}
+        open={viewer.open}
         title={viewing?.title ?? ''}
-        subtitle={
-          viewing?.dicom
-            ? [viewing.dicom.modality, viewing.dicom.bodyPart, viewing.dicom.studyDate]
-                .filter(Boolean)
-                .join(' · ')
-            : undefined
-        }
+        subtitle={viewing ? dicomSubtitle(viewing) : undefined}
         kind={viewing?.kind === 'pdf' ? 'pdf' : 'image'}
-        load={loadViewing}
+        content={usesPreview ? preview : original}
         filename={viewing?.filename ?? 'file'}
-        onClose={() => setViewing(null)}
+        onClose={viewer.hide}
       />
       <ConfirmDialog
         open={deleting !== null}

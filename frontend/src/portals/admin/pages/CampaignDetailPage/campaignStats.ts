@@ -1,5 +1,5 @@
 import { appOrigin } from '../../../../app/paths';
-import type { CampaignResponse, CampaignStats } from '../../../../api/generated';
+import type { CampaignResponse, CampaignStats, TimelinePoint } from '../../../../api/generated';
 import type { BarSeries } from '../../components/BarChart/BarChart.types';
 import type { RankedItem } from '../../components/RankedBars/RankedBars.types';
 import { dateTimeFormat } from '../../../../lib/regional';
@@ -89,11 +89,7 @@ export function timelineOf(stats: CampaignStats, channels: CampaignResponse['cha
     const at = new Date(point.at);
     const next = points[index + 1];
     const previous = points[index - 1];
-    const gap = next
-      ? new Date(next.at).getTime() - at.getTime()
-      : previous
-        ? at.getTime() - new Date(previous.at).getTime()
-        : HOUR_MS;
+    const gap = gapAround(at, next, previous);
     let label = (gap <= HOUR_MS ? hourly : daily).format(at);
     while (seen.has(label)) label = `${label} `;
     seen.add(label);
@@ -127,4 +123,10 @@ export function timelineOf(stats: CampaignStats, channels: CampaignResponse['cha
 
 export function hasActivity(stats: CampaignStats): boolean {
   return stats.timeline.some((p) => p.opened + p.clicked + p.read > 0);
+}
+
+function gapAround(at: Date, next: TimelinePoint | undefined, previous: TimelinePoint | undefined): number {
+  if (next) return new Date(next.at).getTime() - at.getTime();
+  if (previous) return at.getTime() - new Date(previous.at).getTime();
+  return HOUR_MS;
 }

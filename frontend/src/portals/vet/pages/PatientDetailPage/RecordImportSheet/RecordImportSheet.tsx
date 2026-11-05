@@ -23,7 +23,7 @@ import { useMutation } from '@tanstack/react-query';
 import { extractRecordsMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Props } from './RecordImportSheet.types';
-import { addRecords, extractionOf, importFailure, without } from './RecordImportSheet.helpers';
+import { addRecords, extractionOf, importFailure, submitLabelOf, without } from './RecordImportSheet.helpers';
 import { ACCEPT } from './RecordImportSheet.constants';
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
@@ -98,7 +98,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       title="Import records"
       onClose={onClose}
       onSubmit={submit}
-      submitLabel={extraction ? 'Add selected' : extract.isPending ? 'Reading' : 'Read document'}
+      submitLabel={submitLabelOf(extraction !== null, extract.isPending)}
       submitting={busy || (extraction !== null && selected.size === 0)}
       submitTestId={extraction ? 'add-selected-records-button' : 'read-document-button'}
       testId="record-import-sheet"

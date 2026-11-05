@@ -1,4 +1,5 @@
 import './TeamSection.css';
+import { memberLabel, memberTone } from './TeamSection.helpers';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -157,10 +158,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
                 <Typography variant="caption" className="email">
                   {m.email}
                 </Typography>
-                <StatusDot
-                  label={m.isManager ? 'manager' : m.isActive ? 'active' : 'inactive'}
-                  tone={m.isActive ? (m.isManager ? 'primary' : 'success') : 'neutral'}
-                />
+                <StatusDot label={memberLabel(m)} tone={memberTone(m)} />
               </Stack>
               {columns.find((c) => c.key === 'actions')?.render(m)}
             </Stack>

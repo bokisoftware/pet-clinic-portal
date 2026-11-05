@@ -15,8 +15,11 @@ import { invoiceLabel, invoiceTone } from '../../lib/invoices';
 import { InvoiceLines } from './InvoiceLines';
 import { PayDialog } from './PayDialog';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getInvoiceOptions, payInvoiceMutation } from '../../../../api/generated/@tanstack/react-query.gen';
-import { getInvoicePdf } from '../../../../api/generated';
+import {
+  getInvoiceOptions,
+  getInvoicePdfOptions,
+  payInvoiceMutation,
+} from '../../../../api/generated/@tanstack/react-query.gen';
 import { ownerPath } from '../../../../app/paths';
 
 export function InvoiceDetailPage() {
@@ -81,7 +84,7 @@ export function InvoiceDetailPage() {
                   label="PDF"
                   title={`Invoice ${invoice.data.number}`}
                   filename={`invoice-${invoice.data.number}.pdf`}
-                  load={async () => (await getInvoicePdf({ path: { invoice_id: invoiceId } })).data}
+                  pdf={getInvoicePdfOptions({ path: { invoice_id: invoiceId } })}
                   testId="invoice-pdf-button"
                 />
                 {invoice.data.status === 'issued' && (

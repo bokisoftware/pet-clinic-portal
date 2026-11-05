@@ -14,7 +14,7 @@ import TextField from '@mui/material/TextField';
 import { Link as RouterLink, useParams } from 'react-router';
 import { errorMessage } from '../../../../api/problems';
 import { formatDateTime, formatTime } from '../../../../lib/format';
-import { type Appointment, getVisitReportPdf } from '../../../../api/generated';
+import type { Appointment } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -41,6 +41,7 @@ import {
   getAppointmentOptions,
   getPatientOptions,
   markAppointmentNoShowMutation,
+  getVisitReportPdfOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { tabsFor } from './AppointmentPage.helpers';
 import { vetPath } from '../../../../app/paths';
@@ -179,7 +180,7 @@ export function AppointmentPage() {
                     label="Visit report"
                     title={`Visit report: ${a.petName}`}
                     filename={`visit-report-${a.petName.toLowerCase()}.pdf`}
-                    load={async () => (await getVisitReportPdf({ path: { appointment_id: a.id } })).data}
+                    pdf={getVisitReportPdfOptions({ path: { appointment_id: a.id } })}
                     testId="visit-report-button"
                   />
                 )}

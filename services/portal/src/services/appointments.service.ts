@@ -642,6 +642,11 @@ export function weightTrend(records: RecordRow[]): Brief['lastWeight'] {
   if (!previous || !('kg' in previous.data))
     return { kg: last.data.kg, occurredAt: last.occurredAt, trend: null, deltaKg: null };
   const delta = Math.round((last.data.kg - previous.data.kg) * 10) / 10;
-  const trend = Math.abs(delta) < 0.1 ? 'stable' : delta > 0 ? 'up' : 'down';
+  const trend = trendOf(delta);
   return { kg: last.data.kg, occurredAt: last.occurredAt, trend, deltaKg: delta };
+}
+
+function trendOf(delta: number): 'stable' | 'up' | 'down' {
+  if (Math.abs(delta) < 0.1) return 'stable';
+  return delta > 0 ? 'up' : 'down';
 }

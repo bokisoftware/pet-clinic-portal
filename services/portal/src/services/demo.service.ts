@@ -44,8 +44,7 @@ export type SandboxEvent = {
 };
 
 function toSandboxEvent(event: OutboxSummary): SandboxEvent {
-  const status: SandboxEventStatus =
-    event.publishedAt !== null ? 'published' : event.deadAt !== null ? 'failed' : 'pending';
+  const status = sandboxStatus(event);
   return {
     id: event.id,
     type: event.type,
@@ -173,4 +172,9 @@ export class DemoService {
       throw new DemoSessionEndedError();
     return view;
   }
+}
+
+function sandboxStatus(event: OutboxSummary): SandboxEventStatus {
+  if (event.publishedAt !== null) return 'published';
+  return event.deadAt !== null ? 'failed' : 'pending';
 }

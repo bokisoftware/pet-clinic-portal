@@ -3,7 +3,6 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useParams } from 'react-router';
-import { formatDateTime } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -36,7 +35,7 @@ import {
   getCampaignStatsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { NOT_SENT, LIVE_STATS_MS } from './CampaignDetailPage.constants';
-import { count } from './CampaignDetailPage.helpers';
+import { count, notYet, whenLabel } from './CampaignDetailPage.helpers';
 
 export function CampaignDetailPage() {
   const { campaignId = '' } = useParams();
@@ -73,11 +72,7 @@ export function CampaignDetailPage() {
   }
 
   const sent = data.status === 'sending' || data.status === 'sent';
-  const when = data.sentAt
-    ? `Sent ${formatDateTime(data.sentAt)}`
-    : data.scheduledAt
-      ? `Scheduled for ${formatDateTime(data.scheduledAt)}`
-      : `Last changed ${formatDateTime(data.updatedAt)}`;
+  const when = whenLabel(data);
   const s = stats.data;
   const funnel = s ? funnelOf(s) : null;
   const rates = s ? rateItems(s, data) : [];
@@ -176,7 +171,7 @@ export function CampaignDetailPage() {
             figure="campaign-links"
             title="Clicks per link"
             highlighted={false}
-            empty={links.length === 0 ? (sent ? 'No clicks yet.' : NOT_SENT) : null}
+            empty={links.length > 0 ? null : notYet(sent, 'No clicks yet.')}
             table={{
               columns: ['Link', 'Clicks', 'People'],
               rows: s.links.map((link) => ({
@@ -198,7 +193,7 @@ export function CampaignDetailPage() {
             aside="Hourly for the first two days, then daily"
             highlighted={false}
             wide
-            empty={hasActivity(s) ? null : sent ? 'No opens or clicks yet.' : NOT_SENT}
+            empty={hasActivity(s) ? null : notYet(sent, 'No opens or clicks yet.')}
             table={{
               columns: ['Time', ...timeline.series.map((series) => series.label)],
               rows: timeline.categories.map((category, index) => ({

@@ -221,6 +221,7 @@ export type SandboxEntry = Static<typeof SandboxEntry>;
 export type GeneratedConversation = Static<typeof Conversation>;
 export type GeneratedAssistantChat = Static<typeof AssistantChat>;
 type RowData = Omit<SandboxData, 'anchor' | 'pool' | 'conversations' | 'assistantChats'>;
+type SeededStatus = GeneratedData['appointments'][number]['status'];
 
 export type GeneratedRows = {
   clinics: NewClinic[];
@@ -309,7 +310,9 @@ function shiftedRows(
     const span = { startsAt, endsAt: addMinutes(startsAt, a.minutes) };
     const isFuture = a.status === 'requested' || a.status === 'confirmed';
     const inProgress = isFuture && span.startsAt <= now && span.endsAt > now;
-    const status = isFuture && span.endsAt <= now ? passedStatus(a.id) : inProgress ? 'confirmed' : a.status;
+    const status = seededStatus(a.status, isFuture && span.endsAt <= now, inProgress, () =>
+      passedStatus(a.id),
+    );
     if ((fixedByVet.get(a.vetUserId) ?? []).some((fixed) => overlaps(fixed, span))) continue;
     const bookedAt = at(a.clinicId, a.bookedDate, a.bookedTime);
     appointments.push({
@@ -377,4 +380,14 @@ function shiftedRows(
         data: shiftRecordData(r.data, shift),
       })),
   };
+}
+
+function seededStatus(
+  planned: SeededStatus,
+  passed: boolean,
+  inProgress: boolean,
+  whenPassed: () => SeededStatus,
+): SeededStatus {
+  if (passed) return whenPassed();
+  return inProgress ? 'confirmed' : planned;
 }

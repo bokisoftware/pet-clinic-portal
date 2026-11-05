@@ -28,7 +28,7 @@ import { articleValuesOf, toArticleInput } from '../article';
 import type { ArticleFormValues } from '../article.types';
 import { ArticleBodyEditor } from '../ArticleBodyEditor';
 import { ArticleDetails } from '../ArticleDetails';
-import { isFieldPath } from './ArticleEditor.helpers';
+import { isFieldPath, saveLabel } from './ArticleEditor.helpers';
 import type { Props } from './ArticleEditor.types';
 
 export function ArticleEditor({ article, clinics }: Props) {
@@ -110,7 +110,7 @@ export function ArticleEditor({ article, clinics }: Props) {
               disabled={saving || (!isNew && !isDirty)}
               data-testid="save-article-button"
             >
-              {isNew ? 'Create article' : saving ? 'Saving' : 'Save'}
+              {saveLabel(isNew, saving)}
             </Button>
           }
         />

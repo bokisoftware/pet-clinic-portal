@@ -502,7 +502,7 @@ export function ruleFindings(dashboard: Dashboard, figures: FigureFacts[]): Insi
   const fromKpis = dashboard.kpis
     .filter((k) => k.change !== null && facts.has(k.id))
     .map((k) => {
-      const direction = k.change === 0 ? 'unchanged' : (k.change ?? 0) > 0 ? 'up' : 'down';
+      const direction = changeDirection(k.change ?? 0);
       return {
         headline: `${k.label} ${direction}`,
         text: `${k.label}: ${facts.get(k.id) ?? ''}`,
@@ -677,4 +677,9 @@ export class AnalyticsService {
       throw new ValidationError('Unknown clinic', [{ path: 'clinicId', message: 'No clinic with this id' }]);
     return clinic;
   }
+}
+
+function changeDirection(change: number): 'unchanged' | 'up' | 'down' {
+  if (change === 0) return 'unchanged';
+  return change > 0 ? 'up' : 'down';
 }

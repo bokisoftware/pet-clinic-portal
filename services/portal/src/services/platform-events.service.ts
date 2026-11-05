@@ -65,6 +65,8 @@ export type PlatformEventOutcome = 'handled' | 'duplicate' | 'stale' | 'ignored'
 
 export const NOTIFY_WITHIN_MS = 7 * DAY_MS;
 
+type EventHandler = (data: unknown) => Promise<Notice | PlatformEventOutcome>;
+
 export class PlatformEventsService {
   constructor(
     private readonly notifications: NotificationsService,
@@ -77,6 +79,13 @@ export class PlatformEventsService {
     private readonly users: Pick<UsersRepo, 'findById'>,
   ) {}
 
+  private readonly handlers = new Map<string, EventHandler>([
+    ['petportal.invoice.issued.v1', (data) => this.invoiceIssued(data)],
+    ['petportal.insight.weight_anomaly.v1', (data) => this.weightAnomaly(data)],
+    ['petportal.insight.no_show_risk.v1', (data) => this.noShowRisk(data)],
+    ['petportal.campaign.message.v1', (data) => this.campaignMessage(data)],
+  ]);
+
   async handle(raw: string): Promise<PlatformEventOutcome> {
     let parsed: unknown;
     try {
@@ -86,23 +95,12 @@ export class PlatformEventsService {
     }
     if (!Value.Check(Envelope, parsed)) return 'invalid';
     const event = parsed;
-    const known =
-      event.type === 'petportal.invoice.issued.v1' ||
-      event.type === 'petportal.insight.weight_anomaly.v1' ||
-      event.type === 'petportal.insight.no_show_risk.v1' ||
-      event.type === 'petportal.campaign.message.v1';
-    if (!known) return 'ignored';
+    const handler = this.handlers.get(event.type);
+    if (!handler) return 'ignored';
     const at = Date.parse(event.time);
     if (Number.isNaN(at) || this.clock.now().getTime() - at > NOTIFY_WITHIN_MS) return 'stale';
 
-    const notification =
-      event.type === 'petportal.invoice.issued.v1'
-        ? await this.invoiceIssued(event.data)
-        : event.type === 'petportal.insight.weight_anomaly.v1'
-          ? await this.weightAnomaly(event.data)
-          : event.type === 'petportal.insight.no_show_risk.v1'
-            ? await this.noShowRisk(event.data)
-            : await this.campaignMessage(event.data);
+    const notification = await handler(event.data);
     if (typeof notification === 'string') return notification;
     const created = await this.notifications.deliver({ ...notification, dedupeKey: `event:${event.id}` });
     await this.consumed.markConsumed(event.id, event.type);

@@ -18,7 +18,7 @@ import {
   saveLetterheadMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
-import { toObjectUrl } from '../../../../../lib/objectUrl';
+import { useObjectUrl } from '../../../../../lib/useObjectUrl';
 import type { Values, Props } from './LetterheadSection.types';
 import { DEFAULT_ACCENT, FIELDS } from './LetterheadSection.constants';
 import { isAccent, letterheadField, toLetterheadBody, toValues } from './LetterheadSection.helpers';
@@ -33,8 +33,8 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     ...getLetterheadLogoOptions({ path }),
     enabled: letterhead.hasLogo,
     meta: MANUAL_REFRESH,
-    select: toObjectUrl,
   });
+  const logoUrl = useObjectUrl(logo.data);
   const form = useForm<Values>({
     values: toValues(letterhead),
     resetOptions: { keepDirtyValues: true },
@@ -59,7 +59,7 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
       {!canEdit && <Alert severity="info">Only a clinic manager can change these.</Alert>}
       <Stack direction="row" className="logo-row">
         <Box className="logo" data-testid="letterhead-logo">
-          {logo.data ? <Box component="img" src={logo.data} alt="Clinic logo" /> : <ImageIcon />}
+          {logoUrl ? <Box component="img" src={logoUrl} alt="Clinic logo" /> : <ImageIcon />}
         </Box>
         <Button
           variant="outlined"

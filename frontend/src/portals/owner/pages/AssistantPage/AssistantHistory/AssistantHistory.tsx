@@ -51,15 +51,16 @@ export function AssistantHistory({
         New chat
       </Button>
       <Stack component="nav" aria-label="Past chats" className="groups">
-        {failed ? (
-          <ErrorState message="Your chats could not be loaded." onRetry={onRetry} />
-        ) : conversations === undefined ? (
-          <LoadingState label="Loading chats" />
-        ) : conversations.length === 0 ? (
+        {failed && <ErrorState message="Your chats could not be loaded." onRetry={onRetry} />}
+        {!failed && conversations === undefined && <LoadingState label="Loading chats" />}
+        {!failed && conversations?.length === 0 && (
           <Typography variant="body2" className="empty" data-testid="assistant-history-empty">
             No chats yet
           </Typography>
-        ) : (
+        )}
+        {!failed &&
+          conversations !== undefined &&
+          conversations.length > 0 &&
           groupByAge(conversations).map((group) => (
             <List
               key={group.label}
@@ -107,8 +108,7 @@ export function AssistantHistory({
                 </ListItem>
               ))}
             </List>
-          ))
-        )}
+          ))}
       </Stack>
       <Menu
         anchorEl={menu?.anchor ?? null}

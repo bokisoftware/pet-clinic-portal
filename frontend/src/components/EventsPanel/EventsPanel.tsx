@@ -39,16 +39,17 @@ export function EventsPanel({ open, onClose }: Props) {
         Every change in your demo clinic writes an event to the outbox in the same transaction. A relay
         publishes it to Kafka, where billing and insights pick it up. This list refreshes by itself.
       </Typography>
-      {events.isPending ? (
-        <LoadingState />
-      ) : events.isError ? (
+      {events.isPending && <LoadingState />}
+      {events.isError && (
         <ErrorState message="The events could not be loaded." onRetry={() => void events.refetch()} />
-      ) : events.data.length === 0 ? (
+      )}
+      {events.data?.length === 0 && (
         <EmptyState
           message="No events yet. Book a visit or send a message, then look again."
           testId="events-empty"
         />
-      ) : (
+      )}
+      {events.data && events.data.length > 0 && (
         <List disablePadding className="events" data-testid="events-list">
           {events.data.map((event) => (
             <ListItem key={event.id} disableGutters className="event" data-testid="event-row">

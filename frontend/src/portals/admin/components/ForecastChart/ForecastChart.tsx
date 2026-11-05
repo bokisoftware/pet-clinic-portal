@@ -8,7 +8,7 @@ import { useElementWidth } from '../../charts/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
 import type { Props } from './ForecastChart.types';
 import { LONG_FORMAT } from './ForecastChart.constants';
-import { dayLabel, round } from './ForecastChart.helpers';
+import { dayCaption, dayLabel, round } from './ForecastChart.helpers';
 
 export function ForecastChart({ actuals, forecast, testId }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
@@ -85,13 +85,7 @@ export function ForecastChart({ actuals, forecast, testId }: Props) {
                   title={
                     <Stack>
                       <Typography variant="caption">{dayLabel(date, LONG_FORMAT)}</Typography>
-                      <Typography variant="caption">
-                        {actual
-                          ? `${actual.count} appointments`
-                          : predicted
-                            ? `Expected ${round(predicted.expected)} (${round(predicted.lower)}–${round(predicted.upper)})`
-                            : ''}
-                      </Typography>
+                      <Typography variant="caption">{dayCaption(actual, predicted)}</Typography>
                     </Stack>
                   }
                 >

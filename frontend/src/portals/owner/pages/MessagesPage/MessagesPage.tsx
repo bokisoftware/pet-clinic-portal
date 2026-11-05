@@ -42,20 +42,27 @@ export function MessagesPage() {
     conversation.assignedVet ? `${conversation.assignedVet.displayName} · ${clinicName}` : clinicName;
 
   const thread =
-    selectedId === undefined ? null : detail.isPending ? (
-      <LoadingState label="Loading conversation" />
-    ) : detail.isError ? (
-      <ErrorState message="This conversation could not be loaded." onRetry={() => void detail.refetch()} />
-    ) : (
-      <ConversationThread
-        key={detail.data.conversation.id}
-        detail={detail.data}
-        viewerIsClinic={false}
-        subtitle={counterpartOf(detail.data.conversation)}
-        back={phone ? { to: ownerPath.messages(clinicSlug), label: 'Messages' } : undefined}
-        canSendPhotos
-        canDraft={false}
-      />
+    selectedId === undefined ? null : (
+      <>
+        {detail.isPending && <LoadingState label="Loading conversation" />}
+        {detail.isError && (
+          <ErrorState
+            message="This conversation could not be loaded."
+            onRetry={() => void detail.refetch()}
+          />
+        )}
+        {detail.data && !detail.isError && (
+          <ConversationThread
+            key={detail.data.conversation.id}
+            detail={detail.data}
+            viewerIsClinic={false}
+            subtitle={counterpartOf(detail.data.conversation)}
+            back={phone ? { to: ownerPath.messages(clinicSlug), label: 'Messages' } : undefined}
+            canSendPhotos
+            canDraft={false}
+          />
+        )}
+      </>
     );
 
   return (

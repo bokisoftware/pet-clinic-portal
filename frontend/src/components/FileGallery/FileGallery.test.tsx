@@ -171,11 +171,11 @@ describe('FileGallery', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when a file cannot be opened', async () => {
-    server.use(handleGetFilePreview(() => problem(500, 'x')));
+    server.use(handleGetFilePreview(() => problem(503, 'The preview service is not answering')));
     const { user } = renderRoute(<FileGallery scope={{ petId: PET_ID }} canDelete={() => true} />);
     const tiles = await screen.findAllByTestId('file-tile');
     await user.click(within(tiles[0]!).getByTestId('file-open'));
-    expect(await screen.findByText('This file could not be opened.')).toBeInTheDocument();
+    expect(await screen.findByText('The preview service is not answering')).toBeInTheDocument();
     server.use(handleGetFilePreview(png));
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('img', { name: 'Thorax' })).toBeInTheDocument();

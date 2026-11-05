@@ -55,3 +55,8 @@ export function importFailure(error: unknown): string {
   const reason = errorMessage(error.reason, 'Saving failed.');
   return error.added > 0 ? `${error.added} added. The next one failed: ${reason}` : reason;
 }
+
+export function submitLabelOf(extracted: boolean, reading: boolean): string {
+  if (extracted) return 'Add selected';
+  return reading ? 'Reading' : 'Read document';
+}

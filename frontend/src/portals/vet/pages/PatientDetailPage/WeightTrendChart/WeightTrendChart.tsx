@@ -10,7 +10,7 @@ import { StatusDot } from '../../../../../components/StatusDot';
 import { cssVars } from '../../../../../lib/cssVars';
 import type { Props, PlotPoint, WeightPoint } from './WeightTrendChart.types';
 import { HEIGHT, PAD, DAYS_PER_MONTH, VERDICT_LABEL } from './WeightTrendChart.constants';
-import { formatSlope, formatDay, formatMonth, niceStep } from './WeightTrendChart.helpers';
+import { formatSlope, formatDay, formatMonth, niceStep, tickAnchor } from './WeightTrendChart.helpers';
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -137,7 +137,7 @@ export function WeightTrendChart({ trend }: Props) {
                 className="tick"
                 x={x(time)}
                 y={HEIGHT - 8}
-                textAnchor={index === 0 ? 'start' : index === timeTicks.length - 1 ? 'end' : 'middle'}
+                textAnchor={tickAnchor(index, timeTicks.length)}
               >
                 {formatMonth(time)}
               </text>

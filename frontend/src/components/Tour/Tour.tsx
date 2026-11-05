@@ -163,9 +163,8 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
           })}
         />
       )}
-      {docked ? (
-        <div className="tour-dock">{content}</div>
-      ) : anchor ? (
+      {docked && <div className="tour-dock">{content}</div>}
+      {!docked && anchor && (
         <Popper
           open
           anchorEl={anchor}
@@ -181,9 +180,8 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
           <span className="tour-arrow" ref={setArrow} />
           {content}
         </Popper>
-      ) : (
-        <div className="tour-centre">{content}</div>
       )}
+      {!docked && !anchor && <div className="tour-centre">{content}</div>}
     </div>
   );
 }

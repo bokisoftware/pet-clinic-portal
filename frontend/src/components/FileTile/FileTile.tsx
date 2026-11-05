@@ -12,7 +12,7 @@ import { formatDate } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { getFileThumbnailOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
-import { toObjectUrl } from '../../lib/objectUrl';
+import { useObjectUrl } from '../../lib/useObjectUrl';
 import type { Props } from './FileTile.types';
 import { describe } from './FileTile.helpers';
 
@@ -22,8 +22,8 @@ export function FileTile({ file, onOpen, onDelete }: Props) {
     enabled: file.hasPreview,
     staleTime: Infinity,
     meta: MANUAL_REFRESH,
-    select: toObjectUrl,
   });
+  const thumbnailUrl = useObjectUrl(thumbnail.data);
   return (
     <Stack className="file-tile" data-testid="file-tile" data-kind={file.kind}>
       <ButtonBase
@@ -32,8 +32,8 @@ export function FileTile({ file, onOpen, onDelete }: Props) {
         aria-label={`Open ${file.title}`}
         data-testid="file-open"
       >
-        {thumbnail.data ? (
-          <Box component="img" src={thumbnail.data} alt="" className="image" />
+        {thumbnailUrl ? (
+          <Box component="img" src={thumbnailUrl} alt="" className="image" />
         ) : (
           <Box className="placeholder">{file.kind === 'pdf' ? <PdfIcon /> : <ScanIcon />}</Box>
         )}

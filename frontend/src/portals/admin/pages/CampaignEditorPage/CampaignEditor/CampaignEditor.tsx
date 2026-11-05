@@ -33,7 +33,7 @@ import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { FormSheet } from '../../../../../components/FormSheet';
 import { PageHeader } from '../../../../../components/PageHeader';
 import { campaignErrorMessage, campaignsBase, isEditable } from '../../../../../lib/campaigns';
-import { toShortId, toUuid } from '../../../../../lib/ids';
+import { toShortId } from '../../../../../lib/ids';
 import { useDebouncedValue } from '../../../../../lib/useDebouncedValue';
 import { useLeaveGuard } from '../../../../../lib/useLeaveGuard';
 import { usePhone } from '../../../../../lib/usePhone';
@@ -65,7 +65,14 @@ import { RecipientsCard } from '../RecipientsCard';
 import { SendPanel } from '../SendPanel';
 import type { SendMode } from '../SendPanel/SendPanel.types';
 import { AUDIENCE_FIELDS, AUDIENCE_SYNC_MS, EVERYONE_KEY } from './CampaignEditor.constants';
-import { audienceQuery, errorKeyOf, sendMessage, testNotice } from './CampaignEditor.helpers';
+import {
+  audienceQuery,
+  errorKeyOf,
+  initialClinicOf,
+  saveLabelOf,
+  sendMessage,
+  testNotice,
+} from './CampaignEditor.helpers';
 import { noticeOf } from '../../../../../lib/navigationNotice';
 import type { Props, TextFieldName } from './CampaignEditor.types';
 
@@ -102,7 +109,7 @@ export function CampaignEditor({ campaign: data }: Props) {
   const draft = useMutation({ ...draftCampaignMutation(), meta: NO_REFRESH });
 
   const clinicParam = params.get('clinic');
-  const initialClinic = admin ? (clinicParam ? toUuid(clinicParam) : '') : (user?.clinicId ?? '');
+  const initialClinic = initialClinicOf(admin, clinicParam, user?.clinicId);
   const [values, setValues] = useState<CampaignFormValues>(() =>
     data ? valuesOf(data) : emptyValues(initialClinic),
   );
@@ -522,7 +529,7 @@ export function CampaignEditor({ campaign: data }: Props) {
     </>
   );
 
-  const saveLabel = isNew ? 'Save draft' : update.isPending ? 'Saving' : 'Save';
+  const saveLabel = saveLabelOf(isNew, update.isPending);
 
   if (phone) {
     return (

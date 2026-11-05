@@ -126,11 +126,12 @@ export function DataTable<T>({
           {toolbar}
         </Stack>
       )}
-      {visible.length === 0 ? (
+      {visible.length === 0 && (
         <Paper variant="outlined">
           <EmptyState message={emptyMessage} testId={testId ? `${testId}-empty` : undefined} />
         </Paper>
-      ) : phone && phoneCard ? (
+      )}
+      {visible.length > 0 && phone && phoneCard && (
         <Stack className="cards">
           {pageRows.map((row) => (
             <Card key={getRowId(row)} className="card" data-testid={rowTestId}>
@@ -144,7 +145,8 @@ export function DataTable<T>({
             </Card>
           ))}
         </Stack>
-      ) : (
+      )}
+      {visible.length > 0 && !(phone && phoneCard) && (
         <TableContainer component={Paper} variant="outlined" className="table-scroll">
           <Table size="small">
             <TableHead>

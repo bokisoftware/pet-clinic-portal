@@ -77,6 +77,49 @@ function parseJsonArray(text: string): unknown[] {
   }
 }
 
+function triageOf(body: string) {
+  if (/blood|bleed|breath|collaps|seizure|poison/i.test(body))
+    return {
+      urgency: 'urgent',
+      reason: 'Owner reports a red-flag sign; needs to be seen today.',
+      suggestedAction: 'call',
+    };
+  if (/vomit|diarrh|limp|lump|worse|swollen|infect/i.test(body))
+    return {
+      urgency: 'soon',
+      reason: 'Symptoms described could worsen over days; examination advised.',
+      suggestedAction: 'book',
+    };
+  return {
+    urgency: 'routine',
+    reason: 'Follow-up question with no red flags in the message.',
+    suggestedAction: 'reply',
+  };
+}
+
+function labExplanation(data: Record<string, unknown>): string {
+  const unit = data['unit'] ? ` ${str(data['unit'])}` : '';
+  const range = data['referenceRange'] ? ` of ${str(data['referenceRange'])}` : '';
+  const flagged =
+    data['flag'] === 'high' || data['flag'] === 'low'
+      ? `, and this one is marked ${str(data['flag'])}, which means it sits outside that range`
+      : '';
+  return `${str(data['test'], 'This test')} is a laboratory test. The result ${str(data['result'])}${unit} is compared with the usual range${range}${flagged}.`;
+}
+
+function explanationOf(kind: string, data: Record<string, unknown>, petName: string): string {
+  switch (kind) {
+    case 'lab':
+      return labExplanation(data);
+    case 'imaging':
+      return `This is a ${str(data['modality'], 'scan')} image of the ${str(data['region'], 'body')}. The findings describe what the vet saw on the image: ${str(data['findings'], 'see the record')}.`;
+    case 'visit':
+      return `${str(data['diagnosis'], 'The finding')} is what the vet found at this visit for ${petName}. Any medicines listed are the ones usually given for it, at the dose and for the time the vet set.`;
+    default:
+      return 'This record is part of the medical file.';
+  }
+}
+
 function str(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
@@ -143,25 +186,7 @@ export class FakeProvider implements ModelProvider {
       const conversation: unknown[] = Array.isArray(context['conversation']) ? context['conversation'] : [];
       const last = [...conversation].reverse().find((m) => isRecord(m) && m['from'] === 'owner');
       const body = isRecord(last) ? str(last['body']) : '';
-      const urgent = /blood|bleed|breath|collaps|seizure|poison/i.test(body);
-      const soon = /vomit|diarrh|limp|lump|worse|swollen|infect/i.test(body);
-      const json = urgent
-        ? {
-            urgency: 'urgent',
-            reason: 'Owner reports a red-flag sign; needs to be seen today.',
-            suggestedAction: 'call',
-          }
-        : soon
-          ? {
-              urgency: 'soon',
-              reason: 'Symptoms described could worsen over days; examination advised.',
-              suggestedAction: 'book',
-            }
-          : {
-              urgency: 'routine',
-              reason: 'Follow-up question with no red flags in the message.',
-              suggestedAction: 'reply',
-            };
+      const json = triageOf(body);
       return { text: JSON.stringify(json), json, usage };
     }
 
@@ -354,14 +379,7 @@ export class FakeProvider implements ModelProvider {
       const data = isRecord(record['data']) ? record['data'] : {};
       const petName = str(pet['name'], 'your pet');
       const kind = str(record['kind']);
-      const body =
-        kind === 'lab'
-          ? `${str(data['test'], 'This test')} is a laboratory test. The result ${str(data['result'])}${data['unit'] ? ` ${str(data['unit'])}` : ''} is compared with the usual range${data['referenceRange'] ? ` of ${str(data['referenceRange'])}` : ''}${data['flag'] === 'high' || data['flag'] === 'low' ? `, and this one is marked ${str(data['flag'])}, which means it sits outside that range` : ''}.`
-          : kind === 'imaging'
-            ? `This is a ${str(data['modality'], 'scan')} image of the ${str(data['region'], 'body')}. The findings describe what the vet saw on the image: ${str(data['findings'], 'see the record')}.`
-            : kind === 'visit'
-              ? `${str(data['diagnosis'], 'The finding')} is what the vet found at this visit for ${petName}. Any medicines listed are the ones usually given for it, at the dose and for the time the vet set.`
-              : 'This record is part of the medical file.';
+      const body = explanationOf(kind, data, petName);
       const json = { text: body };
       return { text: JSON.stringify(json), json, usage };
     }

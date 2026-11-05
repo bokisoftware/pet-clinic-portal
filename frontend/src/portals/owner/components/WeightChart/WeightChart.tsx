@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatKg, formatKgChange } from '../../lib/weights';
+import { formatKg } from '../../lib/weights';
 import { formatDayMonth } from '../../lib/dates';
 import type { Props } from './WeightChart.types';
 import { HEIGHT, PAD } from './WeightChart.constants';
-import { formatShortDate } from './WeightChart.helpers';
+import { formatShortDate, changeSince } from './WeightChart.helpers';
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -74,11 +74,7 @@ export function WeightChart({ points }: Props) {
           {shownPoint ? formatKg(shownPoint.kg) : ''}
         </Typography>
         <Typography variant="body2" className="muted">
-          {hovered !== null && shownPoint
-            ? formatDayMonth(shownPoint.at)
-            : latest && previous
-              ? `${formatKgChange(latest.kg - previous.kg)} since ${formatDayMonth(previous.at)}`
-              : ''}
+          {hovered !== null && shownPoint ? formatDayMonth(shownPoint.at) : changeSince(latest, previous)}
         </Typography>
       </Stack>
       <Box ref={ref} className="plot">

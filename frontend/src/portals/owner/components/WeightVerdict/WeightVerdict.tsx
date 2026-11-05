@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import { StatusDot } from '../../../../components/StatusDot';
 import type { Props } from './WeightVerdict.types';
 import { VERDICT_LABEL } from './WeightVerdict.constants';
+import { verdictTone } from './WeightVerdict.helpers';
 
 export function WeightVerdict({ trend }: Props) {
   if (!trend.verdict) return null;
@@ -10,7 +11,7 @@ export function WeightVerdict({ trend }: Props) {
     <Box className="weight-verdict" data-testid="weight-verdict">
       <StatusDot
         label={trend.anomaly ? 'Off trend' : VERDICT_LABEL[trend.verdict]}
-        tone={trend.anomaly ? 'warning' : trend.verdict === 'stable' ? 'success' : 'neutral'}
+        tone={verdictTone(trend.anomaly, trend.verdict)}
       />
     </Box>
   );

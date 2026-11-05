@@ -1,7 +1,8 @@
-import { formatDate } from '../../../../../lib/format';
+import type { TickAnchor } from './WeightTrendChart.types';
+import { formatDate, signOf } from '../../../../../lib/format';
 
 export function formatSlope(kgPerMonth: number): string {
-  const sign = kgPerMonth > 0 ? '+' : kgPerMonth < 0 ? '−' : '';
+  const sign = signOf(kgPerMonth);
   const size = Math.abs(kgPerMonth);
   const amount =
     size < 0.1
@@ -23,4 +24,9 @@ export function niceStep(span: number): number {
   const magnitude = 10 ** Math.floor(Math.log10(raw));
   const steps = [1, 2, 2.5, 5, 10].map((s) => s * magnitude);
   return steps.find((s) => s >= raw) ?? raw;
+}
+
+export function tickAnchor(index: number, count: number): TickAnchor {
+  if (index === 0) return 'start';
+  return index === count - 1 ? 'end' : 'middle';
 }

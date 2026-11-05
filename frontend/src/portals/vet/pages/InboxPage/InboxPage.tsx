@@ -17,7 +17,7 @@ import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listConversationsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
-import { urgentFirst, counterpartOf } from './InboxPage.helpers';
+import { urgentFirst, counterpartOf, inboxEmptyMessage } from './InboxPage.helpers';
 import { vetPath } from '../../../../app/paths';
 
 export function InboxPage() {
@@ -52,37 +52,44 @@ export function InboxPage() {
   const hrefFor = (conversation: Conversation) => withSearch(vetPath.conversation(conversation.id));
 
   const thread =
-    selectedId === undefined ? null : detail.isPending ? (
-      <LoadingState label="Loading conversation" />
-    ) : detail.isError ? (
-      <ErrorState message="This conversation could not be loaded." onRetry={() => void detail.refetch()} />
-    ) : (
-      <ConversationThread
-        key={detail.data.conversation.id}
-        detail={detail.data}
-        viewerIsClinic
-        subtitle={
-          <>
-            {detail.data.conversation.owner.displayName}
-            {detail.data.conversation.pet && (
+    selectedId === undefined ? null : (
+      <>
+        {detail.isPending && <LoadingState label="Loading conversation" />}
+        {detail.isError && (
+          <ErrorState
+            message="This conversation could not be loaded."
+            onRetry={() => void detail.refetch()}
+          />
+        )}
+        {detail.data && !detail.isError && (
+          <ConversationThread
+            key={detail.data.conversation.id}
+            detail={detail.data}
+            viewerIsClinic
+            subtitle={
               <>
-                {' · '}
-                <Link
-                  component={RouterLink}
-                  to={vetPath.patient(detail.data.conversation.pet.id)}
-                  data-testid="conversation-pet-link"
-                >
-                  {detail.data.conversation.pet.name}
-                </Link>
+                {detail.data.conversation.owner.displayName}
+                {detail.data.conversation.pet && (
+                  <>
+                    {' · '}
+                    <Link
+                      component={RouterLink}
+                      to={vetPath.patient(detail.data.conversation.pet.id)}
+                      data-testid="conversation-pet-link"
+                    >
+                      {detail.data.conversation.pet.name}
+                    </Link>
+                  </>
+                )}
               </>
-            )}
-          </>
-        }
-        back={phone ? { to: withSearch(vetPath.inbox()), label: 'Inbox' } : undefined}
-        actions={<ThreadActions detail={detail.data} />}
-        canSendPhotos
-        canDraft
-      />
+            }
+            back={phone ? { to: withSearch(vetPath.inbox()), label: 'Inbox' } : undefined}
+            actions={<ThreadActions detail={detail.data} />}
+            canSendPhotos
+            canDraft
+          />
+        )}
+      </>
     );
 
   const toolbar = (
@@ -147,9 +154,7 @@ export function InboxPage() {
               selectedId={selectedId}
               hrefFor={hrefFor}
               counterpartOf={counterpartOf}
-              emptyMessage={
-                unreadOnly ? 'Nothing unread' : status === 'closed' ? 'No closed conversations' : 'Inbox zero'
-              }
+              emptyMessage={inboxEmptyMessage(unreadOnly, status)}
             />
           }
           thread={thread}

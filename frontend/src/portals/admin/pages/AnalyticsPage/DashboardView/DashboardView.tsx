@@ -1,4 +1,5 @@
 import './DashboardView.css';
+import { newPatientsEmpty } from './DashboardView.helpers';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
@@ -199,13 +200,7 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
           title={monthly ? 'New patients per month' : 'New patients per week'}
           aside="Pets seen for the first time"
           highlighted={highlight === 'new_patients_trend'}
-          empty={
-            patients.buckets.length === 0
-              ? 'No full month in this period.'
-              : newPatientTotal === 0
-                ? 'No new patients in this period.'
-                : null
-          }
+          empty={newPatientsEmpty(patients.buckets.length, newPatientTotal)}
           table={{
             columns: [monthly ? 'Month' : 'Week', 'New patients'],
             rows: patients.buckets.map((b) => ({

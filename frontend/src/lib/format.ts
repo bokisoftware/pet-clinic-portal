@@ -82,3 +82,9 @@ export function hourIn(iso: string, timeZone?: string): number {
 export function formatCents(cents: number, currency: string): string {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100);
 }
+
+export function signOf(value: number): string {
+  if (value > 0) return '+';
+  if (value < 0) return '−';
+  return '';
+}

@@ -1,3 +1,4 @@
+import { signOf } from '../../../../lib/format';
 import { type AnalyticsPeriod, type Kpi, type PetSpecies } from '../../../../api/generated';
 import type { ChangeTone, PeriodOption } from './dashboardFormat.types';
 
@@ -71,7 +72,7 @@ export function formatKpiValue(kpi: Kpi, value: number | null = kpi.value): stri
 
 export function formatChange(kpi: Kpi): string | null {
   if (kpi.change === null) return null;
-  const sign = kpi.change > 0 ? '+' : kpi.change < 0 ? '−' : '';
+  const sign = signOf(kpi.change);
   if (kpi.unit === 'rate') return `${sign}${(Math.round(Math.abs(kpi.change) * 1000) / 10).toFixed(1)} pts`;
   return `${sign}${Math.round(Math.abs(kpi.change) * 100)}%`;
 }

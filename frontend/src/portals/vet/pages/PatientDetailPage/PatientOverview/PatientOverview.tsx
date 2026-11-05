@@ -114,11 +114,11 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
             )
           }
         >
-          {appointments === undefined ? (
-            <LoadingState label="Loading appointments" />
-          ) : upcoming.length === 0 ? (
+          {appointments === undefined && <LoadingState label="Loading appointments" />}
+          {appointments !== undefined && upcoming.length === 0 && (
             <EmptyState message="No upcoming appointments" />
-          ) : (
+          )}
+          {appointments !== undefined && upcoming.length > 0 && (
             <List disablePadding className="rows">
               {upcoming.slice(0, UPCOMING_SHOWN).map((appointment) => (
                 <ListItem key={appointment.id} disablePadding>

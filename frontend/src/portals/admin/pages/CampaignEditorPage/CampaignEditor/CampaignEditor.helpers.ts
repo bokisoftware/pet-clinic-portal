@@ -3,6 +3,7 @@ import type { PreviewAudienceQuery } from './CampaignEditor.types';
 import type { FieldKey } from '../campaignForm.types';
 import { FIELD_KEYS } from '../campaignForm';
 import { oneOf } from '../../../../../lib/oneOf';
+import { toUuid } from '../../../../../lib/ids';
 import { AUDIENCE_FIELDS } from './CampaignEditor.constants';
 import { formatDateTime } from '../../../../../lib/format';
 
@@ -35,4 +36,18 @@ export function errorKeyOf(key: string): FieldKey | undefined {
   if (key === 'inApp' || key === 'email') return 'channels';
   if (AUDIENCE_FIELDS.includes(key)) return 'audience';
   return oneOf(FIELD_KEYS, key);
+}
+
+export function initialClinicOf(
+  admin: boolean,
+  clinicParam: string | null,
+  ownClinic: string | null | undefined,
+): string {
+  if (!admin) return ownClinic ?? '';
+  return clinicParam ? toUuid(clinicParam) : '';
+}
+
+export function saveLabelOf(isNew: boolean, saving: boolean): string {
+  if (isNew) return 'Save draft';
+  return saving ? 'Saving' : 'Save';
 }

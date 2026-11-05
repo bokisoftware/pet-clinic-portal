@@ -45,6 +45,7 @@ export default tseslint.config(
     ignores: ['src/**/*.test.ts'],
     rules: {
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      'no-nested-ternary': 'error',
     },
   },
   {

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getPatientPhoto, getPetPhoto } from '../../api/generated';
 import { getPatientPhotoQueryKey, getPetPhotoQueryKey } from '../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
-import { toObjectUrl } from '../../lib/objectUrl';
+import { useObjectUrl } from '../../lib/useObjectUrl';
 import { useAuth } from '../../auth/useAuth';
 import { SpeciesIcon } from '../SpeciesIcon';
 import type { Props } from './PetAvatar.types';
@@ -26,9 +26,9 @@ export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
     enabled: pet.photoUpdatedAt !== null,
     staleTime: Infinity,
     meta: MANUAL_REFRESH,
-    select: toObjectUrl,
   });
-  const hasPhoto = pet.photoUpdatedAt !== null && photo.data !== undefined;
+  const url = useObjectUrl(photo.data);
+  const hasPhoto = pet.photoUpdatedAt !== null && url !== undefined;
   return (
     <div
       className={clsx('pet-avatar', size, pet.species, hasPhoto && 'has-photo', className)}
@@ -38,7 +38,7 @@ export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
       aria-label={hasPhoto ? `Photo of ${pet.name}` : `No photo of ${pet.name}`}
     >
       {hasPhoto ? (
-        <img className="img" src={photo.data} alt="" data-testid="pet-photo-img" />
+        <img className="img" src={url} alt="" data-testid="pet-photo-img" />
       ) : (
         <SpeciesIcon species={pet.species} className="icon" />
       )}
