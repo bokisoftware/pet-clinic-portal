@@ -1,9 +1,9 @@
 import './InvoicesPage.css';
 import Box from '@mui/material/Box';
 import { useSearchParams } from 'react-router';
-import { ErrorState } from '../../../../components/ErrorState';
-import { LoadingState } from '../../../../components/LoadingState';
-import { PageHeader } from '../../../../components/PageHeader';
+import { ErrorState } from '../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../components/ui/LoadingState';
+import { PageHeader } from '../../../../components/ui/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterSelect } from '../../components/FilterSelect';
 import { InvoiceTable } from '../../components/InvoiceTable';

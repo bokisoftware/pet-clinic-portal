@@ -4,7 +4,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { DemoWarning } from '../../../../../components/DemoWarning';
+import { DemoWarning } from '../../../../../components/ui/DemoWarning';
 import { MAX_GOAL_LENGTH } from '../campaignForm';
 import type { Props } from './AiDraftPanel.types';
 

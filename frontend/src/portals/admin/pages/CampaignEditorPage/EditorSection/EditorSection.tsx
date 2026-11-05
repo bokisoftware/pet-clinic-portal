@@ -1,7 +1,7 @@
 import './EditorSection.css';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { SettingsSection } from '../../../../../components/SettingsSection';
+import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import type { Props } from './EditorSection.types';
 
 export function EditorSection({ id, title, flat, actions, children }: Props) {

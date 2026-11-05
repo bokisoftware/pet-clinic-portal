@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { Link } from 'react-router';
 import { formatTime } from '../../../../../lib/format';
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status';
-import { StatusDot } from '../../../../../components/StatusDot';
+import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
 import type { Props } from './AppointmentCard.types';
 import { vetPath } from '../../../../../app/paths';

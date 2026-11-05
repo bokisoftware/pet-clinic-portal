@@ -4,10 +4,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useParams } from 'react-router';
 import { useAuth } from '../../../../auth/useAuth';
-import { ErrorState } from '../../../../components/ErrorState';
-import { LoadingState } from '../../../../components/LoadingState';
-import { PageHeader } from '../../../../components/PageHeader';
-import { StatusDot } from '../../../../components/StatusDot';
+import { ErrorState } from '../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../components/ui/LoadingState';
+import { PageHeader } from '../../../../components/ui/PageHeader';
+import { StatusDot } from '../../../../components/ui/StatusDot';
 import {
   campaignErrorMessage,
   campaignsBase,

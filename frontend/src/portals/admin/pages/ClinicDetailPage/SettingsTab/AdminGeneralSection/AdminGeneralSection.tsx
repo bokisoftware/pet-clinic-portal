@@ -4,7 +4,7 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
-import { SettingsSection } from '../../../../../../components/SettingsSection';
+import { SettingsSection } from '../../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
 import { generalValuesOf, toGeneralInput } from './general';
 import type { GeneralValues } from './general.types';

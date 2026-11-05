@@ -29,9 +29,9 @@ import {
 import { errorMessage, fieldErrorsOf } from '../../../../../api/problems';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import { useAuth } from '../../../../../auth/useAuth';
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
-import { FormSheet } from '../../../../../components/FormSheet';
-import { PageHeader } from '../../../../../components/PageHeader';
+import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
+import { FormSheet } from '../../../../../components/ui/FormSheet';
+import { PageHeader } from '../../../../../components/ui/PageHeader';
 import { campaignErrorMessage, campaignsBase, isEditable } from '../../../../../lib/campaigns';
 import { toShortId } from '../../../../../lib/ids';
 import { useDebouncedValue } from '../../../../../lib/useDebouncedValue';

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, basename } from 'node:path'
+import { dirname, join, normalize, relative, basename } from 'node:path'
 
 const root = join(process.cwd(), 'frontend', 'src')
 const problems = []
@@ -46,6 +46,49 @@ function walk(dir) {
   }
 }
 
+const GROUPS = ['account', 'appointments', 'auth', 'files', 'layout', 'messaging', 'pets', 'records', 'team', 'ui']
+const IMPORT = /(?:from\s+|import\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g
+
+function sourceFiles(dir, out = []) {
+  for (const e of readdirSync(dir)) {
+    const full = join(dir, e)
+    if (statSync(full).isDirectory()) {
+      if (relative(root, full) !== join('api', 'generated')) sourceFiles(full, out)
+    } else if (/\.tsx?$/.test(e) && !/\.test\.tsx?$/.test(e)) out.push(full)
+  }
+  return out
+}
+
+function checkPlacement() {
+  const shared = join(root, 'components')
+  for (const e of readdirSync(shared)) {
+    if (!GROUPS.includes(e)) problems.push(`components/${e}: not one of the groups (${GROUPS.join(', ')})`)
+  }
+  const components = GROUPS.flatMap((group) => {
+    const dir = join(shared, group)
+    try {
+      return readdirSync(dir).map((name) => join(dir, name)).filter((full) => statSync(full).isDirectory())
+    } catch {
+      return []
+    }
+  })
+  const users = new Map(components.map((c) => [c, new Set()]))
+  for (const file of sourceFiles(root)) {
+    for (const match of readFileSync(file, 'utf8').matchAll(IMPORT)) {
+      const target = normalize(join(dirname(file), match[1]))
+      const owner = components.find((c) => target === c || target.startsWith(`${c}/`))
+      if (owner && !file.startsWith(`${owner}/`)) users.get(owner).add(file)
+    }
+  }
+  for (const [component, files] of users) {
+    const rel = relative(root, component)
+    const portals = new Set([...files].map((f) => relative(root, f).split('/').slice(0, 2).join('/')))
+    if (files.size < 2) problems.push(`${rel}: used by ${files.size} file; nest it inside its user or move it to its portal`)
+    else if (portals.size === 1 && [...portals][0].startsWith('portals/'))
+      problems.push(`${rel}: only ${[...portals][0]} uses it; move it to ${[...portals][0]}/components`)
+  }
+}
+
 try {
   statSync(root)
 } catch {
@@ -54,6 +97,7 @@ try {
 }
 
 walk(root)
+checkPlacement()
 
 if (problems.length) {
   console.error('check-components: FAIL')

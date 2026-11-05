@@ -1,10 +1,10 @@
 import './OverviewPage.css';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { EmptyState } from '../../../../components/EmptyState';
-import { ErrorState } from '../../../../components/ErrorState';
-import { LoadingState } from '../../../../components/LoadingState';
-import { PageHeader } from '../../../../components/PageHeader';
+import { EmptyState } from '../../../../components/ui/EmptyState';
+import { ErrorState } from '../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../components/ui/LoadingState';
+import { PageHeader } from '../../../../components/ui/PageHeader';
 import { ClinicBriefingCard } from './ClinicBriefingCard';
 import { useQuery } from '@tanstack/react-query';
 import { listAllClinicsOptions } from '../../../../api/generated/@tanstack/react-query.gen';

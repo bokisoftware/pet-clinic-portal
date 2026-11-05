@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
 import { SCENARIOS } from '../../lib/scenarios';
-import { PublicPage } from '../../components/PublicPage';
+import { PublicPage } from '../../components/layout/PublicPage';
 import { SECTIONS } from './HowDemoWorksPage.constants';
 import { PUBLIC } from '../../app/paths';
 

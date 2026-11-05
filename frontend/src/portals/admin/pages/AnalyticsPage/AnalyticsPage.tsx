@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/problems';
-import { PageHeader } from '../../../../components/PageHeader';
+import { PageHeader } from '../../../../components/ui/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { AnswerCard } from './AnswerCard';

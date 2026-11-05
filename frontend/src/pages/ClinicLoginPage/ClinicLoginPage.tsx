@@ -2,12 +2,12 @@ import './ClinicLoginPage.css';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import { Link as RouterLink, Navigate, useNavigate } from 'react-router';
-import type { LoginCredentials } from '../../components/LoginForm/LoginForm.types';
+import type { LoginCredentials } from '../../components/auth/LoginForm/LoginForm.types';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import { LoginForm } from '../../components/LoginForm';
-import { DemoCallout } from '../../components/DemoCallout';
-import { PublicPage } from '../../components/PublicPage';
+import { LoginForm } from '../../components/auth/LoginForm';
+import { DemoCallout } from '../components/DemoCallout';
+import { PublicPage } from '../../components/layout/PublicPage';
 import { PUBLIC } from '../../app/paths';
 
 export function ClinicLoginPage() {

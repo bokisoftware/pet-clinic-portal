@@ -7,8 +7,8 @@ import { errorMessage } from '../../../../api/problems';
 import { dateIsoIn } from '../../../../lib/format';
 import type { Patient } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
-import { AppointmentTimePicker } from '../../../../components/AppointmentTimePicker';
-import { FormSheet } from '../../../../components/FormSheet';
+import { AppointmentTimePicker } from '../../../../components/appointments/AppointmentTimePicker';
+import { FormSheet } from '../../../../components/ui/FormSheet';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   createAppointmentMutation,

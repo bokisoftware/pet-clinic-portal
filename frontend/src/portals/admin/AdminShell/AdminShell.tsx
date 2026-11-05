@@ -5,7 +5,7 @@ import KnowledgeIcon from '@mui/icons-material/MenuBookOutlined';
 import AnalyticsIcon from '@mui/icons-material/InsightsOutlined';
 import CampaignsIcon from '@mui/icons-material/CampaignOutlined';
 import AdministratorsIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
-import { AppShell } from '../../../components/AppShell';
+import { AppShell } from '../../../components/layout/AppShell';
 import { adminPath } from '../../../app/paths';
 
 export function AdminShell() {

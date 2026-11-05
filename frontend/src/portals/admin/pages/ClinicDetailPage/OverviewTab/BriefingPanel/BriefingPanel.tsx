@@ -10,8 +10,8 @@ import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { getClinicBriefing } from '../../../../../../api/generated';
-import { ErrorState } from '../../../../../../components/ErrorState';
-import { StatusDot } from '../../../../../../components/StatusDot';
+import { ErrorState } from '../../../../../../components/ui/ErrorState';
+import { StatusDot } from '../../../../../../components/ui/StatusDot';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getClinicBriefingOptions,

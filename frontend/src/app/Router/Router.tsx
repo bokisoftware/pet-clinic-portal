@@ -1,7 +1,7 @@
 import './Router.css';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { useAuthBootstrap } from '../../auth/useAuth';
-import { RouteError } from '../../components/RouteError';
+import { RouteError } from './RouteError';
 import { AiFeaturesPage } from '../../pages/AiFeaturesPage';
 import { AdminLoginPage } from '../../pages/AdminLoginPage';
 import { ClinicLoginPage } from '../../pages/ClinicLoginPage';

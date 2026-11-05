@@ -4,7 +4,7 @@ import CardActionArea from '@mui/material/CardActionArea';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link, useParams } from 'react-router';
-import { PetAvatar } from '../../../../components/PetAvatar';
+import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetCard.types';
 import { ownerPath } from '../../../../app/paths';

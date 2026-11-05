@@ -19,8 +19,8 @@ import { zCreateKnowledgeArticleBody } from '../../../../../api/generated/zod.ge
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../api/problems';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import { adminPath } from '../../../../../app/paths';
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
-import { PageHeader } from '../../../../../components/PageHeader';
+import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
+import { PageHeader } from '../../../../../components/ui/PageHeader';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { noticeOf } from '../../../../../lib/navigationNotice';
 import { useLeaveGuard } from '../../../../../lib/useLeaveGuard';

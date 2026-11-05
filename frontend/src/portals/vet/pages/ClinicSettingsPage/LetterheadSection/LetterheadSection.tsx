@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import { errorMessage } from '../../../../../api/problems';
-import { SettingsSection } from '../../../../../components/SettingsSection';
+import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { cssVars } from '../../../../../lib/cssVars';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { useMutation, useQuery } from '@tanstack/react-query';

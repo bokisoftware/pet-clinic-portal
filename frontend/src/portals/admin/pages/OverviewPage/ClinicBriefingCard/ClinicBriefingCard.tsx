@@ -5,7 +5,7 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { StatusDot } from '../../../../../components/StatusDot';
+import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicBriefingOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';

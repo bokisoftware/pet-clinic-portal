@@ -8,9 +8,9 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
-import { ErrorState } from '../../../../../components/ErrorState';
-import { LoadingState } from '../../../../../components/LoadingState';
-import { SettingsSection } from '../../../../../components/SettingsSection';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../../components/ui/LoadingState';
+import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {

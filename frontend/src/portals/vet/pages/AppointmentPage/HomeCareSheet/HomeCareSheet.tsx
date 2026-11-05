@@ -7,8 +7,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
-import { DemoWarning } from '../../../../../components/DemoWarning';
-import { FormSheet } from '../../../../../components/FormSheet';
+import { DemoWarning } from '../../../../../components/ui/DemoWarning';
+import { FormSheet } from '../../../../../components/ui/FormSheet';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   createRecordMutation,

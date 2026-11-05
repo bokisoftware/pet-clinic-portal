@@ -1,4 +1,4 @@
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar.types';
 import type { View } from './AppointmentsPage.types';
 import { AppointmentStatus } from '../../../../api/generated';
 

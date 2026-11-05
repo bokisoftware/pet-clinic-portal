@@ -7,7 +7,7 @@ import TodayIcon from '@mui/icons-material/TodayOutlined';
 import BillingIcon from '@mui/icons-material/ReceiptLongOutlined';
 import InboxIcon from '@mui/icons-material/InboxOutlined';
 import CampaignsIcon from '@mui/icons-material/CampaignOutlined';
-import { AppShell } from '../../../components/AppShell';
+import { AppShell } from '../../../components/layout/AppShell';
 import { useQuery } from '@tanstack/react-query';
 import {
   getClinicOptions,

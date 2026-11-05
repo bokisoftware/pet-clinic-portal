@@ -18,8 +18,8 @@ import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { formatCents, formatCalendarDate, formatDate } from '../../../../lib/format';
 import { errorMessage } from '../../../../api/problems';
-import { ConfirmDialog } from '../../../../components/ConfirmDialog';
-import { StatusDot } from '../../../../components/StatusDot';
+import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
+import { StatusDot } from '../../../../components/ui/StatusDot';
 import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {

@@ -1,4 +1,4 @@
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar.types';
 import type { PatientTab } from './PatientDetailPage.types';
 import type { Patient } from '../../../../api/generated';
 

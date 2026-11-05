@@ -1,5 +1,5 @@
 import type { AdminClinic, Clinic } from '../../../../api/generated';
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar.types';
 import type { View } from './ClinicsPage.types';
 import { adminPath } from '../../../../app/paths';
 

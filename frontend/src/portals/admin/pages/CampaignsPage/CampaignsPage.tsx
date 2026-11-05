@@ -7,12 +7,12 @@ import { Link as RouterLink, useSearchParams } from 'react-router';
 import type { CampaignResponse, CampaignStatus } from '../../../../api/generated';
 import { formatDate } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
-import { DataTable } from '../../../../components/DataTable';
-import type { Column } from '../../../../components/DataTable/DataTable.types';
-import { ErrorState } from '../../../../components/ErrorState';
-import { LoadingState } from '../../../../components/LoadingState';
-import { PageHeader } from '../../../../components/PageHeader';
-import { StatusDot } from '../../../../components/StatusDot';
+import { DataTable } from '../../../../components/ui/DataTable';
+import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import { ErrorState } from '../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../components/ui/LoadingState';
+import { PageHeader } from '../../../../components/ui/PageHeader';
+import { StatusDot } from '../../../../components/ui/StatusDot';
 import {
   CAMPAIGN_STATUSES,
   campaignErrorMessage,

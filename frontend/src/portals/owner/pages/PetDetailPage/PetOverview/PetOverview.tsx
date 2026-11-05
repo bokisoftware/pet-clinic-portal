@@ -3,7 +3,7 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import { todayIso } from '../../../../../lib/format';
-import { EmptyState } from '../../../../../components/EmptyState';
+import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { Panel } from '../../../components/Panel';
 import { PetRecordList } from '../../../components/PetRecordList';
 import { VaccinationList } from '../../../components/VaccinationList';

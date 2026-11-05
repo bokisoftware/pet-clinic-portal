@@ -1,5 +1,5 @@
 import type { Appointment } from '../../../../api/generated';
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar.types';
 import type { AppointmentTab } from './AppointmentPage.types';
 import { BRIEF_TAB, NOTES_TAB, INVOICE_TAB, FILES_TAB } from './AppointmentPage.constants';
 

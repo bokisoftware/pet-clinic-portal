@@ -1,6 +1,6 @@
 import './WeightVerdict.css';
 import Box from '@mui/material/Box';
-import { StatusDot } from '../../../../components/StatusDot';
+import { StatusDot } from '../../../../components/ui/StatusDot';
 import type { Props } from './WeightVerdict.types';
 import { VERDICT_LABEL } from './WeightVerdict.constants';
 import { verdictTone } from './WeightVerdict.helpers';

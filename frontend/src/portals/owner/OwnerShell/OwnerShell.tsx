@@ -7,7 +7,7 @@ import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined';
 import AssistantIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import AccountIcon from '@mui/icons-material/PersonOutlineOutlined';
 import MessagesIcon from '@mui/icons-material/MailOutlineOutlined';
-import { AppShell } from '../../../components/AppShell';
+import { AppShell } from '../../../components/layout/AppShell';
 import { useQuery } from '@tanstack/react-query';
 import {
   getClinicOptions,

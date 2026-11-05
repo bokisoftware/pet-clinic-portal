@@ -1,7 +1,7 @@
 import './NoShowPanel.css';
-import { EmptyState } from '../../../../../../components/EmptyState';
-import { ErrorState } from '../../../../../../components/ErrorState';
-import { LoadingState } from '../../../../../../components/LoadingState';
+import { EmptyState } from '../../../../../../components/ui/EmptyState';
+import { ErrorState } from '../../../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../../../components/ui/LoadingState';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';

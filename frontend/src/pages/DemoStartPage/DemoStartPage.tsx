@@ -11,8 +11,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import { TurnstileWidget } from '../../components/TurnstileWidget';
-import { PublicPage } from '../../components/PublicPage';
+import { TurnstileWidget } from '../components/TurnstileWidget';
+import { PublicPage } from '../../components/layout/PublicPage';
 import { STEPS } from './DemoStartPage.constants';
 import { PUBLIC } from '../../app/paths';
 

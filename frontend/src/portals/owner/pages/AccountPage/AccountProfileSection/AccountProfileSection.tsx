@@ -7,7 +7,7 @@ import { useMutation } from '@tanstack/react-query';
 import { updateMeMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { zUpdateMeBody } from '../../../../../api/generated/zod.gen';
 import { updateSessionUser } from '../../../../../auth/store';
-import { SettingsSection } from '../../../../../components/SettingsSection';
+import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import type { Props, Values } from './AccountProfileSection.types';

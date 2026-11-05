@@ -7,10 +7,10 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
-import { ErrorState } from '../../../../../components/ErrorState';
-import { LoadingState } from '../../../../../components/LoadingState';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { InvoiceView } from '../../../components/InvoiceView';
-import { PdfButton } from '../../../../../components/PdfButton';
+import { PdfButton } from '../../../../../components/files/PdfButton';
 import { usePhone } from '../../../../../lib/usePhone';
 import { useQuery } from '@tanstack/react-query';
 import {

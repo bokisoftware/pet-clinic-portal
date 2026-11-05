@@ -9,7 +9,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import { SECTIONS } from './sections';
-import { FormSheet } from '../../../../../../components/FormSheet';
+import { FormSheet } from '../../../../../../components/ui/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
 import { TemplateKind } from '../../../../../../api/generated';
 import { oneOf } from '../../../../../../lib/oneOf';

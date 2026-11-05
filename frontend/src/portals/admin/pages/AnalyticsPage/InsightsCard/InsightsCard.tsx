@@ -11,8 +11,8 @@ import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import clsx from 'clsx';
-import { ErrorState } from '../../../../../components/ErrorState';
-import { StatusDot } from '../../../../../components/StatusDot';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
+import { StatusDot } from '../../../../../components/ui/StatusDot';
 import type { Props } from './InsightsCard.types';
 import { TONE } from './InsightsCard.constants';
 

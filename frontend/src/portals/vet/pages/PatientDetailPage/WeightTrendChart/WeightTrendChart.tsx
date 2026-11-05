@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { DAY_MS, formatKg } from '../../../../../lib/format';
-import { StatusDot } from '../../../../../components/StatusDot';
+import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { cssVars } from '../../../../../lib/cssVars';
 import type { Props, PlotPoint, WeightPoint } from './WeightTrendChart.types';
 import { HEIGHT, PAD, DAYS_PER_MONTH, VERDICT_LABEL } from './WeightTrendChart.constants';

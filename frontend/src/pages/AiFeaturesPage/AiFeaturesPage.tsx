@@ -5,7 +5,7 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { PublicPage } from '../../components/PublicPage';
+import { PublicPage } from '../../components/layout/PublicPage';
 import { ROLE_LABEL, AI_FEATURES, MODEL_NOTES } from './AiFeaturesPage.constants';
 import { PUBLIC } from '../../app/paths';
 

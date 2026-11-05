@@ -2,7 +2,7 @@ import './PrivacyPage.css';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { PublicPage } from '../../components/PublicPage';
+import { PublicPage } from '../../components/layout/PublicPage';
 import { useQuery } from '@tanstack/react-query';
 import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { sections } from './PrivacyPage.helpers';

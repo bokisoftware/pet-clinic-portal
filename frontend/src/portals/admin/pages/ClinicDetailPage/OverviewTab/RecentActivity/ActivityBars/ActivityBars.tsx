@@ -5,7 +5,7 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { StatusDot } from '../../../../../../../components/StatusDot';
+import { StatusDot } from '../../../../../../../components/ui/StatusDot';
 import type { Props } from './ActivityBars.types';
 
 export function ActivityBars({ title, rows, total, testId }: Props) {

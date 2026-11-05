@@ -7,7 +7,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
+import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { useMutation } from '@tanstack/react-query';
 import { deactivateClinicMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './ClinicActions.types';

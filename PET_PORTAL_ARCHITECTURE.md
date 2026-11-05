@@ -552,7 +552,7 @@ Each job runs on demand through `jobs/run.ts`: `make job-vaccination-reminders`,
 ### 12.7 Frontend
 - `realtime/socket.ts`: a `socket.io-client` singleton with `autoConnect: false` and an `auth` callback returning the current token; connected after login, disconnected on logout.
 - `realtime/useNotifications.ts`: TanStack Query for the list and the unread count; socket listeners update the cache; `connect` invalidates both. Mark-read mutations call REST.
-- `components/NotificationBell/`: MUI `IconButton` + `Badge` (hidden at 0) opening a `Menu` with `NotificationList/` → `NotificationItem/`. Clicking an item marks it read and navigates to `notificationLink(...)`; a campaign message records the click with the campaigns service first.
+- `components/layout/AppShell/NotificationBell/`: MUI `IconButton` + `Badge` (hidden at 0) opening a `Menu` with `NotificationList/` → `NotificationItem/`. Clicking an item marks it read and navigates to `notificationLink(...)`; a campaign message records the click with the campaigns service first.
 - `data-testid`: `notification-bell`, `notification-badge`, `notification-menu`, `notification-item`, `notification-mark-all-read`.
 
 ### 12.8 Proxying
@@ -745,7 +745,7 @@ Enforced by ESLint, Stylelint and `scripts/check-components.mjs`, all part of `m
 
 ### 18.1 Component folders
 1. Every React component lives in its own folder named after it, containing `Name.tsx` (a named export, one component per file), `Name.css` (always present), `index.ts` (`export { Name } from './Name';` and nothing else) and optionally `Name.test.tsx`. Module-level values the component uses (label maps, option lists, field lists, limits) go in `Name.constants.ts`, and plain functions it uses (form converters, formatters, mappers) in `Name.helpers.ts`; the `.tsx` holds the component and nothing else at the top level.
-2. A sub-component used only by one component is a folder nested inside it. Shared components go in `src/components/`; components shared within one portal go in `portals/<portal>/components/`.
+2. A sub-component used only by one component is a folder nested inside it. Components shared within one portal go in `portals/<portal>/components/`, those used only by the public pages in `pages/components/`. Components shared across portals go in `src/components/<group>/`, where the group says what they are about: `ui`, `layout`, `auth`, `account`, `pets`, `records`, `appointments`, `messaging`, `files`, `team`. `scripts/check-components.mjs` fails when a shared component has fewer than two users, when one portal is its only user, or when `src/components` holds anything but the groups.
 3. `.tsx` is reserved for components. Hooks, stores, API modules and utilities are `.ts`. The only `.tsx` outside a component folder is `src/main.tsx`.
 4. Imports go through the folder: `import { PetCard } from './PetCard'`.
 5. Pages and shells are components too.

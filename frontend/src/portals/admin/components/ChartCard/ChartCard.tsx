@@ -13,7 +13,7 @@ import Typography from '@mui/material/Typography';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import TableRowsOutlinedIcon from '@mui/icons-material/TableRowsOutlined';
 import clsx from 'clsx';
-import { EmptyState } from '../../../../components/EmptyState';
+import { EmptyState } from '../../../../components/ui/EmptyState';
 import type { Props } from './ChartCard.types';
 
 export function ChartCard({

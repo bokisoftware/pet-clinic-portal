@@ -9,7 +9,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller } from 'react-hook-form';
 import { formatDate } from '../../../../../lib/format';
-import { StatusDot } from '../../../../../components/StatusDot';
+import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { SPECIES } from '../../../../../lib/petForm';
 import type { Props } from './ArticleDetails.types';
 

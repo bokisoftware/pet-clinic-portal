@@ -1,8 +1,8 @@
 import './AppointmentInvoice.css';
 import Paper from '@mui/material/Paper';
-import { EmptyState } from '../../../../../components/EmptyState';
-import { ErrorState } from '../../../../../components/ErrorState';
-import { LoadingState } from '../../../../../components/LoadingState';
+import { EmptyState } from '../../../../../components/ui/EmptyState';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { InvoiceView } from '../../../components/InvoiceView';
 import { useQuery } from '@tanstack/react-query';
 import {

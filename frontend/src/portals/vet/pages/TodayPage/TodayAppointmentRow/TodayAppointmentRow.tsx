@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
 import { formatTime } from '../../../../../lib/format';
-import { StatusDot } from '../../../../../components/StatusDot';
+import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
 import type { Props } from './TodayAppointmentRow.types';
 import { formatDayAndTime } from './TodayAppointmentRow.helpers';

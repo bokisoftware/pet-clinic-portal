@@ -3,9 +3,9 @@ import Typography from '@mui/material/Typography';
 import { Navigate, useNavigate } from 'react-router';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import type { LoginCredentials } from '../../components/LoginForm/LoginForm.types';
-import { LoginForm } from '../../components/LoginForm';
-import { PublicPage } from '../../components/PublicPage';
+import type { LoginCredentials } from '../../components/auth/LoginForm/LoginForm.types';
+import { LoginForm } from '../../components/auth/LoginForm';
+import { PublicPage } from '../../components/layout/PublicPage';
 
 export function AdminLoginPage() {
   const { status, user, login } = useAuth();

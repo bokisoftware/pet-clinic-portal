@@ -15,7 +15,7 @@ import {
   toOpeningHours,
 } from '../../../../../../lib/openingHours';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
-import { SettingsSection } from '../../../../../../components/SettingsSection';
+import { SettingsSection } from '../../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';

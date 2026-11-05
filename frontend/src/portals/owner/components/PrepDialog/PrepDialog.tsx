@@ -7,7 +7,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 import { formatTime } from '../../../../lib/format';
-import { DemoWarning } from '../../../../components/DemoWarning';
+import { DemoWarning } from '../../../../components/ui/DemoWarning';
 import { formatWeekdayDate } from '../../lib/dates';
 import { useQuery } from '@tanstack/react-query';
 import { getAppointmentPrepOptions } from '../../../../api/generated/@tanstack/react-query.gen';

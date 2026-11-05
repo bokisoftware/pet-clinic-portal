@@ -6,9 +6,9 @@ import {
   listKnowledgeArticlesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { adminPath } from '../../../../app/paths';
-import { ErrorState } from '../../../../components/ErrorState';
-import { LoadingState } from '../../../../components/LoadingState';
-import { PageHeader } from '../../../../components/PageHeader';
+import { ErrorState } from '../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../components/ui/LoadingState';
+import { PageHeader } from '../../../../components/ui/PageHeader';
 import { toUuid } from '../../../../lib/ids';
 import { ArticleEditor } from './ArticleEditor';
 

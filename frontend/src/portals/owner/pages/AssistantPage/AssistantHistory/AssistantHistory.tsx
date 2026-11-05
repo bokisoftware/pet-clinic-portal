@@ -14,8 +14,8 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
-import { ErrorState } from '../../../../../components/ErrorState';
-import { LoadingState } from '../../../../../components/LoadingState';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { groupByAge } from '../../../lib/historyGroups';
 import type { Props, MenuTarget } from './AssistantHistory.types';
 

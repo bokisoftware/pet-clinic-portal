@@ -1,0 +1,64 @@
+import './PetPhotoButton.css';
+import { useRef } from 'react';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
+import { errorMessage, fieldErrorsOf } from '../../../api/problems';
+import { useMutation } from '@tanstack/react-query';
+import { replacePatientPhoto, replacePetPhoto } from '../../../api/generated';
+import { PetAvatar } from '../PetAvatar';
+import { PHOTO_TYPES } from '../../../lib/photos';
+import type { Props } from './PetPhotoButton.types';
+
+export function PetPhotoButton({ pet, scope, onError }: Props) {
+  const upload = useMutation({
+    mutationFn: (file: File) =>
+      scope === 'pets'
+        ? replacePetPhoto({ path: { id: pet.id }, body: { file } })
+        : replacePatientPhoto({ path: { id: pet.id }, body: { file } }),
+  });
+  const input = useRef<HTMLInputElement>(null);
+  const label = pet.photoUpdatedAt ? 'Replace photo' : 'Upload photo';
+
+  function clearInput() {
+    if (input.current) input.current.value = '';
+  }
+
+  function onPick(file: File | undefined) {
+    if (!file) return;
+    onError(null);
+    upload.mutate(file, {
+      onError: (error) => onError(fieldErrorsOf(error)[0]?.message ?? errorMessage(error, 'Upload failed')),
+      onSettled: clearInput,
+    });
+  }
+
+  return (
+    <Box className="pet-photo-button" data-testid="pet-photo-panel">
+      <input
+        ref={input}
+        className="file"
+        type="file"
+        accept={PHOTO_TYPES}
+        disabled={upload.isPending}
+        onChange={(event) => onPick(event.target.files?.[0])}
+        data-testid="photo-input"
+        aria-label="Photo file"
+      />
+      <ButtonBase
+        className="trigger"
+        focusRipple
+        disabled={upload.isPending}
+        onClick={() => input.current?.click()}
+        aria-label={label}
+        title={label}
+        data-testid="upload-photo-button"
+      >
+        <PetAvatar pet={pet} size="md" className="avatar" />
+        <Box component="span" className="badge">
+          <CameraIcon fontSize="inherit" />
+        </Box>
+      </ButtonBase>
+    </Box>
+  );
+}

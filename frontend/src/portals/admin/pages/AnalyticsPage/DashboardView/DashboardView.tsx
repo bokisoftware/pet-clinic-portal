@@ -5,7 +5,7 @@ import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
-import { ErrorState } from '../../../../../components/ErrorState';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
 import { usePhone } from '../../../../../lib/usePhone';
 import { BarChart } from '../../../components/BarChart';
 import { Heatmap } from '../../../components/Heatmap';

@@ -1,8 +1,8 @@
 import './PetRecords.css';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
-import { RecordCategoryView } from '../../../../../components/RecordCategoryView';
-import { RecordFormDialog } from '../../../../../components/RecordFormDialog';
+import { RecordCategoryView } from '../../../../../components/records/RecordCategoryView';
+import { RecordFormDialog } from '../../../../../components/records/RecordFormDialog';
 import { PetRecordList } from '../../../components/PetRecordList';
 import { useQuery } from '@tanstack/react-query';
 import { getMetaOptions } from '../../../../../api/generated/@tanstack/react-query.gen';

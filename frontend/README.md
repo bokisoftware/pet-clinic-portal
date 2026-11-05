@@ -29,7 +29,7 @@ then, without personal data, breadcrumbs or query strings. In a demo session the
 also opens "Under the hood": the sandbox's latest outbox events, refreshed every three seconds, and
 "AI features" (`/demo/ai`, `src/pages/AiFeaturesPage`), a map of every AI feature by role.
 
-**Pet pictures:** `PetAvatar` (`src/components/PetAvatar`) shows the pet's photo, or without one
+**Pet pictures:** `PetAvatar` (`src/components/pets/PetAvatar`) shows the pet's photo, or without one
 the `SpeciesIcon` glyph for its species on the species tint: a dog, cat or rabbit face, a bird or
 a turtle for reptiles. `other` and any species the app does not know get the clinic's paw (the MUI
 `Pets` icon). Every place that shows a pet's picture goes through `PetAvatar`.
@@ -37,7 +37,7 @@ a turtle for reptiles. `other` and any species the app does not know get the cli
 **Browser-only features:** dictation into the vet's raw visit notes uses the browser's speech
 recognition through `src/lib/useDictation.ts` (feature-detected, continuous, interim results, stops
 when the tab is hidden); the button only renders when the api exists. Owners get an "Explain"
-link on lab, imaging and visit rows (`src/components/RecordExplainPanel`).
+link on lab, imaging and visit rows (`src/portals/owner/components/RecordExplainPanel`).
 
 **Assistant:** owner › Assistant (`src/portals/owner/pages/AssistantPage`) keeps its chats on the
 server. The open chat is in the address (`assistant/<id>`), so a reload brings it back; past chats
@@ -83,8 +83,8 @@ component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lin
 `make up`, `openapi-watch`, `merge-watch` and `client-watch` do it for the api on every save. End-to-end tests are in
 `e2e/` (`make test-e2e`).
 
-**Worth reading:** `src/components/AppShell/AppShell.tsx`, `src/api/authFetch.ts` (token refresh and
-the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/Tour/Tour.tsx`,
+**Worth reading:** `src/components/layout/AppShell/AppShell.tsx`, `src/api/authFetch.ts` (token refresh and
+the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppShell/PortalTour/Tour/Tour.tsx`,
 `src/portals/vet/pages/TodayPage/`, `src/portals/vet/pages/AppointmentPage/HomeCareSheet/` (an AI draft the vet edits in a `FormSheet` before it is filed as a record) and `src/portals/owner/components/PrepDialog/` (the owner's how-to-prepare checklist).
 
 **Third-party:** the dog, cat, rabbit, bird and turtle glyphs come from Material Design Icons by

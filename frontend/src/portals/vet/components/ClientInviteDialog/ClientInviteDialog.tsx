@@ -4,7 +4,7 @@ import Alert from '@mui/material/Alert';
 import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
 import { errorMessage } from '../../../../api/problems';
-import { FormSheet } from '../../../../components/FormSheet';
+import { FormSheet } from '../../../../components/ui/FormSheet';
 import type { Props } from './ClientInviteDialog.types';
 
 export function ClientInviteDialog({ open, ownerName, link, pending, error, onClose, onCopied }: Props) {

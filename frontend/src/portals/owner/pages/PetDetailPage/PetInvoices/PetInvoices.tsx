@@ -1,7 +1,7 @@
 import './PetInvoices.css';
 import Box from '@mui/material/Box';
-import { ErrorState } from '../../../../../components/ErrorState';
-import { LoadingState } from '../../../../../components/LoadingState';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { InvoiceTable } from '../../../components/InvoiceTable';
 import { useQuery } from '@tanstack/react-query';
 import { listPetInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';

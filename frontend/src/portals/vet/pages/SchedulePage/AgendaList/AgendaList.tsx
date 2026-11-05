@@ -3,7 +3,7 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { EmptyState } from '../../../../../components/EmptyState';
+import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { AppointmentCard } from '../AppointmentCard';
 import type { Props } from './AgendaList.types';
 

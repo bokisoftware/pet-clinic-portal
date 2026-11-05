@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, useParams } from 'react-router';
 import { homeFor, loginFor } from '../../../auth/store';
 import { useAuth } from '../../../auth/useAuth';
-import { LoadingState } from '../../../components/LoadingState';
+import { LoadingState } from '../../../components/ui/LoadingState';
 import type { Props } from './RoleGate.types';
 
 export function RoleGate({ role }: Props) {

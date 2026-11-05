@@ -13,9 +13,9 @@ import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
 import clsx from 'clsx';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
-import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
+import { RefineNotePanel } from '../../../../../components/records/RefineNotePanel';
 import { useRefineNotes } from '../../../../../lib/useRefineNotes';
-import { DemoWarning } from '../../../../../components/DemoWarning';
+import { DemoWarning } from '../../../../../components/ui/DemoWarning';
 import { appendSpeech, useDictation } from '../../../../../lib/useDictation';
 import type { Transcript } from '../../../../../lib/useDictation.types';
 import {

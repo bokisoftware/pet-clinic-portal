@@ -5,14 +5,14 @@ import Alert from '@mui/material/Alert';
 import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
-import type { LoginCredentials } from '../../components/LoginForm/LoginForm.types';
+import type { LoginCredentials } from '../../components/auth/LoginForm/LoginForm.types';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import { ErrorState } from '../../components/ErrorState';
-import { LoadingState } from '../../components/LoadingState';
-import { LoginForm } from '../../components/LoginForm';
-import { DemoCallout } from '../../components/DemoCallout';
-import { PublicPage } from '../../components/PublicPage';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { LoadingState } from '../../components/ui/LoadingState';
+import { LoginForm } from '../../components/auth/LoginForm';
+import { DemoCallout } from '../components/DemoCallout';
+import { PublicPage } from '../../components/layout/PublicPage';
 import { ownerPath } from '../../app/paths';
 
 export function OwnerLoginPage() {

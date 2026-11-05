@@ -13,14 +13,14 @@ import Typography from '@mui/material/Typography';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { errorMessage } from '../../../../../api/problems';
-import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
-import { DataTable } from '../../../../../components/DataTable/DataTable';
-import type { Column } from '../../../../../components/DataTable/DataTable.types';
-import { ErrorState } from '../../../../../components/ErrorState';
-import { LoadingState } from '../../../../../components/LoadingState';
-import { SettingsSection } from '../../../../../components/SettingsSection';
-import { StaffFormDialog } from '../../../../../components/StaffFormDialog';
-import { StatusDot } from '../../../../../components/StatusDot';
+import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
+import { DataTable } from '../../../../../components/ui/DataTable/DataTable';
+import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
+import { ErrorState } from '../../../../../components/ui/ErrorState';
+import { LoadingState } from '../../../../../components/ui/LoadingState';
+import { SettingsSection } from '../../../../../components/ui/SettingsSection';
+import { StaffFormDialog } from '../../../../../components/team/StaffFormDialog';
+import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   deactivateStaffMemberMutation,
