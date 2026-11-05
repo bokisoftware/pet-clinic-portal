@@ -1,5 +1,6 @@
 import './WeightChart.css';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useElementWidth } from '../../../../lib/useElementWidth';
+import { useState, type PointerEvent } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -9,23 +10,8 @@ import type { Props } from './WeightChart.types';
 import { HEIGHT, PAD } from './WeightChart.constants';
 import { formatShortDate, changeSince } from './WeightChart.helpers';
 
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    setWidth(element.clientWidth);
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return { ref, width };
-}
-
 export function WeightChart({ points }: Props) {
-  const { ref, width } = useWidth();
+  const { ref, width } = useElementWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
   const latest = points.at(-1);
   const previous = points.at(-2);

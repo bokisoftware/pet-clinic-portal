@@ -1,5 +1,4 @@
 import './FormSheet.css';
-import { forwardRef, useEffect, useRef, type Ref } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -8,41 +7,12 @@ import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import Slide from '@mui/material/Slide';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import clsx from 'clsx';
 import { usePhone } from '../../../lib/usePhone';
-import type { Props, SlideInProps } from './FormSheet.types';
-
-let sheetsOpened = 0;
-
-const SlideIn = forwardRef(function SlideIn(props: SlideInProps, ref: Ref<unknown>) {
-  return <Slide direction="left" ref={ref} {...props} />;
-});
-
-function useBackGestureCloses(active: boolean, onClose: () => void) {
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  useEffect(() => {
-    if (!active) return;
-    sheetsOpened += 1;
-    const marker = { formSheet: sheetsOpened };
-    window.history.pushState({ ...window.history.state, ...marker }, '');
-    const onPopState = () => onCloseRef.current();
-    window.addEventListener('popstate', onPopState);
-    return () => {
-      window.removeEventListener('popstate', onPopState);
-      const state: unknown = window.history.state;
-      const stillOurs =
-        typeof state === 'object' &&
-        state !== null &&
-        'formSheet' in state &&
-        state.formSheet === marker.formSheet;
-      if (stillOurs) window.history.back();
-    };
-  }, [active]);
-}
+import type { Props } from './FormSheet.types';
+import { useBackGestureCloses } from './FormSheet.hooks';
+import { SlideIn } from './SlideIn';
 
 export function FormSheet({
   open,

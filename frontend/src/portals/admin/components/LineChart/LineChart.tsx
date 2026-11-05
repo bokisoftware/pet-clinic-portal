@@ -4,7 +4,7 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../charts/chartScale';
-import { useElementWidth } from '../../charts/useElementWidth';
+import { useElementWidth } from '../../../../lib/useElementWidth';
 import type { Props } from './LineChart.types';
 import { segments } from './LineChart.helpers';
 

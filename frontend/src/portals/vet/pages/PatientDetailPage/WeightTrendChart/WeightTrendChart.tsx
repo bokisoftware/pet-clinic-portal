@@ -1,5 +1,6 @@
 import './WeightTrendChart.css';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useElementWidth } from '../../../../../lib/useElementWidth';
+import { useState, type PointerEvent } from 'react';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -12,23 +13,8 @@ import type { Props, PlotPoint, WeightPoint } from './WeightTrendChart.types';
 import { HEIGHT, PAD, DAYS_PER_MONTH, VERDICT_LABEL } from './WeightTrendChart.constants';
 import { formatSlope, formatDay, formatMonth, niceStep, tickAnchor } from './WeightTrendChart.helpers';
 
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    setWidth(element.clientWidth);
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return { ref, width };
-}
-
 export function WeightTrendChart({ trend }: Props) {
-  const { ref, width } = useWidth();
+  const { ref, width } = useElementWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
 
   const history: PlotPoint[] = trend.history.map((p) => ({

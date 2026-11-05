@@ -5,7 +5,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../charts/chartScale';
-import { useElementWidth } from '../../charts/useElementWidth';
+import { useElementWidth } from '../../../../lib/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
 import type { Props } from './BarChart.types';
 import { STACK_GAP } from './BarChart.constants';

@@ -1,6 +1,5 @@
 import './Router.css';
 import { createBrowserRouter, RouterProvider } from 'react-router';
-import { useAuthBootstrap } from '../../auth/useAuth';
 import { RouteError } from './RouteError';
 import { AiFeaturesPage } from '../../pages/AiFeaturesPage';
 import { AdminLoginPage } from '../../pages/AdminLoginPage';
@@ -35,6 +34,5 @@ const router = createBrowserRouter([
 ]);
 
 export function Router() {
-  useAuthBootstrap();
   return <RouterProvider router={router} />;
 }

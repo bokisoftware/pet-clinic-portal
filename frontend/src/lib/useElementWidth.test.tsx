@@ -1,6 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { labelEvery, niceMax, ticks } from './chartScale';
 import { useElementWidth } from './useElementWidth';
 import type { Callback, FakeObserver } from './useElementWidth.test.types';
 
@@ -41,15 +40,5 @@ describe('useElementWidth', () => {
     expect(screen.getByTestId('box')).toHaveTextContent('320');
     view.unmount();
     expect(observers[0]?.disconnect).toHaveBeenCalled();
-  });
-});
-
-describe('chart scale edge cases', () => {
-  it('handles invalid maxima, awkward tick ranges and zero widths', () => {
-    expect(niceMax(Number.NaN)).toBe(1);
-    expect(niceMax(-3)).toBe(1);
-    expect(ticks(7)).toHaveLength(5);
-    expect(labelEvery(0, 100)).toBe(1);
-    expect(labelEvery(10, 0)).toBe(1);
   });
 });

@@ -1,5 +1,5 @@
 import './DemoBanner.css';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '@mui/material/Button';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -42,10 +42,13 @@ export function DemoBanner() {
     enabled: user?.demo === true,
     refetchInterval: SESSION_REFRESH_MS,
   });
-  const fellBack = useSyncExternalStore(subscribeAiFallback, aiFallbackUsed, aiFallbackUsed);
-  useEffect(() => {
-    if (fellBack) void queryClient.invalidateQueries({ queryKey: getDemoSessionQueryKey() });
-  }, [fellBack, queryClient]);
+  useEffect(
+    () =>
+      subscribeAiFallback(() => {
+        if (aiFallbackUsed()) void queryClient.invalidateQueries({ queryKey: getDemoSessionQueryKey() });
+      }),
+    [queryClient],
+  );
   const [switching, setSwitching] = useState(false);
   const [switchFailed, setSwitchFailed] = useState(false);
   const [scenarios, setScenarios] = useState(false);

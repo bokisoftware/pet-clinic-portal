@@ -1,4 +1,5 @@
 import './AppointmentsPage.css';
+import { useNow } from '../../../../lib/useNow';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -35,7 +36,7 @@ export function AppointmentsPage() {
   const cancel = useMutation(cancelAppointmentMutation());
   const [cancelling, setCancelling] = useState<Appointment | null>(null);
   const [preparing, setPreparing] = useState<Appointment | null>(null);
-  const now = Date.now();
+  const now = useNow();
 
   function closeCancel() {
     setCancelling(null);

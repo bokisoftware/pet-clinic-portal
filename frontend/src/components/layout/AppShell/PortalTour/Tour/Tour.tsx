@@ -24,11 +24,7 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
   const last = index === steps.length - 1;
 
   useEffect(() => {
-    if (!step?.target) {
-      setAnchor(null);
-      setBox(null);
-      return;
-    }
+    if (!step?.target) return;
     const selector = step.target;
     let attempts = 0;
     const timer = window.setInterval(() => {

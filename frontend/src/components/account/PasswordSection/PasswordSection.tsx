@@ -1,5 +1,5 @@
 import './PasswordSection.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
@@ -19,7 +19,10 @@ export function PasswordSection() {
     onSuccess: (session) => setSession(session.accessToken, session.user),
   });
   const form = useForm<Values>({ defaultValues: EMPTY, resolver: bodyResolver(PASSWORD_FORM) });
-  const [currentPassword, newPassword, repeat] = form.watch(['currentPassword', 'newPassword', 'repeat']);
+  const [currentPassword, newPassword, repeat] = useWatch({
+    control: form.control,
+    name: ['currentPassword', 'newPassword', 'repeat'],
+  });
   const filled = Boolean(currentPassword && newPassword && repeat);
   function submit(values: Values) {
     change.mutate(

@@ -1,6 +1,6 @@
 import './ClinicFormDialog.css';
 import { useMutation } from '@tanstack/react-query';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -21,6 +21,7 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
     resolver: bodyResolver(CLINIC_FORM, toClinicInput, clinicField),
   });
   const rootError = form.formState.errors.root?.message;
+  const hours = useWatch({ control: form.control, name: 'hours' });
 
   function submit(values: ClinicFormValues) {
     create.mutate(
@@ -96,7 +97,7 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
                   helperText={fieldState.error?.message}
                   type="time"
                   size="small"
-                  disabled={!form.watch(`hours.${d}.open`)}
+                  disabled={!hours[d].open}
                   slotProps={{
                     htmlInput: {
                       'aria-label': `${DAY_LABEL[d]} opens`,
@@ -116,7 +117,7 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
                   helperText={fieldState.error?.message}
                   type="time"
                   size="small"
-                  disabled={!form.watch(`hours.${d}.open`)}
+                  disabled={!hours[d].open}
                   slotProps={{
                     htmlInput: {
                       'aria-label': `${DAY_LABEL[d]} closes`,

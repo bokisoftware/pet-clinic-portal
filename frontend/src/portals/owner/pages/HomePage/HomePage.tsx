@@ -1,4 +1,5 @@
 import './HomePage.css';
+import { useNow } from '../../../../lib/useNow';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
@@ -26,6 +27,7 @@ import { UPCOMING_SHOWN } from './HomePage.constants';
 import { ownerPath } from '../../../../app/paths';
 
 export function HomePage() {
+  const now = useNow();
   const { clinicSlug = '' } = useParams();
   const pets = useQuery(listPetsOptions());
   const appointments = useQuery(listAppointmentsOptions());
@@ -40,7 +42,7 @@ export function HomePage() {
     }),
   });
 
-  const upcoming = upcomingAppointments(appointments.data ?? [], Date.now()).slice(0, UPCOMING_SHOWN);
+  const upcoming = upcomingAppointments(appointments.data ?? [], now).slice(0, UPCOMING_SHOWN);
   const today = todayIso();
   const due = groupByVisit(
     (pets.data ?? [])

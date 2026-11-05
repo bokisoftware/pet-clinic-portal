@@ -1,6 +1,6 @@
 import './ArticleEditor.css';
 import { useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
@@ -46,7 +46,7 @@ export function ArticleEditor({ article, clinics }: Props) {
   const { isDirty } = form.formState;
   const saving = create.isPending || update.isPending;
   const rootError = form.formState.errors.root?.message;
-  const title = form.watch('title');
+  const title = useWatch({ control: form.control, name: 'title' });
   const leaving = useRef(false);
   const [savedMessage, setSavedMessage] = useState(() => noticeOf(location.state));
   const [confirmDraft, setConfirmDraft] = useState(false);
@@ -99,7 +99,7 @@ export function ArticleEditor({ article, clinics }: Props) {
 
   return (
     <section className="article-editor" data-testid="article-editor-page">
-      <form onSubmit={form.handleSubmit(submit)} noValidate>
+      <form onSubmit={(event) => void form.handleSubmit(submit)(event)} noValidate>
         <PageHeader
           back={{ to: adminPath.knowledge(), label: 'Knowledge', testId: 'back-to-knowledge-link' }}
           title={isNew ? 'New article' : title.trim() || article?.title || 'Article'}

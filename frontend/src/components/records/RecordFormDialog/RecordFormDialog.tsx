@@ -1,6 +1,6 @@
 import './RecordFormDialog.css';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import { createRecordMutation } from '../../../api/generated/@tanstack/react-query.gen';
 import { useRefineNotes } from '../../../lib/useRefineNotes';
@@ -26,7 +26,9 @@ export function RecordFormDialog({ open, petId, kinds, onClose, canRefine = fals
     resolver: bodyResolver(zCreateRecordBody, toRecordInput, recordField),
   });
   const { control } = form;
-  const kind = form.watch('kind');
+  const kind = useWatch({ control: form.control, name: 'kind' });
+  const [text, findings, notes] = useWatch({ control: form.control, name: ['text', 'findings', 'notes'] });
+  const refinable: Record<RefinableField, string> = { text, findings, notes };
   const rootError = form.formState.errors.root?.message;
   const createRecord = useMutation(createRecordMutation());
   const refine = useRefineNotes(petId);
@@ -36,7 +38,7 @@ export function RecordFormDialog({ open, petId, kinds, onClose, canRefine = fals
     if (!canRefine) return null;
     return (
       <RefineAction
-        value={form.watch(name)}
+        value={refinable[name]}
         active={refining === name}
         refine={refine}
         onStart={() => setRefining(name)}

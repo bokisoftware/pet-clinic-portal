@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { recordRequests } from '../test-utils/logic-requests';
@@ -6,9 +6,9 @@ import { ownerUser, vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';
 import { createTestQueryClient } from '../test-utils/router.helpers';
 import { TestProviders } from '../test-utils/router';
-import { clearSession, getAuthState, setSession } from './store';
-import { useAuth, useAuthBootstrap } from './useAuth';
-import { handleLogIn, handleLogOut, handleRefreshSession } from '../api/generated/msw.gen';
+import { clearSession, setSession } from './store';
+import { useAuth } from './useAuth';
+import { handleLogIn, handleLogOut } from '../api/generated/msw.gen';
 import type { WrapperProps } from './useAuth.test.types';
 import { problem } from '../test-utils/problems';
 
@@ -28,21 +28,6 @@ describe('useAuth', () => {
     clearSession();
   });
   afterAll(() => server.close());
-
-  it('bootstraps the session from the refresh cookie only once per page load', async () => {
-    let refreshes = 0;
-    server.use(
-      handleRefreshSession(() => {
-        refreshes += 1;
-        return HttpResponse.json({ accessToken: 'boot', user: vetUser });
-      }),
-    );
-    const first = renderHook(() => useAuthBootstrap());
-    await waitFor(() => expect(getAuthState().accessToken).toBe('boot'));
-    first.unmount();
-    renderHook(() => useAuthBootstrap());
-    expect(refreshes).toBe(1);
-  });
 
   it('logs in, clears cached data from a previous user and stores the session', async () => {
     const requests = recordRequests(() => ({ accessToken: 'tok', user: vetUser }));

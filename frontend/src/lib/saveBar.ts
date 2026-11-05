@@ -1,20 +1,14 @@
-import { createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import type { SaveBarSection, SaveBarApi } from './saveBar.types';
 
 export const SaveBarContext = createContext<SaveBarApi | null>(null);
 
 export function useSaveBarSection(id: string, section: SaveBarSection): void {
   const api = useContext(SaveBarContext);
-  const latest = useRef(section);
-  latest.current = section;
 
   useEffect(() => {
-    api?.report(id, {
-      dirty: section.dirty,
-      save: () => latest.current.save(),
-      discard: () => latest.current.discard(),
-    });
-  }, [api, id, section.dirty]);
+    api?.report(id, section);
+  }, [api, id, section]);
 
   useEffect(() => () => api?.report(id, null), [api, id]);
 }

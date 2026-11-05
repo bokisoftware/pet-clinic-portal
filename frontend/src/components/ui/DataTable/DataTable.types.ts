@@ -27,3 +27,5 @@ export type Props<T> = {
   testId?: string | undefined;
   rowTestId?: string | undefined;
 };
+
+export type Typed = { over: string; value: string };

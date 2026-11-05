@@ -1,4 +1,5 @@
 import './SchedulePage.css';
+import { useNow } from '../../../../lib/useNow';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -36,6 +37,7 @@ import { vetPath } from '../../../../app/paths';
 import { useSheet } from '../../../../lib/useSheet';
 
 export function SchedulePage() {
+  const now = useNow();
   const phone = usePhone();
   const [params, setParams] = useSearchParams();
   const view: View =
@@ -65,9 +67,7 @@ export function SchedulePage() {
     range.days.includes(dateIsoIn(a.startsAt, timeZone)),
   );
   const risks = useQuery(
-    appointmentRisksQuery(
-      visible.filter((a) => isOpen(a) && Date.parse(a.startsAt) > Date.now()).map((a) => a.id),
-    ),
+    appointmentRisksQuery(visible.filter((a) => isOpen(a) && Date.parse(a.startsAt) > now).map((a) => a.id)),
   );
 
   function set(changes: Record<string, string | null>) {

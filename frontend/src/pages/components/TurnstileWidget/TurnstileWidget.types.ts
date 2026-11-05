@@ -11,3 +11,5 @@ export type Turnstile = {
   render(element: HTMLElement, options: RenderOptions): string;
   remove(id: string): void;
 };
+
+export type ScriptState = { loading: Promise<Turnstile> | null };

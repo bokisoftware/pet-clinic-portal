@@ -1,5 +1,4 @@
 import './CalendarGrid.css';
-import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Stack from '@mui/material/Stack';
@@ -13,17 +12,10 @@ import type { Props } from './CalendarGrid.types';
 import { PX_PER_MINUTE } from './CalendarGrid.constants';
 import { closedBands } from './CalendarGrid.helpers';
 import { vetPath } from '../../../../../app/paths';
-
-function useNowMinute(timeZone: string | undefined): number {
-  const [now, setNow] = useState(() => minutesInZone(new Date().toISOString(), timeZone));
-  useEffect(() => {
-    const timer = setInterval(() => setNow(minutesInZone(new Date().toISOString(), timeZone)), 60_000);
-    return () => clearInterval(timer);
-  }, [timeZone]);
-  return now;
-}
+import { useNow } from '../../../../../lib/useNow';
 
 export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTestIdOnGrid }: Props) {
+  const now = useNow();
   const placedByColumn = columns.map((column) => placeInLanes(column.appointments, timeZone));
   const range = visibleRange(
     hours,
@@ -35,7 +27,7 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
     { length: (range.end - range.start) / 60 + 1 },
     (_, i) => range.start + i * 60,
   );
-  const nowMinute = useNowMinute(timeZone);
+  const nowMinute = minutesInZone(new Date(now).toISOString(), timeZone);
   const y = (minute: number) => (minute - range.start) * PX_PER_MINUTE;
 
   return (

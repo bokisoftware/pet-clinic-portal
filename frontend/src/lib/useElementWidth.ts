@@ -8,6 +8,7 @@ export function useElementWidth<T extends HTMLElement>() {
     const element = ref.current;
     if (!element) return;
     setWidth(element.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => {
       if (entry) setWidth(Math.floor(entry.contentRect.width));
     });

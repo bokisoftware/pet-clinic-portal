@@ -69,7 +69,7 @@ describe('FormSheet', () => {
     setPhone(true);
     const onClose = vi.fn();
     renderRoute(sheet({ onClose }));
-    expect(window.history.state).toMatchObject({ formSheet: expect.any(Number) });
+    expect(window.history.state).toMatchObject({ formSheet: expect.any(String) });
     act(() => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });

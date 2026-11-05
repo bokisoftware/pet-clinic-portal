@@ -1,4 +1,5 @@
 import './TodayPage.css';
+import { useNow } from '../../../../lib/useNow';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import List from '@mui/material/List';
@@ -28,6 +29,7 @@ import { startOfDay } from './TodayPage.helpers';
 import { vetPath } from '../../../../app/paths';
 
 export function TodayPage() {
+  const now = useNow();
   const { user } = useAuth();
   const clinicSlug = user?.clinicSlug ?? '';
   const clinic = useQuery({
@@ -45,15 +47,15 @@ export function TodayPage() {
   const requested = useQuery(
     listAppointmentsOptions({ query: { status: 'requested', from: dayStart.toISOString(), to: weekAhead } }),
   );
-  const pending = (requested.data ?? []).filter((a) => Date.parse(a.startsAt) > Date.now());
+  const pending = (requested.data ?? []).filter((a) => Date.parse(a.startsAt) > now);
   const drafts = useQuery(
     listInvoicesOptions({ query: { status: 'draft', page: 1, pageSize: BILLING_PAGE_SIZE } }),
   );
   const confirm = useMutation(confirmAppointmentMutation());
-  const today = dateIsoIn(new Date().toISOString(), timeZone);
+  const today = dateIsoIn(new Date(now).toISOString(), timeZone);
   const todays = (mine.data ?? []).filter((a) => dateIsoIn(a.startsAt, timeZone) === today);
   const upcoming = (mine.data ?? []).filter(
-    (a) => Date.parse(a.startsAt) > Date.now() && (a.status === 'requested' || a.status === 'confirmed'),
+    (a) => Date.parse(a.startsAt) > now && (a.status === 'requested' || a.status === 'confirmed'),
   );
   const risks = useQuery(appointmentRisksQuery(upcoming.map((a) => a.id)));
   const risky = upcoming

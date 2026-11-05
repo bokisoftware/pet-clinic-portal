@@ -1,5 +1,5 @@
 import './TemplateSheet.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -31,7 +31,7 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
     defaultValues: toValues(template),
     resolver: template ? bodyResolver(zTemplatePatch, toPatch) : bodyResolver(zTemplateBody, toBody),
   });
-  const kind = form.watch('kind');
+  const kind = useWatch({ control: form.control, name: 'kind' });
   const rootError = form.formState.errors.root?.message;
 
   function submit(values: Values) {

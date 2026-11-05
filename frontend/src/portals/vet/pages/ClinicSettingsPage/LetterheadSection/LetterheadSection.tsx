@@ -1,6 +1,6 @@
 import './LetterheadSection.css';
 import { useRef, type ChangeEvent } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -41,7 +41,7 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     resolver: bodyResolver(zLetterheadBody, toLetterheadBody, letterheadField),
   });
   const input = useRef<HTMLInputElement | null>(null);
-  const accent = form.watch('accentColor');
+  const accent = useWatch({ control: form.control, name: 'accentColor' });
   const swatch = cssVars({ '--accent': isAccent(accent) ? accent : DEFAULT_ACCENT });
 
   useSaveBarForm('letterhead', form, async (values) => {

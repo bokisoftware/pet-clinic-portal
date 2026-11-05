@@ -1,6 +1,5 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { refreshSession } from '../api/refreshSession';
 import {
   activateAccount,
   logIn,
@@ -20,16 +19,6 @@ import {
 import { resetAiFallback } from '../lib/aiFallback';
 import { endSession, getAuthState, setSession, subscribeAuth } from './store';
 import type { SessionReply } from './useAuth.types';
-
-let bootstrapped = false;
-
-export function useAuthBootstrap(): void {
-  useEffect(() => {
-    if (bootstrapped) return;
-    bootstrapped = true;
-    void refreshSession();
-  }, []);
-}
 
 export function useAuth() {
   const state = useSyncExternalStore(subscribeAuth, getAuthState, getAuthState);

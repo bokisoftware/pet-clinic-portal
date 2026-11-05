@@ -1,7 +1,7 @@
 import './GeneralSection.css';
 import { appHost, appUrl, ownerPath } from '../../../../../app/paths';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Button from '@mui/material/Button';
@@ -29,7 +29,7 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
     })),
   });
   const [copied, setCopied] = useState(false);
-  const slug = form.watch('slug');
+  const slug = useWatch({ control: form.control, name: 'slug' });
   const portalUrl = appUrl(ownerPath.login(clinic.slug));
 
   useSaveBarForm('general', form, async (values) => {

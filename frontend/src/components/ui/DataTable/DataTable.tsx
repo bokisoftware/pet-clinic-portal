@@ -1,5 +1,5 @@
 import './DataTable.css';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Card from '@mui/material/Card';
 import CardActionArea from '@mui/material/CardActionArea';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -19,7 +19,7 @@ import clsx from 'clsx';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { EmptyState } from '../EmptyState';
 import { usePhone } from '../../../lib/usePhone';
-import type { SortDirection, Props } from './DataTable.types';
+import type { SortDirection, Props, Typed } from './DataTable.types';
 import { SEARCH_DELAY_MS } from './DataTable.constants';
 import { compareValues } from './DataTable.helpers';
 
@@ -43,15 +43,16 @@ export function DataTable<T>({
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
-  const [draft, setDraft] = useState(query);
-  useEffect(() => {
-    setDraft(query);
-  }, [query]);
-  useEffect(() => {
-    if (draft === query) return;
-    const timer = setTimeout(() => update({ q: draft, page: null }), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  });
+  const [typed, setTyped] = useState<Typed | null>(null);
+  const draft = typed?.over === query ? typed.value : query;
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+
+  function typeSearch(value: string) {
+    setTyped({ over: query, value });
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => update({ q: value, page: null }), SEARCH_DELAY_MS);
+  }
   const [rawKey, rawDirection] = (params.get('sort') ?? '').split(':');
   const sortKey = rawKey || defaultSort?.key;
   const sortDirection: SortDirection =
@@ -89,7 +90,7 @@ export function DataTable<T>({
       size="small"
       value={draft}
       placeholder={searchPlaceholder}
-      onChange={(event) => setDraft(event.target.value)}
+      onChange={(event) => typeSearch(event.target.value)}
       slotProps={{
         htmlInput: {
           'aria-label': searchPlaceholder,

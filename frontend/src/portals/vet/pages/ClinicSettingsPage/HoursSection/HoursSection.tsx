@@ -1,5 +1,5 @@
 import './HoursSection.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
@@ -25,6 +25,8 @@ export function HoursSection({ clinic, canEdit, onSave }: Props) {
     resolver: bodyResolver(OPENING_HOURS_FORM, toOpeningHours, hoursField('')),
   });
 
+  const week = useWatch({ control: form.control });
+
   useSaveBarForm('hours', form, async (values) => onSave({ openingHours: toOpeningHours(values) }));
 
   return (
@@ -32,7 +34,7 @@ export function HoursSection({ clinic, canEdit, onSave }: Props) {
       <Stack className="hours-section">
         {DAYS.map((day) => {
           const label = DAY_LABEL[day];
-          const open = form.watch(`${day}.open`);
+          const open = week[day]?.open === true;
           return (
             <Stack direction="row" key={day} className="day" data-testid={`hours-${day}`}>
               <Typography className="day-name">{label}</Typography>

@@ -1,4 +1,5 @@
 import './PatientOverview.css';
+import { useNow } from '../../../../../lib/useNow';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import List from '@mui/material/List';
@@ -41,7 +42,7 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
   });
   const [params] = useSearchParams();
   const vaccinations = vaccinationStatuses(records);
-  const now = Date.now();
+  const now = useNow();
   const upcoming = (appointments ?? [])
     .filter((appointment) => isUpcoming(appointment, now))
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));

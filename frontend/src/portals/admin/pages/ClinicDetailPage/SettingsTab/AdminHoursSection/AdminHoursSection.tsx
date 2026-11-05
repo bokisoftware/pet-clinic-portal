@@ -1,5 +1,5 @@
 import './AdminHoursSection.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -34,7 +34,7 @@ export function AdminHoursSection({ clinic }: Props) {
     ),
   });
   const rootError = form.formState.errors.root?.message;
-  const hours = form.watch('hours');
+  const hours = useWatch({ control: form.control, name: 'hours' });
 
   useSaveBarForm(
     'hours',

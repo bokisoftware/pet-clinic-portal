@@ -1,34 +1,11 @@
 import './TurnstileWidget.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Props, Turnstile } from './TurnstileWidget.types';
-import { SCRIPT_URL } from './TurnstileWidget.constants';
-import { isTurnstile } from './TurnstileWidget.helpers';
-
-let loading: Promise<Turnstile> | null = null;
-
-function loadTurnstile(): Promise<Turnstile> {
-  loading ??= new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = SCRIPT_URL;
-    script.async = true;
-    script.onload = () => {
-      const api: unknown = Reflect.get(window, 'turnstile');
-      if (isTurnstile(api)) resolve(api);
-      else reject(new Error('Turnstile did not load'));
-    };
-    script.onerror = () => {
-      loading = null;
-      reject(new Error('Turnstile did not load'));
-    };
-    document.head.appendChild(script);
-  });
-  return loading;
-}
+import { loadTurnstile } from './TurnstileWidget.helpers';
 
 export function TurnstileWidget({ siteKey, onToken }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const callback = useRef(onToken);
-  callback.current = onToken;
+  const report = useEffectEvent(onToken);
 
   useEffect(() => {
     let widget: string | null = null;
@@ -40,12 +17,12 @@ export function TurnstileWidget({ siteKey, onToken }: Props) {
         api = loaded;
         widget = loaded.render(host.current, {
           sitekey: siteKey,
-          callback: (token) => callback.current(token),
-          'expired-callback': () => callback.current(null),
-          'error-callback': () => callback.current(null),
+          callback: (token) => report(token),
+          'expired-callback': () => report(null),
+          'error-callback': () => report(null),
         });
       })
-      .catch(() => callback.current(null));
+      .catch(() => report(null));
     return () => {
       cancelled = true;
       if (api && widget) api.remove(widget);

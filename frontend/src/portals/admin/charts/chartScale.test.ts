@@ -29,3 +29,13 @@ describe('chart scale', () => {
     ).toBe('M0.0,1.0 L2.0,3.0');
   });
 });
+
+describe('chart scale edge cases', () => {
+  it('handles invalid maxima, awkward tick ranges and zero widths', () => {
+    expect(niceMax(Number.NaN)).toBe(1);
+    expect(niceMax(-3)).toBe(1);
+    expect(ticks(7)).toHaveLength(5);
+    expect(labelEvery(0, 100)).toBe(1);
+    expect(labelEvery(10, 0)).toBe(1);
+  });
+});

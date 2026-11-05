@@ -1,4 +1,5 @@
 import './PetAppointments.css';
+import { useNow } from '../../../../../lib/useNow';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import type { Appointment } from '../../../../../api/generated';
@@ -9,6 +10,7 @@ import { cancelAppointmentMutation } from '../../../../../api/generated/@tanstac
 import type { Props } from './PetAppointments.types';
 
 export function PetAppointments({ pet, appointments, timeZone }: Props) {
+  const now = useNow();
   const cancel = useMutation(cancelAppointmentMutation());
   const [cancelling, setCancelling] = useState<Appointment | null>(null);
   const mine = appointments
@@ -29,7 +31,7 @@ export function PetAppointments({ pet, appointments, timeZone }: Props) {
       <AppointmentTable
         appointments={mine}
         pets={[pet]}
-        now={Date.now()}
+        now={now}
         timeZone={timeZone}
         order="desc"
         showPet={false}

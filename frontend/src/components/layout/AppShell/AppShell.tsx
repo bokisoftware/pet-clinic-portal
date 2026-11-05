@@ -1,5 +1,5 @@
 import './AppShell.css';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -17,7 +17,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import ClinicIcon from '@mui/icons-material/LocalHospitalOutlined';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 import clsx from 'clsx';
 import { errorMessage } from '../../../api/problems';
 import { useAuth } from '../../../auth/useAuth';
@@ -25,6 +25,7 @@ import { homeFor, loginFor } from '../../../auth/store';
 import { DemoBanner } from './DemoBanner';
 import { NotificationBell } from './NotificationBell';
 import { PortalTour } from './PortalTour';
+import { usePortalTour } from './PortalTour/PortalTour.hooks';
 import { describeTodayHours } from '../../../lib/clinic';
 import { regionalKey } from '../../../lib/regional';
 import { usePhone } from '../../../lib/usePhone';
@@ -35,19 +36,17 @@ import { RAIL_QUERY } from './AppShell.constants';
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const { user, logout, switchRole } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const phone = usePhone();
   const rail = useMediaQuery(RAIL_QUERY, { noSsr: true });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [touring, setTouring] = useState(false);
+  const tour = usePortalTour(portal);
+  const touring = tour.index !== null;
+  const drawerOpen = menuOpen || (phone && tour.step?.inMenu === true);
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
   async function onLogout() {
+    setMenuOpen(false);
     const target = user ? loginFor(user.role, user.clinicSlug) : '/';
     await logout();
     void navigate(target, { replace: true });
@@ -56,6 +55,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
   const otherRole = user?.roles.find((role): role is StaffRole => role !== user.role && role !== 'owner');
 
   async function onSwitch(role: StaffRole) {
+    setMenuOpen(false);
     setSwitching(true);
     setSwitchError(null);
     try {
@@ -86,6 +86,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
           <ListItemButton
             component={NavLink}
             to={item.to}
+            onClick={() => setMenuOpen(false)}
             className={clsx('shell-nav-item', large && 'shell-large')}
             data-testid={item.testId}
           >
@@ -192,12 +193,12 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         data-testid="switch-role-error"
       />
 
-      <PortalTour portal={portal} phone={phone} onMenu={setMenuOpen} onActive={setTouring} />
+      <PortalTour tour={tour} phone={phone} />
 
       {phone && (
         <Drawer
           anchor="left"
-          open={menuOpen}
+          open={drawerOpen}
           onClose={() => setMenuOpen(false)}
           disableEnforceFocus={touring}
           disableEscapeKeyDown={touring}
