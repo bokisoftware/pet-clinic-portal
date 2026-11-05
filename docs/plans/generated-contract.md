@@ -68,6 +68,22 @@ by hand in the frontend.
   and the like. Server state lives only in TanStack Query; nothing copies server data into React
   state or a store.
 
+## Where a generator cannot say it
+
+Four rules have no declaration in their framework, so the service sets them in the framework's
+own document hook, and a unit test pins each:
+
+- FastAPI (`petportal_service/app.py`, the `openapi()` override): errors are
+  `application/problem+json`, and the 422 body FastAPI documents for every route is removed
+  because the services answer validation errors with the shared problem document.
+- Pydantic (`petportal_service/json_schema.py`): optional fields are not nullable and titles are
+  dropped, so the four documents merge.
+- ASP.NET (`ProblemDocumentTransformer`, an `IOpenApiDocumentTransformer`): one `ProblemDetails`
+  schema with `code` and `errors`.
+- Fastify (`hoistNamedSchemas`, the swagger `transformObject` option): titled TypeBox schemas
+  become components, and tagged unions get their discriminator mapping, which Ajv refuses at
+  runtime.
+
 ## Gates
 
 - `make contract` = `make openapi` + `make client`. `make contract-check` regenerates and fails if

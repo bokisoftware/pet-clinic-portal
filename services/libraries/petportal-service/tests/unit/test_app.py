@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from petportal_service.app import BackgroundTasks, openapi_document, service_app, write_openapi
-from petportal_service.errors import ApiError
+from petportal_service.errors import PROBLEM_JSON, ApiError, error_responses
 from petportal_service.telemetry_testing import InMemoryTelemetry
 
 
@@ -89,3 +89,21 @@ async def test_background_tasks_stop_cancels_everything() -> None:
     await started.wait()
     await tasks.stop()
     assert tasks.tasks == []
+
+
+def test_the_document_promises_problem_json_errors_and_no_validation_body_it_never_sends() -> None:
+    app = service_app("sample", "Sample service", "/api/sample", lifespan, "WARNING")
+
+    @app.get("/api/sample/items/{item_id}", responses=error_responses(404))
+    async def item(item_id: int) -> dict[str, int]:
+        return {"id": item_id}
+
+    document = app.openapi()
+    responses = document["paths"]["/api/sample/items/{item_id}"]["get"]["responses"]
+    assert "422" not in responses
+    assert list(responses["404"]["content"]) == [PROBLEM_JSON]
+    assert responses["404"]["content"][PROBLEM_JSON]["schema"] == {
+        "$ref": "#/components/schemas/ProblemDetails"
+    }
+    assert "HTTPValidationError" not in document["components"]["schemas"]
+    assert "ValidationError" not in document["components"]["schemas"]
