@@ -1,21 +1,32 @@
 import { createTheme } from '@mui/material/styles';
+import { colorVariables, colors, shadows, tint } from './colors';
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   palette: {
-    primary: { main: '#1f6b62', light: '#4e9a90', dark: '#154f49', contrastText: '#ffffff' },
-    secondary: { main: '#c7742a', light: '#e3a46a', dark: '#9a5617', contrastText: '#ffffff' },
-    success: { main: '#2f8f5b' },
-    warning: { main: '#c98a1a' },
-    error: { main: '#c0392b' },
-    info: { main: '#2f6fb0' },
-    background: { default: '#f4f5f7', paper: '#ffffff' },
-    text: { primary: '#17171a', secondary: '#55534e', disabled: '#a8a49c' },
-    divider: '#e1e2e6',
+    primary: {
+      main: colors.teal,
+      light: colors.tealLight,
+      dark: colors.tealDark,
+      contrastText: colors.white,
+    },
+    secondary: {
+      main: colors.apricot,
+      light: colors.apricotLight,
+      dark: colors.apricotDark,
+      contrastText: colors.white,
+    },
+    success: { main: colors.green },
+    warning: { main: colors.amber },
+    error: { main: colors.red },
+    info: { main: colors.blue },
+    background: { default: colors.canvas, paper: colors.white },
+    text: { primary: colors.ink, secondary: colors.inkMuted, disabled: colors.inkFaint },
+    divider: colors.hairline,
     action: {
-      hover: 'rgba(28, 27, 25, 0.04)',
-      selected: 'rgba(28, 27, 25, 0.07)',
-      focus: 'rgba(31, 107, 98, 0.16)',
+      hover: tint(colors.warmInk, 0.04),
+      selected: tint(colors.warmInk, 0.07),
+      focus: tint(colors.teal, 0.16),
     },
   },
   shape: { borderRadius: 8 },
@@ -38,7 +49,10 @@ export const theme = createTheme({
   },
   components: {
     MuiCssBaseline: {
-      styleOverrides: { body: { backgroundColor: '#f4f5f7' } },
+      styleOverrides: {
+        ':root': colorVariables,
+        body: { backgroundColor: 'var(--mui-palette-background-default)' },
+      },
     },
     MuiAppBar: { defaultProps: { elevation: 0, color: 'inherit' } },
     MuiButton: {
@@ -73,7 +87,7 @@ export const theme = createTheme({
           overflowX: 'auto',
           scrollbarWidth: 'none',
           borderRadius: 11,
-          backgroundColor: '#e9ebee',
+          backgroundColor: colors.mist,
         },
         grouped: {
           margin: 0,
@@ -83,12 +97,12 @@ export const theme = createTheme({
           whiteSpace: 'nowrap',
           backgroundColor: 'transparent',
           color: 'var(--mui-palette-text-secondary)',
-          '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.55)' },
+          '&:hover': { backgroundColor: tint(colors.white, 0.55) },
           '&.Mui-selected, &.Mui-selected:hover': {
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--mui-palette-background-paper)',
             color: 'var(--mui-palette-text-primary)',
             fontWeight: 600,
-            boxShadow: '0 1px 2px rgba(16, 24, 40, 0.12), 0 0 0 1px rgba(16, 24, 40, 0.04)',
+            boxShadow: shadows.segment,
           },
         },
       },
@@ -130,20 +144,20 @@ export const theme = createTheme({
         },
         switchBase: {
           padding: 3,
-          color: '#ffffff',
+          color: colors.white,
           '&.Mui-checked': {
             transform: 'translateX(18px)',
-            color: '#ffffff',
+            color: colors.white,
             '& + .MuiSwitch-track': { backgroundColor: 'var(--mui-palette-primary-main)', opacity: 1 },
           },
           '&.Mui-disabled + .MuiSwitch-track': { opacity: 0.45 },
           '&.Mui-focusVisible .MuiSwitch-thumb': { boxShadow: '0 0 0 4px var(--mui-palette-action-focus)' },
         },
-        thumb: { width: 20, height: 20, boxShadow: '0 1px 3px rgba(16, 24, 40, 0.3)' },
+        thumb: { width: 20, height: 20, boxShadow: shadows.thumb },
         track: {
           borderRadius: 13,
           opacity: 1,
-          backgroundColor: '#c9cdd3',
+          backgroundColor: colors.steel,
           transition: 'background-color 150ms',
         },
       },
@@ -197,10 +211,10 @@ export const theme = createTheme({
       styleOverrides: { select: { '&:focus': { backgroundColor: 'transparent' } } },
     },
     MuiMenu: {
-      styleOverrides: { paper: { borderRadius: 10, boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)' } },
+      styleOverrides: { paper: { borderRadius: 10, boxShadow: shadows.menu } },
     },
     MuiPopover: {
-      styleOverrides: { paper: { borderRadius: 10, boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)' } },
+      styleOverrides: { paper: { borderRadius: 10, boxShadow: shadows.menu } },
     },
     MuiMenuItem: {
       styleOverrides: { root: { fontSize: 14, minHeight: 36, borderRadius: 6, margin: '0 6px' } },
@@ -248,7 +262,7 @@ export const theme = createTheme({
     },
     MuiDialog: {
       styleOverrides: {
-        paper: { borderRadius: 14, boxShadow: '0 16px 48px rgba(0, 0, 0, 0.18)' },
+        paper: { borderRadius: 14, boxShadow: shadows.dialog },
         paperFullScreen: { borderRadius: 0, boxShadow: 'none' },
       },
     },

@@ -1,9 +1,34 @@
 {
   "extends": ["stylelint-config-standard"],
   "rules": {
-    "comment-pattern": ["(?!)", { "message": "No comments in CSS. Name the class after what it styles." }],
+    "comment-pattern": [
+      "(?!)",
+      {
+        "message": "No comments in CSS. Name the class after what it styles."
+      }
+    ],
     "comment-no-empty": true,
     "custom-property-pattern": "^(mui-[a-zA-Z0-9-]+|[a-z][a-z0-9]*(-[a-z0-9]+)*)$",
-    "selector-class-pattern": "^(Mui[A-Za-z]+(-[a-zA-Z]+)*|[a-z][a-z0-9]*(-[a-z0-9]+)*)$"
+    "selector-class-pattern": "^(Mui[A-Za-z]+(-[a-zA-Z]+)*|[a-z][a-z0-9]*(-[a-z0-9]+)*)$",
+    "color-no-hex": [
+      true,
+      {
+        "message": "Name the colour in src/app/colors.ts and use its theme variable."
+      }
+    ],
+    "color-named": [
+      "never",
+      {
+        "message": "Name the colour in src/app/colors.ts and use its theme variable."
+      }
+    ],
+    "declaration-property-value-disallowed-list": [
+      {
+        "/.*/": ["/rgba?\\(\\s*\\d/", "/hsla?\\(\\s*\\d/"]
+      },
+      {
+        "message": "Build colours from a channel variable: rgb(var(--color-\u2026-channel) / 50%)."
+      }
+    ]
   }
 }

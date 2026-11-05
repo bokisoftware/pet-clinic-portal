@@ -31,13 +31,13 @@
     place-items: center;
     min-height: 0;
     overflow: auto;
-    background: #111;
+    background: var(--color-night);
   }
 
   .loading {
     width: 80%;
     height: 80%;
-    background: rgb(255 255 255 / 8%);
+    background: rgb(var(--color-white-channel) / 8%);
   }
 
   .image {

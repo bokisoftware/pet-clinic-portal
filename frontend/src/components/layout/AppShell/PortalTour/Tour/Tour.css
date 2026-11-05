@@ -1,5 +1,5 @@
 .tour {
-  --tour-dim: rgb(15 23 42 / 45%);
+  --tour-dim: rgb(var(--color-dusk-channel) / 45%);
   --tour-corner: 12px;
 
   .tour-spotlight {
@@ -112,7 +112,7 @@
       inset: 0;
       background: var(--mui-palette-background-paper);
       transform: rotate(45deg);
-      box-shadow: -2px 2px 4px rgb(16 24 40 / 8%);
+      box-shadow: -2px 2px 4px rgb(var(--color-slate-channel) / 8%);
     }
   }
 
@@ -215,6 +215,6 @@
     width: 100%;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
     border-radius: 16px 16px 0 0;
-    box-shadow: 0 -8px 24px rgb(16 24 40 / 18%);
+    box-shadow: 0 -8px 24px rgb(var(--color-slate-channel) / 18%);
   }
 }
