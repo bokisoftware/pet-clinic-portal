@@ -1,7 +1,9 @@
 export type Props = {
   open: boolean;
-  ownerId: string;
   ownerName: string;
+  link: string | null;
+  pending: boolean;
+  error: unknown;
   onClose: () => void;
   onCopied: () => void;
 };

@@ -217,13 +217,15 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('invite-owner-button')).not.toBeInTheDocument();
     unmount();
     current = patient(PET_ID, { name: 'Rex' }, { portalActive: false });
+    let invites = 0;
     server.use(
-      handleCreateClientInvite(() =>
-        HttpResponse.json({
+      handleCreateClientInvite(() => {
+        invites += 1;
+        return HttpResponse.json({
           path: '/portal/north-paws/activate?token=t',
           expiresAt: '2026-06-22T10:00:00.000Z',
-        }),
-      ),
+        });
+      }),
     );
     const second = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
@@ -233,6 +235,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     await second.user.click(screen.getByTestId('copy-invite-button'));
     expect(await screen.findByTestId('patient-notice')).toHaveTextContent('Invite link copied');
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/portal/north-paws/activate?token=t`);
+    expect(invites).toBe(1);
   });
 
   it('shows an archived badge and empty panels for a patient without history', async () => {

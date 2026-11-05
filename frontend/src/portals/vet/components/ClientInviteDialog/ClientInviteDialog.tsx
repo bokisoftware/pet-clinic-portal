@@ -1,28 +1,14 @@
 import './ClientInviteDialog.css';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
 import { errorMessage } from '../../../../api/problems';
 import { FormSheet } from '../../../../components/FormSheet';
-import { useMutation } from '@tanstack/react-query';
-import { createClientInviteMutation } from '../../../../api/generated/@tanstack/react-query.gen';
-import { NO_REFRESH } from '../../../../api/queryClient';
 import type { Props } from './ClientInviteDialog.types';
 
-export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied }: Props) {
-  const invite = useMutation({ ...createClientInviteMutation(), meta: NO_REFRESH });
+export function ClientInviteDialog({ open, ownerName, link, pending, error, onClose, onCopied }: Props) {
   const [copyFailed, setCopyFailed] = useState(false);
-  const { mutate, reset } = invite;
-
-  useEffect(() => {
-    if (!open) return;
-    reset();
-    setCopyFailed(false);
-    mutate({ path: { id: ownerId } });
-  }, [open, ownerId, mutate, reset]);
-
-  const link = invite.data ? `${window.location.origin}${invite.data.path}` : '';
 
   async function copy(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,17 +30,17 @@ export function ClientInviteDialog({ open, ownerId, ownerName, onClose, onCopied
       title={`Portal invite for ${ownerName}`}
       onSubmit={(event) => void copy(event)}
       submitLabel="Copy link"
-      submitting={!invite.data}
+      submitting={!link}
       submitTestId="copy-invite-button"
       testId="client-invite-dialog"
     >
-      {invite.isPending && <Skeleton variant="rounded" height={56} />}
-      {invite.isError && (
+      {pending && <Skeleton variant="rounded" height={56} />}
+      {error !== null && (
         <Alert severity="error" data-testid="invite-error">
-          {errorMessage(invite.error, 'The invite link could not be created.')}
+          {errorMessage(error, 'The invite link could not be created.')}
         </Alert>
       )}
-      {invite.data && (
+      {link && (
         <TextField
           label="Invite link"
           value={link}

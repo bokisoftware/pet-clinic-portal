@@ -43,15 +43,17 @@ import { VET_RECORD_KINDS } from '../../lib/patientRecords';
 import { RecordImportSheet } from './RecordImportSheet';
 import { usePhone } from '../../../../lib/usePhone';
 import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   getPatientOptions,
   listAppointmentsOptions,
   listPetRecordsOptions,
+  createClientInviteMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS, SPECIES_LABEL } from './PatientDetailPage.constants';
 import { newestFirst } from './PatientDetailPage.helpers';
-import { vetPath } from '../../../../app/paths';
+import { appUrl, vetPath } from '../../../../app/paths';
+import { NO_REFRESH } from '../../../../api/queryClient';
 import { useSheet } from '../../../../lib/useSheet';
 
 function factsOf({ pet, owner }: Patient): ObjectFact[] {
@@ -99,7 +101,8 @@ export function PatientDetailPage() {
   const adding = useSheet();
   const importing = useSheet();
   const booking = useSheet();
-  const [inviting, setInviting] = useState(false);
+  const inviting = useSheet();
+  const invite = useMutation({ ...createClientInviteMutation(), meta: NO_REFRESH });
   const messaging = useSheet();
   const navigate = useNavigate();
   const phone = usePhone();
@@ -208,7 +211,8 @@ export function PatientDetailPage() {
               <MenuItem
                 onClick={() => {
                   setMenuAnchor(null);
-                  setInviting(true);
+                  inviting.show();
+                  invite.mutate({ path: { id: patient.data.owner.id } });
                 }}
                 data-testid="invite-owner-button"
               >
@@ -288,12 +292,15 @@ export function PatientDetailPage() {
             onStarted={(started) => void navigate(vetPath.conversation(started.conversation.id))}
           />
           <ClientInviteDialog
-            open={inviting}
-            ownerId={patient.data.owner.id}
+            key={inviting.key}
+            open={inviting.open}
             ownerName={patient.data.owner.displayName}
-            onClose={() => setInviting(false)}
+            link={invite.data ? appUrl(invite.data.path) : null}
+            pending={invite.isPending}
+            error={invite.error}
+            onClose={inviting.hide}
             onCopied={() => {
-              setInviting(false);
+              inviting.hide();
               setNotice('Invite link copied');
             }}
           />

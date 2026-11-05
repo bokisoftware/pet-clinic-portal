@@ -1,4 +1,5 @@
 import './GeneralSection.css';
+import { appHost, appUrl, ownerPath } from '../../../../../app/paths';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -29,7 +30,7 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   });
   const [copied, setCopied] = useState(false);
   const slug = form.watch('slug');
-  const portalUrl = `${window.location.origin}/portal/${clinic.slug}`;
+  const portalUrl = appUrl(ownerPath.login(clinic.slug));
 
   useSaveBarForm('general', form, async (values) => {
     const patch = changedFields(toValues(clinic), values);
@@ -116,7 +117,7 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
                 htmlInput: { 'data-testid': 'clinic-slug-input' },
                 input: {
                   startAdornment: (
-                    <InputAdornment position="start">{`${window.location.host}/portal/`}</InputAdornment>
+                    <InputAdornment position="start">{`${appHost()}${ownerPath.login('')}`}</InputAdornment>
                   ),
                 },
               }}

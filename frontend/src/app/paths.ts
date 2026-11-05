@@ -132,3 +132,15 @@ export const adminPath = {
   campaigns: () => admin(ADMIN.campaigns),
   administrators: () => admin(ADMIN.administrators),
 };
+
+export function appOrigin(): string {
+  return window.location.origin;
+}
+
+export function appHost(): string {
+  return window.location.host;
+}
+
+export function appUrl(path: string): string {
+  return `${appOrigin()}${path}`;
+}

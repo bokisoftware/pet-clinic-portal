@@ -1,3 +1,4 @@
+import { appOrigin } from '../../../../app/paths';
 import type { CampaignResponse, CampaignStats } from '../../../../api/generated';
 import type { BarSeries } from '../../components/BarChart/BarChart.types';
 import type { RankedItem } from '../../components/RankedBars/RankedBars.types';
@@ -26,7 +27,7 @@ export function funnelItems(funnel: Funnel): RankedItem[] {
   ];
 }
 
-export function linkLabel(url: string, origin: string = window.location.origin): string {
+export function linkLabel(url: string, origin: string = appOrigin()): string {
   const target = linkTarget(url, origin);
   return target?.kind === 'app' ? target.path : url;
 }

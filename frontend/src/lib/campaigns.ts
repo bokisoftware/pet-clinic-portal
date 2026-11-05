@@ -1,3 +1,4 @@
+import { appOrigin } from '../app/paths';
 import { isProblem } from '../api/problems';
 import { CampaignStatus, type CampaignResponse, type Me } from '../api/generated';
 import type { Tone } from './status.types';
@@ -82,7 +83,7 @@ export function campaignErrorMessage(error: unknown, fallback: string): string {
   }
 }
 
-export function linkTarget(link: string, origin: string = window.location.origin): LinkTarget | null {
+export function linkTarget(link: string, origin: string = appOrigin()): LinkTarget | null {
   if (link.startsWith('/') && !link.startsWith('//')) return { kind: 'app', path: link };
   try {
     const url = new URL(link);
