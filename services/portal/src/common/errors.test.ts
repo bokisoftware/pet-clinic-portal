@@ -4,7 +4,7 @@ import {
   createErrorHandler,
   DemoSessionEndedError,
   errorMessage,
-  normalizeDetails,
+  ajvFieldErrors,
   NotFoundError,
   UnauthorizedError,
   UpstreamError,
@@ -18,21 +18,30 @@ describe('errors', () => {
     expect(errorMessage(42)).toBe('42');
   });
 
-  it('turns Ajv errors into dotted field paths and keeps field errors as they are', () => {
+  it('turns Ajv errors into dotted field paths', () => {
     expect(
-      normalizeDetails([
-        { instancePath: '/preferences/timeZone', message: 'must be string', params: {} },
-        { instancePath: '', message: 'must have required property', params: { missingProperty: 'email' } },
-        { path: 'file', message: 'Empty file' },
-        'ignored',
+      ajvFieldErrors([
+        {
+          keyword: 'type',
+          instancePath: '/preferences/timeZone',
+          schemaPath: '',
+          message: 'must be string',
+          params: {},
+        },
+        {
+          keyword: 'required',
+          instancePath: '',
+          schemaPath: '',
+          message: 'must have required property',
+          params: { missingProperty: 'email' },
+        },
+        { keyword: 'x', instancePath: '/a', schemaPath: '', params: {} },
       ]),
     ).toEqual([
       { path: 'preferences.timeZone', message: 'must be string' },
       { path: 'email', message: 'must have required property' },
-      { path: 'file', message: 'Empty file' },
+      { path: 'a', message: 'Not a valid value' },
     ]);
-    expect(normalizeDetails([])).toBeUndefined();
-    expect(normalizeDetails('nope')).toBeUndefined();
   });
 
   it('answers an ended demo session with 401 and one message everywhere', () => {

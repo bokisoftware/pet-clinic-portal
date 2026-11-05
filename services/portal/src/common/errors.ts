@@ -1,65 +1,13 @@
 import { STATUS_CODES } from 'node:http';
-import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type {
+  FastifyError,
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+  FastifySchemaValidationError,
+} from 'fastify';
 
 export const PROBLEM_JSON = 'application/problem+json';
-
-export class AppError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-    public readonly status: number,
-    public readonly details?: unknown,
-  ) {
-    super(message);
-    this.name = new.target.name;
-  }
-}
-
-export class NotFoundError extends AppError {
-  constructor(message = 'Not found', details?: unknown) {
-    super('NOT_FOUND', message, 404, details);
-  }
-}
-export class ValidationError extends AppError {
-  constructor(message = 'Validation failed', details?: unknown) {
-    super('VALIDATION_ERROR', message, 400, details);
-  }
-}
-export class UnauthorizedError extends AppError {
-  constructor(message = 'Unauthorized', details?: unknown) {
-    super('UNAUTHORIZED', message, 401, details);
-  }
-}
-export class ForbiddenError extends AppError {
-  constructor(message = 'Forbidden', details?: unknown) {
-    super('FORBIDDEN', message, 403, details);
-  }
-}
-export class ConflictError extends AppError {
-  constructor(message = 'Conflict', details?: unknown) {
-    super('CONFLICT', message, 409, details);
-  }
-}
-export class DemoSessionEndedError extends UnauthorizedError {
-  constructor() {
-    super('Your demo session has ended. Start a new one.');
-  }
-}
-export class RateLimitError extends AppError {
-  constructor(message = 'Rate limit exceeded', details?: unknown) {
-    super('RATE_LIMITED', message, 429, details);
-  }
-}
-export class BusyError extends AppError {
-  constructor(message = 'Busy, try again shortly', details?: unknown) {
-    super('BUSY', message, 503, details);
-  }
-}
-export class UpstreamError extends AppError {
-  constructor(message = 'Upstream service failed', details?: unknown) {
-    super('UPSTREAM_ERROR', message, 502, details);
-  }
-}
 
 export type FieldError = { path: string; message: string };
 export type ProblemBody = {
@@ -71,46 +19,86 @@ export type ProblemBody = {
   errors?: FieldError[];
 };
 
+export class AppError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly status: number,
+    public readonly fieldErrors: FieldError[] = [],
+  ) {
+    super(message);
+    this.name = new.target.name;
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message = 'Not found', fieldErrors: FieldError[] = []) {
+    super('NOT_FOUND', message, 404, fieldErrors);
+  }
+}
+export class ValidationError extends AppError {
+  constructor(message = 'Validation failed', fieldErrors: FieldError[] = []) {
+    super('VALIDATION_ERROR', message, 400, fieldErrors);
+  }
+}
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Unauthorized', fieldErrors: FieldError[] = []) {
+    super('UNAUTHORIZED', message, 401, fieldErrors);
+  }
+}
+export class ForbiddenError extends AppError {
+  constructor(message = 'Forbidden', fieldErrors: FieldError[] = []) {
+    super('FORBIDDEN', message, 403, fieldErrors);
+  }
+}
+export class ConflictError extends AppError {
+  constructor(message = 'Conflict', fieldErrors: FieldError[] = []) {
+    super('CONFLICT', message, 409, fieldErrors);
+  }
+}
+export class DemoSessionEndedError extends UnauthorizedError {
+  constructor() {
+    super('Your demo session has ended. Start a new one.');
+  }
+}
+export class RateLimitError extends AppError {
+  constructor(message = 'Rate limit exceeded') {
+    super('RATE_LIMITED', message, 429);
+  }
+}
+export class BusyError extends AppError {
+  constructor(message = 'Busy, try again shortly') {
+    super('BUSY', message, 503);
+  }
+}
+export class UpstreamError extends AppError {
+  constructor(
+    message = 'Upstream service failed',
+    public readonly context: Record<string, unknown> = {},
+  ) {
+    super('UPSTREAM_ERROR', message, 502);
+  }
+}
+
+export function dottedPath(pointer: string): string {
+  return pointer.replace(/^\//, '').replace(/\//g, '.');
+}
+
+export function ajvFieldErrors(validation: readonly FastifySchemaValidationError[]): FieldError[] {
+  return validation.map((issue) => {
+    const missing = issue.params['missingProperty'];
+    const pointer = typeof missing === 'string' ? `${issue.instancePath}/${missing}` : issue.instancePath;
+    return { path: dottedPath(pointer), message: issue.message ?? 'Not a valid value' };
+  });
+}
+
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function isFieldError(value: unknown): value is FieldError {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'path' in value &&
-    'message' in value &&
-    typeof value.path === 'string' &&
-    typeof value.message === 'string'
-  );
-}
-
-export function normalizeDetails(details: unknown): FieldError[] | undefined {
-  if (!Array.isArray(details)) return undefined;
-  const out: FieldError[] = [];
-  for (const d of details) {
-    if (isFieldError(d)) out.push(d);
-    else if (typeof d === 'object' && d !== null && 'message' in d && typeof d.message === 'string') {
-      const instancePath = 'instancePath' in d && typeof d.instancePath === 'string' ? d.instancePath : '';
-      const params = 'params' in d && typeof d.params === 'object' && d.params !== null ? d.params : {};
-      const missing =
-        'missingProperty' in params && typeof params.missingProperty === 'string'
-          ? `/${params.missingProperty}`
-          : '';
-      out.push({
-        path: `${instancePath}${missing}`.replace(/^\//, '').replace(/\//g, '.'),
-        message: d.message,
-      });
-    }
-  }
-  return out.length > 0 ? out : undefined;
-}
-
-function problem(status: number, code: string, detail: string, details?: unknown): ProblemBody {
-  const errors = normalizeDetails(details);
+function problem(status: number, code: string, detail: string, errors: FieldError[] = []): ProblemBody {
   const body = { type: 'about:blank', title: STATUS_CODES[status] ?? 'Error', status, detail, code };
-  return errors === undefined ? body : { ...body, errors };
+  return errors.length > 0 ? { ...body, errors } : body;
 }
 
 function sendProblem(
@@ -118,12 +106,12 @@ function sendProblem(
   status: number,
   code: string,
   detail: string,
-  details?: unknown,
+  errors: FieldError[] = [],
 ): void {
   void reply
     .status(status)
     .type(PROBLEM_JSON)
-    .send(problem(status, code, detail, details));
+    .send(problem(status, code, detail, errors));
 }
 
 function isFastifyError(err: unknown): err is FastifyError {
@@ -168,12 +156,12 @@ function respond(
       request.log.error({ err }, err.message);
       report(err, serverErrorContext(request, err.status));
     }
-    sendProblem(reply, err.status, err.code, err.message, err.details);
+    sendProblem(reply, err.status, err.code, err.message, err.fieldErrors);
     return;
   }
   if (isFastifyError(err)) {
     if (err.code === 'FST_ERR_VALIDATION') {
-      sendProblem(reply, 400, 'VALIDATION_ERROR', err.message, err.validation);
+      sendProblem(reply, 400, 'VALIDATION_ERROR', err.message, ajvFieldErrors(err.validation ?? []));
       return;
     }
     if (err.code.startsWith('FST_JWT_') || err.statusCode === 401) {

@@ -44,7 +44,7 @@ describe('requireImage', () => {
     for (const data of [Buffer.alloc(0), tooLarge, Buffer.from('GIF89a' + '\0'.repeat(10))]) {
       const error = failure(data);
       expect(error).toBeInstanceOf(ValidationError);
-      expect(error instanceof ValidationError ? error.details : undefined).toEqual([
+      expect(error instanceof ValidationError ? error.fieldErrors : undefined).toEqual([
         { path: 'file', message: expect.any(String) },
       ]);
     }

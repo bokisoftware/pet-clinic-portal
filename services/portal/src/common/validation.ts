@@ -1,6 +1,6 @@
 import { FormatRegistry, type Static, type TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
-import { ValidationError, type FieldError } from './errors.js';
+import { dottedPath, ValidationError, type FieldError } from './errors.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -17,7 +17,7 @@ if (!FormatRegistry.Has('date-time')) {
 
 export function fieldErrors<T extends TSchema>(schema: T, value: unknown): FieldError[] {
   return [...Value.Errors(schema, value)].map((e) => ({
-    path: e.path.replace(/^\//, ''),
+    path: dottedPath(e.path),
     message: e.message,
   }));
 }
