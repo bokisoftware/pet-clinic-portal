@@ -99,7 +99,8 @@ describe('auth API', () => {
       });
       expect(unknown.statusCode).toBe(400);
       expect(unknown.json()).toMatchObject({
-        code: 'VALIDATION_ERROR', errors: [{ path: 'clinicSlug' }],
+        code: 'VALIDATION_ERROR',
+        errors: [{ path: 'clinicSlug' }],
       });
       const short = await app.inject({
         method: 'POST',

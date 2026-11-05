@@ -481,11 +481,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     }
     return { status: 'ok' as const, db };
   };
-  app.get(
-    '/api/v1/health',
-    { schema: { hide: true, response: { 200: HealthResponse } } },
-    healthHandler,
-  );
+  app.get('/api/v1/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);
   app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);
 
   if (opts.config.demo.enabled)
