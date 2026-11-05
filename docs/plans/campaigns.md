@@ -92,9 +92,10 @@ Staff, bearer token:
   { recipients, delivered, opened, clicked }`, the same counted once per person (below).
 - `POST /v1/campaigns` create a draft. `GET /v1/campaigns/{id}`. `PATCH /v1/campaigns/{id}` (draft or
   scheduled only). `DELETE /v1/campaigns/{id}` (draft or scheduled; sets `cancelled`).
-- `POST /v1/campaigns/{id}/audience-preview` → `{ count, sample: [{ displayName, email }] }` (first
+- `GET /v1/campaigns/{id}/audience-preview` → `{ count, sample: [{ displayName, email }] }` (first
   five).
-- `POST /v1/audience-preview` body `{ clinicId?, audience }` → the same, for a campaign that is not
+- `GET /v1/audience-preview?clinicId=…&species=…&vaccinationDue=…&noVisitForMonths=…&upcomingAppointment=…`
+  → the same, for a campaign that is not
   saved yet. Same access as creating a campaign: an admin names any clinic, a manager gets their own
   (another clinic is a 403); an invalid audience is a 400.
 - `POST /v1/campaigns/{id}/test` sends the email and the in-app message to the caller only, marked
@@ -159,7 +160,7 @@ examples, tracking and troubleshooting: [docs/email.md](../email.md).
 - **Campaigns** in the admin portal (all real clinics, clinic filter) and in the vet portal for
   managers (their clinic): list with status and rates; an editor as a full page (a FormSheet on
   phones) with name, audience filter and a live recipient count with sample (from the first
-  keystroke: a new campaign is counted through `POST /v1/audience-preview`, a saved one through its
+  keystroke: a new campaign is counted through `GET /v1/audience-preview`, a saved one through its
   own preview after the audience is saved, both debounced), channels, subject, body, call to action,
   "Draft with AI" (goal field; fills the text and the audience, and asks first when either already
   has something), preview of the email and the notification, test send, send now or schedule; a

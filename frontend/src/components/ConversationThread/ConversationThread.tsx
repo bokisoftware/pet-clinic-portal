@@ -14,7 +14,6 @@ import SendIcon from '@mui/icons-material/SendOutlined';
 import PhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
 import clsx from 'clsx';
 import { Link as RouterLink } from 'react-router';
-import { errorMessage } from '../../api/problems';
 import { formatDateTime } from '../../lib/format';
 import { StatusDot } from '../StatusDot';
 import { DemoWarning } from '../DemoWarning';
@@ -24,6 +23,14 @@ import { MAX_PHOTO_BYTES, PHOTO_TYPES } from '../../lib/photos';
 import { urgencyTone } from '../../lib/status';
 import type { Props } from './ConversationThread.types';
 import { TRIAGE_ACTION } from './ConversationThread.constants';
+import { composerError } from './ConversationThread.helpers';
+import { useMutation } from '@tanstack/react-query';
+import {
+  draftConversationReplyMutation,
+  sendImageMutation,
+  sendMessageMutation,
+} from '../../api/generated/@tanstack/react-query.gen';
+import { NO_REFRESH } from '../../api/queryClient';
 
 export function ConversationThread({
   detail,
@@ -31,77 +38,56 @@ export function ConversationThread({
   subtitle,
   back,
   actions,
-  onSend,
-  onSendPhoto,
-  onDraft,
+  canSendPhotos,
+  canDraft,
 }: Props) {
+  const id = detail.conversation.id;
+  const reply = useMutation(sendMessageMutation());
+  const photo = useMutation(sendImageMutation());
+  const draft = useMutation({ ...draftConversationReplyMutation(), meta: NO_REFRESH });
   const photoInput = useRef<HTMLInputElement | null>(null);
   const [body, setBody] = useState('');
-  const [sending, setSending] = useState(false);
-  const [drafting, setDrafting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [tooLarge, setTooLarge] = useState(false);
+  const sending = reply.isPending || photo.isPending;
+  const error = composerError(tooLarge, reply.error, photo.error, draft.error);
   const end = useRef<HTMLDivElement | null>(null);
   const count = detail.messages.length;
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' });
-  }, [count, detail.conversation.id]);
+  }, [count, id]);
 
-  useEffect(() => {
-    setBody('');
-    setError(null);
-  }, [detail.conversation.id]);
+  function dismiss() {
+    setTooLarge(false);
+    reply.reset();
+    photo.reset();
+    draft.reset();
+  }
 
-  async function send() {
+  function send() {
     const text = body.trim();
     if (!text || sending) return;
-    setSending(true);
-    setError(null);
-    try {
-      await onSend(text);
-      setBody('');
-    } catch (err) {
-      setError(errorMessage(err, 'The message was not sent. Try again.'));
-    } finally {
-      setSending(false);
-    }
+    dismiss();
+    reply.mutate({ path: { id }, body: { body: text } }, { onSuccess: () => setBody('') });
   }
 
-  async function sendPhoto(file: File | undefined) {
+  function sendPhoto(file: File | undefined) {
     if (photoInput.current) photoInput.current.value = '';
-    if (!file || !onSendPhoto) return;
-    if (file.size > MAX_PHOTO_BYTES) {
-      setError('The photo is larger than 5 MB.');
-      return;
-    }
-    setSending(true);
-    setError(null);
-    try {
-      await onSendPhoto(file);
-    } catch (err) {
-      setError(errorMessage(err, 'The photo was not sent. Try again.'));
-    } finally {
-      setSending(false);
-    }
+    if (!file) return;
+    dismiss();
+    if (file.size > MAX_PHOTO_BYTES) setTooLarge(true);
+    else photo.mutate({ path: { id }, body: { file } });
   }
 
-  async function draft() {
-    if (!onDraft) return;
-    setDrafting(true);
-    setError(null);
-    try {
-      setBody(await onDraft());
-    } catch (err) {
-      setError(errorMessage(err, 'No draft this time. Write the reply yourself.'));
-    } finally {
-      setDrafting(false);
-    }
+  function requestDraft() {
+    dismiss();
+    draft.mutate({ path: { id } }, { onSuccess: (result) => setBody(result.draft) });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      void send();
+      send();
     }
   }
 
@@ -188,11 +174,9 @@ export function ConversationThread({
       </Stack>
       <Stack className="composer">
         <DemoWarning what="messages stay in this clinic" />
-        {lastFromOther && (
-          <QuickReplies conversationId={conversation.id} lastMessageId={last.id} onPick={setBody} />
-        )}
+        {lastFromOther && <QuickReplies conversationId={conversation.id} onPick={setBody} />}
         {error && (
-          <Alert severity="error" onClose={() => setError(null)} data-testid="composer-error">
+          <Alert severity="error" onClose={dismiss} data-testid="composer-error">
             {error}
           </Alert>
         )}
@@ -209,14 +193,14 @@ export function ConversationThread({
           slotProps={{ htmlInput: { 'aria-label': 'Reply', 'data-testid': 'reply-input', maxLength: 5000 } }}
         />
         <Stack direction="row" className="composer-actions">
-          {onSendPhoto && (
+          {canSendPhotos && (
             <>
               <input
                 ref={photoInput}
                 type="file"
                 accept={PHOTO_TYPES}
                 className="photo-input"
-                onChange={(event) => void sendPhoto(event.target.files?.[0])}
+                onChange={(event) => sendPhoto(event.target.files?.[0])}
                 data-testid="photo-input"
                 aria-label="Photo"
               />
@@ -230,20 +214,20 @@ export function ConversationThread({
               </Button>
             </>
           )}
-          {onDraft && (
+          {canDraft && (
             <Button
               startIcon={<AutoAwesomeIcon />}
-              onClick={() => void draft()}
-              disabled={drafting}
+              onClick={requestDraft}
+              disabled={draft.isPending}
               data-testid="draft-reply-button"
             >
-              {drafting ? 'Drafting' : 'Draft reply with AI'}
+              {draft.isPending ? 'Drafting' : 'Draft reply with AI'}
             </Button>
           )}
           <Button
             variant="contained"
             endIcon={<SendIcon />}
-            onClick={() => void send()}
+            onClick={send}
             disabled={!body.trim() || sending}
             data-testid="send-reply-button"
           >

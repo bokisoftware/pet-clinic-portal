@@ -804,22 +804,23 @@ export const draftConversationReplyMutation = (options?: Partial<Options<DraftCo
     return mutationOptions;
 };
 
+export const suggestQuickRepliesQueryKey = (options: Options<SuggestQuickRepliesData>) => createQueryKey('suggestQuickReplies', options);
+
 /**
  * Up to three short replies the local model suggests for whoever is viewing the thread; nothing is sent
  */
-export const suggestQuickRepliesMutation = (options?: Partial<Options<SuggestQuickRepliesData>>): UseMutationOptions<SuggestQuickRepliesResponse, SuggestQuickRepliesError, Options<SuggestQuickRepliesData>> => {
-    const mutationOptions: UseMutationOptions<SuggestQuickRepliesResponse, SuggestQuickRepliesError, Options<SuggestQuickRepliesData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await suggestQuickReplies({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
+export const suggestQuickRepliesOptions = (options: Options<SuggestQuickRepliesData>) => queryOptions<SuggestQuickRepliesResponse, SuggestQuickRepliesError, SuggestQuickRepliesResponse, ReturnType<typeof suggestQuickRepliesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await suggestQuickReplies({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: suggestQuickRepliesQueryKey(options)
+});
 
 export const listPetsQueryKey = (options?: Options<ListPetsData>) => createQueryKey('listPets', options);
 
@@ -1207,22 +1208,23 @@ export const getAppointmentSynopsisOptions = (options: Options<GetAppointmentSyn
     queryKey: getAppointmentSynopsisQueryKey(options)
 });
 
+export const draftHomeCareQueryKey = (options: Options<DraftHomeCareData>) => createQueryKey('draftHomeCare', options);
+
 /**
  * Draft owner-facing home-care instructions from the records of a completed visit (vet of the clinic)
  */
-export const draftHomeCareMutation = (options?: Partial<Options<DraftHomeCareData>>): UseMutationOptions<DraftHomeCareResponse, DraftHomeCareError, Options<DraftHomeCareData>> => {
-    const mutationOptions: UseMutationOptions<DraftHomeCareResponse, DraftHomeCareError, Options<DraftHomeCareData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await draftHomeCare({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
+export const draftHomeCareOptions = (options: Options<DraftHomeCareData>) => queryOptions<DraftHomeCareResponse, DraftHomeCareError, DraftHomeCareResponse, ReturnType<typeof draftHomeCareQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await draftHomeCare({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: draftHomeCareQueryKey(options)
+});
 
 export const getAppointmentPrepQueryKey = (options: Options<GetAppointmentPrepData>) => createQueryKey('getAppointmentPrep', options);
 
@@ -2032,19 +2034,20 @@ export const updateCampaignMutation = (options?: Partial<Options<UpdateCampaignD
     return mutationOptions;
 };
 
-export const previewCampaignAudienceMutation = (options?: Partial<Options<PreviewCampaignAudienceData>>): UseMutationOptions<PreviewCampaignAudienceResponse, PreviewCampaignAudienceError, Options<PreviewCampaignAudienceData>> => {
-    const mutationOptions: UseMutationOptions<PreviewCampaignAudienceResponse, PreviewCampaignAudienceError, Options<PreviewCampaignAudienceData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await previewCampaignAudience({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
+export const previewCampaignAudienceQueryKey = (options: Options<PreviewCampaignAudienceData>) => createQueryKey('previewCampaignAudience', options);
+
+export const previewCampaignAudienceOptions = (options: Options<PreviewCampaignAudienceData>) => queryOptions<PreviewCampaignAudienceResponse, PreviewCampaignAudienceError, PreviewCampaignAudienceResponse, ReturnType<typeof previewCampaignAudienceQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await previewCampaignAudience({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: previewCampaignAudienceQueryKey(options)
+});
 
 export const sendCampaignTestMutation = (options?: Partial<Options<SendCampaignTestData>>): UseMutationOptions<SendCampaignTestResponse, SendCampaignTestError, Options<SendCampaignTestData>> => {
     const mutationOptions: UseMutationOptions<SendCampaignTestResponse, SendCampaignTestError, Options<SendCampaignTestData>> = {
@@ -2089,19 +2092,20 @@ export const getCampaignStatsOptions = (options: Options<GetCampaignStatsData>) 
     queryKey: getCampaignStatsQueryKey(options)
 });
 
-export const previewAudienceMutation = (options?: Partial<Options<PreviewAudienceData>>): UseMutationOptions<PreviewAudienceResponse, PreviewAudienceError, Options<PreviewAudienceData>> => {
-    const mutationOptions: UseMutationOptions<PreviewAudienceResponse, PreviewAudienceError, Options<PreviewAudienceData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await previewAudience({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
+export const previewAudienceQueryKey = (options?: Options<PreviewAudienceData>) => createQueryKey('previewAudience', options);
+
+export const previewAudienceOptions = (options?: Options<PreviewAudienceData>) => queryOptions<PreviewAudienceResponse, PreviewAudienceError, PreviewAudienceResponse, ReturnType<typeof previewAudienceQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await previewAudience({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: previewAudienceQueryKey(options)
+});
 
 export const recordDeliveryClickMutation = (options?: Partial<Options<RecordDeliveryClickData>>): UseMutationOptions<RecordDeliveryClickResponse, RecordDeliveryClickError, Options<RecordDeliveryClickData>> => {
     const mutationOptions: UseMutationOptions<RecordDeliveryClickResponse, RecordDeliveryClickError, Options<RecordDeliveryClickData>> = {

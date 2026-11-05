@@ -570,7 +570,7 @@
       }
     },
     "/api/campaigns/v1/campaigns/{id}/audience-preview": {
-      "post": {
+      "get": {
         "tags": [
           "Campaigns"
         ],
@@ -1030,21 +1030,53 @@
       }
     },
     "/api/campaigns/v1/audience-preview": {
-      "post": {
+      "get": {
         "tags": [
           "Campaigns"
         ],
         "operationId": "previewAudience",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AudiencePreviewRequest"
+        "parameters": [
+          {
+            "name": "clinicId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           },
-          "required": true
-        },
+          {
+            "name": "vaccinationDue",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "noVisitForMonths",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "upcomingAppointment",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "400": {
             "description": "Bad Request",
@@ -1311,32 +1343,6 @@
             "items": {
               "$ref": "#/components/schemas/AudienceSample"
             }
-          }
-        }
-      },
-      "AudiencePreviewRequest": {
-        "required": [
-          "clinicId",
-          "audience"
-        ],
-        "type": "object",
-        "properties": {
-          "clinicId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "audience": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AudienceFilter"
-              }
-            ]
           }
         }
       },

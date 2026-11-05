@@ -1564,11 +1564,6 @@ export const zAudienceFilter = z.object({
     upcomingAppointment: z.boolean().nullish()
 });
 
-export const zAudiencePreviewRequest = z.object({
-    clinicId: z.uuid().nullable(),
-    audience: zAudienceFilter.nullable()
-});
-
 export const zAudienceSample = z.object({
     displayName: z.string(),
     email: z.string()
@@ -3291,7 +3286,13 @@ export const zGetCampaignStatsPath = z.object({
  */
 export const zGetCampaignStatsResponse = zCampaignStats;
 
-export const zPreviewAudienceBody = zAudiencePreviewRequest;
+export const zPreviewAudienceQuery = z.object({
+    clinicId: z.uuid().optional(),
+    species: z.array(z.string()).optional(),
+    vaccinationDue: z.boolean().optional(),
+    noVisitForMonths: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    upcomingAppointment: z.boolean().optional()
+});
 
 /**
  * OK

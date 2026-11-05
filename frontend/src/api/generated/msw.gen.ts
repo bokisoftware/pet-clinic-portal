@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ActivateAccountData, ActivateAccountResponses, AddAdministratorData, AddAdministratorResponses, AddClientData, AddClientResponses, AddInvoiceLineData, AddInvoiceLineResponses, ArchivePetResponses, AskAssistantData, AskAssistantResponses, AskClinicDataData, AskClinicDataResponses, CancelAppointmentData, CancelAppointmentResponses, CancelCampaignResponses, ChangePasswordData, ChangePasswordResponses, ClientOptions, CompleteAppointmentResponses, ConfirmAppointmentResponses, CreateAppointmentData, CreateAppointmentResponses, CreateCampaignData, CreateCampaignResponses, CreateClientInviteResponses, CreateClinicData, CreateClinicResponses, CreateKnowledgeArticleData, CreateKnowledgeArticleResponses, CreatePatientData, CreatePatientResponses, CreatePetData, CreatePetResponses, CreateRecordData, CreateRecordResponses, CreateStaffMemberData, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateResponses, DeactivateClinicResponses, DeactivateStaffMemberResponses, DeleteAssistantConversationResponses, DeleteFileResponses, DeleteLetterheadLogoResponses, DeleteTemplateResponses, DraftCampaignData, DraftCampaignResponses, DraftConversationReplyResponses, DraftHomeCareResponses, DraftKnowledgeArticleData, DraftKnowledgeArticleResponses, EndDemoResponses, ExtractRecordsData, ExtractRecordsResponses, GetAnalyticsDashboardResponses, GetAnalyticsInsightsResponses, GetAppointmentBriefResponses, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisResponses, GetAssistantConversationResponses, GetAvailabilityResponses, GetCampaignResponses, GetCampaignStatsResponses, GetClinicBriefingResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetConversationResponses, GetDemoConfigResponses, GetDemoScenarioProgressResponses, GetDemoSessionResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeResponses, GetMessageAttachmentResponses, GetMetaResponses, GetModelMetadataResponses, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisResponses, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendResponses, GetPriceListResponses, GetRecordExplanationResponses, GetRecordResponses, GetRevenueSummaryResponses, GetUnreadConversationCountResponses, GetUnreadNotificationCountResponses, GetVisitReportPdfResponses, IssueInvoiceResponses, ListAdministratorsResponses, ListAllClinicsResponses, ListAppointmentFilesResponses, ListAppointmentRisksResponses, ListAppointmentsResponses, ListAssistantConversationsResponses, ListCampaignsResponses, ListClientsResponses, ListClinicStaffResponses, ListClinicTeamResponses, ListConversationsResponses, ListDemoAccountsResponses, ListDemoEventsResponses, ListInvoicesResponses, ListKnowledgeArticlesResponses, ListNotificationsResponses, ListPatientsResponses, ListPetFilesResponses, ListPetRecordsResponses, ListPetsResponses, ListTemplatesResponses, LogInData, LogInResponses, LogOutResponses, MarkAllNotificationsReadResponses, MarkAppointmentNoShowResponses, MarkConversationReadResponses, MarkNotificationReadResponses, PayInvoiceData, PayInvoiceResponses, PreviewAudienceData, PreviewAudienceResponses, PreviewCampaignAudienceResponses, PreviewTemplatePdfResponses, RecordDeliveryClickData, RecordDeliveryClickResponses, RefineNotesData, RefineNotesResponses, RefreshSessionResponses, RegisterOwnerData, RegisterOwnerResponses, RemoveAdministratorResponses, RemoveInvoiceLineResponses, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, ReplacePatientPhotoData, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListResponses, SaveDemoTutorialData, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadResponses, SearchMedicationsResponses, SendCampaignData, SendCampaignResponses, SendCampaignTestResponses, SendImageData, SendImageResponses, SendMessageData, SendMessageResponses, SignUpClinicData, SignUpClinicResponses, StartConversationData, StartConversationResponses, StartDemoData, StartDemoResponses, StructureVisitNotesData, StructureVisitNotesResponses, SuggestQuickRepliesResponses, SwitchDemoRoleData, SwitchDemoRoleResponses, SwitchRoleData, SwitchRoleResponses, UpdateCampaignData, UpdateCampaignResponses, UpdateClinicData, UpdateClinicResponses, UpdateConversationData, UpdateConversationResponses, UpdateKnowledgeArticleData, UpdateKnowledgeArticleResponses, UpdateMeData, UpdateMeResponses, UpdatePetData, UpdatePetResponses, UpdateStaffMemberData, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses, VoidInvoiceResponses } from './types.gen';
+import type { ActivateAccountData, ActivateAccountResponses, AddAdministratorData, AddAdministratorResponses, AddClientData, AddClientResponses, AddInvoiceLineData, AddInvoiceLineResponses, ArchivePetResponses, AskAssistantData, AskAssistantResponses, AskClinicDataData, AskClinicDataResponses, CancelAppointmentData, CancelAppointmentResponses, CancelCampaignResponses, ChangePasswordData, ChangePasswordResponses, ClientOptions, CompleteAppointmentResponses, ConfirmAppointmentResponses, CreateAppointmentData, CreateAppointmentResponses, CreateCampaignData, CreateCampaignResponses, CreateClientInviteResponses, CreateClinicData, CreateClinicResponses, CreateKnowledgeArticleData, CreateKnowledgeArticleResponses, CreatePatientData, CreatePatientResponses, CreatePetData, CreatePetResponses, CreateRecordData, CreateRecordResponses, CreateStaffMemberData, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateResponses, DeactivateClinicResponses, DeactivateStaffMemberResponses, DeleteAssistantConversationResponses, DeleteFileResponses, DeleteLetterheadLogoResponses, DeleteTemplateResponses, DraftCampaignData, DraftCampaignResponses, DraftConversationReplyResponses, DraftHomeCareResponses, DraftKnowledgeArticleData, DraftKnowledgeArticleResponses, EndDemoResponses, ExtractRecordsData, ExtractRecordsResponses, GetAnalyticsDashboardResponses, GetAnalyticsInsightsResponses, GetAppointmentBriefResponses, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisResponses, GetAssistantConversationResponses, GetAvailabilityResponses, GetCampaignResponses, GetCampaignStatsResponses, GetClinicBriefingResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetConversationResponses, GetDemoConfigResponses, GetDemoScenarioProgressResponses, GetDemoSessionResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeResponses, GetMessageAttachmentResponses, GetMetaResponses, GetModelMetadataResponses, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisResponses, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendResponses, GetPriceListResponses, GetRecordExplanationResponses, GetRecordResponses, GetRevenueSummaryResponses, GetUnreadConversationCountResponses, GetUnreadNotificationCountResponses, GetVisitReportPdfResponses, IssueInvoiceResponses, ListAdministratorsResponses, ListAllClinicsResponses, ListAppointmentFilesResponses, ListAppointmentRisksResponses, ListAppointmentsResponses, ListAssistantConversationsResponses, ListCampaignsResponses, ListClientsResponses, ListClinicStaffResponses, ListClinicTeamResponses, ListConversationsResponses, ListDemoAccountsResponses, ListDemoEventsResponses, ListInvoicesResponses, ListKnowledgeArticlesResponses, ListNotificationsResponses, ListPatientsResponses, ListPetFilesResponses, ListPetRecordsResponses, ListPetsResponses, ListTemplatesResponses, LogInData, LogInResponses, LogOutResponses, MarkAllNotificationsReadResponses, MarkAppointmentNoShowResponses, MarkConversationReadResponses, MarkNotificationReadResponses, PayInvoiceData, PayInvoiceResponses, PreviewAudienceResponses, PreviewCampaignAudienceResponses, PreviewTemplatePdfResponses, RecordDeliveryClickData, RecordDeliveryClickResponses, RefineNotesData, RefineNotesResponses, RefreshSessionResponses, RegisterOwnerData, RegisterOwnerResponses, RemoveAdministratorResponses, RemoveInvoiceLineResponses, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, ReplacePatientPhotoData, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListResponses, SaveDemoTutorialData, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadResponses, SearchMedicationsResponses, SendCampaignData, SendCampaignResponses, SendCampaignTestResponses, SendImageData, SendImageResponses, SendMessageData, SendMessageResponses, SignUpClinicData, SignUpClinicResponses, StartConversationData, StartConversationResponses, StartDemoData, StartDemoResponses, StructureVisitNotesData, StructureVisitNotesResponses, SuggestQuickRepliesResponses, SwitchDemoRoleData, SwitchDemoRoleResponses, SwitchRoleData, SwitchRoleResponses, UpdateCampaignData, UpdateCampaignResponses, UpdateClinicData, UpdateClinicResponses, UpdateConversationData, UpdateConversationResponses, UpdateKnowledgeArticleData, UpdateKnowledgeArticleResponses, UpdateMeData, UpdateMeResponses, UpdatePetData, UpdatePetResponses, UpdateStaffMemberData, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses, VoidInvoiceResponses } from './types.gen';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
     baseUrl?: ClientOptions['baseUrl'];
@@ -1289,12 +1289,12 @@ export type HandleSuggestQuickRepliesResponse = {
 };
 
 /**
- * Handler for the `POST /api/v1/conversations/{id}/quick-replies` operation.
+ * Handler for the `GET /api/v1/conversations/{id}/quick-replies` operation.
  */
 export function handleSuggestQuickReplies(response?: HandleSuggestQuickRepliesResponse | HttpResponseResolver<{
     id: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.post<{
+    return http.get<{
         id: string;
     }, never>(`${options?.baseUrl ?? '*'}/api/v1/conversations/:id/quick-replies`, info => {
         if (typeof response === 'function') {
@@ -1988,12 +1988,12 @@ export type HandleDraftHomeCareResponse = {
 };
 
 /**
- * Handler for the `POST /api/v1/appointments/{id}/home-care/draft` operation.
+ * Handler for the `GET /api/v1/appointments/{id}/home-care/draft` operation.
  */
 export function handleDraftHomeCare(response?: HandleDraftHomeCareResponse | HttpResponseResolver<{
     id: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.post<{
+    return http.get<{
         id: string;
     }, never>(`${options?.baseUrl ?? '*'}/api/v1/appointments/:id/home-care/draft`, info => {
         if (typeof response === 'function') {
@@ -3297,12 +3297,12 @@ export type HandlePreviewCampaignAudienceResponse = {
 };
 
 /**
- * Handler for the `POST /api/campaigns/v1/campaigns/{id}/audience-preview` operation.
+ * Handler for the `GET /api/campaigns/v1/campaigns/{id}/audience-preview` operation.
  */
 export function handlePreviewCampaignAudience(response?: HandlePreviewCampaignAudienceResponse | HttpResponseResolver<{
     id: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.post<{
+    return http.get<{
         id: string;
     }, never>(`${options?.baseUrl ?? '*'}/api/campaigns/v1/campaigns/:id/audience-preview`, info => {
         if (typeof response === 'function') {
@@ -3421,10 +3421,10 @@ export type HandlePreviewAudienceResponse = {
 };
 
 /**
- * Handler for the `POST /api/campaigns/v1/audience-preview` operation.
+ * Handler for the `GET /api/campaigns/v1/audience-preview` operation.
  */
-export function handlePreviewAudience(response?: HandlePreviewAudienceResponse | HttpResponseResolver<never, PreviewAudienceData['body']>, options?: RequestHandlerOptions): HttpHandler {
-    return http.post<never, PreviewAudienceData['body']>(`${options?.baseUrl ?? '*'}/api/campaigns/v1/audience-preview`, info => {
+export function handlePreviewAudience(response?: HandlePreviewAudienceResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+    return http.get<never, never>(`${options?.baseUrl ?? '*'}/api/campaigns/v1/audience-preview`, info => {
         if (typeof response === 'function') {
             return response(info);
         }
@@ -4476,7 +4476,7 @@ export type MswHandlerFactories = {
      */
     draftConversationReply: typeof handleDraftConversationReply;
     /**
-     * Handler for the `POST /api/v1/conversations/{id}/quick-replies` operation.
+     * Handler for the `GET /api/v1/conversations/{id}/quick-replies` operation.
      */
     suggestQuickReplies: typeof handleSuggestQuickReplies;
     /**
@@ -4568,7 +4568,7 @@ export type MswHandlerFactories = {
      */
     getAppointmentSynopsis: typeof handleGetAppointmentSynopsis;
     /**
-     * Handler for the `POST /api/v1/appointments/{id}/home-care/draft` operation.
+     * Handler for the `GET /api/v1/appointments/{id}/home-care/draft` operation.
      */
     draftHomeCare: typeof handleDraftHomeCare;
     /**
@@ -4748,7 +4748,7 @@ export type MswHandlerFactories = {
      */
     updateCampaign: typeof handleUpdateCampaign;
     /**
-     * Handler for the `POST /api/campaigns/v1/campaigns/{id}/audience-preview` operation.
+     * Handler for the `GET /api/campaigns/v1/campaigns/{id}/audience-preview` operation.
      */
     previewCampaignAudience: typeof handlePreviewCampaignAudience;
     /**
@@ -4764,7 +4764,7 @@ export type MswHandlerFactories = {
      */
     getCampaignStats: typeof handleGetCampaignStats;
     /**
-     * Handler for the `POST /api/campaigns/v1/audience-preview` operation.
+     * Handler for the `GET /api/campaigns/v1/audience-preview` operation.
      */
     previewAudience: typeof handlePreviewAudience;
     /**

@@ -1,0 +1,59 @@
+.campaign-editor,
+.campaign-editor-sheet {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    align-items: start;
+    gap: 16px;
+  }
+
+  .main,
+  .side {
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .channels {
+    gap: 4px;
+  }
+
+  .switches {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+
+  .cta {
+    gap: 12px;
+  }
+
+  .cta > .MuiTextField-root {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  @media (width <= 1099px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width <= 719px) {
+    .cta {
+      flex-direction: column;
+    }
+  }
+}
+
+.campaign-editor-sheet {
+  .content {
+    padding-top: 16px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

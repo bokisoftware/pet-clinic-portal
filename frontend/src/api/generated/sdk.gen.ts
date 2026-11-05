@@ -457,7 +457,7 @@ export const draftConversationReply = <ThrowOnError extends boolean = true>(opti
 /**
  * Up to three short replies the local model suggests for whoever is viewing the thread; nothing is sent
  */
-export const suggestQuickReplies = <ThrowOnError extends boolean = true>(options: Options<SuggestQuickRepliesData, ThrowOnError>): RequestResult<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError> => (options.client ?? client).post<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError>({
+export const suggestQuickReplies = <ThrowOnError extends boolean = true>(options: Options<SuggestQuickRepliesData, ThrowOnError>): RequestResult<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError> => (options.client ?? client).get<SuggestQuickRepliesResponses, SuggestQuickRepliesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/conversations/{id}/quick-replies',
     ...options
@@ -698,7 +698,7 @@ export const getAppointmentSynopsis = <ThrowOnError extends boolean = true>(opti
 /**
  * Draft owner-facing home-care instructions from the records of a completed visit (vet of the clinic)
  */
-export const draftHomeCare = <ThrowOnError extends boolean = true>(options: Options<DraftHomeCareData, ThrowOnError>): RequestResult<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError> => (options.client ?? client).post<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError>({
+export const draftHomeCare = <ThrowOnError extends boolean = true>(options: Options<DraftHomeCareData, ThrowOnError>): RequestResult<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError> => (options.client ?? client).get<DraftHomeCareResponses, DraftHomeCareErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/appointments/{id}/home-care/draft',
     ...options
@@ -1111,7 +1111,7 @@ export const updateCampaign = <ThrowOnError extends boolean = true>(options: Opt
     }
 });
 
-export const previewCampaignAudience = <ThrowOnError extends boolean = true>(options: Options<PreviewCampaignAudienceData, ThrowOnError>): RequestResult<PreviewCampaignAudienceResponses, PreviewCampaignAudienceErrors, ThrowOnError> => (options.client ?? client).post<PreviewCampaignAudienceResponses, PreviewCampaignAudienceErrors, ThrowOnError>({
+export const previewCampaignAudience = <ThrowOnError extends boolean = true>(options: Options<PreviewCampaignAudienceData, ThrowOnError>): RequestResult<PreviewCampaignAudienceResponses, PreviewCampaignAudienceErrors, ThrowOnError> => (options.client ?? client).get<PreviewCampaignAudienceResponses, PreviewCampaignAudienceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/campaigns/{id}/audience-preview',
     ...options
@@ -1139,14 +1139,10 @@ export const getCampaignStats = <ThrowOnError extends boolean = true>(options: O
     ...options
 });
 
-export const previewAudience = <ThrowOnError extends boolean = true>(options: Options<PreviewAudienceData, ThrowOnError>): RequestResult<PreviewAudienceResponses, PreviewAudienceErrors, ThrowOnError> => (options.client ?? client).post<PreviewAudienceResponses, PreviewAudienceErrors, ThrowOnError>({
+export const previewAudience = <ThrowOnError extends boolean = true>(options?: Options<PreviewAudienceData, ThrowOnError>): RequestResult<PreviewAudienceResponses, PreviewAudienceErrors, ThrowOnError> => (options?.client ?? client).get<PreviewAudienceResponses, PreviewAudienceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/campaigns/v1/audience-preview',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
+    ...options
 });
 
 export const recordDeliveryClick = <ThrowOnError extends boolean = true>(options: Options<RecordDeliveryClickData, ThrowOnError>): RequestResult<RecordDeliveryClickResponses, RecordDeliveryClickErrors, ThrowOnError> => (options.client ?? client).post<RecordDeliveryClickResponses, RecordDeliveryClickErrors, ThrowOnError>({

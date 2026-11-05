@@ -1,5 +1,5 @@
 import './SaveBar.css';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -12,7 +12,7 @@ import Slide from '@mui/material/Slide';
 import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useBlocker } from 'react-router';
+import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { dirtyIdsOf, SaveBarContext, sameIds } from '../../lib/saveBar';
 import type { SaveBarSection } from '../../lib/saveBar.types';
 import type { Props } from './SaveBar.types';
@@ -33,16 +33,7 @@ export function SaveBar({ children }: Props) {
   }, []);
   const api = useMemo(() => ({ report }), [report]);
 
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname,
-  );
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  const blocker = useLeaveGuard(dirty);
 
   async function saveAll() {
     setSaving(true);

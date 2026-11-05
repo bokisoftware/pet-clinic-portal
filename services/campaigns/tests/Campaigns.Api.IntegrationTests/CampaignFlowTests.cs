@@ -29,7 +29,7 @@ public sealed class CampaignFlowTests(CampaignsServiceFixture fixture)
         created.GetProperty("audience").GetProperty("vaccinationDue").GetBoolean().ShouldBeTrue();
         created.GetProperty("channels").GetProperty("email").GetBoolean().ShouldBeTrue();
 
-        var preview = await _client.JsonAsync(HttpMethod.Post, $"{Campaigns}/{id}/audience-preview", manager);
+        var preview = await _client.JsonAsync(HttpMethod.Get, $"{Campaigns}/{id}/audience-preview", manager);
         preview.GetProperty("count").GetInt32().ShouldBe(2);
         preview.GetProperty("sample")[0].GetProperty("displayName").GetString().ShouldBe(sam.DisplayName);
         fixture.Directory.AudienceRequests.ShouldContain(request => request.ClinicId == clinic.ClinicId && request.Filter.VaccinationDue == true);

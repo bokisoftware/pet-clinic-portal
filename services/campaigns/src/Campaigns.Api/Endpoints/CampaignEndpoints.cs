@@ -19,11 +19,11 @@ public static class CampaignEndpoints
         campaigns.MapGet("/{id:guid}", GetAsync).WithName("getCampaign");
         campaigns.MapPatch("/{id:guid}", UpdateAsync).WithName("updateCampaign");
         campaigns.MapDelete("/{id:guid}", CancelAsync).WithName("cancelCampaign");
-        campaigns.MapPost("/{id:guid}/audience-preview", PreviewAsync).WithName("previewCampaignAudience");
+        campaigns.MapGet("/{id:guid}/audience-preview", PreviewAsync).WithName("previewCampaignAudience");
         campaigns.MapPost("/{id:guid}/test", TestAsync).WithName("sendCampaignTest");
         campaigns.MapPost("/{id:guid}/send", SendAsync).WithName("sendCampaign");
         campaigns.MapGet("/{id:guid}/stats", StatsAsync).WithName("getCampaignStats");
-        api.MapPost("/v1/audience-preview", PreviewAudienceAsync)
+        api.MapGet("/v1/audience-preview", PreviewAudienceAsync)
             .WithName("previewAudience")
             .WithTags("Campaigns")
             .RequireAuthorization(CampaignsPolicies.Staff);
@@ -81,11 +81,24 @@ public static class CampaignEndpoints
         TypedResults.Ok(await service.PreviewAsync(user.ToCaller(), id, cancellationToken));
 
     private static async Task<Ok<AudiencePreview>> PreviewAudienceAsync(
-        AudiencePreviewRequest request,
+        Guid? clinicId,
+        string[]? species,
+        bool? vaccinationDue,
+        int? noVisitForMonths,
+        bool? upcomingAppointment,
         ClaimsPrincipal user,
         CampaignService service,
-        CancellationToken cancellationToken) =>
-        TypedResults.Ok(await service.PreviewAudienceAsync(user.ToCaller(), request.ClinicId, request.Audience.ToDomain(), cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        var filter = new AudienceFilter
+        {
+            Species = species,
+            VaccinationDue = vaccinationDue,
+            NoVisitForMonths = noVisitForMonths,
+            UpcomingAppointment = upcomingAppointment,
+        };
+        return TypedResults.Ok(await service.PreviewAudienceAsync(user.ToCaller(), clinicId, filter.ToDomain(), cancellationToken));
+    }
 
     private static async Task<Ok<TestSendResult>> TestAsync(
         Guid id,

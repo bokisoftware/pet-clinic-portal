@@ -2835,7 +2835,7 @@
       }
     },
     "/api/v1/conversations/{id}/quick-replies": {
-      "post": {
+      "get": {
         "operationId": "suggestQuickReplies",
         "summary": "Up to three short replies the local model suggests for whoever is viewing the thread; nothing is sent",
         "tags": [
@@ -4713,7 +4713,7 @@
       }
     },
     "/api/v1/appointments/{id}/home-care/draft": {
-      "post": {
+      "get": {
         "operationId": "draftHomeCare",
         "summary": "Draft owner-facing home-care instructions from the records of a completed visit (vet of the clinic)",
         "tags": [
@@ -8542,7 +8542,7 @@
       }
     },
     "/api/campaigns/v1/campaigns/{id}/audience-preview": {
-      "post": {
+      "get": {
         "tags": [
           "Campaigns"
         ],
@@ -9022,21 +9022,53 @@
       }
     },
     "/api/campaigns/v1/audience-preview": {
-      "post": {
+      "get": {
         "tags": [
           "Campaigns"
         ],
         "operationId": "previewAudience",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AudiencePreviewRequest"
+        "parameters": [
+          {
+            "name": "clinicId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           },
-          "required": true
-        },
+          {
+            "name": "vaccinationDue",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "noVisitForMonths",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "upcomingAppointment",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -17959,32 +17991,6 @@
             "items": {
               "$ref": "#/components/schemas/AudienceSample"
             }
-          }
-        }
-      },
-      "AudiencePreviewRequest": {
-        "required": [
-          "clinicId",
-          "audience"
-        ],
-        "type": "object",
-        "properties": {
-          "clinicId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "audience": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AudienceFilter"
-              }
-            ]
           }
         }
       },

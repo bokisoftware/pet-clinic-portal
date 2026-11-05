@@ -8289,7 +8289,7 @@
       }
     },
     "/api/v1/conversations/{id}/quick-replies": {
-      "post": {
+      "get": {
         "operationId": "suggestQuickReplies",
         "summary": "Up to three short replies the local model suggests for whoever is viewing the thread; nothing is sent",
         "tags": [
@@ -10167,7 +10167,7 @@
       }
     },
     "/api/v1/appointments/{id}/home-care/draft": {
-      "post": {
+      "get": {
         "operationId": "draftHomeCare",
         "summary": "Draft owner-facing home-care instructions from the records of a completed visit (vet of the clinic)",
         "tags": [

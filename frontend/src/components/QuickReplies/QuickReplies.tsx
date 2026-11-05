@@ -4,26 +4,24 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useQuery } from '@tanstack/react-query';
-import { suggestQuickReplies } from '../../api/generated';
-import { MANUAL_REFRESH } from '../../api/queryClient';
+import { suggestQuickRepliesOptions } from '../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './QuickReplies.types';
 
-export function QuickReplies({ conversationId, lastMessageId, onPick }: Props) {
+export function QuickReplies({ conversationId, onPick }: Props) {
   const { data } = useQuery({
-    queryKey: ['suggestQuickReplies', conversationId, lastMessageId],
-    queryFn: async () => (await suggestQuickReplies({ path: { id: conversationId } })).data.suggestions,
+    ...suggestQuickRepliesOptions({ path: { id: conversationId } }),
     staleTime: Infinity,
     retry: false,
-    meta: MANUAL_REFRESH,
   });
-  if (!data || data.length === 0) return null;
+  const suggestions = data?.suggestions ?? [];
+  if (suggestions.length === 0) return null;
   return (
     <Stack direction="row" className="quick-replies" data-testid="quick-replies">
       <Typography variant="caption" className="label">
         <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
         Suggested
       </Typography>
-      {data.map((text) => (
+      {suggestions.map((text) => (
         <Chip
           key={text}
           label={text}

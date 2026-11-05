@@ -98,5 +98,5 @@ export async function mockCampaigns(page: Page, clinicKey = 'northPaws'): Promis
   await page.route(/\/api\/campaigns\/v1\/campaigns\/[0-9a-f-]{36}\/audience-preview$/, (route) =>
     json(route, preview),
   );
-  await page.route(/\/api\/campaigns\/v1\/audience-preview$/, (route) => json(route, preview));
+  await page.route(/\/api\/campaigns\/v1\/audience-preview(\?|$)/, (route) => json(route, preview));
 }

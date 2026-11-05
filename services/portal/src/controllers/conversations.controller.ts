@@ -258,7 +258,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       async (request) => ({ draft: await service.draftReply(request.user, request.params.id) }),
     );
 
-    app.post(
+    app.get(
       '/:id/quick-replies',
       {
         preHandler: requireRole('owner', 'vet'),

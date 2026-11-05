@@ -33,7 +33,7 @@ export function MessagesPage() {
   });
   const pets = useQuery(listPetsOptions());
   const conversations = useQuery({ ...listConversationsOptions(), placeholderData: keepPreviousData });
-  const { detail, send, sendPhoto } = useOpenConversation(selectedId);
+  const detail = useOpenConversation(selectedId);
   const writing = useSheet();
   const phone = usePhone();
   const clinicName = clinic.data?.name ?? 'Your clinic';
@@ -48,12 +48,13 @@ export function MessagesPage() {
       <ErrorState message="This conversation could not be loaded." onRetry={() => void detail.refetch()} />
     ) : (
       <ConversationThread
+        key={detail.data.conversation.id}
         detail={detail.data}
         viewerIsClinic={false}
         subtitle={counterpartOf(detail.data.conversation)}
         back={phone ? { to: ownerPath.messages(clinicSlug), label: 'Messages' } : undefined}
-        onSend={send}
-        onSendPhoto={sendPhoto}
+        canSendPhotos
+        canDraft={false}
       />
     );
 

@@ -49,9 +49,9 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
         var clinic = TestClinic.Create(fixture.Directory, owners: 3);
         var other = TestClinic.Create(fixture.Directory);
         var admin = TestTokens.Create(Guid.NewGuid(), "admin", null);
-        var audience = new { species = new[] { "cat", "dog" }, noVisitForMonths = 12 };
+        const string Audience = "species=cat&species=dog&noVisitForMonths=12";
 
-        var own = await _client.JsonAsync(HttpMethod.Post, Preview, clinic.ManagerToken(), new { audience });
+        var own = await _client.JsonAsync(HttpMethod.Get, $"{Preview}?{Audience}", clinic.ManagerToken());
         own.GetProperty("count").GetInt32().ShouldBe(3);
         own.GetProperty("sample").GetArrayLength().ShouldBe(3);
         own.GetProperty("sample")[0].GetProperty("email").GetString().ShouldBe(clinic.Owners[0].Email);
@@ -59,21 +59,21 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
             request.ClinicId == clinic.ClinicId
             && request.Filter.NoVisitForMonths == 12
             && request.Filter.Species!.SequenceEqual(new[] { "dog", "cat" }));
-        (await _client.JsonAsync(HttpMethod.Post, Preview, clinic.ManagerToken(), new { clinicId = clinic.ClinicId })).GetProperty("count").GetInt32().ShouldBe(3);
-        (await _client.JsonAsync(HttpMethod.Post, Preview, admin, new { clinicId = other.ClinicId, audience = new { } })).GetProperty("count").GetInt32().ShouldBe(2);
+        (await _client.JsonAsync(HttpMethod.Get, $"{Preview}?clinicId={clinic.ClinicId}", clinic.ManagerToken())).GetProperty("count").GetInt32().ShouldBe(3);
+        (await _client.JsonAsync(HttpMethod.Get, $"{Preview}?clinicId={other.ClinicId}", admin)).GetProperty("count").GetInt32().ShouldBe(2);
 
-        (await _client.StatusOfAsync(HttpMethod.Post, Preview, null, new { audience })).ShouldBe(HttpStatusCode.Unauthorized);
-        (await _client.StatusOfAsync(HttpMethod.Post, Preview, clinic.OwnerToken(), new { audience })).ShouldBe(HttpStatusCode.Forbidden);
-        (await _client.StatusOfAsync(HttpMethod.Post, Preview, clinic.VetToken(), new { audience })).ShouldBe(HttpStatusCode.Forbidden);
-        (await _client.StatusOfAsync(HttpMethod.Post, Preview, other.ManagerToken(), new { clinicId = clinic.ClinicId, audience })).ShouldBe(HttpStatusCode.Forbidden);
-        (await _client.StatusOfAsync(HttpMethod.Post, Preview, admin, new { clinicId = Guid.NewGuid(), audience })).ShouldBe(HttpStatusCode.NotFound);
-        var noClinic = await _client.JsonAsync(HttpMethod.Post, Preview, admin, new { audience }, HttpStatusCode.BadRequest);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Preview}?{Audience}", null)).ShouldBe(HttpStatusCode.Unauthorized);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Preview}?{Audience}", clinic.OwnerToken())).ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Preview}?{Audience}", clinic.VetToken())).ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Preview}?clinicId={clinic.ClinicId}&{Audience}", other.ManagerToken())).ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Preview}?clinicId={Guid.NewGuid()}&{Audience}", admin)).ShouldBe(HttpStatusCode.NotFound);
+        var noClinic = await _client.JsonAsync(HttpMethod.Get, $"{Preview}?{Audience}", admin, null, HttpStatusCode.BadRequest);
         noClinic.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("path").GetString()).ShouldContain("clinicId");
         var invalid = await _client.JsonAsync(
-            HttpMethod.Post,
-            Preview,
+            HttpMethod.Get,
+            $"{Preview}?species=dragon&noVisitForMonths=0",
             clinic.ManagerToken(),
-            new { audience = new { species = new[] { "dragon" }, noVisitForMonths = 0 } },
+            null,
             HttpStatusCode.BadRequest);
         invalid.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("path").GetString()).Distinct().ShouldBe(["audience.species", "audience.noVisitForMonths"], ignoreOrder: true);
     }
@@ -136,7 +136,7 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
 
         var admin = TestTokens.Create(Guid.NewGuid(), "admin", null);
         var orphan = (await _client.CreateAsync(admin, CampaignsClient.Draft(clinicId: Guid.NewGuid()))).GetProperty("id").GetGuid();
-        (await _client.StatusOfAsync(HttpMethod.Post, $"{Campaigns}/{orphan}/audience-preview", admin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Campaigns}/{orphan}/audience-preview", admin)).ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Fact]

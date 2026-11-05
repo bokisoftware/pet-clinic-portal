@@ -186,17 +186,17 @@ describe('messaging between owners and their clinic', () => {
 
   it('suggests quick replies for the viewer and hides threads of other clinics', async () => {
     const id = '00000000-0000-4000-8000-000900000001';
-    const forVet = await post('annJames', `/api/v1/conversations/${id}/quick-replies`);
+    const forVet = await get('annJames', `/api/v1/conversations/${id}/quick-replies`);
     expect(forVet.statusCode).toBe(200);
     const vetSuggestions = forVet.json<{ suggestions: string[] }>().suggestions;
     expect(vetSuggestions.length).toBeGreaterThan(0);
     expect(vetSuggestions.length).toBeLessThanOrEqual(3);
     for (const text of vetSuggestions) expect(text.length).toBeLessThanOrEqual(80);
-    const forOwner = await post('miaWalker', `/api/v1/conversations/${id}/quick-replies`);
+    const forOwner = await get('miaWalker', `/api/v1/conversations/${id}/quick-replies`);
     expect(forOwner.statusCode).toBe(200);
     expect(forOwner.json<{ suggestions: string[] }>().suggestions).not.toEqual(vetSuggestions);
-    expect((await post('williamClark', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404);
-    expect((await post('samRiversNorth', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404);
-    expect((await post('admin', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(403);
+    expect((await get('williamClark', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404);
+    expect((await get('samRiversNorth', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(404);
+    expect((await get('admin', `/api/v1/conversations/${id}/quick-replies`)).statusCode).toBe(403);
   });
 });

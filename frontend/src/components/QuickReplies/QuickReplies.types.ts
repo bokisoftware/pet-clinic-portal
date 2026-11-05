@@ -1,1 +1,1 @@
-export type Props = { conversationId: string; lastMessageId: string; onPick: (text: string) => void };
+export type Props = { conversationId: string; onPick: (text: string) => void };

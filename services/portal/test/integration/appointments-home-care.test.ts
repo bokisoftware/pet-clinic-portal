@@ -50,7 +50,7 @@ describe('appointments home-care API', () => {
 
   it('200 drafts dated instructions from the records of the visit for a vet of the clinic', async () => {
     const res = await app.inject({
-      method: 'POST',
+      method: 'GET',
       url: url(completedId),
       headers: authHeader(app, 'benCarter'),
     });
@@ -64,28 +64,28 @@ describe('appointments home-care API', () => {
 
   it('403 owner; 404 vet of another clinic; 409 before the visit is completed; 401 anonymous', async () => {
     expect(
-      (await app.inject({ method: 'POST', url: url(completedId), headers: authHeader(app, 'miaWalker') }))
+      (await app.inject({ method: 'GET', url: url(completedId), headers: authHeader(app, 'miaWalker') }))
         .statusCode,
     ).toBe(403);
     expect(
-      (await app.inject({ method: 'POST', url: url(completedId), headers: authHeader(app, 'williamClark') }))
+      (await app.inject({ method: 'GET', url: url(completedId), headers: authHeader(app, 'williamClark') }))
         .statusCode,
     ).toBe(404);
     expect(
       (
         await app.inject({
-          method: 'POST',
+          method: 'GET',
           url: url(manifest().appointments['maxFollowUpRequested']!),
           headers: authHeader(app, 'benCarter'),
         })
       ).statusCode,
     ).toBe(409);
-    expect((await app.inject({ method: 'POST', url: url(completedId) })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'GET', url: url(completedId) })).statusCode).toBe(401);
   });
 
   it('the vet sends the edited text as a note record and the owner is notified', async () => {
     const draft = await app.inject({
-      method: 'POST',
+      method: 'GET',
       url: url(completedId),
       headers: authHeader(app, 'benCarter'),
     });

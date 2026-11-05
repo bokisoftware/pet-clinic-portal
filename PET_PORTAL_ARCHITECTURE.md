@@ -420,12 +420,13 @@ GET    /assistant/conversations   GET|DELETE /assistant/conversations/:id   owne
 GET    /appointments   POST /appointments   GET /appointments/:id
 POST   /appointments/:id/confirm | cancel | complete | no-show
 GET    /appointments/:id/brief | synopsis        vet
-POST   /appointments/:id/home-care/draft         vet
+GET    /appointments/:id/home-care/draft         vet
 GET    /appointments/:id/prep                    owner, vet
 
 GET    /conversations   POST /conversations   GET /conversations/unread-count
 GET|PATCH /conversations/:id
-POST   /conversations/:id/messages | images | read | draft-reply | quick-replies
+GET    /conversations/:id/quick-replies
+POST   /conversations/:id/messages | images | read | draft-reply
 GET    /conversations/:id/attachments/:attachmentId
 
 GET    /notifications   GET /notifications/unread-count

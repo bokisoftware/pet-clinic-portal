@@ -1,5 +1,4 @@
 import './MedicationField.css';
-import { useEffect, useState } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -10,13 +9,10 @@ import type { Medication } from '../../api/generated';
 import type { Props } from './MedicationField.types';
 import { SEARCH_DELAY_MS } from './MedicationField.constants';
 import { detail } from './MedicationField.helpers';
+import { useDebouncedValue } from '../../lib/useDebouncedValue';
 
 export function MedicationField({ value, onChange, label, testId, species, error }: Props) {
-  const [query, setQuery] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery(value), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [value]);
+  const query = useDebouncedValue(value, value, SEARCH_DELAY_MS);
   const term = query.trim();
   const search = useQuery({
     ...searchMedicationsOptions({ query: { q: term, ...(species ? { species } : {}) } }),

@@ -1693,11 +1693,6 @@ export type AudiencePreview = {
     sample: Array<AudienceSample>;
 };
 
-export type AudiencePreviewRequest = {
-    clinicId: null | string;
-    audience: null | AudienceFilter;
-};
-
 export type AudienceSample = {
     displayName: string;
     email: string;
@@ -7273,9 +7268,15 @@ export type GetCampaignStatsResponses = {
 export type GetCampaignStatsResponse = GetCampaignStatsResponses[keyof GetCampaignStatsResponses];
 
 export type PreviewAudienceData = {
-    body: AudiencePreviewRequest;
+    body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        clinicId?: string;
+        species?: Array<string>;
+        vaccinationDue?: boolean;
+        noVisitForMonths?: number;
+        upcomingAppointment?: boolean;
+    };
     url: '/api/campaigns/v1/audience-preview';
 };
 

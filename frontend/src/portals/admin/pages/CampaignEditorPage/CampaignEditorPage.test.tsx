@@ -37,6 +37,7 @@ import {
   handleUpdateCampaign,
 } from '../../../../api/generated/msw.gen';
 import type { PreviewRequest } from './CampaignEditorPage.test.types';
+import { previewRequestOf } from './CampaignEditorPage.test.helpers';
 import { problem } from '../../../../test-utils/problems';
 
 const SHORT = toShortId(CAMPAIGN_ID);
@@ -118,11 +119,11 @@ describe('CampaignEditorPage', () => {
         previews++;
         return HttpResponse.json(preview);
       }),
-      handlePreviewAudience(async ({ request }) => {
-        const body = await request.json();
-        newPreviews.push(body);
+      handlePreviewAudience(({ request }) => {
+        const counted = previewRequestOf(new URL(request.url).searchParams);
+        newPreviews.push(counted);
         return HttpResponse.json(
-          body.audience?.vaccinationDue ? { count: 2, sample: preview.sample } : preview,
+          counted.audience.vaccinationDue ? { count: 2, sample: preview.sample } : preview,
         );
       }),
       handleSendCampaign(async ({ request }) => {

@@ -80,7 +80,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
       async (request) => ({ lines: await service.synopsis(request.user, request.params.id) }),
     );
 
-    app.post(
+    app.get(
       '/:id/home-care/draft',
       {
         preHandler: requireRole('vet'),

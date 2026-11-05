@@ -34,7 +34,7 @@ action (`reply`, `book`, `call`) from the last six messages, the pet's species a
 records. It runs after the message is saved without delaying the response, is stored in
 `conversations.triage`, and a `message:new` push tells the clinic's inbox to refresh; a failure is
 logged and the thread simply has no triage. Owners never receive it: the owner-facing conversation
-omits the field. `POST /conversations/{id}/quick-replies` (`quick-replies` agent) returns up to three
+omits the field. `GET /conversations/{id}/quick-replies` (`quick-replies` agent) returns up to three
 suggestions of at most 80 characters for whoever asks, professional and record-bound for the vet,
 simple follow-ups for the owner; nothing is sent until the person edits and presses Send.
 

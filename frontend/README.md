@@ -64,7 +64,7 @@ recipients), the per-channel rates of messages, clicks per link (app links shown
 the timeline drawn with the admin chart components. The editor writes a draft with AI from a
 one-line goal (`POST /api/v1/campaigns/draft`: the text and the audience, after asking when either
 is already filled in), counts the recipients of a new campaign through
-`POST /api/campaigns/v1/audience-preview` and saves the audience of a saved one on its own, both
+`GET /api/campaigns/v1/audience-preview` and saves the audience of a saved one on its own, both
 half a second after it changes, so the recipient count and sample stay live, previews the
 email and the notification, sends a test to the signed-in user, and sends now or schedules within
 90 days. The campaigns service (`src/api/generated/campaigns/`) answers with problem details; `lib/campaigns.ts` turns 409, 422, 429 and 502 into plain words and field

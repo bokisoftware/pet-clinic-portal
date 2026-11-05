@@ -4,11 +4,7 @@ import Link from '@mui/material/Link';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import {
-  type Conversation,
-  draftConversationReply,
-  type ListConversationsData,
-} from '../../../../api/generated';
+import { type Conversation, type ListConversationsData } from '../../../../api/generated';
 import { ConversationList } from '../../../../components/ConversationList';
 import { ConversationThread } from '../../../../components/ConversationThread';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -42,7 +38,7 @@ export function InboxPage() {
     ...listConversationsOptions({ query: filters }),
     placeholderData: keepPreviousData,
   });
-  const { detail, send, sendPhoto } = useOpenConversation(selectedId);
+  const detail = useOpenConversation(selectedId);
   const search = params.toString();
 
   function set(key: string, value: string | null) {
@@ -62,6 +58,7 @@ export function InboxPage() {
       <ErrorState message="This conversation could not be loaded." onRetry={() => void detail.refetch()} />
     ) : (
       <ConversationThread
+        key={detail.data.conversation.id}
         detail={detail.data}
         viewerIsClinic
         subtitle={
@@ -83,11 +80,8 @@ export function InboxPage() {
         }
         back={phone ? { to: withSearch(vetPath.inbox()), label: 'Inbox' } : undefined}
         actions={<ThreadActions detail={detail.data} />}
-        onSend={send}
-        onSendPhoto={sendPhoto}
-        onDraft={async () =>
-          (await draftConversationReply({ path: { id: detail.data.conversation.id } })).data.draft
-        }
+        canSendPhotos
+        canDraft
       />
     );
 

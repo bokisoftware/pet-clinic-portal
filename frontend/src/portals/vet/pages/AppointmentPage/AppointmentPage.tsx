@@ -44,6 +44,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { tabsFor } from './AppointmentPage.helpers';
 import { vetPath } from '../../../../app/paths';
+import { useSheet } from '../../../../lib/useSheet';
 
 export function AppointmentPage() {
   const { appointmentId: appointmentParam = '' } = useParams();
@@ -62,7 +63,7 @@ export function AppointmentPage() {
   const cancel = useMutation(cancelAppointmentMutation());
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
-  const [homeCareOpen, setHomeCareOpen] = useState(false);
+  const homeCare = useSheet();
   const [homeCareSent, setHomeCareSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isAssigned = a !== undefined && user !== null && a.vetUserId === user.id;
@@ -193,7 +194,7 @@ export function AppointmentPage() {
                   <Button
                     variant="outlined"
                     startIcon={<AutoAwesomeIcon />}
-                    onClick={() => setHomeCareOpen(true)}
+                    onClick={homeCare.show}
                     data-testid="home-care-button"
                   >
                     Write home-care instructions
@@ -280,10 +281,11 @@ export function AppointmentPage() {
           {a.status === 'completed' && (
             <HomeCareSheet
               appointment={a}
-              open={homeCareOpen}
-              onClose={() => setHomeCareOpen(false)}
+              key={homeCare.key}
+              open={homeCare.open}
+              onClose={homeCare.hide}
               onSent={() => {
-                setHomeCareOpen(false);
+                homeCare.hide();
                 setHomeCareSent(true);
               }}
             />
