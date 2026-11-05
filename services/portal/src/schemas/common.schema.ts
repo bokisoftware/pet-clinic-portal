@@ -1,4 +1,5 @@
 import { Kind, Type, TypeRegistry, type SchemaOptions, type TSchema, type TUnsafe } from '@sinclair/typebox';
+import { PROBLEM_JSON } from '../common/errors.js';
 
 const STRING_ENUM = 'StringEnum';
 
@@ -44,8 +45,6 @@ export const FieldErrorSchema = Type.Object(
   { path: Type.String(), message: Type.String() },
   { title: 'FieldError' },
 );
-
-export const PROBLEM_JSON = 'application/problem+json';
 
 export const ProblemDetails = Type.Object(
   {

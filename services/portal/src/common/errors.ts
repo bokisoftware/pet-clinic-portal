@@ -1,6 +1,7 @@
 import { STATUS_CODES } from 'node:http';
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { PROBLEM_JSON } from '../schemas/common.schema.js';
+
+export const PROBLEM_JSON = 'application/problem+json';
 
 export class AppError extends Error {
   constructor(
