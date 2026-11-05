@@ -111,7 +111,7 @@ describe('VetBookingDialog', { timeout: 20_000 }, () => {
     await user.click(screen.getByTestId('book-appointment-submit'));
     expect(screen.getByText('Choose a patient')).toBeInTheDocument();
     expect(screen.getByTestId('booking-slot-error')).toHaveTextContent('Choose a free time');
-    expect(screen.getByText('Reason is required')).toBeInTheDocument();
+    expect(screen.getByText('Required')).toBeInTheDocument();
     expect(posted).toEqual([]);
   });
 

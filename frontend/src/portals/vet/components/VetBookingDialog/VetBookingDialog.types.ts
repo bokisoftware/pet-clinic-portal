@@ -9,3 +9,5 @@ export type Props = {
 };
 
 export type Errors = Partial<Record<'patient' | 'slot' | 'reason', string | undefined>>;
+
+export type BookingField = { field: keyof Errors; message?: string };

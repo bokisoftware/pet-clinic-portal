@@ -18,7 +18,8 @@ import {
   getMetaOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import type { Props, Errors } from './VetBookingDialog.types';
-import { patientLabel } from './VetBookingDialog.helpers';
+import { bookingErrors, patientLabel } from './VetBookingDialog.helpers';
+import { REASON_MAX_LENGTH } from './VetBookingDialog.constants';
 
 export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Props) {
   const { user } = useAuth();
@@ -51,22 +52,12 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next: Errors = {};
-    if (!selected) next.patient = 'Choose a patient';
-    if (!startsAt) next.slot = 'Choose a free time';
-    if (!reason.trim()) next.reason = 'Reason is required';
-    setErrors(next);
-    if (!selected || !startsAt || !reason.trim()) return;
+    const body = { petId: selected?.pet.id, vetUserId, startsAt, durationMinutes, reason: reason.trim() };
+    const found = bookingErrors(body);
+    setErrors(found);
+    if (Object.keys(found).length > 0 || !body.petId || !body.startsAt) return;
     create.mutate(
-      {
-        body: {
-          petId: selected.pet.id,
-          vetUserId,
-          startsAt,
-          durationMinutes,
-          reason: reason.trim(),
-        },
-      },
+      { body: { ...body, petId: body.petId, startsAt: body.startsAt } },
       { onSuccess: onBooked, onError: () => setStartsAt(undefined) },
     );
   }
@@ -158,7 +149,7 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
         minRows={2}
         error={Boolean(errors.reason)}
         helperText={errors.reason}
-        slotProps={{ htmlInput: { 'data-testid': 'booking-reason-input', maxLength: 500 } }}
+        slotProps={{ htmlInput: { 'data-testid': 'booking-reason-input', maxLength: REASON_MAX_LENGTH } }}
       />
       {rootError && (
         <Alert severity="error" data-testid="booking-error">
