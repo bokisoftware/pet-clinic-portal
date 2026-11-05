@@ -14,6 +14,7 @@ import {
   handleListPetRecords,
   handleListPets,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const renderHome = () =>
   renderRoute(<HomePage />, { path: '/portal/:clinicSlug/home', route: '/portal/north-paws/home' });
@@ -88,9 +89,7 @@ describe('owner HomePage', () => {
     server.use(
       handleListPets(() => {
         calls++;
-        return calls === 1
-          ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
-          : HttpResponse.json(data.pets);
+        return calls === 1 ? problem(500, 'boom') : HttpResponse.json(data.pets);
       }),
     );
     const { user } = renderHome();
@@ -100,12 +99,8 @@ describe('owner HomePage', () => {
 
   it('shows retryable errors for failed appointments and vaccinations', async () => {
     server.use(
-      handleListAppointments(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
-      handleListPetRecords(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
+      handleListAppointments(() => problem(500, 'boom')),
+      handleListPetRecords(() => problem(500, 'boom')),
     );
     renderHome();
     expect(await screen.findByText('Appointments could not be loaded.')).toBeInTheDocument();

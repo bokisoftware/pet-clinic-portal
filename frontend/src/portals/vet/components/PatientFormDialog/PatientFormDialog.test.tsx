@@ -13,6 +13,7 @@ import {
   handleCreatePatient,
   handleListClients,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const mia: Client = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -32,10 +33,7 @@ const linda: Client = {
 };
 
 function conflict(path: string, message: string) {
-  return HttpResponse.json(
-    { error: { code: 'CONFLICT', message: 'Conflict', details: [{ path, message }] } },
-    { status: 409 },
-  );
+  return problem(409, 'Conflict', [{ path, message }]);
 }
 
 describe('PatientFormDialog', { timeout: 20_000 }, () => {
@@ -144,8 +142,7 @@ describe('PatientFormDialog', { timeout: 20_000 }, () => {
     await user.click(screen.getByTestId('save-patient-button'));
     expect(await screen.findByText('Already registered at this clinic')).toBeInTheDocument();
     expect(screen.queryByTestId('client-email-input')).not.toBeInTheDocument();
-    patientResponse = () =>
-      HttpResponse.json({ error: { code: 'X', message: 'Server unavailable' } }, { status: 503 });
+    patientResponse = () => problem(503, 'Server unavailable');
     await user.click(screen.getByTestId('save-patient-button'));
     expect(await screen.findByTestId('patient-form-error')).toHaveTextContent('Server unavailable');
     expect(clientPosts).toHaveLength(1);

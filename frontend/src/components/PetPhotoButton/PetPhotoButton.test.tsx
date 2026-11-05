@@ -12,6 +12,7 @@ import {
   handleReplacePatientPhoto,
   handleReplacePetPhoto,
 } from '../../api/generated/portal/msw.gen';
+import { problem } from '../../test-utils/problems';
 
 function png(name = 'max.png', bytes = 10) {
   return new File([new Uint8Array(bytes)], name, { type: 'image/png' });
@@ -72,21 +73,8 @@ describe('PetPhotoButton', () => {
 
   it('reports the server field message, or the API message without details', async () => {
     server.use(
-      handleReplacePetPhoto(() =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'Invalid',
-              details: [{ path: 'file', message: 'Not an image' }],
-            },
-          },
-          { status: 400 },
-        ),
-      ),
-      handleReplacePatientPhoto(() =>
-        HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Not your patient' } }, { status: 403 }),
-      ),
+      handleReplacePetPhoto(() => problem(400, 'Invalid', [{ path: 'file', message: 'Not an image' }])),
+      handleReplacePatientPhoto(() => problem(403, 'Not your patient')),
     );
     const onError = vi.fn();
     const owner = renderRoute(<PetPhotoButton pet={maxPet} scope="pets" onError={onError} />);

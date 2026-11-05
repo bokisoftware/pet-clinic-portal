@@ -27,12 +27,13 @@ describe('GET /health', () => {
   it('returns the error envelope for an unknown route', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/v1/nope' });
     expect(res.statusCode).toBe(404);
-    expect(res.json()).toMatchObject({ error: { code: 'NOT_FOUND' } });
+    expect(res.json()).toMatchObject({ code: 'NOT_FOUND' });
   });
 
   it('exposes the OpenAPI document', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/docs/json' });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toMatchObject({ openapi: '3.1.0', paths: { '/api/v1/health': {} } });
+    expect(res.json()).toMatchObject({ openapi: '3.1.0', paths: { '/api/v1/pets': {} } });
+    expect(res.json().paths).not.toHaveProperty('/api/v1/health');
   });
 });

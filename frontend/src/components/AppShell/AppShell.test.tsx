@@ -27,6 +27,7 @@ import {
   handleSwitchRole,
 } from '../../api/generated/portal/msw.gen';
 import type { Props } from './AppShell.test.types';
+import { problem } from '../../test-utils/problems';
 
 const nav: NavItem[] = [
   { to: '/clinic/today', label: 'Today', testId: 'nav-today', icon: <span>T</span> },
@@ -121,14 +122,7 @@ describe('AppShell', () => {
   });
 
   it('says why the switch failed and stays where it is', async () => {
-    server.use(
-      handleSwitchRole(() =>
-        HttpResponse.json(
-          { error: { code: 'FORBIDDEN', message: 'This account does not have that role' } },
-          { status: 403 },
-        ),
-      ),
-    );
+    server.use(handleSwitchRole(() => problem(403, 'This account does not have that role')));
     setSession('tok', { ...vetUser, roles: ['vet', 'admin'] });
     const { user } = renderShell();
     await user.click(screen.getByTestId('switch-role-button'));
@@ -257,9 +251,7 @@ describe('AppShell', () => {
           tutorial: { vet: 'skipped' },
         }),
       ),
-      handleSwitchDemoRole(() =>
-        HttpResponse.json({ error: { code: 'BUSY', message: 'Try later' } }, { status: 503 }),
-      ),
+      handleSwitchDemoRole(() => problem(503, 'Try later')),
     );
     const { user } = renderShell();
     const banner = await screen.findByTestId('demo-banner');

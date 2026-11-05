@@ -18,6 +18,7 @@ import {
   handleListPatients,
 } from '../../../../api/generated/portal/msw.gen';
 import { handleListAppointmentRisks } from '../../../../api/generated/insights/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 describe('SchedulePage windows', () => {
   it('day view shows one day and fetches a day either side, so clinic-time bucketing never misses one', () => {
@@ -251,11 +252,7 @@ describe('SchedulePage', () => {
   });
 
   it('offers a retry when the schedule fails to load', async () => {
-    server.use(
-      handleListAppointments(() =>
-        HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListAppointments(() => problem(500, 'down')));
     renderRoute(<SchedulePage />, { path: '/clinic/schedule' });
     expect(await screen.findByText('The schedule could not be loaded.')).toBeInTheDocument();
     expect(screen.getByTestId('retry-button')).toBeInTheDocument();

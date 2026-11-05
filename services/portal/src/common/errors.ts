@@ -1,4 +1,6 @@
+import { STATUS_CODES } from 'node:http';
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { PROBLEM_JSON } from '../schemas/common.schema.js';
 
 export class AppError extends Error {
   constructor(
@@ -59,7 +61,14 @@ export class UpstreamError extends AppError {
 }
 
 export type FieldError = { path: string; message: string };
-export type ErrorBody = { error: { code: string; message: string; details?: FieldError[] } };
+export type ProblemBody = {
+  type: string;
+  title: string;
+  status: number;
+  detail: string;
+  code: string;
+  errors?: FieldError[];
+};
 
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -97,11 +106,23 @@ export function normalizeDetails(details: unknown): FieldError[] | undefined {
   return out.length > 0 ? out : undefined;
 }
 
-function body(code: string, message: string, details?: unknown): ErrorBody {
-  const normalized = normalizeDetails(details);
-  return normalized === undefined
-    ? { error: { code, message } }
-    : { error: { code, message, details: normalized } };
+function problem(status: number, code: string, detail: string, details?: unknown): ProblemBody {
+  const errors = normalizeDetails(details);
+  const body = { type: 'about:blank', title: STATUS_CODES[status] ?? 'Error', status, detail, code };
+  return errors === undefined ? body : { ...body, errors };
+}
+
+function sendProblem(
+  reply: FastifyReply,
+  status: number,
+  code: string,
+  detail: string,
+  details?: unknown,
+): void {
+  void reply
+    .status(status)
+    .type(PROBLEM_JSON)
+    .send(problem(status, code, detail, details));
 }
 
 function isFastifyError(err: unknown): err is FastifyError {
@@ -146,34 +167,34 @@ function respond(
       request.log.error({ err }, err.message);
       report(err, serverErrorContext(request, err.status));
     }
-    void reply.status(err.status).send(body(err.code, err.message, err.details));
+    sendProblem(reply, err.status, err.code, err.message, err.details);
     return;
   }
   if (isFastifyError(err)) {
     if (err.code === 'FST_ERR_VALIDATION') {
-      void reply.status(400).send(body('VALIDATION_ERROR', err.message, err.validation));
+      sendProblem(reply, 400, 'VALIDATION_ERROR', err.message, err.validation);
       return;
     }
     if (err.code.startsWith('FST_JWT_') || err.statusCode === 401) {
-      void reply.status(401).send(body('UNAUTHORIZED', 'Unauthorized'));
+      sendProblem(reply, 401, 'UNAUTHORIZED', 'Unauthorized');
       return;
     }
     if (err.code === 'FST_ERR_CTP_INVALID_MEDIA_TYPE' || err.code === 'FST_ERR_CTP_EMPTY_JSON_BODY') {
-      void reply.status(400).send(body('VALIDATION_ERROR', err.message));
+      sendProblem(reply, 400, 'VALIDATION_ERROR', err.message);
       return;
     }
     if (err.code === 'FST_ERR_CTP_BODY_TOO_LARGE') {
-      void reply.status(413).send(body('PAYLOAD_TOO_LARGE', err.message));
+      sendProblem(reply, 413, 'PAYLOAD_TOO_LARGE', err.message);
       return;
     }
   }
   if (isConstraintViolation(err)) {
-    void reply.status(409).send(body('CONFLICT', 'The change conflicts with an existing record'));
+    sendProblem(reply, 409, 'CONFLICT', 'The change conflicts with an existing record');
     return;
   }
   request.log.error({ err }, 'Unhandled error');
   report(err, serverErrorContext(request, 500));
-  void reply.status(500).send(body('INTERNAL_ERROR', 'Internal server error'));
+  sendProblem(reply, 500, 'INTERNAL_ERROR', 'Internal server error');
 }
 
 function isConstraintViolation(err: unknown): boolean {
@@ -186,5 +207,5 @@ function isConstraintViolation(err: unknown): boolean {
 }
 
 export function notFoundHandler(request: FastifyRequest, reply: FastifyReply): void {
-  void reply.status(404).send(body('NOT_FOUND', `Route ${request.method} ${request.url} not found`));
+  sendProblem(reply, 404, 'NOT_FOUND', `Route ${request.method} ${request.url} not found`);
 }

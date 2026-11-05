@@ -5,27 +5,6 @@
         "version": "0.1.0"
     },
     "paths": {
-        "/api/insights/health": {
-            "get": {
-                "tags": [
-                    "health"
-                ],
-                "summary": "Liveness and dependency state (no auth)",
-                "operationId": "getHealth",
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HealthResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/insights/appointments/risk": {
             "get": {
                 "tags": [
@@ -35,7 +14,7 @@
                 "operationId": "listAppointmentRisks",
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ],
                 "parameters": [
@@ -67,41 +46,41 @@
                         }
                     },
                     "400": {
-                        "description": "VALIDATION_ERROR",
+                        "description": "Bad Request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "503": {
-                        "description": "SERVICE_UNAVAILABLE",
+                        "description": "Service Unavailable",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -118,7 +97,7 @@
                 "operationId": "getPetWeightTrend",
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ],
                 "parameters": [
@@ -145,51 +124,51 @@
                         }
                     },
                     "400": {
-                        "description": "VALIDATION_ERROR",
+                        "description": "Bad Request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "404": {
-                        "description": "NOT_FOUND",
+                        "description": "Not Found",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "503": {
-                        "description": "SERVICE_UNAVAILABLE",
+                        "description": "Service Unavailable",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -206,7 +185,7 @@
                 "operationId": "getClinicForecast",
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ],
                 "parameters": [
@@ -233,51 +212,51 @@
                         }
                     },
                     "400": {
-                        "description": "VALIDATION_ERROR",
+                        "description": "Bad Request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "404": {
-                        "description": "NOT_FOUND",
+                        "description": "Not Found",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "503": {
-                        "description": "SERVICE_UNAVAILABLE",
+                        "description": "Service Unavailable",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -294,7 +273,7 @@
                 "operationId": "getClinicNoShowStats",
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ],
                 "parameters": [
@@ -321,51 +300,51 @@
                         }
                     },
                     "400": {
-                        "description": "VALIDATION_ERROR",
+                        "description": "Bad Request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "404": {
-                        "description": "NOT_FOUND",
+                        "description": "Not Found",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "503": {
-                        "description": "SERVICE_UNAVAILABLE",
+                        "description": "Service Unavailable",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -382,7 +361,7 @@
                 "operationId": "getClinicRetention",
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ],
                 "parameters": [
@@ -409,51 +388,51 @@
                         }
                     },
                     "400": {
-                        "description": "VALIDATION_ERROR",
+                        "description": "Bad Request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "404": {
-                        "description": "NOT_FOUND",
+                        "description": "Not Found",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "503": {
-                        "description": "SERVICE_UNAVAILABLE",
+                        "description": "Service Unavailable",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -470,7 +449,7 @@
                 "operationId": "getClinicWeeklyAnomalies",
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ],
                 "parameters": [
@@ -497,51 +476,51 @@
                         }
                     },
                     "400": {
-                        "description": "VALIDATION_ERROR",
+                        "description": "Bad Request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "404": {
-                        "description": "NOT_FOUND",
+                        "description": "Not Found",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "503": {
-                        "description": "SERVICE_UNAVAILABLE",
+                        "description": "Service Unavailable",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -568,31 +547,31 @@
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "503": {
-                        "description": "SERVICE_UNAVAILABLE",
+                        "description": "Service Unavailable",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -600,7 +579,7 @@
                 },
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -634,81 +613,81 @@
                         }
                     },
                     "400": {
-                        "description": "VALIDATION_ERROR",
+                        "description": "Bad Request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "401": {
-                        "description": "UNAUTHORIZED",
+                        "description": "Unauthorized",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "FORBIDDEN",
+                        "description": "Forbidden",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "411": {
-                        "description": "LENGTH_REQUIRED",
+                        "description": "Length Required",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "413": {
-                        "description": "PAYLOAD_TOO_LARGE",
+                        "description": "Request Entity Too Large",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "415": {
-                        "description": "UNSUPPORTED_MEDIA_TYPE",
+                        "description": "Unsupported Media Type",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "422": {
-                        "description": "UNPROCESSABLE",
+                        "description": "Unprocessable Entity",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
                     },
                     "502": {
-                        "description": "UPSTREAM_ERROR",
+                        "description": "Bad Gateway",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorBody"
+                                    "$ref": "#/components/schemas/ProblemDetails"
                                 }
                             }
                         }
@@ -716,7 +695,7 @@
                 },
                 "security": [
                     {
-                        "HTTPBearer": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -737,7 +716,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/AllergyData"
+                        "$ref": "#/components/schemas/ExtractedAllergy"
                     }
                 },
                 "type": "object",
@@ -747,26 +726,6 @@
                     "data"
                 ],
                 "title": "AllergyCandidate"
-            },
-            "AllergyData": {
-                "properties": {
-                    "substance": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "reaction": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "severity": {
-                        "$ref": "#/components/schemas/AllergySeverity",
-                        "default": "moderate"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "substance",
-                    "severity"
-                ],
-                "title": "AllergyData"
             },
             "AllergySeverity": {
                 "type": "string",
@@ -857,43 +816,6 @@
                 ],
                 "title": "DailyCountOut"
             },
-            "DatabaseStatus": {
-                "type": "string",
-                "enum": [
-                    "up",
-                    "down"
-                ]
-            },
-            "ErrorBody": {
-                "properties": {
-                    "error": {
-                        "$ref": "#/components/schemas/ErrorDetail"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "error"
-                ],
-                "title": "ErrorBody"
-            },
-            "ErrorDetail": {
-                "properties": {
-                    "code": {
-                        "type": "string",
-                        "title": "Code"
-                    },
-                    "message": {
-                        "type": "string",
-                        "title": "Message"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "code",
-                    "message"
-                ],
-                "title": "ErrorDetail"
-            },
             "ExtractResponse": {
                 "properties": {
                     "records": {
@@ -925,6 +847,178 @@
                 ],
                 "title": "ExtractResponse"
             },
+            "ExtractedAllergy": {
+                "properties": {
+                    "substance": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "reaction": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "severity": {
+                        "$ref": "#/components/schemas/AllergySeverity",
+                        "default": "moderate"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "substance",
+                    "severity"
+                ],
+                "title": "ExtractedAllergy"
+            },
+            "ExtractedImaging": {
+                "properties": {
+                    "modality": {
+                        "$ref": "#/components/schemas/ImagingModality",
+                        "default": "other"
+                    },
+                    "region": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "findings": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "modality",
+                    "region",
+                    "findings"
+                ],
+                "title": "ExtractedImaging"
+            },
+            "ExtractedLab": {
+                "properties": {
+                    "test": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "referenceRange": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "flag": {
+                        "$ref": "#/components/schemas/LabFlag"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "test",
+                    "result"
+                ],
+                "title": "ExtractedLab"
+            },
+            "ExtractedMedication": {
+                "properties": {
+                    "name": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "dosage": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "durationDays": {
+                        "type": "integer",
+                        "maximum": 3650.0,
+                        "exclusiveMinimum": 0.0,
+                        "title": "Durationdays"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "dosage"
+                ],
+                "title": "ExtractedMedication"
+            },
+            "ExtractedNote": {
+                "properties": {
+                    "text": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "text"
+                ],
+                "title": "ExtractedNote"
+            },
+            "ExtractedProcedure": {
+                "properties": {
+                    "procedure": {
+                        "$ref": "#/components/schemas/ShortText"
+                    },
+                    "notes": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "procedure"
+                ],
+                "title": "ExtractedProcedure"
+            },
+            "ExtractedVaccination": {
+                "properties": {
+                    "vaccine": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "nextDueAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Nextdueat"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "vaccine"
+                ],
+                "title": "ExtractedVaccination"
+            },
+            "ExtractedVisit": {
+                "properties": {
+                    "diagnosis": {
+                        "$ref": "#/components/schemas/NonEmptyText"
+                    },
+                    "medications": {
+                        "items": {
+                            "$ref": "#/components/schemas/ExtractedMedication"
+                        },
+                        "type": "array",
+                        "title": "Medications"
+                    },
+                    "followUpAt": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Followupat"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "diagnosis",
+                    "medications"
+                ],
+                "title": "ExtractedVisit"
+            },
+            "ExtractedWeight": {
+                "properties": {
+                    "kg": {
+                        "type": "number",
+                        "exclusiveMaximum": 1000.0,
+                        "exclusiveMinimum": 0.0,
+                        "title": "Kg"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kg"
+                ],
+                "title": "ExtractedWeight"
+            },
             "Factor": {
                 "properties": {
                     "feature": {
@@ -942,6 +1036,21 @@
                     "contribution"
                 ],
                 "title": "Factor"
+            },
+            "FieldError": {
+                "properties": {
+                    "path": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "path",
+                    "message"
+                ]
             },
             "ForecastDayOut": {
                 "properties": {
@@ -1053,43 +1162,6 @@
                 ],
                 "title": "ForecastResponse"
             },
-            "HealthResponse": {
-                "properties": {
-                    "status": {
-                        "$ref": "#/components/schemas/ServiceStatus"
-                    },
-                    "database": {
-                        "$ref": "#/components/schemas/DatabaseStatus"
-                    },
-                    "kafka": {
-                        "$ref": "#/components/schemas/KafkaHealth"
-                    },
-                    "modelTrained": {
-                        "type": "boolean",
-                        "title": "Modeltrained"
-                    },
-                    "outboxPending": {
-                        "anyOf": [
-                            {
-                                "type": "integer"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Outboxpending"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "status",
-                    "database",
-                    "kafka",
-                    "modelTrained",
-                    "outboxPending"
-                ],
-                "title": "HealthResponse"
-            },
             "ImagingCandidate": {
                 "properties": {
                     "kind": {
@@ -1103,7 +1175,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/ImagingData"
+                        "$ref": "#/components/schemas/ExtractedImaging"
                     }
                 },
                 "type": "object",
@@ -1114,27 +1186,6 @@
                 ],
                 "title": "ImagingCandidate"
             },
-            "ImagingData": {
-                "properties": {
-                    "modality": {
-                        "$ref": "#/components/schemas/ImagingModality",
-                        "default": "other"
-                    },
-                    "region": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "findings": {
-                        "$ref": "#/components/schemas/NonEmptyText"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "modality",
-                    "region",
-                    "findings"
-                ],
-                "title": "ImagingData"
-            },
             "ImagingModality": {
                 "type": "string",
                 "enum": [
@@ -1144,46 +1195,6 @@
                     "mri",
                     "other"
                 ]
-            },
-            "KafkaHealth": {
-                "properties": {
-                    "state": {
-                        "type": "string",
-                        "title": "State"
-                    },
-                    "lastError": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Lasterror"
-                    },
-                    "processed": {
-                        "type": "integer",
-                        "title": "Processed"
-                    },
-                    "skipped": {
-                        "type": "integer",
-                        "title": "Skipped"
-                    },
-                    "duplicates": {
-                        "type": "integer",
-                        "title": "Duplicates"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "state",
-                    "lastError",
-                    "processed",
-                    "skipped",
-                    "duplicates"
-                ],
-                "title": "KafkaHealth"
             },
             "LabCandidate": {
                 "properties": {
@@ -1198,7 +1209,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/LabData"
+                        "$ref": "#/components/schemas/ExtractedLab"
                     }
                 },
                 "type": "object",
@@ -1208,31 +1219,6 @@
                     "data"
                 ],
                 "title": "LabCandidate"
-            },
-            "LabData": {
-                "properties": {
-                    "test": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "result": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "unit": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "referenceRange": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "flag": {
-                        "$ref": "#/components/schemas/LabFlag"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "test",
-                    "result"
-                ],
-                "title": "LabData"
             },
             "LabFlag": {
                 "type": "string",
@@ -1289,7 +1275,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/MedicationData"
+                        "$ref": "#/components/schemas/ExtractedMedication"
                     }
                 },
                 "type": "object",
@@ -1299,28 +1285,6 @@
                     "data"
                 ],
                 "title": "MedicationCandidate"
-            },
-            "MedicationData": {
-                "properties": {
-                    "name": {
-                        "$ref": "#/components/schemas/NonEmptyText"
-                    },
-                    "dosage": {
-                        "$ref": "#/components/schemas/NonEmptyText"
-                    },
-                    "durationDays": {
-                        "type": "integer",
-                        "maximum": 3650.0,
-                        "exclusiveMinimum": 0.0,
-                        "title": "Durationdays"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "name",
-                    "dosage"
-                ],
-                "title": "MedicationData"
             },
             "ModelResponse": {
                 "properties": {
@@ -1509,7 +1473,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/NoteData"
+                        "$ref": "#/components/schemas/ExtractedNote"
                     }
                 },
                 "type": "object",
@@ -1520,17 +1484,38 @@
                 ],
                 "title": "NoteCandidate"
             },
-            "NoteData": {
+            "ProblemDetails": {
                 "properties": {
-                    "text": {
-                        "$ref": "#/components/schemas/NonEmptyText"
+                    "type": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "items": {
+                            "$ref": "#/components/schemas/FieldError"
+                        },
+                        "type": "array"
                     }
                 },
                 "type": "object",
                 "required": [
-                    "text"
-                ],
-                "title": "NoteData"
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                ]
             },
             "ProcedureCandidate": {
                 "properties": {
@@ -1545,7 +1530,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/ProcedureData"
+                        "$ref": "#/components/schemas/ExtractedProcedure"
                     }
                 },
                 "type": "object",
@@ -1555,21 +1540,6 @@
                     "data"
                 ],
                 "title": "ProcedureCandidate"
-            },
-            "ProcedureData": {
-                "properties": {
-                    "procedure": {
-                        "$ref": "#/components/schemas/ShortText"
-                    },
-                    "notes": {
-                        "$ref": "#/components/schemas/NonEmptyText"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "procedure"
-                ],
-                "title": "ProcedureData"
             },
             "RateBucketOut": {
                 "properties": {
@@ -1707,14 +1677,6 @@
                     "high"
                 ]
             },
-            "ServiceStatus": {
-                "type": "string",
-                "enum": [
-                    "ok",
-                    "degraded",
-                    "down"
-                ]
-            },
             "ShortText": {
                 "type": "string",
                 "maxLength": 200,
@@ -1733,7 +1695,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/VaccinationData"
+                        "$ref": "#/components/schemas/ExtractedVaccination"
                     }
                 },
                 "type": "object",
@@ -1743,23 +1705,6 @@
                     "data"
                 ],
                 "title": "VaccinationCandidate"
-            },
-            "VaccinationData": {
-                "properties": {
-                    "vaccine": {
-                        "$ref": "#/components/schemas/NonEmptyText"
-                    },
-                    "nextDueAt": {
-                        "type": "string",
-                        "format": "date",
-                        "title": "Nextdueat"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "vaccine"
-                ],
-                "title": "VaccinationData"
             },
             "VisitCandidate": {
                 "properties": {
@@ -1774,7 +1719,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/VisitData"
+                        "$ref": "#/components/schemas/ExtractedVisit"
                     }
                 },
                 "type": "object",
@@ -1784,31 +1729,6 @@
                     "data"
                 ],
                 "title": "VisitCandidate"
-            },
-            "VisitData": {
-                "properties": {
-                    "diagnosis": {
-                        "$ref": "#/components/schemas/NonEmptyText"
-                    },
-                    "medications": {
-                        "items": {
-                            "$ref": "#/components/schemas/MedicationData"
-                        },
-                        "type": "array",
-                        "title": "Medications"
-                    },
-                    "followUpAt": {
-                        "type": "string",
-                        "format": "date",
-                        "title": "Followupat"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "diagnosis",
-                    "medications"
-                ],
-                "title": "VisitData"
             },
             "WeekCountsOut": {
                 "properties": {
@@ -1947,7 +1867,7 @@
                         "title": "Occurredat"
                     },
                     "data": {
-                        "$ref": "#/components/schemas/WeightData"
+                        "$ref": "#/components/schemas/ExtractedWeight"
                     }
                 },
                 "type": "object",
@@ -1957,21 +1877,6 @@
                     "data"
                 ],
                 "title": "WeightCandidate"
-            },
-            "WeightData": {
-                "properties": {
-                    "kg": {
-                        "type": "number",
-                        "exclusiveMaximum": 1000.0,
-                        "exclusiveMinimum": 0.0,
-                        "title": "Kg"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "kg"
-                ],
-                "title": "WeightData"
             },
             "WeightPointOut": {
                 "properties": {
@@ -2126,9 +2031,10 @@
             }
         },
         "securitySchemes": {
-            "HTTPBearer": {
+            "bearerAuth": {
                 "type": "http",
-                "scheme": "bearer"
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
             }
         }
     }

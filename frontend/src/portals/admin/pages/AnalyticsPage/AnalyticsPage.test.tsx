@@ -23,6 +23,7 @@ import {
   handleListAllClinics,
 } from '../../../../api/generated/portal/msw.gen';
 import type { AskBody, Reply } from './AnalyticsPage.test.types';
+import { problem } from '../../../../test-utils/problems';
 
 function renderPage(route = '/admin/analytics') {
   return renderRoute(<AnalyticsPage />, { path: '/admin/analytics', route });
@@ -138,14 +139,7 @@ describe('AnalyticsPage', () => {
   });
 
   it('drops the pending entry and shows the error when the question fails', async () => {
-    server.use(
-      handleAskClinicData(() =>
-        HttpResponse.json(
-          { error: { code: 'ASSISTANT_UNAVAILABLE', message: 'The analytics model is offline' } },
-          { status: 503 },
-        ),
-      ),
-    );
+    server.use(handleAskClinicData(() => problem(503, 'The analytics model is offline')));
     const { user } = renderPage();
     const input = screen.getByTestId('analytics-question-input');
     await user.type(input, 'Anything?{Enter}');
@@ -255,9 +249,7 @@ describe('AnalyticsPage', () => {
     let fail = true;
     server.use(
       handleGetAnalyticsDashboard(() =>
-        fail
-          ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
-          : HttpResponse.json(analyticsDashboard),
+        fail ? problem(500, 'boom') : HttpResponse.json(analyticsDashboard),
       ),
     );
     const { user } = renderPage();
@@ -314,11 +306,7 @@ describe('AnalyticsPage', () => {
   it('keeps the earlier analysis when regenerating fails, and shows an error with retry when none loads', async () => {
     const { user } = renderPage();
     await screen.findAllByTestId('analytics-finding');
-    server.use(
-      handleGetAnalyticsInsights(() =>
-        HttpResponse.json({ error: { code: 'UPSTREAM', message: 'down' } }, { status: 502 }),
-      ),
-    );
+    server.use(handleGetAnalyticsInsights(() => problem(502, 'down')));
     await user.click(screen.getByTestId('analytics-insights-regenerate'));
     expect(await screen.findByTestId('analytics-insights-regenerate-error')).toBeInTheDocument();
     expect(screen.getAllByTestId('analytics-finding')).toHaveLength(3);
@@ -329,7 +317,7 @@ describe('AnalyticsPage', () => {
     server.use(
       handleGetAnalyticsInsights(() =>
         reply === 'fail'
-          ? HttpResponse.json({ error: { code: 'UPSTREAM', message: 'down' } }, { status: 502 })
+          ? problem(502, 'down')
           : HttpResponse.json({ ...analyticsInsights, findings: [], followUps: [] }),
       ),
     );

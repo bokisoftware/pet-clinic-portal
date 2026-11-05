@@ -88,4 +88,6 @@ def test_require_roles_checks_bearer_and_role() -> None:
     assert missing.headers["www-authenticate"] == "Bearer"
     owner = client.get("/vets", headers={"Authorization": f"Bearer {token('owner')}"})
     assert owner.status_code == 403
-    assert owner.json()["error"] == {"code": "FORBIDDEN", "message": "Role owner cannot use this endpoint"}
+    assert (
+        owner.json().items() >= {"code": "FORBIDDEN", "detail": "Role owner cannot use this endpoint"}.items()
+    )

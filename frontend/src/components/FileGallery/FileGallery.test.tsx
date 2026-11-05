@@ -17,6 +17,7 @@ import {
   handleListPetFiles,
   handleUploadFile,
 } from '../../api/generated/documents/msw.gen';
+import { problem } from '../../test-utils/problems';
 
 const APPOINTMENT_ID = 'a0000000-0000-4000-8000-000000000001';
 
@@ -82,11 +83,7 @@ describe('FileGallery', { timeout: 20_000 }, () => {
       ),
       handleUploadFile(({ request }) => {
         uploads.push(new URL(request.url).pathname);
-        if (uploads.length > 1)
-          return HttpResponse.json(
-            { error: { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Not an image' } },
-            { status: 415 },
-          );
+        if (uploads.length > 1) return problem(415, 'Not an image');
         const created = stored('f0000000-0000-4000-8000-000000000003', {
           title: 'Paw photo',
           kind: 'image',
@@ -166,17 +163,13 @@ describe('FileGallery', { timeout: 20_000 }, () => {
     renderRoute(<FileGallery scope={{ petId: PET_ID }} canDelete={() => true} />);
     expect(await screen.findByTestId('files-empty')).toBeInTheDocument();
     cleanup();
-    server.use(
-      handleListPetFiles(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
-    );
+    server.use(handleListPetFiles(() => problem(500, 'x')));
     renderRoute(<FileGallery scope={{ petId: PET_ID }} canDelete={() => true} />);
     expect(await screen.findByText('Files could not be loaded.')).toBeInTheDocument();
   });
 
   it('offers a retry when a file cannot be opened', async () => {
-    server.use(
-      handleGetFilePreview(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
-    );
+    server.use(handleGetFilePreview(() => problem(500, 'x')));
     const { user } = renderRoute(<FileGallery scope={{ petId: PET_ID }} canDelete={() => true} />);
     const tiles = await screen.findAllByTestId('file-tile');
     await user.click(within(tiles[0]!).getByTestId('file-open'));

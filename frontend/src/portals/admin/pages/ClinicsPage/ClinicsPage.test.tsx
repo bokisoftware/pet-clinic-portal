@@ -15,6 +15,7 @@ import {
   handleListAllClinics,
   handleListClinicTeam,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const created: Clinic = {
   ...northPaws,
@@ -152,11 +153,7 @@ describe('ClinicsPage', () => {
   });
 
   it('shows a retryable error when the clinics cannot be loaded', async () => {
-    server.use(
-      handleListAllClinics(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListAllClinics(() => problem(500, 'boom')));
     const { user } = renderPage();
     expect(await screen.findByText('Clinics could not be loaded.')).toBeInTheDocument();
     server.use(handleListAllClinics(() => HttpResponse.json([...adminClinics, demoClinic])));

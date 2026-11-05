@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../src/app.js';
 import { testConfig } from '../helpers/app.js';
 import { tokenFor } from '../helpers/auth.js';
-import { seedUser } from '../helpers/seed.js';
+import { seedAll, seedUser } from '../helpers/seed.js';
 
 function waitFor<T>(socket: Socket, event: string, ms = 5000): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -32,6 +32,7 @@ describe('real-time fan-out across api instances', () => {
   beforeAll(async () => {
     first = await listening();
     second = await listening();
+    await seedAll(first.app.deps.db);
   });
   afterAll(async () => {
     for (const socket of sockets) socket.disconnect();

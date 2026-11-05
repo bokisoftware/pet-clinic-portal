@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { AddInvoiceLineData, AddInvoiceLineErrors, AddInvoiceLineRequest, AddInvoiceLineResponses, CurrencyTotals, GetInvoiceData, GetInvoiceErrors, GetInvoiceResponses, GetPriceListData, GetPriceListErrors, GetPriceListResponses, GetRevenueSummaryData, GetRevenueSummaryErrors, GetRevenueSummaryResponses, HttpValidationProblemDetails, InvoiceDetailResponse, InvoiceLineResponse, InvoicePageResponse, InvoiceStatus, InvoiceSummaryResponse, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, MonthlyRevenue, PayInvoiceData, PayInvoiceErrors, PayInvoiceRequest, PayInvoiceResponses, PaymentResponse, PriceListItemDto, PriceListResponse, ProblemDetails, RemoveInvoiceLineData, RemoveInvoiceLineErrors, RemoveInvoiceLineResponses, ReplacePriceListData, ReplacePriceListErrors, ReplacePriceListRequest, ReplacePriceListResponses, RevenueSummary, StatusCounts, VoidInvoiceData, VoidInvoiceErrors, VoidInvoiceResponses } from '../types.gen';
+import type { AddInvoiceLineData, AddInvoiceLineErrors, AddInvoiceLineRequest, AddInvoiceLineResponses, CurrencyTotals, FieldError, GetInvoiceData, GetInvoiceErrors, GetInvoiceResponses, GetPriceListData, GetPriceListErrors, GetPriceListResponses, GetRevenueSummaryData, GetRevenueSummaryErrors, GetRevenueSummaryResponses, InvoiceDetailResponse, InvoiceLineResponse, InvoicePageResponse, InvoiceStatus, InvoiceSummaryResponse, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, MonthlyRevenue, PayInvoiceData, PayInvoiceErrors, PayInvoiceRequest, PayInvoiceResponses, PaymentResponse, PriceListItemDto, PriceListResponse, ProblemDetails, RemoveInvoiceLineData, RemoveInvoiceLineErrors, RemoveInvoiceLineResponses, ReplacePriceListData, ReplacePriceListErrors, ReplacePriceListRequest, ReplacePriceListResponses, RevenueSummary, StatusCounts, VoidInvoiceData, VoidInvoiceErrors, VoidInvoiceResponses } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -50,21 +50,11 @@ export const fakeCurrencyTotals = (options?: Options): CurrencyTotals => {
     };
 };
 
-export const fakeHttpValidationProblemDetails = (options?: Options): HttpValidationProblemDetails => {
+export const fakeFieldError = (options?: Options): FieldError => {
     const f = options?.faker ?? faker;
     return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { type: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { title: f.datatype.boolean() ? f.lorem.words() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { status: f.helpers.arrayElement([
-                f.number.int(),
-                f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$'),
-                null
-            ]) as any },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { detail: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { instance: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { errors: !resolveCondition(options?.includeOptional ?? true, f) ? {} as {} : {
-                additionalProp: f.helpers.multiple(() => f.string.sample())
-            } }
+        path: f.string.sample(),
+        message: f.string.sample()
     };
 };
 
@@ -199,15 +189,12 @@ export const fakePriceListResponse = (options?: Options): PriceListResponse => {
 export const fakeProblemDetails = (options?: Options): ProblemDetails => {
     const f = options?.faker ?? faker;
     return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { type: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { title: f.datatype.boolean() ? f.lorem.words() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { status: f.helpers.arrayElement([
-                f.number.int(),
-                f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$'),
-                null
-            ]) as any },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { detail: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { instance: f.datatype.boolean() ? f.string.sample() : null }
+        type: f.string.sample(),
+        title: f.lorem.words(),
+        status: f.number.int(),
+        detail: f.string.sample(),
+        code: f.string.sample(),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { errors: f.helpers.multiple(() => fakeFieldError(options)) }
     };
 };
 
@@ -254,7 +241,7 @@ export const fakeListInvoicesRequest = (options?: Options): Omit<ListInvoicesDat
 
 export const fakeListInvoicesResponse200 = (options?: Options): ListInvoicesResponses[200] => fakeInvoicePageResponse(options);
 
-export const fakeListInvoicesResponse400 = (options?: Options): ListInvoicesErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeListInvoicesResponse400 = (options?: Options): ListInvoicesErrors[400] => fakeProblemDetails(options);
 
 export const fakeListInvoicesResponse401 = (options?: Options): ListInvoicesErrors[401] => fakeProblemDetails(options);
 
@@ -275,7 +262,7 @@ export const fakeGetInvoiceRequest = (options?: Options): Omit<GetInvoiceData, '
 
 export const fakeGetInvoiceResponse200 = (options?: Options): GetInvoiceResponses[200] => fakeInvoiceDetailResponse(options);
 
-export const fakeGetInvoiceResponse400 = (options?: Options): GetInvoiceErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeGetInvoiceResponse400 = (options?: Options): GetInvoiceErrors[400] => fakeProblemDetails(options);
 
 export const fakeGetInvoiceResponse401 = (options?: Options): GetInvoiceErrors[401] => fakeProblemDetails(options);
 
@@ -296,7 +283,7 @@ export const fakeIssueInvoiceRequest = (options?: Options): Omit<IssueInvoiceDat
 
 export const fakeIssueInvoiceResponse200 = (options?: Options): IssueInvoiceResponses[200] => fakeInvoiceDetailResponse(options);
 
-export const fakeIssueInvoiceResponse400 = (options?: Options): IssueInvoiceErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeIssueInvoiceResponse400 = (options?: Options): IssueInvoiceErrors[400] => fakeProblemDetails(options);
 
 export const fakeIssueInvoiceResponse401 = (options?: Options): IssueInvoiceErrors[401] => fakeProblemDetails(options);
 
@@ -317,7 +304,7 @@ export const fakeVoidInvoiceRequest = (options?: Options): Omit<VoidInvoiceData,
 
 export const fakeVoidInvoiceResponse200 = (options?: Options): VoidInvoiceResponses[200] => fakeInvoiceDetailResponse(options);
 
-export const fakeVoidInvoiceResponse400 = (options?: Options): VoidInvoiceErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeVoidInvoiceResponse400 = (options?: Options): VoidInvoiceErrors[400] => fakeProblemDetails(options);
 
 export const fakeVoidInvoiceResponse401 = (options?: Options): VoidInvoiceErrors[401] => fakeProblemDetails(options);
 
@@ -339,7 +326,7 @@ export const fakePayInvoiceRequest2 = (options?: Options): Omit<PayInvoiceData, 
 
 export const fakePayInvoiceResponse200 = (options?: Options): PayInvoiceResponses[200] => fakeInvoiceDetailResponse(options);
 
-export const fakePayInvoiceResponse400 = (options?: Options): PayInvoiceErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakePayInvoiceResponse400 = (options?: Options): PayInvoiceErrors[400] => fakeProblemDetails(options);
 
 export const fakePayInvoiceResponse401 = (options?: Options): PayInvoiceErrors[401] => fakeProblemDetails(options);
 
@@ -361,7 +348,7 @@ export const fakeAddInvoiceLineRequest2 = (options?: Options): Omit<AddInvoiceLi
 
 export const fakeAddInvoiceLineResponse200 = (options?: Options): AddInvoiceLineResponses[200] => fakeInvoiceDetailResponse(options);
 
-export const fakeAddInvoiceLineResponse400 = (options?: Options): AddInvoiceLineErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeAddInvoiceLineResponse400 = (options?: Options): AddInvoiceLineErrors[400] => fakeProblemDetails(options);
 
 export const fakeAddInvoiceLineResponse401 = (options?: Options): AddInvoiceLineErrors[401] => fakeProblemDetails(options);
 
@@ -383,7 +370,7 @@ export const fakeRemoveInvoiceLineRequest = (options?: Options): Omit<RemoveInvo
 
 export const fakeRemoveInvoiceLineResponse200 = (options?: Options): RemoveInvoiceLineResponses[200] => fakeInvoiceDetailResponse(options);
 
-export const fakeRemoveInvoiceLineResponse400 = (options?: Options): RemoveInvoiceLineErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeRemoveInvoiceLineResponse400 = (options?: Options): RemoveInvoiceLineErrors[400] => fakeProblemDetails(options);
 
 export const fakeRemoveInvoiceLineResponse401 = (options?: Options): RemoveInvoiceLineErrors[401] => fakeProblemDetails(options);
 
@@ -404,7 +391,7 @@ export const fakeGetPriceListRequest = (options?: Options): Omit<GetPriceListDat
 
 export const fakeGetPriceListResponse200 = (options?: Options): GetPriceListResponses[200] => fakePriceListResponse(options);
 
-export const fakeGetPriceListResponse400 = (options?: Options): GetPriceListErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeGetPriceListResponse400 = (options?: Options): GetPriceListErrors[400] => fakeProblemDetails(options);
 
 export const fakeGetPriceListResponse401 = (options?: Options): GetPriceListErrors[401] => fakeProblemDetails(options);
 
@@ -420,7 +407,7 @@ export const fakeReplacePriceListRequest2 = (options?: Options): Omit<ReplacePri
 
 export const fakeReplacePriceListResponse200 = (options?: Options): ReplacePriceListResponses[200] => fakePriceListResponse(options);
 
-export const fakeReplacePriceListResponse400 = (options?: Options): ReplacePriceListErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeReplacePriceListResponse400 = (options?: Options): ReplacePriceListErrors[400] => fakeProblemDetails(options);
 
 export const fakeReplacePriceListResponse401 = (options?: Options): ReplacePriceListErrors[401] => fakeProblemDetails(options);
 
@@ -443,7 +430,7 @@ export const fakeGetRevenueSummaryRequest = (options?: Options): Omit<GetRevenue
 
 export const fakeGetRevenueSummaryResponse200 = (options?: Options): GetRevenueSummaryResponses[200] => fakeRevenueSummary(options);
 
-export const fakeGetRevenueSummaryResponse400 = (options?: Options): GetRevenueSummaryErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeGetRevenueSummaryResponse400 = (options?: Options): GetRevenueSummaryErrors[400] => fakeProblemDetails(options);
 
 export const fakeGetRevenueSummaryResponse401 = (options?: Options): GetRevenueSummaryErrors[401] => fakeProblemDetails(options);
 

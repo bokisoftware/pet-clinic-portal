@@ -48,7 +48,10 @@ async def health(runtime: RuntimeDep) -> JSONResponse:
 
 
 @router.get(
-    "/api/insights/health", response_model=HealthResponse, summary="Liveness and dependency state (no auth)"
+    "/api/insights/health",
+    include_in_schema=False,
+    response_model=HealthResponse,
+    summary="Liveness and dependency state (no auth)",
 )
 async def get_health(runtime: RuntimeDep) -> JSONResponse:
     return await health_response(runtime)

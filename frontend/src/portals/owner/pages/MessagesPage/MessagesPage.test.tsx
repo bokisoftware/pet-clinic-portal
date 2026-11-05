@@ -25,6 +25,7 @@ import {
   handleStartConversation,
   handleSuggestQuickReplies,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 vi.mock('../../../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },
@@ -129,11 +130,7 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
     renderRoute(null, { route: '/portal/north-paws/messages', routes: ROUTES });
     expect(await screen.findByTestId('conversation-list-empty')).toHaveTextContent('No messages yet');
     cleanup();
-    server.use(
-      handleListConversations(() =>
-        HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListConversations(() => problem(500, 'x')));
     renderRoute(null, { route: '/portal/north-paws/messages', routes: ROUTES });
     expect(await screen.findByText('Messages could not be loaded.')).toBeInTheDocument();
   });

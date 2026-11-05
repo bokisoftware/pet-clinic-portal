@@ -29,6 +29,7 @@ import {
 } from '../../../../api/generated/portal/msw.gen';
 import { handleGetPriceList, handleReplacePriceList } from '../../../../api/generated/billing/msw.gen';
 import type { Calls } from './ClinicSettingsPage.test.types';
+import { problem } from '../../../../test-utils/problems';
 
 let calls: Calls;
 let current: Clinic;
@@ -77,9 +78,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
         letterheadSaves.push(body);
         return HttpResponse.json({ ...body, hasLogo: false });
       }),
-      handleReplaceLetterheadLogo(() =>
-        HttpResponse.json({ error: { code: 'X', message: 'Logo must be PNG or JPEG' } }, { status: 415 }),
-      ),
+      handleReplaceLetterheadLogo(() => problem(415, 'Logo must be PNG or JPEG')),
       handleListTemplates(() => HttpResponse.json(templates)),
       handleCreateTemplate(async ({ request }) => {
         const body = (await request.json()) as TemplateBody;
@@ -278,16 +277,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   it('keeps the bar and shows the server field error when the new portal address is taken', async () => {
     server.use(
       handleUpdateClinic(() =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'CONFLICT',
-              message: 'Slug taken',
-              details: [{ path: 'slug', message: 'That address is taken' }],
-            },
-          },
-          { status: 409 },
-        ),
+        problem(409, 'Slug taken', [{ path: 'slug', message: 'That address is taken' }]),
       ),
     );
     const { user } = renderAs(managerUser);
@@ -302,11 +292,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   });
 
   it('shows a root error when the server rejects without field details', async () => {
-    server.use(
-      handleUpdateClinic(() =>
-        HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'Not your clinic' } }, { status: 403 }),
-      ),
-    );
+    server.use(handleUpdateClinic(() => problem(403, 'Not your clinic')));
     const { user } = renderAs(managerUser);
     await sectionLoaded();
     await user.type(screen.getByTestId('clinic-name-input'), 'x');
@@ -406,14 +392,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   });
 
   it('shows why a manager role change failed', async () => {
-    server.use(
-      handleUpdateStaffMember(() =>
-        HttpResponse.json(
-          { error: { code: 'FORBIDDEN', message: 'Keep at least one manager' } },
-          { status: 403 },
-        ),
-      ),
-    );
+    server.use(handleUpdateStaffMember(() => problem(403, 'Keep at least one manager')));
     const { user } = renderAs(managerUser);
     await sectionLoaded();
     await user.click(screen.getByRole('switch', { name: 'Dr Ann Vet is a manager' }));
@@ -440,16 +419,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(section.getByLabelText('Current password')).toHaveValue('');
     server.use(
       handleChangePassword(() =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'Invalid',
-              details: [{ path: 'currentPassword', message: 'Wrong password' }],
-            },
-          },
-          { status: 400 },
-        ),
+        problem(400, 'Invalid', [{ path: 'currentPassword', message: 'Wrong password' }]),
       ),
     );
     await user.type(section.getByLabelText('Current password'), 'nope-nope');
@@ -461,13 +431,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('offers a retry when the clinic cannot be loaded', async () => {
     let fail = true;
-    server.use(
-      handleGetClinic(() =>
-        fail
-          ? HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 })
-          : HttpResponse.json(current),
-      ),
-    );
+    server.use(handleGetClinic(() => (fail ? problem(500, 'down') : HttpResponse.json(current))));
     const { user } = renderAs(vetUser);
     expect(await screen.findByText('Settings could not be loaded.')).toBeInTheDocument();
     fail = false;

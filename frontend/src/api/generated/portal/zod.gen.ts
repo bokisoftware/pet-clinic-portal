@@ -169,8 +169,6 @@ export const zCreateStaffMemberBody = z.object({
     isManager: z.boolean().optional()
 });
 
-export const zDatabaseHealth = z.enum(['ok', 'fail']);
-
 export const zDateOrder = z.enum([
     'dmy',
     'mdy',
@@ -238,21 +236,8 @@ export const zFieldError = z.object({
     message: z.string()
 });
 
-export const zErrorResponse = z.object({
-    error: z.object({
-        code: z.string(),
-        message: z.string(),
-        details: z.array(zFieldError).optional()
-    })
-});
-
 export const zFileUpload = z.object({
     file: z.string()
-});
-
-export const zHealth = z.object({
-    status: z.enum(['ok']),
-    db: zDatabaseHealth
 });
 
 export const zHomeCareDraft = z.object({
@@ -618,6 +603,15 @@ export const zPreferencesPatch = z.object({
     timeZone: z.string().min(1).max(64).nullish(),
     dateOrder: zDateOrder.nullish(),
     hourCycle: zHourCycle.nullish()
+});
+
+export const zProblemDetails = z.object({
+    type: z.string(),
+    title: z.string(),
+    status: z.int(),
+    detail: z.string(),
+    code: z.string(),
+    errors: z.array(zFieldError).optional()
 });
 
 export const zProcedureData = z.object({
@@ -1256,11 +1250,6 @@ export const zBriefing = z.object({
     items: z.array(zBriefingItem),
     facts: z.array(zBriefingFact)
 });
-
-/**
- * Default Response
- */
-export const zGetHealthResponse = zHealth;
 
 /**
  * Default Response

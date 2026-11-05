@@ -16,6 +16,7 @@ import {
   handleUpdateStaffMember,
 } from '../../../../../api/generated/portal/msw.gen';
 import type { Call } from './TeamTab.test.types';
+import { problem } from '../../../../../test-utils/problems';
 
 function names() {
   return screen.getAllByTestId('staff-name').map((node) => node.textContent);
@@ -95,11 +96,7 @@ describe('TeamTab', () => {
   });
 
   it('shows an error when the team cannot be loaded', async () => {
-    server.use(
-      handleListClinicTeam(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListClinicTeam(() => problem(500, 'boom')));
     renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     expect(await screen.findByText('The team could not be loaded.')).toBeInTheDocument();
   });
@@ -166,14 +163,7 @@ describe('TeamTab', () => {
   });
 
   it('removing a manager shows the server error and keeps the dialog open', async () => {
-    server.use(
-      handleUpdateStaffMember(() =>
-        HttpResponse.json(
-          { error: { code: 'LAST_MANAGER', message: 'A clinic needs at least one manager' } },
-          { status: 409 },
-        ),
-      ),
-    );
+    server.use(handleUpdateStaffMember(() => problem(409, 'A clinic needs at least one manager')));
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
     await user.click(within(rowOf('Mark')).getByTestId('staff-actions-button'));

@@ -13,6 +13,7 @@ import {
   handleListAllClinics,
   handleRemoveAdministrator,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const root: Administrator = {
   id: adminUser.id,
@@ -46,16 +47,9 @@ describe('AdministratorsPage', () => {
         const body = await request.json();
         granted.push(body);
         if (body.email === 'nobody@test.com')
-          return HttpResponse.json(
-            {
-              error: {
-                code: 'VALIDATION_ERROR',
-                message: 'No active vet with this email',
-                details: [{ path: 'email', message: 'Not an active vet' }],
-              },
-            },
-            { status: 400 },
-          );
+          return problem(400, 'No active vet with this email', [
+            { path: 'email', message: 'Not an active vet' },
+          ]);
         list = [root, ann];
         return HttpResponse.json(ann, { status: 201 });
       }),

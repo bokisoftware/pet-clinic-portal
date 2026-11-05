@@ -149,14 +149,14 @@ async def test_template_snippets_have_a_total_render_limit(api: ApiHarness) -> N
     )
     rejected = await api.client.post(templates, headers=vet(), json={**report, "intro": loops})
     assert rejected.status_code == 400
-    assert rejected.json()["error"]["message"] == "intro: The intro or closing takes too long to render"
+    assert rejected.json()["detail"] == "intro: The intro or closing takes too long to render"
     huge = await api.client.post(templates, headers=vet(), json={**report, "closing": "{{ 'x' * 99999 }}"})
     assert huge.status_code == 400
-    assert "more than 20000 characters" in huge.json()["error"]["message"]
+    assert "more than 20000 characters" in huge.json()["detail"]
     data_dependent = "{% if clinic.name|length > 6 %}{{ 'x' * 99999 }}{% endif %}"
     saved = await api.client.post(templates, headers=vet(), json={**report, "intro": data_dependent})
     assert saved.status_code == 201
     api.upstreams.json("/api/v1/internal/appointments/", report_data())
     response = await api.client.get(f"{BASE}/appointments/{APPOINTMENT_ID}/report.pdf", headers=vet())
     assert response.status_code == 422
-    assert response.json()["error"]["code"] == "UNPROCESSABLE"
+    assert response.json()["code"] == "UNPROCESSABLE"

@@ -36,10 +36,10 @@ import {
   handleGetClinicNoShowStats,
   handleGetClinicRetention,
 } from '../../../../api/generated/insights/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
-const notFound = () =>
-  HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'unknown clinic' } }, { status: 404 });
-const failure = () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 });
+const notFound = () => problem(404, 'unknown clinic');
+const failure = () => problem(500, 'boom');
 
 function renderPage(query = '', clinicId = toShortId(northPaws.id)) {
   return renderRoute(<ClinicDetailPage />, {
@@ -319,26 +319,10 @@ describe('ClinicDetailPage', () => {
       handleUpdateClinic(async ({ request }) => {
         const body = (await request.json()) as UpdateClinicBody;
         if (body.openingHours)
-          return HttpResponse.json(
-            {
-              error: {
-                code: 'VALIDATION',
-                message: 'Invalid hours',
-                details: [{ path: 'openingHours.mon', message: 'Close must be after open' }],
-              },
-            },
-            { status: 400 },
-          );
-        return HttpResponse.json(
-          {
-            error: {
-              code: 'CONFLICT',
-              message: 'Slug taken',
-              details: [{ path: 'slug', message: 'That portal address is taken' }],
-            },
-          },
-          { status: 409 },
-        );
+          return problem(400, 'Invalid hours', [
+            { path: 'openingHours.mon', message: 'Close must be after open' },
+          ]);
+        return problem(409, 'Slug taken', [{ path: 'slug', message: 'That portal address is taken' }]);
       }),
     );
     const { user } = renderPage('?tab=settings');

@@ -130,5 +130,5 @@ async def test_unreachable_database_keeps_the_service_up_but_down() -> None:
             f"/api/insights/appointments/risk?ids={appointment().appointment_id}", headers=bearer("vet")
         )
         assert risk.status_code == 503
-        assert risk.json()["error"]["code"] == "SERVICE_UNAVAILABLE"
+        assert risk.json()["code"] == "SERVICE_UNAVAILABLE"
         assert await runtime.database_up() is False

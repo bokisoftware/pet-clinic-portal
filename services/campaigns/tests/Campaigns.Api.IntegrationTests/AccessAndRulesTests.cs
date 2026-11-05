@@ -32,7 +32,7 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
         (await _client.StatusOfAsync(HttpMethod.Get, $"{Campaigns}?status=lost", admin)).ShouldBe(HttpStatusCode.BadRequest);
 
         var problem = await _client.JsonAsync(HttpMethod.Post, Campaigns, admin, CampaignsClient.Draft(), HttpStatusCode.BadRequest);
-        problem.GetProperty("errors").TryGetProperty("clinicId", out _).ShouldBeTrue();
+        problem.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("path").GetString()).ShouldContain("clinicId");
         var adminCreated = await _client.CreateAsync(admin, CampaignsClient.Draft(name: "From the admin", clinicId: other.ClinicId));
         adminCreated.GetProperty("clinicId").GetGuid().ShouldBe(other.ClinicId);
         var all = await _client.JsonAsync(HttpMethod.Get, Campaigns, admin);
@@ -68,14 +68,14 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
         (await _client.StatusOfAsync(HttpMethod.Post, Preview, other.ManagerToken(), new { clinicId = clinic.ClinicId, audience })).ShouldBe(HttpStatusCode.Forbidden);
         (await _client.StatusOfAsync(HttpMethod.Post, Preview, admin, new { clinicId = Guid.NewGuid(), audience })).ShouldBe(HttpStatusCode.NotFound);
         var noClinic = await _client.JsonAsync(HttpMethod.Post, Preview, admin, new { audience }, HttpStatusCode.BadRequest);
-        noClinic.GetProperty("errors").TryGetProperty("clinicId", out _).ShouldBeTrue();
+        noClinic.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("path").GetString()).ShouldContain("clinicId");
         var invalid = await _client.JsonAsync(
             HttpMethod.Post,
             Preview,
             clinic.ManagerToken(),
             new { audience = new { species = new[] { "dragon" }, noVisitForMonths = 0 } },
             HttpStatusCode.BadRequest);
-        invalid.GetProperty("errors").EnumerateObject().Select(error => error.Name).ShouldBe(["audience.species", "audience.noVisitForMonths"], ignoreOrder: true);
+        invalid.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("path").GetString()).Distinct().ShouldBe(["audience.species", "audience.noVisitForMonths"], ignoreOrder: true);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
             manager,
             new { name = "", channels = new { inApp = false, email = false }, ctaLabel = "Go", ctaUrl = "http://plain.example", audience = new { species = new[] { "dragon" } } },
             HttpStatusCode.BadRequest);
-        invalid.GetProperty("errors").EnumerateObject().Select(error => error.Name)
+        invalid.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("path").GetString()).Distinct()
             .ShouldBe(["name", "subject", "body", "channels", "ctaUrl", "audience.species"], ignoreOrder: true);
 
         var id = (await _client.CreateAsync(manager, CampaignsClient.Draft())).GetProperty("id").GetGuid();
@@ -122,7 +122,8 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
         var manager = empty.ManagerToken();
         var nobody = (await _client.CreateAsync(manager, CampaignsClient.Draft())).GetProperty("id").GetGuid();
         var problem = await _client.JsonAsync(HttpMethod.Post, $"{Campaigns}/{nobody}/send", manager, null, HttpStatusCode.UnprocessableEntity);
-        problem.GetProperty("title").GetString().ShouldBe("The audience is empty.");
+        problem.GetProperty("detail").GetString().ShouldBe("No owner matches this audience.");
+        problem.GetProperty("code").GetString().ShouldBe("UNPROCESSABLE");
 
         var clinic = TestClinic.Create(fixture.Directory, owners: 1);
         var id = (await _client.CreateAsync(clinic.ManagerToken(), CampaignsClient.Draft())).GetProperty("id").GetGuid();

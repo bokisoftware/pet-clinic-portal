@@ -9,6 +9,7 @@ import { maxRecords } from '../../test-utils/owner-fixtures';
 import { renderWithProviders } from '../../test-utils/render';
 import { RecordExplainPanel } from './RecordExplainPanel';
 import { handleGetRecordExplanation } from '../../api/generated/portal/msw.gen';
+import { problem } from '../../test-utils/problems';
 
 const visit = maxRecords.find((r) => r.kind === 'visit')!;
 
@@ -49,9 +50,7 @@ describe('RecordExplainPanel', () => {
     server.use(
       handleGetRecordExplanation(() => {
         calls += 1;
-        return calls === 1
-          ? HttpResponse.json({ error: { code: 'UPSTREAM', message: 'The model is busy' } }, { status: 502 })
-          : HttpResponse.json({ text: 'Fine now.' });
+        return calls === 1 ? problem(502, 'The model is busy') : HttpResponse.json({ text: 'Fine now.' });
       }),
     );
     renderWithProviders(<RecordExplainPanel record={visit} onClose={vi.fn()} />);

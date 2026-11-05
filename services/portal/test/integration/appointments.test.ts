@@ -101,7 +101,7 @@ describe('appointments API', () => {
         headers: authHeader(app, 'miaWalker'),
       });
       expect(wrongVet.statusCode).toBe(400);
-      expect(wrongVet.json()).toMatchObject({ error: { details: [{ path: 'vetUserId' }] } });
+      expect(wrongVet.json()).toMatchObject({ errors: [{ path: 'vetUserId' }] });
       const sunday = new Date(nextMondayBerlin10());
       sunday.setUTCDate(sunday.getUTCDate() - 1);
       expect(

@@ -46,6 +46,7 @@ import {
   handleListInvoices,
 } from '../../../../api/generated/billing/msw.gen';
 import { type PostedAction, type ResolverInfo } from './AppointmentPage.test.types';
+import { problem } from '../../../../test-utils/problems';
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
 const PATH = '/clinic/appointments/:appointmentId';
@@ -184,14 +185,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
 
   it('lets the assigned vet complete a confirmed visit and shows the server error on a failed no-show', async () => {
     current = { ...current, status: 'confirmed' };
-    server.use(
-      handleMarkAppointmentNoShow(() =>
-        HttpResponse.json(
-          { error: { code: 'TOO_EARLY', message: 'The visit has not started yet' } },
-          { status: 409 },
-        ),
-      ),
-    );
+    server.use(handleMarkAppointmentNoShow(() => problem(409, 'The visit has not started yet')));
     const { user } = renderAs(vetUser);
     await user.click(await screen.findByTestId('no-show-button'));
     expect(await screen.findByTestId('appointment-error')).toHaveTextContent('The visit has not started yet');
@@ -305,14 +299,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
 
   it('lets the vet write the home-care note by hand when the draft fails, and hides the button before completion', async () => {
     current = { ...current, status: 'completed' };
-    server.use(
-      handleDraftHomeCare(() =>
-        HttpResponse.json(
-          { error: { code: 'UPSTREAM', message: 'The model is unavailable' } },
-          { status: 502 },
-        ),
-      ),
-    );
+    server.use(handleDraftHomeCare(() => problem(502, 'The model is unavailable')));
     const { user } = renderAs(vetUser);
     await user.click(await screen.findByTestId('home-care-button'));
     expect(await screen.findByTestId('home-care-draft-error')).toHaveTextContent('The model is unavailable');
@@ -336,11 +323,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
   });
 
   it('offers a retry when the appointment cannot be loaded', async () => {
-    server.use(
-      handleGetAppointment(() =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Missing' } }, { status: 404 }),
-      ),
-    );
+    server.use(handleGetAppointment(() => problem(404, 'Missing')));
     renderAs(vetUser);
     expect(await screen.findByText('This appointment could not be loaded.')).toBeInTheDocument();
   });

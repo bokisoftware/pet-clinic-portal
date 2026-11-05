@@ -106,7 +106,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     await start();
     const third = await start();
     expect(third.res.statusCode).toBe(503);
-    expect(third.res.json()).toMatchObject({ error: { code: 'BUSY' } });
+    expect(third.res.json()).toMatchObject({ code: 'BUSY' });
   });
 
   it('ends a session on request, signs the visitor out and frees the sandbox', async () => {

@@ -8,6 +8,7 @@ import { authResult } from '../../test-utils/owner-session';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { SignupPage } from './SignupPage';
 import { handleSignUpClinic } from '../../api/generated/portal/msw.gen';
+import { problem } from '../../test-utils/problems';
 
 function renderSignup() {
   return renderRoute(null, {
@@ -71,16 +72,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
   it('puts the field errors of a 409 next to the fields', async () => {
     server.use(
       handleSignUpClinic(() =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'CONFLICT',
-              message: 'Already taken',
-              details: [{ path: 'email', message: 'This email is already registered' }],
-            },
-          },
-          { status: 409 },
-        ),
+        problem(409, 'Already taken', [{ path: 'email', message: 'This email is already registered' }]),
       ),
     );
     const { user } = renderSignup();
@@ -96,14 +88,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
   });
 
   it('shows the server message when a 409 has no field details', async () => {
-    server.use(
-      handleSignUpClinic(() =>
-        HttpResponse.json(
-          { error: { code: 'CONFLICT', message: 'A clinic with this name already exists' } },
-          { status: 409 },
-        ),
-      ),
-    );
+    server.use(handleSignUpClinic(() => problem(409, 'A clinic with this name already exists')));
     const { user } = renderSignup();
     await user.type(screen.getByTestId('signup-clinicName-input'), 'Happy Tails');
     await user.type(screen.getByTestId('signup-address-input'), 'Main 2');

@@ -136,7 +136,7 @@ describe('records API', () => {
       headers: authHeader(app, 'miaWalker'),
     });
     expect(future.statusCode).toBe(400);
-    expect(future.json()).toMatchObject({ error: { details: [{ path: 'occurredAt' }] } });
+    expect(future.json()).toMatchObject({ errors: [{ path: 'occurredAt' }] });
     expect(
       (
         await app.inject({

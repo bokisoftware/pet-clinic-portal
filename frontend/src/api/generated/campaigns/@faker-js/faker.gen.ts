@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { AudienceFilter, AudiencePreview, AudiencePreviewRequest, AudienceSample, CampaignListResponse, CampaignResponse, CampaignStats, CampaignStatus, CampaignSummary, CancelCampaignData, CancelCampaignErrors, CancelCampaignResponses, ChannelsBody, ChannelsResponse, CreateCampaignData, CreateCampaignErrors, CreateCampaignRequest, CreateCampaignResponses, DeliveryClickRequest, EmailStats, GetCampaignData, GetCampaignErrors, GetCampaignResponses, GetCampaignStatsData, GetCampaignStatsErrors, GetCampaignStatsResponses, HttpValidationProblemDetails, InAppStats, LinkStats, ListCampaignsData, ListCampaignsErrors, ListCampaignsResponses, PeopleCounts, PreviewAudienceData, PreviewAudienceErrors, PreviewAudienceResponses, PreviewCampaignAudienceData, PreviewCampaignAudienceErrors, PreviewCampaignAudienceResponses, ProblemDetails, RecordDeliveryClickData, RecordDeliveryClickErrors, SendCampaignData, SendCampaignErrors, SendCampaignRequest, SendCampaignResponses, SendCampaignTestData, SendCampaignTestErrors, SendCampaignTestResponses, StatsRates, TestSendResult, TimelinePoint, UpdateCampaignData, UpdateCampaignErrors, UpdateCampaignRequest, UpdateCampaignResponses } from '../types.gen';
+import type { AudienceFilter, AudiencePreview, AudiencePreviewRequest, AudienceSample, CampaignListResponse, CampaignResponse, CampaignStats, CampaignStatus, CampaignSummary, CancelCampaignData, CancelCampaignErrors, CancelCampaignResponses, ChannelsBody, ChannelsResponse, CreateCampaignData, CreateCampaignErrors, CreateCampaignRequest, CreateCampaignResponses, DeliveryClickRequest, EmailStats, FieldError, GetCampaignData, GetCampaignErrors, GetCampaignResponses, GetCampaignStatsData, GetCampaignStatsErrors, GetCampaignStatsResponses, InAppStats, LinkStats, ListCampaignsData, ListCampaignsErrors, ListCampaignsResponses, PeopleCounts, PreviewAudienceData, PreviewAudienceErrors, PreviewAudienceResponses, PreviewCampaignAudienceData, PreviewCampaignAudienceErrors, PreviewCampaignAudienceResponses, ProblemDetails, RecordDeliveryClickData, RecordDeliveryClickErrors, SendCampaignData, SendCampaignErrors, SendCampaignRequest, SendCampaignResponses, SendCampaignTestData, SendCampaignTestErrors, SendCampaignTestResponses, StatsRates, TestSendResult, TimelinePoint, UpdateCampaignData, UpdateCampaignErrors, UpdateCampaignRequest, UpdateCampaignResponses } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -119,21 +119,11 @@ export const fakeEmailStats = (options?: Options): EmailStats => {
     };
 };
 
-export const fakeHttpValidationProblemDetails = (options?: Options): HttpValidationProblemDetails => {
+export const fakeFieldError = (options?: Options): FieldError => {
     const f = options?.faker ?? faker;
     return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { type: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { title: f.datatype.boolean() ? f.lorem.words() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { status: f.helpers.arrayElement([
-                f.number.int(),
-                f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$'),
-                null
-            ]) as any },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { detail: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { instance: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { errors: !resolveCondition(options?.includeOptional ?? true, f) ? {} as {} : {
-                additionalProp: f.helpers.multiple(() => f.string.sample())
-            } }
+        path: f.string.sample(),
+        message: f.string.sample()
     };
 };
 
@@ -209,15 +199,12 @@ export const fakeCampaignListResponse = (options?: Options): CampaignListRespons
 export const fakeProblemDetails = (options?: Options): ProblemDetails => {
     const f = options?.faker ?? faker;
     return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { type: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { title: f.datatype.boolean() ? f.lorem.words() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { status: f.helpers.arrayElement([
-                f.number.int(),
-                f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$'),
-                null
-            ]) as any },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { detail: f.datatype.boolean() ? f.string.sample() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { instance: f.datatype.boolean() ? f.string.sample() : null }
+        type: f.string.sample(),
+        title: f.lorem.words(),
+        status: f.number.int(),
+        detail: f.string.sample(),
+        code: f.string.sample(),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { errors: f.helpers.multiple(() => fakeFieldError(options)) }
     };
 };
 
@@ -294,7 +281,7 @@ export const fakeListCampaignsRequest = (options?: Options): Omit<ListCampaignsD
 
 export const fakeListCampaignsResponse200 = (options?: Options): ListCampaignsResponses[200] => fakeCampaignListResponse(options);
 
-export const fakeListCampaignsResponse400 = (options?: Options): ListCampaignsErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeListCampaignsResponse400 = (options?: Options): ListCampaignsErrors[400] => fakeProblemDetails(options);
 
 export const fakeListCampaignsResponse401 = (options?: Options): ListCampaignsErrors[401] => fakeProblemDetails(options);
 
@@ -316,7 +303,7 @@ export const fakeCreateCampaignRequest2 = (options?: Options): Omit<CreateCampai
 
 export const fakeCreateCampaignResponse201 = (options?: Options): CreateCampaignResponses[201] => fakeCampaignResponse(options);
 
-export const fakeCreateCampaignResponse400 = (options?: Options): CreateCampaignErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeCreateCampaignResponse400 = (options?: Options): CreateCampaignErrors[400] => fakeProblemDetails(options);
 
 export const fakeCreateCampaignResponse401 = (options?: Options): CreateCampaignErrors[401] => fakeProblemDetails(options);
 
@@ -343,7 +330,7 @@ export const fakeCancelCampaignRequest = (options?: Options): Omit<CancelCampaig
 
 export const fakeCancelCampaignResponse200 = (options?: Options): CancelCampaignResponses[200] => fakeCampaignResponse(options);
 
-export const fakeCancelCampaignResponse400 = (options?: Options): CancelCampaignErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeCancelCampaignResponse400 = (options?: Options): CancelCampaignErrors[400] => fakeProblemDetails(options);
 
 export const fakeCancelCampaignResponse401 = (options?: Options): CancelCampaignErrors[401] => fakeProblemDetails(options);
 
@@ -370,7 +357,7 @@ export const fakeGetCampaignRequest = (options?: Options): Omit<GetCampaignData,
 
 export const fakeGetCampaignResponse200 = (options?: Options): GetCampaignResponses[200] => fakeCampaignResponse(options);
 
-export const fakeGetCampaignResponse400 = (options?: Options): GetCampaignErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeGetCampaignResponse400 = (options?: Options): GetCampaignErrors[400] => fakeProblemDetails(options);
 
 export const fakeGetCampaignResponse401 = (options?: Options): GetCampaignErrors[401] => fakeProblemDetails(options);
 
@@ -398,7 +385,7 @@ export const fakeUpdateCampaignRequest2 = (options?: Options): Omit<UpdateCampai
 
 export const fakeUpdateCampaignResponse200 = (options?: Options): UpdateCampaignResponses[200] => fakeCampaignResponse(options);
 
-export const fakeUpdateCampaignResponse400 = (options?: Options): UpdateCampaignErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeUpdateCampaignResponse400 = (options?: Options): UpdateCampaignErrors[400] => fakeProblemDetails(options);
 
 export const fakeUpdateCampaignResponse401 = (options?: Options): UpdateCampaignErrors[401] => fakeProblemDetails(options);
 
@@ -425,7 +412,7 @@ export const fakePreviewCampaignAudienceRequest = (options?: Options): Omit<Prev
 
 export const fakePreviewCampaignAudienceResponse200 = (options?: Options): PreviewCampaignAudienceResponses[200] => fakeAudiencePreview(options);
 
-export const fakePreviewCampaignAudienceResponse400 = (options?: Options): PreviewCampaignAudienceErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakePreviewCampaignAudienceResponse400 = (options?: Options): PreviewCampaignAudienceErrors[400] => fakeProblemDetails(options);
 
 export const fakePreviewCampaignAudienceResponse401 = (options?: Options): PreviewCampaignAudienceErrors[401] => fakeProblemDetails(options);
 
@@ -452,7 +439,7 @@ export const fakeSendCampaignTestRequest = (options?: Options): Omit<SendCampaig
 
 export const fakeSendCampaignTestResponse200 = (options?: Options): SendCampaignTestResponses[200] => fakeTestSendResult(options);
 
-export const fakeSendCampaignTestResponse400 = (options?: Options): SendCampaignTestErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeSendCampaignTestResponse400 = (options?: Options): SendCampaignTestErrors[400] => fakeProblemDetails(options);
 
 export const fakeSendCampaignTestResponse401 = (options?: Options): SendCampaignTestErrors[401] => fakeProblemDetails(options);
 
@@ -480,7 +467,7 @@ export const fakeSendCampaignRequest2 = (options?: Options): Omit<SendCampaignDa
 
 export const fakeSendCampaignResponse200 = (options?: Options): SendCampaignResponses[200] => fakeCampaignResponse(options);
 
-export const fakeSendCampaignResponse400 = (options?: Options): SendCampaignErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeSendCampaignResponse400 = (options?: Options): SendCampaignErrors[400] => fakeProblemDetails(options);
 
 export const fakeSendCampaignResponse401 = (options?: Options): SendCampaignErrors[401] => fakeProblemDetails(options);
 
@@ -507,7 +494,7 @@ export const fakeGetCampaignStatsRequest = (options?: Options): Omit<GetCampaign
 
 export const fakeGetCampaignStatsResponse200 = (options?: Options): GetCampaignStatsResponses[200] => fakeCampaignStats(options);
 
-export const fakeGetCampaignStatsResponse400 = (options?: Options): GetCampaignStatsErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeGetCampaignStatsResponse400 = (options?: Options): GetCampaignStatsErrors[400] => fakeProblemDetails(options);
 
 export const fakeGetCampaignStatsResponse401 = (options?: Options): GetCampaignStatsErrors[401] => fakeProblemDetails(options);
 
@@ -529,7 +516,7 @@ export const fakePreviewAudienceRequest = (options?: Options): Omit<PreviewAudie
 
 export const fakePreviewAudienceResponse200 = (options?: Options): PreviewAudienceResponses[200] => fakeAudiencePreview(options);
 
-export const fakePreviewAudienceResponse400 = (options?: Options): PreviewAudienceErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakePreviewAudienceResponse400 = (options?: Options): PreviewAudienceErrors[400] => fakeProblemDetails(options);
 
 export const fakePreviewAudienceResponse401 = (options?: Options): PreviewAudienceErrors[401] => fakeProblemDetails(options);
 
@@ -555,7 +542,7 @@ export const fakeRecordDeliveryClickRequest = (options?: Options): Omit<RecordDe
     };
 };
 
-export const fakeRecordDeliveryClickResponse400 = (options?: Options): RecordDeliveryClickErrors[400] => fakeHttpValidationProblemDetails(options);
+export const fakeRecordDeliveryClickResponse400 = (options?: Options): RecordDeliveryClickErrors[400] => fakeProblemDetails(options);
 
 export const fakeRecordDeliveryClickResponse401 = (options?: Options): RecordDeliveryClickErrors[401] => fakeProblemDetails(options);
 

@@ -32,10 +32,6 @@ export type BodyUploadFile = {
     title?: string | null;
 };
 
-export const DatabaseStatus = { UP: 'up', DOWN: 'down' } as const;
-
-export type DatabaseStatus = typeof DatabaseStatus[keyof typeof DatabaseStatus];
-
 /**
  * DicomSummary
  */
@@ -54,25 +50,9 @@ export type DicomSummary = {
     studyDate: string | null;
 };
 
-/**
- * ErrorBody
- */
-export type ErrorBody = {
-    error: ErrorDetail;
-};
-
-/**
- * ErrorDetail
- */
-export type ErrorDetail = {
-    /**
-     * Code
-     */
-    code: string;
-    /**
-     * Message
-     */
+export type FieldError = {
     message: string;
+    path: string;
 };
 
 export const FileKind = {
@@ -134,41 +114,6 @@ export type FileResponse = {
      * Uploadedbyuserid
      */
     uploadedByUserId: string;
-};
-
-/**
- * HealthResponse
- */
-export type HealthResponse = {
-    database: DatabaseStatus;
-    kafka: KafkaHealth;
-    status: ServiceStatus;
-};
-
-/**
- * KafkaHealth
- */
-export type KafkaHealth = {
-    /**
-     * Duplicates
-     */
-    duplicates: number;
-    /**
-     * Lasterror
-     */
-    lastError: string | null;
-    /**
-     * Processed
-     */
-    processed: number;
-    /**
-     * Skipped
-     */
-    skipped: number;
-    /**
-     * State
-     */
-    state: string;
 };
 
 /**
@@ -243,13 +188,14 @@ export type LetterheadResponse = {
     website: string;
 };
 
-export const ServiceStatus = {
-    OK: 'ok',
-    DEGRADED: 'degraded',
-    DOWN: 'down'
-} as const;
-
-export type ServiceStatus = typeof ServiceStatus[keyof typeof ServiceStatus];
+export type ProblemDetails = {
+    code: string;
+    detail: string;
+    errors?: Array<FieldError>;
+    status: number;
+    title: string;
+    type: string;
+};
 
 /**
  * TemplateBody
@@ -378,25 +324,25 @@ export type ListAppointmentFilesData = {
 
 export type ListAppointmentFilesErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type ListAppointmentFilesError = ListAppointmentFilesErrors[keyof ListAppointmentFilesErrors];
@@ -431,33 +377,33 @@ export type GetVisitReportPdfData = {
 
 export type GetVisitReportPdfErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * UNPROCESSABLE
+     * Unprocessable Entity
      */
-    422: ErrorBody;
+    422: ProblemDetails;
     /**
-     * UPSTREAM_ERROR
+     * Bad Gateway
      */
-    502: ErrorBody;
+    502: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetVisitReportPdfError = GetVisitReportPdfErrors[keyof GetVisitReportPdfErrors];
@@ -485,21 +431,21 @@ export type GetLetterheadData = {
 
 export type GetLetterheadErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetLetterheadError = GetLetterheadErrors[keyof GetLetterheadErrors];
@@ -527,21 +473,21 @@ export type SaveLetterheadData = {
 
 export type SaveLetterheadErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type SaveLetterheadError = SaveLetterheadErrors[keyof SaveLetterheadErrors];
@@ -569,25 +515,25 @@ export type DeleteLetterheadLogoData = {
 
 export type DeleteLetterheadLogoErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type DeleteLetterheadLogoError = DeleteLetterheadLogoErrors[keyof DeleteLetterheadLogoErrors];
@@ -615,25 +561,25 @@ export type GetLetterheadLogoData = {
 
 export type GetLetterheadLogoErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetLetterheadLogoError = GetLetterheadLogoErrors[keyof GetLetterheadLogoErrors];
@@ -661,37 +607,37 @@ export type ReplaceLetterheadLogoData = {
 
 export type ReplaceLetterheadLogoErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * LENGTH_REQUIRED
+     * Length Required
      */
-    411: ErrorBody;
+    411: ProblemDetails;
     /**
-     * PAYLOAD_TOO_LARGE
+     * Request Entity Too Large
      */
-    413: ErrorBody;
+    413: ProblemDetails;
     /**
-     * UNSUPPORTED_MEDIA_TYPE
+     * Unsupported Media Type
      */
-    415: ErrorBody;
+    415: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type ReplaceLetterheadLogoError = ReplaceLetterheadLogoErrors[keyof ReplaceLetterheadLogoErrors];
@@ -719,21 +665,21 @@ export type ListTemplatesData = {
 
 export type ListTemplatesErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type ListTemplatesError = ListTemplatesErrors[keyof ListTemplatesErrors];
@@ -763,25 +709,25 @@ export type CreateTemplateData = {
 
 export type CreateTemplateErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * CONFLICT
+     * Conflict
      */
-    409: ErrorBody;
+    409: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type CreateTemplateError = CreateTemplateErrors[keyof CreateTemplateErrors];
@@ -809,25 +755,25 @@ export type DeleteFileData = {
 
 export type DeleteFileErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type DeleteFileError = DeleteFileErrors[keyof DeleteFileErrors];
@@ -855,25 +801,25 @@ export type GetFileContentData = {
 
 export type GetFileContentErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetFileContentError = GetFileContentErrors[keyof GetFileContentErrors];
@@ -901,25 +847,25 @@ export type GetFilePreviewData = {
 
 export type GetFilePreviewErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetFilePreviewError = GetFilePreviewErrors[keyof GetFilePreviewErrors];
@@ -947,25 +893,25 @@ export type GetFileThumbnailData = {
 
 export type GetFileThumbnailErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetFileThumbnailError = GetFileThumbnailErrors[keyof GetFileThumbnailErrors];
@@ -978,22 +924,6 @@ export type GetFileThumbnailResponses = {
 };
 
 export type GetFileThumbnailResponse = GetFileThumbnailResponses[keyof GetFileThumbnailResponses];
-
-export type GetHealthData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/documents/health';
-};
-
-export type GetHealthResponses = {
-    /**
-     * Successful Response
-     */
-    200: HealthResponse;
-};
-
-export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
 
 export type GetInvoicePdfData = {
     body?: never;
@@ -1014,33 +944,33 @@ export type GetInvoicePdfData = {
 
 export type GetInvoicePdfErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * UNPROCESSABLE
+     * Unprocessable Entity
      */
-    422: ErrorBody;
+    422: ProblemDetails;
     /**
-     * UPSTREAM_ERROR
+     * Bad Gateway
      */
-    502: ErrorBody;
+    502: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetInvoicePdfError = GetInvoicePdfErrors[keyof GetInvoicePdfErrors];
@@ -1068,25 +998,25 @@ export type ListPetFilesData = {
 
 export type ListPetFilesErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type ListPetFilesError = ListPetFilesErrors[keyof ListPetFilesErrors];
@@ -1116,37 +1046,37 @@ export type UploadFileData = {
 
 export type UploadFileErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * LENGTH_REQUIRED
+     * Length Required
      */
-    411: ErrorBody;
+    411: ProblemDetails;
     /**
-     * PAYLOAD_TOO_LARGE
+     * Request Entity Too Large
      */
-    413: ErrorBody;
+    413: ProblemDetails;
     /**
-     * UNSUPPORTED_MEDIA_TYPE
+     * Unsupported Media Type
      */
-    415: ErrorBody;
+    415: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type UploadFileError = UploadFileErrors[keyof UploadFileErrors];
@@ -1174,25 +1104,25 @@ export type DeleteTemplateData = {
 
 export type DeleteTemplateErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type DeleteTemplateError = DeleteTemplateErrors[keyof DeleteTemplateErrors];
@@ -1220,29 +1150,29 @@ export type UpdateTemplateData = {
 
 export type UpdateTemplateErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * CONFLICT
+     * Conflict
      */
-    409: ErrorBody;
+    409: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type UpdateTemplateError = UpdateTemplateErrors[keyof UpdateTemplateErrors];
@@ -1270,29 +1200,29 @@ export type PreviewTemplatePdfData = {
 
 export type PreviewTemplatePdfErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * UNPROCESSABLE
+     * Unprocessable Entity
      */
-    422: ErrorBody;
+    422: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type PreviewTemplatePdfError = PreviewTemplatePdfErrors[keyof PreviewTemplatePdfErrors];

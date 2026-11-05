@@ -14,7 +14,7 @@ type Role = Literal["owner", "vet", "admin", "service"]
 
 LEEWAY_SECONDS: Final = 30
 SERVICE_TOKEN_LIFETIME_SECONDS: Final = 300
-bearer_scheme = HTTPBearer(auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False, scheme_name="bearerAuth", bearerFormat="JWT")
 
 
 class TokenClaims(BaseModel):

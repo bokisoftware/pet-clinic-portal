@@ -13,15 +13,13 @@ import {
   handleGetMe,
   handleUpdateMe,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const renderAccount = () =>
   renderRoute(<AccountPage />, { path: '/portal/:clinicSlug/account', route: '/portal/north-paws/account' });
 
 const fieldError = (path: string, message: string, status = 400) =>
-  HttpResponse.json(
-    { error: { code: 'VALIDATION', message: 'Invalid', details: [{ path, message }] } },
-    { status },
-  );
+  problem(status, 'Invalid', [{ path, message }]);
 
 describe('owner AccountPage', { timeout: 20_000 }, () => {
   let me: Me;
@@ -111,10 +109,7 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
         attempt++;
         return attempt === 1
           ? fieldError('phone', 'Not a phone number')
-          : HttpResponse.json(
-              { error: { code: 'INTERNAL', message: 'Profile service down' } },
-              { status: 500 },
-            );
+          : problem(500, 'Profile service down');
       }),
     );
     const { user } = renderAccount();
@@ -155,10 +150,7 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
         attempt++;
         return attempt === 1
           ? fieldError('currentPassword', 'Current password is wrong')
-          : HttpResponse.json(
-              { error: { code: 'RATE_LIMITED', message: 'Too many attempts' } },
-              { status: 429 },
-            );
+          : problem(429, 'Too many attempts');
       }),
     );
     const { user } = renderAccount();
@@ -172,7 +164,7 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when the account cannot be loaded', async () => {
-    server.use(handleGetMe(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })));
+    server.use(handleGetMe(() => problem(500, 'x')));
     renderAccount();
     expect(await screen.findByText('Your account could not be loaded.')).toBeInTheDocument();
   });

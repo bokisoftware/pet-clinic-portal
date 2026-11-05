@@ -32,21 +32,11 @@ export const zDailyCountOut = z.object({
     count: z.int()
 });
 
-export const zDatabaseStatus = z.enum(['up', 'down']);
-
 /**
- * ErrorDetail
+ * ExtractedWeight
  */
-export const zErrorDetail = z.object({
-    code: z.string(),
-    message: z.string()
-});
-
-/**
- * ErrorBody
- */
-export const zErrorBody = z.object({
-    error: zErrorDetail
+export const zExtractedWeight = z.object({
+    kg: z.number().gt(0).lt(1000)
 });
 
 /**
@@ -55,6 +45,11 @@ export const zErrorBody = z.object({
 export const zFactor = z.object({
     feature: z.string(),
     contribution: z.number()
+});
+
+export const zFieldError = z.object({
+    path: z.string(),
+    message: z.string()
 });
 
 /**
@@ -77,17 +72,6 @@ export const zImagingModality = z.enum([
     'other'
 ]);
 
-/**
- * KafkaHealth
- */
-export const zKafkaHealth = z.object({
-    state: z.string(),
-    lastError: z.string().nullable(),
-    processed: z.int(),
-    skipped: z.int(),
-    duplicates: z.int()
-});
-
 export const zLabFlag = z.enum([
     'low',
     'normal',
@@ -107,12 +91,36 @@ export const zLapsedClientOut = z.object({
 export const zNonEmptyText = z.string().min(1).max(2000);
 
 /**
- * MedicationData
+ * ExtractedMedication
  */
-export const zMedicationData = z.object({
+export const zExtractedMedication = z.object({
     name: zNonEmptyText,
     dosage: zNonEmptyText,
     durationDays: z.int().gt(0).lte(3650).optional()
+});
+
+/**
+ * ExtractedNote
+ */
+export const zExtractedNote = z.object({
+    text: zNonEmptyText
+});
+
+/**
+ * ExtractedVaccination
+ */
+export const zExtractedVaccination = z.object({
+    vaccine: zNonEmptyText,
+    nextDueAt: z.iso.date().optional()
+});
+
+/**
+ * ExtractedVisit
+ */
+export const zExtractedVisit = z.object({
+    diagnosis: zNonEmptyText,
+    medications: z.array(zExtractedMedication),
+    followUpAt: z.iso.date().optional()
 });
 
 /**
@@ -121,14 +129,7 @@ export const zMedicationData = z.object({
 export const zMedicationCandidate = z.object({
     kind: z.literal('medication'),
     occurredAt: z.iso.date(),
-    data: zMedicationData
-});
-
-/**
- * NoteData
- */
-export const zNoteData = z.object({
-    text: zNonEmptyText
+    data: zExtractedMedication
 });
 
 /**
@@ -137,7 +138,16 @@ export const zNoteData = z.object({
 export const zNoteCandidate = z.object({
     kind: z.literal('note'),
     occurredAt: z.iso.date(),
-    data: zNoteData
+    data: zExtractedNote
+});
+
+export const zProblemDetails = z.object({
+    type: z.string(),
+    title: z.string(),
+    status: z.int(),
+    detail: z.string(),
+    code: z.string(),
+    errors: z.array(zFieldError).optional()
 });
 
 /**
@@ -208,29 +218,12 @@ export const zAppointmentRisk = z.object({
     topFactors: z.array(zFactor)
 });
 
-export const zServiceStatus = z.enum([
-    'ok',
-    'degraded',
-    'down'
-]);
-
-/**
- * HealthResponse
- */
-export const zHealthResponse = z.object({
-    status: zServiceStatus,
-    database: zDatabaseStatus,
-    kafka: zKafkaHealth,
-    modelTrained: z.boolean(),
-    outboxPending: z.int().nullable()
-});
-
 export const zShortText = z.string().min(1).max(200);
 
 /**
- * AllergyData
+ * ExtractedAllergy
  */
-export const zAllergyData = z.object({
+export const zExtractedAllergy = z.object({
     substance: zShortText,
     reaction: zShortText.optional(),
     severity: zAllergySeverity.default('moderate')
@@ -242,31 +235,22 @@ export const zAllergyData = z.object({
 export const zAllergyCandidate = z.object({
     kind: z.literal('allergy'),
     occurredAt: z.iso.date(),
-    data: zAllergyData
+    data: zExtractedAllergy
 });
 
 /**
- * ImagingData
+ * ExtractedImaging
  */
-export const zImagingData = z.object({
+export const zExtractedImaging = z.object({
     modality: zImagingModality.default('other'),
     region: zShortText,
     findings: zNonEmptyText
 });
 
 /**
- * ImagingCandidate
+ * ExtractedLab
  */
-export const zImagingCandidate = z.object({
-    kind: z.literal('imaging'),
-    occurredAt: z.iso.date(),
-    data: zImagingData
-});
-
-/**
- * LabData
- */
-export const zLabData = z.object({
+export const zExtractedLab = z.object({
     test: zShortText,
     result: zShortText,
     unit: zShortText.optional(),
@@ -275,20 +259,29 @@ export const zLabData = z.object({
 });
 
 /**
+ * ExtractedProcedure
+ */
+export const zExtractedProcedure = z.object({
+    procedure: zShortText,
+    notes: zNonEmptyText.optional()
+});
+
+/**
+ * ImagingCandidate
+ */
+export const zImagingCandidate = z.object({
+    kind: z.literal('imaging'),
+    occurredAt: z.iso.date(),
+    data: zExtractedImaging
+});
+
+/**
  * LabCandidate
  */
 export const zLabCandidate = z.object({
     kind: z.literal('lab'),
     occurredAt: z.iso.date(),
-    data: zLabData
-});
-
-/**
- * ProcedureData
- */
-export const zProcedureData = z.object({
-    procedure: zShortText,
-    notes: zNonEmptyText.optional()
+    data: zExtractedLab
 });
 
 /**
@@ -297,15 +290,7 @@ export const zProcedureData = z.object({
 export const zProcedureCandidate = z.object({
     kind: z.literal('procedure'),
     occurredAt: z.iso.date(),
-    data: zProcedureData
-});
-
-/**
- * VaccinationData
- */
-export const zVaccinationData = z.object({
-    vaccine: zNonEmptyText,
-    nextDueAt: z.iso.date().optional()
+    data: zExtractedProcedure
 });
 
 /**
@@ -314,16 +299,7 @@ export const zVaccinationData = z.object({
 export const zVaccinationCandidate = z.object({
     kind: z.literal('vaccination'),
     occurredAt: z.iso.date(),
-    data: zVaccinationData
-});
-
-/**
- * VisitData
- */
-export const zVisitData = z.object({
-    diagnosis: zNonEmptyText,
-    medications: z.array(zMedicationData),
-    followUpAt: z.iso.date().optional()
+    data: zExtractedVaccination
 });
 
 /**
@@ -332,7 +308,7 @@ export const zVisitData = z.object({
 export const zVisitCandidate = z.object({
     kind: z.literal('visit'),
     occurredAt: z.iso.date(),
-    data: zVisitData
+    data: zExtractedVisit
 });
 
 /**
@@ -392,19 +368,12 @@ export const zWeeklyAnomaliesResponse = z.object({
 });
 
 /**
- * WeightData
- */
-export const zWeightData = z.object({
-    kg: z.number().gt(0).lt(1000)
-});
-
-/**
  * WeightCandidate
  */
 export const zWeightCandidate = z.object({
     kind: z.literal('weight'),
     occurredAt: z.iso.date(),
-    data: zWeightData
+    data: zExtractedWeight
 });
 
 export const zRecordCandidate = z.discriminatedUnion('kind', [
@@ -460,11 +429,6 @@ export const zWeightTrendResponse = z.object({
     projection: z.array(zWeightPointOut),
     verdict: zWeightVerdict.nullable()
 });
-
-/**
- * Successful Response
- */
-export const zGetHealthResponse = zHealthResponse;
 
 export const zListAppointmentRisksQuery = z.object({
     ids: z.string()

@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteLetterheadLogoResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetHealthData, GetHealthResponses, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploadFileData, UploadFileErrors, UploadFileResponses } from './types.gen';
+import type { CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteLetterheadLogoResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploadFileData, UploadFileErrors, UploadFileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -147,11 +147,6 @@ export const getFileThumbnail = <ThrowOnError extends boolean = true>(options: O
     url: '/api/documents/files/{file_id}/thumbnail',
     ...options
 });
-
-/**
- * Liveness and dependency state (no auth)
- */
-export const getHealth = <ThrowOnError extends boolean = true>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/documents/health', ...options });
 
 /**
  * An invoice as PDF (its owner, vets of its clinic)

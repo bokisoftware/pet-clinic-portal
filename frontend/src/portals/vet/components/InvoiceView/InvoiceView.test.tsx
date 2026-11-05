@@ -15,6 +15,7 @@ import {
   handleRemoveInvoiceLine,
   handleVoidInvoice,
 } from '../../../../api/generated/billing/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const INVOICE_ID = 'e0000000-0000-4000-8000-000000000001';
 
@@ -105,11 +106,7 @@ describe('InvoiceView', () => {
   });
 
   it('shows the server message when issuing fails and lets it be dismissed', async () => {
-    server.use(
-      handleIssueInvoice(() =>
-        HttpResponse.json({ title: 'Conflict', detail: 'Invoice has no lines' }, { status: 409 }),
-      ),
-    );
+    server.use(handleIssueInvoice(() => problem(409, 'Invoice has no lines')));
     const { user } = renderView(invoiceDetail(INVOICE_ID));
     await user.click(screen.getByTestId('issue-invoice-button'));
     const error = await screen.findByTestId('invoice-error');

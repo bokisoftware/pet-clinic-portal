@@ -17,28 +17,28 @@ class CandidateModel(BaseModel):
     )
 
 
-class WeightData(CandidateModel):
+class ExtractedWeight(CandidateModel):
     kg: float = Field(gt=0, lt=1000)
 
 
-class VaccinationData(CandidateModel):
+class ExtractedVaccination(CandidateModel):
     vaccine: NonEmptyText
     next_due_at: date | None = Field(default=None, alias="nextDueAt")
 
 
-class MedicationData(CandidateModel):
+class ExtractedMedication(CandidateModel):
     name: NonEmptyText
     dosage: NonEmptyText
     duration_days: int | None = Field(default=None, gt=0, le=3650, alias="durationDays")
 
 
-class VisitData(CandidateModel):
+class ExtractedVisit(CandidateModel):
     diagnosis: NonEmptyText
-    medications: list[MedicationData] = Field(default_factory=list)
+    medications: list[ExtractedMedication] = Field(default_factory=list)
     follow_up_at: date | None = Field(default=None, alias="followUpAt")
 
 
-class NoteData(CandidateModel):
+class ExtractedNote(CandidateModel):
     text: NonEmptyText
 
 
@@ -48,7 +48,7 @@ type ImagingModality = Literal["xray", "ultrasound", "ct", "mri", "other"]
 type AllergySeverity = Literal["mild", "moderate", "severe"]
 
 
-class LabData(CandidateModel):
+class ExtractedLab(CandidateModel):
     test: ShortText
     result: ShortText
     unit: ShortText | None = None
@@ -56,18 +56,18 @@ class LabData(CandidateModel):
     flag: LabFlag | None = None
 
 
-class ImagingData(CandidateModel):
+class ExtractedImaging(CandidateModel):
     modality: ImagingModality = "other"
     region: ShortText
     findings: NonEmptyText
 
 
-class ProcedureData(CandidateModel):
+class ExtractedProcedure(CandidateModel):
     procedure: ShortText
     notes: NonEmptyText | None = None
 
 
-class AllergyData(CandidateModel):
+class ExtractedAllergy(CandidateModel):
     substance: ShortText
     reaction: ShortText | None = None
     severity: AllergySeverity = "moderate"
@@ -76,55 +76,55 @@ class AllergyData(CandidateModel):
 class WeightCandidate(CandidateModel):
     kind: Literal["weight"]
     occurred_at: date = Field(alias="occurredAt")
-    data: WeightData
+    data: ExtractedWeight
 
 
 class VaccinationCandidate(CandidateModel):
     kind: Literal["vaccination"]
     occurred_at: date = Field(alias="occurredAt")
-    data: VaccinationData
+    data: ExtractedVaccination
 
 
 class MedicationCandidate(CandidateModel):
     kind: Literal["medication"]
     occurred_at: date = Field(alias="occurredAt")
-    data: MedicationData
+    data: ExtractedMedication
 
 
 class VisitCandidate(CandidateModel):
     kind: Literal["visit"]
     occurred_at: date = Field(alias="occurredAt")
-    data: VisitData
+    data: ExtractedVisit
 
 
 class NoteCandidate(CandidateModel):
     kind: Literal["note"]
     occurred_at: date = Field(alias="occurredAt")
-    data: NoteData
+    data: ExtractedNote
 
 
 class LabCandidate(CandidateModel):
     kind: Literal["lab"]
     occurred_at: date = Field(alias="occurredAt")
-    data: LabData
+    data: ExtractedLab
 
 
 class ImagingCandidate(CandidateModel):
     kind: Literal["imaging"]
     occurred_at: date = Field(alias="occurredAt")
-    data: ImagingData
+    data: ExtractedImaging
 
 
 class ProcedureCandidate(CandidateModel):
     kind: Literal["procedure"]
     occurred_at: date = Field(alias="occurredAt")
-    data: ProcedureData
+    data: ExtractedProcedure
 
 
 class AllergyCandidate(CandidateModel):
     kind: Literal["allergy"]
     occurred_at: date = Field(alias="occurredAt")
-    data: AllergyData
+    data: ExtractedAllergy
 
 
 type RecordCandidate = Annotated[

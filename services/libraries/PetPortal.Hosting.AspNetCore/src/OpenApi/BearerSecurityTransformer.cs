@@ -5,13 +5,11 @@ namespace PetPortal.Hosting.AspNetCore.OpenApi;
 
 public sealed class BearerSecurityTransformer : IOpenApiDocumentTransformer
 {
-    public const string SchemeName = "Bearer";
+    public const string SchemeName = "bearerAuth";
 
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
-        document.Info.Title = "Pet Portal billing";
-        document.Info.Version = "v1";
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
         document.Components.SecuritySchemes[SchemeName] = new OpenApiSecurityScheme
@@ -19,7 +17,6 @@ public sealed class BearerSecurityTransformer : IOpenApiDocumentTransformer
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
             BearerFormat = "JWT",
-            Description = "Access token issued by the Pet Portal api.",
         };
         document.Security ??= [];
         document.Security.Add(new OpenApiSecurityRequirement

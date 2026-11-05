@@ -21,6 +21,7 @@ import {
   handleUpdateKnowledgeArticle,
 } from '../../../../api/generated/portal/msw.gen';
 import type { PatchedArticle } from './ArticleEditorPage.test.types';
+import { problem } from '../../../../test-utils/problems';
 
 const puppies = articles[0]!;
 const parking = articles[1]!;
@@ -212,11 +213,7 @@ describe('ArticleEditorPage', () => {
   });
 
   it('shows why an AI draft failed', async () => {
-    server.use(
-      handleDraftKnowledgeArticle(() =>
-        HttpResponse.json({ error: { code: 'LLM_DOWN', message: 'The writer is offline' } }, { status: 503 }),
-      ),
-    );
+    server.use(handleDraftKnowledgeArticle(() => problem(503, 'The writer is offline')));
     const { user } = renderEditor('new');
     await user.type(await screen.findByTestId('article-title-input'), 'Rabbit diet');
     await user.click(screen.getByTestId('draft-article-button'));
@@ -226,16 +223,7 @@ describe('ArticleEditorPage', () => {
   it('puts server field errors on the field and other errors in an alert', async () => {
     server.use(
       handleCreateKnowledgeArticle(() =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'Invalid',
-              details: [{ path: 'title', message: 'Title already used' }],
-            },
-          },
-          { status: 400 },
-        ),
+        problem(400, 'Invalid', [{ path: 'title', message: 'Title already used' }]),
       ),
     );
     const { user } = renderEditor('new');
@@ -244,11 +232,7 @@ describe('ArticleEditorPage', () => {
     await user.click(screen.getByTestId('save-article-button'));
     expect(await screen.findByText('Title already used')).toBeInTheDocument();
 
-    server.use(
-      handleCreateKnowledgeArticle(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'Database down' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleCreateKnowledgeArticle(() => problem(500, 'Database down')));
     await user.click(screen.getByTestId('save-article-button'));
     expect(await screen.findByTestId('article-form-error')).toHaveTextContent('Database down');
   });
@@ -270,11 +254,7 @@ describe('ArticleEditorPage', () => {
   });
 
   it('shows an error when the articles cannot be loaded', async () => {
-    server.use(
-      handleListKnowledgeArticles(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListKnowledgeArticles(() => problem(500, 'boom')));
     renderEditor(toShortId(puppies.id));
     expect(await screen.findByText('The article could not be loaded.')).toBeInTheDocument();
   });

@@ -14,3 +14,10 @@ def optional_fields_not_null(schema: dict[str, Any]) -> None:
         field.update(variants[0])
         if name in required:
             required.remove(name)
+
+
+def plain_schema(schema: dict[str, Any]) -> None:
+    schema.pop("title", None)
+    for field in schema.get("properties", {}).values():
+        field.pop("title", None)
+    optional_fields_not_null(schema)

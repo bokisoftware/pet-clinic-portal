@@ -8,6 +8,7 @@ import {
   handleRefreshSession,
   handleStartDemo,
 } from '../../api/generated/portal/msw.gen';
+import { problem } from '../../test-utils/problems';
 
 describe('App in demo mode', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -19,12 +20,7 @@ describe('App in demo mode', () => {
       handleGetDemoConfig(() =>
         HttpResponse.json({ enabled: true, turnstileSiteKey: null, resetHourUtc: 3, leaseMinutes: 120 }),
       ),
-      handleStartDemo(() =>
-        HttpResponse.json(
-          { error: { code: 'BUSY', message: 'The demo is busy: every sandbox clinic is in use.' } },
-          { status: 503 },
-        ),
-      ),
+      handleStartDemo(() => problem(503, 'The demo is busy: every sandbox clinic is in use.')),
     );
     render(<App />);
     expect(await screen.findByTestId('clinic-login-page')).toBeInTheDocument();

@@ -7,6 +7,7 @@ import { server } from '../../test-utils/msw';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { ActivatePage } from './ActivatePage';
 import { handleActivateAccount, handleGetClinic } from '../../api/generated/portal/msw.gen';
+import { problem } from '../../test-utils/problems';
 
 function renderActivate(search: string) {
   return renderRoute(null, {
@@ -30,11 +31,7 @@ describe('ActivatePage', () => {
       handleActivateAccount(async ({ request }) => {
         const body = await request.json();
         bodies.push(body);
-        if (body.token !== 'good-token')
-          return HttpResponse.json(
-            { error: { code: 'VALIDATION_ERROR', message: 'This invite link is no longer valid' } },
-            { status: 400 },
-          );
+        if (body.token !== 'good-token') return problem(400, 'This invite link is no longer valid');
         return HttpResponse.json({ accessToken: 'tok', user: ownerUser });
       }),
     );

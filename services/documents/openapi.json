@@ -53,13 +53,6 @@
         "title": "Body_uploadFile",
         "type": "object"
       },
-      "DatabaseStatus": {
-        "enum": [
-          "up",
-          "down"
-        ],
-        "type": "string"
-      },
       "DicomSummary": {
         "properties": {
           "bodyPart": {
@@ -105,34 +98,19 @@
         "title": "DicomSummary",
         "type": "object"
       },
-      "ErrorBody": {
+      "FieldError": {
         "properties": {
-          "error": {
-            "$ref": "#/components/schemas/ErrorDetail"
-          }
-        },
-        "required": [
-          "error"
-        ],
-        "title": "ErrorBody",
-        "type": "object"
-      },
-      "ErrorDetail": {
-        "properties": {
-          "code": {
-            "title": "Code",
+          "message": {
             "type": "string"
           },
-          "message": {
-            "title": "Message",
+          "path": {
             "type": "string"
           }
         },
         "required": [
-          "code",
+          "path",
           "message"
         ],
-        "title": "ErrorDetail",
         "type": "object"
       },
       "FileKind": {
@@ -236,66 +214,6 @@
           "dicom"
         ],
         "title": "FileResponse",
-        "type": "object"
-      },
-      "HealthResponse": {
-        "properties": {
-          "database": {
-            "$ref": "#/components/schemas/DatabaseStatus"
-          },
-          "kafka": {
-            "$ref": "#/components/schemas/KafkaHealth"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ServiceStatus"
-          }
-        },
-        "required": [
-          "status",
-          "database",
-          "kafka"
-        ],
-        "title": "HealthResponse",
-        "type": "object"
-      },
-      "KafkaHealth": {
-        "properties": {
-          "duplicates": {
-            "title": "Duplicates",
-            "type": "integer"
-          },
-          "lastError": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lasterror"
-          },
-          "processed": {
-            "title": "Processed",
-            "type": "integer"
-          },
-          "skipped": {
-            "title": "Skipped",
-            "type": "integer"
-          },
-          "state": {
-            "title": "State",
-            "type": "string"
-          }
-        },
-        "required": [
-          "state",
-          "lastError",
-          "processed",
-          "skipped",
-          "duplicates"
-        ],
-        "title": "KafkaHealth",
         "type": "object"
       },
       "LetterheadBody": {
@@ -415,13 +333,38 @@
         "title": "LetterheadResponse",
         "type": "object"
       },
-      "ServiceStatus": {
-        "enum": [
-          "ok",
-          "degraded",
-          "down"
+      "ProblemDetails": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "code"
         ],
-        "type": "string"
+        "type": "object"
       },
       "TemplateBody": {
         "properties": {
@@ -624,7 +567,8 @@
       }
     },
     "securitySchemes": {
-      "HTTPBearer": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
         "scheme": "bearer",
         "type": "http"
       }
@@ -668,58 +612,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Files attached to an appointment",
@@ -774,78 +718,78 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "422": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNPROCESSABLE"
+            "description": "Unprocessable Entity"
           },
           "502": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UPSTREAM_ERROR"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "A visit report as PDF (the pet's owner, vets of the clinic)",
@@ -882,48 +826,48 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "The clinic's letterhead for PDFs; defaults until one is saved",
@@ -968,48 +912,48 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Save the clinic's letterhead (vets of the clinic)",
@@ -1039,58 +983,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Remove the logo",
@@ -1132,58 +1076,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "The clinic's logo",
@@ -1228,88 +1172,88 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "411": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "LENGTH_REQUIRED"
+            "description": "Length Required"
           },
           "413": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "PAYLOAD_TOO_LARGE"
+            "description": "Request Entity Too Large"
           },
           "415": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNSUPPORTED_MEDIA_TYPE"
+            "description": "Unsupported Media Type"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Replace the logo (PNG or JPEG, up to 2 MB); save the letterhead first",
@@ -1350,48 +1294,48 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "The clinic's PDF templates",
@@ -1436,58 +1380,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "409": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "CONFLICT"
+            "description": "Conflict"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Add a template; a new default replaces the old one of its kind",
@@ -1517,58 +1461,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Delete a file (vet of the clinic, or the owner who uploaded it)",
@@ -1606,58 +1550,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "The original file",
@@ -1695,58 +1639,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "A PNG of the image or scan, up to 1600 px",
@@ -1784,84 +1728,63 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "A PNG thumbnail, up to 320 px",
         "tags": [
           "files"
-        ]
-      }
-    },
-    "/api/documents/health": {
-      "get": {
-        "operationId": "getHealth",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Liveness and dependency state (no auth)",
-        "tags": [
-          "health"
         ]
       }
     },
@@ -1911,78 +1834,78 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "422": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNPROCESSABLE"
+            "description": "Unprocessable Entity"
           },
           "502": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UPSTREAM_ERROR"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "An invoice as PDF (its owner, vets of its clinic)",
@@ -2023,58 +1946,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Files of a pet, newest first",
@@ -2119,88 +2042,88 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "411": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "LENGTH_REQUIRED"
+            "description": "Length Required"
           },
           "413": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "PAYLOAD_TOO_LARGE"
+            "description": "Request Entity Too Large"
           },
           "415": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNSUPPORTED_MEDIA_TYPE"
+            "description": "Unsupported Media Type"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Upload a scan, photo or document for a pet (JPEG, PNG, PDF or DICOM, up to 25 MB)",
@@ -2230,58 +2153,58 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Delete a template",
@@ -2326,68 +2249,68 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "409": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "CONFLICT"
+            "description": "Conflict"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "Change a template",
@@ -2425,68 +2348,68 @@
           },
           "400": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "VALIDATION_ERROR"
+            "description": "Bad Request"
           },
           "401": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNAUTHORIZED"
+            "description": "Unauthorized"
           },
           "403": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "FORBIDDEN"
+            "description": "Forbidden"
           },
           "404": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "NOT_FOUND"
+            "description": "Not Found"
           },
           "422": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "UNPROCESSABLE"
+            "description": "Unprocessable Entity"
           },
           "503": {
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             },
-            "description": "SERVICE_UNAVAILABLE"
+            "description": "Service Unavailable"
           }
         },
         "security": [
           {
-            "HTTPBearer": []
+            "bearerAuth": []
           }
         ],
         "summary": "The template rendered with sample data and the clinic's letterhead",

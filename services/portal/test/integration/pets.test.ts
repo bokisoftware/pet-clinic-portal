@@ -89,7 +89,7 @@ describe('pets API (owner)', () => {
     });
     expect(future.statusCode).toBe(400);
     expect(future.json()).toMatchObject({
-      error: { code: 'VALIDATION_ERROR', details: [{ path: 'birthDate' }] },
+      code: 'VALIDATION_ERROR', errors: [{ path: 'birthDate' }],
     });
   });
 

@@ -18,6 +18,7 @@ import { renderRoute } from '../../../../test-utils/router';
 import { CampaignsPage } from './CampaignsPage';
 import { handleListAllClinics } from '../../../../api/generated/portal/msw.gen';
 import { handleListCampaigns } from '../../../../api/generated/campaigns/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 describe('CampaignsPage', () => {
   let queries: URLSearchParams[] = [];
@@ -99,11 +100,7 @@ describe('CampaignsPage', () => {
 
   it('shows a manager only their clinic without the clinic column or filter', async () => {
     setSession('tok', managerUser);
-    server.use(
-      handleListAllClinics(() =>
-        HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
-      ),
-    );
+    server.use(handleListAllClinics(() => problem(403, 'no')));
     renderRoute(<CampaignsPage />, { path: '/clinic/campaigns' });
     expect(await screen.findAllByTestId('campaign-row')).toHaveLength(4);
     expect(screen.queryByTestId('campaigns-clinic-filter')).not.toBeInTheDocument();

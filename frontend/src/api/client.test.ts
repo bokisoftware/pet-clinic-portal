@@ -8,12 +8,12 @@ import { handleGetMe, handleLogIn, handleRefreshSession, handleUpdateMe } from '
 import { listInvoices } from './generated/billing';
 import { handleListInvoices } from './generated/billing/msw.gen';
 import { ApiError } from './apiError';
+import { problem } from '../test-utils/problems';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
 
-const unauthorized = () =>
-  HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'expired' } }, { status: 401 });
+const unauthorized = () => problem(401, 'expired');
 
 describe('the generated clients', () => {
   afterEach(() => {
@@ -67,9 +67,7 @@ describe('the generated clients', () => {
   it('never try to refresh a failing auth endpoint', async () => {
     let refreshes = 0;
     server.use(
-      handleLogIn(() =>
-        HttpResponse.json({ error: { code: 'INVALID', message: 'Wrong password' } }, { status: 401 }),
-      ),
+      handleLogIn(() => problem(401, 'Wrong password')),
       handleRefreshSession(() => {
         refreshes += 1;
         return HttpResponse.json({}, { status: 401 });
@@ -79,17 +77,15 @@ describe('the generated clients', () => {
     expect(refreshes).toBe(0);
   });
 
-  it('read each service error body with that service schema', async () => {
+  it('read the problem details of every service the same way', async () => {
     setSession('tok', vetUser);
     server.use(
-      handleListInvoices(() =>
-        HttpResponse.json({ title: 'Invalid', errors: { PageSize: ['Too large'] } }, { status: 400 }),
-      ),
+      handleListInvoices(() => problem(400, 'Too large', [{ path: 'pageSize', message: 'Too large' }])),
     );
     await expect(listInvoices()).rejects.toMatchObject({
       status: 400,
-      code: 'VALIDATION',
-      details: [{ path: 'PageSize', message: 'Too large' }],
+      message: 'Too large',
+      details: [{ path: 'pageSize', message: 'Too large' }],
     });
   });
 });

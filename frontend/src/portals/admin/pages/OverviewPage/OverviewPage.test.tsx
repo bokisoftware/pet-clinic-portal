@@ -8,6 +8,7 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { OverviewPage } from './OverviewPage';
 import { handleGetClinicBriefing, handleListAllClinics } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 describe('admin OverviewPage', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -35,7 +36,7 @@ describe('admin OverviewPage', () => {
               items: [],
               facts: [{ id: 'drafts', label: 'Draft invoices', value: '2', tone: 'watch' }],
             })
-          : HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 }),
+          : problem(500, 'x'),
       ),
     );
     renderRoute(<OverviewPage />);
@@ -55,9 +56,7 @@ describe('admin OverviewPage', () => {
     renderRoute(<OverviewPage />);
     expect(await screen.findByText('No active clinics')).toBeInTheDocument();
     cleanup();
-    server.use(
-      handleListAllClinics(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
-    );
+    server.use(handleListAllClinics(() => problem(500, 'x')));
     renderRoute(<OverviewPage />);
     expect(await screen.findByText('Clinics could not be loaded.')).toBeInTheDocument();
   });

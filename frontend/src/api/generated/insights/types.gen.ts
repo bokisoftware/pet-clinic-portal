@@ -16,16 +16,7 @@ export type AllergyCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: AllergyData;
-};
-
-/**
- * AllergyData
- */
-export type AllergyData = {
-    substance: ShortText;
-    reaction?: ShortText;
-    severity: AllergySeverity;
+    data: ExtractedAllergy;
 };
 
 export const AllergySeverity = {
@@ -94,31 +85,6 @@ export type DailyCountOut = {
     count: number;
 };
 
-export const DatabaseStatus = { UP: 'up', DOWN: 'down' } as const;
-
-export type DatabaseStatus = typeof DatabaseStatus[keyof typeof DatabaseStatus];
-
-/**
- * ErrorBody
- */
-export type ErrorBody = {
-    error: ErrorDetail;
-};
-
-/**
- * ErrorDetail
- */
-export type ErrorDetail = {
-    /**
-     * Code
-     */
-    code: string;
-    /**
-     * Message
-     */
-    message: string;
-};
-
 /**
  * ExtractResponse
  */
@@ -142,6 +108,98 @@ export type ExtractResponse = {
 };
 
 /**
+ * ExtractedAllergy
+ */
+export type ExtractedAllergy = {
+    substance: ShortText;
+    reaction?: ShortText;
+    severity: AllergySeverity;
+};
+
+/**
+ * ExtractedImaging
+ */
+export type ExtractedImaging = {
+    modality: ImagingModality;
+    region: ShortText;
+    findings: NonEmptyText;
+};
+
+/**
+ * ExtractedLab
+ */
+export type ExtractedLab = {
+    test: ShortText;
+    result: ShortText;
+    unit?: ShortText;
+    referenceRange?: ShortText;
+    flag?: LabFlag;
+};
+
+/**
+ * ExtractedMedication
+ */
+export type ExtractedMedication = {
+    name: NonEmptyText;
+    dosage: NonEmptyText;
+    /**
+     * Durationdays
+     */
+    durationDays?: number;
+};
+
+/**
+ * ExtractedNote
+ */
+export type ExtractedNote = {
+    text: NonEmptyText;
+};
+
+/**
+ * ExtractedProcedure
+ */
+export type ExtractedProcedure = {
+    procedure: ShortText;
+    notes?: NonEmptyText;
+};
+
+/**
+ * ExtractedVaccination
+ */
+export type ExtractedVaccination = {
+    vaccine: NonEmptyText;
+    /**
+     * Nextdueat
+     */
+    nextDueAt?: string;
+};
+
+/**
+ * ExtractedVisit
+ */
+export type ExtractedVisit = {
+    diagnosis: NonEmptyText;
+    /**
+     * Medications
+     */
+    medications: Array<ExtractedMedication>;
+    /**
+     * Followupat
+     */
+    followUpAt?: string;
+};
+
+/**
+ * ExtractedWeight
+ */
+export type ExtractedWeight = {
+    /**
+     * Kg
+     */
+    kg: number;
+};
+
+/**
  * Factor
  */
 export type Factor = {
@@ -153,6 +211,11 @@ export type Factor = {
      * Contribution
      */
     contribution: number;
+};
+
+export type FieldError = {
+    path: string;
+    message: string;
 };
 
 /**
@@ -228,23 +291,6 @@ export type ForecastResponse = {
 };
 
 /**
- * HealthResponse
- */
-export type HealthResponse = {
-    status: ServiceStatus;
-    database: DatabaseStatus;
-    kafka: KafkaHealth;
-    /**
-     * Modeltrained
-     */
-    modelTrained: boolean;
-    /**
-     * Outboxpending
-     */
-    outboxPending: number | null;
-};
-
-/**
  * ImagingCandidate
  */
 export type ImagingCandidate = {
@@ -256,16 +302,7 @@ export type ImagingCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: ImagingData;
-};
-
-/**
- * ImagingData
- */
-export type ImagingData = {
-    modality: ImagingModality;
-    region: ShortText;
-    findings: NonEmptyText;
+    data: ExtractedImaging;
 };
 
 export const ImagingModality = {
@@ -279,32 +316,6 @@ export const ImagingModality = {
 export type ImagingModality = typeof ImagingModality[keyof typeof ImagingModality];
 
 /**
- * KafkaHealth
- */
-export type KafkaHealth = {
-    /**
-     * State
-     */
-    state: string;
-    /**
-     * Lasterror
-     */
-    lastError: string | null;
-    /**
-     * Processed
-     */
-    processed: number;
-    /**
-     * Skipped
-     */
-    skipped: number;
-    /**
-     * Duplicates
-     */
-    duplicates: number;
-};
-
-/**
  * LabCandidate
  */
 export type LabCandidate = {
@@ -316,18 +327,7 @@ export type LabCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: LabData;
-};
-
-/**
- * LabData
- */
-export type LabData = {
-    test: ShortText;
-    result: ShortText;
-    unit?: ShortText;
-    referenceRange?: ShortText;
-    flag?: LabFlag;
+    data: ExtractedLab;
 };
 
 export const LabFlag = {
@@ -372,19 +372,7 @@ export type MedicationCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: MedicationData;
-};
-
-/**
- * MedicationData
- */
-export type MedicationData = {
-    name: NonEmptyText;
-    dosage: NonEmptyText;
-    /**
-     * Durationdays
-     */
-    durationDays?: number;
+    data: ExtractedMedication;
 };
 
 /**
@@ -475,14 +463,16 @@ export type NoteCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: NoteData;
+    data: ExtractedNote;
 };
 
-/**
- * NoteData
- */
-export type NoteData = {
-    text: NonEmptyText;
+export type ProblemDetails = {
+    type: string;
+    title: string;
+    status: number;
+    detail: string;
+    code: string;
+    errors?: Array<FieldError>;
 };
 
 /**
@@ -497,15 +487,7 @@ export type ProcedureCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: ProcedureData;
-};
-
-/**
- * ProcedureData
- */
-export type ProcedureData = {
-    procedure: ShortText;
-    notes?: NonEmptyText;
+    data: ExtractedProcedure;
 };
 
 /**
@@ -586,14 +568,6 @@ export const RiskLevel = {
 
 export type RiskLevel = typeof RiskLevel[keyof typeof RiskLevel];
 
-export const ServiceStatus = {
-    OK: 'ok',
-    DEGRADED: 'degraded',
-    DOWN: 'down'
-} as const;
-
-export type ServiceStatus = typeof ServiceStatus[keyof typeof ServiceStatus];
-
 export type ShortText = string;
 
 /**
@@ -608,18 +582,7 @@ export type VaccinationCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: VaccinationData;
-};
-
-/**
- * VaccinationData
- */
-export type VaccinationData = {
-    vaccine: NonEmptyText;
-    /**
-     * Nextdueat
-     */
-    nextDueAt?: string;
+    data: ExtractedVaccination;
 };
 
 /**
@@ -634,22 +597,7 @@ export type VisitCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: VisitData;
-};
-
-/**
- * VisitData
- */
-export type VisitData = {
-    diagnosis: NonEmptyText;
-    /**
-     * Medications
-     */
-    medications: Array<MedicationData>;
-    /**
-     * Followupat
-     */
-    followUpAt?: string;
+    data: ExtractedVisit;
 };
 
 /**
@@ -750,17 +698,7 @@ export type WeightCandidate = {
      * Occurredat
      */
     occurredAt: string;
-    data: WeightData;
-};
-
-/**
- * WeightData
- */
-export type WeightData = {
-    /**
-     * Kg
-     */
-    kg: number;
+    data: ExtractedWeight;
 };
 
 /**
@@ -836,22 +774,6 @@ export const WeightVerdict = {
 
 export type WeightVerdict = typeof WeightVerdict[keyof typeof WeightVerdict];
 
-export type GetHealthData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/insights/health';
-};
-
-export type GetHealthResponses = {
-    /**
-     * Successful Response
-     */
-    200: HealthResponse;
-};
-
-export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
-
 export type ListAppointmentRisksData = {
     body?: never;
     path?: never;
@@ -868,21 +790,21 @@ export type ListAppointmentRisksData = {
 
 export type ListAppointmentRisksErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type ListAppointmentRisksError = ListAppointmentRisksErrors[keyof ListAppointmentRisksErrors];
@@ -912,25 +834,25 @@ export type GetPetWeightTrendData = {
 
 export type GetPetWeightTrendErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetPetWeightTrendError = GetPetWeightTrendErrors[keyof GetPetWeightTrendErrors];
@@ -958,25 +880,25 @@ export type GetClinicForecastData = {
 
 export type GetClinicForecastErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetClinicForecastError = GetClinicForecastErrors[keyof GetClinicForecastErrors];
@@ -1004,25 +926,25 @@ export type GetClinicNoShowStatsData = {
 
 export type GetClinicNoShowStatsErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetClinicNoShowStatsError = GetClinicNoShowStatsErrors[keyof GetClinicNoShowStatsErrors];
@@ -1050,25 +972,25 @@ export type GetClinicRetentionData = {
 
 export type GetClinicRetentionErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetClinicRetentionError = GetClinicRetentionErrors[keyof GetClinicRetentionErrors];
@@ -1096,25 +1018,25 @@ export type GetClinicWeeklyAnomaliesData = {
 
 export type GetClinicWeeklyAnomaliesErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * NOT_FOUND
+     * Not Found
      */
-    404: ErrorBody;
+    404: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetClinicWeeklyAnomaliesError = GetClinicWeeklyAnomaliesErrors[keyof GetClinicWeeklyAnomaliesErrors];
@@ -1137,17 +1059,17 @@ export type GetModelMetadataData = {
 
 export type GetModelMetadataErrors = {
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * SERVICE_UNAVAILABLE
+     * Service Unavailable
      */
-    503: ErrorBody;
+    503: ProblemDetails;
 };
 
 export type GetModelMetadataError = GetModelMetadataErrors[keyof GetModelMetadataErrors];
@@ -1170,37 +1092,37 @@ export type ExtractRecordsData = {
 
 export type ExtractRecordsErrors = {
     /**
-     * VALIDATION_ERROR
+     * Bad Request
      */
-    400: ErrorBody;
+    400: ProblemDetails;
     /**
-     * UNAUTHORIZED
+     * Unauthorized
      */
-    401: ErrorBody;
+    401: ProblemDetails;
     /**
-     * FORBIDDEN
+     * Forbidden
      */
-    403: ErrorBody;
+    403: ProblemDetails;
     /**
-     * LENGTH_REQUIRED
+     * Length Required
      */
-    411: ErrorBody;
+    411: ProblemDetails;
     /**
-     * PAYLOAD_TOO_LARGE
+     * Request Entity Too Large
      */
-    413: ErrorBody;
+    413: ProblemDetails;
     /**
-     * UNSUPPORTED_MEDIA_TYPE
+     * Unsupported Media Type
      */
-    415: ErrorBody;
+    415: ProblemDetails;
     /**
-     * UNPROCESSABLE
+     * Unprocessable Entity
      */
-    422: ErrorBody;
+    422: ProblemDetails;
     /**
-     * UPSTREAM_ERROR
+     * Bad Gateway
      */
-    502: ErrorBody;
+    502: ProblemDetails;
 };
 
 export type ExtractRecordsError = ExtractRecordsErrors[keyof ExtractRecordsErrors];

@@ -50,7 +50,7 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         });
         duplicate.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var problem = await duplicate.Content.ReadFromJsonAsync<JsonElement>();
-        problem.GetProperty("errors").TryGetProperty("items.code", out _).ShouldBeTrue();
+        problem.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("path").GetString()).ShouldContain("items.code");
 
         (await _client.StatusOfAsync(HttpMethod.Put, "/api/billing/price-list", TestTokens.Vet(clinic), new { })).ShouldBe(HttpStatusCode.BadRequest);
         (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/price-list", TestTokens.Owner(clinic))).ShouldBe(HttpStatusCode.Forbidden);
@@ -114,7 +114,7 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         paths.TryGetProperty("/api/billing/invoices", out _).ShouldBeTrue();
         paths.TryGetProperty("/api/billing/invoices/{id}/pay", out _).ShouldBeTrue();
         paths.TryGetProperty("/api/billing/price-list", out _).ShouldBeTrue();
-        document.GetProperty("components").GetProperty("securitySchemes").TryGetProperty("Bearer", out _).ShouldBeTrue();
+        document.GetProperty("components").GetProperty("securitySchemes").TryGetProperty("bearerAuth", out _).ShouldBeTrue();
     }
 
     [Fact]

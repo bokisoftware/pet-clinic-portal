@@ -444,10 +444,6 @@ export type CreateStaffMemberBody = {
     isManager?: boolean;
 };
 
-export const DatabaseHealth = { OK: 'ok', FAIL: 'fail' } as const;
-
-export type DatabaseHealth = typeof DatabaseHealth[keyof typeof DatabaseHealth];
-
 export const DateOrder = {
     DMY: 'dmy',
     MDY: 'mdy',
@@ -540,14 +536,6 @@ export type DueVaccination = {
     overdue: boolean;
 };
 
-export type ErrorResponse = {
-    error: {
-        code: string;
-        message: string;
-        details?: Array<FieldError>;
-    };
-};
-
 export type FieldError = {
     path: string;
     message: string;
@@ -555,11 +543,6 @@ export type FieldError = {
 
 export type FileUpload = {
     file: Blob | File;
-};
-
-export type Health = {
-    status: 'ok';
-    db: DatabaseHealth;
 };
 
 export type HomeCareDraft = {
@@ -917,6 +900,15 @@ export type PreferencesPatch = {
     timeZone?: string | null;
     dateOrder?: DateOrder | null;
     hourCycle?: HourCycle | null;
+};
+
+export type ProblemDetails = {
+    type: string;
+    title: string;
+    status: number;
+    detail: string;
+    code: string;
+    errors?: Array<FieldError>;
 };
 
 export type ProcedureData = {
@@ -1338,22 +1330,6 @@ export const WrittenBy = { MODEL: 'model', RULES: 'rules' } as const;
 
 export type WrittenBy = typeof WrittenBy[keyof typeof WrittenBy];
 
-export type GetHealthData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/health';
-};
-
-export type GetHealthResponses = {
-    /**
-     * Default Response
-     */
-    200: Health;
-};
-
-export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
-
 export type GetDemoConfigData = {
     body?: never;
     path?: never;
@@ -1395,21 +1371,21 @@ export type StartDemoData = {
 
 export type StartDemoErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    429: ErrorResponse;
+    429: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    503: ErrorResponse;
+    503: ProblemDetails;
 };
 
 export type StartDemoError = StartDemoErrors[keyof StartDemoErrors];
@@ -1432,17 +1408,17 @@ export type SwitchDemoRoleData = {
 
 export type SwitchDemoRoleErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type SwitchDemoRoleError = SwitchDemoRoleErrors[keyof SwitchDemoRoleErrors];
@@ -1465,13 +1441,13 @@ export type EndDemoData = {
 
 export type EndDemoErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type EndDemoError = EndDemoErrors[keyof EndDemoErrors];
@@ -1494,13 +1470,13 @@ export type GetDemoSessionData = {
 
 export type GetDemoSessionErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type GetDemoSessionError = GetDemoSessionErrors[keyof GetDemoSessionErrors];
@@ -1523,13 +1499,13 @@ export type GetDemoScenarioProgressData = {
 
 export type GetDemoScenarioProgressErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type GetDemoScenarioProgressError = GetDemoScenarioProgressErrors[keyof GetDemoScenarioProgressErrors];
@@ -1552,13 +1528,13 @@ export type ListDemoEventsData = {
 
 export type ListDemoEventsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListDemoEventsError = ListDemoEventsErrors[keyof ListDemoEventsErrors];
@@ -1583,17 +1559,17 @@ export type SaveDemoTutorialData = {
 
 export type SaveDemoTutorialErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type SaveDemoTutorialError = SaveDemoTutorialErrors[keyof SaveDemoTutorialErrors];
@@ -1632,13 +1608,13 @@ export type RegisterOwnerData = {
 
 export type RegisterOwnerErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type RegisterOwnerError = RegisterOwnerErrors[keyof RegisterOwnerErrors];
@@ -1661,17 +1637,17 @@ export type SignUpClinicData = {
 
 export type SignUpClinicErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    429: ErrorResponse;
+    429: ProblemDetails;
 };
 
 export type SignUpClinicError = SignUpClinicErrors[keyof SignUpClinicErrors];
@@ -1694,9 +1670,9 @@ export type ActivateAccountData = {
 
 export type ActivateAccountErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
 };
 
 export type ActivateAccountError = ActivateAccountErrors[keyof ActivateAccountErrors];
@@ -1719,17 +1695,17 @@ export type SwitchRoleData = {
 
 export type SwitchRoleErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type SwitchRoleError = SwitchRoleErrors[keyof SwitchRoleErrors];
@@ -1752,13 +1728,13 @@ export type LogInData = {
 
 export type LogInErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type LogInError = LogInErrors[keyof LogInErrors];
@@ -1781,9 +1757,9 @@ export type RefreshSessionData = {
 
 export type RefreshSessionErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type RefreshSessionError = RefreshSessionErrors[keyof RefreshSessionErrors];
@@ -1826,9 +1802,9 @@ export type GetMeData = {
 
 export type GetMeErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type GetMeError = GetMeErrors[keyof GetMeErrors];
@@ -1851,13 +1827,13 @@ export type UpdateMeData = {
 
 export type UpdateMeErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type UpdateMeError = UpdateMeErrors[keyof UpdateMeErrors];
@@ -1880,13 +1856,13 @@ export type ChangePasswordData = {
 
 export type ChangePasswordErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordErrors];
@@ -1909,21 +1885,21 @@ export type CreateClinicData = {
 
 export type CreateClinicErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CreateClinicError = CreateClinicErrors[keyof CreateClinicErrors];
@@ -1948,9 +1924,9 @@ export type GetClinicData = {
 
 export type GetClinicErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetClinicError = GetClinicErrors[keyof GetClinicErrors];
@@ -1975,25 +1951,25 @@ export type UpdateClinicData = {
 
 export type UpdateClinicErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type UpdateClinicError = UpdateClinicErrors[keyof UpdateClinicErrors];
@@ -2018,17 +1994,17 @@ export type DeactivateClinicData = {
 
 export type DeactivateClinicErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type DeactivateClinicError = DeactivateClinicErrors[keyof DeactivateClinicErrors];
@@ -2053,9 +2029,9 @@ export type ListClinicStaffData = {
 
 export type ListClinicStaffErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type ListClinicStaffError = ListClinicStaffErrors[keyof ListClinicStaffErrors];
@@ -2080,25 +2056,25 @@ export type CreateStaffMemberData = {
 
 export type CreateStaffMemberErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CreateStaffMemberError = CreateStaffMemberErrors[keyof CreateStaffMemberErrors];
@@ -2123,17 +2099,17 @@ export type ListClinicTeamData = {
 
 export type ListClinicTeamErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type ListClinicTeamError = ListClinicTeamErrors[keyof ListClinicTeamErrors];
@@ -2159,21 +2135,21 @@ export type UpdateStaffMemberData = {
 
 export type UpdateStaffMemberErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type UpdateStaffMemberError = UpdateStaffMemberErrors[keyof UpdateStaffMemberErrors];
@@ -2199,17 +2175,17 @@ export type DeactivateStaffMemberData = {
 
 export type DeactivateStaffMemberErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type DeactivateStaffMemberError = DeactivateStaffMemberErrors[keyof DeactivateStaffMemberErrors];
@@ -2238,13 +2214,13 @@ export type GetAvailabilityData = {
 
 export type GetAvailabilityErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetAvailabilityError = GetAvailabilityErrors[keyof GetAvailabilityErrors];
@@ -2272,17 +2248,17 @@ export type ListClientsData = {
 
 export type ListClientsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListClientsError = ListClientsErrors[keyof ListClientsErrors];
@@ -2305,21 +2281,21 @@ export type AddClientData = {
 
 export type AddClientErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type AddClientError = AddClientErrors[keyof AddClientErrors];
@@ -2344,21 +2320,21 @@ export type CreateClientInviteData = {
 
 export type CreateClientInviteErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CreateClientInviteError = CreateClientInviteErrors[keyof CreateClientInviteErrors];
@@ -2385,17 +2361,17 @@ export type SearchMedicationsData = {
 
 export type SearchMedicationsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type SearchMedicationsError = SearchMedicationsErrors[keyof SearchMedicationsErrors];
@@ -2422,13 +2398,13 @@ export type ListConversationsData = {
 
 export type ListConversationsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListConversationsError = ListConversationsErrors[keyof ListConversationsErrors];
@@ -2451,17 +2427,17 @@ export type StartConversationData = {
 
 export type StartConversationErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type StartConversationError = StartConversationErrors[keyof StartConversationErrors];
@@ -2484,13 +2460,13 @@ export type GetUnreadConversationCountData = {
 
 export type GetUnreadConversationCountErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type GetUnreadConversationCountError = GetUnreadConversationCountErrors[keyof GetUnreadConversationCountErrors];
@@ -2515,17 +2491,17 @@ export type GetConversationData = {
 
 export type GetConversationErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetConversationError = GetConversationErrors[keyof GetConversationErrors];
@@ -2550,21 +2526,21 @@ export type UpdateConversationData = {
 
 export type UpdateConversationErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type UpdateConversationError = UpdateConversationErrors[keyof UpdateConversationErrors];
@@ -2589,21 +2565,21 @@ export type SendMessageData = {
 
 export type SendMessageErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type SendMessageError = SendMessageErrors[keyof SendMessageErrors];
@@ -2628,21 +2604,21 @@ export type SendImageData = {
 
 export type SendImageErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type SendImageError = SendImageErrors[keyof SendImageErrors];
@@ -2668,17 +2644,17 @@ export type GetMessageAttachmentData = {
 
 export type GetMessageAttachmentErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetMessageAttachmentError = GetMessageAttachmentErrors[keyof GetMessageAttachmentErrors];
@@ -2703,17 +2679,17 @@ export type MarkConversationReadData = {
 
 export type MarkConversationReadErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type MarkConversationReadError = MarkConversationReadErrors[keyof MarkConversationReadErrors];
@@ -2738,21 +2714,21 @@ export type DraftConversationReplyData = {
 
 export type DraftConversationReplyErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type DraftConversationReplyError = DraftConversationReplyErrors[keyof DraftConversationReplyErrors];
@@ -2777,21 +2753,21 @@ export type SuggestQuickRepliesData = {
 
 export type SuggestQuickRepliesErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type SuggestQuickRepliesError = SuggestQuickRepliesErrors[keyof SuggestQuickRepliesErrors];
@@ -2814,21 +2790,21 @@ export type SelectCampaignAudienceData = {
 
 export type SelectCampaignAudienceErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type SelectCampaignAudienceError = SelectCampaignAudienceErrors[keyof SelectCampaignAudienceErrors];
@@ -2853,17 +2829,17 @@ export type GetUserContactData = {
 
 export type GetUserContactErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetUserContactError = GetUserContactErrors[keyof GetUserContactErrors];
@@ -2888,17 +2864,17 @@ export type GetReportDataData = {
 
 export type GetReportDataErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetReportDataError = GetReportDataErrors[keyof GetReportDataErrors];
@@ -2921,13 +2897,13 @@ export type ListPetsData = {
 
 export type ListPetsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListPetsError = ListPetsErrors[keyof ListPetsErrors];
@@ -2950,21 +2926,21 @@ export type CreatePetData = {
 
 export type CreatePetErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CreatePetError = CreatePetErrors[keyof CreatePetErrors];
@@ -2989,17 +2965,17 @@ export type ArchivePetData = {
 
 export type ArchivePetErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type ArchivePetError = ArchivePetErrors[keyof ArchivePetErrors];
@@ -3024,17 +3000,17 @@ export type GetPetData = {
 
 export type GetPetErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetPetError = GetPetErrors[keyof GetPetErrors];
@@ -3059,25 +3035,25 @@ export type UpdatePetData = {
 
 export type UpdatePetErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type UpdatePetError = UpdatePetErrors[keyof UpdatePetErrors];
@@ -3102,17 +3078,17 @@ export type RemovePetPhotoData = {
 
 export type RemovePetPhotoErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type RemovePetPhotoError = RemovePetPhotoErrors[keyof RemovePetPhotoErrors];
@@ -3137,17 +3113,17 @@ export type GetPetPhotoData = {
 
 export type GetPetPhotoErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetPetPhotoError = GetPetPhotoErrors[keyof GetPetPhotoErrors];
@@ -3172,25 +3148,25 @@ export type ReplacePetPhotoData = {
 
 export type ReplacePetPhotoErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    413: ErrorResponse;
+    413: ProblemDetails;
 };
 
 export type ReplacePetPhotoError = ReplacePetPhotoErrors[keyof ReplacePetPhotoErrors];
@@ -3215,21 +3191,21 @@ export type GetPatientSynopsisData = {
 
 export type GetPatientSynopsisErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type GetPatientSynopsisError = GetPatientSynopsisErrors[keyof GetPatientSynopsisErrors];
@@ -3258,17 +3234,17 @@ export type ListPatientsData = {
 
 export type ListPatientsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListPatientsError = ListPatientsErrors[keyof ListPatientsErrors];
@@ -3291,21 +3267,21 @@ export type CreatePatientData = {
 
 export type CreatePatientErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CreatePatientError = CreatePatientErrors[keyof CreatePatientErrors];
@@ -3335,21 +3311,21 @@ export type GetPatientData = {
 
 export type GetPatientErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetPatientError = GetPatientErrors[keyof GetPatientErrors];
@@ -3379,21 +3355,21 @@ export type GetPatientPhotoData = {
 
 export type GetPatientPhotoErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetPatientPhotoError = GetPatientPhotoErrors[keyof GetPatientPhotoErrors];
@@ -3423,25 +3399,25 @@ export type ReplacePatientPhotoData = {
 
 export type ReplacePatientPhotoErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    413: ErrorResponse;
+    413: ProblemDetails;
 };
 
 export type ReplacePatientPhotoError = ReplacePatientPhotoErrors[keyof ReplacePatientPhotoErrors];
@@ -3471,21 +3447,21 @@ export type ListPetRecordsData = {
 
 export type ListPetRecordsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type ListPetRecordsError = ListPetRecordsErrors[keyof ListPetRecordsErrors];
@@ -3510,21 +3486,21 @@ export type CreateRecordData = {
 
 export type CreateRecordErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type CreateRecordError = CreateRecordErrors[keyof CreateRecordErrors];
@@ -3549,25 +3525,25 @@ export type StructureVisitNotesData = {
 
 export type StructureVisitNotesErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type StructureVisitNotesError = StructureVisitNotesErrors[keyof StructureVisitNotesErrors];
@@ -3592,25 +3568,25 @@ export type RefineNotesData = {
 
 export type RefineNotesErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type RefineNotesError = RefineNotesErrors[keyof RefineNotesErrors];
@@ -3641,25 +3617,25 @@ export type GetRecordExplanationData = {
 
 export type GetRecordExplanationErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type GetRecordExplanationError = GetRecordExplanationErrors[keyof GetRecordExplanationErrors];
@@ -3689,21 +3665,21 @@ export type GetRecordData = {
 
 export type GetRecordErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetRecordError = GetRecordErrors[keyof GetRecordErrors];
@@ -3728,17 +3704,17 @@ export type GetAppointmentBriefData = {
 
 export type GetAppointmentBriefErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetAppointmentBriefError = GetAppointmentBriefErrors[keyof GetAppointmentBriefErrors];
@@ -3763,21 +3739,21 @@ export type GetAppointmentSynopsisData = {
 
 export type GetAppointmentSynopsisErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type GetAppointmentSynopsisError = GetAppointmentSynopsisErrors[keyof GetAppointmentSynopsisErrors];
@@ -3802,25 +3778,25 @@ export type DraftHomeCareData = {
 
 export type DraftHomeCareErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type DraftHomeCareError = DraftHomeCareErrors[keyof DraftHomeCareErrors];
@@ -3845,21 +3821,21 @@ export type GetAppointmentPrepData = {
 
 export type GetAppointmentPrepErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type GetAppointmentPrepError = GetAppointmentPrepErrors[keyof GetAppointmentPrepErrors];
@@ -3892,17 +3868,17 @@ export type ListAppointmentsData = {
 
 export type ListAppointmentsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListAppointmentsError = ListAppointmentsErrors[keyof ListAppointmentsErrors];
@@ -3925,25 +3901,25 @@ export type CreateAppointmentData = {
 
 export type CreateAppointmentErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CreateAppointmentError = CreateAppointmentErrors[keyof CreateAppointmentErrors];
@@ -3973,21 +3949,21 @@ export type GetAppointmentData = {
 
 export type GetAppointmentErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetAppointmentError = GetAppointmentErrors[keyof GetAppointmentErrors];
@@ -4017,25 +3993,25 @@ export type ConfirmAppointmentData = {
 
 export type ConfirmAppointmentErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type ConfirmAppointmentError = ConfirmAppointmentErrors[keyof ConfirmAppointmentErrors];
@@ -4065,25 +4041,25 @@ export type CancelAppointmentData = {
 
 export type CancelAppointmentErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CancelAppointmentError = CancelAppointmentErrors[keyof CancelAppointmentErrors];
@@ -4108,21 +4084,21 @@ export type CompleteAppointmentData = {
 
 export type CompleteAppointmentErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type CompleteAppointmentError = CompleteAppointmentErrors[keyof CompleteAppointmentErrors];
@@ -4152,25 +4128,25 @@ export type MarkAppointmentNoShowData = {
 
 export type MarkAppointmentNoShowErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type MarkAppointmentNoShowError = MarkAppointmentNoShowErrors[keyof MarkAppointmentNoShowErrors];
@@ -4197,13 +4173,13 @@ export type ListNotificationsData = {
 
 export type ListNotificationsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type ListNotificationsError = ListNotificationsErrors[keyof ListNotificationsErrors];
@@ -4226,9 +4202,9 @@ export type GetUnreadNotificationCountData = {
 
 export type GetUnreadNotificationCountErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type GetUnreadNotificationCountError = GetUnreadNotificationCountErrors[keyof GetUnreadNotificationCountErrors];
@@ -4251,9 +4227,9 @@ export type MarkAllNotificationsReadData = {
 
 export type MarkAllNotificationsReadErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
 };
 
 export type MarkAllNotificationsReadError = MarkAllNotificationsReadErrors[keyof MarkAllNotificationsReadErrors];
@@ -4278,17 +4254,17 @@ export type MarkNotificationReadData = {
 
 export type MarkNotificationReadErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type MarkNotificationReadError = MarkNotificationReadErrors[keyof MarkNotificationReadErrors];
@@ -4311,13 +4287,13 @@ export type ListAdministratorsData = {
 
 export type ListAdministratorsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListAdministratorsError = ListAdministratorsErrors[keyof ListAdministratorsErrors];
@@ -4340,21 +4316,21 @@ export type AddAdministratorData = {
 
 export type AddAdministratorErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type AddAdministratorError = AddAdministratorErrors[keyof AddAdministratorErrors];
@@ -4379,21 +4355,21 @@ export type RemoveAdministratorData = {
 
 export type RemoveAdministratorErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    409: ErrorResponse;
+    409: ProblemDetails;
 };
 
 export type RemoveAdministratorError = RemoveAdministratorErrors[keyof RemoveAdministratorErrors];
@@ -4420,17 +4396,17 @@ export type GetClinicBriefingData = {
 
 export type GetClinicBriefingErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetClinicBriefingError = GetClinicBriefingErrors[keyof GetClinicBriefingErrors];
@@ -4453,13 +4429,13 @@ export type ListAllClinicsData = {
 
 export type ListAllClinicsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListAllClinicsError = ListAllClinicsErrors[keyof ListAllClinicsErrors];
@@ -4482,13 +4458,13 @@ export type ListKnowledgeArticlesData = {
 
 export type ListKnowledgeArticlesErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListKnowledgeArticlesError = ListKnowledgeArticlesErrors[keyof ListKnowledgeArticlesErrors];
@@ -4511,21 +4487,21 @@ export type CreateKnowledgeArticleData = {
 
 export type CreateKnowledgeArticleErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type CreateKnowledgeArticleError = CreateKnowledgeArticleErrors[keyof CreateKnowledgeArticleErrors];
@@ -4548,21 +4524,21 @@ export type DraftKnowledgeArticleData = {
 
 export type DraftKnowledgeArticleErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type DraftKnowledgeArticleError = DraftKnowledgeArticleErrors[keyof DraftKnowledgeArticleErrors];
@@ -4585,21 +4561,21 @@ export type AskClinicDataData = {
 
 export type AskClinicDataErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type AskClinicDataError = AskClinicDataErrors[keyof AskClinicDataErrors];
@@ -4624,25 +4600,25 @@ export type UpdateKnowledgeArticleData = {
 
 export type UpdateKnowledgeArticleErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type UpdateKnowledgeArticleError = UpdateKnowledgeArticleErrors[keyof UpdateKnowledgeArticleErrors];
@@ -4674,17 +4650,17 @@ export type GetAnalyticsDashboardData = {
 
 export type GetAnalyticsDashboardErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type GetAnalyticsDashboardError = GetAnalyticsDashboardErrors[keyof GetAnalyticsDashboardErrors];
@@ -4717,17 +4693,17 @@ export type GetAnalyticsInsightsData = {
 
 export type GetAnalyticsInsightsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type GetAnalyticsInsightsError = GetAnalyticsInsightsErrors[keyof GetAnalyticsInsightsErrors];
@@ -4752,29 +4728,29 @@ export type AskAssistantData = {
 
 export type AskAssistantErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    429: ErrorResponse;
+    429: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type AskAssistantError = AskAssistantErrors[keyof AskAssistantErrors];
@@ -4799,17 +4775,17 @@ export type ListAssistantConversationsData = {
 
 export type ListAssistantConversationsErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
 };
 
 export type ListAssistantConversationsError = ListAssistantConversationsErrors[keyof ListAssistantConversationsErrors];
@@ -4834,21 +4810,21 @@ export type DeleteAssistantConversationData = {
 
 export type DeleteAssistantConversationErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type DeleteAssistantConversationError = DeleteAssistantConversationErrors[keyof DeleteAssistantConversationErrors];
@@ -4873,21 +4849,21 @@ export type GetAssistantConversationData = {
 
 export type GetAssistantConversationErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
 };
 
 export type GetAssistantConversationError = GetAssistantConversationErrors[keyof GetAssistantConversationErrors];
@@ -4910,25 +4886,25 @@ export type DraftCampaignData = {
 
 export type DraftCampaignErrors = {
     /**
-     * Default Response
+     * Problem
      */
-    400: ErrorResponse;
+    400: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    401: ErrorResponse;
+    401: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    403: ErrorResponse;
+    403: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    404: ErrorResponse;
+    404: ProblemDetails;
     /**
-     * Default Response
+     * Problem
      */
-    502: ErrorResponse;
+    502: ProblemDetails;
 };
 
 export type DraftCampaignError = DraftCampaignErrors[keyof DraftCampaignErrors];

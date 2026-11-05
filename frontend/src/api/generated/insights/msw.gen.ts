@@ -3,39 +3,12 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, ExtractRecordsData, ExtractRecordsResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetHealthResponses, GetModelMetadataResponses, GetPetWeightTrendResponses, ListAppointmentRisksResponses } from './types.gen';
+import type { ClientOptions, ExtractRecordsData, ExtractRecordsResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetModelMetadataResponses, GetPetWeightTrendResponses, ListAppointmentRisksResponses } from './types.gen';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
     baseUrl?: ClientOptions['baseUrl'];
     responseFallback?: 'error' | 'passthrough';
 };
-
-export type HandleGetHealthResponse = {
-    body: GetHealthResponses[200];
-    status?: 200;
-};
-
-/**
- * Handler for the `GET /api/insights/health` operation.
- */
-export function handleGetHealth(response?: HandleGetHealthResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.get<never, never>(`${options?.baseUrl ?? '*'}/api/insights/health`, info => {
-        if (typeof response === 'function') {
-            return response(info);
-        }
-        const body = response?.body;
-        if (body !== undefined) {
-            return HttpResponse.json(body, { status: response?.status ?? 200 });
-        }
-        if (options?.responseFallback === 'passthrough') {
-            return;
-        }
-        return new Response('Not Implemented', {
-            status: 501,
-            statusText: 'Not Implemented'
-        });
-    }, options);
-}
 
 export type HandleListAppointmentRisksResponse = {
     body: ListAppointmentRisksResponses[200];
@@ -275,10 +248,6 @@ export function handleExtractRecords(response?: HandleExtractRecordsResponse | H
 
 export type MswHandlerFactories = {
     /**
-     * Handler for the `GET /api/insights/health` operation.
-     */
-    getHealth: typeof handleGetHealth;
-    /**
      * Handler for the `GET /api/insights/appointments/risk` operation.
      */
     listAppointmentRisks: typeof handleListAppointmentRisks;
@@ -327,7 +296,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
         return (response, options) => handler(response, { ...config, ...options });
     }
     const pick: CreateMswHandlersResult['pick'] = {
-        getHealth: wrap(handleGetHealth),
         listAppointmentRisks: wrap(handleListAppointmentRisks),
         getPetWeightTrend: wrap(handleGetPetWeightTrend),
         getClinicForecast: wrap(handleGetClinicForecast),
@@ -354,7 +322,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
             invoke(pick.getClinicWeeklyAnomalies, overrides.getClinicWeeklyAnomalies),
             invoke(pick.listAppointmentRisks, overrides.listAppointmentRisks),
             invoke(pick.extractRecords, overrides.extractRecords),
-            invoke(pick.getHealth, overrides.getHealth),
             invoke(pick.getModelMetadata, overrides.getModelMetadata)
         ];
     };

@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { AllergyCandidate, AllergyData, AllergySeverity, AnomalyDirection, AnomalyMetric, AppointmentRisk, BodyExtractRecords, DailyCountOut, DatabaseStatus, ErrorBody, ErrorDetail, ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, ExtractResponse, Factor, ForecastDayOut, ForecastResponse, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetHealthResponse, GetModelMetadataErrors, GetModelMetadataResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, HealthResponse, ImagingCandidate, ImagingData, ImagingModality, KafkaHealth, LabCandidate, LabData, LabFlag, LapsedClientOut, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses, MedicationCandidate, MedicationData, ModelResponse, NonEmptyText, NoShowStatsResponse, NoteCandidate, NoteData, ProcedureCandidate, ProcedureData, RateBucketOut, RecordCandidate, RetentionResponse, RiskFallback, RiskLevel, ServiceStatus, ShortText, VaccinationCandidate, VaccinationData, VisitCandidate, VisitData, WeekCountsOut, WeekdayAverageOut, WeeklyAnomaliesResponse, WeeklyFindingOut, WeightCandidate, WeightData, WeightPointOut, WeightTrendResponse, WeightVerdict } from '../types.gen';
+import type { AllergyCandidate, AllergySeverity, AnomalyDirection, AnomalyMetric, AppointmentRisk, BodyExtractRecords, DailyCountOut, ExtractedAllergy, ExtractedImaging, ExtractedLab, ExtractedMedication, ExtractedNote, ExtractedProcedure, ExtractedVaccination, ExtractedVisit, ExtractedWeight, ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, ExtractResponse, Factor, FieldError, ForecastDayOut, ForecastResponse, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetModelMetadataErrors, GetModelMetadataResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, ImagingCandidate, ImagingModality, LabCandidate, LabFlag, LapsedClientOut, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses, MedicationCandidate, ModelResponse, NonEmptyText, NoShowStatsResponse, NoteCandidate, ProblemDetails, ProcedureCandidate, RateBucketOut, RecordCandidate, RetentionResponse, RiskFallback, RiskLevel, ShortText, VaccinationCandidate, VisitCandidate, WeekCountsOut, WeekdayAverageOut, WeeklyAnomaliesResponse, WeeklyFindingOut, WeightCandidate, WeightPointOut, WeightTrendResponse, WeightVerdict } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -61,28 +61,26 @@ export const fakeDailyCountOut = (options?: Options): DailyCountOut => {
     };
 };
 
-export const fakeDatabaseStatus = (options?: Options): DatabaseStatus => {
-    const f = options?.faker ?? faker;
-    return f.helpers.arrayElement(['up', 'down']);
-};
-
-export const fakeErrorDetail = (options?: Options): ErrorDetail => {
+export const fakeExtractedWeight = (options?: Options): ExtractedWeight => {
     const f = options?.faker ?? faker;
     return {
-        code: f.string.sample(),
-        message: f.string.sample()
+        kg: f.number.float({ min: 0, max: 1000 })
     };
 };
-
-export const fakeErrorBody = (options?: Options): ErrorBody => ({
-    error: fakeErrorDetail(options)
-});
 
 export const fakeFactor = (options?: Options): Factor => {
     const f = options?.faker ?? faker;
     return {
         feature: f.string.sample(),
         contribution: f.number.float()
+    };
+};
+
+export const fakeFieldError = (options?: Options): FieldError => {
+    const f = options?.faker ?? faker;
+    return {
+        path: f.string.sample(),
+        message: f.string.sample()
     };
 };
 
@@ -109,17 +107,6 @@ export const fakeImagingModality = (options?: Options): ImagingModality => {
     ]);
 };
 
-export const fakeKafkaHealth = (options?: Options): KafkaHealth => {
-    const f = options?.faker ?? faker;
-    return {
-        state: f.location.state(),
-        lastError: f.datatype.boolean() ? f.string.sample() : null,
-        processed: f.number.int(),
-        skipped: f.number.int(),
-        duplicates: f.number.int()
-    };
-};
-
 export const fakeLabFlag = (options?: Options): LabFlag => {
     const f = options?.faker ?? faker;
     return f.helpers.arrayElement([
@@ -144,7 +131,7 @@ export const fakeNonEmptyText = (options?: Options): NonEmptyText => {
     return f.string.alpha({ length: { min: 1, max: 2000 } });
 };
 
-export const fakeMedicationData = (options?: Options): MedicationData => {
+export const fakeExtractedMedication = (options?: Options): ExtractedMedication => {
     const f = options?.faker ?? faker;
     return {
         name: fakeNonEmptyText(options),
@@ -153,25 +140,54 @@ export const fakeMedicationData = (options?: Options): MedicationData => {
     };
 };
 
+export const fakeExtractedNote = (options?: Options): ExtractedNote => ({
+    text: fakeNonEmptyText(options)
+});
+
+export const fakeExtractedVaccination = (options?: Options): ExtractedVaccination => {
+    const f = options?.faker ?? faker;
+    return {
+        vaccine: fakeNonEmptyText(options),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { nextDueAt: f.date.recent().toISOString().slice(0, 10) }
+    };
+};
+
+export const fakeExtractedVisit = (options?: Options): ExtractedVisit => {
+    const f = options?.faker ?? faker;
+    return {
+        diagnosis: fakeNonEmptyText(options),
+        medications: f.helpers.multiple(() => fakeExtractedMedication(options)),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { followUpAt: f.date.recent().toISOString().slice(0, 10) }
+    };
+};
+
 export const fakeMedicationCandidate = (options?: Options): MedicationCandidate => {
     const f = options?.faker ?? faker;
     return {
         kind: 'medication',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeMedicationData(options)
+        data: fakeExtractedMedication(options)
     };
 };
-
-export const fakeNoteData = (options?: Options): NoteData => ({
-    text: fakeNonEmptyText(options)
-});
 
 export const fakeNoteCandidate = (options?: Options): NoteCandidate => {
     const f = options?.faker ?? faker;
     return {
         kind: 'note',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeNoteData(options)
+        data: fakeExtractedNote(options)
+    };
+};
+
+export const fakeProblemDetails = (options?: Options): ProblemDetails => {
+    const f = options?.faker ?? faker;
+    return {
+        type: f.string.sample(),
+        title: f.lorem.words(),
+        status: f.number.int(),
+        detail: f.string.sample(),
+        code: f.string.sample(),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { errors: f.helpers.multiple(() => fakeFieldError(options)) }
     };
 };
 
@@ -246,32 +262,12 @@ export const fakeAppointmentRisk = (options?: Options): AppointmentRisk => {
     };
 };
 
-export const fakeServiceStatus = (options?: Options): ServiceStatus => {
-    const f = options?.faker ?? faker;
-    return f.helpers.arrayElement([
-        'ok',
-        'degraded',
-        'down'
-    ]);
-};
-
-export const fakeHealthResponse = (options?: Options): HealthResponse => {
-    const f = options?.faker ?? faker;
-    return {
-        status: fakeServiceStatus(options),
-        database: fakeDatabaseStatus(options),
-        kafka: fakeKafkaHealth(options),
-        modelTrained: f.datatype.boolean(),
-        outboxPending: f.datatype.boolean() ? f.number.int() : null
-    };
-};
-
 export const fakeShortText = (options?: Options): ShortText => {
     const f = options?.faker ?? faker;
     return f.string.alpha({ length: { min: 1, max: 200 } });
 };
 
-export const fakeAllergyData = (options?: Options): AllergyData => {
+export const fakeExtractedAllergy = (options?: Options): ExtractedAllergy => {
     const f = options?.faker ?? faker;
     return {
         substance: fakeShortText(options),
@@ -285,26 +281,17 @@ export const fakeAllergyCandidate = (options?: Options): AllergyCandidate => {
     return {
         kind: 'allergy',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeAllergyData(options)
+        data: fakeExtractedAllergy(options)
     };
 };
 
-export const fakeImagingData = (options?: Options): ImagingData => ({
+export const fakeExtractedImaging = (options?: Options): ExtractedImaging => ({
     modality: fakeImagingModality(options),
     region: fakeShortText(options),
     findings: fakeNonEmptyText(options)
 });
 
-export const fakeImagingCandidate = (options?: Options): ImagingCandidate => {
-    const f = options?.faker ?? faker;
-    return {
-        kind: 'imaging',
-        occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeImagingData(options)
-    };
-};
-
-export const fakeLabData = (options?: Options): LabData => {
+export const fakeExtractedLab = (options?: Options): ExtractedLab => {
     const f = options?.faker ?? faker;
     return {
         test: fakeShortText(options),
@@ -315,20 +302,29 @@ export const fakeLabData = (options?: Options): LabData => {
     };
 };
 
+export const fakeExtractedProcedure = (options?: Options): ExtractedProcedure => {
+    const f = options?.faker ?? faker;
+    return {
+        procedure: fakeShortText(options),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { notes: fakeNonEmptyText(options) }
+    };
+};
+
+export const fakeImagingCandidate = (options?: Options): ImagingCandidate => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'imaging',
+        occurredAt: f.date.recent().toISOString().slice(0, 10),
+        data: fakeExtractedImaging(options)
+    };
+};
+
 export const fakeLabCandidate = (options?: Options): LabCandidate => {
     const f = options?.faker ?? faker;
     return {
         kind: 'lab',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeLabData(options)
-    };
-};
-
-export const fakeProcedureData = (options?: Options): ProcedureData => {
-    const f = options?.faker ?? faker;
-    return {
-        procedure: fakeShortText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { notes: fakeNonEmptyText(options) }
+        data: fakeExtractedLab(options)
     };
 };
 
@@ -337,15 +333,7 @@ export const fakeProcedureCandidate = (options?: Options): ProcedureCandidate =>
     return {
         kind: 'procedure',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeProcedureData(options)
-    };
-};
-
-export const fakeVaccinationData = (options?: Options): VaccinationData => {
-    const f = options?.faker ?? faker;
-    return {
-        vaccine: fakeNonEmptyText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { nextDueAt: f.date.recent().toISOString().slice(0, 10) }
+        data: fakeExtractedProcedure(options)
     };
 };
 
@@ -354,16 +342,7 @@ export const fakeVaccinationCandidate = (options?: Options): VaccinationCandidat
     return {
         kind: 'vaccination',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeVaccinationData(options)
-    };
-};
-
-export const fakeVisitData = (options?: Options): VisitData => {
-    const f = options?.faker ?? faker;
-    return {
-        diagnosis: fakeNonEmptyText(options),
-        medications: f.helpers.multiple(() => fakeMedicationData(options)),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { followUpAt: f.date.recent().toISOString().slice(0, 10) }
+        data: fakeExtractedVaccination(options)
     };
 };
 
@@ -372,7 +351,7 @@ export const fakeVisitCandidate = (options?: Options): VisitCandidate => {
     return {
         kind: 'visit',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeVisitData(options)
+        data: fakeExtractedVisit(options)
     };
 };
 
@@ -432,19 +411,12 @@ export const fakeWeeklyAnomaliesResponse = (options?: Options): WeeklyAnomaliesR
     };
 };
 
-export const fakeWeightData = (options?: Options): WeightData => {
-    const f = options?.faker ?? faker;
-    return {
-        kg: f.number.float({ min: 0, max: 1000 })
-    };
-};
-
 export const fakeWeightCandidate = (options?: Options): WeightCandidate => {
     const f = options?.faker ?? faker;
     return {
         kind: 'weight',
         occurredAt: f.date.recent().toISOString().slice(0, 10),
-        data: fakeWeightData(options)
+        data: fakeExtractedWeight(options)
     };
 };
 
@@ -508,8 +480,6 @@ export const fakeWeightTrendResponse = (options?: Options): WeightTrendResponse 
     };
 };
 
-export const fakeGetHealthResponse = (options?: Options): GetHealthResponse => fakeHealthResponse(options);
-
 export const fakeListAppointmentRisksRequest = (options?: Options): Omit<ListAppointmentRisksData, 'url'> => {
     const f = options?.faker ?? faker;
     return {
@@ -524,13 +494,13 @@ export const fakeListAppointmentRisksResponse200 = (options?: Options): ListAppo
     return f.helpers.multiple(() => fakeAppointmentRisk(options));
 };
 
-export const fakeListAppointmentRisksResponse400 = (options?: Options): ListAppointmentRisksErrors[400] => fakeErrorBody(options);
+export const fakeListAppointmentRisksResponse400 = (options?: Options): ListAppointmentRisksErrors[400] => fakeProblemDetails(options);
 
-export const fakeListAppointmentRisksResponse401 = (options?: Options): ListAppointmentRisksErrors[401] => fakeErrorBody(options);
+export const fakeListAppointmentRisksResponse401 = (options?: Options): ListAppointmentRisksErrors[401] => fakeProblemDetails(options);
 
-export const fakeListAppointmentRisksResponse403 = (options?: Options): ListAppointmentRisksErrors[403] => fakeErrorBody(options);
+export const fakeListAppointmentRisksResponse403 = (options?: Options): ListAppointmentRisksErrors[403] => fakeProblemDetails(options);
 
-export const fakeListAppointmentRisksResponse503 = (options?: Options): ListAppointmentRisksErrors[503] => fakeErrorBody(options);
+export const fakeListAppointmentRisksResponse503 = (options?: Options): ListAppointmentRisksErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetPetWeightTrendRequest = (options?: Options): Omit<GetPetWeightTrendData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -543,15 +513,15 @@ export const fakeGetPetWeightTrendRequest = (options?: Options): Omit<GetPetWeig
 
 export const fakeGetPetWeightTrendResponse200 = (options?: Options): GetPetWeightTrendResponses[200] => fakeWeightTrendResponse(options);
 
-export const fakeGetPetWeightTrendResponse400 = (options?: Options): GetPetWeightTrendErrors[400] => fakeErrorBody(options);
+export const fakeGetPetWeightTrendResponse400 = (options?: Options): GetPetWeightTrendErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetPetWeightTrendResponse401 = (options?: Options): GetPetWeightTrendErrors[401] => fakeErrorBody(options);
+export const fakeGetPetWeightTrendResponse401 = (options?: Options): GetPetWeightTrendErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetPetWeightTrendResponse403 = (options?: Options): GetPetWeightTrendErrors[403] => fakeErrorBody(options);
+export const fakeGetPetWeightTrendResponse403 = (options?: Options): GetPetWeightTrendErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetPetWeightTrendResponse404 = (options?: Options): GetPetWeightTrendErrors[404] => fakeErrorBody(options);
+export const fakeGetPetWeightTrendResponse404 = (options?: Options): GetPetWeightTrendErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetPetWeightTrendResponse503 = (options?: Options): GetPetWeightTrendErrors[503] => fakeErrorBody(options);
+export const fakeGetPetWeightTrendResponse503 = (options?: Options): GetPetWeightTrendErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetClinicForecastRequest = (options?: Options): Omit<GetClinicForecastData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -564,15 +534,15 @@ export const fakeGetClinicForecastRequest = (options?: Options): Omit<GetClinicF
 
 export const fakeGetClinicForecastResponse200 = (options?: Options): GetClinicForecastResponses[200] => fakeForecastResponse(options);
 
-export const fakeGetClinicForecastResponse400 = (options?: Options): GetClinicForecastErrors[400] => fakeErrorBody(options);
+export const fakeGetClinicForecastResponse400 = (options?: Options): GetClinicForecastErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetClinicForecastResponse401 = (options?: Options): GetClinicForecastErrors[401] => fakeErrorBody(options);
+export const fakeGetClinicForecastResponse401 = (options?: Options): GetClinicForecastErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetClinicForecastResponse403 = (options?: Options): GetClinicForecastErrors[403] => fakeErrorBody(options);
+export const fakeGetClinicForecastResponse403 = (options?: Options): GetClinicForecastErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetClinicForecastResponse404 = (options?: Options): GetClinicForecastErrors[404] => fakeErrorBody(options);
+export const fakeGetClinicForecastResponse404 = (options?: Options): GetClinicForecastErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetClinicForecastResponse503 = (options?: Options): GetClinicForecastErrors[503] => fakeErrorBody(options);
+export const fakeGetClinicForecastResponse503 = (options?: Options): GetClinicForecastErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetClinicNoShowStatsRequest = (options?: Options): Omit<GetClinicNoShowStatsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -585,15 +555,15 @@ export const fakeGetClinicNoShowStatsRequest = (options?: Options): Omit<GetClin
 
 export const fakeGetClinicNoShowStatsResponse200 = (options?: Options): GetClinicNoShowStatsResponses[200] => fakeNoShowStatsResponse(options);
 
-export const fakeGetClinicNoShowStatsResponse400 = (options?: Options): GetClinicNoShowStatsErrors[400] => fakeErrorBody(options);
+export const fakeGetClinicNoShowStatsResponse400 = (options?: Options): GetClinicNoShowStatsErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetClinicNoShowStatsResponse401 = (options?: Options): GetClinicNoShowStatsErrors[401] => fakeErrorBody(options);
+export const fakeGetClinicNoShowStatsResponse401 = (options?: Options): GetClinicNoShowStatsErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetClinicNoShowStatsResponse403 = (options?: Options): GetClinicNoShowStatsErrors[403] => fakeErrorBody(options);
+export const fakeGetClinicNoShowStatsResponse403 = (options?: Options): GetClinicNoShowStatsErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetClinicNoShowStatsResponse404 = (options?: Options): GetClinicNoShowStatsErrors[404] => fakeErrorBody(options);
+export const fakeGetClinicNoShowStatsResponse404 = (options?: Options): GetClinicNoShowStatsErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetClinicNoShowStatsResponse503 = (options?: Options): GetClinicNoShowStatsErrors[503] => fakeErrorBody(options);
+export const fakeGetClinicNoShowStatsResponse503 = (options?: Options): GetClinicNoShowStatsErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetClinicRetentionRequest = (options?: Options): Omit<GetClinicRetentionData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -606,15 +576,15 @@ export const fakeGetClinicRetentionRequest = (options?: Options): Omit<GetClinic
 
 export const fakeGetClinicRetentionResponse200 = (options?: Options): GetClinicRetentionResponses[200] => fakeRetentionResponse(options);
 
-export const fakeGetClinicRetentionResponse400 = (options?: Options): GetClinicRetentionErrors[400] => fakeErrorBody(options);
+export const fakeGetClinicRetentionResponse400 = (options?: Options): GetClinicRetentionErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetClinicRetentionResponse401 = (options?: Options): GetClinicRetentionErrors[401] => fakeErrorBody(options);
+export const fakeGetClinicRetentionResponse401 = (options?: Options): GetClinicRetentionErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetClinicRetentionResponse403 = (options?: Options): GetClinicRetentionErrors[403] => fakeErrorBody(options);
+export const fakeGetClinicRetentionResponse403 = (options?: Options): GetClinicRetentionErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetClinicRetentionResponse404 = (options?: Options): GetClinicRetentionErrors[404] => fakeErrorBody(options);
+export const fakeGetClinicRetentionResponse404 = (options?: Options): GetClinicRetentionErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetClinicRetentionResponse503 = (options?: Options): GetClinicRetentionErrors[503] => fakeErrorBody(options);
+export const fakeGetClinicRetentionResponse503 = (options?: Options): GetClinicRetentionErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetClinicWeeklyAnomaliesRequest = (options?: Options): Omit<GetClinicWeeklyAnomaliesData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -627,23 +597,23 @@ export const fakeGetClinicWeeklyAnomaliesRequest = (options?: Options): Omit<Get
 
 export const fakeGetClinicWeeklyAnomaliesResponse200 = (options?: Options): GetClinicWeeklyAnomaliesResponses[200] => fakeWeeklyAnomaliesResponse(options);
 
-export const fakeGetClinicWeeklyAnomaliesResponse400 = (options?: Options): GetClinicWeeklyAnomaliesErrors[400] => fakeErrorBody(options);
+export const fakeGetClinicWeeklyAnomaliesResponse400 = (options?: Options): GetClinicWeeklyAnomaliesErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetClinicWeeklyAnomaliesResponse401 = (options?: Options): GetClinicWeeklyAnomaliesErrors[401] => fakeErrorBody(options);
+export const fakeGetClinicWeeklyAnomaliesResponse401 = (options?: Options): GetClinicWeeklyAnomaliesErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetClinicWeeklyAnomaliesResponse403 = (options?: Options): GetClinicWeeklyAnomaliesErrors[403] => fakeErrorBody(options);
+export const fakeGetClinicWeeklyAnomaliesResponse403 = (options?: Options): GetClinicWeeklyAnomaliesErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetClinicWeeklyAnomaliesResponse404 = (options?: Options): GetClinicWeeklyAnomaliesErrors[404] => fakeErrorBody(options);
+export const fakeGetClinicWeeklyAnomaliesResponse404 = (options?: Options): GetClinicWeeklyAnomaliesErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetClinicWeeklyAnomaliesResponse503 = (options?: Options): GetClinicWeeklyAnomaliesErrors[503] => fakeErrorBody(options);
+export const fakeGetClinicWeeklyAnomaliesResponse503 = (options?: Options): GetClinicWeeklyAnomaliesErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetModelMetadataResponse200 = (options?: Options): GetModelMetadataResponses[200] => fakeModelResponse(options);
 
-export const fakeGetModelMetadataResponse401 = (options?: Options): GetModelMetadataErrors[401] => fakeErrorBody(options);
+export const fakeGetModelMetadataResponse401 = (options?: Options): GetModelMetadataErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetModelMetadataResponse403 = (options?: Options): GetModelMetadataErrors[403] => fakeErrorBody(options);
+export const fakeGetModelMetadataResponse403 = (options?: Options): GetModelMetadataErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetModelMetadataResponse503 = (options?: Options): GetModelMetadataErrors[503] => fakeErrorBody(options);
+export const fakeGetModelMetadataResponse503 = (options?: Options): GetModelMetadataErrors[503] => fakeProblemDetails(options);
 
 export const fakeExtractRecordsRequest = (options?: Options): Omit<ExtractRecordsData, 'url'> => ({
     body: fakeBodyExtractRecords(options)
@@ -651,18 +621,18 @@ export const fakeExtractRecordsRequest = (options?: Options): Omit<ExtractRecord
 
 export const fakeExtractRecordsResponse200 = (options?: Options): ExtractRecordsResponses[200] => fakeExtractResponse(options);
 
-export const fakeExtractRecordsResponse400 = (options?: Options): ExtractRecordsErrors[400] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse400 = (options?: Options): ExtractRecordsErrors[400] => fakeProblemDetails(options);
 
-export const fakeExtractRecordsResponse401 = (options?: Options): ExtractRecordsErrors[401] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse401 = (options?: Options): ExtractRecordsErrors[401] => fakeProblemDetails(options);
 
-export const fakeExtractRecordsResponse403 = (options?: Options): ExtractRecordsErrors[403] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse403 = (options?: Options): ExtractRecordsErrors[403] => fakeProblemDetails(options);
 
-export const fakeExtractRecordsResponse411 = (options?: Options): ExtractRecordsErrors[411] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse411 = (options?: Options): ExtractRecordsErrors[411] => fakeProblemDetails(options);
 
-export const fakeExtractRecordsResponse413 = (options?: Options): ExtractRecordsErrors[413] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse413 = (options?: Options): ExtractRecordsErrors[413] => fakeProblemDetails(options);
 
-export const fakeExtractRecordsResponse415 = (options?: Options): ExtractRecordsErrors[415] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse415 = (options?: Options): ExtractRecordsErrors[415] => fakeProblemDetails(options);
 
-export const fakeExtractRecordsResponse422 = (options?: Options): ExtractRecordsErrors[422] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse422 = (options?: Options): ExtractRecordsErrors[422] => fakeProblemDetails(options);
 
-export const fakeExtractRecordsResponse502 = (options?: Options): ExtractRecordsErrors[502] => fakeErrorBody(options);
+export const fakeExtractRecordsResponse502 = (options?: Options): ExtractRecordsErrors[502] => fakeProblemDetails(options);

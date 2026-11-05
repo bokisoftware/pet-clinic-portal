@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetHealthData, GetHealthResponses, GetModelMetadataData, GetModelMetadataErrors, GetModelMetadataResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses } from './types.gen';
+import type { ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetModelMetadataData, GetModelMetadataErrors, GetModelMetadataResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,11 +17,6 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
-
-/**
- * Liveness and dependency state (no auth)
- */
-export const getHealth = <ThrowOnError extends boolean = true>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/insights/health', ...options });
 
 /**
  * No-show probability for appointments (unknown ids are omitted)

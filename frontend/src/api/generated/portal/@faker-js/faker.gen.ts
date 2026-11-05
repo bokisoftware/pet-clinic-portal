@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { ActivateAccountBody, ActivateAccountData, ActivateAccountErrors, ActivateAccountResponses, AddAdministratorBody, AddAdministratorData, AddAdministratorErrors, AddAdministratorResponses, AddClientBody, AddClientData, AddClientErrors, AddClientResponses, AdminClinic, Administrator, AllergyData, AllergySeverity, AnalyticsDashboard, AnalyticsFinding, AnalyticsInsights, AnalyticsPeriod, Appointment, AppointmentBrief, AppointmentStatus, ArchivePetData, ArchivePetErrors, ArchivePetResponses, ArchivePetResult, AskAssistantBody, AskAssistantData, AskAssistantErrors, AskAssistantResponses, AskClinicDataBody, AskClinicDataData, AskClinicDataErrors, AskClinicDataResponses, AssistantAnswer, AssistantConversation, AssistantMessage, AssistantMessageRole, AssistantThread, Availability, Briefing, BriefingFact, BriefingItem, BucketUnit, BusiestTimes, BusyCell, CampaignAudience, CampaignAudienceFilter, CampaignDraft, CampaignDraftAudience, CampaignRecipient, CancelAppointmentBody, CancelAppointmentData, CancelAppointmentErrors, CancelAppointmentResponses, ChangePasswordBody, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, Citation, Client, ClientInvite, Clinic, ClinicCount, ClinicDataAnswer, CompleteAppointmentData, CompleteAppointmentErrors, CompleteAppointmentResponses, ConfirmAppointmentData, ConfirmAppointmentErrors, ConfirmAppointmentResponses, Conversation, ConversationDetail, ConversationStatus, ConversationTriage, CountBucket, CountByClinicResult, CountByVetResult, CountResult, CreateAppointmentBody, CreateAppointmentData, CreateAppointmentErrors, CreateAppointmentResponses, CreateClientInviteData, CreateClientInviteErrors, CreateClientInviteResponses, CreateClinicBody, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateKnowledgeArticleBody, CreateKnowledgeArticleData, CreateKnowledgeArticleErrors, CreateKnowledgeArticleResponses, CreatePatientBody, CreatePatientData, CreatePatientErrors, CreatePatientResponses, CreatePetBody, CreatePetData, CreatePetErrors, CreatePetResponses, CreateRecordBody, CreateRecordData, CreateRecordErrors, CreateRecordResponses, CreateStaffMemberBody, CreateStaffMemberData, CreateStaffMemberErrors, CreateStaffMemberResponses, DatabaseHealth, DateOrder, DayHours, DeactivateClinicData, DeactivateClinicErrors, DeactivateClinicResponses, DeactivateClinicResult, DeactivateStaffMemberData, DeactivateStaffMemberErrors, DeactivateStaffMemberResponses, DeactivateStaffMemberResult, DeleteAssistantConversationData, DeleteAssistantConversationErrors, DemoAccount, DemoAccountList, DemoAccountPortal, DemoConfig, DemoRole, DemoSession, DraftCampaignBody, DraftCampaignData, DraftCampaignErrors, DraftCampaignResponses, DraftConversationReplyData, DraftConversationReplyErrors, DraftConversationReplyResponses, DraftHomeCareData, DraftHomeCareErrors, DraftHomeCareResponses, DraftKnowledgeArticleBody, DraftKnowledgeArticleData, DraftKnowledgeArticleErrors, DraftKnowledgeArticleResponses, DueVaccination, EndDemoErrors, EndDemoResponses, ErrorResponse, FieldError, FileUpload, GetAnalyticsDashboardData, GetAnalyticsDashboardErrors, GetAnalyticsDashboardResponses, GetAnalyticsInsightsData, GetAnalyticsInsightsErrors, GetAnalyticsInsightsResponses, GetAppointmentBriefData, GetAppointmentBriefErrors, GetAppointmentBriefResponses, GetAppointmentData, GetAppointmentErrors, GetAppointmentPrepData, GetAppointmentPrepErrors, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisData, GetAppointmentSynopsisErrors, GetAppointmentSynopsisResponses, GetAssistantConversationData, GetAssistantConversationErrors, GetAssistantConversationResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetClinicBriefingData, GetClinicBriefingErrors, GetClinicBriefingResponses, GetClinicData, GetClinicErrors, GetClinicResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetDemoConfigResponse, GetDemoScenarioProgressErrors, GetDemoScenarioProgressResponses, GetDemoSessionErrors, GetDemoSessionResponses, GetHealthResponse, GetMeErrors, GetMeResponses, GetMessageAttachmentData, GetMessageAttachmentErrors, GetMessageAttachmentResponses, GetMetaResponse, GetPatientData, GetPatientErrors, GetPatientPhotoData, GetPatientPhotoErrors, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisData, GetPatientSynopsisErrors, GetPatientSynopsisResponses, GetPetData, GetPetErrors, GetPetPhotoData, GetPetPhotoErrors, GetPetPhotoResponses, GetPetResponses, GetRecordData, GetRecordErrors, GetRecordExplanationData, GetRecordExplanationErrors, GetRecordExplanationResponses, GetRecordResponses, GetReportDataData, GetReportDataErrors, GetReportDataResponses, GetUnreadConversationCountErrors, GetUnreadConversationCountResponses, GetUnreadNotificationCountErrors, GetUnreadNotificationCountResponses, GetUserContactData, GetUserContactErrors, GetUserContactResponses, Health, HomeCareDraft, HourCount, HourCycle, ImagingData, ImagingModality, KnowledgeArticle, KnowledgeArticleDraft, Kpi, KpiId, KpiUnit, LabData, LabFlag, LastWeight, ListAdministratorsErrors, ListAdministratorsResponses, ListAllClinicsErrors, ListAllClinicsResponses, ListAppointmentsData, ListAppointmentsErrors, ListAppointmentsResponses, ListAssistantConversationsData, ListAssistantConversationsErrors, ListAssistantConversationsResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListClinicStaffData, ListClinicStaffErrors, ListClinicStaffResponses, ListClinicTeamData, ListClinicTeamErrors, ListClinicTeamResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListDemoAccountsResponse, ListDemoEventsErrors, ListDemoEventsResponses, ListKnowledgeArticlesErrors, ListKnowledgeArticlesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPatientsData, ListPatientsErrors, ListPatientsResponses, ListPetRecordsData, ListPetRecordsErrors, ListPetRecordsResponses, ListPetsErrors, ListPetsResponses, LogInBody, LogInData, LogInErrors, LogInResponses, LogOutResponse, LogoutResult, MarkAllNotificationsReadErrors, MarkAllNotificationsReadResponses, MarkAllReadResult, MarkAppointmentNoShowData, MarkAppointmentNoShowErrors, MarkAppointmentNoShowResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, Me, Medication, MedicationData, Message, MessageAttachment, MessageAuthor, Meta, NewPatients, NoShowRateResult, NoShowWeek, NoteData, NoteFormat, Notification, NotificationData, NotificationKind, NotificationPage, OpeningHours, Patient, PatientOwner, PersonRef, Pet, PetRecord, PetRef, PetSex, PetSpecies, Portal, Preferences, PreferencesPatch, ProcedureData, QuickReplies, RecordData, RecordExplanation, RecordKind, RefinedNotes, RefineNotesBody, RefineNotesData, RefineNotesErrors, RefineNotesResponses, RefreshSessionErrors, RefreshSessionResponses, RegisterOwnerBody, RegisterOwnerData, RegisterOwnerErrors, RegisterOwnerResponses, RemoveAdministratorData, RemoveAdministratorErrors, RemoveAdministratorResponses, RemovePetPhotoData, RemovePetPhotoErrors, RemovePetPhotoResponses, ReplacePatientPhotoData, ReplacePatientPhotoErrors, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoErrors, ReplacePetPhotoResponses, ReplyDraft, ReportAppointment, ReportClinic, ReportData, ReportOwner, ReportPet, ReportRecord, ReportVet, Role, SandboxEvent, SandboxEventList, SandboxEventStatus, SaveDemoTutorialBody, SaveDemoTutorialData, SaveDemoTutorialErrors, SaveDemoTutorialResponses, ScenarioProgress, SearchMedicationsData, SearchMedicationsErrors, SearchMedicationsResponses, SelectCampaignAudienceBody, SelectCampaignAudienceData, SelectCampaignAudienceErrors, SelectCampaignAudienceResponses, SendImageData, SendImageErrors, SendImageResponses, SendMessageBody, SendMessageData, SendMessageErrors, SendMessageResponses, Session, SignUpClinicBody, SignUpClinicData, SignUpClinicErrors, SignUpClinicResponses, Slot, SpeciesMix, SpeciesShare, StaffDetail, StaffMember, StaffRole, StartConversationBody, StartConversationData, StartConversationErrors, StartConversationResponses, StartDemoBody, StartDemoData, StartDemoErrors, StartDemoResponses, StructureNotesBody, StructureVisitNotesData, StructureVisitNotesErrors, StructureVisitNotesResponses, SuggestedAction, SuggestedAppointment, SuggestQuickRepliesData, SuggestQuickRepliesErrors, SuggestQuickRepliesResponses, SwitchDemoRoleBody, SwitchDemoRoleData, SwitchDemoRoleErrors, SwitchDemoRoleResponses, SwitchRoleBody, SwitchRoleData, SwitchRoleErrors, SwitchRoleResponses, Synopsis, Tone, ToolCall, ToolErrorResult, ToolResult, TutorialProgress, TutorialState, UnreadConversationCount, UnreadNotificationCount, UpdateClinicBody, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateConversationBody, UpdateConversationData, UpdateConversationErrors, UpdateConversationResponses, UpdateKnowledgeArticleBody, UpdateKnowledgeArticleData, UpdateKnowledgeArticleErrors, UpdateKnowledgeArticleResponses, UpdateMeBody, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdatePetBody, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdateStaffMemberBody, UpdateStaffMemberData, UpdateStaffMemberErrors, UpdateStaffMemberResponses, Urgency, UserContact, VaccinationData, VetCount, VisitData, VisitMedication, VisitMinutesResult, VisitPrep, VisitReasons, VisitReasonShare, WeekAppointments, WeekdayCount, WeightData, WeightTrendDirection, WrittenBy } from '../types.gen';
+import type { ActivateAccountBody, ActivateAccountData, ActivateAccountErrors, ActivateAccountResponses, AddAdministratorBody, AddAdministratorData, AddAdministratorErrors, AddAdministratorResponses, AddClientBody, AddClientData, AddClientErrors, AddClientResponses, AdminClinic, Administrator, AllergyData, AllergySeverity, AnalyticsDashboard, AnalyticsFinding, AnalyticsInsights, AnalyticsPeriod, Appointment, AppointmentBrief, AppointmentStatus, ArchivePetData, ArchivePetErrors, ArchivePetResponses, ArchivePetResult, AskAssistantBody, AskAssistantData, AskAssistantErrors, AskAssistantResponses, AskClinicDataBody, AskClinicDataData, AskClinicDataErrors, AskClinicDataResponses, AssistantAnswer, AssistantConversation, AssistantMessage, AssistantMessageRole, AssistantThread, Availability, Briefing, BriefingFact, BriefingItem, BucketUnit, BusiestTimes, BusyCell, CampaignAudience, CampaignAudienceFilter, CampaignDraft, CampaignDraftAudience, CampaignRecipient, CancelAppointmentBody, CancelAppointmentData, CancelAppointmentErrors, CancelAppointmentResponses, ChangePasswordBody, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, Citation, Client, ClientInvite, Clinic, ClinicCount, ClinicDataAnswer, CompleteAppointmentData, CompleteAppointmentErrors, CompleteAppointmentResponses, ConfirmAppointmentData, ConfirmAppointmentErrors, ConfirmAppointmentResponses, Conversation, ConversationDetail, ConversationStatus, ConversationTriage, CountBucket, CountByClinicResult, CountByVetResult, CountResult, CreateAppointmentBody, CreateAppointmentData, CreateAppointmentErrors, CreateAppointmentResponses, CreateClientInviteData, CreateClientInviteErrors, CreateClientInviteResponses, CreateClinicBody, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateKnowledgeArticleBody, CreateKnowledgeArticleData, CreateKnowledgeArticleErrors, CreateKnowledgeArticleResponses, CreatePatientBody, CreatePatientData, CreatePatientErrors, CreatePatientResponses, CreatePetBody, CreatePetData, CreatePetErrors, CreatePetResponses, CreateRecordBody, CreateRecordData, CreateRecordErrors, CreateRecordResponses, CreateStaffMemberBody, CreateStaffMemberData, CreateStaffMemberErrors, CreateStaffMemberResponses, DateOrder, DayHours, DeactivateClinicData, DeactivateClinicErrors, DeactivateClinicResponses, DeactivateClinicResult, DeactivateStaffMemberData, DeactivateStaffMemberErrors, DeactivateStaffMemberResponses, DeactivateStaffMemberResult, DeleteAssistantConversationData, DeleteAssistantConversationErrors, DemoAccount, DemoAccountList, DemoAccountPortal, DemoConfig, DemoRole, DemoSession, DraftCampaignBody, DraftCampaignData, DraftCampaignErrors, DraftCampaignResponses, DraftConversationReplyData, DraftConversationReplyErrors, DraftConversationReplyResponses, DraftHomeCareData, DraftHomeCareErrors, DraftHomeCareResponses, DraftKnowledgeArticleBody, DraftKnowledgeArticleData, DraftKnowledgeArticleErrors, DraftKnowledgeArticleResponses, DueVaccination, EndDemoErrors, EndDemoResponses, FieldError, FileUpload, GetAnalyticsDashboardData, GetAnalyticsDashboardErrors, GetAnalyticsDashboardResponses, GetAnalyticsInsightsData, GetAnalyticsInsightsErrors, GetAnalyticsInsightsResponses, GetAppointmentBriefData, GetAppointmentBriefErrors, GetAppointmentBriefResponses, GetAppointmentData, GetAppointmentErrors, GetAppointmentPrepData, GetAppointmentPrepErrors, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisData, GetAppointmentSynopsisErrors, GetAppointmentSynopsisResponses, GetAssistantConversationData, GetAssistantConversationErrors, GetAssistantConversationResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetClinicBriefingData, GetClinicBriefingErrors, GetClinicBriefingResponses, GetClinicData, GetClinicErrors, GetClinicResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetDemoConfigResponse, GetDemoScenarioProgressErrors, GetDemoScenarioProgressResponses, GetDemoSessionErrors, GetDemoSessionResponses, GetMeErrors, GetMeResponses, GetMessageAttachmentData, GetMessageAttachmentErrors, GetMessageAttachmentResponses, GetMetaResponse, GetPatientData, GetPatientErrors, GetPatientPhotoData, GetPatientPhotoErrors, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisData, GetPatientSynopsisErrors, GetPatientSynopsisResponses, GetPetData, GetPetErrors, GetPetPhotoData, GetPetPhotoErrors, GetPetPhotoResponses, GetPetResponses, GetRecordData, GetRecordErrors, GetRecordExplanationData, GetRecordExplanationErrors, GetRecordExplanationResponses, GetRecordResponses, GetReportDataData, GetReportDataErrors, GetReportDataResponses, GetUnreadConversationCountErrors, GetUnreadConversationCountResponses, GetUnreadNotificationCountErrors, GetUnreadNotificationCountResponses, GetUserContactData, GetUserContactErrors, GetUserContactResponses, HomeCareDraft, HourCount, HourCycle, ImagingData, ImagingModality, KnowledgeArticle, KnowledgeArticleDraft, Kpi, KpiId, KpiUnit, LabData, LabFlag, LastWeight, ListAdministratorsErrors, ListAdministratorsResponses, ListAllClinicsErrors, ListAllClinicsResponses, ListAppointmentsData, ListAppointmentsErrors, ListAppointmentsResponses, ListAssistantConversationsData, ListAssistantConversationsErrors, ListAssistantConversationsResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListClinicStaffData, ListClinicStaffErrors, ListClinicStaffResponses, ListClinicTeamData, ListClinicTeamErrors, ListClinicTeamResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListDemoAccountsResponse, ListDemoEventsErrors, ListDemoEventsResponses, ListKnowledgeArticlesErrors, ListKnowledgeArticlesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPatientsData, ListPatientsErrors, ListPatientsResponses, ListPetRecordsData, ListPetRecordsErrors, ListPetRecordsResponses, ListPetsErrors, ListPetsResponses, LogInBody, LogInData, LogInErrors, LogInResponses, LogOutResponse, LogoutResult, MarkAllNotificationsReadErrors, MarkAllNotificationsReadResponses, MarkAllReadResult, MarkAppointmentNoShowData, MarkAppointmentNoShowErrors, MarkAppointmentNoShowResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, Me, Medication, MedicationData, Message, MessageAttachment, MessageAuthor, Meta, NewPatients, NoShowRateResult, NoShowWeek, NoteData, NoteFormat, Notification, NotificationData, NotificationKind, NotificationPage, OpeningHours, Patient, PatientOwner, PersonRef, Pet, PetRecord, PetRef, PetSex, PetSpecies, Portal, Preferences, PreferencesPatch, ProblemDetails, ProcedureData, QuickReplies, RecordData, RecordExplanation, RecordKind, RefinedNotes, RefineNotesBody, RefineNotesData, RefineNotesErrors, RefineNotesResponses, RefreshSessionErrors, RefreshSessionResponses, RegisterOwnerBody, RegisterOwnerData, RegisterOwnerErrors, RegisterOwnerResponses, RemoveAdministratorData, RemoveAdministratorErrors, RemoveAdministratorResponses, RemovePetPhotoData, RemovePetPhotoErrors, RemovePetPhotoResponses, ReplacePatientPhotoData, ReplacePatientPhotoErrors, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoErrors, ReplacePetPhotoResponses, ReplyDraft, ReportAppointment, ReportClinic, ReportData, ReportOwner, ReportPet, ReportRecord, ReportVet, Role, SandboxEvent, SandboxEventList, SandboxEventStatus, SaveDemoTutorialBody, SaveDemoTutorialData, SaveDemoTutorialErrors, SaveDemoTutorialResponses, ScenarioProgress, SearchMedicationsData, SearchMedicationsErrors, SearchMedicationsResponses, SelectCampaignAudienceBody, SelectCampaignAudienceData, SelectCampaignAudienceErrors, SelectCampaignAudienceResponses, SendImageData, SendImageErrors, SendImageResponses, SendMessageBody, SendMessageData, SendMessageErrors, SendMessageResponses, Session, SignUpClinicBody, SignUpClinicData, SignUpClinicErrors, SignUpClinicResponses, Slot, SpeciesMix, SpeciesShare, StaffDetail, StaffMember, StaffRole, StartConversationBody, StartConversationData, StartConversationErrors, StartConversationResponses, StartDemoBody, StartDemoData, StartDemoErrors, StartDemoResponses, StructureNotesBody, StructureVisitNotesData, StructureVisitNotesErrors, StructureVisitNotesResponses, SuggestedAction, SuggestedAppointment, SuggestQuickRepliesData, SuggestQuickRepliesErrors, SuggestQuickRepliesResponses, SwitchDemoRoleBody, SwitchDemoRoleData, SwitchDemoRoleErrors, SwitchDemoRoleResponses, SwitchRoleBody, SwitchRoleData, SwitchRoleErrors, SwitchRoleResponses, Synopsis, Tone, ToolCall, ToolErrorResult, ToolResult, TutorialProgress, TutorialState, UnreadConversationCount, UnreadNotificationCount, UpdateClinicBody, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateConversationBody, UpdateConversationData, UpdateConversationErrors, UpdateConversationResponses, UpdateKnowledgeArticleBody, UpdateKnowledgeArticleData, UpdateKnowledgeArticleErrors, UpdateKnowledgeArticleResponses, UpdateMeBody, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdatePetBody, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdateStaffMemberBody, UpdateStaffMemberData, UpdateStaffMemberErrors, UpdateStaffMemberResponses, Urgency, UserContact, VaccinationData, VetCount, VisitData, VisitMedication, VisitMinutesResult, VisitPrep, VisitReasons, VisitReasonShare, WeekAppointments, WeekdayCount, WeightData, WeightTrendDirection, WrittenBy } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -273,11 +273,6 @@ export const fakeCreateStaffMemberBody = (options?: Options): CreateStaffMemberB
     };
 };
 
-export const fakeDatabaseHealth = (options?: Options): DatabaseHealth => {
-    const f = options?.faker ?? faker;
-    return f.helpers.arrayElement(['ok', 'fail']);
-};
-
 export const fakeDateOrder = (options?: Options): DateOrder => {
     const f = options?.faker ?? faker;
     return f.helpers.arrayElement([
@@ -372,28 +367,12 @@ export const fakeFieldError = (options?: Options): FieldError => {
     };
 };
 
-export const fakeErrorResponse = (options?: Options): ErrorResponse => {
-    const f = options?.faker ?? faker;
-    return {
-        error: {
-            code: f.string.sample(),
-            message: f.string.sample(),
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { details: f.helpers.multiple(() => fakeFieldError(options)) }
-        }
-    };
-};
-
 export const fakeFileUpload = (options?: Options): FileUpload => {
     const f = options?.faker ?? faker;
     return {
         file: new Blob([f.image.dataUri()])
     };
 };
-
-export const fakeHealth = (options?: Options): Health => ({
-    status: 'ok',
-    db: fakeDatabaseHealth(options)
-});
 
 export const fakeHomeCareDraft = (options?: Options): HomeCareDraft => {
     const f = options?.faker ?? faker;
@@ -898,6 +877,18 @@ export const fakePreferencesPatch = (options?: Options): PreferencesPatch => {
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { timeZone: f.datatype.boolean() ? f.location.timeZone() : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { dateOrder: f.datatype.boolean() ? fakeDateOrder(options) : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { hourCycle: f.datatype.boolean() ? fakeHourCycle(options) : null }
+    };
+};
+
+export const fakeProblemDetails = (options?: Options): ProblemDetails => {
+    const f = options?.faker ?? faker;
+    return {
+        type: f.string.sample(),
+        title: f.lorem.words(),
+        status: f.number.int(),
+        detail: f.string.sample(),
+        code: f.string.sample(),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { errors: f.helpers.multiple(() => fakeFieldError(options)) }
     };
 };
 
@@ -1820,8 +1811,6 @@ export const fakeBriefing = (options?: Options): Briefing => {
     };
 };
 
-export const fakeGetHealthResponse = (options?: Options): GetHealthResponse => fakeHealth(options);
-
 export const fakeGetDemoConfigResponse = (options?: Options): GetDemoConfigResponse => fakeDemoConfig(options);
 
 export const fakeListDemoAccountsResponse = (options?: Options): ListDemoAccountsResponse => fakeDemoAccountList(options);
@@ -1832,13 +1821,13 @@ export const fakeStartDemoRequest = (options?: Options): Omit<StartDemoData, 'ur
 
 export const fakeStartDemoResponse201 = (options?: Options): StartDemoResponses[201] => fakeSession(options);
 
-export const fakeStartDemoResponse400 = (options?: Options): StartDemoErrors[400] => fakeErrorResponse(options);
+export const fakeStartDemoResponse400 = (options?: Options): StartDemoErrors[400] => fakeProblemDetails(options);
 
-export const fakeStartDemoResponse403 = (options?: Options): StartDemoErrors[403] => fakeErrorResponse(options);
+export const fakeStartDemoResponse403 = (options?: Options): StartDemoErrors[403] => fakeProblemDetails(options);
 
-export const fakeStartDemoResponse429 = (options?: Options): StartDemoErrors[429] => fakeErrorResponse(options);
+export const fakeStartDemoResponse429 = (options?: Options): StartDemoErrors[429] => fakeProblemDetails(options);
 
-export const fakeStartDemoResponse503 = (options?: Options): StartDemoErrors[503] => fakeErrorResponse(options);
+export const fakeStartDemoResponse503 = (options?: Options): StartDemoErrors[503] => fakeProblemDetails(options);
 
 export const fakeSwitchDemoRoleRequest = (options?: Options): Omit<SwitchDemoRoleData, 'url'> => ({
     body: fakeSwitchDemoRoleBody(options)
@@ -1846,35 +1835,35 @@ export const fakeSwitchDemoRoleRequest = (options?: Options): Omit<SwitchDemoRol
 
 export const fakeSwitchDemoRoleResponse200 = (options?: Options): SwitchDemoRoleResponses[200] => fakeSession(options);
 
-export const fakeSwitchDemoRoleResponse400 = (options?: Options): SwitchDemoRoleErrors[400] => fakeErrorResponse(options);
+export const fakeSwitchDemoRoleResponse400 = (options?: Options): SwitchDemoRoleErrors[400] => fakeProblemDetails(options);
 
-export const fakeSwitchDemoRoleResponse401 = (options?: Options): SwitchDemoRoleErrors[401] => fakeErrorResponse(options);
+export const fakeSwitchDemoRoleResponse401 = (options?: Options): SwitchDemoRoleErrors[401] => fakeProblemDetails(options);
 
-export const fakeSwitchDemoRoleResponse403 = (options?: Options): SwitchDemoRoleErrors[403] => fakeErrorResponse(options);
+export const fakeSwitchDemoRoleResponse403 = (options?: Options): SwitchDemoRoleErrors[403] => fakeProblemDetails(options);
 
 export const fakeEndDemoResponse200 = (options?: Options): EndDemoResponses[200] => fakeLogoutResult(options);
 
-export const fakeEndDemoResponse401 = (options?: Options): EndDemoErrors[401] => fakeErrorResponse(options);
+export const fakeEndDemoResponse401 = (options?: Options): EndDemoErrors[401] => fakeProblemDetails(options);
 
-export const fakeEndDemoResponse403 = (options?: Options): EndDemoErrors[403] => fakeErrorResponse(options);
+export const fakeEndDemoResponse403 = (options?: Options): EndDemoErrors[403] => fakeProblemDetails(options);
 
 export const fakeGetDemoSessionResponse200 = (options?: Options): GetDemoSessionResponses[200] => fakeDemoSession(options);
 
-export const fakeGetDemoSessionResponse401 = (options?: Options): GetDemoSessionErrors[401] => fakeErrorResponse(options);
+export const fakeGetDemoSessionResponse401 = (options?: Options): GetDemoSessionErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetDemoSessionResponse403 = (options?: Options): GetDemoSessionErrors[403] => fakeErrorResponse(options);
+export const fakeGetDemoSessionResponse403 = (options?: Options): GetDemoSessionErrors[403] => fakeProblemDetails(options);
 
 export const fakeGetDemoScenarioProgressResponse200 = (options?: Options): GetDemoScenarioProgressResponses[200] => fakeScenarioProgress(options);
 
-export const fakeGetDemoScenarioProgressResponse401 = (options?: Options): GetDemoScenarioProgressErrors[401] => fakeErrorResponse(options);
+export const fakeGetDemoScenarioProgressResponse401 = (options?: Options): GetDemoScenarioProgressErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetDemoScenarioProgressResponse403 = (options?: Options): GetDemoScenarioProgressErrors[403] => fakeErrorResponse(options);
+export const fakeGetDemoScenarioProgressResponse403 = (options?: Options): GetDemoScenarioProgressErrors[403] => fakeProblemDetails(options);
 
 export const fakeListDemoEventsResponse200 = (options?: Options): ListDemoEventsResponses[200] => fakeSandboxEventList(options);
 
-export const fakeListDemoEventsResponse401 = (options?: Options): ListDemoEventsErrors[401] => fakeErrorResponse(options);
+export const fakeListDemoEventsResponse401 = (options?: Options): ListDemoEventsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListDemoEventsResponse403 = (options?: Options): ListDemoEventsErrors[403] => fakeErrorResponse(options);
+export const fakeListDemoEventsResponse403 = (options?: Options): ListDemoEventsErrors[403] => fakeProblemDetails(options);
 
 export const fakeSaveDemoTutorialRequest = (options?: Options): Omit<SaveDemoTutorialData, 'url'> => ({
     body: fakeSaveDemoTutorialBody(options),
@@ -1885,11 +1874,11 @@ export const fakeSaveDemoTutorialRequest = (options?: Options): Omit<SaveDemoTut
 
 export const fakeSaveDemoTutorialResponse200 = (options?: Options): SaveDemoTutorialResponses[200] => fakeTutorialProgress(options);
 
-export const fakeSaveDemoTutorialResponse400 = (options?: Options): SaveDemoTutorialErrors[400] => fakeErrorResponse(options);
+export const fakeSaveDemoTutorialResponse400 = (options?: Options): SaveDemoTutorialErrors[400] => fakeProblemDetails(options);
 
-export const fakeSaveDemoTutorialResponse401 = (options?: Options): SaveDemoTutorialErrors[401] => fakeErrorResponse(options);
+export const fakeSaveDemoTutorialResponse401 = (options?: Options): SaveDemoTutorialErrors[401] => fakeProblemDetails(options);
 
-export const fakeSaveDemoTutorialResponse403 = (options?: Options): SaveDemoTutorialErrors[403] => fakeErrorResponse(options);
+export const fakeSaveDemoTutorialResponse403 = (options?: Options): SaveDemoTutorialErrors[403] => fakeProblemDetails(options);
 
 export const fakeGetMetaResponse = (options?: Options): GetMetaResponse => fakeMeta(options);
 
@@ -1899,9 +1888,9 @@ export const fakeRegisterOwnerRequest = (options?: Options): Omit<RegisterOwnerD
 
 export const fakeRegisterOwnerResponse201 = (options?: Options): RegisterOwnerResponses[201] => fakeSession(options);
 
-export const fakeRegisterOwnerResponse400 = (options?: Options): RegisterOwnerErrors[400] => fakeErrorResponse(options);
+export const fakeRegisterOwnerResponse400 = (options?: Options): RegisterOwnerErrors[400] => fakeProblemDetails(options);
 
-export const fakeRegisterOwnerResponse409 = (options?: Options): RegisterOwnerErrors[409] => fakeErrorResponse(options);
+export const fakeRegisterOwnerResponse409 = (options?: Options): RegisterOwnerErrors[409] => fakeProblemDetails(options);
 
 export const fakeSignUpClinicRequest = (options?: Options): Omit<SignUpClinicData, 'url'> => ({
     body: fakeSignUpClinicBody(options)
@@ -1909,11 +1898,11 @@ export const fakeSignUpClinicRequest = (options?: Options): Omit<SignUpClinicDat
 
 export const fakeSignUpClinicResponse201 = (options?: Options): SignUpClinicResponses[201] => fakeSession(options);
 
-export const fakeSignUpClinicResponse400 = (options?: Options): SignUpClinicErrors[400] => fakeErrorResponse(options);
+export const fakeSignUpClinicResponse400 = (options?: Options): SignUpClinicErrors[400] => fakeProblemDetails(options);
 
-export const fakeSignUpClinicResponse409 = (options?: Options): SignUpClinicErrors[409] => fakeErrorResponse(options);
+export const fakeSignUpClinicResponse409 = (options?: Options): SignUpClinicErrors[409] => fakeProblemDetails(options);
 
-export const fakeSignUpClinicResponse429 = (options?: Options): SignUpClinicErrors[429] => fakeErrorResponse(options);
+export const fakeSignUpClinicResponse429 = (options?: Options): SignUpClinicErrors[429] => fakeProblemDetails(options);
 
 export const fakeActivateAccountRequest = (options?: Options): Omit<ActivateAccountData, 'url'> => ({
     body: fakeActivateAccountBody(options)
@@ -1921,7 +1910,7 @@ export const fakeActivateAccountRequest = (options?: Options): Omit<ActivateAcco
 
 export const fakeActivateAccountResponse200 = (options?: Options): ActivateAccountResponses[200] => fakeSession(options);
 
-export const fakeActivateAccountResponse400 = (options?: Options): ActivateAccountErrors[400] => fakeErrorResponse(options);
+export const fakeActivateAccountResponse400 = (options?: Options): ActivateAccountErrors[400] => fakeProblemDetails(options);
 
 export const fakeSwitchRoleRequest = (options?: Options): Omit<SwitchRoleData, 'url'> => ({
     body: fakeSwitchRoleBody(options)
@@ -1929,11 +1918,11 @@ export const fakeSwitchRoleRequest = (options?: Options): Omit<SwitchRoleData, '
 
 export const fakeSwitchRoleResponse200 = (options?: Options): SwitchRoleResponses[200] => fakeSession(options);
 
-export const fakeSwitchRoleResponse400 = (options?: Options): SwitchRoleErrors[400] => fakeErrorResponse(options);
+export const fakeSwitchRoleResponse400 = (options?: Options): SwitchRoleErrors[400] => fakeProblemDetails(options);
 
-export const fakeSwitchRoleResponse401 = (options?: Options): SwitchRoleErrors[401] => fakeErrorResponse(options);
+export const fakeSwitchRoleResponse401 = (options?: Options): SwitchRoleErrors[401] => fakeProblemDetails(options);
 
-export const fakeSwitchRoleResponse403 = (options?: Options): SwitchRoleErrors[403] => fakeErrorResponse(options);
+export const fakeSwitchRoleResponse403 = (options?: Options): SwitchRoleErrors[403] => fakeProblemDetails(options);
 
 export const fakeLogInRequest = (options?: Options): Omit<LogInData, 'url'> => ({
     body: fakeLogInBody(options)
@@ -1941,19 +1930,19 @@ export const fakeLogInRequest = (options?: Options): Omit<LogInData, 'url'> => (
 
 export const fakeLogInResponse200 = (options?: Options): LogInResponses[200] => fakeSession(options);
 
-export const fakeLogInResponse400 = (options?: Options): LogInErrors[400] => fakeErrorResponse(options);
+export const fakeLogInResponse400 = (options?: Options): LogInErrors[400] => fakeProblemDetails(options);
 
-export const fakeLogInResponse401 = (options?: Options): LogInErrors[401] => fakeErrorResponse(options);
+export const fakeLogInResponse401 = (options?: Options): LogInErrors[401] => fakeProblemDetails(options);
 
 export const fakeRefreshSessionResponse200 = (options?: Options): RefreshSessionResponses[200] => fakeSession(options);
 
-export const fakeRefreshSessionResponse401 = (options?: Options): RefreshSessionErrors[401] => fakeErrorResponse(options);
+export const fakeRefreshSessionResponse401 = (options?: Options): RefreshSessionErrors[401] => fakeProblemDetails(options);
 
 export const fakeLogOutResponse = (options?: Options): LogOutResponse => fakeLogoutResult(options);
 
 export const fakeGetMeResponse200 = (options?: Options): GetMeResponses[200] => fakeMe(options);
 
-export const fakeGetMeResponse401 = (options?: Options): GetMeErrors[401] => fakeErrorResponse(options);
+export const fakeGetMeResponse401 = (options?: Options): GetMeErrors[401] => fakeProblemDetails(options);
 
 export const fakeUpdateMeRequest = (options?: Options): Omit<UpdateMeData, 'url'> => ({
     body: fakeUpdateMeBody(options)
@@ -1961,9 +1950,9 @@ export const fakeUpdateMeRequest = (options?: Options): Omit<UpdateMeData, 'url'
 
 export const fakeUpdateMeResponse200 = (options?: Options): UpdateMeResponses[200] => fakeMe(options);
 
-export const fakeUpdateMeResponse400 = (options?: Options): UpdateMeErrors[400] => fakeErrorResponse(options);
+export const fakeUpdateMeResponse400 = (options?: Options): UpdateMeErrors[400] => fakeProblemDetails(options);
 
-export const fakeUpdateMeResponse401 = (options?: Options): UpdateMeErrors[401] => fakeErrorResponse(options);
+export const fakeUpdateMeResponse401 = (options?: Options): UpdateMeErrors[401] => fakeProblemDetails(options);
 
 export const fakeChangePasswordRequest = (options?: Options): Omit<ChangePasswordData, 'url'> => ({
     body: fakeChangePasswordBody(options)
@@ -1971,9 +1960,9 @@ export const fakeChangePasswordRequest = (options?: Options): Omit<ChangePasswor
 
 export const fakeChangePasswordResponse200 = (options?: Options): ChangePasswordResponses[200] => fakeSession(options);
 
-export const fakeChangePasswordResponse400 = (options?: Options): ChangePasswordErrors[400] => fakeErrorResponse(options);
+export const fakeChangePasswordResponse400 = (options?: Options): ChangePasswordErrors[400] => fakeProblemDetails(options);
 
-export const fakeChangePasswordResponse401 = (options?: Options): ChangePasswordErrors[401] => fakeErrorResponse(options);
+export const fakeChangePasswordResponse401 = (options?: Options): ChangePasswordErrors[401] => fakeProblemDetails(options);
 
 export const fakeCreateClinicRequest = (options?: Options): Omit<CreateClinicData, 'url'> => ({
     body: fakeCreateClinicBody(options)
@@ -1981,13 +1970,13 @@ export const fakeCreateClinicRequest = (options?: Options): Omit<CreateClinicDat
 
 export const fakeCreateClinicResponse201 = (options?: Options): CreateClinicResponses[201] => fakeClinic(options);
 
-export const fakeCreateClinicResponse400 = (options?: Options): CreateClinicErrors[400] => fakeErrorResponse(options);
+export const fakeCreateClinicResponse400 = (options?: Options): CreateClinicErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreateClinicResponse401 = (options?: Options): CreateClinicErrors[401] => fakeErrorResponse(options);
+export const fakeCreateClinicResponse401 = (options?: Options): CreateClinicErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreateClinicResponse403 = (options?: Options): CreateClinicErrors[403] => fakeErrorResponse(options);
+export const fakeCreateClinicResponse403 = (options?: Options): CreateClinicErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreateClinicResponse409 = (options?: Options): CreateClinicErrors[409] => fakeErrorResponse(options);
+export const fakeCreateClinicResponse409 = (options?: Options): CreateClinicErrors[409] => fakeProblemDetails(options);
 
 export const fakeGetClinicRequest = (options?: Options): Omit<GetClinicData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2000,7 +1989,7 @@ export const fakeGetClinicRequest = (options?: Options): Omit<GetClinicData, 'ur
 
 export const fakeGetClinicResponse200 = (options?: Options): GetClinicResponses[200] => fakeClinic(options);
 
-export const fakeGetClinicResponse404 = (options?: Options): GetClinicErrors[404] => fakeErrorResponse(options);
+export const fakeGetClinicResponse404 = (options?: Options): GetClinicErrors[404] => fakeProblemDetails(options);
 
 export const fakeUpdateClinicRequest = (options?: Options): Omit<UpdateClinicData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2014,15 +2003,15 @@ export const fakeUpdateClinicRequest = (options?: Options): Omit<UpdateClinicDat
 
 export const fakeUpdateClinicResponse200 = (options?: Options): UpdateClinicResponses[200] => fakeClinic(options);
 
-export const fakeUpdateClinicResponse400 = (options?: Options): UpdateClinicErrors[400] => fakeErrorResponse(options);
+export const fakeUpdateClinicResponse400 = (options?: Options): UpdateClinicErrors[400] => fakeProblemDetails(options);
 
-export const fakeUpdateClinicResponse401 = (options?: Options): UpdateClinicErrors[401] => fakeErrorResponse(options);
+export const fakeUpdateClinicResponse401 = (options?: Options): UpdateClinicErrors[401] => fakeProblemDetails(options);
 
-export const fakeUpdateClinicResponse403 = (options?: Options): UpdateClinicErrors[403] => fakeErrorResponse(options);
+export const fakeUpdateClinicResponse403 = (options?: Options): UpdateClinicErrors[403] => fakeProblemDetails(options);
 
-export const fakeUpdateClinicResponse404 = (options?: Options): UpdateClinicErrors[404] => fakeErrorResponse(options);
+export const fakeUpdateClinicResponse404 = (options?: Options): UpdateClinicErrors[404] => fakeProblemDetails(options);
 
-export const fakeUpdateClinicResponse409 = (options?: Options): UpdateClinicErrors[409] => fakeErrorResponse(options);
+export const fakeUpdateClinicResponse409 = (options?: Options): UpdateClinicErrors[409] => fakeProblemDetails(options);
 
 export const fakeDeactivateClinicRequest = (options?: Options): Omit<DeactivateClinicData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2035,11 +2024,11 @@ export const fakeDeactivateClinicRequest = (options?: Options): Omit<DeactivateC
 
 export const fakeDeactivateClinicResponse200 = (options?: Options): DeactivateClinicResponses[200] => fakeDeactivateClinicResult(options);
 
-export const fakeDeactivateClinicResponse401 = (options?: Options): DeactivateClinicErrors[401] => fakeErrorResponse(options);
+export const fakeDeactivateClinicResponse401 = (options?: Options): DeactivateClinicErrors[401] => fakeProblemDetails(options);
 
-export const fakeDeactivateClinicResponse403 = (options?: Options): DeactivateClinicErrors[403] => fakeErrorResponse(options);
+export const fakeDeactivateClinicResponse403 = (options?: Options): DeactivateClinicErrors[403] => fakeProblemDetails(options);
 
-export const fakeDeactivateClinicResponse404 = (options?: Options): DeactivateClinicErrors[404] => fakeErrorResponse(options);
+export const fakeDeactivateClinicResponse404 = (options?: Options): DeactivateClinicErrors[404] => fakeProblemDetails(options);
 
 export const fakeListClinicStaffRequest = (options?: Options): Omit<ListClinicStaffData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2055,7 +2044,7 @@ export const fakeListClinicStaffResponse200 = (options?: Options): ListClinicSta
     return f.helpers.multiple(() => fakeStaffMember(options));
 };
 
-export const fakeListClinicStaffResponse404 = (options?: Options): ListClinicStaffErrors[404] => fakeErrorResponse(options);
+export const fakeListClinicStaffResponse404 = (options?: Options): ListClinicStaffErrors[404] => fakeProblemDetails(options);
 
 export const fakeCreateStaffMemberRequest = (options?: Options): Omit<CreateStaffMemberData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2069,15 +2058,15 @@ export const fakeCreateStaffMemberRequest = (options?: Options): Omit<CreateStaf
 
 export const fakeCreateStaffMemberResponse201 = (options?: Options): CreateStaffMemberResponses[201] => fakeStaffDetail(options);
 
-export const fakeCreateStaffMemberResponse400 = (options?: Options): CreateStaffMemberErrors[400] => fakeErrorResponse(options);
+export const fakeCreateStaffMemberResponse400 = (options?: Options): CreateStaffMemberErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreateStaffMemberResponse401 = (options?: Options): CreateStaffMemberErrors[401] => fakeErrorResponse(options);
+export const fakeCreateStaffMemberResponse401 = (options?: Options): CreateStaffMemberErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreateStaffMemberResponse403 = (options?: Options): CreateStaffMemberErrors[403] => fakeErrorResponse(options);
+export const fakeCreateStaffMemberResponse403 = (options?: Options): CreateStaffMemberErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreateStaffMemberResponse404 = (options?: Options): CreateStaffMemberErrors[404] => fakeErrorResponse(options);
+export const fakeCreateStaffMemberResponse404 = (options?: Options): CreateStaffMemberErrors[404] => fakeProblemDetails(options);
 
-export const fakeCreateStaffMemberResponse409 = (options?: Options): CreateStaffMemberErrors[409] => fakeErrorResponse(options);
+export const fakeCreateStaffMemberResponse409 = (options?: Options): CreateStaffMemberErrors[409] => fakeProblemDetails(options);
 
 export const fakeListClinicTeamRequest = (options?: Options): Omit<ListClinicTeamData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2093,11 +2082,11 @@ export const fakeListClinicTeamResponse200 = (options?: Options): ListClinicTeam
     return f.helpers.multiple(() => fakeStaffDetail(options));
 };
 
-export const fakeListClinicTeamResponse401 = (options?: Options): ListClinicTeamErrors[401] => fakeErrorResponse(options);
+export const fakeListClinicTeamResponse401 = (options?: Options): ListClinicTeamErrors[401] => fakeProblemDetails(options);
 
-export const fakeListClinicTeamResponse403 = (options?: Options): ListClinicTeamErrors[403] => fakeErrorResponse(options);
+export const fakeListClinicTeamResponse403 = (options?: Options): ListClinicTeamErrors[403] => fakeProblemDetails(options);
 
-export const fakeListClinicTeamResponse404 = (options?: Options): ListClinicTeamErrors[404] => fakeErrorResponse(options);
+export const fakeListClinicTeamResponse404 = (options?: Options): ListClinicTeamErrors[404] => fakeProblemDetails(options);
 
 export const fakeUpdateStaffMemberRequest = (options?: Options): Omit<UpdateStaffMemberData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2112,13 +2101,13 @@ export const fakeUpdateStaffMemberRequest = (options?: Options): Omit<UpdateStaf
 
 export const fakeUpdateStaffMemberResponse200 = (options?: Options): UpdateStaffMemberResponses[200] => fakeStaffDetail(options);
 
-export const fakeUpdateStaffMemberResponse400 = (options?: Options): UpdateStaffMemberErrors[400] => fakeErrorResponse(options);
+export const fakeUpdateStaffMemberResponse400 = (options?: Options): UpdateStaffMemberErrors[400] => fakeProblemDetails(options);
 
-export const fakeUpdateStaffMemberResponse401 = (options?: Options): UpdateStaffMemberErrors[401] => fakeErrorResponse(options);
+export const fakeUpdateStaffMemberResponse401 = (options?: Options): UpdateStaffMemberErrors[401] => fakeProblemDetails(options);
 
-export const fakeUpdateStaffMemberResponse403 = (options?: Options): UpdateStaffMemberErrors[403] => fakeErrorResponse(options);
+export const fakeUpdateStaffMemberResponse403 = (options?: Options): UpdateStaffMemberErrors[403] => fakeProblemDetails(options);
 
-export const fakeUpdateStaffMemberResponse404 = (options?: Options): UpdateStaffMemberErrors[404] => fakeErrorResponse(options);
+export const fakeUpdateStaffMemberResponse404 = (options?: Options): UpdateStaffMemberErrors[404] => fakeProblemDetails(options);
 
 export const fakeDeactivateStaffMemberRequest = (options?: Options): Omit<DeactivateStaffMemberData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2132,11 +2121,11 @@ export const fakeDeactivateStaffMemberRequest = (options?: Options): Omit<Deacti
 
 export const fakeDeactivateStaffMemberResponse200 = (options?: Options): DeactivateStaffMemberResponses[200] => fakeDeactivateStaffMemberResult(options);
 
-export const fakeDeactivateStaffMemberResponse401 = (options?: Options): DeactivateStaffMemberErrors[401] => fakeErrorResponse(options);
+export const fakeDeactivateStaffMemberResponse401 = (options?: Options): DeactivateStaffMemberErrors[401] => fakeProblemDetails(options);
 
-export const fakeDeactivateStaffMemberResponse403 = (options?: Options): DeactivateStaffMemberErrors[403] => fakeErrorResponse(options);
+export const fakeDeactivateStaffMemberResponse403 = (options?: Options): DeactivateStaffMemberErrors[403] => fakeProblemDetails(options);
 
-export const fakeDeactivateStaffMemberResponse404 = (options?: Options): DeactivateStaffMemberErrors[404] => fakeErrorResponse(options);
+export const fakeDeactivateStaffMemberResponse404 = (options?: Options): DeactivateStaffMemberErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetAvailabilityRequest = (options?: Options): Omit<GetAvailabilityData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2154,9 +2143,9 @@ export const fakeGetAvailabilityRequest = (options?: Options): Omit<GetAvailabil
 
 export const fakeGetAvailabilityResponse200 = (options?: Options): GetAvailabilityResponses[200] => fakeAvailability(options);
 
-export const fakeGetAvailabilityResponse400 = (options?: Options): GetAvailabilityErrors[400] => fakeErrorResponse(options);
+export const fakeGetAvailabilityResponse400 = (options?: Options): GetAvailabilityErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetAvailabilityResponse404 = (options?: Options): GetAvailabilityErrors[404] => fakeErrorResponse(options);
+export const fakeGetAvailabilityResponse404 = (options?: Options): GetAvailabilityErrors[404] => fakeProblemDetails(options);
 
 export const fakeListClientsRequest = (options?: Options): Omit<ListClientsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2172,11 +2161,11 @@ export const fakeListClientsResponse200 = (options?: Options): ListClientsRespon
     return f.helpers.multiple(() => fakeClient(options));
 };
 
-export const fakeListClientsResponse400 = (options?: Options): ListClientsErrors[400] => fakeErrorResponse(options);
+export const fakeListClientsResponse400 = (options?: Options): ListClientsErrors[400] => fakeProblemDetails(options);
 
-export const fakeListClientsResponse401 = (options?: Options): ListClientsErrors[401] => fakeErrorResponse(options);
+export const fakeListClientsResponse401 = (options?: Options): ListClientsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListClientsResponse403 = (options?: Options): ListClientsErrors[403] => fakeErrorResponse(options);
+export const fakeListClientsResponse403 = (options?: Options): ListClientsErrors[403] => fakeProblemDetails(options);
 
 export const fakeAddClientRequest = (options?: Options): Omit<AddClientData, 'url'> => ({
     body: fakeAddClientBody(options)
@@ -2184,13 +2173,13 @@ export const fakeAddClientRequest = (options?: Options): Omit<AddClientData, 'ur
 
 export const fakeAddClientResponse201 = (options?: Options): AddClientResponses[201] => fakeClient(options);
 
-export const fakeAddClientResponse400 = (options?: Options): AddClientErrors[400] => fakeErrorResponse(options);
+export const fakeAddClientResponse400 = (options?: Options): AddClientErrors[400] => fakeProblemDetails(options);
 
-export const fakeAddClientResponse401 = (options?: Options): AddClientErrors[401] => fakeErrorResponse(options);
+export const fakeAddClientResponse401 = (options?: Options): AddClientErrors[401] => fakeProblemDetails(options);
 
-export const fakeAddClientResponse403 = (options?: Options): AddClientErrors[403] => fakeErrorResponse(options);
+export const fakeAddClientResponse403 = (options?: Options): AddClientErrors[403] => fakeProblemDetails(options);
 
-export const fakeAddClientResponse409 = (options?: Options): AddClientErrors[409] => fakeErrorResponse(options);
+export const fakeAddClientResponse409 = (options?: Options): AddClientErrors[409] => fakeProblemDetails(options);
 
 export const fakeCreateClientInviteRequest = (options?: Options): Omit<CreateClientInviteData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2203,13 +2192,13 @@ export const fakeCreateClientInviteRequest = (options?: Options): Omit<CreateCli
 
 export const fakeCreateClientInviteResponse200 = (options?: Options): CreateClientInviteResponses[200] => fakeClientInvite(options);
 
-export const fakeCreateClientInviteResponse401 = (options?: Options): CreateClientInviteErrors[401] => fakeErrorResponse(options);
+export const fakeCreateClientInviteResponse401 = (options?: Options): CreateClientInviteErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreateClientInviteResponse403 = (options?: Options): CreateClientInviteErrors[403] => fakeErrorResponse(options);
+export const fakeCreateClientInviteResponse403 = (options?: Options): CreateClientInviteErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreateClientInviteResponse404 = (options?: Options): CreateClientInviteErrors[404] => fakeErrorResponse(options);
+export const fakeCreateClientInviteResponse404 = (options?: Options): CreateClientInviteErrors[404] => fakeProblemDetails(options);
 
-export const fakeCreateClientInviteResponse409 = (options?: Options): CreateClientInviteErrors[409] => fakeErrorResponse(options);
+export const fakeCreateClientInviteResponse409 = (options?: Options): CreateClientInviteErrors[409] => fakeProblemDetails(options);
 
 export const fakeSearchMedicationsRequest = (options?: Options): Omit<SearchMedicationsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2227,11 +2216,11 @@ export const fakeSearchMedicationsResponse200 = (options?: Options): SearchMedic
     return f.helpers.multiple(() => fakeMedication(options));
 };
 
-export const fakeSearchMedicationsResponse400 = (options?: Options): SearchMedicationsErrors[400] => fakeErrorResponse(options);
+export const fakeSearchMedicationsResponse400 = (options?: Options): SearchMedicationsErrors[400] => fakeProblemDetails(options);
 
-export const fakeSearchMedicationsResponse401 = (options?: Options): SearchMedicationsErrors[401] => fakeErrorResponse(options);
+export const fakeSearchMedicationsResponse401 = (options?: Options): SearchMedicationsErrors[401] => fakeProblemDetails(options);
 
-export const fakeSearchMedicationsResponse403 = (options?: Options): SearchMedicationsErrors[403] => fakeErrorResponse(options);
+export const fakeSearchMedicationsResponse403 = (options?: Options): SearchMedicationsErrors[403] => fakeProblemDetails(options);
 
 export const fakeListConversationsRequest = (options?: Options): Omit<ListConversationsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2249,9 +2238,9 @@ export const fakeListConversationsResponse200 = (options?: Options): ListConvers
     return f.helpers.multiple(() => fakeConversation(options));
 };
 
-export const fakeListConversationsResponse401 = (options?: Options): ListConversationsErrors[401] => fakeErrorResponse(options);
+export const fakeListConversationsResponse401 = (options?: Options): ListConversationsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListConversationsResponse403 = (options?: Options): ListConversationsErrors[403] => fakeErrorResponse(options);
+export const fakeListConversationsResponse403 = (options?: Options): ListConversationsErrors[403] => fakeProblemDetails(options);
 
 export const fakeStartConversationRequest = (options?: Options): Omit<StartConversationData, 'url'> => ({
     body: fakeStartConversationBody(options)
@@ -2259,17 +2248,17 @@ export const fakeStartConversationRequest = (options?: Options): Omit<StartConve
 
 export const fakeStartConversationResponse201 = (options?: Options): StartConversationResponses[201] => fakeConversationDetail(options);
 
-export const fakeStartConversationResponse400 = (options?: Options): StartConversationErrors[400] => fakeErrorResponse(options);
+export const fakeStartConversationResponse400 = (options?: Options): StartConversationErrors[400] => fakeProblemDetails(options);
 
-export const fakeStartConversationResponse401 = (options?: Options): StartConversationErrors[401] => fakeErrorResponse(options);
+export const fakeStartConversationResponse401 = (options?: Options): StartConversationErrors[401] => fakeProblemDetails(options);
 
-export const fakeStartConversationResponse403 = (options?: Options): StartConversationErrors[403] => fakeErrorResponse(options);
+export const fakeStartConversationResponse403 = (options?: Options): StartConversationErrors[403] => fakeProblemDetails(options);
 
 export const fakeGetUnreadConversationCountResponse200 = (options?: Options): GetUnreadConversationCountResponses[200] => fakeUnreadConversationCount(options);
 
-export const fakeGetUnreadConversationCountResponse401 = (options?: Options): GetUnreadConversationCountErrors[401] => fakeErrorResponse(options);
+export const fakeGetUnreadConversationCountResponse401 = (options?: Options): GetUnreadConversationCountErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetUnreadConversationCountResponse403 = (options?: Options): GetUnreadConversationCountErrors[403] => fakeErrorResponse(options);
+export const fakeGetUnreadConversationCountResponse403 = (options?: Options): GetUnreadConversationCountErrors[403] => fakeProblemDetails(options);
 
 export const fakeGetConversationRequest = (options?: Options): Omit<GetConversationData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2282,11 +2271,11 @@ export const fakeGetConversationRequest = (options?: Options): Omit<GetConversat
 
 export const fakeGetConversationResponse200 = (options?: Options): GetConversationResponses[200] => fakeConversationDetail(options);
 
-export const fakeGetConversationResponse401 = (options?: Options): GetConversationErrors[401] => fakeErrorResponse(options);
+export const fakeGetConversationResponse401 = (options?: Options): GetConversationErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetConversationResponse403 = (options?: Options): GetConversationErrors[403] => fakeErrorResponse(options);
+export const fakeGetConversationResponse403 = (options?: Options): GetConversationErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetConversationResponse404 = (options?: Options): GetConversationErrors[404] => fakeErrorResponse(options);
+export const fakeGetConversationResponse404 = (options?: Options): GetConversationErrors[404] => fakeProblemDetails(options);
 
 export const fakeUpdateConversationRequest = (options?: Options): Omit<UpdateConversationData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2300,13 +2289,13 @@ export const fakeUpdateConversationRequest = (options?: Options): Omit<UpdateCon
 
 export const fakeUpdateConversationResponse200 = (options?: Options): UpdateConversationResponses[200] => fakeConversation(options);
 
-export const fakeUpdateConversationResponse400 = (options?: Options): UpdateConversationErrors[400] => fakeErrorResponse(options);
+export const fakeUpdateConversationResponse400 = (options?: Options): UpdateConversationErrors[400] => fakeProblemDetails(options);
 
-export const fakeUpdateConversationResponse401 = (options?: Options): UpdateConversationErrors[401] => fakeErrorResponse(options);
+export const fakeUpdateConversationResponse401 = (options?: Options): UpdateConversationErrors[401] => fakeProblemDetails(options);
 
-export const fakeUpdateConversationResponse403 = (options?: Options): UpdateConversationErrors[403] => fakeErrorResponse(options);
+export const fakeUpdateConversationResponse403 = (options?: Options): UpdateConversationErrors[403] => fakeProblemDetails(options);
 
-export const fakeUpdateConversationResponse404 = (options?: Options): UpdateConversationErrors[404] => fakeErrorResponse(options);
+export const fakeUpdateConversationResponse404 = (options?: Options): UpdateConversationErrors[404] => fakeProblemDetails(options);
 
 export const fakeSendMessageRequest = (options?: Options): Omit<SendMessageData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2323,13 +2312,13 @@ export const fakeSendMessageResponse201 = (options?: Options): SendMessageRespon
     return f.helpers.multiple(() => fakeMessage(options));
 };
 
-export const fakeSendMessageResponse400 = (options?: Options): SendMessageErrors[400] => fakeErrorResponse(options);
+export const fakeSendMessageResponse400 = (options?: Options): SendMessageErrors[400] => fakeProblemDetails(options);
 
-export const fakeSendMessageResponse401 = (options?: Options): SendMessageErrors[401] => fakeErrorResponse(options);
+export const fakeSendMessageResponse401 = (options?: Options): SendMessageErrors[401] => fakeProblemDetails(options);
 
-export const fakeSendMessageResponse403 = (options?: Options): SendMessageErrors[403] => fakeErrorResponse(options);
+export const fakeSendMessageResponse403 = (options?: Options): SendMessageErrors[403] => fakeProblemDetails(options);
 
-export const fakeSendMessageResponse404 = (options?: Options): SendMessageErrors[404] => fakeErrorResponse(options);
+export const fakeSendMessageResponse404 = (options?: Options): SendMessageErrors[404] => fakeProblemDetails(options);
 
 export const fakeSendImageRequest = (options?: Options): Omit<SendImageData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2346,13 +2335,13 @@ export const fakeSendImageResponse201 = (options?: Options): SendImageResponses[
     return f.helpers.multiple(() => fakeMessage(options));
 };
 
-export const fakeSendImageResponse400 = (options?: Options): SendImageErrors[400] => fakeErrorResponse(options);
+export const fakeSendImageResponse400 = (options?: Options): SendImageErrors[400] => fakeProblemDetails(options);
 
-export const fakeSendImageResponse401 = (options?: Options): SendImageErrors[401] => fakeErrorResponse(options);
+export const fakeSendImageResponse401 = (options?: Options): SendImageErrors[401] => fakeProblemDetails(options);
 
-export const fakeSendImageResponse403 = (options?: Options): SendImageErrors[403] => fakeErrorResponse(options);
+export const fakeSendImageResponse403 = (options?: Options): SendImageErrors[403] => fakeProblemDetails(options);
 
-export const fakeSendImageResponse404 = (options?: Options): SendImageErrors[404] => fakeErrorResponse(options);
+export const fakeSendImageResponse404 = (options?: Options): SendImageErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetMessageAttachmentRequest = (options?: Options): Omit<GetMessageAttachmentData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2369,11 +2358,11 @@ export const fakeGetMessageAttachmentResponse200 = (options?: Options): GetMessa
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetMessageAttachmentResponse401 = (options?: Options): GetMessageAttachmentErrors[401] => fakeErrorResponse(options);
+export const fakeGetMessageAttachmentResponse401 = (options?: Options): GetMessageAttachmentErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetMessageAttachmentResponse403 = (options?: Options): GetMessageAttachmentErrors[403] => fakeErrorResponse(options);
+export const fakeGetMessageAttachmentResponse403 = (options?: Options): GetMessageAttachmentErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetMessageAttachmentResponse404 = (options?: Options): GetMessageAttachmentErrors[404] => fakeErrorResponse(options);
+export const fakeGetMessageAttachmentResponse404 = (options?: Options): GetMessageAttachmentErrors[404] => fakeProblemDetails(options);
 
 export const fakeMarkConversationReadRequest = (options?: Options): Omit<MarkConversationReadData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2386,11 +2375,11 @@ export const fakeMarkConversationReadRequest = (options?: Options): Omit<MarkCon
 
 export const fakeMarkConversationReadResponse200 = (options?: Options): MarkConversationReadResponses[200] => fakeUnreadConversationCount(options);
 
-export const fakeMarkConversationReadResponse401 = (options?: Options): MarkConversationReadErrors[401] => fakeErrorResponse(options);
+export const fakeMarkConversationReadResponse401 = (options?: Options): MarkConversationReadErrors[401] => fakeProblemDetails(options);
 
-export const fakeMarkConversationReadResponse403 = (options?: Options): MarkConversationReadErrors[403] => fakeErrorResponse(options);
+export const fakeMarkConversationReadResponse403 = (options?: Options): MarkConversationReadErrors[403] => fakeProblemDetails(options);
 
-export const fakeMarkConversationReadResponse404 = (options?: Options): MarkConversationReadErrors[404] => fakeErrorResponse(options);
+export const fakeMarkConversationReadResponse404 = (options?: Options): MarkConversationReadErrors[404] => fakeProblemDetails(options);
 
 export const fakeDraftConversationReplyRequest = (options?: Options): Omit<DraftConversationReplyData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2403,13 +2392,13 @@ export const fakeDraftConversationReplyRequest = (options?: Options): Omit<Draft
 
 export const fakeDraftConversationReplyResponse200 = (options?: Options): DraftConversationReplyResponses[200] => fakeReplyDraft(options);
 
-export const fakeDraftConversationReplyResponse401 = (options?: Options): DraftConversationReplyErrors[401] => fakeErrorResponse(options);
+export const fakeDraftConversationReplyResponse401 = (options?: Options): DraftConversationReplyErrors[401] => fakeProblemDetails(options);
 
-export const fakeDraftConversationReplyResponse403 = (options?: Options): DraftConversationReplyErrors[403] => fakeErrorResponse(options);
+export const fakeDraftConversationReplyResponse403 = (options?: Options): DraftConversationReplyErrors[403] => fakeProblemDetails(options);
 
-export const fakeDraftConversationReplyResponse404 = (options?: Options): DraftConversationReplyErrors[404] => fakeErrorResponse(options);
+export const fakeDraftConversationReplyResponse404 = (options?: Options): DraftConversationReplyErrors[404] => fakeProblemDetails(options);
 
-export const fakeDraftConversationReplyResponse502 = (options?: Options): DraftConversationReplyErrors[502] => fakeErrorResponse(options);
+export const fakeDraftConversationReplyResponse502 = (options?: Options): DraftConversationReplyErrors[502] => fakeProblemDetails(options);
 
 export const fakeSuggestQuickRepliesRequest = (options?: Options): Omit<SuggestQuickRepliesData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2422,13 +2411,13 @@ export const fakeSuggestQuickRepliesRequest = (options?: Options): Omit<SuggestQ
 
 export const fakeSuggestQuickRepliesResponse200 = (options?: Options): SuggestQuickRepliesResponses[200] => fakeQuickReplies(options);
 
-export const fakeSuggestQuickRepliesResponse401 = (options?: Options): SuggestQuickRepliesErrors[401] => fakeErrorResponse(options);
+export const fakeSuggestQuickRepliesResponse401 = (options?: Options): SuggestQuickRepliesErrors[401] => fakeProblemDetails(options);
 
-export const fakeSuggestQuickRepliesResponse403 = (options?: Options): SuggestQuickRepliesErrors[403] => fakeErrorResponse(options);
+export const fakeSuggestQuickRepliesResponse403 = (options?: Options): SuggestQuickRepliesErrors[403] => fakeProblemDetails(options);
 
-export const fakeSuggestQuickRepliesResponse404 = (options?: Options): SuggestQuickRepliesErrors[404] => fakeErrorResponse(options);
+export const fakeSuggestQuickRepliesResponse404 = (options?: Options): SuggestQuickRepliesErrors[404] => fakeProblemDetails(options);
 
-export const fakeSuggestQuickRepliesResponse502 = (options?: Options): SuggestQuickRepliesErrors[502] => fakeErrorResponse(options);
+export const fakeSuggestQuickRepliesResponse502 = (options?: Options): SuggestQuickRepliesErrors[502] => fakeProblemDetails(options);
 
 export const fakeSelectCampaignAudienceRequest = (options?: Options): Omit<SelectCampaignAudienceData, 'url'> => ({
     body: fakeSelectCampaignAudienceBody(options)
@@ -2436,13 +2425,13 @@ export const fakeSelectCampaignAudienceRequest = (options?: Options): Omit<Selec
 
 export const fakeSelectCampaignAudienceResponse200 = (options?: Options): SelectCampaignAudienceResponses[200] => fakeCampaignAudience(options);
 
-export const fakeSelectCampaignAudienceResponse400 = (options?: Options): SelectCampaignAudienceErrors[400] => fakeErrorResponse(options);
+export const fakeSelectCampaignAudienceResponse400 = (options?: Options): SelectCampaignAudienceErrors[400] => fakeProblemDetails(options);
 
-export const fakeSelectCampaignAudienceResponse401 = (options?: Options): SelectCampaignAudienceErrors[401] => fakeErrorResponse(options);
+export const fakeSelectCampaignAudienceResponse401 = (options?: Options): SelectCampaignAudienceErrors[401] => fakeProblemDetails(options);
 
-export const fakeSelectCampaignAudienceResponse403 = (options?: Options): SelectCampaignAudienceErrors[403] => fakeErrorResponse(options);
+export const fakeSelectCampaignAudienceResponse403 = (options?: Options): SelectCampaignAudienceErrors[403] => fakeProblemDetails(options);
 
-export const fakeSelectCampaignAudienceResponse404 = (options?: Options): SelectCampaignAudienceErrors[404] => fakeErrorResponse(options);
+export const fakeSelectCampaignAudienceResponse404 = (options?: Options): SelectCampaignAudienceErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetUserContactRequest = (options?: Options): Omit<GetUserContactData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2455,11 +2444,11 @@ export const fakeGetUserContactRequest = (options?: Options): Omit<GetUserContac
 
 export const fakeGetUserContactResponse200 = (options?: Options): GetUserContactResponses[200] => fakeUserContact(options);
 
-export const fakeGetUserContactResponse401 = (options?: Options): GetUserContactErrors[401] => fakeErrorResponse(options);
+export const fakeGetUserContactResponse401 = (options?: Options): GetUserContactErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetUserContactResponse403 = (options?: Options): GetUserContactErrors[403] => fakeErrorResponse(options);
+export const fakeGetUserContactResponse403 = (options?: Options): GetUserContactErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetUserContactResponse404 = (options?: Options): GetUserContactErrors[404] => fakeErrorResponse(options);
+export const fakeGetUserContactResponse404 = (options?: Options): GetUserContactErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetReportDataRequest = (options?: Options): Omit<GetReportDataData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2472,20 +2461,20 @@ export const fakeGetReportDataRequest = (options?: Options): Omit<GetReportDataD
 
 export const fakeGetReportDataResponse200 = (options?: Options): GetReportDataResponses[200] => fakeReportData(options);
 
-export const fakeGetReportDataResponse401 = (options?: Options): GetReportDataErrors[401] => fakeErrorResponse(options);
+export const fakeGetReportDataResponse401 = (options?: Options): GetReportDataErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetReportDataResponse403 = (options?: Options): GetReportDataErrors[403] => fakeErrorResponse(options);
+export const fakeGetReportDataResponse403 = (options?: Options): GetReportDataErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetReportDataResponse404 = (options?: Options): GetReportDataErrors[404] => fakeErrorResponse(options);
+export const fakeGetReportDataResponse404 = (options?: Options): GetReportDataErrors[404] => fakeProblemDetails(options);
 
 export const fakeListPetsResponse200 = (options?: Options): ListPetsResponses[200] => {
     const f = options?.faker ?? faker;
     return f.helpers.multiple(() => fakePet(options));
 };
 
-export const fakeListPetsResponse401 = (options?: Options): ListPetsErrors[401] => fakeErrorResponse(options);
+export const fakeListPetsResponse401 = (options?: Options): ListPetsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListPetsResponse403 = (options?: Options): ListPetsErrors[403] => fakeErrorResponse(options);
+export const fakeListPetsResponse403 = (options?: Options): ListPetsErrors[403] => fakeProblemDetails(options);
 
 export const fakeCreatePetRequest = (options?: Options): Omit<CreatePetData, 'url'> => ({
     body: fakeCreatePetBody(options)
@@ -2493,13 +2482,13 @@ export const fakeCreatePetRequest = (options?: Options): Omit<CreatePetData, 'ur
 
 export const fakeCreatePetResponse201 = (options?: Options): CreatePetResponses[201] => fakePet(options);
 
-export const fakeCreatePetResponse400 = (options?: Options): CreatePetErrors[400] => fakeErrorResponse(options);
+export const fakeCreatePetResponse400 = (options?: Options): CreatePetErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreatePetResponse401 = (options?: Options): CreatePetErrors[401] => fakeErrorResponse(options);
+export const fakeCreatePetResponse401 = (options?: Options): CreatePetErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreatePetResponse403 = (options?: Options): CreatePetErrors[403] => fakeErrorResponse(options);
+export const fakeCreatePetResponse403 = (options?: Options): CreatePetErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreatePetResponse409 = (options?: Options): CreatePetErrors[409] => fakeErrorResponse(options);
+export const fakeCreatePetResponse409 = (options?: Options): CreatePetErrors[409] => fakeProblemDetails(options);
 
 export const fakeArchivePetRequest = (options?: Options): Omit<ArchivePetData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2512,11 +2501,11 @@ export const fakeArchivePetRequest = (options?: Options): Omit<ArchivePetData, '
 
 export const fakeArchivePetResponse200 = (options?: Options): ArchivePetResponses[200] => fakeArchivePetResult(options);
 
-export const fakeArchivePetResponse401 = (options?: Options): ArchivePetErrors[401] => fakeErrorResponse(options);
+export const fakeArchivePetResponse401 = (options?: Options): ArchivePetErrors[401] => fakeProblemDetails(options);
 
-export const fakeArchivePetResponse403 = (options?: Options): ArchivePetErrors[403] => fakeErrorResponse(options);
+export const fakeArchivePetResponse403 = (options?: Options): ArchivePetErrors[403] => fakeProblemDetails(options);
 
-export const fakeArchivePetResponse404 = (options?: Options): ArchivePetErrors[404] => fakeErrorResponse(options);
+export const fakeArchivePetResponse404 = (options?: Options): ArchivePetErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetPetRequest = (options?: Options): Omit<GetPetData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2529,11 +2518,11 @@ export const fakeGetPetRequest = (options?: Options): Omit<GetPetData, 'url'> =>
 
 export const fakeGetPetResponse200 = (options?: Options): GetPetResponses[200] => fakePet(options);
 
-export const fakeGetPetResponse401 = (options?: Options): GetPetErrors[401] => fakeErrorResponse(options);
+export const fakeGetPetResponse401 = (options?: Options): GetPetErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetPetResponse403 = (options?: Options): GetPetErrors[403] => fakeErrorResponse(options);
+export const fakeGetPetResponse403 = (options?: Options): GetPetErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetPetResponse404 = (options?: Options): GetPetErrors[404] => fakeErrorResponse(options);
+export const fakeGetPetResponse404 = (options?: Options): GetPetErrors[404] => fakeProblemDetails(options);
 
 export const fakeUpdatePetRequest = (options?: Options): Omit<UpdatePetData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2547,15 +2536,15 @@ export const fakeUpdatePetRequest = (options?: Options): Omit<UpdatePetData, 'ur
 
 export const fakeUpdatePetResponse200 = (options?: Options): UpdatePetResponses[200] => fakePet(options);
 
-export const fakeUpdatePetResponse400 = (options?: Options): UpdatePetErrors[400] => fakeErrorResponse(options);
+export const fakeUpdatePetResponse400 = (options?: Options): UpdatePetErrors[400] => fakeProblemDetails(options);
 
-export const fakeUpdatePetResponse401 = (options?: Options): UpdatePetErrors[401] => fakeErrorResponse(options);
+export const fakeUpdatePetResponse401 = (options?: Options): UpdatePetErrors[401] => fakeProblemDetails(options);
 
-export const fakeUpdatePetResponse403 = (options?: Options): UpdatePetErrors[403] => fakeErrorResponse(options);
+export const fakeUpdatePetResponse403 = (options?: Options): UpdatePetErrors[403] => fakeProblemDetails(options);
 
-export const fakeUpdatePetResponse404 = (options?: Options): UpdatePetErrors[404] => fakeErrorResponse(options);
+export const fakeUpdatePetResponse404 = (options?: Options): UpdatePetErrors[404] => fakeProblemDetails(options);
 
-export const fakeUpdatePetResponse409 = (options?: Options): UpdatePetErrors[409] => fakeErrorResponse(options);
+export const fakeUpdatePetResponse409 = (options?: Options): UpdatePetErrors[409] => fakeProblemDetails(options);
 
 export const fakeRemovePetPhotoRequest = (options?: Options): Omit<RemovePetPhotoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2568,11 +2557,11 @@ export const fakeRemovePetPhotoRequest = (options?: Options): Omit<RemovePetPhot
 
 export const fakeRemovePetPhotoResponse200 = (options?: Options): RemovePetPhotoResponses[200] => fakePet(options);
 
-export const fakeRemovePetPhotoResponse401 = (options?: Options): RemovePetPhotoErrors[401] => fakeErrorResponse(options);
+export const fakeRemovePetPhotoResponse401 = (options?: Options): RemovePetPhotoErrors[401] => fakeProblemDetails(options);
 
-export const fakeRemovePetPhotoResponse403 = (options?: Options): RemovePetPhotoErrors[403] => fakeErrorResponse(options);
+export const fakeRemovePetPhotoResponse403 = (options?: Options): RemovePetPhotoErrors[403] => fakeProblemDetails(options);
 
-export const fakeRemovePetPhotoResponse404 = (options?: Options): RemovePetPhotoErrors[404] => fakeErrorResponse(options);
+export const fakeRemovePetPhotoResponse404 = (options?: Options): RemovePetPhotoErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetPetPhotoRequest = (options?: Options): Omit<GetPetPhotoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2588,11 +2577,11 @@ export const fakeGetPetPhotoResponse200 = (options?: Options): GetPetPhotoRespon
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetPetPhotoResponse401 = (options?: Options): GetPetPhotoErrors[401] => fakeErrorResponse(options);
+export const fakeGetPetPhotoResponse401 = (options?: Options): GetPetPhotoErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetPetPhotoResponse403 = (options?: Options): GetPetPhotoErrors[403] => fakeErrorResponse(options);
+export const fakeGetPetPhotoResponse403 = (options?: Options): GetPetPhotoErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetPetPhotoResponse404 = (options?: Options): GetPetPhotoErrors[404] => fakeErrorResponse(options);
+export const fakeGetPetPhotoResponse404 = (options?: Options): GetPetPhotoErrors[404] => fakeProblemDetails(options);
 
 export const fakeReplacePetPhotoRequest = (options?: Options): Omit<ReplacePetPhotoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2606,15 +2595,15 @@ export const fakeReplacePetPhotoRequest = (options?: Options): Omit<ReplacePetPh
 
 export const fakeReplacePetPhotoResponse200 = (options?: Options): ReplacePetPhotoResponses[200] => fakePet(options);
 
-export const fakeReplacePetPhotoResponse400 = (options?: Options): ReplacePetPhotoErrors[400] => fakeErrorResponse(options);
+export const fakeReplacePetPhotoResponse400 = (options?: Options): ReplacePetPhotoErrors[400] => fakeProblemDetails(options);
 
-export const fakeReplacePetPhotoResponse401 = (options?: Options): ReplacePetPhotoErrors[401] => fakeErrorResponse(options);
+export const fakeReplacePetPhotoResponse401 = (options?: Options): ReplacePetPhotoErrors[401] => fakeProblemDetails(options);
 
-export const fakeReplacePetPhotoResponse403 = (options?: Options): ReplacePetPhotoErrors[403] => fakeErrorResponse(options);
+export const fakeReplacePetPhotoResponse403 = (options?: Options): ReplacePetPhotoErrors[403] => fakeProblemDetails(options);
 
-export const fakeReplacePetPhotoResponse404 = (options?: Options): ReplacePetPhotoErrors[404] => fakeErrorResponse(options);
+export const fakeReplacePetPhotoResponse404 = (options?: Options): ReplacePetPhotoErrors[404] => fakeProblemDetails(options);
 
-export const fakeReplacePetPhotoResponse413 = (options?: Options): ReplacePetPhotoErrors[413] => fakeErrorResponse(options);
+export const fakeReplacePetPhotoResponse413 = (options?: Options): ReplacePetPhotoErrors[413] => fakeProblemDetails(options);
 
 export const fakeGetPatientSynopsisRequest = (options?: Options): Omit<GetPatientSynopsisData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2627,13 +2616,13 @@ export const fakeGetPatientSynopsisRequest = (options?: Options): Omit<GetPatien
 
 export const fakeGetPatientSynopsisResponse200 = (options?: Options): GetPatientSynopsisResponses[200] => fakeSynopsis(options);
 
-export const fakeGetPatientSynopsisResponse401 = (options?: Options): GetPatientSynopsisErrors[401] => fakeErrorResponse(options);
+export const fakeGetPatientSynopsisResponse401 = (options?: Options): GetPatientSynopsisErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetPatientSynopsisResponse403 = (options?: Options): GetPatientSynopsisErrors[403] => fakeErrorResponse(options);
+export const fakeGetPatientSynopsisResponse403 = (options?: Options): GetPatientSynopsisErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetPatientSynopsisResponse404 = (options?: Options): GetPatientSynopsisErrors[404] => fakeErrorResponse(options);
+export const fakeGetPatientSynopsisResponse404 = (options?: Options): GetPatientSynopsisErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetPatientSynopsisResponse502 = (options?: Options): GetPatientSynopsisErrors[502] => fakeErrorResponse(options);
+export const fakeGetPatientSynopsisResponse502 = (options?: Options): GetPatientSynopsisErrors[502] => fakeProblemDetails(options);
 
 export const fakeListPatientsRequest = (options?: Options): Omit<ListPatientsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2650,11 +2639,11 @@ export const fakeListPatientsResponse200 = (options?: Options): ListPatientsResp
     return f.helpers.multiple(() => fakePatient(options));
 };
 
-export const fakeListPatientsResponse400 = (options?: Options): ListPatientsErrors[400] => fakeErrorResponse(options);
+export const fakeListPatientsResponse400 = (options?: Options): ListPatientsErrors[400] => fakeProblemDetails(options);
 
-export const fakeListPatientsResponse401 = (options?: Options): ListPatientsErrors[401] => fakeErrorResponse(options);
+export const fakeListPatientsResponse401 = (options?: Options): ListPatientsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListPatientsResponse403 = (options?: Options): ListPatientsErrors[403] => fakeErrorResponse(options);
+export const fakeListPatientsResponse403 = (options?: Options): ListPatientsErrors[403] => fakeProblemDetails(options);
 
 export const fakeCreatePatientRequest = (options?: Options): Omit<CreatePatientData, 'url'> => ({
     body: fakeCreatePatientBody(options)
@@ -2662,13 +2651,13 @@ export const fakeCreatePatientRequest = (options?: Options): Omit<CreatePatientD
 
 export const fakeCreatePatientResponse201 = (options?: Options): CreatePatientResponses[201] => fakePatient(options);
 
-export const fakeCreatePatientResponse400 = (options?: Options): CreatePatientErrors[400] => fakeErrorResponse(options);
+export const fakeCreatePatientResponse400 = (options?: Options): CreatePatientErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreatePatientResponse401 = (options?: Options): CreatePatientErrors[401] => fakeErrorResponse(options);
+export const fakeCreatePatientResponse401 = (options?: Options): CreatePatientErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreatePatientResponse403 = (options?: Options): CreatePatientErrors[403] => fakeErrorResponse(options);
+export const fakeCreatePatientResponse403 = (options?: Options): CreatePatientErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreatePatientResponse409 = (options?: Options): CreatePatientErrors[409] => fakeErrorResponse(options);
+export const fakeCreatePatientResponse409 = (options?: Options): CreatePatientErrors[409] => fakeProblemDetails(options);
 
 export const fakeGetPatientRequest = (options?: Options): Omit<GetPatientData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2684,13 +2673,13 @@ export const fakeGetPatientRequest = (options?: Options): Omit<GetPatientData, '
 
 export const fakeGetPatientResponse200 = (options?: Options): GetPatientResponses[200] => fakePatient(options);
 
-export const fakeGetPatientResponse400 = (options?: Options): GetPatientErrors[400] => fakeErrorResponse(options);
+export const fakeGetPatientResponse400 = (options?: Options): GetPatientErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetPatientResponse401 = (options?: Options): GetPatientErrors[401] => fakeErrorResponse(options);
+export const fakeGetPatientResponse401 = (options?: Options): GetPatientErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetPatientResponse403 = (options?: Options): GetPatientErrors[403] => fakeErrorResponse(options);
+export const fakeGetPatientResponse403 = (options?: Options): GetPatientErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetPatientResponse404 = (options?: Options): GetPatientErrors[404] => fakeErrorResponse(options);
+export const fakeGetPatientResponse404 = (options?: Options): GetPatientErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetPatientPhotoRequest = (options?: Options): Omit<GetPatientPhotoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2709,13 +2698,13 @@ export const fakeGetPatientPhotoResponse200 = (options?: Options): GetPatientPho
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetPatientPhotoResponse400 = (options?: Options): GetPatientPhotoErrors[400] => fakeErrorResponse(options);
+export const fakeGetPatientPhotoResponse400 = (options?: Options): GetPatientPhotoErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetPatientPhotoResponse401 = (options?: Options): GetPatientPhotoErrors[401] => fakeErrorResponse(options);
+export const fakeGetPatientPhotoResponse401 = (options?: Options): GetPatientPhotoErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetPatientPhotoResponse403 = (options?: Options): GetPatientPhotoErrors[403] => fakeErrorResponse(options);
+export const fakeGetPatientPhotoResponse403 = (options?: Options): GetPatientPhotoErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetPatientPhotoResponse404 = (options?: Options): GetPatientPhotoErrors[404] => fakeErrorResponse(options);
+export const fakeGetPatientPhotoResponse404 = (options?: Options): GetPatientPhotoErrors[404] => fakeProblemDetails(options);
 
 export const fakeReplacePatientPhotoRequest = (options?: Options): Omit<ReplacePatientPhotoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2732,15 +2721,15 @@ export const fakeReplacePatientPhotoRequest = (options?: Options): Omit<ReplaceP
 
 export const fakeReplacePatientPhotoResponse200 = (options?: Options): ReplacePatientPhotoResponses[200] => fakePet(options);
 
-export const fakeReplacePatientPhotoResponse400 = (options?: Options): ReplacePatientPhotoErrors[400] => fakeErrorResponse(options);
+export const fakeReplacePatientPhotoResponse400 = (options?: Options): ReplacePatientPhotoErrors[400] => fakeProblemDetails(options);
 
-export const fakeReplacePatientPhotoResponse401 = (options?: Options): ReplacePatientPhotoErrors[401] => fakeErrorResponse(options);
+export const fakeReplacePatientPhotoResponse401 = (options?: Options): ReplacePatientPhotoErrors[401] => fakeProblemDetails(options);
 
-export const fakeReplacePatientPhotoResponse403 = (options?: Options): ReplacePatientPhotoErrors[403] => fakeErrorResponse(options);
+export const fakeReplacePatientPhotoResponse403 = (options?: Options): ReplacePatientPhotoErrors[403] => fakeProblemDetails(options);
 
-export const fakeReplacePatientPhotoResponse404 = (options?: Options): ReplacePatientPhotoErrors[404] => fakeErrorResponse(options);
+export const fakeReplacePatientPhotoResponse404 = (options?: Options): ReplacePatientPhotoErrors[404] => fakeProblemDetails(options);
 
-export const fakeReplacePatientPhotoResponse413 = (options?: Options): ReplacePatientPhotoErrors[413] => fakeErrorResponse(options);
+export const fakeReplacePatientPhotoResponse413 = (options?: Options): ReplacePatientPhotoErrors[413] => fakeProblemDetails(options);
 
 export const fakeListPetRecordsRequest = (options?: Options): Omit<ListPetRecordsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2759,13 +2748,13 @@ export const fakeListPetRecordsResponse200 = (options?: Options): ListPetRecords
     return f.helpers.multiple(() => fakePetRecord(options));
 };
 
-export const fakeListPetRecordsResponse400 = (options?: Options): ListPetRecordsErrors[400] => fakeErrorResponse(options);
+export const fakeListPetRecordsResponse400 = (options?: Options): ListPetRecordsErrors[400] => fakeProblemDetails(options);
 
-export const fakeListPetRecordsResponse401 = (options?: Options): ListPetRecordsErrors[401] => fakeErrorResponse(options);
+export const fakeListPetRecordsResponse401 = (options?: Options): ListPetRecordsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListPetRecordsResponse403 = (options?: Options): ListPetRecordsErrors[403] => fakeErrorResponse(options);
+export const fakeListPetRecordsResponse403 = (options?: Options): ListPetRecordsErrors[403] => fakeProblemDetails(options);
 
-export const fakeListPetRecordsResponse404 = (options?: Options): ListPetRecordsErrors[404] => fakeErrorResponse(options);
+export const fakeListPetRecordsResponse404 = (options?: Options): ListPetRecordsErrors[404] => fakeProblemDetails(options);
 
 export const fakeCreateRecordRequest = (options?: Options): Omit<CreateRecordData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2779,13 +2768,13 @@ export const fakeCreateRecordRequest = (options?: Options): Omit<CreateRecordDat
 
 export const fakeCreateRecordResponse201 = (options?: Options): CreateRecordResponses[201] => fakePetRecord(options);
 
-export const fakeCreateRecordResponse400 = (options?: Options): CreateRecordErrors[400] => fakeErrorResponse(options);
+export const fakeCreateRecordResponse400 = (options?: Options): CreateRecordErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreateRecordResponse401 = (options?: Options): CreateRecordErrors[401] => fakeErrorResponse(options);
+export const fakeCreateRecordResponse401 = (options?: Options): CreateRecordErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreateRecordResponse403 = (options?: Options): CreateRecordErrors[403] => fakeErrorResponse(options);
+export const fakeCreateRecordResponse403 = (options?: Options): CreateRecordErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreateRecordResponse404 = (options?: Options): CreateRecordErrors[404] => fakeErrorResponse(options);
+export const fakeCreateRecordResponse404 = (options?: Options): CreateRecordErrors[404] => fakeProblemDetails(options);
 
 export const fakeStructureVisitNotesRequest = (options?: Options): Omit<StructureVisitNotesData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2799,15 +2788,15 @@ export const fakeStructureVisitNotesRequest = (options?: Options): Omit<Structur
 
 export const fakeStructureVisitNotesResponse200 = (options?: Options): StructureVisitNotesResponses[200] => fakeVisitData(options);
 
-export const fakeStructureVisitNotesResponse400 = (options?: Options): StructureVisitNotesErrors[400] => fakeErrorResponse(options);
+export const fakeStructureVisitNotesResponse400 = (options?: Options): StructureVisitNotesErrors[400] => fakeProblemDetails(options);
 
-export const fakeStructureVisitNotesResponse401 = (options?: Options): StructureVisitNotesErrors[401] => fakeErrorResponse(options);
+export const fakeStructureVisitNotesResponse401 = (options?: Options): StructureVisitNotesErrors[401] => fakeProblemDetails(options);
 
-export const fakeStructureVisitNotesResponse403 = (options?: Options): StructureVisitNotesErrors[403] => fakeErrorResponse(options);
+export const fakeStructureVisitNotesResponse403 = (options?: Options): StructureVisitNotesErrors[403] => fakeProblemDetails(options);
 
-export const fakeStructureVisitNotesResponse404 = (options?: Options): StructureVisitNotesErrors[404] => fakeErrorResponse(options);
+export const fakeStructureVisitNotesResponse404 = (options?: Options): StructureVisitNotesErrors[404] => fakeProblemDetails(options);
 
-export const fakeStructureVisitNotesResponse502 = (options?: Options): StructureVisitNotesErrors[502] => fakeErrorResponse(options);
+export const fakeStructureVisitNotesResponse502 = (options?: Options): StructureVisitNotesErrors[502] => fakeProblemDetails(options);
 
 export const fakeRefineNotesRequest = (options?: Options): Omit<RefineNotesData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2821,15 +2810,15 @@ export const fakeRefineNotesRequest = (options?: Options): Omit<RefineNotesData,
 
 export const fakeRefineNotesResponse200 = (options?: Options): RefineNotesResponses[200] => fakeRefinedNotes(options);
 
-export const fakeRefineNotesResponse400 = (options?: Options): RefineNotesErrors[400] => fakeErrorResponse(options);
+export const fakeRefineNotesResponse400 = (options?: Options): RefineNotesErrors[400] => fakeProblemDetails(options);
 
-export const fakeRefineNotesResponse401 = (options?: Options): RefineNotesErrors[401] => fakeErrorResponse(options);
+export const fakeRefineNotesResponse401 = (options?: Options): RefineNotesErrors[401] => fakeProblemDetails(options);
 
-export const fakeRefineNotesResponse403 = (options?: Options): RefineNotesErrors[403] => fakeErrorResponse(options);
+export const fakeRefineNotesResponse403 = (options?: Options): RefineNotesErrors[403] => fakeProblemDetails(options);
 
-export const fakeRefineNotesResponse404 = (options?: Options): RefineNotesErrors[404] => fakeErrorResponse(options);
+export const fakeRefineNotesResponse404 = (options?: Options): RefineNotesErrors[404] => fakeProblemDetails(options);
 
-export const fakeRefineNotesResponse502 = (options?: Options): RefineNotesErrors[502] => fakeErrorResponse(options);
+export const fakeRefineNotesResponse502 = (options?: Options): RefineNotesErrors[502] => fakeProblemDetails(options);
 
 export const fakeGetRecordExplanationRequest = (options?: Options): Omit<GetRecordExplanationData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2846,15 +2835,15 @@ export const fakeGetRecordExplanationRequest = (options?: Options): Omit<GetReco
 
 export const fakeGetRecordExplanationResponse200 = (options?: Options): GetRecordExplanationResponses[200] => fakeRecordExplanation(options);
 
-export const fakeGetRecordExplanationResponse400 = (options?: Options): GetRecordExplanationErrors[400] => fakeErrorResponse(options);
+export const fakeGetRecordExplanationResponse400 = (options?: Options): GetRecordExplanationErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetRecordExplanationResponse401 = (options?: Options): GetRecordExplanationErrors[401] => fakeErrorResponse(options);
+export const fakeGetRecordExplanationResponse401 = (options?: Options): GetRecordExplanationErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetRecordExplanationResponse403 = (options?: Options): GetRecordExplanationErrors[403] => fakeErrorResponse(options);
+export const fakeGetRecordExplanationResponse403 = (options?: Options): GetRecordExplanationErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetRecordExplanationResponse404 = (options?: Options): GetRecordExplanationErrors[404] => fakeErrorResponse(options);
+export const fakeGetRecordExplanationResponse404 = (options?: Options): GetRecordExplanationErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetRecordExplanationResponse502 = (options?: Options): GetRecordExplanationErrors[502] => fakeErrorResponse(options);
+export const fakeGetRecordExplanationResponse502 = (options?: Options): GetRecordExplanationErrors[502] => fakeProblemDetails(options);
 
 export const fakeGetRecordRequest = (options?: Options): Omit<GetRecordData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2870,13 +2859,13 @@ export const fakeGetRecordRequest = (options?: Options): Omit<GetRecordData, 'ur
 
 export const fakeGetRecordResponse200 = (options?: Options): GetRecordResponses[200] => fakePetRecord(options);
 
-export const fakeGetRecordResponse400 = (options?: Options): GetRecordErrors[400] => fakeErrorResponse(options);
+export const fakeGetRecordResponse400 = (options?: Options): GetRecordErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetRecordResponse401 = (options?: Options): GetRecordErrors[401] => fakeErrorResponse(options);
+export const fakeGetRecordResponse401 = (options?: Options): GetRecordErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetRecordResponse403 = (options?: Options): GetRecordErrors[403] => fakeErrorResponse(options);
+export const fakeGetRecordResponse403 = (options?: Options): GetRecordErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetRecordResponse404 = (options?: Options): GetRecordErrors[404] => fakeErrorResponse(options);
+export const fakeGetRecordResponse404 = (options?: Options): GetRecordErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetAppointmentBriefRequest = (options?: Options): Omit<GetAppointmentBriefData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2889,11 +2878,11 @@ export const fakeGetAppointmentBriefRequest = (options?: Options): Omit<GetAppoi
 
 export const fakeGetAppointmentBriefResponse200 = (options?: Options): GetAppointmentBriefResponses[200] => fakeAppointmentBrief(options);
 
-export const fakeGetAppointmentBriefResponse401 = (options?: Options): GetAppointmentBriefErrors[401] => fakeErrorResponse(options);
+export const fakeGetAppointmentBriefResponse401 = (options?: Options): GetAppointmentBriefErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentBriefResponse403 = (options?: Options): GetAppointmentBriefErrors[403] => fakeErrorResponse(options);
+export const fakeGetAppointmentBriefResponse403 = (options?: Options): GetAppointmentBriefErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentBriefResponse404 = (options?: Options): GetAppointmentBriefErrors[404] => fakeErrorResponse(options);
+export const fakeGetAppointmentBriefResponse404 = (options?: Options): GetAppointmentBriefErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetAppointmentSynopsisRequest = (options?: Options): Omit<GetAppointmentSynopsisData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2906,13 +2895,13 @@ export const fakeGetAppointmentSynopsisRequest = (options?: Options): Omit<GetAp
 
 export const fakeGetAppointmentSynopsisResponse200 = (options?: Options): GetAppointmentSynopsisResponses[200] => fakeSynopsis(options);
 
-export const fakeGetAppointmentSynopsisResponse401 = (options?: Options): GetAppointmentSynopsisErrors[401] => fakeErrorResponse(options);
+export const fakeGetAppointmentSynopsisResponse401 = (options?: Options): GetAppointmentSynopsisErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentSynopsisResponse403 = (options?: Options): GetAppointmentSynopsisErrors[403] => fakeErrorResponse(options);
+export const fakeGetAppointmentSynopsisResponse403 = (options?: Options): GetAppointmentSynopsisErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentSynopsisResponse404 = (options?: Options): GetAppointmentSynopsisErrors[404] => fakeErrorResponse(options);
+export const fakeGetAppointmentSynopsisResponse404 = (options?: Options): GetAppointmentSynopsisErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentSynopsisResponse502 = (options?: Options): GetAppointmentSynopsisErrors[502] => fakeErrorResponse(options);
+export const fakeGetAppointmentSynopsisResponse502 = (options?: Options): GetAppointmentSynopsisErrors[502] => fakeProblemDetails(options);
 
 export const fakeDraftHomeCareRequest = (options?: Options): Omit<DraftHomeCareData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2925,15 +2914,15 @@ export const fakeDraftHomeCareRequest = (options?: Options): Omit<DraftHomeCareD
 
 export const fakeDraftHomeCareResponse200 = (options?: Options): DraftHomeCareResponses[200] => fakeHomeCareDraft(options);
 
-export const fakeDraftHomeCareResponse401 = (options?: Options): DraftHomeCareErrors[401] => fakeErrorResponse(options);
+export const fakeDraftHomeCareResponse401 = (options?: Options): DraftHomeCareErrors[401] => fakeProblemDetails(options);
 
-export const fakeDraftHomeCareResponse403 = (options?: Options): DraftHomeCareErrors[403] => fakeErrorResponse(options);
+export const fakeDraftHomeCareResponse403 = (options?: Options): DraftHomeCareErrors[403] => fakeProblemDetails(options);
 
-export const fakeDraftHomeCareResponse404 = (options?: Options): DraftHomeCareErrors[404] => fakeErrorResponse(options);
+export const fakeDraftHomeCareResponse404 = (options?: Options): DraftHomeCareErrors[404] => fakeProblemDetails(options);
 
-export const fakeDraftHomeCareResponse409 = (options?: Options): DraftHomeCareErrors[409] => fakeErrorResponse(options);
+export const fakeDraftHomeCareResponse409 = (options?: Options): DraftHomeCareErrors[409] => fakeProblemDetails(options);
 
-export const fakeDraftHomeCareResponse502 = (options?: Options): DraftHomeCareErrors[502] => fakeErrorResponse(options);
+export const fakeDraftHomeCareResponse502 = (options?: Options): DraftHomeCareErrors[502] => fakeProblemDetails(options);
 
 export const fakeGetAppointmentPrepRequest = (options?: Options): Omit<GetAppointmentPrepData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2946,13 +2935,13 @@ export const fakeGetAppointmentPrepRequest = (options?: Options): Omit<GetAppoin
 
 export const fakeGetAppointmentPrepResponse200 = (options?: Options): GetAppointmentPrepResponses[200] => fakeVisitPrep(options);
 
-export const fakeGetAppointmentPrepResponse401 = (options?: Options): GetAppointmentPrepErrors[401] => fakeErrorResponse(options);
+export const fakeGetAppointmentPrepResponse401 = (options?: Options): GetAppointmentPrepErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentPrepResponse403 = (options?: Options): GetAppointmentPrepErrors[403] => fakeErrorResponse(options);
+export const fakeGetAppointmentPrepResponse403 = (options?: Options): GetAppointmentPrepErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentPrepResponse404 = (options?: Options): GetAppointmentPrepErrors[404] => fakeErrorResponse(options);
+export const fakeGetAppointmentPrepResponse404 = (options?: Options): GetAppointmentPrepErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentPrepResponse502 = (options?: Options): GetAppointmentPrepErrors[502] => fakeErrorResponse(options);
+export const fakeGetAppointmentPrepResponse502 = (options?: Options): GetAppointmentPrepErrors[502] => fakeProblemDetails(options);
 
 export const fakeListAppointmentsRequest = (options?: Options): Omit<ListAppointmentsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -2973,11 +2962,11 @@ export const fakeListAppointmentsResponse200 = (options?: Options): ListAppointm
     return f.helpers.multiple(() => fakeAppointment(options));
 };
 
-export const fakeListAppointmentsResponse400 = (options?: Options): ListAppointmentsErrors[400] => fakeErrorResponse(options);
+export const fakeListAppointmentsResponse400 = (options?: Options): ListAppointmentsErrors[400] => fakeProblemDetails(options);
 
-export const fakeListAppointmentsResponse401 = (options?: Options): ListAppointmentsErrors[401] => fakeErrorResponse(options);
+export const fakeListAppointmentsResponse401 = (options?: Options): ListAppointmentsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListAppointmentsResponse403 = (options?: Options): ListAppointmentsErrors[403] => fakeErrorResponse(options);
+export const fakeListAppointmentsResponse403 = (options?: Options): ListAppointmentsErrors[403] => fakeProblemDetails(options);
 
 export const fakeCreateAppointmentRequest = (options?: Options): Omit<CreateAppointmentData, 'url'> => ({
     body: fakeCreateAppointmentBody(options)
@@ -2985,15 +2974,15 @@ export const fakeCreateAppointmentRequest = (options?: Options): Omit<CreateAppo
 
 export const fakeCreateAppointmentResponse201 = (options?: Options): CreateAppointmentResponses[201] => fakeAppointment(options);
 
-export const fakeCreateAppointmentResponse400 = (options?: Options): CreateAppointmentErrors[400] => fakeErrorResponse(options);
+export const fakeCreateAppointmentResponse400 = (options?: Options): CreateAppointmentErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreateAppointmentResponse401 = (options?: Options): CreateAppointmentErrors[401] => fakeErrorResponse(options);
+export const fakeCreateAppointmentResponse401 = (options?: Options): CreateAppointmentErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreateAppointmentResponse403 = (options?: Options): CreateAppointmentErrors[403] => fakeErrorResponse(options);
+export const fakeCreateAppointmentResponse403 = (options?: Options): CreateAppointmentErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreateAppointmentResponse404 = (options?: Options): CreateAppointmentErrors[404] => fakeErrorResponse(options);
+export const fakeCreateAppointmentResponse404 = (options?: Options): CreateAppointmentErrors[404] => fakeProblemDetails(options);
 
-export const fakeCreateAppointmentResponse409 = (options?: Options): CreateAppointmentErrors[409] => fakeErrorResponse(options);
+export const fakeCreateAppointmentResponse409 = (options?: Options): CreateAppointmentErrors[409] => fakeProblemDetails(options);
 
 export const fakeGetAppointmentRequest = (options?: Options): Omit<GetAppointmentData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3009,13 +2998,13 @@ export const fakeGetAppointmentRequest = (options?: Options): Omit<GetAppointmen
 
 export const fakeGetAppointmentResponse200 = (options?: Options): GetAppointmentResponses[200] => fakeAppointment(options);
 
-export const fakeGetAppointmentResponse400 = (options?: Options): GetAppointmentErrors[400] => fakeErrorResponse(options);
+export const fakeGetAppointmentResponse400 = (options?: Options): GetAppointmentErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentResponse401 = (options?: Options): GetAppointmentErrors[401] => fakeErrorResponse(options);
+export const fakeGetAppointmentResponse401 = (options?: Options): GetAppointmentErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentResponse403 = (options?: Options): GetAppointmentErrors[403] => fakeErrorResponse(options);
+export const fakeGetAppointmentResponse403 = (options?: Options): GetAppointmentErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetAppointmentResponse404 = (options?: Options): GetAppointmentErrors[404] => fakeErrorResponse(options);
+export const fakeGetAppointmentResponse404 = (options?: Options): GetAppointmentErrors[404] => fakeProblemDetails(options);
 
 export const fakeConfirmAppointmentRequest = (options?: Options): Omit<ConfirmAppointmentData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3031,15 +3020,15 @@ export const fakeConfirmAppointmentRequest = (options?: Options): Omit<ConfirmAp
 
 export const fakeConfirmAppointmentResponse200 = (options?: Options): ConfirmAppointmentResponses[200] => fakeAppointment(options);
 
-export const fakeConfirmAppointmentResponse400 = (options?: Options): ConfirmAppointmentErrors[400] => fakeErrorResponse(options);
+export const fakeConfirmAppointmentResponse400 = (options?: Options): ConfirmAppointmentErrors[400] => fakeProblemDetails(options);
 
-export const fakeConfirmAppointmentResponse401 = (options?: Options): ConfirmAppointmentErrors[401] => fakeErrorResponse(options);
+export const fakeConfirmAppointmentResponse401 = (options?: Options): ConfirmAppointmentErrors[401] => fakeProblemDetails(options);
 
-export const fakeConfirmAppointmentResponse403 = (options?: Options): ConfirmAppointmentErrors[403] => fakeErrorResponse(options);
+export const fakeConfirmAppointmentResponse403 = (options?: Options): ConfirmAppointmentErrors[403] => fakeProblemDetails(options);
 
-export const fakeConfirmAppointmentResponse404 = (options?: Options): ConfirmAppointmentErrors[404] => fakeErrorResponse(options);
+export const fakeConfirmAppointmentResponse404 = (options?: Options): ConfirmAppointmentErrors[404] => fakeProblemDetails(options);
 
-export const fakeConfirmAppointmentResponse409 = (options?: Options): ConfirmAppointmentErrors[409] => fakeErrorResponse(options);
+export const fakeConfirmAppointmentResponse409 = (options?: Options): ConfirmAppointmentErrors[409] => fakeProblemDetails(options);
 
 export const fakeCancelAppointmentRequest = (options?: Options): Omit<CancelAppointmentData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3056,15 +3045,15 @@ export const fakeCancelAppointmentRequest = (options?: Options): Omit<CancelAppo
 
 export const fakeCancelAppointmentResponse200 = (options?: Options): CancelAppointmentResponses[200] => fakeAppointment(options);
 
-export const fakeCancelAppointmentResponse400 = (options?: Options): CancelAppointmentErrors[400] => fakeErrorResponse(options);
+export const fakeCancelAppointmentResponse400 = (options?: Options): CancelAppointmentErrors[400] => fakeProblemDetails(options);
 
-export const fakeCancelAppointmentResponse401 = (options?: Options): CancelAppointmentErrors[401] => fakeErrorResponse(options);
+export const fakeCancelAppointmentResponse401 = (options?: Options): CancelAppointmentErrors[401] => fakeProblemDetails(options);
 
-export const fakeCancelAppointmentResponse403 = (options?: Options): CancelAppointmentErrors[403] => fakeErrorResponse(options);
+export const fakeCancelAppointmentResponse403 = (options?: Options): CancelAppointmentErrors[403] => fakeProblemDetails(options);
 
-export const fakeCancelAppointmentResponse404 = (options?: Options): CancelAppointmentErrors[404] => fakeErrorResponse(options);
+export const fakeCancelAppointmentResponse404 = (options?: Options): CancelAppointmentErrors[404] => fakeProblemDetails(options);
 
-export const fakeCancelAppointmentResponse409 = (options?: Options): CancelAppointmentErrors[409] => fakeErrorResponse(options);
+export const fakeCancelAppointmentResponse409 = (options?: Options): CancelAppointmentErrors[409] => fakeProblemDetails(options);
 
 export const fakeCompleteAppointmentRequest = (options?: Options): Omit<CompleteAppointmentData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3077,13 +3066,13 @@ export const fakeCompleteAppointmentRequest = (options?: Options): Omit<Complete
 
 export const fakeCompleteAppointmentResponse200 = (options?: Options): CompleteAppointmentResponses[200] => fakeAppointment(options);
 
-export const fakeCompleteAppointmentResponse401 = (options?: Options): CompleteAppointmentErrors[401] => fakeErrorResponse(options);
+export const fakeCompleteAppointmentResponse401 = (options?: Options): CompleteAppointmentErrors[401] => fakeProblemDetails(options);
 
-export const fakeCompleteAppointmentResponse403 = (options?: Options): CompleteAppointmentErrors[403] => fakeErrorResponse(options);
+export const fakeCompleteAppointmentResponse403 = (options?: Options): CompleteAppointmentErrors[403] => fakeProblemDetails(options);
 
-export const fakeCompleteAppointmentResponse404 = (options?: Options): CompleteAppointmentErrors[404] => fakeErrorResponse(options);
+export const fakeCompleteAppointmentResponse404 = (options?: Options): CompleteAppointmentErrors[404] => fakeProblemDetails(options);
 
-export const fakeCompleteAppointmentResponse409 = (options?: Options): CompleteAppointmentErrors[409] => fakeErrorResponse(options);
+export const fakeCompleteAppointmentResponse409 = (options?: Options): CompleteAppointmentErrors[409] => fakeProblemDetails(options);
 
 export const fakeMarkAppointmentNoShowRequest = (options?: Options): Omit<MarkAppointmentNoShowData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3099,15 +3088,15 @@ export const fakeMarkAppointmentNoShowRequest = (options?: Options): Omit<MarkAp
 
 export const fakeMarkAppointmentNoShowResponse200 = (options?: Options): MarkAppointmentNoShowResponses[200] => fakeAppointment(options);
 
-export const fakeMarkAppointmentNoShowResponse400 = (options?: Options): MarkAppointmentNoShowErrors[400] => fakeErrorResponse(options);
+export const fakeMarkAppointmentNoShowResponse400 = (options?: Options): MarkAppointmentNoShowErrors[400] => fakeProblemDetails(options);
 
-export const fakeMarkAppointmentNoShowResponse401 = (options?: Options): MarkAppointmentNoShowErrors[401] => fakeErrorResponse(options);
+export const fakeMarkAppointmentNoShowResponse401 = (options?: Options): MarkAppointmentNoShowErrors[401] => fakeProblemDetails(options);
 
-export const fakeMarkAppointmentNoShowResponse403 = (options?: Options): MarkAppointmentNoShowErrors[403] => fakeErrorResponse(options);
+export const fakeMarkAppointmentNoShowResponse403 = (options?: Options): MarkAppointmentNoShowErrors[403] => fakeProblemDetails(options);
 
-export const fakeMarkAppointmentNoShowResponse404 = (options?: Options): MarkAppointmentNoShowErrors[404] => fakeErrorResponse(options);
+export const fakeMarkAppointmentNoShowResponse404 = (options?: Options): MarkAppointmentNoShowErrors[404] => fakeProblemDetails(options);
 
-export const fakeMarkAppointmentNoShowResponse409 = (options?: Options): MarkAppointmentNoShowErrors[409] => fakeErrorResponse(options);
+export const fakeMarkAppointmentNoShowResponse409 = (options?: Options): MarkAppointmentNoShowErrors[409] => fakeProblemDetails(options);
 
 export const fakeListNotificationsRequest = (options?: Options): Omit<ListNotificationsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3122,17 +3111,17 @@ export const fakeListNotificationsRequest = (options?: Options): Omit<ListNotifi
 
 export const fakeListNotificationsResponse200 = (options?: Options): ListNotificationsResponses[200] => fakeNotificationPage(options);
 
-export const fakeListNotificationsResponse400 = (options?: Options): ListNotificationsErrors[400] => fakeErrorResponse(options);
+export const fakeListNotificationsResponse400 = (options?: Options): ListNotificationsErrors[400] => fakeProblemDetails(options);
 
-export const fakeListNotificationsResponse401 = (options?: Options): ListNotificationsErrors[401] => fakeErrorResponse(options);
+export const fakeListNotificationsResponse401 = (options?: Options): ListNotificationsErrors[401] => fakeProblemDetails(options);
 
 export const fakeGetUnreadNotificationCountResponse200 = (options?: Options): GetUnreadNotificationCountResponses[200] => fakeUnreadNotificationCount(options);
 
-export const fakeGetUnreadNotificationCountResponse401 = (options?: Options): GetUnreadNotificationCountErrors[401] => fakeErrorResponse(options);
+export const fakeGetUnreadNotificationCountResponse401 = (options?: Options): GetUnreadNotificationCountErrors[401] => fakeProblemDetails(options);
 
 export const fakeMarkAllNotificationsReadResponse200 = (options?: Options): MarkAllNotificationsReadResponses[200] => fakeMarkAllReadResult(options);
 
-export const fakeMarkAllNotificationsReadResponse401 = (options?: Options): MarkAllNotificationsReadErrors[401] => fakeErrorResponse(options);
+export const fakeMarkAllNotificationsReadResponse401 = (options?: Options): MarkAllNotificationsReadErrors[401] => fakeProblemDetails(options);
 
 export const fakeMarkNotificationReadRequest = (options?: Options): Omit<MarkNotificationReadData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3145,20 +3134,20 @@ export const fakeMarkNotificationReadRequest = (options?: Options): Omit<MarkNot
 
 export const fakeMarkNotificationReadResponse200 = (options?: Options): MarkNotificationReadResponses[200] => fakeNotification(options);
 
-export const fakeMarkNotificationReadResponse401 = (options?: Options): MarkNotificationReadErrors[401] => fakeErrorResponse(options);
+export const fakeMarkNotificationReadResponse401 = (options?: Options): MarkNotificationReadErrors[401] => fakeProblemDetails(options);
 
-export const fakeMarkNotificationReadResponse403 = (options?: Options): MarkNotificationReadErrors[403] => fakeErrorResponse(options);
+export const fakeMarkNotificationReadResponse403 = (options?: Options): MarkNotificationReadErrors[403] => fakeProblemDetails(options);
 
-export const fakeMarkNotificationReadResponse404 = (options?: Options): MarkNotificationReadErrors[404] => fakeErrorResponse(options);
+export const fakeMarkNotificationReadResponse404 = (options?: Options): MarkNotificationReadErrors[404] => fakeProblemDetails(options);
 
 export const fakeListAdministratorsResponse200 = (options?: Options): ListAdministratorsResponses[200] => {
     const f = options?.faker ?? faker;
     return f.helpers.multiple(() => fakeAdministrator(options));
 };
 
-export const fakeListAdministratorsResponse401 = (options?: Options): ListAdministratorsErrors[401] => fakeErrorResponse(options);
+export const fakeListAdministratorsResponse401 = (options?: Options): ListAdministratorsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListAdministratorsResponse403 = (options?: Options): ListAdministratorsErrors[403] => fakeErrorResponse(options);
+export const fakeListAdministratorsResponse403 = (options?: Options): ListAdministratorsErrors[403] => fakeProblemDetails(options);
 
 export const fakeAddAdministratorRequest = (options?: Options): Omit<AddAdministratorData, 'url'> => ({
     body: fakeAddAdministratorBody(options)
@@ -3166,13 +3155,13 @@ export const fakeAddAdministratorRequest = (options?: Options): Omit<AddAdminist
 
 export const fakeAddAdministratorResponse201 = (options?: Options): AddAdministratorResponses[201] => fakeAdministrator(options);
 
-export const fakeAddAdministratorResponse400 = (options?: Options): AddAdministratorErrors[400] => fakeErrorResponse(options);
+export const fakeAddAdministratorResponse400 = (options?: Options): AddAdministratorErrors[400] => fakeProblemDetails(options);
 
-export const fakeAddAdministratorResponse401 = (options?: Options): AddAdministratorErrors[401] => fakeErrorResponse(options);
+export const fakeAddAdministratorResponse401 = (options?: Options): AddAdministratorErrors[401] => fakeProblemDetails(options);
 
-export const fakeAddAdministratorResponse403 = (options?: Options): AddAdministratorErrors[403] => fakeErrorResponse(options);
+export const fakeAddAdministratorResponse403 = (options?: Options): AddAdministratorErrors[403] => fakeProblemDetails(options);
 
-export const fakeAddAdministratorResponse409 = (options?: Options): AddAdministratorErrors[409] => fakeErrorResponse(options);
+export const fakeAddAdministratorResponse409 = (options?: Options): AddAdministratorErrors[409] => fakeProblemDetails(options);
 
 export const fakeRemoveAdministratorRequest = (options?: Options): Omit<RemoveAdministratorData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3188,13 +3177,13 @@ export const fakeRemoveAdministratorResponse200 = (options?: Options): RemoveAdm
     return f.helpers.multiple(() => fakeAdministrator(options));
 };
 
-export const fakeRemoveAdministratorResponse401 = (options?: Options): RemoveAdministratorErrors[401] => fakeErrorResponse(options);
+export const fakeRemoveAdministratorResponse401 = (options?: Options): RemoveAdministratorErrors[401] => fakeProblemDetails(options);
 
-export const fakeRemoveAdministratorResponse403 = (options?: Options): RemoveAdministratorErrors[403] => fakeErrorResponse(options);
+export const fakeRemoveAdministratorResponse403 = (options?: Options): RemoveAdministratorErrors[403] => fakeProblemDetails(options);
 
-export const fakeRemoveAdministratorResponse404 = (options?: Options): RemoveAdministratorErrors[404] => fakeErrorResponse(options);
+export const fakeRemoveAdministratorResponse404 = (options?: Options): RemoveAdministratorErrors[404] => fakeProblemDetails(options);
 
-export const fakeRemoveAdministratorResponse409 = (options?: Options): RemoveAdministratorErrors[409] => fakeErrorResponse(options);
+export const fakeRemoveAdministratorResponse409 = (options?: Options): RemoveAdministratorErrors[409] => fakeProblemDetails(options);
 
 export const fakeGetClinicBriefingRequest = (options?: Options): Omit<GetClinicBriefingData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3210,29 +3199,29 @@ export const fakeGetClinicBriefingRequest = (options?: Options): Omit<GetClinicB
 
 export const fakeGetClinicBriefingResponse200 = (options?: Options): GetClinicBriefingResponses[200] => fakeBriefing(options);
 
-export const fakeGetClinicBriefingResponse401 = (options?: Options): GetClinicBriefingErrors[401] => fakeErrorResponse(options);
+export const fakeGetClinicBriefingResponse401 = (options?: Options): GetClinicBriefingErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetClinicBriefingResponse403 = (options?: Options): GetClinicBriefingErrors[403] => fakeErrorResponse(options);
+export const fakeGetClinicBriefingResponse403 = (options?: Options): GetClinicBriefingErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetClinicBriefingResponse404 = (options?: Options): GetClinicBriefingErrors[404] => fakeErrorResponse(options);
+export const fakeGetClinicBriefingResponse404 = (options?: Options): GetClinicBriefingErrors[404] => fakeProblemDetails(options);
 
 export const fakeListAllClinicsResponse200 = (options?: Options): ListAllClinicsResponses[200] => {
     const f = options?.faker ?? faker;
     return f.helpers.multiple(() => fakeAdminClinic(options));
 };
 
-export const fakeListAllClinicsResponse401 = (options?: Options): ListAllClinicsErrors[401] => fakeErrorResponse(options);
+export const fakeListAllClinicsResponse401 = (options?: Options): ListAllClinicsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListAllClinicsResponse403 = (options?: Options): ListAllClinicsErrors[403] => fakeErrorResponse(options);
+export const fakeListAllClinicsResponse403 = (options?: Options): ListAllClinicsErrors[403] => fakeProblemDetails(options);
 
 export const fakeListKnowledgeArticlesResponse200 = (options?: Options): ListKnowledgeArticlesResponses[200] => {
     const f = options?.faker ?? faker;
     return f.helpers.multiple(() => fakeKnowledgeArticle(options));
 };
 
-export const fakeListKnowledgeArticlesResponse401 = (options?: Options): ListKnowledgeArticlesErrors[401] => fakeErrorResponse(options);
+export const fakeListKnowledgeArticlesResponse401 = (options?: Options): ListKnowledgeArticlesErrors[401] => fakeProblemDetails(options);
 
-export const fakeListKnowledgeArticlesResponse403 = (options?: Options): ListKnowledgeArticlesErrors[403] => fakeErrorResponse(options);
+export const fakeListKnowledgeArticlesResponse403 = (options?: Options): ListKnowledgeArticlesErrors[403] => fakeProblemDetails(options);
 
 export const fakeCreateKnowledgeArticleRequest = (options?: Options): Omit<CreateKnowledgeArticleData, 'url'> => ({
     body: fakeCreateKnowledgeArticleBody(options)
@@ -3240,13 +3229,13 @@ export const fakeCreateKnowledgeArticleRequest = (options?: Options): Omit<Creat
 
 export const fakeCreateKnowledgeArticleResponse201 = (options?: Options): CreateKnowledgeArticleResponses[201] => fakeKnowledgeArticle(options);
 
-export const fakeCreateKnowledgeArticleResponse400 = (options?: Options): CreateKnowledgeArticleErrors[400] => fakeErrorResponse(options);
+export const fakeCreateKnowledgeArticleResponse400 = (options?: Options): CreateKnowledgeArticleErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreateKnowledgeArticleResponse401 = (options?: Options): CreateKnowledgeArticleErrors[401] => fakeErrorResponse(options);
+export const fakeCreateKnowledgeArticleResponse401 = (options?: Options): CreateKnowledgeArticleErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreateKnowledgeArticleResponse403 = (options?: Options): CreateKnowledgeArticleErrors[403] => fakeErrorResponse(options);
+export const fakeCreateKnowledgeArticleResponse403 = (options?: Options): CreateKnowledgeArticleErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreateKnowledgeArticleResponse502 = (options?: Options): CreateKnowledgeArticleErrors[502] => fakeErrorResponse(options);
+export const fakeCreateKnowledgeArticleResponse502 = (options?: Options): CreateKnowledgeArticleErrors[502] => fakeProblemDetails(options);
 
 export const fakeDraftKnowledgeArticleRequest = (options?: Options): Omit<DraftKnowledgeArticleData, 'url'> => ({
     body: fakeDraftKnowledgeArticleBody(options)
@@ -3254,13 +3243,13 @@ export const fakeDraftKnowledgeArticleRequest = (options?: Options): Omit<DraftK
 
 export const fakeDraftKnowledgeArticleResponse200 = (options?: Options): DraftKnowledgeArticleResponses[200] => fakeKnowledgeArticleDraft(options);
 
-export const fakeDraftKnowledgeArticleResponse400 = (options?: Options): DraftKnowledgeArticleErrors[400] => fakeErrorResponse(options);
+export const fakeDraftKnowledgeArticleResponse400 = (options?: Options): DraftKnowledgeArticleErrors[400] => fakeProblemDetails(options);
 
-export const fakeDraftKnowledgeArticleResponse401 = (options?: Options): DraftKnowledgeArticleErrors[401] => fakeErrorResponse(options);
+export const fakeDraftKnowledgeArticleResponse401 = (options?: Options): DraftKnowledgeArticleErrors[401] => fakeProblemDetails(options);
 
-export const fakeDraftKnowledgeArticleResponse403 = (options?: Options): DraftKnowledgeArticleErrors[403] => fakeErrorResponse(options);
+export const fakeDraftKnowledgeArticleResponse403 = (options?: Options): DraftKnowledgeArticleErrors[403] => fakeProblemDetails(options);
 
-export const fakeDraftKnowledgeArticleResponse502 = (options?: Options): DraftKnowledgeArticleErrors[502] => fakeErrorResponse(options);
+export const fakeDraftKnowledgeArticleResponse502 = (options?: Options): DraftKnowledgeArticleErrors[502] => fakeProblemDetails(options);
 
 export const fakeAskClinicDataRequest = (options?: Options): Omit<AskClinicDataData, 'url'> => ({
     body: fakeAskClinicDataBody(options)
@@ -3268,13 +3257,13 @@ export const fakeAskClinicDataRequest = (options?: Options): Omit<AskClinicDataD
 
 export const fakeAskClinicDataResponse200 = (options?: Options): AskClinicDataResponses[200] => fakeClinicDataAnswer(options);
 
-export const fakeAskClinicDataResponse400 = (options?: Options): AskClinicDataErrors[400] => fakeErrorResponse(options);
+export const fakeAskClinicDataResponse400 = (options?: Options): AskClinicDataErrors[400] => fakeProblemDetails(options);
 
-export const fakeAskClinicDataResponse401 = (options?: Options): AskClinicDataErrors[401] => fakeErrorResponse(options);
+export const fakeAskClinicDataResponse401 = (options?: Options): AskClinicDataErrors[401] => fakeProblemDetails(options);
 
-export const fakeAskClinicDataResponse403 = (options?: Options): AskClinicDataErrors[403] => fakeErrorResponse(options);
+export const fakeAskClinicDataResponse403 = (options?: Options): AskClinicDataErrors[403] => fakeProblemDetails(options);
 
-export const fakeAskClinicDataResponse502 = (options?: Options): AskClinicDataErrors[502] => fakeErrorResponse(options);
+export const fakeAskClinicDataResponse502 = (options?: Options): AskClinicDataErrors[502] => fakeProblemDetails(options);
 
 export const fakeUpdateKnowledgeArticleRequest = (options?: Options): Omit<UpdateKnowledgeArticleData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3288,15 +3277,15 @@ export const fakeUpdateKnowledgeArticleRequest = (options?: Options): Omit<Updat
 
 export const fakeUpdateKnowledgeArticleResponse200 = (options?: Options): UpdateKnowledgeArticleResponses[200] => fakeKnowledgeArticle(options);
 
-export const fakeUpdateKnowledgeArticleResponse400 = (options?: Options): UpdateKnowledgeArticleErrors[400] => fakeErrorResponse(options);
+export const fakeUpdateKnowledgeArticleResponse400 = (options?: Options): UpdateKnowledgeArticleErrors[400] => fakeProblemDetails(options);
 
-export const fakeUpdateKnowledgeArticleResponse401 = (options?: Options): UpdateKnowledgeArticleErrors[401] => fakeErrorResponse(options);
+export const fakeUpdateKnowledgeArticleResponse401 = (options?: Options): UpdateKnowledgeArticleErrors[401] => fakeProblemDetails(options);
 
-export const fakeUpdateKnowledgeArticleResponse403 = (options?: Options): UpdateKnowledgeArticleErrors[403] => fakeErrorResponse(options);
+export const fakeUpdateKnowledgeArticleResponse403 = (options?: Options): UpdateKnowledgeArticleErrors[403] => fakeProblemDetails(options);
 
-export const fakeUpdateKnowledgeArticleResponse404 = (options?: Options): UpdateKnowledgeArticleErrors[404] => fakeErrorResponse(options);
+export const fakeUpdateKnowledgeArticleResponse404 = (options?: Options): UpdateKnowledgeArticleErrors[404] => fakeProblemDetails(options);
 
-export const fakeUpdateKnowledgeArticleResponse502 = (options?: Options): UpdateKnowledgeArticleErrors[502] => fakeErrorResponse(options);
+export const fakeUpdateKnowledgeArticleResponse502 = (options?: Options): UpdateKnowledgeArticleErrors[502] => fakeProblemDetails(options);
 
 export const fakeGetAnalyticsDashboardRequest = (options?: Options): Omit<GetAnalyticsDashboardData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3310,11 +3299,11 @@ export const fakeGetAnalyticsDashboardRequest = (options?: Options): Omit<GetAna
 
 export const fakeGetAnalyticsDashboardResponse200 = (options?: Options): GetAnalyticsDashboardResponses[200] => fakeAnalyticsDashboard(options);
 
-export const fakeGetAnalyticsDashboardResponse400 = (options?: Options): GetAnalyticsDashboardErrors[400] => fakeErrorResponse(options);
+export const fakeGetAnalyticsDashboardResponse400 = (options?: Options): GetAnalyticsDashboardErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetAnalyticsDashboardResponse401 = (options?: Options): GetAnalyticsDashboardErrors[401] => fakeErrorResponse(options);
+export const fakeGetAnalyticsDashboardResponse401 = (options?: Options): GetAnalyticsDashboardErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetAnalyticsDashboardResponse403 = (options?: Options): GetAnalyticsDashboardErrors[403] => fakeErrorResponse(options);
+export const fakeGetAnalyticsDashboardResponse403 = (options?: Options): GetAnalyticsDashboardErrors[403] => fakeProblemDetails(options);
 
 export const fakeGetAnalyticsInsightsRequest = (options?: Options): Omit<GetAnalyticsInsightsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3329,11 +3318,11 @@ export const fakeGetAnalyticsInsightsRequest = (options?: Options): Omit<GetAnal
 
 export const fakeGetAnalyticsInsightsResponse200 = (options?: Options): GetAnalyticsInsightsResponses[200] => fakeAnalyticsInsights(options);
 
-export const fakeGetAnalyticsInsightsResponse400 = (options?: Options): GetAnalyticsInsightsErrors[400] => fakeErrorResponse(options);
+export const fakeGetAnalyticsInsightsResponse400 = (options?: Options): GetAnalyticsInsightsErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetAnalyticsInsightsResponse401 = (options?: Options): GetAnalyticsInsightsErrors[401] => fakeErrorResponse(options);
+export const fakeGetAnalyticsInsightsResponse401 = (options?: Options): GetAnalyticsInsightsErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetAnalyticsInsightsResponse403 = (options?: Options): GetAnalyticsInsightsErrors[403] => fakeErrorResponse(options);
+export const fakeGetAnalyticsInsightsResponse403 = (options?: Options): GetAnalyticsInsightsErrors[403] => fakeProblemDetails(options);
 
 export const fakeAskAssistantRequest = (options?: Options): Omit<AskAssistantData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3347,17 +3336,17 @@ export const fakeAskAssistantRequest = (options?: Options): Omit<AskAssistantDat
 
 export const fakeAskAssistantResponse200 = (options?: Options): AskAssistantResponses[200] => fakeAssistantAnswer(options);
 
-export const fakeAskAssistantResponse400 = (options?: Options): AskAssistantErrors[400] => fakeErrorResponse(options);
+export const fakeAskAssistantResponse400 = (options?: Options): AskAssistantErrors[400] => fakeProblemDetails(options);
 
-export const fakeAskAssistantResponse401 = (options?: Options): AskAssistantErrors[401] => fakeErrorResponse(options);
+export const fakeAskAssistantResponse401 = (options?: Options): AskAssistantErrors[401] => fakeProblemDetails(options);
 
-export const fakeAskAssistantResponse403 = (options?: Options): AskAssistantErrors[403] => fakeErrorResponse(options);
+export const fakeAskAssistantResponse403 = (options?: Options): AskAssistantErrors[403] => fakeProblemDetails(options);
 
-export const fakeAskAssistantResponse404 = (options?: Options): AskAssistantErrors[404] => fakeErrorResponse(options);
+export const fakeAskAssistantResponse404 = (options?: Options): AskAssistantErrors[404] => fakeProblemDetails(options);
 
-export const fakeAskAssistantResponse429 = (options?: Options): AskAssistantErrors[429] => fakeErrorResponse(options);
+export const fakeAskAssistantResponse429 = (options?: Options): AskAssistantErrors[429] => fakeProblemDetails(options);
 
-export const fakeAskAssistantResponse502 = (options?: Options): AskAssistantErrors[502] => fakeErrorResponse(options);
+export const fakeAskAssistantResponse502 = (options?: Options): AskAssistantErrors[502] => fakeProblemDetails(options);
 
 export const fakeListAssistantConversationsRequest = (options?: Options): Omit<ListAssistantConversationsData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3373,11 +3362,11 @@ export const fakeListAssistantConversationsResponse200 = (options?: Options): Li
     return f.helpers.multiple(() => fakeAssistantConversation(options));
 };
 
-export const fakeListAssistantConversationsResponse400 = (options?: Options): ListAssistantConversationsErrors[400] => fakeErrorResponse(options);
+export const fakeListAssistantConversationsResponse400 = (options?: Options): ListAssistantConversationsErrors[400] => fakeProblemDetails(options);
 
-export const fakeListAssistantConversationsResponse401 = (options?: Options): ListAssistantConversationsErrors[401] => fakeErrorResponse(options);
+export const fakeListAssistantConversationsResponse401 = (options?: Options): ListAssistantConversationsErrors[401] => fakeProblemDetails(options);
 
-export const fakeListAssistantConversationsResponse403 = (options?: Options): ListAssistantConversationsErrors[403] => fakeErrorResponse(options);
+export const fakeListAssistantConversationsResponse403 = (options?: Options): ListAssistantConversationsErrors[403] => fakeProblemDetails(options);
 
 export const fakeDeleteAssistantConversationRequest = (options?: Options): Omit<DeleteAssistantConversationData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3388,13 +3377,13 @@ export const fakeDeleteAssistantConversationRequest = (options?: Options): Omit<
     };
 };
 
-export const fakeDeleteAssistantConversationResponse400 = (options?: Options): DeleteAssistantConversationErrors[400] => fakeErrorResponse(options);
+export const fakeDeleteAssistantConversationResponse400 = (options?: Options): DeleteAssistantConversationErrors[400] => fakeProblemDetails(options);
 
-export const fakeDeleteAssistantConversationResponse401 = (options?: Options): DeleteAssistantConversationErrors[401] => fakeErrorResponse(options);
+export const fakeDeleteAssistantConversationResponse401 = (options?: Options): DeleteAssistantConversationErrors[401] => fakeProblemDetails(options);
 
-export const fakeDeleteAssistantConversationResponse403 = (options?: Options): DeleteAssistantConversationErrors[403] => fakeErrorResponse(options);
+export const fakeDeleteAssistantConversationResponse403 = (options?: Options): DeleteAssistantConversationErrors[403] => fakeProblemDetails(options);
 
-export const fakeDeleteAssistantConversationResponse404 = (options?: Options): DeleteAssistantConversationErrors[404] => fakeErrorResponse(options);
+export const fakeDeleteAssistantConversationResponse404 = (options?: Options): DeleteAssistantConversationErrors[404] => fakeProblemDetails(options);
 
 export const fakeGetAssistantConversationRequest = (options?: Options): Omit<GetAssistantConversationData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -3407,13 +3396,13 @@ export const fakeGetAssistantConversationRequest = (options?: Options): Omit<Get
 
 export const fakeGetAssistantConversationResponse200 = (options?: Options): GetAssistantConversationResponses[200] => fakeAssistantThread(options);
 
-export const fakeGetAssistantConversationResponse400 = (options?: Options): GetAssistantConversationErrors[400] => fakeErrorResponse(options);
+export const fakeGetAssistantConversationResponse400 = (options?: Options): GetAssistantConversationErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetAssistantConversationResponse401 = (options?: Options): GetAssistantConversationErrors[401] => fakeErrorResponse(options);
+export const fakeGetAssistantConversationResponse401 = (options?: Options): GetAssistantConversationErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetAssistantConversationResponse403 = (options?: Options): GetAssistantConversationErrors[403] => fakeErrorResponse(options);
+export const fakeGetAssistantConversationResponse403 = (options?: Options): GetAssistantConversationErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetAssistantConversationResponse404 = (options?: Options): GetAssistantConversationErrors[404] => fakeErrorResponse(options);
+export const fakeGetAssistantConversationResponse404 = (options?: Options): GetAssistantConversationErrors[404] => fakeProblemDetails(options);
 
 export const fakeDraftCampaignRequest = (options?: Options): Omit<DraftCampaignData, 'url'> => ({
     body: fakeDraftCampaignBody(options)
@@ -3421,12 +3410,12 @@ export const fakeDraftCampaignRequest = (options?: Options): Omit<DraftCampaignD
 
 export const fakeDraftCampaignResponse200 = (options?: Options): DraftCampaignResponses[200] => fakeCampaignDraft(options);
 
-export const fakeDraftCampaignResponse400 = (options?: Options): DraftCampaignErrors[400] => fakeErrorResponse(options);
+export const fakeDraftCampaignResponse400 = (options?: Options): DraftCampaignErrors[400] => fakeProblemDetails(options);
 
-export const fakeDraftCampaignResponse401 = (options?: Options): DraftCampaignErrors[401] => fakeErrorResponse(options);
+export const fakeDraftCampaignResponse401 = (options?: Options): DraftCampaignErrors[401] => fakeProblemDetails(options);
 
-export const fakeDraftCampaignResponse403 = (options?: Options): DraftCampaignErrors[403] => fakeErrorResponse(options);
+export const fakeDraftCampaignResponse403 = (options?: Options): DraftCampaignErrors[403] => fakeProblemDetails(options);
 
-export const fakeDraftCampaignResponse404 = (options?: Options): DraftCampaignErrors[404] => fakeErrorResponse(options);
+export const fakeDraftCampaignResponse404 = (options?: Options): DraftCampaignErrors[404] => fakeProblemDetails(options);
 
-export const fakeDraftCampaignResponse502 = (options?: Options): DraftCampaignErrors[502] => fakeErrorResponse(options);
+export const fakeDraftCampaignResponse502 = (options?: Options): DraftCampaignErrors[502] => fakeProblemDetails(options);

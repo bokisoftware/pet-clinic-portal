@@ -17,6 +17,7 @@ import {
 } from '../../../../api/generated/portal/msw.gen';
 import { handleListInvoices } from '../../../../api/generated/billing/msw.gen';
 import { handleListAppointmentRisks } from '../../../../api/generated/insights/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const todays = appointment('b0000000-0000-4000-8000-000000000001', {
   startsAt: '2026-06-17T09:00:00.000Z',
@@ -136,11 +137,7 @@ describe('TodayPage', () => {
   });
 
   it('offers a retry when the day fails to load', async () => {
-    server.use(
-      handleListAppointments(() =>
-        HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListAppointments(() => problem(500, 'down')));
     renderRoute(<TodayPage />, { path: '/clinic/today' });
     expect(await screen.findByText('Your day could not be loaded.')).toBeInTheDocument();
   });

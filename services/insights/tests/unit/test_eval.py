@@ -89,7 +89,16 @@ def fake_portal(request: httpx.Request) -> httpx.Response:
     if path == "/api/v1/auth/login":
         body = json.loads(request.content)
         if body["password"] != "Passw0rd!":
-            return httpx.Response(401, json={"error": {"code": "UNAUTHORIZED"}})
+            return httpx.Response(
+                401,
+                json={
+                    "type": "about:blank",
+                    "title": "Unauthorized",
+                    "status": 401,
+                    "detail": "Unauthorized",
+                    "code": "UNAUTHORIZED",
+                },
+            )
         return httpx.Response(200, json={"accessToken": f"token-{body['email']}"})
     if path == "/api/v1/pets":
         return httpx.Response(200, json=[{"id": "pet-1", "name": "Max"}])

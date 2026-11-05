@@ -8,6 +8,7 @@ import { renderRoute } from '../../../../test-utils/router';
 import { OWNER_ID } from '../../../../test-utils/vet-fixtures';
 import { ClientInviteDialog } from './ClientInviteDialog';
 import { handleCreateClientInvite } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const PATH = '/portal/north-paws/activate?token=abc';
 
@@ -70,14 +71,7 @@ describe('ClientInviteDialog', () => {
   });
 
   it('shows the reason when no link can be made', async () => {
-    server.use(
-      handleCreateClientInvite(() =>
-        HttpResponse.json(
-          { error: { code: 'CONFLICT', message: 'This client already uses the portal' } },
-          { status: 409 },
-        ),
-      ),
-    );
+    server.use(handleCreateClientInvite(() => problem(409, 'This client already uses the portal')));
     renderDialog();
     expect(await screen.findByTestId('invite-error')).toHaveTextContent('already uses the portal');
     expect(screen.getByTestId('copy-invite-button')).toBeDisabled();

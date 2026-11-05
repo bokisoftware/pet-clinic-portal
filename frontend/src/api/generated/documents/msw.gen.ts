@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, CreateTemplateData, CreateTemplateResponses, DeleteFileResponses, DeleteLetterheadLogoResponses, DeleteTemplateResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetHealthResponses, GetInvoicePdfResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfResponses, ListAppointmentFilesResponses, ListPetFilesResponses, ListTemplatesResponses, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses } from './types.gen';
+import type { ClientOptions, CreateTemplateData, CreateTemplateResponses, DeleteFileResponses, DeleteLetterheadLogoResponses, DeleteTemplateResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetInvoicePdfResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfResponses, ListAppointmentFilesResponses, ListPetFilesResponses, ListTemplatesResponses, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses } from './types.gen';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
     baseUrl?: ClientOptions['baseUrl'];
@@ -413,33 +413,6 @@ export function handleGetFileThumbnail(response?: HandleGetFileThumbnailResponse
     }, options);
 }
 
-export type HandleGetHealthResponse = {
-    body: GetHealthResponses[200];
-    status?: 200;
-};
-
-/**
- * Handler for the `GET /api/documents/health` operation.
- */
-export function handleGetHealth(response?: HandleGetHealthResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.get<never, never>(`${options?.baseUrl ?? '*'}/api/documents/health`, info => {
-        if (typeof response === 'function') {
-            return response(info);
-        }
-        const body = response?.body;
-        if (body !== undefined) {
-            return HttpResponse.json(body, { status: response?.status ?? 200 });
-        }
-        if (options?.responseFallback === 'passthrough') {
-            return;
-        }
-        return new Response('Not Implemented', {
-            status: 501,
-            statusText: 'Not Implemented'
-        });
-    }, options);
-}
-
 export type HandleGetInvoicePdfResponse = {
     body: GetInvoicePdfResponses[200];
     status?: 200;
@@ -680,10 +653,6 @@ export type MswHandlerFactories = {
      */
     getFileThumbnail: typeof handleGetFileThumbnail;
     /**
-     * Handler for the `GET /api/documents/health` operation.
-     */
-    getHealth: typeof handleGetHealth;
-    /**
      * Handler for the `GET /api/documents/invoices/{invoice_id}.pdf` operation.
      */
     getInvoicePdf: typeof handleGetInvoicePdf;
@@ -737,7 +706,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
         getFileContent: wrap(handleGetFileContent),
         getFilePreview: wrap(handleGetFilePreview),
         getFileThumbnail: wrap(handleGetFileThumbnail),
-        getHealth: wrap(handleGetHealth),
         getInvoicePdf: wrap(handleGetInvoicePdf),
         listPetFiles: wrap(handleListPetFiles),
         uploadFile: wrap(handleUploadFile),
@@ -773,8 +741,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
             invoke(pick.deleteFile, overrides.deleteFile),
             invoke(pick.getInvoicePdf, overrides.getInvoicePdf),
             invoke(pick.deleteTemplate, overrides.deleteTemplate),
-            invoke(pick.updateTemplate, overrides.updateTemplate),
-            invoke(pick.getHealth, overrides.getHealth)
+            invoke(pick.updateTemplate, overrides.updateTemplate)
         ];
     };
     return { all, pick };

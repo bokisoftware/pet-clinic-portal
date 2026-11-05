@@ -11,6 +11,7 @@ import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { PetListPage } from './PetListPage';
 import { handleCreatePet, handleListPets } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const renderPets = (search = '') =>
   renderRoute(<PetListPage />, {
@@ -109,9 +110,7 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when pets fail to load', async () => {
-    server.use(
-      handleListPets(() => HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 })),
-    );
+    server.use(handleListPets(() => problem(500, 'x')));
     renderPets();
     expect(await screen.findByText('Your pets could not be loaded.')).toBeInTheDocument();
   });

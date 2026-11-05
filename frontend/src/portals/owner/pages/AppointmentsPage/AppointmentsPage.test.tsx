@@ -22,6 +22,7 @@ import {
   handleListAppointments,
 } from '../../../../api/generated/portal/msw.gen';
 import type { Cancellation } from './AppointmentsPage.test.types';
+import { problem } from '../../../../test-utils/problems';
 
 const renderAppointments = (search = '') =>
   renderRoute(<AppointmentsPage />, {
@@ -84,14 +85,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
   });
 
   it('keeps the confirmation open with the reason when cancelling fails', async () => {
-    server.use(
-      handleCancelAppointment(() =>
-        HttpResponse.json(
-          { error: { code: 'TOO_LATE', message: 'Too late to cancel online' } },
-          { status: 409 },
-        ),
-      ),
-    );
+    server.use(handleCancelAppointment(() => problem(409, 'Too late to cancel online')));
     const { user } = renderAppointments();
     const rows = await screen.findAllByTestId('appointment-item');
     await user.click(within(rows[1]!).getByTestId('cancel-appointment-button'));
@@ -173,11 +167,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when the preparation lines cannot be written', async () => {
-    server.use(
-      handleGetAppointmentPrep(() =>
-        HttpResponse.json({ error: { code: 'UPSTREAM', message: 'down' } }, { status: 502 }),
-      ),
-    );
+    server.use(handleGetAppointmentPrep(() => problem(502, 'down')));
     const { user } = renderAppointments();
     const rows = await screen.findAllByTestId('appointment-item');
     await user.click(within(rows[0]!).getByTestId('prepare-button'));
@@ -185,11 +175,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when appointments fail to load', async () => {
-    server.use(
-      handleListAppointments(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListAppointments(() => problem(500, 'boom')));
     renderAppointments();
     expect(await screen.findByText('Appointments could not be loaded.')).toBeInTheDocument();
   });

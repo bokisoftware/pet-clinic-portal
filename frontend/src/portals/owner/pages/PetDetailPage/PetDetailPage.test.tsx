@@ -29,6 +29,7 @@ import {
   handleUpdatePet,
 } from '../../../../api/generated/portal/msw.gen';
 import type { RecordedCall } from './PetDetailPage.test.types';
+import { problem } from '../../../../test-utils/problems';
 
 function renderPet(id: string, search = '') {
   return renderRoute(null, {
@@ -73,24 +74,12 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
       }),
       handleRemovePetPhoto(({ params }) => {
         calls.push({ method: 'DELETE photo', path: String(params['id']) });
-        return HttpResponse.json(
-          { error: { code: 'PHOTO_LOCKED', message: 'Photo is in use' } },
-          { status: 409 },
-        );
+        return problem(409, 'Photo is in use');
       }),
       handleGetPetPhoto(() => new HttpResponse(new Blob(['img'], { type: 'image/png' }))),
       handleReplacePetPhoto(({ params }) => {
         calls.push({ method: 'PUT photo', path: String(params['id']) });
-        return HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'Bad',
-              details: [{ path: 'file', message: 'Not an image' }],
-            },
-          },
-          { status: 400 },
-        );
+        return problem(400, 'Bad', [{ path: 'file', message: 'Not an image' }]);
       }),
       handleCreateRecord(async ({ params, request }) => {
         const body = (await request.json()) as CreateRecordBody;

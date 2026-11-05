@@ -10,6 +10,7 @@ import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { InvoiceDetailPage } from './InvoiceDetailPage';
 import { handlePayInvoice } from '../../../../api/generated/billing/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const renderInvoice = (id: string) =>
   renderRoute(<InvoiceDetailPage />, {
@@ -83,14 +84,7 @@ describe('owner InvoiceDetailPage', () => {
   });
 
   it('keeps the dialog open with the problem detail when the payment fails', async () => {
-    server.use(
-      handlePayInvoice(() =>
-        HttpResponse.json(
-          { title: 'Payment Required', detail: 'Card declined', status: 402 },
-          { status: 402 },
-        ),
-      ),
-    );
+    server.use(handlePayInvoice(() => problem(402, 'Card declined')));
     const { user } = renderInvoice(issuedInvoice.id);
     await user.click(await screen.findByTestId('pay-invoice-button'));
     await user.click(await screen.findByTestId('confirm-pay-button'));

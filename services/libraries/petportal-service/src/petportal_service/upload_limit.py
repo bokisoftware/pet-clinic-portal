@@ -1,9 +1,10 @@
-import json
 import re
 from dataclasses import dataclass, field
 from typing import Final
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from petportal_service.errors import PROBLEM_JSON, problem
 
 MULTIPART_OVERHEAD_BYTES: Final = 64 * 1024
 BYTES_PER_MB: Final = 1024 * 1024
@@ -50,12 +51,19 @@ class Rejection:
 
 
 async def send_error(send: Send, rejection: Rejection) -> None:
-    body = json.dumps({"error": {"code": rejection.code, "message": rejection.message}}).encode()
+    body = (
+        problem(rejection.status, rejection.code, rejection.message)
+        .model_dump_json(exclude_none=True)
+        .encode()
+    )
     await send(
         {
             "type": "http.response.start",
             "status": rejection.status,
-            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+            "headers": [
+                (b"content-type", PROBLEM_JSON.encode()),
+                (b"content-length", str(len(body)).encode()),
+            ],
         }
     )
     await send({"type": "http.response.body", "body": body})

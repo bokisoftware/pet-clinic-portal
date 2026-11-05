@@ -483,7 +483,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   };
   app.get(
     '/api/v1/health',
-    { schema: { operationId: 'getHealth', tags: ['health'], response: { 200: HealthResponse } } },
+    { schema: { hide: true, response: { 200: HealthResponse } } },
     healthHandler,
   );
   app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);

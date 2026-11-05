@@ -9,7 +9,7 @@ import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { RegisterPage } from '../RegisterPage';
 import { OwnerLoginPage } from './OwnerLoginPage';
 import { handleGetClinic, handleLogIn, handleRegisterOwner } from '../../api/generated/portal/msw.gen';
-import { type FieldError } from '../../api/generated/portal';
+import { problem } from '../../test-utils/problems';
 
 function renderAt(route: string) {
   return renderRoute(null, {
@@ -21,10 +21,6 @@ function renderAt(route: string) {
     ],
   });
 }
-
-const errorBody = (code: string, message: string, details?: FieldError[]) => ({
-  error: { code, message, ...(details ? { details } : {}) },
-});
 
 describe('owner login and register pages', { timeout: 20_000 }, () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -38,7 +34,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
           ? HttpResponse.json(clinic)
           : params['slug'] === 'closed-clinic'
             ? HttpResponse.json({ ...clinic, slug: 'closed-clinic', name: 'Closed', isActive: false })
-            : HttpResponse.json(errorBody('NOT_FOUND', 'Clinic not found'), { status: 404 }),
+            : problem(404, 'Clinic not found'),
       ),
     );
   });
@@ -116,13 +112,8 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
       handleRegisterOwner(() => {
         attempt++;
         return attempt === 1
-          ? HttpResponse.json(
-              errorBody('CONFLICT', 'Taken', [{ path: 'email', message: 'Email already registered' }]),
-              { status: 409 },
-            )
-          : HttpResponse.json(errorBody('CLINIC_INACTIVE', 'Clinic is not accepting owners'), {
-              status: 403,
-            });
+          ? problem(409, 'Taken', [{ path: 'email', message: 'Email already registered' }])
+          : problem(403, 'Clinic is not accepting owners');
       }),
     );
     const { user } = renderAt('/portal/north-paws/register');
@@ -141,9 +132,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
     server.use(
       handleGetClinic(() => {
         calls++;
-        return calls === 1
-          ? HttpResponse.json(errorBody('INTERNAL', 'boom'), { status: 500 })
-          : HttpResponse.json(clinic);
+        return calls === 1 ? problem(500, 'boom') : HttpResponse.json(clinic);
       }),
     );
     const { user } = renderAt('/portal/north-paws/register');

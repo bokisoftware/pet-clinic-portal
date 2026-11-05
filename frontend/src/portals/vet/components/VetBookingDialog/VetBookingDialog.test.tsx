@@ -15,6 +15,7 @@ import {
   handleListClinicStaff,
   handleListPatients,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const rex = patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex' });
 const bella = patient(
@@ -63,11 +64,7 @@ describe('VetBookingDialog', { timeout: 20_000 }, () => {
       handleCreateAppointment(async ({ request }) => {
         const body = (await request.json()) as CreateAppointmentBody;
         posted.push(body);
-        if (bookingStatus !== 201)
-          return HttpResponse.json(
-            { error: { code: 'CONFLICT', message: 'The vet is already booked at this time' } },
-            { status: bookingStatus },
-          );
+        if (bookingStatus !== 201) return problem(bookingStatus, 'The vet is already booked at this time');
         return HttpResponse.json(appointment('a0000000-0000-4000-8000-000000000001', body), { status: 201 });
       }),
     );

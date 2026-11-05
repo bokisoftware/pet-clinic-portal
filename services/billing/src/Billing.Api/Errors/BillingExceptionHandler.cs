@@ -5,13 +5,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using PetPortal.Hosting.AspNetCore.Auth;
+using PetPortal.Hosting.AspNetCore.Problems;
 
 namespace Billing.Api.Errors;
 
 public sealed class BillingExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
 {
-    private const string ConcurrentChangeTitle = "The data changed meanwhile.";
-    private const string ConcurrentChangeDetail = "Reload and try again.";
+    private const string ConcurrentChange = "The data changed meanwhile. Reload and try again.";
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
@@ -33,22 +33,14 @@ public sealed class BillingExceptionHandler(IProblemDetailsService problemDetail
 
     public static ProblemDetails? ToProblem(Exception exception) => exception switch
     {
-        DomainValidationException validation => new ValidationProblemDetails(
-            validation.Errors.ToDictionary(pair => pair.Key, pair => pair.Value))
-        {
-            Status = StatusCodes.Status400BadRequest,
-            Title = "The request is not valid.",
-        },
-        BadHttpRequestException badRequest => Problem(badRequest.StatusCode, "The request could not be read.", badRequest.Message),
-        InvalidCallerException caller => Problem(StatusCodes.Status403Forbidden, "The token does not identify a caller.", caller.Message),
-        ResourceNotFoundException notFound => Problem(StatusCodes.Status404NotFound, "The resource was not found.", notFound.Message),
-        DomainRuleException rule => Problem(StatusCodes.Status409Conflict, "The invoice is not in a state that allows this.", rule.Message),
-        DbUpdateConcurrencyException => Problem(StatusCodes.Status409Conflict, ConcurrentChangeTitle, ConcurrentChangeDetail),
+        DomainValidationException validation => Problem.Invalid(validation.Errors),
+        BadHttpRequestException badRequest => Problem.Of(badRequest.StatusCode, badRequest.Message),
+        InvalidCallerException caller => Problem.Of(StatusCodes.Status403Forbidden, caller.Message),
+        ResourceNotFoundException notFound => Problem.Of(StatusCodes.Status404NotFound, notFound.Message),
+        DomainRuleException rule => Problem.Of(StatusCodes.Status409Conflict, rule.Message),
+        DbUpdateConcurrencyException => Problem.Of(StatusCodes.Status409Conflict, ConcurrentChange),
         DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
-            Problem(StatusCodes.Status409Conflict, ConcurrentChangeTitle, ConcurrentChangeDetail),
+            Problem.Of(StatusCodes.Status409Conflict, ConcurrentChange),
         _ => null,
     };
-
-    private static ProblemDetails Problem(int status, string title, string detail) =>
-        new() { Status = status, Title = title, Detail = detail };
 }

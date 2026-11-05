@@ -88,7 +88,7 @@ describe('auth API', () => {
         payload: body(north().slug),
       });
       expect(res.statusCode).toBe(409);
-      expect(res.json()).toMatchObject({ error: { code: 'CONFLICT', details: [{ path: 'email' }] } });
+      expect(res.json()).toMatchObject({ code: 'CONFLICT', errors: [{ path: 'email' }] });
     });
 
     it('400: unknown clinic, and 400: schema violations', async () => {
@@ -99,7 +99,7 @@ describe('auth API', () => {
       });
       expect(unknown.statusCode).toBe(400);
       expect(unknown.json()).toMatchObject({
-        error: { code: 'VALIDATION_ERROR', details: [{ path: 'clinicSlug' }] },
+        code: 'VALIDATION_ERROR', errors: [{ path: 'clinicSlug' }],
       });
       const short = await app.inject({
         method: 'POST',
@@ -107,7 +107,7 @@ describe('auth API', () => {
         payload: { ...body(north().slug), password: 'short' },
       });
       expect(short.statusCode).toBe(400);
-      expect(short.json()).toMatchObject({ error: { code: 'VALIDATION_ERROR' } });
+      expect(short.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
     });
   });
 

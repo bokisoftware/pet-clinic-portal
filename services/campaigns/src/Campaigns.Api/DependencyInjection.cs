@@ -5,6 +5,7 @@ using Campaigns.Api.Endpoints;
 using Campaigns.Api.Errors;
 using PetPortal.Hosting.AspNetCore.Endpoints;
 using PetPortal.Hosting.AspNetCore.OpenApi;
+using PetPortal.Hosting.AspNetCore.Problems;
 
 namespace Campaigns.Api;
 
@@ -17,10 +18,10 @@ public static class DependencyInjection
             options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
         });
-        services.AddProblemDetails();
+        services.AddServiceProblemDetails();
         services.AddExceptionHandler<CampaignsExceptionHandler>();
         services.AddCampaignsAuthentication(configuration);
-        services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecurityTransformer>());
+        services.AddServiceOpenApi("Pet Portal campaigns");
         return services;
     }
 

@@ -10,6 +10,7 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { KnowledgePage } from './KnowledgePage';
 import { handleListAllClinics, handleListKnowledgeArticles } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 function titles() {
   return screen.getAllByTestId('article-title').map((node) => node.textContent);
@@ -89,11 +90,7 @@ describe('KnowledgePage', () => {
   });
 
   it('shows an error when articles cannot be loaded', async () => {
-    server.use(
-      handleListKnowledgeArticles(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListKnowledgeArticles(() => problem(500, 'boom')));
     renderPage();
     expect(await screen.findByText('Articles could not be loaded.')).toBeInTheDocument();
   });

@@ -58,26 +58,26 @@ async def test_openapi_and_docs_are_served_under_the_prefix(api: ApiHarness) -> 
 async def test_risk_auth_errors(api: ApiHarness, headers: dict[str, str], status: int, code: str) -> None:
     response = await api.client.get(f"/api/insights/appointments/risk?ids={uuid4()}", headers=headers)
     assert response.status_code == status
-    assert response.json()["error"]["code"] == code
+    assert response.json()["code"] == code
 
 
 async def test_unknown_route_uses_error_shape(api: ApiHarness) -> None:
     response = await api.client.get("/api/insights/nothing")
     assert response.status_code == 404
-    assert response.json() == {"error": {"code": "NOT_FOUND", "message": "Not Found"}}
+    assert response.json().items() >= {"code": "NOT_FOUND", "detail": "Not Found"}.items()
 
 
 @pytest.mark.parametrize("ids", ["", " , ", "not-a-uuid", ",".join(str(uuid4()) for _ in range(201))])
 async def test_risk_rejects_bad_ids(api: ApiHarness, ids: str) -> None:
     response = await api.client.get("/api/insights/appointments/risk", params={"ids": ids}, headers=VET)
     assert response.status_code == 400
-    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert response.json()["code"] == "VALIDATION_ERROR"
 
 
 async def test_missing_ids_parameter_is_a_validation_error(api: ApiHarness) -> None:
     response = await api.client.get("/api/insights/appointments/risk", headers=VET)
     assert response.status_code == 400
-    assert response.json()["error"]["message"].startswith("ids")
+    assert response.json()["detail"].startswith("ids")
 
 
 async def test_risk_uses_base_rate_until_trained_then_the_model(api: ApiHarness) -> None:
@@ -267,7 +267,7 @@ async def test_extract_rejects_bad_uploads(
         "/api/insights/records/extract", headers=VET, files={"file": (filename, content, media_type)}
     )
     assert response.status_code == status
-    assert response.json()["error"]["code"] == code
+    assert response.json()["code"] == code
 
 
 async def test_extract_rejects_oversized_and_chunked_uploads_before_parsing(api: ApiHarness) -> None:
@@ -281,7 +281,7 @@ async def test_extract_rejects_oversized_and_chunked_uploads_before_parsing(api:
         content=b"--x--",
     )
     assert declared.status_code == 413
-    assert declared.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
+    assert declared.json()["code"] == "PAYLOAD_TOO_LARGE"
 
     async def stream() -> AsyncIterator[bytes]:
         yield b"--x--"
@@ -292,7 +292,7 @@ async def test_extract_rejects_oversized_and_chunked_uploads_before_parsing(api:
         content=stream(),
     )
     assert chunked.status_code == 411
-    assert chunked.json()["error"]["code"] == "LENGTH_REQUIRED"
+    assert chunked.json()["code"] == "LENGTH_REQUIRED"
 
 
 async def test_extract_maps_slow_pdfs_to_unreadable(api: ApiHarness) -> None:
@@ -303,10 +303,13 @@ async def test_extract_maps_slow_pdfs_to_unreadable(api: ApiHarness) -> None:
         files={"file": ("slow.pdf", slow_pdf(), "application/pdf")},
     )
     assert response.status_code == 422
-    assert response.json()["error"] == {
-        "code": "UNREADABLE_DOCUMENT",
-        "message": "The PDF took too long to read",
-    }
+    assert (
+        response.json().items()
+        >= {
+            "code": "UNREADABLE_DOCUMENT",
+            "detail": "The PDF took too long to read",
+        }.items()
+    )
     health = await api.client.get("/health")
     assert health.status_code == 200
 
@@ -320,9 +323,12 @@ async def test_extract_is_vet_only_and_maps_llm_failures(api: ApiHarness) -> Non
     api.llm.error = LlmError("The model took too long to answer")
     response = await api.client.post("/api/insights/records/extract", headers=VET, files=files)
     assert response.status_code == 502
-    assert response.json()["error"] == {
-        "code": "UPSTREAM_ERROR",
-        "message": "The model took too long to answer",
-    }
+    assert (
+        response.json().items()
+        >= {
+            "code": "UPSTREAM_ERROR",
+            "detail": "The model took too long to answer",
+        }.items()
+    )
     missing = await api.client.post("/api/insights/records/extract", headers=VET)
     assert missing.status_code == 400

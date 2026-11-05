@@ -63,7 +63,7 @@ async def test_a_new_default_that_loses_the_race_is_a_conflict(api: ApiHarness, 
         engine, api.client.post(TEMPLATES, headers=vet(), json={**REPORT, "isDefault": True})
     )
     assert response.status_code == 409
-    assert response.json()["error"]["code"] == "CONFLICT"
+    assert response.json()["code"] == "CONFLICT"
     listed = (await api.client.get(TEMPLATES, headers=vet())).json()
     assert [(t["name"], t["isDefault"]) for t in listed] == [("Saved elsewhere", True)]
 

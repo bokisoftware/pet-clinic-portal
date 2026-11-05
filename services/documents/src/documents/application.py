@@ -10,7 +10,7 @@ from documents.pdf.snippets import SnippetRenderError
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
 from petportal_service.app import service_app
-from petportal_service.errors import error_response
+from petportal_service.errors import problem_response
 from petportal_service.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 
 API_PREFIX: Final = "/api/documents"
@@ -29,7 +29,7 @@ UPLOAD_LIMITS: Final = (
 
 
 async def handle_snippet_render_error(_: Request, error: Exception) -> JSONResponse:
-    return error_response(422, "UNPROCESSABLE", str(error))
+    return problem_response(422, "UNPROCESSABLE", str(error))
 
 
 def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | None = None) -> FastAPI:

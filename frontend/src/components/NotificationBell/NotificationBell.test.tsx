@@ -43,6 +43,7 @@ import {
 } from '../../api/generated/portal/msw.gen';
 import { handleRecordDeliveryClick } from '../../api/generated/campaigns/msw.gen';
 import type { Handler, RecordedClick } from './NotificationBell.test.types';
+import { problem } from '../../test-utils/problems';
 
 const vet = {
   id: 'v1',
@@ -154,11 +155,7 @@ describe('NotificationBell', () => {
   });
 
   it('shows an error when the inbox cannot be loaded', async () => {
-    server.use(
-      handleListNotifications(() =>
-        HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListNotifications(() => problem(500, 'down')));
     renderWithProviders(<NotificationBell />);
     await userEvent.click(screen.getByTestId('notification-bell'));
     expect(await screen.findByText('Notifications could not be loaded.')).toBeInTheDocument();

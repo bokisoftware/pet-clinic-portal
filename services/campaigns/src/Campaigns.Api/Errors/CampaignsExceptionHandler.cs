@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PetPortal.Hosting.AspNetCore.Auth;
+using PetPortal.Hosting.AspNetCore.Problems;
 
 namespace Campaigns.Api.Errors;
 
@@ -30,24 +31,16 @@ public sealed class CampaignsExceptionHandler(IProblemDetailsService problemDeta
 
     public static ProblemDetails? ToProblem(Exception exception) => exception switch
     {
-        DomainValidationException validation => new ValidationProblemDetails(
-            validation.Errors.ToDictionary(pair => pair.Key, pair => pair.Value))
-        {
-            Status = StatusCodes.Status400BadRequest,
-            Title = "The request is not valid.",
-        },
-        BadHttpRequestException badRequest => Problem(badRequest.StatusCode, "The request could not be read.", badRequest.Message),
-        InvalidCallerException caller => Problem(StatusCodes.Status403Forbidden, "The token does not identify a caller.", caller.Message),
-        AccessDeniedException denied => Problem(StatusCodes.Status403Forbidden, "Not allowed.", denied.Message),
-        ResourceNotFoundException notFound => Problem(StatusCodes.Status404NotFound, "The resource was not found.", notFound.Message),
-        DomainRuleException rule => Problem(StatusCodes.Status409Conflict, "The campaign is not in a state that allows this.", rule.Message),
-        DbUpdateConcurrencyException => Problem(StatusCodes.Status409Conflict, "The data changed meanwhile.", "Reload and try again."),
-        EmptyAudienceException empty => Problem(StatusCodes.Status422UnprocessableEntity, "The audience is empty.", empty.Message),
-        DemoLimitReachedException limit => Problem(StatusCodes.Status429TooManyRequests, "The demo limit is reached.", limit.Message),
-        UpstreamUnavailableException upstream => Problem(StatusCodes.Status502BadGateway, "A service this needs is not available.", upstream.Message),
+        DomainValidationException validation => Problem.Invalid(validation.Errors),
+        BadHttpRequestException badRequest => Problem.Of(badRequest.StatusCode, badRequest.Message),
+        InvalidCallerException caller => Problem.Of(StatusCodes.Status403Forbidden, caller.Message),
+        AccessDeniedException denied => Problem.Of(StatusCodes.Status403Forbidden, denied.Message),
+        ResourceNotFoundException notFound => Problem.Of(StatusCodes.Status404NotFound, notFound.Message),
+        DomainRuleException rule => Problem.Of(StatusCodes.Status409Conflict, rule.Message),
+        DbUpdateConcurrencyException => Problem.Of(StatusCodes.Status409Conflict, "The data changed meanwhile. Reload and try again."),
+        EmptyAudienceException empty => Problem.Of(StatusCodes.Status422UnprocessableEntity, empty.Message),
+        DemoLimitReachedException limit => Problem.Of(StatusCodes.Status429TooManyRequests, limit.Message),
+        UpstreamUnavailableException upstream => Problem.Of(StatusCodes.Status502BadGateway, upstream.Message),
         _ => null,
     };
-
-    private static ProblemDetails Problem(int status, string title, string detail) =>
-        new() { Status = status, Title = title, Detail = detail };
 }

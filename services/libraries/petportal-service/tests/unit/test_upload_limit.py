@@ -56,7 +56,7 @@ async def call(scope: Scope, receive: Receive) -> tuple[InnerApp, list[Message]]
 
 def status_and_code(sent: list[Message]) -> tuple[int, Any]:
     body = json.loads(sent[1]["body"])
-    return sent[0]["status"], body["error"]["code"]
+    return sent[0]["status"], body["code"]
 
 
 async def test_declared_oversize_is_rejected_before_the_body_is_read() -> None:
@@ -110,7 +110,7 @@ async def test_other_paths_and_methods_pass_through() -> None:
 
 async def test_rejection_names_the_limit() -> None:
     _, sent = await call(http_scope([(b"content-length", b"500")]), chunks(b""))
-    assert json.loads(sent[1]["body"])["error"]["message"] == "The file is larger than 100 bytes"
+    assert json.loads(sent[1]["body"])["detail"] == "The file is larger than 100 bytes"
 
 
 def test_size_labels() -> None:

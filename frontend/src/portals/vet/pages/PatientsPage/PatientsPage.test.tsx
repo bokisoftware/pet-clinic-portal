@@ -14,6 +14,7 @@ import {
   handleListClients,
   handleListPatients,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const patients: Patient[] = [
   patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex', species: 'dog', breed: 'Labrador' }),
@@ -154,11 +155,7 @@ describe('PatientsPage', () => {
   });
 
   it('offers a retry when patients fail to load', async () => {
-    server.use(
-      handleListPatients(() =>
-        HttpResponse.json({ error: { code: 'BOOM', message: 'down' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListPatients(() => problem(500, 'down')));
     renderRoute(<PatientsPage />, { path: '/clinic/patients' });
     expect(await screen.findByText('Patients could not be loaded.')).toBeInTheDocument();
   });

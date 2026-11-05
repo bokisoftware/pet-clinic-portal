@@ -18,15 +18,9 @@ export type CurrencyTotals = {
     outstandingCents: number | string;
 };
 
-export type HttpValidationProblemDetails = {
-    type?: null | string;
-    title?: null | string;
-    status?: null | number | string;
-    detail?: null | string;
-    instance?: null | string;
-    errors?: {
-        [key: string]: Array<string>;
-    };
+export type FieldError = {
+    path: string;
+    message: string;
 };
 
 export type InvoiceDetailResponse = {
@@ -130,11 +124,12 @@ export type PriceListResponse = {
 };
 
 export type ProblemDetails = {
-    type?: null | string;
-    title?: null | string;
-    status?: null | number | string;
-    detail?: null | string;
-    instance?: null | string;
+    type: string;
+    title: string;
+    status: number;
+    detail: string;
+    code: string;
+    errors?: Array<FieldError>;
 };
 
 export type ReplacePriceListRequest = {
@@ -173,7 +168,7 @@ export type ListInvoicesErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -216,7 +211,7 @@ export type GetInvoiceErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -259,7 +254,7 @@ export type IssueInvoiceErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -302,7 +297,7 @@ export type VoidInvoiceErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -345,7 +340,7 @@ export type PayInvoiceErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -388,7 +383,7 @@ export type AddInvoiceLineErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -432,7 +427,7 @@ export type RemoveInvoiceLineErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -475,7 +470,7 @@ export type GetPriceListErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -516,7 +511,7 @@ export type ReplacePriceListErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -561,7 +556,7 @@ export type GetRevenueSummaryErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */

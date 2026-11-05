@@ -124,7 +124,7 @@ describe('pet photos', () => {
       payload: svg.payload,
     });
     expect(res.statusCode).toBe(400);
-    expect(res.json().error.details).toEqual([{ path: 'file', message: expect.stringContaining('JPEG') }]);
+    expect(res.json().errors).toEqual([{ path: 'file', message: expect.stringContaining('JPEG') }]);
 
     const noPart = await app.inject({
       method: 'PUT',

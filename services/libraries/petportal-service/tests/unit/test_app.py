@@ -36,7 +36,9 @@ def sample_app() -> FastAPI:
 def test_service_app_serves_docs_under_the_prefix_and_shares_errors() -> None:
     client = TestClient(sample_app())
     assert client.get("/api/sample/openapi.json").json()["info"]["title"] == "Sample service"
-    assert client.get("/api/sample/items/0").json() == {"error": {"code": "NOT_FOUND", "message": "No item"}}
+    assert (
+        client.get("/api/sample/items/0").json().items() >= {"code": "NOT_FOUND", "detail": "No item"}.items()
+    )
 
 
 def test_service_app_traces_requests_but_not_health(otel: InMemoryTelemetry) -> None:

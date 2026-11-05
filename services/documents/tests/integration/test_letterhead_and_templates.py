@@ -65,7 +65,7 @@ async def test_letterhead_permissions_and_validation(api: ApiHarness) -> None:
     assert (await api.client.get(LETTERHEAD, headers=owner())).status_code == 403
     assert (await api.client.put(LETTERHEAD, headers=admin(), json={"clinicName": "x"})).status_code == 403
     bad = await api.client.put(LETTERHEAD, headers=vet(), json={"clinicName": "x", "accentColor": "red"})
-    assert bad.status_code == 400 and "accentColor" in bad.json()["error"]["message"]
+    assert bad.status_code == 400 and "accentColor" in bad.json()["detail"]
 
 
 async def test_templates_one_default_per_kind_and_validation(api: ApiHarness) -> None:

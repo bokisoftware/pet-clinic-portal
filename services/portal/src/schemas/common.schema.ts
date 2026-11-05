@@ -45,16 +45,24 @@ export const FieldErrorSchema = Type.Object(
   { title: 'FieldError' },
 );
 
-export const ErrorResponse = Type.Object(
+export const PROBLEM_JSON = 'application/problem+json';
+
+export const ProblemDetails = Type.Object(
   {
-    error: Type.Object({
-      code: Type.String(),
-      message: Type.String(),
-      details: Type.Optional(Type.Array(FieldErrorSchema)),
-    }),
+    type: Type.String(),
+    title: Type.String(),
+    status: Type.Integer(),
+    detail: Type.String(),
+    code: Type.String(),
+    errors: Type.Optional(Type.Array(FieldErrorSchema)),
   },
-  { title: 'ErrorResponse' },
+  { title: 'ProblemDetails' },
 );
+
+const problemResponse = {
+  description: 'Problem',
+  content: { [PROBLEM_JSON]: { schema: ProblemDetails } },
+};
 
 export const NoBody = Type.Unsafe<undefined>({ type: 'null' });
 
@@ -68,8 +76,6 @@ export const HealthResponse = Type.Object(
 
 export const secured = { security: [{ bearerAuth: [] }] };
 
-export function errorResponses(...statuses: number[]): Record<number, typeof ErrorResponse> {
-  const out: Record<number, typeof ErrorResponse> = {};
-  for (const s of statuses) out[s] = ErrorResponse;
-  return out;
+export function errorResponses(...statuses: number[]): Record<number, typeof problemResponse> {
+  return Object.fromEntries(statuses.map((status) => [status, problemResponse]));
 }

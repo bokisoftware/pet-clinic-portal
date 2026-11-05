@@ -39,6 +39,7 @@ import {
 } from '../../../../api/generated/campaigns/msw.gen';
 import type { PreviewRequest } from './CampaignEditorPage.test.types';
 import { type DraftCampaignBody } from '../../../../api/generated/portal';
+import { problem } from '../../../../test-utils/problems';
 
 const SHORT = toShortId(CAMPAIGN_ID);
 
@@ -58,10 +59,6 @@ function page(base: string) {
 
 function renderEditor(route: string, base = '/clinic/campaigns') {
   return renderRoute(null, { route, routes: page(base), userOptions: { delay: null } });
-}
-
-function problem(status: number, title: string) {
-  return HttpResponse.json({ title, status, detail: 'detail from the server' }, { status });
 }
 
 describe('CampaignEditorPage', () => {
@@ -234,11 +231,7 @@ describe('CampaignEditorPage', () => {
   });
 
   it('asks before an AI draft replaces text and explains a failed draft', async () => {
-    server.use(
-      handleDraftCampaign(() =>
-        HttpResponse.json({ error: { code: 'AI_UNAVAILABLE', message: 'The AI is busy.' } }, { status: 503 }),
-      ),
-    );
+    server.use(handleDraftCampaign(() => problem(503, 'The AI is busy.')));
     const { user } = renderEditor(`/clinic/campaigns/${SHORT}/edit`);
     await user.type(await screen.findByTestId('campaign-goal-input'), 'news{Enter}');
     expect(await screen.findByText('Replace what you wrote with an AI draft?')).toBeInTheDocument();
@@ -366,14 +359,9 @@ describe('CampaignEditorPage', () => {
   it('puts a server field error next to its field', async () => {
     server.use(
       handleUpdateCampaign(() =>
-        HttpResponse.json(
-          {
-            title: 'The request is not valid.',
-            status: 400,
-            errors: { ctaUrl: ['Use an absolute https link.'] },
-          },
-          { status: 400 },
-        ),
+        problem(400, 'Use an absolute https link.', [
+          { path: 'ctaUrl', message: 'Use an absolute https link.' },
+        ]),
       ),
     );
     const { user } = renderEditor(`/clinic/campaigns/${SHORT}/edit`);

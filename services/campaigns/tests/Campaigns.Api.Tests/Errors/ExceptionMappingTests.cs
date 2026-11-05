@@ -3,9 +3,9 @@ using Campaigns.Application.Access;
 using Campaigns.Application.Directory;
 using Campaigns.Domain;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PetPortal.Hosting.AspNetCore.Auth;
+using PetPortal.Hosting.AspNetCore.Problems;
 
 namespace Campaigns.Api.Tests.Errors;
 
@@ -37,7 +37,8 @@ public sealed class ExceptionMappingTests
     {
         var problem = CampaignsExceptionHandler.ToProblem(new DomainValidationException("name", "bad"));
 
-        problem.ShouldBeOfType<ValidationProblemDetails>().Errors["name"].ShouldBe(["bad"]);
+        problem.ShouldNotBeNull().Extensions["errors"].ShouldBe(new List<FieldError> { new("name", "bad") });
+        problem.Detail.ShouldBe("bad");
     }
 
     [Fact]

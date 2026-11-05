@@ -23,6 +23,7 @@ import {
   handleGetAvailability,
   handleListClinicStaff,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 function renderBooking(search = '') {
   return renderRoute(null, {
@@ -174,14 +175,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
   });
 
   it('shows the server message when the slot is taken and asks for a new time', async () => {
-    server.use(
-      handleCreateAppointment(() =>
-        HttpResponse.json(
-          { error: { code: 'SLOT_TAKEN', message: 'That time was just booked' } },
-          { status: 409 },
-        ),
-      ),
-    );
+    server.use(handleCreateAppointment(() => problem(409, 'That time was just booked')));
     const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Check`);
     await user.click((await screen.findAllByTestId('staff-item'))[0]!);
     await user.click(screen.getByTestId('booking-next-button'));
@@ -199,7 +193,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
         calls++;
         const date = new URL(request.url).searchParams.get('date') ?? '';
         return calls === 1
-          ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
+          ? problem(500, 'boom')
           : HttpResponse.json({
               date,
               timezone: 'UTC',
@@ -224,11 +218,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
   });
 
   it('shows a retryable error when the form data cannot load', async () => {
-    server.use(
-      handleListClinicStaff(() =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'nope' } }, { status: 404 }),
-      ),
-    );
+    server.use(handleListClinicStaff(() => problem(404, 'nope')));
     renderBooking();
     expect(await screen.findByText('The booking form could not be loaded.')).toBeInTheDocument();
   });

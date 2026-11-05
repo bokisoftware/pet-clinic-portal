@@ -1,6 +1,6 @@
 import { getAccessToken } from '../auth/store';
 import { AI_FALLBACK_HEADER, markAiFallback } from '../lib/aiFallback';
-import type { ErrorReader } from './errorBodies.types';
+import type { ApiError } from './apiError';
 import { refreshSession } from './refreshSession';
 
 const AUTH_PATH = '/api/v1/auth/';
@@ -27,7 +27,7 @@ export async function retryAfterRefresh(response: Response, request: Request): P
   return globalThis.fetch(withToken(new Request(copy)));
 }
 
-export function readErrorsWith(readError: ErrorReader) {
+export function readErrorsWith(readError: (body: unknown, status: number) => ApiError) {
   return (error: unknown, response: Response | undefined): unknown =>
     response === undefined || response.ok ? error : readError(error, response.status);
 }

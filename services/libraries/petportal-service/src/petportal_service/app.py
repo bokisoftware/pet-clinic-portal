@@ -9,7 +9,7 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from petportal_service.errors import install_error_handlers
+from petportal_service.errors import PROBLEM_JSON, install_error_handlers
 from petportal_service.logging_setup import configure_logging
 from petportal_service.telemetry import start_telemetry
 
@@ -37,10 +37,25 @@ def drop_unsent_validation_responses(schema: dict[str, Any]) -> dict[str, Any]:
     return schema
 
 
+PROBLEM_REFERENCE = "#/components/schemas/ProblemDetails"
+
+
+def problems_as_problem_json(schema: dict[str, Any]) -> dict[str, Any]:
+    for path in schema.get("paths", {}).values():
+        for operation in path.values():
+            for response in operation.get("responses", {}).values():
+                content = response.get("content", {})
+                body = content.get("application/json", {})
+                if body.get("schema", {}).get("$ref") == PROBLEM_REFERENCE:
+                    content[PROBLEM_JSON] = content.pop("application/json")
+    return schema
+
+
 class ContractApp(FastAPI):
     def openapi(self) -> dict[str, Any]:
         if self.openapi_schema is None:
-            self.openapi_schema = drop_unsent_validation_responses(super().openapi())
+            document = drop_unsent_validation_responses(super().openapi())
+            self.openapi_schema = problems_as_problem_json(document)
         return self.openapi_schema
 
 

@@ -38,6 +38,7 @@ import {
   handleGetPriceList,
   handleListInvoices,
 } from '../../../../api/generated/billing/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 const PATH = '/clinic/patients/:petId';
 const ROUTE = `/clinic/patients/${toShortId(PET_ID)}`;
@@ -157,18 +158,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       ),
       handleGetPriceList(() => HttpResponse.json(priceList)),
       handleExtractRecords(() => HttpResponse.json(extractResult)),
-      handleReplacePatientPhoto(() =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'Bad image',
-              details: [{ path: 'file', message: 'Not an image' }],
-            },
-          },
-          { status: 400 },
-        ),
-      ),
+      handleReplacePatientPhoto(() => problem(400, 'Bad image', [{ path: 'file', message: 'Not an image' }])),
     );
   });
   afterEach(() => {
@@ -386,11 +376,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
   });
 
   it('offers a retry when the patient cannot be loaded', async () => {
-    server.use(
-      handleGetPatient(() =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'No such patient' } }, { status: 404 }),
-      ),
-    );
+    server.use(handleGetPatient(() => problem(404, 'No such patient')));
     renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
     expect(await screen.findByText('This patient could not be loaded.')).toBeInTheDocument();
   });

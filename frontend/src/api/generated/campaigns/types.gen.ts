@@ -111,15 +111,9 @@ export type EmailStats = {
     unsubscribed: number | string;
 };
 
-export type HttpValidationProblemDetails = {
-    type?: null | string;
-    title?: null | string;
-    status?: null | number | string;
-    detail?: null | string;
-    instance?: null | string;
-    errors?: {
-        [key: string]: Array<string>;
-    };
+export type FieldError = {
+    path: string;
+    message: string;
 };
 
 export type InAppStats = {
@@ -142,11 +136,12 @@ export type PeopleCounts = {
 };
 
 export type ProblemDetails = {
-    type?: null | string;
-    title?: null | string;
-    status?: null | number | string;
-    detail?: null | string;
-    instance?: null | string;
+    type: string;
+    title: string;
+    status: number;
+    detail: string;
+    code: string;
+    errors?: Array<FieldError>;
 };
 
 export type SendCampaignRequest = {
@@ -196,7 +191,7 @@ export type ListCampaignsErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -249,7 +244,7 @@ export type CreateCampaignErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -304,7 +299,7 @@ export type CancelCampaignErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -359,7 +354,7 @@ export type GetCampaignErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -414,7 +409,7 @@ export type UpdateCampaignErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -469,7 +464,7 @@ export type PreviewCampaignAudienceErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -524,7 +519,7 @@ export type SendCampaignTestErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -579,7 +574,7 @@ export type SendCampaignErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -634,7 +629,7 @@ export type GetCampaignStatsErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -687,7 +682,7 @@ export type PreviewAudienceErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */
@@ -742,7 +737,7 @@ export type RecordDeliveryClickErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: ProblemDetails;
     /**
      * Unauthorized
      */

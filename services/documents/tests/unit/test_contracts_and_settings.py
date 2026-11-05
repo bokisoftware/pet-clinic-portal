@@ -94,7 +94,7 @@ def test_every_operation_has_a_verb_first_camel_case_id() -> None:
     ids = [
         operation["operationId"] for methods in document["paths"].values() for operation in methods.values()
     ]
-    assert len(ids) == len(set(ids)) == 20
+    assert len(ids) == len(set(ids)) == 19
     assert all(
         re.fullmatch(r"(get|list|save|delete|replace|create|upload|update|preview)[A-Z][A-Za-z]+", id_)
         for id_ in ids

@@ -2,10 +2,10 @@ using Billing.Api.Errors;
 using Billing.Application.Access;
 using Billing.Domain;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using PetPortal.Hosting.AspNetCore.Auth;
+using PetPortal.Hosting.AspNetCore.Problems;
 
 namespace Billing.Api.Tests.Errors;
 
@@ -34,7 +34,8 @@ public sealed class ExceptionMappingTests
     {
         var problem = BillingExceptionHandler.ToProblem(new DomainValidationException("code", "bad"));
 
-        problem.ShouldBeOfType<ValidationProblemDetails>().Errors["code"].ShouldBe(["bad"]);
+        problem.ShouldNotBeNull().Extensions["errors"].ShouldBe(new List<FieldError> { new("code", "bad") });
+        problem.Detail.ShouldBe("bad");
     }
 
     [Fact]

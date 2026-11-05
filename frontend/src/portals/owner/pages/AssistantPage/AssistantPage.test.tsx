@@ -23,6 +23,7 @@ import {
   handleListPets,
 } from '../../../../api/generated/portal/msw.gen';
 import type { AskedQuestion, Store } from './AssistantPage.test.types';
+import { problem } from '../../../../test-utils/problems';
 
 const BASE = '/portal/north-paws/assistant';
 const OLD_ID = '77777777-7777-4777-8777-777777777771';
@@ -146,11 +147,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
       }),
       handleGetAssistantConversation(({ params }) => {
         const conversation = store.conversations.find((c) => c.id === params['id']);
-        if (!conversation)
-          return HttpResponse.json(
-            { error: { code: 'NOT_FOUND', message: 'Conversation not found' } },
-            { status: 404 },
-          );
+        if (!conversation) return problem(404, 'Conversation not found');
         return HttpResponse.json({ conversation, messages: store.messages[conversation.id] ?? [] });
       }),
       handleDeleteAssistantConversation(({ params }) => {
@@ -307,14 +304,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
   });
 
   it('shows the error from a failed question', async () => {
-    server.use(
-      handleAskAssistant(() =>
-        HttpResponse.json(
-          { error: { code: 'UNAVAILABLE', message: 'Assistant is resting' } },
-          { status: 503 },
-        ),
-      ),
-    );
+    server.use(handleAskAssistant(() => problem(503, 'Assistant is resting')));
     const { user } = renderAssistant();
     await user.type(await screen.findByTestId('assistant-question-input'), 'Hello');
     await user.click(screen.getByTestId('assistant-send-button'));
@@ -329,9 +319,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when pets fail to load', async () => {
-    server.use(
-      handleListPets(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
-    );
+    server.use(handleListPets(() => problem(500, 'x')));
     renderAssistant();
     expect(await screen.findByText('Your pets could not be loaded.')).toBeInTheDocument();
   });

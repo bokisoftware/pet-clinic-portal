@@ -9,6 +9,7 @@ import { server } from '../../../../../test-utils/msw';
 import { renderRoute } from '../../../../../test-utils/router';
 import { PatientsTab } from './PatientsTab';
 import { handleListPatients } from '../../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../../test-utils/problems';
 
 function petNames() {
   return screen.getAllByTestId('patient-item').map((row) => row.querySelector('.pet-name')?.textContent);
@@ -82,11 +83,7 @@ describe('PatientsTab', () => {
   });
 
   it('shows an error when patients cannot be loaded', async () => {
-    server.use(
-      handleListPatients(() =>
-        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
-      ),
-    );
+    server.use(handleListPatients(() => problem(500, 'boom')));
     renderRoute(<PatientsTab clinicId={northPaws.id} />);
     expect(await screen.findByText('Patients could not be loaded.')).toBeInTheDocument();
   });

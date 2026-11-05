@@ -9,6 +9,7 @@ import { clearSession, getAuthState, setSession } from './store';
 import { useAuth, useAuthBootstrap } from './useAuth';
 import { handleLogIn, handleLogOut, handleRefreshSession } from '../api/generated/portal/msw.gen';
 import type { WrapperProps } from './useAuth.test.types';
+import { problem } from '../test-utils/problems';
 
 function setup() {
   const queryClient = createTestQueryClient();
@@ -95,15 +96,11 @@ describe('useAuth', () => {
   });
 
   it('a failed login leaves the user anonymous and surfaces the API error', async () => {
-    server.use(
-      handleLogIn(() =>
-        HttpResponse.json({ error: { code: 'INVALID_CREDENTIALS', message: 'Wrong' } }, { status: 401 }),
-      ),
-    );
+    server.use(handleLogIn(() => problem(401, 'Wrong')));
     const { result } = setup();
     await expect(result.current.login({ email: 'a@b.c', password: 'x' })).rejects.toMatchObject({
       status: 401,
-      code: 'INVALID_CREDENTIALS',
+      message: 'Wrong',
     });
     expect(result.current.status).toBe('anonymous');
   });

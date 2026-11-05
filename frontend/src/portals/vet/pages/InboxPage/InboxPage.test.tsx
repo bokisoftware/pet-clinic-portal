@@ -28,6 +28,7 @@ import {
   handleSuggestQuickReplies,
   handleUpdateConversation,
 } from '../../../../api/generated/portal/msw.gen';
+import { problem } from '../../../../test-utils/problems';
 
 vi.mock('../../../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },
@@ -214,9 +215,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
 
   it('shows the send and draft errors in the composer', async () => {
     server.use(
-      handleSendMessage(() =>
-        HttpResponse.json({ error: { code: 'X', message: 'Too long' } }, { status: 400 }),
-      ),
+      handleSendMessage(() => problem(400, 'Too long')),
       handleDraftConversationReply(() => HttpResponse.error()),
     );
     const { user } = renderRoute(null, {
@@ -243,9 +242,7 @@ describe('vet InboxPage', { timeout: 20_000 }, () => {
   });
 
   it('offers a retry when a thread fails to load', async () => {
-    server.use(
-      handleGetConversation(() => HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status: 500 })),
-    );
+    server.use(handleGetConversation(() => problem(500, 'x')));
     renderRoute(null, { route: `/clinic/inbox/${toShortId(CONVERSATION_ID)}`, routes: ROUTES });
     expect(await screen.findByText('This conversation could not be loaded.')).toBeInTheDocument();
   });

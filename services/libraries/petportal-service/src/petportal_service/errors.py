@@ -1,13 +1,18 @@
 import logging
+from http import HTTPStatus
 from typing import Final
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from petportal_service.json_schema import plain_schema
+
 logger = logging.getLogger(__name__)
+
+PROBLEM_JSON: Final = "application/problem+json"
 
 STATUS_CODES: Final = {
     400: "VALIDATION_ERROR",
@@ -25,13 +30,22 @@ STATUS_CODES: Final = {
 }
 
 
-class ErrorDetail(BaseModel):
-    code: str
+class FieldError(BaseModel):
+    model_config = ConfigDict(json_schema_extra=plain_schema)
+
+    path: str
     message: str
 
 
-class ErrorBody(BaseModel):
-    error: ErrorDetail
+class ProblemDetails(BaseModel):
+    model_config = ConfigDict(json_schema_extra=plain_schema)
+
+    type: str
+    title: str
+    status: int
+    detail: str
+    code: str
+    errors: list[FieldError] | None = None
 
 
 class ApiError(Exception):
@@ -58,38 +72,62 @@ def bad_request(message: str) -> ApiError:
     return ApiError(400, message)
 
 
-def error_response(
-    status: int, code: str, message: str, headers: dict[str, str] | None = None
+def status_title(status: int) -> str:
+    try:
+        return HTTPStatus(status).phrase
+    except ValueError:
+        return "Error"
+
+
+def problem(status: int, code: str, detail: str, errors: list[FieldError] | None = None) -> ProblemDetails:
+    return ProblemDetails(
+        type="about:blank", title=status_title(status), status=status, detail=detail, code=code, errors=errors
+    )
+
+
+def problem_response(
+    status: int,
+    code: str,
+    detail: str,
+    errors: list[FieldError] | None = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
-    body = ErrorBody(error=ErrorDetail(code=code, message=message))
-    return JSONResponse(status_code=status, content=body.model_dump(), headers=headers)
+    body = problem(status, code, detail, errors).model_dump(exclude_none=True)
+    return JSONResponse(status_code=status, content=body, headers=headers, media_type=PROBLEM_JSON)
 
 
 async def handle_api_error(_: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, ApiError):
         raise error
     headers = {"WWW-Authenticate": "Bearer"} if error.status == 401 else None
-    return error_response(error.status, error.code, error.message, headers)
+    return problem_response(error.status, error.code, error.message, headers=headers)
 
 
 async def handle_http_error(_: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, StarletteHTTPException):
         raise error
-    return error_response(error.status_code, STATUS_CODES.get(error.status_code, "ERROR"), str(error.detail))
+    code = STATUS_CODES.get(error.status_code, "ERROR")
+    return problem_response(error.status_code, code, str(error.detail))
+
+
+def field_path(location: tuple[object, ...]) -> str:
+    return ".".join(str(part) for part in location if part not in ("query", "path", "body"))
 
 
 async def handle_validation_error(_: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, RequestValidationError):
         raise error
-    first = error.errors()[0] if error.errors() else {}
-    location = ".".join(str(part) for part in first.get("loc", ()) if part not in ("query", "path", "body"))
-    message = f"{location}: {first.get('msg', 'invalid')}" if location else str(first.get("msg", "invalid"))
-    return error_response(400, "VALIDATION_ERROR", message)
+    errors = [
+        FieldError(path=field_path(tuple(item["loc"])), message=str(item["msg"])) for item in error.errors()
+    ]
+    first = errors[0] if errors else FieldError(path="", message="invalid")
+    detail = f"{first.path}: {first.message}" if first.path else first.message
+    return problem_response(400, "VALIDATION_ERROR", detail, errors or None)
 
 
 async def handle_unexpected_error(request: Request, error: Exception) -> JSONResponse:
     logger.exception("unhandled error", extra={"path": request.url.path}, exc_info=error)
-    return error_response(500, "INTERNAL_ERROR", "Internal server error")
+    return problem_response(500, "INTERNAL_ERROR", "Internal server error")
 
 
 def install_error_handlers(app: FastAPI) -> None:
@@ -100,6 +138,4 @@ def install_error_handlers(app: FastAPI) -> None:
 
 
 def error_responses(*statuses: int) -> dict[int | str, dict[str, object]]:
-    return {
-        status: {"model": ErrorBody, "description": STATUS_CODES.get(status, "Error")} for status in statuses
-    }
+    return {status: {"model": ProblemDetails, "description": status_title(status)} for status in statuses}

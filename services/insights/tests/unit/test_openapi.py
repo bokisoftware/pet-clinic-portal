@@ -28,7 +28,6 @@ def test_every_operation_has_a_verb_first_camel_case_id() -> None:
         operation["operationId"] for methods in document["paths"].values() for operation in methods.values()
     ]
     assert ids == [
-        "getHealth",
         "listAppointmentRisks",
         "getPetWeightTrend",
         "getClinicForecast",

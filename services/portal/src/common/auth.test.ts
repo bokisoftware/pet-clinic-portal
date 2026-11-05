@@ -32,7 +32,7 @@ describe('requireRole', () => {
     const app = await appWithRoutes();
     const res = await app.inject({ method: 'GET', url: '/vet-only' });
     expect(res.statusCode).toBe(401);
-    expect(res.json()).toMatchObject({ error: { code: 'UNAUTHORIZED' } });
+    expect(res.json()).toMatchObject({ code: 'UNAUTHORIZED' });
   });
 
   it('rejects a token for the wrong role with 403', async () => {
@@ -44,7 +44,7 @@ describe('requireRole', () => {
       headers: { authorization: `Bearer ${token}` },
     });
     expect(res.statusCode).toBe(403);
-    expect(res.json()).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    expect(res.json()).toMatchObject({ code: 'FORBIDDEN' });
   });
 
   it('accepts any of the listed roles', async () => {

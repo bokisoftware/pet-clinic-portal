@@ -18,8 +18,6 @@ export const zBodyUploadFile = z.object({
     title: z.string().max(120).nullish()
 });
 
-export const zDatabaseStatus = z.enum(['up', 'down']);
-
 /**
  * DicomSummary
  */
@@ -29,19 +27,9 @@ export const zDicomSummary = z.object({
     studyDate: z.iso.date().nullable()
 });
 
-/**
- * ErrorDetail
- */
-export const zErrorDetail = z.object({
-    code: z.string(),
-    message: z.string()
-});
-
-/**
- * ErrorBody
- */
-export const zErrorBody = z.object({
-    error: zErrorDetail
+export const zFieldError = z.object({
+    message: z.string(),
+    path: z.string()
 });
 
 export const zFileKind = z.enum([
@@ -49,17 +37,6 @@ export const zFileKind = z.enum([
     'pdf',
     'dicom'
 ]);
-
-/**
- * KafkaHealth
- */
-export const zKafkaHealth = z.object({
-    duplicates: z.int(),
-    lastError: z.string().nullable(),
-    processed: z.int(),
-    skipped: z.int(),
-    state: z.string()
-});
 
 /**
  * LetterheadBody
@@ -88,19 +65,13 @@ export const zLetterheadResponse = z.object({
     website: z.string().max(120).default('')
 });
 
-export const zServiceStatus = z.enum([
-    'ok',
-    'degraded',
-    'down'
-]);
-
-/**
- * HealthResponse
- */
-export const zHealthResponse = z.object({
-    database: zDatabaseStatus,
-    kafka: zKafkaHealth,
-    status: zServiceStatus
+export const zProblemDetails = z.object({
+    code: z.string(),
+    detail: z.string(),
+    errors: z.array(zFieldError).optional(),
+    status: z.int(),
+    title: z.string(),
+    type: z.string()
 });
 
 export const zTemplateKind = z.enum(['visit_report', 'invoice']);
@@ -309,11 +280,6 @@ export const zGetFileThumbnailPath = z.object({
  * Successful Response
  */
 export const zGetFileThumbnailResponse = z.string();
-
-/**
- * Successful Response
- */
-export const zGetHealthResponse = zHealthResponse;
 
 export const zGetInvoicePdfPath = z.object({
     invoice_id: z.uuid()

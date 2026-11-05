@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { BodyReplaceLetterheadLogo, BodyUploadFile, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DatabaseStatus, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DicomSummary, ErrorBody, ErrorDetail, FileKind, FileResponse, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetHealthResponse, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, HealthResponse, KafkaHealth, LetterheadBody, LetterheadResponse, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, ServiceStatus, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, TemplateSection, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses } from '../types.gen';
+import type { BodyReplaceLetterheadLogo, BodyUploadFile, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DicomSummary, FieldError, FileKind, FileResponse, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, LetterheadBody, LetterheadResponse, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ProblemDetails, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, TemplateSection, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -38,11 +38,6 @@ export const fakeBodyUploadFile = (options?: Options): BodyUploadFile => {
     };
 };
 
-export const fakeDatabaseStatus = (options?: Options): DatabaseStatus => {
-    const f = options?.faker ?? faker;
-    return f.helpers.arrayElement(['up', 'down']);
-};
-
 export const fakeDicomSummary = (options?: Options): DicomSummary => {
     const f = options?.faker ?? faker;
     return {
@@ -52,17 +47,13 @@ export const fakeDicomSummary = (options?: Options): DicomSummary => {
     };
 };
 
-export const fakeErrorDetail = (options?: Options): ErrorDetail => {
+export const fakeFieldError = (options?: Options): FieldError => {
     const f = options?.faker ?? faker;
     return {
-        code: f.string.sample(),
-        message: f.string.sample()
+        message: f.string.sample(),
+        path: f.string.sample()
     };
 };
-
-export const fakeErrorBody = (options?: Options): ErrorBody => ({
-    error: fakeErrorDetail(options)
-});
 
 export const fakeFileKind = (options?: Options): FileKind => {
     const f = options?.faker ?? faker;
@@ -71,17 +62,6 @@ export const fakeFileKind = (options?: Options): FileKind => {
         'pdf',
         'dicom'
     ]);
-};
-
-export const fakeKafkaHealth = (options?: Options): KafkaHealth => {
-    const f = options?.faker ?? faker;
-    return {
-        duplicates: f.number.int(),
-        lastError: f.datatype.boolean() ? f.string.sample() : null,
-        processed: f.number.int(),
-        skipped: f.number.int(),
-        state: f.location.state()
-    };
 };
 
 export const fakeLetterheadBody = (options?: Options): LetterheadBody => {
@@ -111,20 +91,17 @@ export const fakeLetterheadResponse = (options?: Options): LetterheadResponse =>
     };
 };
 
-export const fakeServiceStatus = (options?: Options): ServiceStatus => {
+export const fakeProblemDetails = (options?: Options): ProblemDetails => {
     const f = options?.faker ?? faker;
-    return f.helpers.arrayElement([
-        'ok',
-        'degraded',
-        'down'
-    ]);
+    return {
+        code: f.string.sample(),
+        detail: f.string.sample(),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { errors: f.helpers.multiple(() => fakeFieldError(options)) },
+        status: f.number.int(),
+        title: f.lorem.words(),
+        type: f.string.sample()
+    };
 };
-
-export const fakeHealthResponse = (options?: Options): HealthResponse => ({
-    database: fakeDatabaseStatus(options),
-    kafka: fakeKafkaHealth(options),
-    status: fakeServiceStatus(options)
-});
 
 export const fakeTemplateKind = (options?: Options): TemplateKind => {
     const f = options?.faker ?? faker;
@@ -225,15 +202,15 @@ export const fakeListAppointmentFilesResponse200 = (options?: Options): ListAppo
     return f.helpers.multiple(() => fakeFileResponse(options));
 };
 
-export const fakeListAppointmentFilesResponse400 = (options?: Options): ListAppointmentFilesErrors[400] => fakeErrorBody(options);
+export const fakeListAppointmentFilesResponse400 = (options?: Options): ListAppointmentFilesErrors[400] => fakeProblemDetails(options);
 
-export const fakeListAppointmentFilesResponse401 = (options?: Options): ListAppointmentFilesErrors[401] => fakeErrorBody(options);
+export const fakeListAppointmentFilesResponse401 = (options?: Options): ListAppointmentFilesErrors[401] => fakeProblemDetails(options);
 
-export const fakeListAppointmentFilesResponse403 = (options?: Options): ListAppointmentFilesErrors[403] => fakeErrorBody(options);
+export const fakeListAppointmentFilesResponse403 = (options?: Options): ListAppointmentFilesErrors[403] => fakeProblemDetails(options);
 
-export const fakeListAppointmentFilesResponse404 = (options?: Options): ListAppointmentFilesErrors[404] => fakeErrorBody(options);
+export const fakeListAppointmentFilesResponse404 = (options?: Options): ListAppointmentFilesErrors[404] => fakeProblemDetails(options);
 
-export const fakeListAppointmentFilesResponse503 = (options?: Options): ListAppointmentFilesErrors[503] => fakeErrorBody(options);
+export const fakeListAppointmentFilesResponse503 = (options?: Options): ListAppointmentFilesErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetVisitReportPdfRequest = (options?: Options): Omit<GetVisitReportPdfData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -252,19 +229,19 @@ export const fakeGetVisitReportPdfResponse200 = (options?: Options): GetVisitRep
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetVisitReportPdfResponse400 = (options?: Options): GetVisitReportPdfErrors[400] => fakeErrorBody(options);
+export const fakeGetVisitReportPdfResponse400 = (options?: Options): GetVisitReportPdfErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetVisitReportPdfResponse401 = (options?: Options): GetVisitReportPdfErrors[401] => fakeErrorBody(options);
+export const fakeGetVisitReportPdfResponse401 = (options?: Options): GetVisitReportPdfErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetVisitReportPdfResponse403 = (options?: Options): GetVisitReportPdfErrors[403] => fakeErrorBody(options);
+export const fakeGetVisitReportPdfResponse403 = (options?: Options): GetVisitReportPdfErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetVisitReportPdfResponse404 = (options?: Options): GetVisitReportPdfErrors[404] => fakeErrorBody(options);
+export const fakeGetVisitReportPdfResponse404 = (options?: Options): GetVisitReportPdfErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetVisitReportPdfResponse422 = (options?: Options): GetVisitReportPdfErrors[422] => fakeErrorBody(options);
+export const fakeGetVisitReportPdfResponse422 = (options?: Options): GetVisitReportPdfErrors[422] => fakeProblemDetails(options);
 
-export const fakeGetVisitReportPdfResponse502 = (options?: Options): GetVisitReportPdfErrors[502] => fakeErrorBody(options);
+export const fakeGetVisitReportPdfResponse502 = (options?: Options): GetVisitReportPdfErrors[502] => fakeProblemDetails(options);
 
-export const fakeGetVisitReportPdfResponse503 = (options?: Options): GetVisitReportPdfErrors[503] => fakeErrorBody(options);
+export const fakeGetVisitReportPdfResponse503 = (options?: Options): GetVisitReportPdfErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetLetterheadRequest = (options?: Options): Omit<GetLetterheadData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -277,13 +254,13 @@ export const fakeGetLetterheadRequest = (options?: Options): Omit<GetLetterheadD
 
 export const fakeGetLetterheadResponse200 = (options?: Options): GetLetterheadResponses[200] => fakeLetterheadResponse(options);
 
-export const fakeGetLetterheadResponse400 = (options?: Options): GetLetterheadErrors[400] => fakeErrorBody(options);
+export const fakeGetLetterheadResponse400 = (options?: Options): GetLetterheadErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetLetterheadResponse401 = (options?: Options): GetLetterheadErrors[401] => fakeErrorBody(options);
+export const fakeGetLetterheadResponse401 = (options?: Options): GetLetterheadErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetLetterheadResponse403 = (options?: Options): GetLetterheadErrors[403] => fakeErrorBody(options);
+export const fakeGetLetterheadResponse403 = (options?: Options): GetLetterheadErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetLetterheadResponse503 = (options?: Options): GetLetterheadErrors[503] => fakeErrorBody(options);
+export const fakeGetLetterheadResponse503 = (options?: Options): GetLetterheadErrors[503] => fakeProblemDetails(options);
 
 export const fakeSaveLetterheadRequest = (options?: Options): Omit<SaveLetterheadData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -297,13 +274,13 @@ export const fakeSaveLetterheadRequest = (options?: Options): Omit<SaveLetterhea
 
 export const fakeSaveLetterheadResponse200 = (options?: Options): SaveLetterheadResponses[200] => fakeLetterheadResponse(options);
 
-export const fakeSaveLetterheadResponse400 = (options?: Options): SaveLetterheadErrors[400] => fakeErrorBody(options);
+export const fakeSaveLetterheadResponse400 = (options?: Options): SaveLetterheadErrors[400] => fakeProblemDetails(options);
 
-export const fakeSaveLetterheadResponse401 = (options?: Options): SaveLetterheadErrors[401] => fakeErrorBody(options);
+export const fakeSaveLetterheadResponse401 = (options?: Options): SaveLetterheadErrors[401] => fakeProblemDetails(options);
 
-export const fakeSaveLetterheadResponse403 = (options?: Options): SaveLetterheadErrors[403] => fakeErrorBody(options);
+export const fakeSaveLetterheadResponse403 = (options?: Options): SaveLetterheadErrors[403] => fakeProblemDetails(options);
 
-export const fakeSaveLetterheadResponse503 = (options?: Options): SaveLetterheadErrors[503] => fakeErrorBody(options);
+export const fakeSaveLetterheadResponse503 = (options?: Options): SaveLetterheadErrors[503] => fakeProblemDetails(options);
 
 export const fakeDeleteLetterheadLogoRequest = (options?: Options): Omit<DeleteLetterheadLogoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -314,15 +291,15 @@ export const fakeDeleteLetterheadLogoRequest = (options?: Options): Omit<DeleteL
     };
 };
 
-export const fakeDeleteLetterheadLogoResponse400 = (options?: Options): DeleteLetterheadLogoErrors[400] => fakeErrorBody(options);
+export const fakeDeleteLetterheadLogoResponse400 = (options?: Options): DeleteLetterheadLogoErrors[400] => fakeProblemDetails(options);
 
-export const fakeDeleteLetterheadLogoResponse401 = (options?: Options): DeleteLetterheadLogoErrors[401] => fakeErrorBody(options);
+export const fakeDeleteLetterheadLogoResponse401 = (options?: Options): DeleteLetterheadLogoErrors[401] => fakeProblemDetails(options);
 
-export const fakeDeleteLetterheadLogoResponse403 = (options?: Options): DeleteLetterheadLogoErrors[403] => fakeErrorBody(options);
+export const fakeDeleteLetterheadLogoResponse403 = (options?: Options): DeleteLetterheadLogoErrors[403] => fakeProblemDetails(options);
 
-export const fakeDeleteLetterheadLogoResponse404 = (options?: Options): DeleteLetterheadLogoErrors[404] => fakeErrorBody(options);
+export const fakeDeleteLetterheadLogoResponse404 = (options?: Options): DeleteLetterheadLogoErrors[404] => fakeProblemDetails(options);
 
-export const fakeDeleteLetterheadLogoResponse503 = (options?: Options): DeleteLetterheadLogoErrors[503] => fakeErrorBody(options);
+export const fakeDeleteLetterheadLogoResponse503 = (options?: Options): DeleteLetterheadLogoErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetLetterheadLogoRequest = (options?: Options): Omit<GetLetterheadLogoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -338,15 +315,15 @@ export const fakeGetLetterheadLogoResponse200 = (options?: Options): GetLetterhe
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetLetterheadLogoResponse400 = (options?: Options): GetLetterheadLogoErrors[400] => fakeErrorBody(options);
+export const fakeGetLetterheadLogoResponse400 = (options?: Options): GetLetterheadLogoErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetLetterheadLogoResponse401 = (options?: Options): GetLetterheadLogoErrors[401] => fakeErrorBody(options);
+export const fakeGetLetterheadLogoResponse401 = (options?: Options): GetLetterheadLogoErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetLetterheadLogoResponse403 = (options?: Options): GetLetterheadLogoErrors[403] => fakeErrorBody(options);
+export const fakeGetLetterheadLogoResponse403 = (options?: Options): GetLetterheadLogoErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetLetterheadLogoResponse404 = (options?: Options): GetLetterheadLogoErrors[404] => fakeErrorBody(options);
+export const fakeGetLetterheadLogoResponse404 = (options?: Options): GetLetterheadLogoErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetLetterheadLogoResponse503 = (options?: Options): GetLetterheadLogoErrors[503] => fakeErrorBody(options);
+export const fakeGetLetterheadLogoResponse503 = (options?: Options): GetLetterheadLogoErrors[503] => fakeProblemDetails(options);
 
 export const fakeReplaceLetterheadLogoRequest = (options?: Options): Omit<ReplaceLetterheadLogoData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -360,21 +337,21 @@ export const fakeReplaceLetterheadLogoRequest = (options?: Options): Omit<Replac
 
 export const fakeReplaceLetterheadLogoResponse200 = (options?: Options): ReplaceLetterheadLogoResponses[200] => fakeLetterheadResponse(options);
 
-export const fakeReplaceLetterheadLogoResponse400 = (options?: Options): ReplaceLetterheadLogoErrors[400] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse400 = (options?: Options): ReplaceLetterheadLogoErrors[400] => fakeProblemDetails(options);
 
-export const fakeReplaceLetterheadLogoResponse401 = (options?: Options): ReplaceLetterheadLogoErrors[401] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse401 = (options?: Options): ReplaceLetterheadLogoErrors[401] => fakeProblemDetails(options);
 
-export const fakeReplaceLetterheadLogoResponse403 = (options?: Options): ReplaceLetterheadLogoErrors[403] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse403 = (options?: Options): ReplaceLetterheadLogoErrors[403] => fakeProblemDetails(options);
 
-export const fakeReplaceLetterheadLogoResponse404 = (options?: Options): ReplaceLetterheadLogoErrors[404] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse404 = (options?: Options): ReplaceLetterheadLogoErrors[404] => fakeProblemDetails(options);
 
-export const fakeReplaceLetterheadLogoResponse411 = (options?: Options): ReplaceLetterheadLogoErrors[411] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse411 = (options?: Options): ReplaceLetterheadLogoErrors[411] => fakeProblemDetails(options);
 
-export const fakeReplaceLetterheadLogoResponse413 = (options?: Options): ReplaceLetterheadLogoErrors[413] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse413 = (options?: Options): ReplaceLetterheadLogoErrors[413] => fakeProblemDetails(options);
 
-export const fakeReplaceLetterheadLogoResponse415 = (options?: Options): ReplaceLetterheadLogoErrors[415] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse415 = (options?: Options): ReplaceLetterheadLogoErrors[415] => fakeProblemDetails(options);
 
-export const fakeReplaceLetterheadLogoResponse503 = (options?: Options): ReplaceLetterheadLogoErrors[503] => fakeErrorBody(options);
+export const fakeReplaceLetterheadLogoResponse503 = (options?: Options): ReplaceLetterheadLogoErrors[503] => fakeProblemDetails(options);
 
 export const fakeListTemplatesRequest = (options?: Options): Omit<ListTemplatesData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -390,13 +367,13 @@ export const fakeListTemplatesResponse200 = (options?: Options): ListTemplatesRe
     return f.helpers.multiple(() => fakeTemplateResponse(options));
 };
 
-export const fakeListTemplatesResponse400 = (options?: Options): ListTemplatesErrors[400] => fakeErrorBody(options);
+export const fakeListTemplatesResponse400 = (options?: Options): ListTemplatesErrors[400] => fakeProblemDetails(options);
 
-export const fakeListTemplatesResponse401 = (options?: Options): ListTemplatesErrors[401] => fakeErrorBody(options);
+export const fakeListTemplatesResponse401 = (options?: Options): ListTemplatesErrors[401] => fakeProblemDetails(options);
 
-export const fakeListTemplatesResponse403 = (options?: Options): ListTemplatesErrors[403] => fakeErrorBody(options);
+export const fakeListTemplatesResponse403 = (options?: Options): ListTemplatesErrors[403] => fakeProblemDetails(options);
 
-export const fakeListTemplatesResponse503 = (options?: Options): ListTemplatesErrors[503] => fakeErrorBody(options);
+export const fakeListTemplatesResponse503 = (options?: Options): ListTemplatesErrors[503] => fakeProblemDetails(options);
 
 export const fakeCreateTemplateRequest = (options?: Options): Omit<CreateTemplateData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -410,15 +387,15 @@ export const fakeCreateTemplateRequest = (options?: Options): Omit<CreateTemplat
 
 export const fakeCreateTemplateResponse201 = (options?: Options): CreateTemplateResponses[201] => fakeTemplateResponse(options);
 
-export const fakeCreateTemplateResponse400 = (options?: Options): CreateTemplateErrors[400] => fakeErrorBody(options);
+export const fakeCreateTemplateResponse400 = (options?: Options): CreateTemplateErrors[400] => fakeProblemDetails(options);
 
-export const fakeCreateTemplateResponse401 = (options?: Options): CreateTemplateErrors[401] => fakeErrorBody(options);
+export const fakeCreateTemplateResponse401 = (options?: Options): CreateTemplateErrors[401] => fakeProblemDetails(options);
 
-export const fakeCreateTemplateResponse403 = (options?: Options): CreateTemplateErrors[403] => fakeErrorBody(options);
+export const fakeCreateTemplateResponse403 = (options?: Options): CreateTemplateErrors[403] => fakeProblemDetails(options);
 
-export const fakeCreateTemplateResponse409 = (options?: Options): CreateTemplateErrors[409] => fakeErrorBody(options);
+export const fakeCreateTemplateResponse409 = (options?: Options): CreateTemplateErrors[409] => fakeProblemDetails(options);
 
-export const fakeCreateTemplateResponse503 = (options?: Options): CreateTemplateErrors[503] => fakeErrorBody(options);
+export const fakeCreateTemplateResponse503 = (options?: Options): CreateTemplateErrors[503] => fakeProblemDetails(options);
 
 export const fakeDeleteFileRequest = (options?: Options): Omit<DeleteFileData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -429,15 +406,15 @@ export const fakeDeleteFileRequest = (options?: Options): Omit<DeleteFileData, '
     };
 };
 
-export const fakeDeleteFileResponse400 = (options?: Options): DeleteFileErrors[400] => fakeErrorBody(options);
+export const fakeDeleteFileResponse400 = (options?: Options): DeleteFileErrors[400] => fakeProblemDetails(options);
 
-export const fakeDeleteFileResponse401 = (options?: Options): DeleteFileErrors[401] => fakeErrorBody(options);
+export const fakeDeleteFileResponse401 = (options?: Options): DeleteFileErrors[401] => fakeProblemDetails(options);
 
-export const fakeDeleteFileResponse403 = (options?: Options): DeleteFileErrors[403] => fakeErrorBody(options);
+export const fakeDeleteFileResponse403 = (options?: Options): DeleteFileErrors[403] => fakeProblemDetails(options);
 
-export const fakeDeleteFileResponse404 = (options?: Options): DeleteFileErrors[404] => fakeErrorBody(options);
+export const fakeDeleteFileResponse404 = (options?: Options): DeleteFileErrors[404] => fakeProblemDetails(options);
 
-export const fakeDeleteFileResponse503 = (options?: Options): DeleteFileErrors[503] => fakeErrorBody(options);
+export const fakeDeleteFileResponse503 = (options?: Options): DeleteFileErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetFileContentRequest = (options?: Options): Omit<GetFileContentData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -453,15 +430,15 @@ export const fakeGetFileContentResponse200 = (options?: Options): GetFileContent
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetFileContentResponse400 = (options?: Options): GetFileContentErrors[400] => fakeErrorBody(options);
+export const fakeGetFileContentResponse400 = (options?: Options): GetFileContentErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetFileContentResponse401 = (options?: Options): GetFileContentErrors[401] => fakeErrorBody(options);
+export const fakeGetFileContentResponse401 = (options?: Options): GetFileContentErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetFileContentResponse403 = (options?: Options): GetFileContentErrors[403] => fakeErrorBody(options);
+export const fakeGetFileContentResponse403 = (options?: Options): GetFileContentErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetFileContentResponse404 = (options?: Options): GetFileContentErrors[404] => fakeErrorBody(options);
+export const fakeGetFileContentResponse404 = (options?: Options): GetFileContentErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetFileContentResponse503 = (options?: Options): GetFileContentErrors[503] => fakeErrorBody(options);
+export const fakeGetFileContentResponse503 = (options?: Options): GetFileContentErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetFilePreviewRequest = (options?: Options): Omit<GetFilePreviewData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -477,15 +454,15 @@ export const fakeGetFilePreviewResponse200 = (options?: Options): GetFilePreview
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetFilePreviewResponse400 = (options?: Options): GetFilePreviewErrors[400] => fakeErrorBody(options);
+export const fakeGetFilePreviewResponse400 = (options?: Options): GetFilePreviewErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetFilePreviewResponse401 = (options?: Options): GetFilePreviewErrors[401] => fakeErrorBody(options);
+export const fakeGetFilePreviewResponse401 = (options?: Options): GetFilePreviewErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetFilePreviewResponse403 = (options?: Options): GetFilePreviewErrors[403] => fakeErrorBody(options);
+export const fakeGetFilePreviewResponse403 = (options?: Options): GetFilePreviewErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetFilePreviewResponse404 = (options?: Options): GetFilePreviewErrors[404] => fakeErrorBody(options);
+export const fakeGetFilePreviewResponse404 = (options?: Options): GetFilePreviewErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetFilePreviewResponse503 = (options?: Options): GetFilePreviewErrors[503] => fakeErrorBody(options);
+export const fakeGetFilePreviewResponse503 = (options?: Options): GetFilePreviewErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetFileThumbnailRequest = (options?: Options): Omit<GetFileThumbnailData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -501,17 +478,15 @@ export const fakeGetFileThumbnailResponse200 = (options?: Options): GetFileThumb
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetFileThumbnailResponse400 = (options?: Options): GetFileThumbnailErrors[400] => fakeErrorBody(options);
+export const fakeGetFileThumbnailResponse400 = (options?: Options): GetFileThumbnailErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetFileThumbnailResponse401 = (options?: Options): GetFileThumbnailErrors[401] => fakeErrorBody(options);
+export const fakeGetFileThumbnailResponse401 = (options?: Options): GetFileThumbnailErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetFileThumbnailResponse403 = (options?: Options): GetFileThumbnailErrors[403] => fakeErrorBody(options);
+export const fakeGetFileThumbnailResponse403 = (options?: Options): GetFileThumbnailErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetFileThumbnailResponse404 = (options?: Options): GetFileThumbnailErrors[404] => fakeErrorBody(options);
+export const fakeGetFileThumbnailResponse404 = (options?: Options): GetFileThumbnailErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetFileThumbnailResponse503 = (options?: Options): GetFileThumbnailErrors[503] => fakeErrorBody(options);
-
-export const fakeGetHealthResponse = (options?: Options): GetHealthResponse => fakeHealthResponse(options);
+export const fakeGetFileThumbnailResponse503 = (options?: Options): GetFileThumbnailErrors[503] => fakeProblemDetails(options);
 
 export const fakeGetInvoicePdfRequest = (options?: Options): Omit<GetInvoicePdfData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -530,19 +505,19 @@ export const fakeGetInvoicePdfResponse200 = (options?: Options): GetInvoicePdfRe
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakeGetInvoicePdfResponse400 = (options?: Options): GetInvoicePdfErrors[400] => fakeErrorBody(options);
+export const fakeGetInvoicePdfResponse400 = (options?: Options): GetInvoicePdfErrors[400] => fakeProblemDetails(options);
 
-export const fakeGetInvoicePdfResponse401 = (options?: Options): GetInvoicePdfErrors[401] => fakeErrorBody(options);
+export const fakeGetInvoicePdfResponse401 = (options?: Options): GetInvoicePdfErrors[401] => fakeProblemDetails(options);
 
-export const fakeGetInvoicePdfResponse403 = (options?: Options): GetInvoicePdfErrors[403] => fakeErrorBody(options);
+export const fakeGetInvoicePdfResponse403 = (options?: Options): GetInvoicePdfErrors[403] => fakeProblemDetails(options);
 
-export const fakeGetInvoicePdfResponse404 = (options?: Options): GetInvoicePdfErrors[404] => fakeErrorBody(options);
+export const fakeGetInvoicePdfResponse404 = (options?: Options): GetInvoicePdfErrors[404] => fakeProblemDetails(options);
 
-export const fakeGetInvoicePdfResponse422 = (options?: Options): GetInvoicePdfErrors[422] => fakeErrorBody(options);
+export const fakeGetInvoicePdfResponse422 = (options?: Options): GetInvoicePdfErrors[422] => fakeProblemDetails(options);
 
-export const fakeGetInvoicePdfResponse502 = (options?: Options): GetInvoicePdfErrors[502] => fakeErrorBody(options);
+export const fakeGetInvoicePdfResponse502 = (options?: Options): GetInvoicePdfErrors[502] => fakeProblemDetails(options);
 
-export const fakeGetInvoicePdfResponse503 = (options?: Options): GetInvoicePdfErrors[503] => fakeErrorBody(options);
+export const fakeGetInvoicePdfResponse503 = (options?: Options): GetInvoicePdfErrors[503] => fakeProblemDetails(options);
 
 export const fakeListPetFilesRequest = (options?: Options): Omit<ListPetFilesData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -558,15 +533,15 @@ export const fakeListPetFilesResponse200 = (options?: Options): ListPetFilesResp
     return f.helpers.multiple(() => fakeFileResponse(options));
 };
 
-export const fakeListPetFilesResponse400 = (options?: Options): ListPetFilesErrors[400] => fakeErrorBody(options);
+export const fakeListPetFilesResponse400 = (options?: Options): ListPetFilesErrors[400] => fakeProblemDetails(options);
 
-export const fakeListPetFilesResponse401 = (options?: Options): ListPetFilesErrors[401] => fakeErrorBody(options);
+export const fakeListPetFilesResponse401 = (options?: Options): ListPetFilesErrors[401] => fakeProblemDetails(options);
 
-export const fakeListPetFilesResponse403 = (options?: Options): ListPetFilesErrors[403] => fakeErrorBody(options);
+export const fakeListPetFilesResponse403 = (options?: Options): ListPetFilesErrors[403] => fakeProblemDetails(options);
 
-export const fakeListPetFilesResponse404 = (options?: Options): ListPetFilesErrors[404] => fakeErrorBody(options);
+export const fakeListPetFilesResponse404 = (options?: Options): ListPetFilesErrors[404] => fakeProblemDetails(options);
 
-export const fakeListPetFilesResponse503 = (options?: Options): ListPetFilesErrors[503] => fakeErrorBody(options);
+export const fakeListPetFilesResponse503 = (options?: Options): ListPetFilesErrors[503] => fakeProblemDetails(options);
 
 export const fakeUploadFileRequest = (options?: Options): Omit<UploadFileData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -580,21 +555,21 @@ export const fakeUploadFileRequest = (options?: Options): Omit<UploadFileData, '
 
 export const fakeUploadFileResponse201 = (options?: Options): UploadFileResponses[201] => fakeFileResponse(options);
 
-export const fakeUploadFileResponse400 = (options?: Options): UploadFileErrors[400] => fakeErrorBody(options);
+export const fakeUploadFileResponse400 = (options?: Options): UploadFileErrors[400] => fakeProblemDetails(options);
 
-export const fakeUploadFileResponse401 = (options?: Options): UploadFileErrors[401] => fakeErrorBody(options);
+export const fakeUploadFileResponse401 = (options?: Options): UploadFileErrors[401] => fakeProblemDetails(options);
 
-export const fakeUploadFileResponse403 = (options?: Options): UploadFileErrors[403] => fakeErrorBody(options);
+export const fakeUploadFileResponse403 = (options?: Options): UploadFileErrors[403] => fakeProblemDetails(options);
 
-export const fakeUploadFileResponse404 = (options?: Options): UploadFileErrors[404] => fakeErrorBody(options);
+export const fakeUploadFileResponse404 = (options?: Options): UploadFileErrors[404] => fakeProblemDetails(options);
 
-export const fakeUploadFileResponse411 = (options?: Options): UploadFileErrors[411] => fakeErrorBody(options);
+export const fakeUploadFileResponse411 = (options?: Options): UploadFileErrors[411] => fakeProblemDetails(options);
 
-export const fakeUploadFileResponse413 = (options?: Options): UploadFileErrors[413] => fakeErrorBody(options);
+export const fakeUploadFileResponse413 = (options?: Options): UploadFileErrors[413] => fakeProblemDetails(options);
 
-export const fakeUploadFileResponse415 = (options?: Options): UploadFileErrors[415] => fakeErrorBody(options);
+export const fakeUploadFileResponse415 = (options?: Options): UploadFileErrors[415] => fakeProblemDetails(options);
 
-export const fakeUploadFileResponse503 = (options?: Options): UploadFileErrors[503] => fakeErrorBody(options);
+export const fakeUploadFileResponse503 = (options?: Options): UploadFileErrors[503] => fakeProblemDetails(options);
 
 export const fakeDeleteTemplateRequest = (options?: Options): Omit<DeleteTemplateData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -605,15 +580,15 @@ export const fakeDeleteTemplateRequest = (options?: Options): Omit<DeleteTemplat
     };
 };
 
-export const fakeDeleteTemplateResponse400 = (options?: Options): DeleteTemplateErrors[400] => fakeErrorBody(options);
+export const fakeDeleteTemplateResponse400 = (options?: Options): DeleteTemplateErrors[400] => fakeProblemDetails(options);
 
-export const fakeDeleteTemplateResponse401 = (options?: Options): DeleteTemplateErrors[401] => fakeErrorBody(options);
+export const fakeDeleteTemplateResponse401 = (options?: Options): DeleteTemplateErrors[401] => fakeProblemDetails(options);
 
-export const fakeDeleteTemplateResponse403 = (options?: Options): DeleteTemplateErrors[403] => fakeErrorBody(options);
+export const fakeDeleteTemplateResponse403 = (options?: Options): DeleteTemplateErrors[403] => fakeProblemDetails(options);
 
-export const fakeDeleteTemplateResponse404 = (options?: Options): DeleteTemplateErrors[404] => fakeErrorBody(options);
+export const fakeDeleteTemplateResponse404 = (options?: Options): DeleteTemplateErrors[404] => fakeProblemDetails(options);
 
-export const fakeDeleteTemplateResponse503 = (options?: Options): DeleteTemplateErrors[503] => fakeErrorBody(options);
+export const fakeDeleteTemplateResponse503 = (options?: Options): DeleteTemplateErrors[503] => fakeProblemDetails(options);
 
 export const fakeUpdateTemplateRequest = (options?: Options): Omit<UpdateTemplateData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -627,17 +602,17 @@ export const fakeUpdateTemplateRequest = (options?: Options): Omit<UpdateTemplat
 
 export const fakeUpdateTemplateResponse200 = (options?: Options): UpdateTemplateResponses[200] => fakeTemplateResponse(options);
 
-export const fakeUpdateTemplateResponse400 = (options?: Options): UpdateTemplateErrors[400] => fakeErrorBody(options);
+export const fakeUpdateTemplateResponse400 = (options?: Options): UpdateTemplateErrors[400] => fakeProblemDetails(options);
 
-export const fakeUpdateTemplateResponse401 = (options?: Options): UpdateTemplateErrors[401] => fakeErrorBody(options);
+export const fakeUpdateTemplateResponse401 = (options?: Options): UpdateTemplateErrors[401] => fakeProblemDetails(options);
 
-export const fakeUpdateTemplateResponse403 = (options?: Options): UpdateTemplateErrors[403] => fakeErrorBody(options);
+export const fakeUpdateTemplateResponse403 = (options?: Options): UpdateTemplateErrors[403] => fakeProblemDetails(options);
 
-export const fakeUpdateTemplateResponse404 = (options?: Options): UpdateTemplateErrors[404] => fakeErrorBody(options);
+export const fakeUpdateTemplateResponse404 = (options?: Options): UpdateTemplateErrors[404] => fakeProblemDetails(options);
 
-export const fakeUpdateTemplateResponse409 = (options?: Options): UpdateTemplateErrors[409] => fakeErrorBody(options);
+export const fakeUpdateTemplateResponse409 = (options?: Options): UpdateTemplateErrors[409] => fakeProblemDetails(options);
 
-export const fakeUpdateTemplateResponse503 = (options?: Options): UpdateTemplateErrors[503] => fakeErrorBody(options);
+export const fakeUpdateTemplateResponse503 = (options?: Options): UpdateTemplateErrors[503] => fakeProblemDetails(options);
 
 export const fakePreviewTemplatePdfRequest = (options?: Options): Omit<PreviewTemplatePdfData, 'url'> => {
     const f = options?.faker ?? faker;
@@ -653,14 +628,14 @@ export const fakePreviewTemplatePdfResponse200 = (options?: Options): PreviewTem
     return new Blob([f.image.dataUri()]);
 };
 
-export const fakePreviewTemplatePdfResponse400 = (options?: Options): PreviewTemplatePdfErrors[400] => fakeErrorBody(options);
+export const fakePreviewTemplatePdfResponse400 = (options?: Options): PreviewTemplatePdfErrors[400] => fakeProblemDetails(options);
 
-export const fakePreviewTemplatePdfResponse401 = (options?: Options): PreviewTemplatePdfErrors[401] => fakeErrorBody(options);
+export const fakePreviewTemplatePdfResponse401 = (options?: Options): PreviewTemplatePdfErrors[401] => fakeProblemDetails(options);
 
-export const fakePreviewTemplatePdfResponse403 = (options?: Options): PreviewTemplatePdfErrors[403] => fakeErrorBody(options);
+export const fakePreviewTemplatePdfResponse403 = (options?: Options): PreviewTemplatePdfErrors[403] => fakeProblemDetails(options);
 
-export const fakePreviewTemplatePdfResponse404 = (options?: Options): PreviewTemplatePdfErrors[404] => fakeErrorBody(options);
+export const fakePreviewTemplatePdfResponse404 = (options?: Options): PreviewTemplatePdfErrors[404] => fakeProblemDetails(options);
 
-export const fakePreviewTemplatePdfResponse422 = (options?: Options): PreviewTemplatePdfErrors[422] => fakeErrorBody(options);
+export const fakePreviewTemplatePdfResponse422 = (options?: Options): PreviewTemplatePdfErrors[422] => fakeProblemDetails(options);
 
-export const fakePreviewTemplatePdfResponse503 = (options?: Options): PreviewTemplatePdfErrors[503] => fakeErrorBody(options);
+export const fakePreviewTemplatePdfResponse503 = (options?: Options): PreviewTemplatePdfErrors[503] => fakeProblemDetails(options);

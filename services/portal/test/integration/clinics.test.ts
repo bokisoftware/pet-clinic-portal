@@ -103,7 +103,7 @@ describe('clinics API', () => {
       });
       expect(bad.statusCode).toBe(400);
       expect(bad.json()).toMatchObject({
-        error: { code: 'VALIDATION_ERROR', details: [{ path: 'timezone' }] },
+        code: 'VALIDATION_ERROR', errors: [{ path: 'timezone' }],
       });
       expect((await app.inject({ method: 'POST', url: '/api/v1/clinics', payload: body })).statusCode).toBe(
         401,
