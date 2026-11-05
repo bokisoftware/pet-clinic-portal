@@ -14,7 +14,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check . && node scripts/check-contract-copies.mjs",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run --maxWorkers=4",
     "generate:client": "openapi-ts && node scripts/finish-generated.mjs",
     "test:coverage": "vitest run --coverage --maxWorkers=4"
   },
