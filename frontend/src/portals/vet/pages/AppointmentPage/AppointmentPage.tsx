@@ -12,7 +12,7 @@ import Link from '@mui/material/Link';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import TextField from '@mui/material/TextField';
 import { Link as RouterLink, useParams } from 'react-router';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import { formatDateTime, formatTime } from '../../../../lib/format';
 import type { Appointment } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';

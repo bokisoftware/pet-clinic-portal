@@ -11,7 +11,7 @@ import Stepper from '@mui/material/Stepper';
 import TextField from '@mui/material/TextField';
 import clsx from 'clsx';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import { clinicTimeNote, formatTime, todayIso } from '../../../../lib/format';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';

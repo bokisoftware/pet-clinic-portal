@@ -6,7 +6,7 @@ import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/apiError';
 import type { AddClientBody } from '../../../../api/generated/portal';
 import { PetFields } from '../../../../components/PetFields';
 import { FormSheet } from '../../../../components/FormSheet';

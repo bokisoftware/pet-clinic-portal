@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import { PageHeader } from '../../../../components/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';

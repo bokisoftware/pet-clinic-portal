@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { refreshSession } from '../api/client';
+import { refreshSession } from '../api/refreshSession';
 import {
   activateAccount,
   logIn,

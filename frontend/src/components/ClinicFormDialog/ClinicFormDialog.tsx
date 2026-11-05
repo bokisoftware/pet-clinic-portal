@@ -6,7 +6,7 @@ import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/apiError';
 import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';

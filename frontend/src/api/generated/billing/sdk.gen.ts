@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddInvoiceLineData, AddInvoiceLineResponses, GetInvoiceData, GetInvoiceResponses, GetPriceListData, GetPriceListResponses, GetRevenueSummaryData, GetRevenueSummaryResponses, IssueInvoiceData, IssueInvoiceResponses, ListInvoicesData, ListInvoicesResponses, PayInvoiceData, PayInvoiceResponses, RemoveInvoiceLineData, RemoveInvoiceLineResponses, ReplacePriceListData, ReplacePriceListResponses, VoidInvoiceData, VoidInvoiceResponses } from './types.gen';
+import type { AddInvoiceLineData, AddInvoiceLineErrors, AddInvoiceLineResponses, GetInvoiceData, GetInvoiceErrors, GetInvoiceResponses, GetPriceListData, GetPriceListErrors, GetPriceListResponses, GetRevenueSummaryData, GetRevenueSummaryErrors, GetRevenueSummaryResponses, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, PayInvoiceData, PayInvoiceErrors, PayInvoiceResponses, RemoveInvoiceLineData, RemoveInvoiceLineErrors, RemoveInvoiceLineResponses, ReplacePriceListData, ReplacePriceListErrors, ReplacePriceListResponses, VoidInvoiceData, VoidInvoiceErrors, VoidInvoiceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -18,31 +18,31 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const listInvoices = <ThrowOnError extends boolean = true>(options?: Options<ListInvoicesData, ThrowOnError>): RequestResult<ListInvoicesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListInvoicesResponses, unknown, ThrowOnError>({
+export const listInvoices = <ThrowOnError extends boolean = true>(options?: Options<ListInvoicesData, ThrowOnError>): RequestResult<ListInvoicesResponses, ListInvoicesErrors, ThrowOnError> => (options?.client ?? client).get<ListInvoicesResponses, ListInvoicesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices',
     ...options
 });
 
-export const getInvoice = <ThrowOnError extends boolean = true>(options: Options<GetInvoiceData, ThrowOnError>): RequestResult<GetInvoiceResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetInvoiceResponses, unknown, ThrowOnError>({
+export const getInvoice = <ThrowOnError extends boolean = true>(options: Options<GetInvoiceData, ThrowOnError>): RequestResult<GetInvoiceResponses, GetInvoiceErrors, ThrowOnError> => (options.client ?? client).get<GetInvoiceResponses, GetInvoiceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices/{id}',
     ...options
 });
 
-export const issueInvoice = <ThrowOnError extends boolean = true>(options: Options<IssueInvoiceData, ThrowOnError>): RequestResult<IssueInvoiceResponses, unknown, ThrowOnError> => (options.client ?? client).post<IssueInvoiceResponses, unknown, ThrowOnError>({
+export const issueInvoice = <ThrowOnError extends boolean = true>(options: Options<IssueInvoiceData, ThrowOnError>): RequestResult<IssueInvoiceResponses, IssueInvoiceErrors, ThrowOnError> => (options.client ?? client).post<IssueInvoiceResponses, IssueInvoiceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices/{id}/issue',
     ...options
 });
 
-export const voidInvoice = <ThrowOnError extends boolean = true>(options: Options<VoidInvoiceData, ThrowOnError>): RequestResult<VoidInvoiceResponses, unknown, ThrowOnError> => (options.client ?? client).post<VoidInvoiceResponses, unknown, ThrowOnError>({
+export const voidInvoice = <ThrowOnError extends boolean = true>(options: Options<VoidInvoiceData, ThrowOnError>): RequestResult<VoidInvoiceResponses, VoidInvoiceErrors, ThrowOnError> => (options.client ?? client).post<VoidInvoiceResponses, VoidInvoiceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices/{id}/void',
     ...options
 });
 
-export const payInvoice = <ThrowOnError extends boolean = true>(options: Options<PayInvoiceData, ThrowOnError>): RequestResult<PayInvoiceResponses, unknown, ThrowOnError> => (options.client ?? client).post<PayInvoiceResponses, unknown, ThrowOnError>({
+export const payInvoice = <ThrowOnError extends boolean = true>(options: Options<PayInvoiceData, ThrowOnError>): RequestResult<PayInvoiceResponses, PayInvoiceErrors, ThrowOnError> => (options.client ?? client).post<PayInvoiceResponses, PayInvoiceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices/{id}/pay',
     ...options,
@@ -52,7 +52,7 @@ export const payInvoice = <ThrowOnError extends boolean = true>(options: Options
     }
 });
 
-export const addInvoiceLine = <ThrowOnError extends boolean = true>(options: Options<AddInvoiceLineData, ThrowOnError>): RequestResult<AddInvoiceLineResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddInvoiceLineResponses, unknown, ThrowOnError>({
+export const addInvoiceLine = <ThrowOnError extends boolean = true>(options: Options<AddInvoiceLineData, ThrowOnError>): RequestResult<AddInvoiceLineResponses, AddInvoiceLineErrors, ThrowOnError> => (options.client ?? client).post<AddInvoiceLineResponses, AddInvoiceLineErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices/{id}/lines',
     ...options,
@@ -62,19 +62,19 @@ export const addInvoiceLine = <ThrowOnError extends boolean = true>(options: Opt
     }
 });
 
-export const removeInvoiceLine = <ThrowOnError extends boolean = true>(options: Options<RemoveInvoiceLineData, ThrowOnError>): RequestResult<RemoveInvoiceLineResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveInvoiceLineResponses, unknown, ThrowOnError>({
+export const removeInvoiceLine = <ThrowOnError extends boolean = true>(options: Options<RemoveInvoiceLineData, ThrowOnError>): RequestResult<RemoveInvoiceLineResponses, RemoveInvoiceLineErrors, ThrowOnError> => (options.client ?? client).delete<RemoveInvoiceLineResponses, RemoveInvoiceLineErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices/{id}/lines/{lineId}',
     ...options
 });
 
-export const getPriceList = <ThrowOnError extends boolean = true>(options?: Options<GetPriceListData, ThrowOnError>): RequestResult<GetPriceListResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetPriceListResponses, unknown, ThrowOnError>({
+export const getPriceList = <ThrowOnError extends boolean = true>(options?: Options<GetPriceListData, ThrowOnError>): RequestResult<GetPriceListResponses, GetPriceListErrors, ThrowOnError> => (options?.client ?? client).get<GetPriceListResponses, GetPriceListErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/price-list',
     ...options
 });
 
-export const replacePriceList = <ThrowOnError extends boolean = true>(options: Options<ReplacePriceListData, ThrowOnError>): RequestResult<ReplacePriceListResponses, unknown, ThrowOnError> => (options.client ?? client).put<ReplacePriceListResponses, unknown, ThrowOnError>({
+export const replacePriceList = <ThrowOnError extends boolean = true>(options: Options<ReplacePriceListData, ThrowOnError>): RequestResult<ReplacePriceListResponses, ReplacePriceListErrors, ThrowOnError> => (options.client ?? client).put<ReplacePriceListResponses, ReplacePriceListErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/price-list',
     ...options,
@@ -84,7 +84,7 @@ export const replacePriceList = <ThrowOnError extends boolean = true>(options: O
     }
 });
 
-export const getRevenueSummary = <ThrowOnError extends boolean = true>(options?: Options<GetRevenueSummaryData, ThrowOnError>): RequestResult<GetRevenueSummaryResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetRevenueSummaryResponses, unknown, ThrowOnError>({
+export const getRevenueSummary = <ThrowOnError extends boolean = true>(options?: Options<GetRevenueSummaryData, ThrowOnError>): RequestResult<GetRevenueSummaryResponses, GetRevenueSummaryErrors, ThrowOnError> => (options?.client ?? client).get<GetRevenueSummaryResponses, GetRevenueSummaryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/summary',
     ...options

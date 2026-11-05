@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { BodyReplaceLetterheadLogo, BodyUploadFile, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DatabaseStatus, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DicomSummary, ErrorBody, ErrorDetail, FileKind, FileResponse, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetHealthResponse, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, HealthResponse, HttpValidationError, KafkaHealth, LetterheadBody, LetterheadResponse, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, ServiceStatus, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, TemplateSection, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses, ValidationError } from '../types.gen';
+import type { BodyReplaceLetterheadLogo, BodyUploadFile, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, DatabaseStatus, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DicomSummary, ErrorBody, ErrorDetail, FileKind, FileResponse, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetHealthResponse, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, HealthResponse, KafkaHealth, LetterheadBody, LetterheadResponse, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, ServiceStatus, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, TemplateSection, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -211,22 +211,6 @@ export const fakeFileResponse = (options?: Options): FileResponse => {
     };
 };
 
-export const fakeValidationError = (options?: Options): ValidationError => {
-    const f = options?.faker ?? faker;
-    return {
-        loc: f.helpers.multiple(() => f.helpers.arrayElement([f.string.sample(), f.number.int()]) as any),
-        msg: f.string.sample(),
-        type: f.string.sample()
-    };
-};
-
-export const fakeHttpValidationError = (options?: Options): HttpValidationError => {
-    const f = options?.faker ?? faker;
-    return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { detail: f.helpers.multiple(() => fakeValidationError(options)) }
-    };
-};
-
 export const fakeListAppointmentFilesRequest = (options?: Options): Omit<ListAppointmentFilesData, 'url'> => {
     const f = options?.faker ?? faker;
     return {
@@ -248,8 +232,6 @@ export const fakeListAppointmentFilesResponse401 = (options?: Options): ListAppo
 export const fakeListAppointmentFilesResponse403 = (options?: Options): ListAppointmentFilesErrors[403] => fakeErrorBody(options);
 
 export const fakeListAppointmentFilesResponse404 = (options?: Options): ListAppointmentFilesErrors[404] => fakeErrorBody(options);
-
-export const fakeListAppointmentFilesResponse422 = (options?: Options): ListAppointmentFilesErrors[422] => fakeHttpValidationError(options);
 
 export const fakeListAppointmentFilesResponse503 = (options?: Options): ListAppointmentFilesErrors[503] => fakeErrorBody(options);
 
@@ -301,8 +283,6 @@ export const fakeGetLetterheadResponse401 = (options?: Options): GetLetterheadEr
 
 export const fakeGetLetterheadResponse403 = (options?: Options): GetLetterheadErrors[403] => fakeErrorBody(options);
 
-export const fakeGetLetterheadResponse422 = (options?: Options): GetLetterheadErrors[422] => fakeHttpValidationError(options);
-
 export const fakeGetLetterheadResponse503 = (options?: Options): GetLetterheadErrors[503] => fakeErrorBody(options);
 
 export const fakeSaveLetterheadRequest = (options?: Options): Omit<SaveLetterheadData, 'url'> => {
@@ -323,8 +303,6 @@ export const fakeSaveLetterheadResponse401 = (options?: Options): SaveLetterhead
 
 export const fakeSaveLetterheadResponse403 = (options?: Options): SaveLetterheadErrors[403] => fakeErrorBody(options);
 
-export const fakeSaveLetterheadResponse422 = (options?: Options): SaveLetterheadErrors[422] => fakeHttpValidationError(options);
-
 export const fakeSaveLetterheadResponse503 = (options?: Options): SaveLetterheadErrors[503] => fakeErrorBody(options);
 
 export const fakeDeleteLetterheadLogoRequest = (options?: Options): Omit<DeleteLetterheadLogoData, 'url'> => {
@@ -343,8 +321,6 @@ export const fakeDeleteLetterheadLogoResponse401 = (options?: Options): DeleteLe
 export const fakeDeleteLetterheadLogoResponse403 = (options?: Options): DeleteLetterheadLogoErrors[403] => fakeErrorBody(options);
 
 export const fakeDeleteLetterheadLogoResponse404 = (options?: Options): DeleteLetterheadLogoErrors[404] => fakeErrorBody(options);
-
-export const fakeDeleteLetterheadLogoResponse422 = (options?: Options): DeleteLetterheadLogoErrors[422] => fakeHttpValidationError(options);
 
 export const fakeDeleteLetterheadLogoResponse503 = (options?: Options): DeleteLetterheadLogoErrors[503] => fakeErrorBody(options);
 
@@ -369,8 +345,6 @@ export const fakeGetLetterheadLogoResponse401 = (options?: Options): GetLetterhe
 export const fakeGetLetterheadLogoResponse403 = (options?: Options): GetLetterheadLogoErrors[403] => fakeErrorBody(options);
 
 export const fakeGetLetterheadLogoResponse404 = (options?: Options): GetLetterheadLogoErrors[404] => fakeErrorBody(options);
-
-export const fakeGetLetterheadLogoResponse422 = (options?: Options): GetLetterheadLogoErrors[422] => fakeHttpValidationError(options);
 
 export const fakeGetLetterheadLogoResponse503 = (options?: Options): GetLetterheadLogoErrors[503] => fakeErrorBody(options);
 
@@ -400,8 +374,6 @@ export const fakeReplaceLetterheadLogoResponse413 = (options?: Options): Replace
 
 export const fakeReplaceLetterheadLogoResponse415 = (options?: Options): ReplaceLetterheadLogoErrors[415] => fakeErrorBody(options);
 
-export const fakeReplaceLetterheadLogoResponse422 = (options?: Options): ReplaceLetterheadLogoErrors[422] => fakeHttpValidationError(options);
-
 export const fakeReplaceLetterheadLogoResponse503 = (options?: Options): ReplaceLetterheadLogoErrors[503] => fakeErrorBody(options);
 
 export const fakeListTemplatesRequest = (options?: Options): Omit<ListTemplatesData, 'url'> => {
@@ -423,8 +395,6 @@ export const fakeListTemplatesResponse400 = (options?: Options): ListTemplatesEr
 export const fakeListTemplatesResponse401 = (options?: Options): ListTemplatesErrors[401] => fakeErrorBody(options);
 
 export const fakeListTemplatesResponse403 = (options?: Options): ListTemplatesErrors[403] => fakeErrorBody(options);
-
-export const fakeListTemplatesResponse422 = (options?: Options): ListTemplatesErrors[422] => fakeHttpValidationError(options);
 
 export const fakeListTemplatesResponse503 = (options?: Options): ListTemplatesErrors[503] => fakeErrorBody(options);
 
@@ -448,8 +418,6 @@ export const fakeCreateTemplateResponse403 = (options?: Options): CreateTemplate
 
 export const fakeCreateTemplateResponse409 = (options?: Options): CreateTemplateErrors[409] => fakeErrorBody(options);
 
-export const fakeCreateTemplateResponse422 = (options?: Options): CreateTemplateErrors[422] => fakeHttpValidationError(options);
-
 export const fakeCreateTemplateResponse503 = (options?: Options): CreateTemplateErrors[503] => fakeErrorBody(options);
 
 export const fakeDeleteFileRequest = (options?: Options): Omit<DeleteFileData, 'url'> => {
@@ -468,8 +436,6 @@ export const fakeDeleteFileResponse401 = (options?: Options): DeleteFileErrors[4
 export const fakeDeleteFileResponse403 = (options?: Options): DeleteFileErrors[403] => fakeErrorBody(options);
 
 export const fakeDeleteFileResponse404 = (options?: Options): DeleteFileErrors[404] => fakeErrorBody(options);
-
-export const fakeDeleteFileResponse422 = (options?: Options): DeleteFileErrors[422] => fakeHttpValidationError(options);
 
 export const fakeDeleteFileResponse503 = (options?: Options): DeleteFileErrors[503] => fakeErrorBody(options);
 
@@ -495,8 +461,6 @@ export const fakeGetFileContentResponse403 = (options?: Options): GetFileContent
 
 export const fakeGetFileContentResponse404 = (options?: Options): GetFileContentErrors[404] => fakeErrorBody(options);
 
-export const fakeGetFileContentResponse422 = (options?: Options): GetFileContentErrors[422] => fakeHttpValidationError(options);
-
 export const fakeGetFileContentResponse503 = (options?: Options): GetFileContentErrors[503] => fakeErrorBody(options);
 
 export const fakeGetFilePreviewRequest = (options?: Options): Omit<GetFilePreviewData, 'url'> => {
@@ -521,8 +485,6 @@ export const fakeGetFilePreviewResponse403 = (options?: Options): GetFilePreview
 
 export const fakeGetFilePreviewResponse404 = (options?: Options): GetFilePreviewErrors[404] => fakeErrorBody(options);
 
-export const fakeGetFilePreviewResponse422 = (options?: Options): GetFilePreviewErrors[422] => fakeHttpValidationError(options);
-
 export const fakeGetFilePreviewResponse503 = (options?: Options): GetFilePreviewErrors[503] => fakeErrorBody(options);
 
 export const fakeGetFileThumbnailRequest = (options?: Options): Omit<GetFileThumbnailData, 'url'> => {
@@ -546,8 +508,6 @@ export const fakeGetFileThumbnailResponse401 = (options?: Options): GetFileThumb
 export const fakeGetFileThumbnailResponse403 = (options?: Options): GetFileThumbnailErrors[403] => fakeErrorBody(options);
 
 export const fakeGetFileThumbnailResponse404 = (options?: Options): GetFileThumbnailErrors[404] => fakeErrorBody(options);
-
-export const fakeGetFileThumbnailResponse422 = (options?: Options): GetFileThumbnailErrors[422] => fakeHttpValidationError(options);
 
 export const fakeGetFileThumbnailResponse503 = (options?: Options): GetFileThumbnailErrors[503] => fakeErrorBody(options);
 
@@ -606,8 +566,6 @@ export const fakeListPetFilesResponse403 = (options?: Options): ListPetFilesErro
 
 export const fakeListPetFilesResponse404 = (options?: Options): ListPetFilesErrors[404] => fakeErrorBody(options);
 
-export const fakeListPetFilesResponse422 = (options?: Options): ListPetFilesErrors[422] => fakeHttpValidationError(options);
-
 export const fakeListPetFilesResponse503 = (options?: Options): ListPetFilesErrors[503] => fakeErrorBody(options);
 
 export const fakeUploadFileRequest = (options?: Options): Omit<UploadFileData, 'url'> => {
@@ -636,8 +594,6 @@ export const fakeUploadFileResponse413 = (options?: Options): UploadFileErrors[4
 
 export const fakeUploadFileResponse415 = (options?: Options): UploadFileErrors[415] => fakeErrorBody(options);
 
-export const fakeUploadFileResponse422 = (options?: Options): UploadFileErrors[422] => fakeHttpValidationError(options);
-
 export const fakeUploadFileResponse503 = (options?: Options): UploadFileErrors[503] => fakeErrorBody(options);
 
 export const fakeDeleteTemplateRequest = (options?: Options): Omit<DeleteTemplateData, 'url'> => {
@@ -656,8 +612,6 @@ export const fakeDeleteTemplateResponse401 = (options?: Options): DeleteTemplate
 export const fakeDeleteTemplateResponse403 = (options?: Options): DeleteTemplateErrors[403] => fakeErrorBody(options);
 
 export const fakeDeleteTemplateResponse404 = (options?: Options): DeleteTemplateErrors[404] => fakeErrorBody(options);
-
-export const fakeDeleteTemplateResponse422 = (options?: Options): DeleteTemplateErrors[422] => fakeHttpValidationError(options);
 
 export const fakeDeleteTemplateResponse503 = (options?: Options): DeleteTemplateErrors[503] => fakeErrorBody(options);
 
@@ -682,8 +636,6 @@ export const fakeUpdateTemplateResponse403 = (options?: Options): UpdateTemplate
 export const fakeUpdateTemplateResponse404 = (options?: Options): UpdateTemplateErrors[404] => fakeErrorBody(options);
 
 export const fakeUpdateTemplateResponse409 = (options?: Options): UpdateTemplateErrors[409] => fakeErrorBody(options);
-
-export const fakeUpdateTemplateResponse422 = (options?: Options): UpdateTemplateErrors[422] => fakeHttpValidationError(options);
 
 export const fakeUpdateTemplateResponse503 = (options?: Options): UpdateTemplateErrors[503] => fakeErrorBody(options);
 

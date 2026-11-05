@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../api/client';
+import { ApiError } from '../api/apiError';
 import { adminUser, managerUser, ownerUser, vetUser } from '../test-utils/fixtures';
 import {
   campaignErrorMessage,

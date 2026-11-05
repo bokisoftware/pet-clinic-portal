@@ -6,7 +6,7 @@ import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
-import { errorMessage, fieldErrorsOf } from '../../api/client';
+import { errorMessage, fieldErrorsOf } from '../../api/apiError';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';

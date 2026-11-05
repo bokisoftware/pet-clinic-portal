@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/apiError';
 import type { Clinic } from '../../../../../../api/generated/portal';
 import { toOpeningHours, toValues } from '../../../../../../components/ClinicFormDialog/ClinicFormDialog';
 import { SettingsSection } from '../../../../../../components/SettingsSection';

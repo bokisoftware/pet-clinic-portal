@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../../api/apiError';
 import { getFileContent, getFilePreview, type FileResponse } from '../../api/generated/documents';
 import {
   deleteFileMutation,

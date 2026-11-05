@@ -10,7 +10,7 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { errorMessage } from '../../api/client';
+import { errorMessage } from '../../api/apiError';
 import type { NoteFormat } from '../../api/generated/portal';
 import type { Props, State } from './RefineNotePanel.types';
 

@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../../api/apiError';
 import type { DemoAccount } from '../../api/generated/portal';
 import { handleListDemoAccounts } from '../../api/generated/portal/msw.gen';
 import { server } from '../../test-utils/msw';

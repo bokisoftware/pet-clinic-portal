@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { AllergyCandidate, AllergyData, AllergySeverity, AnomalyDirection, AnomalyMetric, AppointmentRisk, BodyExtractRecords, DailyCountOut, DatabaseStatus, ErrorBody, ErrorDetail, ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, ExtractResponse, Factor, ForecastDayOut, ForecastResponse, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetHealthResponse, GetModelMetadataErrors, GetModelMetadataResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, HealthResponse, HttpValidationError, ImagingCandidate, ImagingData, ImagingModality, KafkaHealth, LabCandidate, LabData, LabFlag, LapsedClientOut, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses, MedicationCandidate, MedicationData, ModelResponse, NonEmptyText, NoShowStatsResponse, NoteCandidate, NoteData, ProcedureCandidate, ProcedureData, RateBucketOut, RecordCandidate, RetentionResponse, RiskFallback, RiskLevel, ServiceStatus, ShortText, VaccinationCandidate, VaccinationData, ValidationError, VisitCandidate, VisitData, WeekCountsOut, WeekdayAverageOut, WeeklyAnomaliesResponse, WeeklyFindingOut, WeightCandidate, WeightData, WeightPointOut, WeightTrendResponse, WeightVerdict } from '../types.gen';
+import type { AllergyCandidate, AllergyData, AllergySeverity, AnomalyDirection, AnomalyMetric, AppointmentRisk, BodyExtractRecords, DailyCountOut, DatabaseStatus, ErrorBody, ErrorDetail, ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, ExtractResponse, Factor, ForecastDayOut, ForecastResponse, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetHealthResponse, GetModelMetadataErrors, GetModelMetadataResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, HealthResponse, ImagingCandidate, ImagingData, ImagingModality, KafkaHealth, LabCandidate, LabData, LabFlag, LapsedClientOut, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses, MedicationCandidate, MedicationData, ModelResponse, NonEmptyText, NoShowStatsResponse, NoteCandidate, NoteData, ProcedureCandidate, ProcedureData, RateBucketOut, RecordCandidate, RetentionResponse, RiskFallback, RiskLevel, ServiceStatus, ShortText, VaccinationCandidate, VaccinationData, VisitCandidate, VisitData, WeekCountsOut, WeekdayAverageOut, WeeklyAnomaliesResponse, WeeklyFindingOut, WeightCandidate, WeightData, WeightPointOut, WeightTrendResponse, WeightVerdict } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -361,22 +361,6 @@ export const fakeVaccinationCandidate = (options?: Options): VaccinationCandidat
     };
 };
 
-export const fakeValidationError = (options?: Options): ValidationError => {
-    const f = options?.faker ?? faker;
-    return {
-        loc: f.helpers.multiple(() => f.helpers.arrayElement([f.string.sample(), f.number.int()]) as any),
-        msg: f.string.sample(),
-        type: f.string.sample()
-    };
-};
-
-export const fakeHttpValidationError = (options?: Options): HttpValidationError => {
-    const f = options?.faker ?? faker;
-    return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { detail: f.helpers.multiple(() => fakeValidationError(options)) }
-    };
-};
-
 export const fakeVisitData = (options?: Options): VisitData => {
     const f = options?.faker ?? faker;
     return {
@@ -549,8 +533,6 @@ export const fakeListAppointmentRisksResponse401 = (options?: Options): ListAppo
 
 export const fakeListAppointmentRisksResponse403 = (options?: Options): ListAppointmentRisksErrors[403] => fakeErrorBody(options);
 
-export const fakeListAppointmentRisksResponse422 = (options?: Options): ListAppointmentRisksErrors[422] => fakeHttpValidationError(options);
-
 export const fakeListAppointmentRisksResponse503 = (options?: Options): ListAppointmentRisksErrors[503] => fakeErrorBody(options);
 
 export const fakeGetPetWeightTrendRequest = (options?: Options): Omit<GetPetWeightTrendData, 'url'> => {
@@ -571,8 +553,6 @@ export const fakeGetPetWeightTrendResponse401 = (options?: Options): GetPetWeigh
 export const fakeGetPetWeightTrendResponse403 = (options?: Options): GetPetWeightTrendErrors[403] => fakeErrorBody(options);
 
 export const fakeGetPetWeightTrendResponse404 = (options?: Options): GetPetWeightTrendErrors[404] => fakeErrorBody(options);
-
-export const fakeGetPetWeightTrendResponse422 = (options?: Options): GetPetWeightTrendErrors[422] => fakeHttpValidationError(options);
 
 export const fakeGetPetWeightTrendResponse503 = (options?: Options): GetPetWeightTrendErrors[503] => fakeErrorBody(options);
 
@@ -595,8 +575,6 @@ export const fakeGetClinicForecastResponse403 = (options?: Options): GetClinicFo
 
 export const fakeGetClinicForecastResponse404 = (options?: Options): GetClinicForecastErrors[404] => fakeErrorBody(options);
 
-export const fakeGetClinicForecastResponse422 = (options?: Options): GetClinicForecastErrors[422] => fakeHttpValidationError(options);
-
 export const fakeGetClinicForecastResponse503 = (options?: Options): GetClinicForecastErrors[503] => fakeErrorBody(options);
 
 export const fakeGetClinicNoShowStatsRequest = (options?: Options): Omit<GetClinicNoShowStatsData, 'url'> => {
@@ -617,8 +595,6 @@ export const fakeGetClinicNoShowStatsResponse401 = (options?: Options): GetClini
 export const fakeGetClinicNoShowStatsResponse403 = (options?: Options): GetClinicNoShowStatsErrors[403] => fakeErrorBody(options);
 
 export const fakeGetClinicNoShowStatsResponse404 = (options?: Options): GetClinicNoShowStatsErrors[404] => fakeErrorBody(options);
-
-export const fakeGetClinicNoShowStatsResponse422 = (options?: Options): GetClinicNoShowStatsErrors[422] => fakeHttpValidationError(options);
 
 export const fakeGetClinicNoShowStatsResponse503 = (options?: Options): GetClinicNoShowStatsErrors[503] => fakeErrorBody(options);
 
@@ -641,8 +617,6 @@ export const fakeGetClinicRetentionResponse403 = (options?: Options): GetClinicR
 
 export const fakeGetClinicRetentionResponse404 = (options?: Options): GetClinicRetentionErrors[404] => fakeErrorBody(options);
 
-export const fakeGetClinicRetentionResponse422 = (options?: Options): GetClinicRetentionErrors[422] => fakeHttpValidationError(options);
-
 export const fakeGetClinicRetentionResponse503 = (options?: Options): GetClinicRetentionErrors[503] => fakeErrorBody(options);
 
 export const fakeGetClinicWeeklyAnomaliesRequest = (options?: Options): Omit<GetClinicWeeklyAnomaliesData, 'url'> => {
@@ -663,8 +637,6 @@ export const fakeGetClinicWeeklyAnomaliesResponse401 = (options?: Options): GetC
 export const fakeGetClinicWeeklyAnomaliesResponse403 = (options?: Options): GetClinicWeeklyAnomaliesErrors[403] => fakeErrorBody(options);
 
 export const fakeGetClinicWeeklyAnomaliesResponse404 = (options?: Options): GetClinicWeeklyAnomaliesErrors[404] => fakeErrorBody(options);
-
-export const fakeGetClinicWeeklyAnomaliesResponse422 = (options?: Options): GetClinicWeeklyAnomaliesErrors[422] => fakeHttpValidationError(options);
 
 export const fakeGetClinicWeeklyAnomaliesResponse503 = (options?: Options): GetClinicWeeklyAnomaliesErrors[503] => fakeErrorBody(options);
 

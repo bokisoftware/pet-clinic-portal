@@ -137,16 +137,6 @@ export type FileResponse = {
 };
 
 /**
- * HTTPValidationError
- */
-export type HttpValidationError = {
-    /**
-     * Detail
-     */
-    detail?: Array<ValidationError>;
-};
-
-/**
  * HealthResponse
  */
 export type HealthResponse = {
@@ -374,24 +364,6 @@ export const UploaderRole = { OWNER: 'owner', VET: 'vet' } as const;
 
 export type UploaderRole = typeof UploaderRole[keyof typeof UploaderRole];
 
-/**
- * ValidationError
- */
-export type ValidationError = {
-    /**
-     * Location
-     */
-    loc: Array<string | number>;
-    /**
-     * Message
-     */
-    msg: string;
-    /**
-     * Error Type
-     */
-    type: string;
-};
-
 export type ListAppointmentFilesData = {
     body?: never;
     path: {
@@ -421,10 +393,6 @@ export type ListAppointmentFilesErrors = {
      * NOT_FOUND
      */
     404: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -529,10 +497,6 @@ export type GetLetterheadErrors = {
      */
     403: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -574,10 +538,6 @@ export type SaveLetterheadErrors = {
      * FORBIDDEN
      */
     403: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -625,10 +585,6 @@ export type DeleteLetterheadLogoErrors = {
      */
     404: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -674,10 +630,6 @@ export type GetLetterheadLogoErrors = {
      * NOT_FOUND
      */
     404: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -737,10 +689,6 @@ export type ReplaceLetterheadLogoErrors = {
      */
     415: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -782,10 +730,6 @@ export type ListTemplatesErrors = {
      * FORBIDDEN
      */
     403: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -835,10 +779,6 @@ export type CreateTemplateErrors = {
      */
     409: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -884,10 +824,6 @@ export type DeleteFileErrors = {
      * NOT_FOUND
      */
     404: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -935,10 +871,6 @@ export type GetFileContentErrors = {
      */
     404: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -985,10 +917,6 @@ export type GetFilePreviewErrors = {
      */
     404: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -1034,10 +962,6 @@ export type GetFileThumbnailErrors = {
      * NOT_FOUND
      */
     404: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -1160,10 +1084,6 @@ export type ListPetFilesErrors = {
      */
     404: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -1224,10 +1144,6 @@ export type UploadFileErrors = {
      */
     415: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -1273,10 +1189,6 @@ export type DeleteTemplateErrors = {
      * NOT_FOUND
      */
     404: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -1327,10 +1239,6 @@ export type UpdateTemplateErrors = {
      * CONFLICT
      */
     409: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */

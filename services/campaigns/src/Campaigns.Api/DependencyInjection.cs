@@ -35,6 +35,14 @@ public static class DependencyInjection
         app.MapOpenApi(ApiRoutes.Prefix + "/openapi.json").AllowAnonymous();
         app.MapHealthEndpoints(ApiRoutes.Prefix);
         app.MapGroup(ApiRoutes.Prefix)
+            .ProducesProblems(
+                StatusCodes.Status401Unauthorized,
+                StatusCodes.Status403Forbidden,
+                StatusCodes.Status404NotFound,
+                StatusCodes.Status409Conflict,
+                StatusCodes.Status422UnprocessableEntity,
+                StatusCodes.Status429TooManyRequests,
+                StatusCodes.Status502BadGateway)
             .MapCampaignEndpoints()
             .MapDeliveryEndpoints()
             .MapTrackingEndpoints();

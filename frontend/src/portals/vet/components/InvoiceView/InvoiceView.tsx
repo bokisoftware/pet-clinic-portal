@@ -17,7 +17,7 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { formatCents, formatCalendarDate, formatDate } from '../../../../lib/format';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { StatusDot } from '../../../../components/StatusDot';
 import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices';

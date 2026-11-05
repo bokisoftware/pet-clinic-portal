@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
-import { errorMessage } from '../../api/client';
+import { errorMessage } from '../../api/apiError';
 import { useQuery } from '@tanstack/react-query';
 import { getRecordExplanationOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';

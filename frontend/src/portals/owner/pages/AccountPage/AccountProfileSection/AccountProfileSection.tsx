@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { errorMessage, fieldErrorsOf } from '../../../../../api/client';
+import { errorMessage, fieldErrorsOf } from '../../../../../api/apiError';
 import type { Me } from '../../../../../api/generated/portal';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../lib/saveBar';

@@ -7,7 +7,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import { errorMessage } from '../../../../../../api/client';
+import { errorMessage } from '../../../../../../api/apiError';
 import type { StaffDetail } from '../../../../../../api/generated/portal';
 import type { Props } from './ManagerDialog.types';
 

@@ -10,7 +10,7 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage, fieldErrorsOf } from '../../../../api/client';
+import { errorMessage, fieldErrorsOf } from '../../../../api/apiError';
 import {
   type CampaignResponse,
   type TestSendResult,

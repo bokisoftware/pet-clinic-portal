@@ -7,7 +7,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
-import { errorMessage } from '../../api/client';
+import { errorMessage } from '../../api/apiError';
 import type { Props } from './ConfirmDialog.types';
 
 export function ConfirmDialog({

@@ -7,7 +7,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
-import { errorMessage } from '../../../../../api/client';
+import { errorMessage } from '../../../../../api/apiError';
 import type { LetterheadResponse } from '../../../../../api/generated/documents';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { cssVars } from '../../../../../lib/cssVars';

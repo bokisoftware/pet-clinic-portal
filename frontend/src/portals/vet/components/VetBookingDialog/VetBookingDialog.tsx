@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import { dateIsoIn } from '../../../../lib/format';
 import type { Patient } from '../../../../api/generated/portal';
 import { useAuth } from '../../../../auth/useAuth';

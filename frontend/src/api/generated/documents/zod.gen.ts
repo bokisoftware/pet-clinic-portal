@@ -179,22 +179,6 @@ export const zFileResponse = z.object({
     uploadedByUserId: z.uuid()
 });
 
-/**
- * ValidationError
- */
-export const zValidationError = z.object({
-    loc: z.array(z.union([z.string(), z.int()])),
-    msg: z.string(),
-    type: z.string()
-});
-
-/**
- * HTTPValidationError
- */
-export const zHttpValidationError = z.object({
-    detail: z.array(zValidationError).optional()
-});
-
 export const zListAppointmentFilesPath = z.object({
     appointment_id: z.uuid()
 });

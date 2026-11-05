@@ -228,16 +228,6 @@ export type ForecastResponse = {
 };
 
 /**
- * HTTPValidationError
- */
-export type HttpValidationError = {
-    /**
-     * Detail
-     */
-    detail?: Array<ValidationError>;
-};
-
-/**
  * HealthResponse
  */
 export type HealthResponse = {
@@ -633,24 +623,6 @@ export type VaccinationData = {
 };
 
 /**
- * ValidationError
- */
-export type ValidationError = {
-    /**
-     * Location
-     */
-    loc: Array<string | number>;
-    /**
-     * Message
-     */
-    msg: string;
-    /**
-     * Error Type
-     */
-    type: string;
-};
-
-/**
  * VisitCandidate
  */
 export type VisitCandidate = {
@@ -908,10 +880,6 @@ export type ListAppointmentRisksErrors = {
      */
     403: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -960,10 +928,6 @@ export type GetPetWeightTrendErrors = {
      */
     404: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -1009,10 +973,6 @@ export type GetClinicForecastErrors = {
      * NOT_FOUND
      */
     404: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */
@@ -1060,10 +1020,6 @@ export type GetClinicNoShowStatsErrors = {
      */
     404: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -1110,10 +1066,6 @@ export type GetClinicRetentionErrors = {
      */
     404: ErrorBody;
     /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
      * SERVICE_UNAVAILABLE
      */
     503: ErrorBody;
@@ -1159,10 +1111,6 @@ export type GetClinicWeeklyAnomaliesErrors = {
      * NOT_FOUND
      */
     404: ErrorBody;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
     /**
      * SERVICE_UNAVAILABLE
      */

@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../../api/apiError';
 import { renderRoute } from '../../test-utils/router';
 import { ClinicFormDialog } from '.';
 import type { Clinic } from '../../api/generated/portal';

@@ -21,12 +21,35 @@ def operation_id(route: APIRoute) -> str:
     return head + "".join(part.capitalize() for part in rest)
 
 
+UNSENT_SCHEMAS = ("HTTPValidationError", "ValidationError")
+VALIDATION_REFERENCE = "#/components/schemas/HTTPValidationError"
+
+
+def drop_unsent_validation_responses(schema: dict[str, Any]) -> dict[str, Any]:
+    for path in schema.get("paths", {}).values():
+        for operation in path.values():
+            responses = operation.get("responses", {})
+            if VALIDATION_REFERENCE in json.dumps(responses.get("422", {})):
+                del responses["422"]
+    schemas = schema.get("components", {}).get("schemas", {})
+    for name in UNSENT_SCHEMAS:
+        schemas.pop(name, None)
+    return schema
+
+
+class ContractApp(FastAPI):
+    def openapi(self) -> dict[str, Any]:
+        if self.openapi_schema is None:
+            self.openapi_schema = drop_unsent_validation_responses(super().openapi())
+        return self.openapi_schema
+
+
 def service_app(
     service_name: str, title: str, api_prefix: str, lifespan: Lifespan, log_level: str, version: str = "0.1.0"
 ) -> FastAPI:
     configure_logging(log_level)
     telemetry = start_telemetry(service_name)
-    app = FastAPI(
+    app = ContractApp(
         title=title,
         version=version,
         lifespan=lifespan,

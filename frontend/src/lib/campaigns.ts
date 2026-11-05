@@ -1,4 +1,4 @@
-import { ApiError } from '../api/client';
+import { ApiError } from '../api/apiError';
 import { CampaignStatus, type CampaignResponse } from '../api/generated/campaigns';
 import type { Me } from '../api/generated/portal';
 import type { Tone } from './status.types';

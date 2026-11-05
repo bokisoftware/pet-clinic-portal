@@ -14,7 +14,7 @@ import SendIcon from '@mui/icons-material/SendOutlined';
 import PhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
 import clsx from 'clsx';
 import { Link as RouterLink } from 'react-router';
-import { errorMessage } from '../../api/client';
+import { errorMessage } from '../../api/apiError';
 import { formatDateTime } from '../../lib/format';
 import type { ConversationTriage } from '../../api/generated/portal';
 import { StatusDot } from '../StatusDot';

@@ -318,22 +318,6 @@ export const zVaccinationCandidate = z.object({
 });
 
 /**
- * ValidationError
- */
-export const zValidationError = z.object({
-    loc: z.array(z.union([z.string(), z.int()])),
-    msg: z.string(),
-    type: z.string()
-});
-
-/**
- * HTTPValidationError
- */
-export const zHttpValidationError = z.object({
-    detail: z.array(zValidationError).optional()
-});
-
-/**
  * VisitData
  */
 export const zVisitData = z.object({

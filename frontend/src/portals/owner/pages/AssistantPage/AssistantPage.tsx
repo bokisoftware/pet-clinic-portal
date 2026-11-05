@@ -9,7 +9,7 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import HistoryIcon from '@mui/icons-material/History';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import type { ChatMessage, ChatReply, Pending, Failure } from './AssistantPage.types';
 import { threadAfterAnswer, toChatMessage } from './chatMessages';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';

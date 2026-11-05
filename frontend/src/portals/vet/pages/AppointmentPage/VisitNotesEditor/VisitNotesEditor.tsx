@@ -12,7 +12,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import MicIcon from '@mui/icons-material/Mic';
 import StopIcon from '@mui/icons-material/Stop';
 import clsx from 'clsx';
-import { errorMessage, SAVE_FAILED } from '../../../../../api/client';
+import { errorMessage, SAVE_FAILED } from '../../../../../api/apiError';
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
 import {
   type NoteFormat,

@@ -2,7 +2,7 @@ import './PetFormDialog.css';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/apiError';
 import { petFormValues, toPetInput } from '../../lib/petForm';
 import type { PetFormValues } from '../../lib/petForm.types';
 import { FormSheet } from '../FormSheet';

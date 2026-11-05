@@ -86,6 +86,18 @@ export const zEmailStats = z.object({
     ])
 });
 
+export const zHttpValidationProblemDetails = z.object({
+    type: z.string().nullish(),
+    title: z.string().nullish(),
+    status: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).nullish(),
+    detail: z.string().nullish(),
+    instance: z.string().nullish(),
+    errors: z.record(z.string(), z.array(z.string())).optional()
+});
+
 export const zInAppStats = z.object({
     sent: z.union([
         z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -174,6 +186,17 @@ export const zCampaignResponse = z.object({
 
 export const zCampaignListResponse = z.object({
     items: z.array(zCampaignResponse)
+});
+
+export const zProblemDetails = z.object({
+    type: z.string().nullish(),
+    title: z.string().nullish(),
+    status: z.union([
+        z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+        z.string().regex(/^-?(?:0|[1-9]\d*)$/)
+    ]).nullish(),
+    detail: z.string().nullish(),
+    instance: z.string().nullish()
 });
 
 export const zSendCampaignRequest = z.object({

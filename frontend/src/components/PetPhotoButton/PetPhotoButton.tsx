@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
-import { errorMessage, fieldErrorsOf } from '../../api/client';
+import { errorMessage, fieldErrorsOf } from '../../api/apiError';
 import { useMutation } from '@tanstack/react-query';
 import { replacePatientPhoto, replacePetPhoto } from '../../api/generated/portal';
 import { PetAvatar } from '../PetAvatar';

@@ -11,7 +11,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import { allergiesOf } from '../../../../lib/records';
 import type { Pet } from '../../../../api/generated/portal';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';

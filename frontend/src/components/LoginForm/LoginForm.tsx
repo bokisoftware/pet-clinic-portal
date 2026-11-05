@@ -7,7 +7,7 @@ import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../../api/apiError';
 import type { LoginCredentials, Props } from './LoginForm.types';
 import { useQuery } from '@tanstack/react-query';
 import { listDemoAccountsOptions } from '../../api/generated/portal/@tanstack/react-query.gen';

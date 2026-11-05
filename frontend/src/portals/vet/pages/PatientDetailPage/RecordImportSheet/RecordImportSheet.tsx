@@ -11,7 +11,7 @@ import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
-import { errorMessage } from '../../../../../api/client';
+import { errorMessage } from '../../../../../api/apiError';
 import { fetchSampleLetter } from '../../../../../lib/demoAssets';
 import { formatDate } from '../../../../../lib/format';
 import { FormSheet } from '../../../../../components/FormSheet';

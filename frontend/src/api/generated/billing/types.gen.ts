@@ -18,6 +18,17 @@ export type CurrencyTotals = {
     outstandingCents: number | string;
 };
 
+export type HttpValidationProblemDetails = {
+    type?: null | string;
+    title?: null | string;
+    status?: null | number | string;
+    detail?: null | string;
+    instance?: null | string;
+    errors?: {
+        [key: string]: Array<string>;
+    };
+};
+
 export type InvoiceDetailResponse = {
     id: string;
     number: string;
@@ -118,6 +129,14 @@ export type PriceListResponse = {
     items: Array<PriceListItemDto>;
 };
 
+export type ProblemDetails = {
+    type?: null | string;
+    title?: null | string;
+    status?: null | number | string;
+    detail?: null | string;
+    instance?: null | string;
+};
+
 export type ReplacePriceListRequest = {
     items: null | Array<PriceListItemDto>;
 };
@@ -150,6 +169,31 @@ export type ListInvoicesData = {
     url: '/api/billing/invoices';
 };
 
+export type ListInvoicesErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type ListInvoicesError = ListInvoicesErrors[keyof ListInvoicesErrors];
+
 export type ListInvoicesResponses = {
     /**
      * OK
@@ -167,6 +211,31 @@ export type GetInvoiceData = {
     query?: never;
     url: '/api/billing/invoices/{id}';
 };
+
+export type GetInvoiceErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type GetInvoiceError = GetInvoiceErrors[keyof GetInvoiceErrors];
 
 export type GetInvoiceResponses = {
     /**
@@ -186,6 +255,31 @@ export type IssueInvoiceData = {
     url: '/api/billing/invoices/{id}/issue';
 };
 
+export type IssueInvoiceErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type IssueInvoiceError = IssueInvoiceErrors[keyof IssueInvoiceErrors];
+
 export type IssueInvoiceResponses = {
     /**
      * OK
@@ -203,6 +297,31 @@ export type VoidInvoiceData = {
     query?: never;
     url: '/api/billing/invoices/{id}/void';
 };
+
+export type VoidInvoiceErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type VoidInvoiceError = VoidInvoiceErrors[keyof VoidInvoiceErrors];
 
 export type VoidInvoiceResponses = {
     /**
@@ -222,6 +341,31 @@ export type PayInvoiceData = {
     url: '/api/billing/invoices/{id}/pay';
 };
 
+export type PayInvoiceErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PayInvoiceError = PayInvoiceErrors[keyof PayInvoiceErrors];
+
 export type PayInvoiceResponses = {
     /**
      * OK
@@ -239,6 +383,31 @@ export type AddInvoiceLineData = {
     query?: never;
     url: '/api/billing/invoices/{id}/lines';
 };
+
+export type AddInvoiceLineErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type AddInvoiceLineError = AddInvoiceLineErrors[keyof AddInvoiceLineErrors];
 
 export type AddInvoiceLineResponses = {
     /**
@@ -259,6 +428,31 @@ export type RemoveInvoiceLineData = {
     url: '/api/billing/invoices/{id}/lines/{lineId}';
 };
 
+export type RemoveInvoiceLineErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type RemoveInvoiceLineError = RemoveInvoiceLineErrors[keyof RemoveInvoiceLineErrors];
+
 export type RemoveInvoiceLineResponses = {
     /**
      * OK
@@ -277,6 +471,31 @@ export type GetPriceListData = {
     url: '/api/billing/price-list';
 };
 
+export type GetPriceListErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type GetPriceListError = GetPriceListErrors[keyof GetPriceListErrors];
+
 export type GetPriceListResponses = {
     /**
      * OK
@@ -292,6 +511,31 @@ export type ReplacePriceListData = {
     query?: never;
     url: '/api/billing/price-list';
 };
+
+export type ReplacePriceListErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type ReplacePriceListError = ReplacePriceListErrors[keyof ReplacePriceListErrors];
 
 export type ReplacePriceListResponses = {
     /**
@@ -312,6 +556,31 @@ export type GetRevenueSummaryData = {
     };
     url: '/api/billing/summary';
 };
+
+export type GetRevenueSummaryErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type GetRevenueSummaryError = GetRevenueSummaryErrors[keyof GetRevenueSummaryErrors];
 
 export type GetRevenueSummaryResponses = {
     /**

@@ -5,7 +5,7 @@ import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/client';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/apiError';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
 import { generalValuesOf, isGeneralField, timeZones, toGeneralInput } from './general';

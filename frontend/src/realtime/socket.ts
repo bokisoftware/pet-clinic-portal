@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import { refreshSession } from '../api/client';
+import { refreshSession } from '../api/refreshSession';
 import { getAccessToken } from '../auth/store';
 
 export const socket: Socket = io({

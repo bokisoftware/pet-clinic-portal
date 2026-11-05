@@ -5,7 +5,7 @@ import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/client';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/apiError';
 import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../api/generated/portal';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';

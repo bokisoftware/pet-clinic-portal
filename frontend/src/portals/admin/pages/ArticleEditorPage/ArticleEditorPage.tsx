@@ -7,7 +7,7 @@ import Paper from '@mui/material/Paper';
 import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
 import { useBlocker, useNavigate, useParams } from 'react-router';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/client';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/apiError';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';

@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../../api/apiError';
 import { useSaveBarForm } from '../../lib/saveBarForm';
 import { LocationProbe, renderRoute } from '../../test-utils/router';
 import { SaveBar } from '.';

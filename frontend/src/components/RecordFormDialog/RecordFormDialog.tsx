@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { ApiError, fieldErrorsOf } from '../../api/client';
+import { ApiError, fieldErrorsOf } from '../../api/apiError';
 import { nowLocalInput } from '../../lib/format';
 import {
   type CreateRecordBody,

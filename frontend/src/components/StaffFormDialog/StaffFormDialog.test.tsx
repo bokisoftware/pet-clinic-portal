@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../../api/apiError';
 import type { StaffMember } from '../../api/generated/portal';
 import { renderRoute } from '../../test-utils/router';
 import { StaffFormDialog } from '.';

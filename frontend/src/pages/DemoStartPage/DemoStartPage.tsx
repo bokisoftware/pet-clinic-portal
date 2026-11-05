@@ -6,7 +6,7 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, Navigate, useNavigate } from 'react-router';
-import { errorMessage } from '../../api/client';
+import { errorMessage } from '../../api/apiError';
 import { useQuery } from '@tanstack/react-query';
 import { getDemoConfigOptions } from '../../api/generated/portal/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';

@@ -11,7 +11,7 @@ import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
-import { errorMessage } from '../../../../../api/client';
+import { errorMessage } from '../../../../../api/apiError';
 import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { DataTable } from '../../../../../components/DataTable/DataTable';
 import type { Column } from '../../../../../components/DataTable/DataTable.types';

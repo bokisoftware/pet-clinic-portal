@@ -10,5 +10,3 @@ export type VaccinationStatus = {
 };
 
 export type RecordCandidate = { kind: RecordKind; occurredAt: string; input: CreateRecordBody };
-
-export type Fields = Record<string, unknown>;

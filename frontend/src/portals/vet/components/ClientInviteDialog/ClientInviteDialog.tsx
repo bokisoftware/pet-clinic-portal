@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
-import { errorMessage } from '../../../../api/client';
+import { errorMessage } from '../../../../api/apiError';
 import { FormSheet } from '../../../../components/FormSheet';
 import { useMutation } from '@tanstack/react-query';
 import { createClientInviteMutation } from '../../../../api/generated/portal/@tanstack/react-query.gen';
