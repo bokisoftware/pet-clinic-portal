@@ -1,7 +1,6 @@
-import { AppointmentStatus, type Appointment } from '../../../../../../api/generated';
-import type { DateRange, StatusCount, VetCount } from './activity.types';
-
-export const STATUS_ORDER = Object.values(AppointmentStatus);
+import type { Appointment } from '../../../../../../api/generated';
+import { STATUS_ORDER } from './RecentActivity.constants';
+import type { StatusCount, VetCount, DateRange } from './RecentActivity.types';
 
 export function countByStatus(items: readonly Pick<Appointment, 'status'>[]): StatusCount[] {
   return STATUS_ORDER.map((status) => ({

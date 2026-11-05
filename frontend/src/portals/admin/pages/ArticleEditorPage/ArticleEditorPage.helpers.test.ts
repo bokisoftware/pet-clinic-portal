@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyBlocks, toArticleInput } from './article';
+import { bodyBlocks, toArticleInput } from './ArticleEditorPage.helpers';
 
 describe('article form mapping', () => {
   it('maps an empty clinic to global and species to a lowercase list or null', () => {

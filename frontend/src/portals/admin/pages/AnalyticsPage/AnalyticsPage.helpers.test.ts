@@ -9,7 +9,7 @@ import {
   hourLabel,
   parsePeriod,
   periodLabel,
-} from './dashboardFormat';
+} from './AnalyticsPage.helpers';
 
 const kpi: Kpi = {
   id: 'appointments',

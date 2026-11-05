@@ -1,4 +1,4 @@
-import { audienceKey } from '../campaignForm';
+import { audienceKey } from '../CampaignEditorPage.helpers';
 
 export const AUDIENCE_SYNC_MS = 500;
 

@@ -1,5 +1,5 @@
 import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated';
-import type { ArticleFormValues, BodyBlock } from './article.types';
+import type { ArticleFormValues, BodyBlock } from './ArticleEditorPage.types';
 
 export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleFormValues {
   return {

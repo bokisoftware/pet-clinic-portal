@@ -24,7 +24,8 @@ import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeade
 import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
 import { PetFormDialog } from '../../components/PetFormDialog';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { TabBar, useTab } from '../../../../components/ui/TabBar/TabBar';
+import { TabBar } from '../../../../components/ui/TabBar';
+import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
 import { toUuid } from '../../../../lib/ids';
 import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
 import { formatCalendarDate } from '../../../../lib/format';
@@ -45,28 +46,28 @@ import {
 import { TABS } from './PetDetailPage.constants';
 import { ownerPath } from '../../../../app/paths';
 
-function factsOf(pet: Pet): ObjectFact[] {
-  const age = describeAge(pet.birthDate);
-  return [
-    {
-      label: 'Breed',
-      value: (
-        <Box component="span" data-testid="pet-breed">
-          {pet.breed ?? '—'}
-        </Box>
-      ),
-    },
-    { label: 'Sex', value: sexLabel(pet.sex) ?? 'Unknown' },
-    {
-      label: 'Born',
-      value: pet.birthDate ? `${formatCalendarDate(pet.birthDate)}${age ? ` · ${age}` : ''}` : '—',
-    },
-    { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
-    { label: 'Microchip', value: pet.microchip ?? '—' },
-  ];
-}
-
 export function PetDetailPage() {
+  function factsOf(pet: Pet): ObjectFact[] {
+    const age = describeAge(pet.birthDate);
+    return [
+      {
+        label: 'Breed',
+        value: (
+          <Box component="span" data-testid="pet-breed">
+            {pet.breed ?? '—'}
+          </Box>
+        ),
+      },
+      { label: 'Sex', value: sexLabel(pet.sex) ?? 'Unknown' },
+      {
+        label: 'Born',
+        value: pet.birthDate ? `${formatCalendarDate(pet.birthDate)}${age ? ` · ${age}` : ''}` : '—',
+      },
+      { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
+      { label: 'Microchip', value: pet.microchip ?? '—' },
+    ];
+  }
+
   const { clinicSlug = '', petId: petParam = '' } = useParams();
   const petId = toUuid(petParam);
   const path = { id: petId };

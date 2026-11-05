@@ -1,5 +1,5 @@
-import type { AppointmentStatus } from '../api/generated';
-import type { Tone } from './status.types';
+import type { AppointmentStatus, Pet } from '../api/generated';
+import type { StatusDotProps, Tone } from './status.types';
 
 const STATUS_TONE: Record<AppointmentStatus, Tone> = {
   requested: 'warning',
@@ -21,4 +21,12 @@ export function urgencyTone(urgency: string): Tone {
   if (urgency === 'urgent') return 'error';
   if (urgency === 'soon') return 'warning';
   return 'neutral';
+}
+
+export function activeStatus(active: boolean): StatusDotProps {
+  return active ? { label: 'active', tone: 'success' } : { label: 'inactive', tone: 'neutral' };
+}
+
+export function petStatus(pet: Pick<Pet, 'archivedAt'>): StatusDotProps {
+  return pet.archivedAt ? { label: 'archived', tone: 'neutral' } : { label: 'active', tone: 'success' };
 }

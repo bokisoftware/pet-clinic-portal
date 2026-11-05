@@ -2,7 +2,8 @@ import './PeriodToggle.css';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { useSearchParams } from 'react-router';
-import { DEFAULT_PERIOD, parsePeriod, PERIODS } from '../dashboardFormat';
+import { DEFAULT_PERIOD, PERIODS } from '../AnalyticsPage.constants';
+import { parsePeriod } from '../AnalyticsPage.helpers';
 
 export function PeriodToggle() {
   const [params, setParams] = useSearchParams();

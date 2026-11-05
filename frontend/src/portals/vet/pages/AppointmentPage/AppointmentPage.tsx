@@ -22,7 +22,8 @@ import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeade
 import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { TabBar, useTab } from '../../../../components/ui/TabBar/TabBar';
+import { TabBar } from '../../../../components/ui/TabBar';
+import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
 import { FileGallery } from '../../../../components/files/FileGallery';
 import { PdfButton } from '../../../../components/files/PdfButton';
 import { toUuid } from '../../../../lib/ids';

@@ -1,5 +1,5 @@
 import type { OpeningHours } from '../../../../../api/generated';
-import { weekdayOf, toMinutes } from '../calendar';
+import { weekdayOf, toMinutes } from '../SchedulePage.helpers';
 
 export function closedBands(hours: OpeningHours | undefined, date: string, start: number, end: number) {
   const span = hours?.[weekdayOf(date)];

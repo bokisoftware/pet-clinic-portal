@@ -25,6 +25,12 @@ function walk(dir) {
         continue
       }
       if (!entries.includes(`${name}.css`)) problems.push(`${rel}: missing ${name}.css`)
+      const allowed = new Set(['index.ts', ...['tsx', 'css', 'types.ts', 'constants.ts', 'helpers.ts', 'hooks.ts'].map((s) => `${name}.${s}`)])
+      for (const e of entries) {
+        if (statSync(join(dir, e)).isDirectory() || allowed.has(e)) continue
+        if (e.startsWith(`${name}.`) && /\.test(\.types|\.helpers)?\.tsx?$/.test(e)) continue
+        problems.push(`${rel}/${e}: a component folder holds only ${name}.tsx, .css, .types.ts, .constants.ts, .helpers.ts, .hooks.ts, index.ts and ${name}.*.test files`)
+      }
       if (!entries.includes('index.ts')) {
         problems.push(`${rel}: missing index.ts`)
       } else {

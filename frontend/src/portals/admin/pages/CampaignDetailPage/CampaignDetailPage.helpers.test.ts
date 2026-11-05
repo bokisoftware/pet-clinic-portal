@@ -8,7 +8,7 @@ import {
   linkLabel,
   rateItems,
   timelineOf,
-} from './campaignStats';
+} from './CampaignDetailPage.helpers';
 
 describe('campaign stats', () => {
   it('builds the funnel from people, as shares of the recipients', () => {

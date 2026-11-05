@@ -4,7 +4,7 @@ import { EmptyState } from '../../../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../../../components/ui/ErrorState';
 import { LoadingState } from '../../../../../../components/ui/LoadingState';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../../lib/status';
-import { countByStatus, countByVet, lastDaysRange } from './activity';
+import { countByStatus, countByVet, lastDaysRange } from './RecentActivity.helpers';
 import { ActivityBars } from './ActivityBars';
 import { OverviewPanel } from '../OverviewPanel';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';

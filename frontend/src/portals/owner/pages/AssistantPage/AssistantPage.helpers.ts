@@ -1,5 +1,5 @@
 import type { AssistantAnswer, AssistantMessage, AssistantThread } from '../../../../api/generated';
-import type { ChatMessage, ChatReply } from './AssistantPage.types';
+import type { ChatReply, ChatMessage } from './AssistantPage.types';
 
 export function toChatMessage(message: AssistantMessage): ChatMessage {
   if (message.role === 'user') return { id: message.id, role: 'user', text: message.content };

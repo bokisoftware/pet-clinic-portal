@@ -50,15 +50,15 @@ import {
   emptyValues,
   fieldErrorsFrom,
   localInput,
-  MAX_LENGTH,
   scheduleBounds,
   scheduleError,
   updateInput,
   validate,
   valuesOf,
-} from '../campaignForm';
+} from '../CampaignEditorPage.helpers';
+import { MAX_LENGTH } from '../CampaignEditorPage.constants';
 import type { AudienceFilter } from '../../../../../api/generated';
-import type { CampaignFormValues, FieldErrors } from '../campaignForm.types';
+import type { CampaignFormValues, FieldErrors } from '../CampaignEditorPage.types';
 import { CampaignPreview } from '../CampaignPreview';
 import { EditorSection } from '../EditorSection';
 import { RecipientsCard } from '../RecipientsCard';

@@ -4,7 +4,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { NO_VISIT_MONTHS, SPECIES, TRI_STATES } from '../campaignForm';
+import { NO_VISIT_MONTHS, SPECIES, TRI_STATES } from '../CampaignEditorPage.constants';
 import { oneOf } from '../../../../../lib/oneOf';
 import type { Props } from './AudienceFields.types';
 import { VACCINATION, UPCOMING } from './AudienceFields.constants';

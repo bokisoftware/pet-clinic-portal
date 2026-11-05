@@ -11,7 +11,7 @@ import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { AnswerCard } from './AnswerCard';
 import { DashboardView } from './DashboardView';
-import { parsePeriod } from './dashboardFormat';
+import { parsePeriod } from './AnalyticsPage.helpers';
 import { InsightsCard } from './InsightsCard';
 import { PeriodToggle } from './PeriodToggle';
 import { QuestionComposer } from './QuestionComposer';

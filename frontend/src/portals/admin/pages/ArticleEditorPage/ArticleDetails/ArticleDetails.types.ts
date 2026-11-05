@@ -1,6 +1,6 @@
 import type { Control } from 'react-hook-form';
 import type { Clinic, KnowledgeArticle } from '../../../../../api/generated';
-import type { ArticleFormValues } from '../article.types';
+import type { ArticleFormValues } from '../ArticleEditorPage.types';
 
 export type Props = {
   control: Control<ArticleFormValues>;

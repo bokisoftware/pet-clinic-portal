@@ -1,4 +1,4 @@
-import type { TriState, AudienceValues } from '../campaignForm.types';
+import type { TriState, AudienceValues } from '../CampaignEditorPage.types';
 
 export type Props = {
   values: AudienceValues;

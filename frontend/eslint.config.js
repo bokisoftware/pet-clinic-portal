@@ -27,6 +27,40 @@ const noComments = {
   },
 };
 
+const onlyTheComponent = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      extra:
+        'A component file holds the component only. Put constants in Name.constants.ts, functions in Name.helpers.ts, hooks in Name.hooks.ts and other components in their own folder.',
+    },
+  },
+  create(context) {
+    const component = context.filename
+      .split('/')
+      .pop()
+      .replace(/\.tsx$/, '');
+    const declares = (node) =>
+      (node.type === 'FunctionDeclaration' && node.id?.name === component) ||
+      (node.type === 'VariableDeclaration' &&
+        node.declarations.length === 1 &&
+        node.declarations[0].id.type === 'Identifier' &&
+        node.declarations[0].id.name === component);
+    return {
+      Program(program) {
+        for (const node of program.body) {
+          if (node.type === 'ImportDeclaration') continue;
+          if (node.type === 'ExportNamedDeclaration' && node.declaration && declares(node.declaration))
+            continue;
+          if (node.type === 'TSTypeAliasDeclaration' || node.type === 'TSInterfaceDeclaration') continue;
+          context.report({ node, messageId: 'extra' });
+        }
+      },
+    };
+  },
+};
+
 const typesInTypesFiles = {
   meta: {
     type: 'problem',
@@ -102,7 +136,15 @@ export default tseslint.config(
   },
   {
     files: ['**/*.{ts,tsx,js,mjs,cjs}'],
-    plugins: { local: { rules: { 'no-comments': noComments, 'types-in-types-files': typesInTypesFiles } } },
+    plugins: {
+      local: {
+        rules: {
+          'no-comments': noComments,
+          'types-in-types-files': typesInTypesFiles,
+          'only-the-component': onlyTheComponent,
+        },
+      },
+    },
     rules: { 'local/no-comments': 'error' },
   },
   {
@@ -116,5 +158,10 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       'no-nested-ternary': 'error',
     },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx', 'src/test-utils/**', 'src/main.tsx'],
+    rules: { 'local/only-the-component': 'error' },
   },
 );

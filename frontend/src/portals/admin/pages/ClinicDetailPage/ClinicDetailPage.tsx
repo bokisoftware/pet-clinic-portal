@@ -10,7 +10,7 @@ import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHe
 import { SaveBar } from '../../../../components/ui/SaveBar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
 import { TabBar } from '../../../../components/ui/TabBar';
-import { useTab } from '../../../../components/ui/TabBar/TabBar';
+import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
 import { todayKey } from '../../../../lib/clinic';
 import { toUuid } from '../../../../lib/ids';
 import { ClinicActions } from './ClinicActions';
@@ -24,29 +24,29 @@ import { TABS } from './ClinicDetailPage.constants';
 import { adminPath } from '../../../../app/paths';
 import { ownerPath } from '../../../../app/paths';
 
-function factsOf(clinic: Clinic): ObjectFact[] {
-  const today = clinic.openingHours[todayKey(clinic.timezone)];
-  return [
-    {
-      label: 'Portal',
-      value: (
-        <Link
-          href={ownerPath.login(clinic.slug)}
-          target="_blank"
-          rel="noopener"
-          data-testid="clinic-portal-link"
-        >
-          /portal/{clinic.slug}
-        </Link>
-      ),
-    },
-    { label: 'Address', value: clinic.address, testId: 'clinic-address' },
-    { label: 'Time zone', value: clinic.timezone },
-    { label: 'Today', value: today ? `${today.open}–${today.close}` : 'Closed', testId: 'clinic-today' },
-  ];
-}
-
 export function ClinicDetailPage() {
+  function factsOf(clinic: Clinic): ObjectFact[] {
+    const today = clinic.openingHours[todayKey(clinic.timezone)];
+    return [
+      {
+        label: 'Portal',
+        value: (
+          <Link
+            href={ownerPath.login(clinic.slug)}
+            target="_blank"
+            rel="noopener"
+            data-testid="clinic-portal-link"
+          >
+            /portal/{clinic.slug}
+          </Link>
+        ),
+      },
+      { label: 'Address', value: clinic.address, testId: 'clinic-address' },
+      { label: 'Time zone', value: clinic.timezone },
+      { label: 'Today', value: today ? `${today.open}–${today.close}` : 'Closed', testId: 'clinic-today' },
+    ];
+  }
+
   const { clinicId: clinicParam = '' } = useParams();
   const clinicId = toUuid(clinicParam);
   const clinics = useQuery(listAllClinicsOptions());

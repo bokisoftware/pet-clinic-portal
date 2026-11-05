@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countByStatus, countByVet, lastDaysRange } from './activity';
+import { countByStatus, countByVet, lastDaysRange } from './RecentActivity.helpers';
 
 describe('recent activity', () => {
   it('counts statuses in a fixed order and drops empty ones', () => {

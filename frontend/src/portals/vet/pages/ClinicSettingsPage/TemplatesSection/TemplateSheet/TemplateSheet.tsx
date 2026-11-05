@@ -8,7 +8,7 @@ import FormLabel from '@mui/material/FormLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
-import { SECTIONS } from './sections';
+import { SECTIONS } from './TemplateSheet.constants';
 import { FormSheet } from '../../../../../../components/ui/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
 import { TemplateKind } from '../../../../../../api/generated';

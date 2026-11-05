@@ -15,7 +15,7 @@ import {
   updateInput,
   validate,
   valuesOf,
-} from './campaignForm';
+} from './CampaignEditorPage.helpers';
 
 describe('campaign form', () => {
   it('reads a campaign into the form and writes the audience back in the server order', () => {

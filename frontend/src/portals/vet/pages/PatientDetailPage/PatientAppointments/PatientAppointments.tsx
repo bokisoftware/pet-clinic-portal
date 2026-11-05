@@ -11,16 +11,16 @@ import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../li
 import type { Props } from './PatientAppointments.types';
 import { vetPath } from '../../../../../app/paths';
 
-function statusOf(appointment: Appointment) {
-  return (
-    <StatusDot
-      tone={appointmentStatusTone(appointment.status)}
-      label={appointmentStatusLabel(appointment.status)}
-    />
-  );
-}
-
 export function PatientAppointments({ appointments, timeZone }: Props) {
+  function statusOf(appointment: Appointment) {
+    return (
+      <StatusDot
+        tone={appointmentStatusTone(appointment.status)}
+        label={appointmentStatusLabel(appointment.status)}
+      />
+    );
+  }
+
   const columns: Column<Appointment>[] = [
     {
       key: 'date',

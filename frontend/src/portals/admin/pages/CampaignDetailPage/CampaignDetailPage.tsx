@@ -28,7 +28,7 @@ import {
   linkLabel,
   rateItems,
   timelineOf,
-} from './campaignStats';
+} from './CampaignDetailPage.helpers';
 import { useQuery } from '@tanstack/react-query';
 import {
   getCampaignOptions,

@@ -1,5 +1,5 @@
 import type { Clinic, UpdateClinicBody } from '../../../../../../api/generated';
-import type { GeneralValues } from './general.types';
+import type { GeneralValues } from './AdminGeneralSection.types';
 
 export function generalValuesOf(clinic: Clinic): GeneralValues {
   return { name: clinic.name, slug: clinic.slug, address: clinic.address, timezone: clinic.timezone };

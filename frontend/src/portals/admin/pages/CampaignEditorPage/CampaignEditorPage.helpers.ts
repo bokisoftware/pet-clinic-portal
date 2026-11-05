@@ -1,13 +1,13 @@
+import '../../../../lib/zodMessages';
 import {
   type AudienceFilter,
   type CampaignResponse,
   type CreateCampaignRequest,
   type UpdateCampaignRequest,
-  PetSpecies,
   type FieldError,
 } from '../../../../api/generated';
 import { zCreateCampaignRequest } from '../../../../api/generated/zod.gen';
-import '../../../../lib/zodMessages';
+import { SPECIES, MAX_SCHEDULE_DAYS } from './CampaignEditorPage.constants';
 import type {
   TriState,
   CampaignFormValues,
@@ -15,36 +15,7 @@ import type {
   FieldErrors,
   AudienceValues,
   ScheduleBounds,
-} from './campaignForm.types';
-
-const SPECIES_LABEL: Record<PetSpecies, string> = {
-  dog: 'Dogs',
-  cat: 'Cats',
-  rabbit: 'Rabbits',
-  bird: 'Birds',
-  reptile: 'Reptiles',
-  other: 'Other pets',
-};
-
-export const SPECIES = Object.values(PetSpecies).map((value) => ({ value, label: SPECIES_LABEL[value] }));
-
-export const NO_VISIT_MONTHS = ['3', '6', '12', '24'];
-
-export const TRI_STATES: readonly TriState[] = ['any', 'yes', 'no'];
-
-export const FIELD_KEYS: readonly FieldKey[] = [
-  'clinicId',
-  'name',
-  'audience',
-  'channels',
-  'subject',
-  'body',
-  'ctaLabel',
-  'ctaUrl',
-  'scheduledAt',
-];
-
-export const MAX_SCHEDULE_DAYS = 90;
+} from './CampaignEditorPage.types';
 
 const CAMPAIGN_FORM = zCreateCampaignRequest.superRefine((body, ctx) => {
   if (!body.channels?.inApp && !body.channels?.email)
@@ -54,17 +25,6 @@ const CAMPAIGN_FORM = zCreateCampaignRequest.superRefine((body, ctx) => {
   if (body.ctaUrl && !body.ctaLabel)
     ctx.addIssue({ code: 'custom', path: ['ctaLabel'], message: 'A button needs a label.' });
 });
-
-const { shape } = zCreateCampaignRequest;
-
-export const MAX_LENGTH = {
-  name: shape.name.unwrap().maxLength ?? undefined,
-  subject: shape.subject.unwrap().maxLength ?? undefined,
-  body: shape.body.unwrap().maxLength ?? undefined,
-  ctaLabel: shape.ctaLabel.unwrap().maxLength ?? undefined,
-  ctaUrl: shape.ctaUrl.unwrap().maxLength ?? undefined,
-};
-export const MAX_GOAL_LENGTH = 300;
 
 export function emptyValues(clinicId: string): CampaignFormValues {
   return {

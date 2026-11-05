@@ -28,7 +28,8 @@ import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeade
 import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
 import { RecordFormDialog } from '../../../../components/records/RecordFormDialog';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { TabBar, useTab } from '../../../../components/ui/TabBar/TabBar';
+import { TabBar } from '../../../../components/ui/TabBar';
+import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
 import { toUuid } from '../../../../lib/ids';
 import { describeAge, sexLabel } from '../../../../lib/pets';
 import { allergiesOf } from '../../../../lib/records';
@@ -56,36 +57,36 @@ import { appUrl, vetPath } from '../../../../app/paths';
 import { NO_REFRESH } from '../../../../api/queryClient';
 import { useSheet } from '../../../../lib/useSheet';
 
-function factsOf({ pet, owner }: Patient): ObjectFact[] {
-  const age = describeAge(pet.birthDate);
-  return [
-    {
-      label: 'Owner',
-      testId: 'patient-owner',
-      value: (
-        <Box component="span" className="owner">
-          <Box component="span">{owner.displayName}</Box>
-          <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="contact">
-            {owner.phone}
-          </Link>
-          <Link href={`mailto:${owner.email}`} className="contact">
-            {owner.email}
-          </Link>
-        </Box>
-      ),
-    },
-    { label: 'Breed', value: pet.breed ?? '—' },
-    { label: 'Sex', value: sexLabel(pet.sex) ?? 'Unknown' },
-    {
-      label: 'Age',
-      value: pet.birthDate ? `${age ?? '—'} · ${formatCalendarDate(pet.birthDate)}` : '—',
-    },
-    { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
-    { label: 'Microchip', value: pet.microchip ?? '—' },
-  ];
-}
-
 export function PatientDetailPage() {
+  function factsOf({ pet, owner }: Patient): ObjectFact[] {
+    const age = describeAge(pet.birthDate);
+    return [
+      {
+        label: 'Owner',
+        testId: 'patient-owner',
+        value: (
+          <Box component="span" className="owner">
+            <Box component="span">{owner.displayName}</Box>
+            <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="contact">
+              {owner.phone}
+            </Link>
+            <Link href={`mailto:${owner.email}`} className="contact">
+              {owner.email}
+            </Link>
+          </Box>
+        ),
+      },
+      { label: 'Breed', value: pet.breed ?? '—' },
+      { label: 'Sex', value: sexLabel(pet.sex) ?? 'Unknown' },
+      {
+        label: 'Age',
+        value: pet.birthDate ? `${age ?? '—'} · ${formatCalendarDate(pet.birthDate)}` : '—',
+      },
+      { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
+      { label: 'Microchip', value: pet.microchip ?? '—' },
+    ];
+  }
+
   const { petId: petParam = '' } = useParams();
   const petId = toUuid(petParam);
   const path = { id: petId };

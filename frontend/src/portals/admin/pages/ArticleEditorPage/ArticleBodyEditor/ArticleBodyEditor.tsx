@@ -10,7 +10,7 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { bodyBlocks } from '../article';
+import { bodyBlocks } from '../ArticleEditorPage.helpers';
 import type { Mode, Props } from './ArticleBodyEditor.types';
 
 export function ArticleBodyEditor({

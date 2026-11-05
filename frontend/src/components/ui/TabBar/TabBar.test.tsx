@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../../test-utils/router';
 import { TabBar } from '.';
-import { useTab } from './TabBar';
+import { useTab } from './TabBar.hooks';
 import type { TabItem } from './TabBar.types';
 import type { WrapperProps } from './TabBar.test.types';
 

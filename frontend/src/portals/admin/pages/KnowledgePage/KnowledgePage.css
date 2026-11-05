@@ -7,12 +7,6 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  .article-status {
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-  }
-
   .article-card {
     gap: 4px;
   }

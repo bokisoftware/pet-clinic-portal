@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatHour } from './calendar';
+import { formatClock, formatHour } from './SchedulePage.helpers';
 
 describe('calendar labels', () => {
   it('formats minutes since midnight as clock times and hour labels', () => {

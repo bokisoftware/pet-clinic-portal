@@ -21,16 +21,25 @@ import {
   percent,
   periodLabel,
   rangeLabel,
-  SPECIES_LABEL,
-  WEEKDAYS,
   wholePercent,
-} from '../dashboardFormat';
+} from '../AnalyticsPage.helpers';
+import { SPECIES_LABEL, WEEKDAYS } from '../AnalyticsPage.constants';
 import { KpiTile } from '../KpiTile';
 import type { Props, BusiestHour } from './DashboardView.types';
 import { TILE_SKELETONS, CHART_SKELETONS } from './DashboardView.constants';
 
-function TileSkeletons() {
-  return (
+export function DashboardView({ dashboard, loading, error, stale, onRetry, highlight, insights }: Props) {
+  const chartSkeletons = (
+    <Box className="charts" aria-busy="true">
+      {Array.from({ length: CHART_SKELETONS }, (_, index) => (
+        <Paper key={index} variant="outlined" className="skeleton-chart">
+          <Skeleton variant="text" width="40%" />
+          <Skeleton variant="rounded" height={180} />
+        </Paper>
+      ))}
+    </Box>
+  );
+  const tileSkeletons = (
     <Box className="tiles" data-testid="analytics-dashboard-loading" aria-busy="true">
       {Array.from({ length: TILE_SKELETONS }, (_, index) => (
         <Paper key={index} variant="outlined" className="skeleton-tile">
@@ -41,34 +50,18 @@ function TileSkeletons() {
       ))}
     </Box>
   );
-}
-
-function ChartSkeletons() {
-  return (
-    <Box className="charts" aria-busy="true">
-      {Array.from({ length: CHART_SKELETONS }, (_, index) => (
-        <Paper key={index} variant="outlined" className="skeleton-chart">
-          <Skeleton variant="text" width="40%" />
-          <Skeleton variant="rounded" height={180} />
-        </Paper>
-      ))}
-    </Box>
-  );
-}
-
-export function DashboardView({ dashboard, loading, error, stale, onRetry, highlight, insights }: Props) {
   const phone = usePhone();
   const root = clsx('dashboard-view', phone && 'phone', stale && 'stale');
   if (loading || error || !dashboard)
     return (
       <Stack className={root}>
         {loading ? (
-          <TileSkeletons />
+          tileSkeletons
         ) : (
           <ErrorState message="The dashboard could not be loaded." onRetry={onRetry} />
         )}
         {insights}
-        {loading && <ChartSkeletons />}
+        {loading && chartSkeletons}
       </Stack>
     );
 

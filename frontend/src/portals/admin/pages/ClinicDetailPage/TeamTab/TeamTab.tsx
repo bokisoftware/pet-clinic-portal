@@ -21,19 +21,10 @@ import {
   deactivateStaffMemberMutation,
   listClinicTeamOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props, MemberStatusProps } from './TeamTab.types';
+import type { Props } from './TeamTab.types';
+import { activeStatus } from '../../../../../lib/status';
 import { STATUS_OPTIONS, ROLE_OPTIONS } from './TeamTab.constants';
 import { useSheetFor } from '../../../../../lib/useSheet';
-
-function MemberStatus({ member }: MemberStatusProps) {
-  return (
-    <StatusDot
-      label={member.isActive ? 'active' : 'inactive'}
-      tone={member.isActive ? 'success' : 'neutral'}
-      testId="staff-status"
-    />
-  );
-}
 
 export function TeamTab({ clinic }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));
@@ -100,7 +91,7 @@ export function TeamTab({ clinic }: Props) {
       key: 'status',
       header: 'Status',
       sortValue: (member) => (member.isActive ? 0 : 1),
-      render: (member) => <MemberStatus member={member} />,
+      render: (member) => <StatusDot {...activeStatus(member.isActive)} testId="staff-status" />,
     },
     { key: 'actions', header: '', align: 'right', render: menuFor },
   ];
@@ -156,7 +147,7 @@ export function TeamTab({ clinic }: Props) {
                 </Stack>
                 {menuFor(member)}
               </Stack>
-              <MemberStatus member={member} />
+              <StatusDot {...activeStatus(member.isActive)} testId="staff-status" />
             </Stack>
           )}
         />

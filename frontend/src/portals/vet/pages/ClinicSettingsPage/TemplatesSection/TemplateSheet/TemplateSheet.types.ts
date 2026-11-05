@@ -1,4 +1,4 @@
-import type { TemplateKind, TemplateResponse } from '../../../../../../api/generated';
+import type { TemplateKind, TemplateResponse, TemplateSection } from '../../../../../../api/generated';
 
 export type Props = {
   open: boolean;
@@ -15,3 +15,5 @@ export type Values = {
   closing: string;
   sections: string[];
 };
+
+export type SectionOption = { value: TemplateSection; label: string };

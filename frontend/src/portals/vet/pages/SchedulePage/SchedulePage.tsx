@@ -21,7 +21,7 @@ import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { VetBookingDialog } from '../../components/VetBookingDialog';
 import { AgendaList } from './AgendaList';
-import type { Scope, View } from './calendar.types';
+import type { Scope, View } from './SchedulePage.types';
 import { CalendarGrid } from './CalendarGrid';
 import type { CalendarColumn } from './CalendarGrid/CalendarGrid.types';
 import { usePhone } from '../../../../lib/usePhone';

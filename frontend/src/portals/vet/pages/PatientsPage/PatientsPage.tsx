@@ -23,72 +23,72 @@ import { SPECIES } from '../../../../lib/petForm';
 import { patientHref } from './PatientsPage.helpers';
 import { useSheet } from '../../../../lib/useSheet';
 
-const columns: Column<Patient>[] = [
-  {
-    key: 'name',
-    header: 'Patient',
-    sortValue: (row) => row.pet.name,
-    render: (row) => (
-      <Stack direction="row" className="patient">
-        <PetAvatar pet={row.pet} size="sm" />
-        <Stack className="names">
-          <Link
-            component={RouterLink}
-            to={patientHref(row)}
-            className="name"
-            onClick={(event) => event.stopPropagation()}
-            data-testid="patient-link"
-          >
-            {row.pet.name}
-          </Link>
-          <Typography variant="caption" className="breed">
-            {row.pet.breed ?? row.pet.species}
+export function PatientsPage() {
+  const columns: Column<Patient>[] = [
+    {
+      key: 'name',
+      header: 'Patient',
+      sortValue: (row) => row.pet.name,
+      render: (row) => (
+        <Stack direction="row" className="patient">
+          <PetAvatar pet={row.pet} size="sm" />
+          <Stack className="names">
+            <Link
+              component={RouterLink}
+              to={patientHref(row)}
+              className="name"
+              onClick={(event) => event.stopPropagation()}
+              data-testid="patient-link"
+            >
+              {row.pet.name}
+            </Link>
+            <Typography variant="caption" className="breed">
+              {row.pet.breed ?? row.pet.species}
+            </Typography>
+          </Stack>
+        </Stack>
+      ),
+    },
+    {
+      key: 'species',
+      header: 'Species',
+      sortValue: (row) => row.pet.species,
+      render: (row) => row.pet.species,
+    },
+    {
+      key: 'age',
+      header: 'Age',
+      hideOnNarrow: true,
+      sortValue: (row) => row.pet.birthDate ?? '',
+      render: (row) => describeAge(row.pet.birthDate) ?? '—',
+    },
+    {
+      key: 'owner',
+      header: 'Owner',
+      sortValue: (row) => row.owner.displayName,
+      render: (row) => (
+        <Stack>
+          <Typography variant="body2">{row.owner.displayName}</Typography>
+          <Typography variant="caption" className="contact">
+            {row.owner.phone}
           </Typography>
         </Stack>
-      </Stack>
-    ),
-  },
-  {
-    key: 'species',
-    header: 'Species',
-    sortValue: (row) => row.pet.species,
-    render: (row) => row.pet.species,
-  },
-  {
-    key: 'age',
-    header: 'Age',
-    hideOnNarrow: true,
-    sortValue: (row) => row.pet.birthDate ?? '',
-    render: (row) => describeAge(row.pet.birthDate) ?? '—',
-  },
-  {
-    key: 'owner',
-    header: 'Owner',
-    sortValue: (row) => row.owner.displayName,
-    render: (row) => (
-      <Stack>
-        <Typography variant="body2">{row.owner.displayName}</Typography>
-        <Typography variant="caption" className="contact">
-          {row.owner.phone}
-        </Typography>
-      </Stack>
-    ),
-  },
-  {
-    key: 'status',
-    header: 'Status',
-    hideOnNarrow: true,
-    sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
-    render: (row) =>
-      row.pet.archivedAt ? (
-        <StatusDot label="archived" tone="neutral" />
-      ) : (
-        <StatusDot label="active" tone="success" />
       ),
-  },
-];
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      hideOnNarrow: true,
+      sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
+      render: (row) =>
+        row.pet.archivedAt ? (
+          <StatusDot label="archived" tone="neutral" />
+        ) : (
+          <StatusDot label="active" tone="success" />
+        ),
+    },
+  ];
 
-export function PatientsPage() {
   const [params, setParams] = useSearchParams();
   const species = params.get('species') ?? '';
   const patients = useQuery(listPatientsOptions({ query: { includeArchived: false } }));

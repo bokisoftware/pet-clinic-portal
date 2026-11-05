@@ -18,11 +18,11 @@ import type { Props } from './PatientInvoices.types';
 import { INVOICE_PARAM } from './PatientInvoices.constants';
 import { dateOf } from './PatientInvoices.helpers';
 
-function statusOf(invoice: InvoiceSummaryResponse) {
-  return <StatusDot tone={invoiceStatusTone(invoice.status)} label={invoiceStatusLabel(invoice.status)} />;
-}
-
 export function PatientInvoices({ petId }: Props) {
+  function statusOf(invoice: InvoiceSummaryResponse) {
+    return <StatusDot tone={invoiceStatusTone(invoice.status)} label={invoiceStatusLabel(invoice.status)} />;
+  }
+
   const invoices = useQuery(listPetInvoicesOptions({ path: { petId } }));
   const [params, setParams] = useSearchParams();
   const openId = params.get(INVOICE_PARAM);

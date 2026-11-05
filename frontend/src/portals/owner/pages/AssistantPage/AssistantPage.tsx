@@ -11,7 +11,7 @@ import HistoryIcon from '@mui/icons-material/History';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/problems';
 import type { ChatMessage, ChatReply } from './AssistantPage.types';
-import { threadAfterAnswer, toChatMessage } from './chatMessages';
+import { threadAfterAnswer, toChatMessage } from './AssistantPage.helpers';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { DemoWarning } from '../../../../components/ui/DemoWarning';
 import { EmptyState } from '../../../../components/ui/EmptyState';

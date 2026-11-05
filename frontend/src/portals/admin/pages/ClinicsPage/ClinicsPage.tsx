@@ -14,27 +14,18 @@ import { ErrorState } from '../../../../components/ui/ErrorState';
 import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { TabBar, useTab } from '../../../../components/ui/TabBar/TabBar';
+import { TabBar } from '../../../../components/ui/TabBar';
+import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery, useQueries } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,
   listClinicTeamOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { ClinicStatusProps } from './ClinicsPage.types';
+import { activeStatus } from '../../../../lib/status';
 import { STATUS_OPTIONS } from './ClinicsPage.constants';
 import { tabsFor, clinicHref } from './ClinicsPage.helpers';
 import { adminPath } from '../../../../app/paths';
-
-function ClinicStatus({ clinic }: ClinicStatusProps) {
-  return (
-    <StatusDot
-      label={clinic.isActive ? 'active' : 'inactive'}
-      tone={clinic.isActive ? 'success' : 'neutral'}
-      testId="clinic-status"
-    />
-  );
-}
 
 export function ClinicsPage() {
   const clinics = useQuery(listAllClinicsOptions());
@@ -109,7 +100,7 @@ export function ClinicsPage() {
       key: 'status',
       header: 'Status',
       sortValue: (clinic) => (clinic.isActive ? 0 : 1),
-      render: (clinic) => <ClinicStatus clinic={clinic} />,
+      render: (clinic) => <StatusDot {...activeStatus(clinic.isActive)} testId="clinic-status" />,
     },
   ];
 
@@ -161,7 +152,7 @@ export function ClinicsPage() {
                 <Typography className="card-title" data-testid="clinic-link" data-slug={clinic.slug}>
                   {clinic.name}
                 </Typography>
-                <ClinicStatus clinic={clinic} />
+                <StatusDot {...activeStatus(clinic.isActive)} testId="clinic-status" />
               </Stack>
               <Typography variant="body2" className="muted">
                 /portal/{clinic.slug} · {clinic.timezone}

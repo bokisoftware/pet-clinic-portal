@@ -1,4 +1,5 @@
 import './KnowledgePage.css';
+import { ArticleStatus } from './ArticleStatus';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
@@ -12,7 +13,7 @@ import type { Column } from '../../../../components/ui/DataTable/DataTable.types
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { StatusDot } from '../../../../components/ui/StatusDot';
+
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
@@ -20,25 +21,9 @@ import {
   listAllClinicsOptions,
   listKnowledgeArticlesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { ArticleStatusProps } from './KnowledgePage.types';
 import { STATUS_OPTIONS } from './KnowledgePage.constants';
 import { articleHref, speciesText } from './KnowledgePage.helpers';
 import { adminPath } from '../../../../app/paths';
-
-function ArticleStatus({ article }: ArticleStatusProps) {
-  return (
-    <Stack direction="row" className="article-status">
-      <StatusDot
-        label={article.published ? 'published' : 'draft'}
-        tone={article.published ? 'success' : 'neutral'}
-        testId="article-status"
-      />
-      {article.chunkCount === 0 && (
-        <StatusDot label="not searchable" tone="warning" testId="article-not-indexed" />
-      )}
-    </Stack>
-  );
-}
 
 export function KnowledgePage() {
   const articles = useQuery(listKnowledgeArticlesOptions());

@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { DemoWarning } from '../../../../../components/ui/DemoWarning';
-import { MAX_GOAL_LENGTH } from '../campaignForm';
+import { MAX_GOAL_LENGTH } from '../CampaignEditorPage.constants';
 import type { Props } from './AiDraftPanel.types';
 
 export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) {

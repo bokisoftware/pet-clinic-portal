@@ -10,7 +10,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import clsx from 'clsx';
-import { describe, toolLabel } from '../analyticsTrace';
+import { describe, toolLabel } from '../AnalyticsPage.helpers';
 import type { Props } from './AnswerCard.types';
 
 export function AnswerCard({ entry, clinicName }: Props) {

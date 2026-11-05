@@ -1,7 +1,7 @@
 import type { AudienceFilter, TestSendResult } from '../../../../../api/generated';
 import type { PreviewAudienceQuery } from './CampaignEditor.types';
-import type { FieldKey } from '../campaignForm.types';
-import { FIELD_KEYS } from '../campaignForm';
+import type { FieldKey } from '../CampaignEditorPage.types';
+import { FIELD_KEYS } from '../CampaignEditorPage.constants';
 import { oneOf } from '../../../../../lib/oneOf';
 import { toUuid } from '../../../../../lib/ids';
 import { AUDIENCE_FIELDS } from './CampaignEditor.constants';

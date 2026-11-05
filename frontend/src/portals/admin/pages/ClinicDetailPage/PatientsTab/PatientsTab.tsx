@@ -10,62 +10,55 @@ import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { PatientRow, Props, PetStatusProps } from './PatientsTab.types';
+import type { PatientRow, Props } from './PatientsTab.types';
+import { petStatus } from '../../../../../lib/status';
 import { SPECIES_OPTIONS, STATUS_OPTIONS } from './PatientsTab.constants';
 import { speciesLabel } from './PatientsTab.helpers';
 
-function PetStatus({ row }: PetStatusProps) {
-  return row.pet.archivedAt ? (
-    <StatusDot label="archived" tone="neutral" />
-  ) : (
-    <StatusDot label="active" tone="success" />
-  );
-}
-
-const COLUMNS: Column<PatientRow>[] = [
-  {
-    key: 'pet',
-    header: 'Pet',
-    sortValue: (row) => row.pet.name,
-    render: (row) => (
-      <Typography component="span" variant="body2" className="pet-name">
-        {row.pet.name}
-      </Typography>
-    ),
-  },
-  {
-    key: 'species',
-    header: 'Species',
-    sortValue: (row) => row.pet.species,
-    render: (row) => (
-      <Typography component="span" variant="body2">
-        {speciesLabel(row.pet.species)}
-        {row.pet.breed && (
-          <Typography component="span" variant="body2" className="muted">
-            {' '}
-            · {row.pet.breed}
-          </Typography>
-        )}
-      </Typography>
-    ),
-  },
-  {
-    key: 'owner',
-    header: 'Owner',
-    sortValue: (row) => row.owner.displayName,
-    render: (row) => row.owner.displayName,
-  },
-  { key: 'email', header: 'Email', hideOnNarrow: true, render: (row) => row.owner.email },
-  { key: 'phone', header: 'Phone', hideOnNarrow: true, render: (row) => row.owner.phone },
-  {
-    key: 'status',
-    header: 'Status',
-    sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
-    render: (row) => <PetStatus row={row} />,
-  },
-];
-
 export function PatientsTab({ clinicId }: Props) {
+  const COLUMNS: Column<PatientRow>[] = [
+    {
+      key: 'pet',
+      header: 'Pet',
+      sortValue: (row) => row.pet.name,
+      render: (row) => (
+        <Typography component="span" variant="body2" className="pet-name">
+          {row.pet.name}
+        </Typography>
+      ),
+    },
+    {
+      key: 'species',
+      header: 'Species',
+      sortValue: (row) => row.pet.species,
+      render: (row) => (
+        <Typography component="span" variant="body2">
+          {speciesLabel(row.pet.species)}
+          {row.pet.breed && (
+            <Typography component="span" variant="body2" className="muted">
+              {' '}
+              · {row.pet.breed}
+            </Typography>
+          )}
+        </Typography>
+      ),
+    },
+    {
+      key: 'owner',
+      header: 'Owner',
+      sortValue: (row) => row.owner.displayName,
+      render: (row) => row.owner.displayName,
+    },
+    { key: 'email', header: 'Email', hideOnNarrow: true, render: (row) => row.owner.email },
+    { key: 'phone', header: 'Phone', hideOnNarrow: true, render: (row) => row.owner.phone },
+    {
+      key: 'status',
+      header: 'Status',
+      sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
+      render: (row) => <StatusDot {...petStatus(row.pet)} />,
+    },
+  ];
+
   const patients = useQuery(listPatientsOptions({ query: { clinicId, includeArchived: true } }));
   const [params] = useSearchParams();
   const species = params.get('species');
@@ -110,7 +103,7 @@ export function PatientsTab({ clinicId }: Props) {
             <Stack className="patient-card">
               <Stack direction="row" className="card-head">
                 <Typography className="card-title">{row.pet.name}</Typography>
-                <PetStatus row={row} />
+                <StatusDot {...petStatus(row.pet)} />
               </Stack>
               <Typography variant="body2" className="muted">
                 {speciesLabel(row.pet.species)} · {row.owner.displayName}
