@@ -1,7 +1,7 @@
 name: pet-portal
 
 x-backend-env: &backend-env
-  env_file: backend/.env
+  env_file: services/portal/.env
 
 x-llama-server: &llama-server
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
@@ -42,7 +42,7 @@ services:
       - "${BIND_ADDR:-127.0.0.1}:${DB_PORT:-7410}:5432"
 
   migrate:
-    build: { context: ./backend, target: runtime }
+    build: { context: ./services/portal, target: runtime }
     command: node dist/domain/migrate.js
     <<: *backend-env
     depends_on:
@@ -50,7 +50,7 @@ services:
     profiles: [tools]
 
   seed:
-    build: { context: ./backend, target: runtime }
+    build: { context: ./services/portal, target: runtime }
     command: node dist/domain/seed/index.js
     <<: *backend-env
     depends_on:
@@ -69,7 +69,7 @@ services:
     profiles: [tools]
 
   api:
-    build: { context: ./backend, target: runtime }
+    build: { context: ./services/portal, target: runtime }
     <<: *backend-env
     expose: ["3000"]
     depends_on:
@@ -96,7 +96,7 @@ services:
 
   api-dev:
     profiles: [dev]
-    build: { context: ./backend, target: dev }
+    build: { context: ./services/portal, target: dev }
     <<: *backend-env
     environment:
       NODE_ENV: development
@@ -112,7 +112,7 @@ services:
 
   openapi-watch:
     profiles: [dev]
-    build: { context: ./backend, target: dev }
+    build: { context: ./services/portal, target: dev }
     <<: *backend-env
     environment:
       NODE_ENV: development

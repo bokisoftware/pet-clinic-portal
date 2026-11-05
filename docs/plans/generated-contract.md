@@ -20,7 +20,7 @@ by hand in the frontend.
   owner may add, which records can be explained (a field on the record), the allowed appointment
   lengths, and the demo accounts (served by the api only when demo accounts are on).
 - `make openapi` exports all five documents (in containers; nothing extra on the host):
-  `backend/openapi.json`, `services/{billing,campaigns,insights,documents}/openapi.json`.
+  `services/portal/openapi.json`, `services/{billing,campaigns,insights,documents}/openapi.json`.
 
 ## Frontend: generated, then used directly
 

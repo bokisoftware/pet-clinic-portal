@@ -26,10 +26,6 @@ export const RECORD_CATEGORIES: readonly RecordCategory[] = [
   { id: 'measurements', label: 'Measurements', kinds: ['weight'] },
 ];
 
-export function isRecordKind(value: unknown): value is RecordKind {
-  return typeof value === 'string' && (RECORD_KINDS as readonly string[]).includes(value);
-}
-
 export function isCategoryId(value: unknown): value is RecordCategory['id'] {
   return RECORD_CATEGORIES.some((category) => category.id === value);
 }

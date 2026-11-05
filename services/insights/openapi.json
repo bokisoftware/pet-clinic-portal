@@ -754,14 +754,7 @@
                         "$ref": "#/components/schemas/ShortText"
                     },
                     "reaction": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/ShortText"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
+                        "$ref": "#/components/schemas/ShortText"
                     },
                     "severity": {
                         "$ref": "#/components/schemas/AllergySeverity",
@@ -770,7 +763,8 @@
                 },
                 "type": "object",
                 "required": [
-                    "substance"
+                    "substance",
+                    "severity"
                 ],
                 "title": "AllergyData"
             },
@@ -1135,6 +1129,7 @@
                 },
                 "type": "object",
                 "required": [
+                    "modality",
                     "region",
                     "findings"
                 ],
@@ -1223,34 +1218,13 @@
                         "$ref": "#/components/schemas/ShortText"
                     },
                     "unit": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/ShortText"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
+                        "$ref": "#/components/schemas/ShortText"
                     },
                     "referenceRange": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/ShortText"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
+                        "$ref": "#/components/schemas/ShortText"
                     },
                     "flag": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/LabFlag"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
+                        "$ref": "#/components/schemas/LabFlag"
                     }
                 },
                 "type": "object",
@@ -1335,16 +1309,9 @@
                         "$ref": "#/components/schemas/NonEmptyText"
                     },
                     "durationDays": {
-                        "anyOf": [
-                            {
-                                "type": "integer",
-                                "maximum": 3650.0,
-                                "exclusiveMinimum": 0.0
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
+                        "type": "integer",
+                        "maximum": 3650.0,
+                        "exclusiveMinimum": 0.0,
                         "title": "Durationdays"
                     }
                 },
@@ -1595,14 +1562,7 @@
                         "$ref": "#/components/schemas/ShortText"
                     },
                     "notes": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/NonEmptyText"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
+                        "$ref": "#/components/schemas/NonEmptyText"
                     }
                 },
                 "type": "object",
@@ -1790,15 +1750,8 @@
                         "$ref": "#/components/schemas/NonEmptyText"
                     },
                     "nextDueAt": {
-                        "anyOf": [
-                            {
-                                "type": "string",
-                                "format": "date"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
+                        "type": "string",
+                        "format": "date",
                         "title": "Nextdueat"
                     }
                 },
@@ -1845,21 +1798,15 @@
                         "title": "Medications"
                     },
                     "followUpAt": {
-                        "anyOf": [
-                            {
-                                "type": "string",
-                                "format": "date"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
+                        "type": "string",
+                        "format": "date",
                         "title": "Followupat"
                     }
                 },
                 "type": "object",
                 "required": [
-                    "diagnosis"
+                    "diagnosis",
+                    "medications"
                 ],
                 "title": "VisitData"
             },

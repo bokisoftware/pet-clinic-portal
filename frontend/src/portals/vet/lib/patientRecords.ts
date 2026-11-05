@@ -1,8 +1,6 @@
 import { RECORD_KINDS, describeRecord } from '../../../lib/records';
 import type { CreateRecordBody, PetRecord, RecordKind } from '../../../api/generated/portal';
 import type { RecordCandidate as ExtractedRecord } from '../../../api/generated/insights';
-import { zCreateRecordBody } from '../../../api/generated/portal/zod.gen';
-import { withoutNulls } from '../../../lib/withoutNulls';
 import { DAY_MS } from '../../../lib/format';
 import type { VaccinationState, VaccinationStatus, RecordCandidate } from './patientRecords.types';
 
@@ -43,16 +41,13 @@ function stateOf(nextDueAt: string | null, today: Date): VaccinationState {
   return 'current';
 }
 
-export function toCandidate(extracted: ExtractedRecord): RecordCandidate | null {
+export function toCandidate(extracted: ExtractedRecord): RecordCandidate {
   const occurredAt = new Date(`${extracted.occurredAt}T12:00:00`).toISOString();
-  const parsed = zCreateRecordBody.safeParse({
+  return {
     kind: extracted.kind,
-    occurredAt,
-    data: withoutNulls(extracted.data),
-  });
-  return parsed.success
-    ? { kind: parsed.data.kind, occurredAt: extracted.occurredAt, input: parsed.data }
-    : null;
+    occurredAt: extracted.occurredAt,
+    input: { kind: extracted.kind, occurredAt, data: extracted.data },
+  };
 }
 
 export function describeData(input: CreateRecordBody): string {

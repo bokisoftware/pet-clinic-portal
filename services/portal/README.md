@@ -97,7 +97,7 @@ dropped, never an error, so it may be `{}` (every owner). In the demo it counts 
 back to the fake provider's fixed draft.
 
 **Run alone:** `make up` starts the dev app beside the production build, with `api-dev` in watch
-mode on host port 7402 (`API_DEV_PORT`); it needs `backend/.env` (copy `backend/.env.example`). `make test` runs the unit
+mode on host port 7402 (`API_DEV_PORT`); it needs `services/portal/.env` (copy `services/portal/.env.example`). `make test` runs the unit
 tests (`src/**/*.test.ts`), `make test-int` the integration tests in `test/integration/` against a
 disposable Postgres, `make coverage` both with minimums (92% lines and statements, 90% functions,
 85% branches). `make migrate`, `make seed` and `make generate` (new Drizzle migration) work on the

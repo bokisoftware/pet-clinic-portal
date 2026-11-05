@@ -1,12 +1,12 @@
 # seedgen
 
-Generates the bulk demo data the api seed loads, `backend/src/domain/seed/generated.json`, and the
+Generates the bulk demo data the api seed loads, `services/portal/src/domain/seed/generated.json`, and the
 demo plans of three services: campaigns (`services/campaigns/demo-campaigns.json`), billing
 (`services/billing/demo-billing.json`, the visits whose invoices stay issued and unpaid) and
 documents (`services/documents/demo-files.json`, the visits rendered into lab results, X-ray
 reports and vaccination certificates). Pure Python 3.12 with no runtime dependencies.
 
-It reads the hand-written `backend/src/domain/seed/manifest.json` (fixed clinics, accounts and
+It reads the hand-written `services/portal/src/domain/seed/manifest.json` (fixed clinics, accounts and
 the shared password) and sizes each of the four showcase clinics for one person's view: two vets,
 14 pets of about eight owners, a year of history with two to four visits per pet (plus follow-ups),
 a visit for every vet on each of the seven days from the anchor and one or two a day around it, a
@@ -17,7 +17,7 @@ scripted history instead: two to four visits with a lab or X-ray result, one ope
 two files, a thread and a saved chat. Each of the 10 demo sandboxes (`sandboxes.py`) has 13 pets,
 and Susan Davis's Biscuit and Miso are scripted the same way. Output is deterministic for a given `--seed` (default in
 `src/seedgen/build.py`). Appointment and record dates are generated around a fixed anchor day
-(`ANCHOR` in `src/seedgen/generate.py`); the seed (`backend/src/domain/seed/data/generated.ts`)
+(`ANCHOR` in `src/seedgen/generate.py`); the seed (`services/portal/src/domain/seed/data/generated.ts`)
 shifts them by whole weeks for the showcase clinics and by days for the sandboxes, so the demo
 always looks current, and turns bookings that have passed by then into completed visits or
 no-shows. Conversations and chats are given in minutes before the seed runs, and the seed builds the
@@ -49,8 +49,8 @@ campaigns and documents plans, and billing reads its plan from `/app/demo-billin
 
 ```sh
 cd tools/seedgen
-PYTHONPATH=src python3 -m seedgen --manifest ../../backend/src/domain/seed/manifest.json \
-  --out ../../backend/src/domain/seed/generated.json \
+PYTHONPATH=src python3 -m seedgen --manifest ../../services/portal/src/domain/seed/manifest.json \
+  --out ../../services/portal/src/domain/seed/generated.json \
   --campaigns-out ../../services/campaigns/demo-campaigns.json \
   --billing-out ../../services/billing/demo-billing.json \
   --documents-out ../../services/documents/demo-files.json

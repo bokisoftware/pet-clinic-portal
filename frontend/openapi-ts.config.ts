@@ -1,7 +1,7 @@
 import { defineConfig, type UserConfig } from '@hey-api/openapi-ts';
 
 const BACKENDS = {
-  portal: '../backend/openapi.json',
+  portal: '../services/portal/openapi.json',
   billing: '../services/billing/openapi.json',
   campaigns: '../services/campaigns/openapi.json',
   insights: '../services/insights/openapi.json',

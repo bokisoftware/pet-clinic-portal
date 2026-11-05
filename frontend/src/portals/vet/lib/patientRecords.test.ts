@@ -41,32 +41,28 @@ describe('vaccinationStatuses', () => {
 });
 
 describe('toCandidate', () => {
-  it('turns an extracted visit into a create-record body at local noon', () => {
+  it('sends an extracted record as the create-record body at local noon of its day', () => {
     const candidate = toCandidate({
       kind: 'visit',
       occurredAt: '2023-07-03',
-      data: {
-        diagnosis: ' Gastroenteritis ',
-        medications: [{ name: 'Metronidazole', dosage: '15 mg/kg', durationDays: 5 }, { name: '' }],
-        followUpAt: '2023-07-10',
-      },
-    });
-    expect(candidate?.occurredAt).toBe('2023-07-03');
-    expect(candidate?.input).toEqual({
-      kind: 'visit',
-      occurredAt: new Date('2023-07-03T12:00:00').toISOString(),
       data: {
         diagnosis: 'Gastroenteritis',
         medications: [{ name: 'Metronidazole', dosage: '15 mg/kg', durationDays: 5 }],
         followUpAt: '2023-07-10',
       },
     });
-  });
-
-  it('rejects unknown kinds, bad dates and empty data', () => {
-    expect(toCandidate({ kind: 'surgery', occurredAt: '2023-01-01', data: {} })).toBeNull();
-    expect(toCandidate({ kind: 'weight', occurredAt: '01.01.2023', data: { kg: 3 } })).toBeNull();
-    expect(toCandidate({ kind: 'weight', occurredAt: '2023-01-01', data: { kg: 0 } })).toBeNull();
-    expect(toCandidate({ kind: 'note', occurredAt: '2023-01-01', data: { text: ' ' } })).toBeNull();
+    expect(candidate).toEqual({
+      kind: 'visit',
+      occurredAt: '2023-07-03',
+      input: {
+        kind: 'visit',
+        occurredAt: new Date('2023-07-03T12:00:00').toISOString(),
+        data: {
+          diagnosis: 'Gastroenteritis',
+          medications: [{ name: 'Metronidazole', dosage: '15 mg/kg', durationDays: 5 }],
+          followUpAt: '2023-07-10',
+        },
+      },
+    });
   });
 });

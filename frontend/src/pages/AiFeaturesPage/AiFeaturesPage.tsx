@@ -118,7 +118,7 @@ const MODEL_NOTES: string[] = [
   'The api talks either to a local llama.cpp server or to OpenRouter, whichever the stack is configured for.',
   'Each demo session has a budget of AI requests; the bar at the top counts them down.',
   'When the budget is spent or the model fails, the feature answers with canned text and says so.',
-  'Every prompt lives in backend/src/common/ai/prompts, one file per agent.',
+  'Every prompt lives in services/portal/src/common/ai/prompts, one file per agent.',
   'Dictation runs in the browser and uses no model at all.',
 ];
 

@@ -15,7 +15,7 @@ string tokens, which hide the object graph from a reader and add a framework to 
 ## Decision
 
 Every service and repository is a class that takes its dependencies as constructor
-arguments. `buildDeps(config, overrides)` in `backend/src/app.ts` is the single place where
+arguments. `buildDeps(config, overrides)` in `services/portal/src/app.ts` is the single place where
 concrete classes are instantiated, and `buildApp` wires controllers to the services it
 produced. Repositories declare an interface in the same file
 (`export interface PetsRepo` + `export class PetsRepository implements PetsRepo`); services

@@ -25,7 +25,7 @@
   import repositories and common, never other services; the domain imports nothing above it.
   `dependency-cruiser` fails `make check` otherwise.
 - **The audit** (`make audit`, `scripts/audit.sh`) forbids `any`, `as unknown as` and `console.*` in the
-  api, `process.env` outside `backend/src/common/config.ts`, `fetch` outside
+  api, `process.env` outside `services/portal/src/common/config.ts`, `fetch` outside
   `frontend/src/api/`, inline styles in the frontend, `.only`/`.skip` in tests, `waitForTimeout` in
   end-to-end tests, and TODO/FIXME.
 - **Frontend:** one component per folder with its own CSS file nested under the component's root
@@ -36,9 +36,9 @@
 - **Contracts:** event payloads change only through `contracts/events/`; every producer and
   consumer tests against the schemas.
 - **Migrations:** `make generate`, then rename the file to say what it does and update
-  `backend/src/domain/migrations/meta/_journal.json`.
+  `services/portal/src/domain/migrations/meta/_journal.json`.
 
 ## Commits
 
 Imperative subject under about 70 characters, a body that says why. Never commit `.env` files or
-keys; `.env.example` and `backend/.env.example` list the variables with safe defaults.
+keys; `.env.example` and `services/portal/.env.example` list the variables with safe defaults.

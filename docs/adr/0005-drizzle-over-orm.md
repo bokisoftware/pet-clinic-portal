@@ -16,7 +16,7 @@ wants to read the SQL that runs against the database.
 ## Decision
 
 Drizzle ORM for typed queries and `drizzle-kit generate` for migrations. The schema lives in
-`backend/src/domain/schema/*.ts`; generated SQL in `backend/src/domain/migrations/` is reviewed
+`services/portal/src/domain/schema/*.ts`; generated SQL in `services/portal/src/domain/migrations/` is reviewed
 line by line and committed. Where Drizzle cannot express a construct, the generated file is
 edited before it is committed:
 

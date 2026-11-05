@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, watchFile } from 'node:fs';
 
-const DOCUMENT = '/backend/openapi.json';
+const DOCUMENT = '/services/portal/openapi.json';
 let generatedFrom = '';
 
 function regenerate() {

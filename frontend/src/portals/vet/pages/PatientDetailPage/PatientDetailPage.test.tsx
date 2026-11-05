@@ -129,13 +129,8 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       records: [
         { kind: 'weight', occurredAt: '2025-02-01', data: { kg: 28.2 } },
         { kind: 'vaccination', occurredAt: '2025-03-01', data: { vaccine: 'DHPP' } },
-        {
-          kind: 'unknown',
-          occurredAt: '2025-03-01',
-          data: {},
-        } as unknown as ExtractResponse['records'][number],
       ],
-      dropped: 1,
+      dropped: 2,
       sourceChars: 1200,
       truncated: true,
     };

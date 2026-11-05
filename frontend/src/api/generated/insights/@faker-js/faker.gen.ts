@@ -149,7 +149,7 @@ export const fakeMedicationData = (options?: Options): MedicationData => {
     return {
         name: fakeNonEmptyText(options),
         dosage: fakeNonEmptyText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { durationDays: f.datatype.boolean() ? f.number.int({ min: 1, max: 3650 }) : null }
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { durationDays: f.number.int({ min: 1, max: 3650 }) }
     };
 };
 
@@ -275,8 +275,8 @@ export const fakeAllergyData = (options?: Options): AllergyData => {
     const f = options?.faker ?? faker;
     return {
         substance: fakeShortText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { reaction: f.datatype.boolean() ? fakeShortText(options) : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { severity: fakeAllergySeverity(options) }
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { reaction: fakeShortText(options) },
+        severity: fakeAllergySeverity(options)
     };
 };
 
@@ -289,14 +289,11 @@ export const fakeAllergyCandidate = (options?: Options): AllergyCandidate => {
     };
 };
 
-export const fakeImagingData = (options?: Options): ImagingData => {
-    const f = options?.faker ?? faker;
-    return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { modality: fakeImagingModality(options) },
-        region: fakeShortText(options),
-        findings: fakeNonEmptyText(options)
-    };
-};
+export const fakeImagingData = (options?: Options): ImagingData => ({
+    modality: fakeImagingModality(options),
+    region: fakeShortText(options),
+    findings: fakeNonEmptyText(options)
+});
 
 export const fakeImagingCandidate = (options?: Options): ImagingCandidate => {
     const f = options?.faker ?? faker;
@@ -312,9 +309,9 @@ export const fakeLabData = (options?: Options): LabData => {
     return {
         test: fakeShortText(options),
         result: fakeShortText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { unit: f.datatype.boolean() ? fakeShortText(options) : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { referenceRange: f.datatype.boolean() ? fakeShortText(options) : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { flag: f.datatype.boolean() ? fakeLabFlag(options) : null }
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { unit: fakeShortText(options) },
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { referenceRange: fakeShortText(options) },
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { flag: fakeLabFlag(options) }
     };
 };
 
@@ -331,7 +328,7 @@ export const fakeProcedureData = (options?: Options): ProcedureData => {
     const f = options?.faker ?? faker;
     return {
         procedure: fakeShortText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { notes: f.datatype.boolean() ? fakeNonEmptyText(options) : null }
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { notes: fakeNonEmptyText(options) }
     };
 };
 
@@ -348,7 +345,7 @@ export const fakeVaccinationData = (options?: Options): VaccinationData => {
     const f = options?.faker ?? faker;
     return {
         vaccine: fakeNonEmptyText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { nextDueAt: f.datatype.boolean() ? f.date.recent().toISOString().slice(0, 10) : null }
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { nextDueAt: f.date.recent().toISOString().slice(0, 10) }
     };
 };
 
@@ -365,8 +362,8 @@ export const fakeVisitData = (options?: Options): VisitData => {
     const f = options?.faker ?? faker;
     return {
         diagnosis: fakeNonEmptyText(options),
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { medications: f.helpers.multiple(() => fakeMedicationData(options)) },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { followUpAt: f.datatype.boolean() ? f.date.recent().toISOString().slice(0, 10) : null }
+        medications: f.helpers.multiple(() => fakeMedicationData(options)),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { followUpAt: f.date.recent().toISOString().slice(0, 10) }
     };
 };
 

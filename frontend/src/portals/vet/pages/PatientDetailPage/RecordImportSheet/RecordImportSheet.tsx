@@ -92,9 +92,8 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
     setError(null);
     try {
       const result = await extract.mutateAsync({ body: { file } });
-      const candidates = result.records.map(toCandidate).filter((c) => c !== null);
-      const dropped = result.dropped + result.records.length - candidates.length;
-      setExtraction({ candidates, dropped, truncated: result.truncated });
+      const candidates = result.records.map(toCandidate);
+      setExtraction({ candidates, dropped: result.dropped, truncated: result.truncated });
       setSelected(new Set(candidates.map((_, index) => index)));
     } catch (err) {
       setError(errorMessage(err, 'The document could not be read.'));

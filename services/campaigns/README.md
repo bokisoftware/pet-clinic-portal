@@ -198,7 +198,7 @@ Integration tests start Postgres, Kafka and Mailpit with Testcontainers (Docker 
 through Mailpit's SMTP and check what arrived through Mailpit's HTTP API from the test code, and
 replace the api with an in-memory directory; the unit tests check the SMTP login against a small
 in-process SMTP server; the api's side of the contract is tested in
-`backend/test/integration/campaigns.test.ts`. `coverage.sh` fails below `MIN_LINE_COVERAGE`
+`services/portal/test/integration/campaigns.test.ts`. `coverage.sh` fails below `MIN_LINE_COVERAGE`
 (default 90). Only `Campaigns.Api.IntegrationTests` needs Docker.
 
 `openapi.json` is written by `dotnet build` of `Campaigns.Api`; an integration test fails when it

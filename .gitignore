@@ -2,7 +2,7 @@ node_modules/
 dist/
 coverage/
 .env
-backend/.env
+services/portal/.env
 e2e/report/
 e2e/test-results/
 e2e/playwright-report/

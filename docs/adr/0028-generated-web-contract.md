@@ -50,7 +50,7 @@ from the backend without any check failing.
 - `make contract` exports the five documents and regenerates the client. `make contract-check`
   does the same and fails when the result differs from what is committed; it runs first in
   `make check`, so the pre-push hook runs it.
-- During `make up`, `openapi-watch` rewrites `backend/openapi.json` when the api's source
+- During `make up`, `openapi-watch` rewrites `services/portal/openapi.json` when the api's source
   changes and `client-watch` regenerates the portal client from it.
 - ESLint rejects type declarations outside `.types.ts` files, and `make lint` fails when frontend
   code copies all values of an api enum instead of reading the generated object.

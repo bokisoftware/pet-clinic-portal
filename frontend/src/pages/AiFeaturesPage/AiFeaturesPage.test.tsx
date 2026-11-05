@@ -19,7 +19,7 @@ describe('AiFeaturesPage', () => {
     expect(screen.getByText('Dictation')).toBeInTheDocument();
     expect(screen.getAllByText('Pet owner').length).toBeGreaterThan(0);
     expect(screen.getByText(/llama\.cpp/)).toBeInTheDocument();
-    expect(screen.getByText(/backend\/src\/common\/ai\/prompts/)).toBeInTheDocument();
+    expect(screen.getByText(/services\/portal\/src\/common\/ai\/prompts/)).toBeInTheDocument();
     expect(screen.getByTestId('ai-start-demo')).toHaveAttribute('href', '/demo');
     expect(screen.getByRole('link', { name: 'How the demo works' })).toHaveAttribute(
       'href',

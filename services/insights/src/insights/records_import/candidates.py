@@ -3,11 +3,18 @@ from typing import Annotated, Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError
 
+from petportal_service.json_schema import optional_fields_not_null
+
 type NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
 class CandidateModel(BaseModel):
-    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+        json_schema_extra=optional_fields_not_null,
+        json_schema_serialization_defaults_required=True,
+    )
 
 
 class WeightData(CandidateModel):

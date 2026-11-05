@@ -18,14 +18,14 @@ that the OpenAPI contract is supposed to own.
 
 ## Decision
 
-One git repository with three top-level packages: `backend/`, `frontend/`, `e2e/`. Each has
+One git repository with three packages: `services/portal/` (the api), `frontend/`, `e2e/`. Each has
 its own `package.json`, `pnpm-lock.yaml`, Dockerfile and scripts. Nothing ties them together
 except:
 
 - the root compose files and `Makefile`,
 - `scripts/` (repo-level mechanical checks),
-- `backend/openapi.json`, consumed by the frontend client generator,
-- `backend/src/domain/seed/manifest.json`, consumed by the e2e fixtures.
+- `services/portal/openapi.json`, consumed by the frontend client generator,
+- `services/portal/src/domain/seed/manifest.json`, consumed by the e2e fixtures.
 
 Building, testing and running the three packages needs nothing on the host except `docker`,
 `docker compose`, `make` and `git`. The kind and Podman targets need `kind`, `kubectl` and

@@ -4,7 +4,7 @@ Five services share data only through Kafka events and HTTP APIs:
 
 | Service | Language | Owns |
 |---|---|---|
-| `api` (`backend/`) | Node 24, Fastify | clinics, users, pets, appointments, records, messages, medications, knowledge, notifications |
+| `api` (`services/portal/`) | Node 24, Fastify | clinics, users, pets, appointments, records, messages, medications, knowledge, notifications |
 | `billing` (`services/billing/`) | .NET 10, ASP.NET Core | price lists, invoices, payments |
 | `insights` (`services/insights/`) | Python 3.12, FastAPI | no-show risk, weight trends, demand forecasts, records import |
 | `documents` (`services/documents/`) | Python 3.12, FastAPI | uploaded files and scans, letterheads, PDF templates, PDF invoices and visit reports |

@@ -12,7 +12,7 @@ from insights.eval.report import render_table, report_json, shorten
 from insights.eval.scoring import CaseOutcome, first_rank, normalise_title, reciprocal_rank, score
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
-KNOWLEDGE_SEED = SERVICE_ROOT.parents[1] / "backend" / "src" / "domain" / "seed" / "data" / "knowledge.ts"
+KNOWLEDGE_SEED = SERVICE_ROOT.parent / "portal" / "src" / "domain" / "seed" / "data" / "knowledge.ts"
 
 
 def outcome(case_id: str, rank: int | None, error: str | None = None) -> CaseOutcome:

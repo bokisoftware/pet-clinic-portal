@@ -5,14 +5,14 @@ The questions an interviewer usually asks about this system, answered from the c
 ## How does a change in the api become an event?
 
 Through a transactional outbox (ADR 0015). Postgres triggers on `appointments`, `records`, `pets`,
-`messages` and `notifications` (`backend/src/domain/migrations/0006_event_triggers.sql`, `0016`,
+`messages` and `notifications` (`services/portal/src/domain/migrations/0006_event_triggers.sql`, `0016`,
 `0020`, `0026`) call
 `petportal_enqueue_event`, which inserts a CloudEvents envelope into `outbox_events` in the same
 transaction as the change. Either both commit or neither does, so there is no window where the row
 changed but the event was lost, or the event went out for a change that rolled back. Putting the
 writes in triggers means no code path, including the seed, can forget to emit.
 
-A relay (`backend/src/jobs/outbox-relay.job.ts`) polls every 500 ms, takes
+A relay (`services/portal/src/jobs/outbox-relay.job.ts`) polls every 500 ms, takes
 `pg_try_advisory_xact_lock` so only one api instance relays at a time, reads pending rows in
 `sequence` order in batches of 200, publishes them with `acks=-1`, and marks them published in the
 same transaction.
@@ -48,7 +48,7 @@ earliest offset, which is what lets a fresh billing database rebuild itself from
   is marked dead (`dead_at`) and skipped, so one poison event cannot block the partition behind it;
   dead rows stay in the table for inspection.
 - A handler fails: the api's consumer retries a message up to five times, then logs it as skipped
-  and moves on (`poisonGuard` in `backend/src/jobs/event-platform.ts`). Billing, insights and
+  and moves on (`poisonGuard` in `services/portal/src/jobs/event-platform.ts`). Billing, insights and
   documents skip a message that is not a valid event and retry anything else with backoff until it
   succeeds, so a lasting failure holds their partition instead of losing an invoice. There is no
   separate dead-letter topic; the outbox and the logs are the record.

@@ -54,13 +54,13 @@ Not used: NestJS, DI containers (Awilix, tsyringe, InversifyJS), MediatR-style b
 
 ## 3. Repository Layout
 
-One repository. The Node packages (`backend`, `frontend`, `e2e`) each have their own `package.json`, lockfile, Dockerfile and scripts; no workspace tooling ties them together. Shared things: the root compose files, the root Makefile, `scripts/`, `contracts/`, the OpenAPI documents the frontend client generator reads, and `backend/src/domain/seed/manifest.json` (read by e2e).
+One repository. The Node packages (`services/portal`, `frontend`, `e2e`) each have their own `package.json`, lockfile, Dockerfile and scripts; no workspace tooling ties them together. Shared things: the root compose files, the root Makefile, `scripts/`, `contracts/`, the OpenAPI documents the frontend client generator reads, and `services/portal/src/domain/seed/manifest.json` (read by e2e).
 
 ```
-backend/                      Fastify API
 frontend/                     React app: owner, clinic and admin portals, route-gated by role
 e2e/                          Playwright, runs against the containerized stack
 services/
+  portal/                     TypeScript, Fastify: the main api
   billing/                    .NET 10: price lists, invoices, payments (ADR 0016)
   campaigns/                  .NET 10: campaigns, deliveries, tracking, transactional email over SMTP (ADR 0026)
   insights/                   Python: no-show risk, weight trends, forecasts, retention, records import (ADR 0017)
@@ -89,7 +89,7 @@ docs/adr/                     architecture decision records
 ```
 
 ```
-backend/
+services/portal/
   src/
     controllers/              one file per area: auth, clinics, clients, patients, pets, records, appointments,
                               notifications, conversations, assistant, admin, administrators, analytics, briefing,
@@ -214,7 +214,7 @@ jobs ────────┘      ↓
 | `schemas/` | TypeBox request/response types | `common` | import anything else |
 | `common/` | cross-cutting: config, errors, logger, auth, clock, realtime, events, ai | nothing above it | import controllers/services/domain/jobs |
 
-`backend/.dependency-cruiser.cjs` encodes these rules and forbids circular imports. `make depcruise` fails on any violation and is part of `make check`.
+`services/portal/.dependency-cruiser.cjs` encodes these rules and forbids circular imports. `make depcruise` fails on any violation and is part of `make check`.
 
 Cross-entity logic (appointments need pets, users, clinics) goes through the **service**, which receives every repository it needs in its constructor. `NotificationsService` is the single permitted service-to-service dependency.
 
@@ -381,7 +381,7 @@ One error handler maps `AppError` to `{ error: { code, message, details? } }` wi
 
 ## 10. API Surface (v1)
 
-All routes under `/api/v1`. Every route declares request and response schemas, so `backend/openapi.json` is complete. The service APIs (`/api/billing`, `/api/campaigns`, `/api/insights`, `/api/documents`) are documented in their own OpenAPI documents and READMEs.
+All routes under `/api/v1`. Every route declares request and response schemas, so `services/portal/openapi.json` is complete. The service APIs (`/api/billing`, `/api/campaigns`, `/api/insights`, `/api/documents`) are documented in their own OpenAPI documents and READMEs.
 
 ```
 GET    /health                                   public  { status, db }
@@ -591,7 +591,7 @@ DEMO_AI_SESSION_CALLS, DEMO_AI_IP_DAILY_CALLS, DEMO_AI_DAILY_CALLS, DEMO_AI_DAIL
 SENTRY_DSN, SENTRY_ENVIRONMENT, SENTRY_RELEASE, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_SERVICE_NAME
 ```
 
-`backend/.env.example` lists them with dev defaults (`AI_PROVIDER=openai-compatible` against the local model containers, `JOBS_ENABLED=true`, `EVENTS_ENABLED=true`). `make up` fails fast if `backend/.env` is missing. The root `.env` switches the compose overrides: `AI=openrouter`, `DEMO=1`, `TELEMETRY=1`, `ERRORS=1`.
+`services/portal/.env.example` lists them with dev defaults (`AI_PROVIDER=openai-compatible` against the local model containers, `JOBS_ENABLED=true`, `EVENTS_ENABLED=true`). `make up` fails fast if `services/portal/.env` is missing. The root `.env` switches the compose overrides: `AI=openrouter`, `DEMO=1`, `TELEMETRY=1`, `ERRORS=1`.
 
 ---
 
@@ -635,7 +635,7 @@ Billing and campaigns: xUnit with Testcontainers and coverlet. Insights, documen
 
 ### 16.1 Rules
 - `make seed` is idempotent: it truncates every table except the migrations table and reloads everything. It refuses to run when `NODE_ENV=production`.
-- Fixed UUIDs and credentials live in `backend/src/domain/seed/manifest.json`. The seed runner reads it; e2e mounts the same file read-only at `/app/seed-manifest.json` and reads it through `e2e/fixtures/seed.ts`.
+- Fixed UUIDs and credentials live in `services/portal/src/domain/seed/manifest.json`. The seed runner reads it; e2e mounts the same file read-only at `/app/seed-manifest.json` and reads it through `e2e/fixtures/seed.ts`.
 - Bulk data (`generated.json`) comes from `tools/seedgen` (`make seedgen`): two more showcase clinics, a year of history around a fixed anchor day shifted to the seed date, conversations, saved assistant chats, and 10 demo sandbox clinics. The services' demo plans (campaigns, billing, documents) come from the same generator; `make seed-campaigns` and `make seed-documents` load them into the running services.
 - All seeded passwords are `Passw0rd!`, except the sandbox users, who get a random password at every seed.
 
@@ -799,7 +799,7 @@ Enforced by ESLint, Stylelint and `scripts/check-components.mjs`, all part of `m
 Nothing is run on the host except `docker`, `docker compose`, `make` and `git`. No local Node, pnpm, Playwright or Postgres. If a command cannot be run through `make`, it is not a supported command.
 
 ### Images
-- **Backend** (`backend/Dockerfile`): `base` → `deps` → `dev` (source bind-mounted, `tsx watch` with the inspector on 9229) and `build` → `runtime` (`node:24-alpine`, non-root, `node --import ./dist/telemetry.js dist/server.js`, health check on `/health`).
+- **Backend** (`services/portal/Dockerfile`): `base` → `deps` → `dev` (source bind-mounted, `tsx watch` with the inspector on 9229) and `build` → `runtime` (`node:24-alpine`, non-root, `node --import ./dist/telemetry.js dist/server.js`, health check on `/health`).
 - **Frontend** (`frontend/Dockerfile`): `deps` → `dev` (Vite) and `build` → `runtime` (`nginx:alpine` with `nginx.conf`).
 - **E2E** (`e2e/Dockerfile`): the Playwright image, `pnpm playwright test`, reports in the bind-mounted `e2e/report/`.
 - Billing and campaigns build from `services/<name>/src/<Name>.Api/Dockerfile`, insights and documents from `services/<name>/Dockerfile`.
@@ -829,13 +829,13 @@ lock / lock-api / lock-web / lock-e2e / clean-deps
 `make help` prints every target with its description. `make up` starts the shared services only if they are not running. Restart the API or web of the running production stack with `make serve-app`, which keeps the AI, demo, telemetry and errors overrides.
 
 ### Client generation contract
-`backend/openapi.json`, the four service OpenAPI documents and `frontend/src/api/generated` are committed. `make contract` exports the five documents in containers and regenerates the client with Hey API; `make contract-check` does the same and fails when anything differs, as the first step of `make check`. During `make up`, `openapi-watch` rewrites `backend/openapi.json` on every api save and `client-watch` regenerates the portal client from it. ADR 0028.
+`services/portal/openapi.json`, the four service OpenAPI documents and `frontend/src/api/generated` are committed. `make contract` exports the five documents in containers and regenerates the client with Hey API; `make contract-check` does the same and fails when anything differs, as the first step of `make check`. During `make up`, `openapi-watch` rewrites `services/portal/openapi.json` on every api save and `client-watch` regenerates the portal client from it. ADR 0028.
 
 ### Kubernetes and Podman
 `deploy/k8s` (kustomize) runs the stack in a kind cluster with ingress-nginx (`make kube-up`, `http://petportal.localtest.me:18080`); `make kube-check` renders and validates the overlays. `deploy/podman` runs it as one pod with `podman kube play` (`make podman-up`, `http://localhost:8088`). ADR 0018.
 
 ### Debugging inside the container
-API: the dev target runs `tsx watch --inspect=0.0.0.0:9229`; published on 127.0.0.1:7403; attach with `localRoot: ${workspaceFolder}/backend/src`, `remoteRoot: /app/src`. Frontend: browser devtools against Vite on `:7401`. Playwright: traces and reports in `e2e/report/`.
+API: the dev target runs `tsx watch --inspect=0.0.0.0:9229`; published on 127.0.0.1:7403; attach with `localRoot: ${workspaceFolder}/services/portal/src`, `remoteRoot: /app/src`. Frontend: browser devtools against Vite on `:7401`. Playwright: traces and reports in `e2e/report/`.
 
 ---
 
@@ -856,4 +856,4 @@ API: the dev target runs `tsx watch --inspect=0.0.0.0:9229`; published on 127.0.
 - Never write `TODO` or `FIXME` in code.
 - Never hard-code a seed id, email or password outside `manifest.json`.
 
-`scripts/audit.sh` checks what it can of this list mechanically: `sx=`/`style=` in `.tsx`; `fetch(` outside `frontend/src/api/`; `process.env` outside `common/config.ts`; `console.*` in `backend/src`; `: any`, `as any`, `as unknown as`; `AllClinics(` outside `jobs/` and `domain/repositories/`; `clinicId: Type.…` in a request schema; `.only(`/`.skip(` in tests; `TODO`/`FIXME`; `waitForTimeout(` in `e2e/`; and any comment in shell, Docker, compose, Makefile, env, nginx, Kubernetes, SQL migration or HTML files. It exits non-zero on any hit and prints file and line.
+`scripts/audit.sh` checks what it can of this list mechanically: `sx=`/`style=` in `.tsx`; `fetch(` outside `frontend/src/api/`; `process.env` outside `common/config.ts`; `console.*` in `services/portal/src`; `: any`, `as any`, `as unknown as`; `AllClinics(` outside `jobs/` and `domain/repositories/`; `clinicId: Type.…` in a request schema; `.only(`/`.skip(` in tests; `TODO`/`FIXME`; `waitForTimeout(` in `e2e/`; and any comment in shell, Docker, compose, Makefile, env, nginx, Kubernetes, SQL migration or HTML files. It exits non-zero on any hit and prints file and line.

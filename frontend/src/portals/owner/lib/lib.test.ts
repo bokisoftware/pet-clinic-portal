@@ -5,7 +5,7 @@ import { BOOKING_STEPS, durationFrom } from './booking';
 import { formatDayMonth, formatWeekdayDate } from './dates';
 import { INVOICE_STATUSES, invoiceLabel, invoiceTone } from './invoices';
 import { speciesLabel } from '../../../lib/pets';
-import { isRecordKind, RECORD_KIND_LABEL } from '../../../lib/records';
+import { RECORD_KIND_LABEL } from '../../../lib/records';
 import { formatKg, formatKgChange, weightSeries } from './weights';
 
 describe('owner booking helpers', () => {
@@ -61,12 +61,6 @@ describe('owner pet and record labels', () => {
   it('names species and record kinds', () => {
     expect(speciesLabel('rabbit')).toBe('Rabbit');
     expect(RECORD_KIND_LABEL.vaccination).toBe('Vaccination');
-  });
-
-  it('accepts only known record kinds from the URL', () => {
-    expect(isRecordKind('visit')).toBe(true);
-    expect(isRecordKind('surgery')).toBe(false);
-    expect(isRecordKind(null)).toBe(false);
   });
 });
 

@@ -25,15 +25,15 @@ show how the seams are cut and tested, not because the load demands them.
 
 | Area | Start with |
 |---|---|
-| TypeScript api | `backend/src/app.ts` (wiring), `backend/src/services/appointments.service.ts`, `backend/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
+| TypeScript api | `services/portal/src/app.ts` (wiring), `services/portal/src/services/appointments.service.ts`, `services/portal/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
 | Web contract | `frontend/openapi-ts.config.ts`, `frontend/src/api/client.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADR 0028 |
 | .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs`, [docs/services-structure.md](docs/services-structure.md) |
 | .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
 | Python documents | `services/documents/README.md` and its PDF rendering |
-| AI | `backend/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
-| Demo sandbox | `backend/src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing), `backend/src/common/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py`, ADR 0023 |
+| AI | `services/portal/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
+| Demo sandbox | `services/portal/src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/common/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py`, ADR 0023 |
 | Platform and quality gates | `docker-compose*.yml`, `Makefile`, `.githooks/pre-push`, `deploy/` |
 | Security | `SECURITY.md`, `docs/threat-model.md` |
 | Design questions | `docs/design-questions.md`: outbox, delivery, ordering, failures, contracts, the monolith trade-off |
@@ -72,7 +72,7 @@ flowchart LR
 
 | Service | Language | Owns |
 |---|---|---|
-| `api` (`backend/`) | TypeScript, Fastify 5, Drizzle | clinics, users, pets, appointments, records, knowledge, notifications, the AI assistant and agents |
+| `api` (`services/portal/`) | TypeScript, Fastify 5, Drizzle | clinics, users, pets, appointments, records, knowledge, notifications, the AI assistant and agents |
 | `web` (`frontend/`) | React 19, MUI 7, TanStack Query | the three portals |
 | `billing` (`services/billing/`) | C#, ASP.NET Core minimal API, EF Core | price lists, invoices, payments |
 | `campaigns` (`services/campaigns/`) | C#, ASP.NET Core minimal API, EF Core, MailKit | campaigns to pet owners (in-app and email), deliveries, opens and clicks, unsubscribes, transactional email; sends over SMTP only |
@@ -96,7 +96,7 @@ three languages test against, is in `contracts/`.
 ## First run
 
 ```sh
-cp backend/.env.example backend/.env
+cp services/portal/.env.example services/portal/.env
 cp .env.example .env    # set MODELS_DIR to the folder with the GGUF files (see Local AI)
 make reset              # databases and Kafka from scratch, migrate, seed
 make up                 # db, Kafka, the services, local models, api (watch) and web (vite)
@@ -165,7 +165,7 @@ models and Mailpit:
 | | Start | Web | Picks up a change |
 |---|---|---|---|
 | Production build | `make serve` | http://localhost:7400 (`WEB_PORT`) | only after `make serve-app` (api and web, about a minute) or `make serve` (everything) |
-| Dev | `make up` | http://localhost:7401 (`WEB_DEV_PORT`) | at once: Vite hot-reloads `frontend/src`, the api restarts on every save in `backend/src` |
+| Dev | `make up` | http://localhost:7401 (`WEB_DEV_PORT`) | at once: Vite hot-reloads `frontend/src`, the api restarts on every save in `services/portal/src` |
 
 The dev pair are their own containers, `api-dev` and `web-dev` (compose profile `dev`), so neither
 command replaces the other. `make up` starts the shared services only when they are not already
@@ -228,7 +228,7 @@ Anyone can create a clinic at `/signup` and becomes its manager; owners sign up 
 portal. A client the clinic added has no password until they open the invite link a vet creates on
 the patient page (`/portal/<clinic>/activate`, valid 7 days, one use); signing up with that email
 instead is refused, so knowing someone's email is not enough to see their pet's records.
-`make seedgen` regenerates `backend/src/domain/seed/generated.json` and
+`make seedgen` regenerates `services/portal/src/domain/seed/generated.json` and
 `services/campaigns/demo-campaigns.json` after a generator change (then `make format`).
 
 ## Demo mode
@@ -351,14 +351,14 @@ hf download gpustack/bge-reranker-v2-m3-GGUF bge-reranker-v2-m3-FP16.gguf --loca
 ```
 
 They take about 14 GB of VRAM; `make ai-down` frees the GPU, and everything except the AI features
-keeps working without them. `AI_PROVIDER=fake` in `backend/.env` switches to the offline provider
+keeps working without them. `AI_PROVIDER=fake` in `services/portal/.env` switches to the offline provider
 the tests use. `make -C services/insights eval-retrieval BASE_URL=http://localhost:7402` scores the
 assistant's retrieval against the dev api: hit@k and MRR.
 
 ## Reference data
 
 Medication search uses the UK Veterinary Medicines Directorate Product Information Database,
-converted by `tools/meddata` into `backend/src/domain/seed/medications.json` and searched in
+converted by `tools/meddata` into `services/portal/src/domain/seed/medications.json` and searched in
 Postgres with trigram matching; no query leaves the machine. `make meddata` rebuilds it from the
 latest file. Contains public sector information licensed under the Open Government Licence v3.0.
 
@@ -440,7 +440,7 @@ then `make clean-deps && make up`.
 ## Debugging
 
 - **API:** the dev container runs `tsx watch --inspect=0.0.0.0:9229`, published on
-  127.0.0.1:7403 only; attach with `localRoot: ${workspaceFolder}/backend/src`,
+  127.0.0.1:7403 only; attach with `localRoot: ${workspaceFolder}/services/portal/src`,
   `remoteRoot: /app/src`.
 - **Events:** Kafka UI at http://localhost:7412 shows topics, messages and consumer lag; the api's
   `outbox_events` table shows what is waiting to be published.

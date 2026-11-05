@@ -17,7 +17,7 @@ at most once per concept.
 The backend is organised in horizontal layers: `controllers/`, `services/`, `domain/`
 (schema, repositories, migrations, seed), `schemas/` (TypeBox contracts), `jobs/` and
 `common/`. Dependencies point downward only, as drawn in section 4 of the architecture
-document. `dependency-cruiser` (`backend/.dependency-cruiser.cjs`) encodes the rules and runs
+document. `dependency-cruiser` (`services/portal/.dependency-cruiser.cjs`) encodes the rules and runs
 in `make check`.
 
 Deliberate allowances, each visible as a named rule in the config:

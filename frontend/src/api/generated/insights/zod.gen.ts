@@ -112,7 +112,7 @@ export const zNonEmptyText = z.string().min(1).max(2000);
 export const zMedicationData = z.object({
     name: zNonEmptyText,
     dosage: zNonEmptyText,
-    durationDays: z.int().gt(0).lte(3650).nullish()
+    durationDays: z.int().gt(0).lte(3650).optional()
 });
 
 /**
@@ -232,8 +232,8 @@ export const zShortText = z.string().min(1).max(200);
  */
 export const zAllergyData = z.object({
     substance: zShortText,
-    reaction: zShortText.nullish(),
-    severity: zAllergySeverity.optional().default('moderate')
+    reaction: zShortText.optional(),
+    severity: zAllergySeverity.default('moderate')
 });
 
 /**
@@ -249,7 +249,7 @@ export const zAllergyCandidate = z.object({
  * ImagingData
  */
 export const zImagingData = z.object({
-    modality: zImagingModality.optional().default('other'),
+    modality: zImagingModality.default('other'),
     region: zShortText,
     findings: zNonEmptyText
 });
@@ -269,9 +269,9 @@ export const zImagingCandidate = z.object({
 export const zLabData = z.object({
     test: zShortText,
     result: zShortText,
-    unit: zShortText.nullish(),
-    referenceRange: zShortText.nullish(),
-    flag: zLabFlag.nullish()
+    unit: zShortText.optional(),
+    referenceRange: zShortText.optional(),
+    flag: zLabFlag.optional()
 });
 
 /**
@@ -288,7 +288,7 @@ export const zLabCandidate = z.object({
  */
 export const zProcedureData = z.object({
     procedure: zShortText,
-    notes: zNonEmptyText.nullish()
+    notes: zNonEmptyText.optional()
 });
 
 /**
@@ -305,7 +305,7 @@ export const zProcedureCandidate = z.object({
  */
 export const zVaccinationData = z.object({
     vaccine: zNonEmptyText,
-    nextDueAt: z.iso.date().nullish()
+    nextDueAt: z.iso.date().optional()
 });
 
 /**
@@ -322,8 +322,8 @@ export const zVaccinationCandidate = z.object({
  */
 export const zVisitData = z.object({
     diagnosis: zNonEmptyText,
-    medications: z.array(zMedicationData).optional(),
-    followUpAt: z.iso.date().nullish()
+    medications: z.array(zMedicationData),
+    followUpAt: z.iso.date().optional()
 });
 
 /**

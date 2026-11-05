@@ -24,8 +24,8 @@ export type AllergyCandidate = {
  */
 export type AllergyData = {
     substance: ShortText;
-    reaction?: ShortText | null;
-    severity?: AllergySeverity;
+    reaction?: ShortText;
+    severity: AllergySeverity;
 };
 
 export const AllergySeverity = {
@@ -263,7 +263,7 @@ export type ImagingCandidate = {
  * ImagingData
  */
 export type ImagingData = {
-    modality?: ImagingModality;
+    modality: ImagingModality;
     region: ShortText;
     findings: NonEmptyText;
 };
@@ -325,9 +325,9 @@ export type LabCandidate = {
 export type LabData = {
     test: ShortText;
     result: ShortText;
-    unit?: ShortText | null;
-    referenceRange?: ShortText | null;
-    flag?: LabFlag | null;
+    unit?: ShortText;
+    referenceRange?: ShortText;
+    flag?: LabFlag;
 };
 
 export const LabFlag = {
@@ -384,7 +384,7 @@ export type MedicationData = {
     /**
      * Durationdays
      */
-    durationDays?: number | null;
+    durationDays?: number;
 };
 
 /**
@@ -505,7 +505,7 @@ export type ProcedureCandidate = {
  */
 export type ProcedureData = {
     procedure: ShortText;
-    notes?: NonEmptyText | null;
+    notes?: NonEmptyText;
 };
 
 /**
@@ -619,7 +619,7 @@ export type VaccinationData = {
     /**
      * Nextdueat
      */
-    nextDueAt?: string | null;
+    nextDueAt?: string;
 };
 
 /**
@@ -645,11 +645,11 @@ export type VisitData = {
     /**
      * Medications
      */
-    medications?: Array<MedicationData>;
+    medications: Array<MedicationData>;
     /**
      * Followupat
      */
-    followUpAt?: string | null;
+    followUpAt?: string;
 };
 
 /**

@@ -11,8 +11,8 @@ production database and JWT secrets) are never written into the repository: they
 |---|---|---|
 | `.env` (repo root) | no (`.gitignore`) | switches (`AI`, `DEMO`, `TELEMETRY`, `ERRORS`), ports (including `MAILPIT_PORT`, `MAILPIT_SMTP_PORT`), `PUBLIC_BASE_URL`, `MAILPIT_UI_AUTH`, the SMTP settings (`SMTP_*`, `MAIL_FROM_*`), `OPENROUTER_API_KEY`, Turnstile keys, `DEMO_IP_SALT`, GlitchTip settings |
 | `.env.example` | yes | every root variable with a safe empty or default value |
-| `backend/.env` | no | api settings for development (database URL, `JWT_SECRET`, AI endpoints) |
-| `backend/.env.example` | yes | the same with local values |
+| `services/portal/.env` | no | api settings for development (database URL, `JWT_SECRET`, AI endpoints) |
+| `services/portal/.env.example` | yes | the same with local values |
 | `deploy/k8s/base/secrets.env.example` | yes | the base Kubernetes Secret `petportal-secrets`: `POSTGRES_PASSWORD`, `JWT_SECRET`, `AI_API_KEY`, `SMTP_USERNAME`, `SMTP_PASSWORD` with `change-me` or empty values |
 | `deploy/k8s/overlays/local/secrets.dev.env` | yes | the same Secret with the local development values, for kind |
 | `deploy/k8s/overlays/cluster/secrets.env` | no (`deploy/k8s/overlays/cluster/.gitignore`) | the same Secret with real values, copied from `secrets.env.example` in that folder |
@@ -23,7 +23,7 @@ remove it from history.
 ## Seeded accounts
 
 `make reset` seeds these accounts. All share the password **`Passw0rd!`** (from
-`backend/src/domain/seed/manifest.json`). They exist for development, tests and the showcase
+`services/portal/src/domain/seed/manifest.json`). They exist for development, tests and the showcase
 clinics; anyone who reads the README can log in with them (see the
 [threat model](threat-model.md)).
 
@@ -56,7 +56,7 @@ sandbox can only be reached through "Try the demo".
 
 | Secret | Development value | Used for |
 |---|---|---|
-| `JWT_SECRET` (`backend/.env`) | `change-me-in-dev-this-is-only-a-local-secret` | signs access tokens (and, with a suffix, refresh tokens); billing, campaigns, insights and documents verify with the same secret |
+| `JWT_SECRET` (`services/portal/.env`) | `change-me-in-dev-this-is-only-a-local-secret` | signs access tokens (and, with a suffix, refresh tokens); billing, campaigns, insights and documents verify with the same secret |
 | `JWT_SECRET` (tests) | `test-secret-test-secret-test-secret` | integration and e2e stacks |
 | Service tokens | signed with `JWT_SECRET`, `role: service`, short-lived | the api, documents and billing calling each other; campaigns calling the api's internal audience and contact endpoints (`sub` `...a003`, five minutes) |
 | Campaign tracking tokens | random 32 characters per delivery, stored in the `campaigns` database | open pixel, click redirect and unsubscribe links in campaign emails; they identify a delivery, not a login |

@@ -21,7 +21,7 @@ OPENAPI_RUN  := $(COMPOSE_BASE) --profile platform run --rm --no-deps --user $(U
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 PYTHON_IMAGE := python:3.12-slim
 PYTHON_TOOL  := docker run --rm -v $(CURDIR):/repo $(PYTHON_IMAGE) sh -c
-SEED_DIR     := backend/src/domain/seed
+SEED_DIR     := services/portal/src/domain/seed
 CAMPAIGNS_PLAN := services/campaigns/demo-campaigns.json
 BILLING_PLAN := services/billing/demo-billing.json
 DOCUMENTS_PLAN := services/documents/demo-files.json
@@ -40,10 +40,10 @@ MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)
 help: ## list targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
 
-backend/.env:
-	@echo "backend/.env is missing. Copy backend/.env.example to backend/.env first." && exit 1
+services/portal/.env:
+	@echo "services/portal/.env is missing. Copy services/portal/.env.example to services/portal/.env first." && exit 1
 
-up: backend/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload) next to make serve, on the same database, Kafka and services; starts the shared services only if they are not running
+up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload) next to make serve, on the same database, Kafka and services; starts the shared services only if they are not running
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d --no-recreate $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d --no-recreate $(ERRORS_SERVICES))
 	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank
@@ -53,7 +53,7 @@ up: backend/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload
 	@echo "dev web: http://localhost:$${WEB_DEV_PORT:-7401}  dev api: http://localhost:$${API_DEV_PORT:-7402}  (make serve keeps running on WEB_PORT)"
 
 
-serve: backend/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
+serve: services/portal/.env ## production images: built frontend behind nginx on 0.0.0.0:WEB_PORT, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents llm embed rerank
@@ -69,7 +69,7 @@ down: ## stop everything, the production app and the dev app
 dev-stop: ## stop only the dev app (api-dev, web-dev and the contract watchers); make serve and the shared services keep running
 	$(COMPOSE_DEV) --profile dev stop api-dev web-dev openapi-watch client-watch
 
-reset: backend/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events; the next make up or make serve seeds the demo campaigns and files)
+reset: services/portal/.env ## drop the databases, Kafka and the caught Mailpit messages, start db, migrate, seed (billing, insights and campaigns rebuild from the replayed events; the next make up or make serve seeds the demo campaigns and files)
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile platform down -v --remove-orphans
 	$(COMPOSE_DEV) up -d db
 	$(MAKE) migrate
@@ -94,18 +94,18 @@ build: ## build the dev images and the e2e runner without starting anything
 	$(COMPOSE_DEV) build api web
 	$(COMPOSE_TEST) build e2e
 
-migrate: backend/.env ## apply migrations
+migrate: services/portal/.env ## apply migrations
 	$(COMPOSE_DEV) --profile tools run --rm --build migrate
 
-generate: backend/.env ## drizzle-kit generate → backend/src/domain/migrations
+generate: services/portal/.env ## drizzle-kit generate → services/portal/src/domain/migrations
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm db:generate
 
-seed: backend/.env ## load seed data (idempotent)
+seed: services/portal/.env ## load seed data (idempotent)
 	$(COMPOSE_DEV) --profile tools run --rm --build seed
 
 openapi: openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents ## export the five OpenAPI documents (api, billing, campaigns, insights, documents) in containers
 
-openapi-portal: backend/.env ## export backend/openapi.json from the api dev image
+openapi-portal: services/portal/.env ## export services/portal/openapi.json from the api dev image
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm openapi:export
 
 DOTNET_SDK := mcr.microsoft.com/dotnet/sdk:10.0
@@ -117,14 +117,14 @@ openapi-billing openapi-campaigns: ## rewrite services/<billing|campaigns>/opena
 		dotnet build $(@:openapi-%=%)/src/$(if $(filter openapi-billing,$@),Billing,Campaigns).Api/$(if $(filter openapi-billing,$@),Billing,Campaigns).Api.csproj -v quiet && \
 		cp $(@:openapi-%=%)/openapi.json /out/openapi.json'
 
-openapi-insights openapi-documents: backend/.env ## export services/<insights|documents>/openapi.json from the service image, run on the checked-out source
+openapi-insights openapi-documents: services/portal/.env ## export services/<insights|documents>/openapi.json from the service image, run on the checked-out source
 	$(OPENAPI_RUN) --build -v $(CURDIR)/services:/contract -e PYTHONPATH=/contract/$(@:openapi-%=%)/src:/contract/libraries/petportal-service/src \
 		$(@:openapi-%=%) python -m $(@:openapi-%=%).openapi_export /contract/$(@:openapi-%=%)/openapi.json
 
 client: ## generate the typed API clients from the backend, billing, campaigns, insights and documents OpenAPI documents
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
 
-CONTRACT_FILES := backend/openapi.json services/billing/openapi.json services/campaigns/openapi.json services/insights/openapi.json services/documents/openapi.json frontend/src/api
+CONTRACT_FILES := services/portal/openapi.json services/billing/openapi.json services/campaigns/openapi.json services/insights/openapi.json services/documents/openapi.json frontend/src/api
 
 contract: openapi client ## regenerate the whole web contract: the five OpenAPI documents, then everything Hey API generates from them
 
@@ -240,7 +240,7 @@ seedgen: ## regenerate generated.json and the demo plans of campaigns, billing a
 seedgen-check: ## lint, typecheck and test tools/seedgen
 	$(PYTHON_TOOL) "/repo/tools/seedgen/check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"
 
-meddata: ## rebuild backend/src/domain/seed/medications.json from the latest UK VMD product database
+meddata: ## rebuild services/portal/src/domain/seed/medications.json from the latest UK VMD product database
 	$(PYTHON_TOOL) "cd /repo/tools/meddata && pip install --quiet -e . && python -m meddata --out /repo/$(SEED_DIR)/medications.json && chown -R $(UID):$(GID) /repo/tools/meddata /repo/$(SEED_DIR)/medications.json"
 
 meddata-check: ## lint, typecheck and test tools/meddata
@@ -291,7 +291,7 @@ KUBE_OVERLAY ?= $(KUBE_LOCAL)
 KUBE_CHECK_OVERLAYS := deploy/k8s/overlays/local deploy/k8s/overlays/local-demo deploy/k8s/overlays/local-telemetry
 KUBE_URL     := http://petportal.localtest.me:18080
 
-kube-images: backend/.env ## build the runtime images as petportal/<name>:local
+kube-images: services/portal/.env ## build the runtime images as petportal/<name>:local
 	$(COMPOSE_BASE) -p petportal-kube --profile platform build $(KUBE_IMAGES)
 	for n in $(KUBE_IMAGES); do docker tag petportal-kube-$$n petportal/$$n:local; done
 
@@ -313,7 +313,7 @@ kube-down: ## delete the kind cluster
 	$(KIND) delete cluster --name $(KIND_CLUSTER)
 
 podman-images: ## build the runtime images with podman as petportal/<name>:local
-	podman build --target runtime -t petportal/api:local backend
+	podman build --target runtime -t petportal/api:local services/portal
 	podman build --target runtime -t petportal/web:local frontend
 	podman build -t petportal/billing:local -f services/billing/Dockerfile services
 	podman build -t petportal/campaigns:local -f services/campaigns/Dockerfile services
@@ -328,8 +328,8 @@ podman-down: ## remove the podman pod (keeps the volumes)
 
 lock: lock-api lock-web lock-e2e ## regenerate all lockfiles (after editing a package.json)
 
-lock-api: ## regenerate backend/pnpm-lock.yaml
-	$(TOOLS) sh -c "cd backend && $(PNPM_LOCK)"
+lock-api: ## regenerate services/portal/pnpm-lock.yaml
+	$(TOOLS) sh -c "cd services/portal && $(PNPM_LOCK)"
 
 lock-web: ## regenerate frontend/pnpm-lock.yaml
 	$(TOOLS) sh -c "cd frontend && $(PNPM_LOCK)"

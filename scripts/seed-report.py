@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parents[1]
 DOCUMENTS_PLAN = REPO / "services" / "documents" / "demo-files.json"
-MANIFEST = REPO / "backend" / "src" / "domain" / "seed" / "manifest.json"
+MANIFEST = REPO / "services" / "portal" / "src" / "domain" / "seed" / "manifest.json"
 FIXED_VETS = ("annJames", "benCarter", "williamClark", "lauraMiller")
 FIXED_OWNERS = ("miaWalker", "samRiversNorth", "noahReed", "samRiversSouth")
 DRAFT_AFTER = timedelta(hours=48)
