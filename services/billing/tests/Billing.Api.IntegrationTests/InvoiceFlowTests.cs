@@ -70,6 +70,11 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         var listed = adminPage.Items.ShouldHaveSingleItem();
         listed.Id.ShouldBe(draft.Id);
         listed.ClinicName.ShouldBe("North Paws Veterinary Clinic");
+
+        var petInvoices = $"/api/billing/pets/{draft.PetId}/invoices";
+        (await _client.GetAsync<List<InvoiceSummaryResponse>>(petInvoices, TestTokens.Vet(clinic))).ShouldHaveSingleItem().Id.ShouldBe(draft.Id);
+        (await _client.GetAsync<List<InvoiceSummaryResponse>>(petInvoices, TestTokens.Vet(otherClinic))).ShouldBeEmpty();
+        (await _client.GetAsync<List<InvoiceSummaryResponse>>(petInvoices, TestTokens.Owner(clinic))).ShouldBeEmpty();
     }
 
     [Fact]

@@ -1839,7 +1839,7 @@ export const zRateBucketOut = z.object({
 export const zNoShowStatsResponse = z.object({
     clinicId: z.uuid(),
     clinicName: z.string().nullable(),
-    timezone: z.string(),
+    timezone: z.string().nullable(),
     overall: zRateBucketOut,
     byWeekday: z.array(zRateBucketOut),
     byLeadTime: z.array(zRateBucketOut),
@@ -2009,7 +2009,7 @@ export const zWeekdayAverageOut = z.object({
 export const zForecastResponse = z.object({
     clinicId: z.uuid(),
     clinicName: z.string().nullable(),
-    timezone: z.string(),
+    timezone: z.string().nullable(),
     today: z.iso.date(),
     method: z.string(),
     interval: z.number(),
@@ -2035,7 +2035,7 @@ export const zWeeklyFindingOut = z.object({
  */
 export const zWeeklyAnomaliesResponse = z.object({
     clinicId: z.uuid(),
-    timezone: z.string(),
+    timezone: z.string().nullable(),
     weeks: z.array(zWeekCountsOut),
     findings: z.array(zWeeklyFindingOut)
 });
@@ -3175,6 +3175,26 @@ export const zRemoveInvoiceLinePath = z.object({
  */
 export const zRemoveInvoiceLineResponse = zInvoiceDetailResponse;
 
+export const zListPetInvoicesPath = z.object({
+    petId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zListPetInvoicesResponse = z.array(zInvoiceSummaryResponse);
+
+export const zGetRevenueSummaryQuery = z.object({
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    clinicId: z.uuid().optional()
+});
+
+/**
+ * OK
+ */
+export const zGetRevenueSummaryResponse = zRevenueSummary;
+
 export const zGetPriceListQuery = z.object({
     clinicId: z.uuid().optional()
 });
@@ -3190,17 +3210,6 @@ export const zReplacePriceListBody = zReplacePriceListRequest;
  * OK
  */
 export const zReplacePriceListResponse = zPriceListResponse;
-
-export const zGetRevenueSummaryQuery = z.object({
-    from: z.iso.date().optional(),
-    to: z.iso.date().optional(),
-    clinicId: z.uuid().optional()
-});
-
-/**
- * OK
- */
-export const zGetRevenueSummaryResponse = zRevenueSummary;
 
 export const zListCampaignsQuery = z.object({
     clinicId: z.uuid().optional(),

@@ -1,11 +1,6 @@
-import { type AppointmentRisk, listInvoices, type InvoiceSummaryResponse } from '../../../api/generated';
-import { queryOptions, type QueryFunctionContext } from '@tanstack/react-query';
-import {
-  listAppointmentRisksOptions,
-  listInvoicesQueryKey,
-} from '../../../api/generated/@tanstack/react-query.gen';
-
-const PET_INVOICES_PAGE = 100;
+import type { AppointmentRisk } from '../../../api/generated';
+import { queryOptions } from '@tanstack/react-query';
+import { listAppointmentRisksOptions } from '../../../api/generated/@tanstack/react-query.gen';
 
 function toRiskMap(risks: AppointmentRisk[]): Map<string, AppointmentRisk> {
   return new Map(risks.map((risk) => [risk.appointmentId, risk]));
@@ -19,20 +14,4 @@ export function appointmentRisksQuery(appointmentIds: string[]) {
     staleTime: 5 * 60_000,
     select: toRiskMap,
   });
-}
-
-export function petInvoicesQuery(petId: string) {
-  const query = { petId, pageSize: PET_INVOICES_PAGE };
-  return {
-    queryKey: [...listInvoicesQueryKey({ query }), 'allPages'] as const,
-    enabled: petId !== '',
-    queryFn: async ({ signal }: Pick<QueryFunctionContext, 'signal'>): Promise<InvoiceSummaryResponse[]> => {
-      const items: InvoiceSummaryResponse[] = [];
-      for (let page = 1; ; page += 1) {
-        const { data } = await listInvoices({ query: { ...query, page }, signal });
-        items.push(...data.items);
-        if (items.length >= data.total || data.items.length === 0) return items;
-      }
-    },
-  };
 }

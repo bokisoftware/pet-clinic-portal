@@ -36,7 +36,6 @@ import {
 } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
-const notFound = () => problem(404, 'unknown clinic');
 const failure = () => problem(500, 'boom');
 
 function renderPage(query = '', clinicId = toShortId(northPaws.id)) {
@@ -215,7 +214,14 @@ describe('ClinicDetailPage', () => {
     server.use(
       handleListAppointments(() => HttpResponse.json([])),
       handleGetRevenueSummary(() => HttpResponse.json({ ...revenue, totals: [], months: [] })),
-      handleGetClinicForecast(notFound),
+      handleGetClinicForecast(() =>
+        HttpResponse.json({
+          ...forecast,
+          timezone: null,
+          actuals: forecast.actuals.map((day) => ({ ...day, count: 0 })),
+          days: forecast.days.map((day) => ({ ...day, booked: 0 })),
+        }),
+      ),
       handleGetClinicNoShowStats(() =>
         HttpResponse.json({ ...noShowStats, overall: { label: 'All', finished: 0, noShows: 0, rate: null } }),
       ),

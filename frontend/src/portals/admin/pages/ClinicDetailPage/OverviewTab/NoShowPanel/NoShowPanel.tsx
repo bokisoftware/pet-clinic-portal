@@ -5,18 +5,12 @@ import { LoadingState } from '../../../../../../components/LoadingState';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicNoShowStats } from '../../../../../../api/generated';
-import { getClinicNoShowStatsQueryKey } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import { nullWhenMissing } from '../nullWhenMissing';
+import { getClinicNoShowStatsOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './NoShowPanel.types';
 import { percent } from './NoShowPanel.helpers';
 
 export function NoShowPanel({ clinicId }: Props) {
-  const stats = useQuery({
-    queryKey: getClinicNoShowStatsQueryKey({ path: { clinic_id: clinicId } }),
-    queryFn: ({ signal }) =>
-      nullWhenMissing(() => getClinicNoShowStats({ path: { clinic_id: clinicId }, signal })),
-  });
+  const stats = useQuery(getClinicNoShowStatsOptions({ path: { clinic_id: clinicId } }));
   const data = stats.data;
   const overall = data?.overall.rate;
 
@@ -31,9 +25,7 @@ export function NoShowPanel({ clinicId }: Props) {
       {stats.isError && (
         <ErrorState message="No-shows could not be loaded." onRetry={() => void stats.refetch()} />
       )}
-      {stats.isSuccess && (!data || data.overall.finished === 0) && (
-        <EmptyState message="No finished appointments yet." />
-      )}
+      {data && data.overall.finished === 0 && <EmptyState message="No finished appointments yet." />}
       {data && data.overall.finished > 0 && (
         <BarChart
           label="No-show rate by weekday"

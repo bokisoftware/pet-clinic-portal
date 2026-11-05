@@ -20,6 +20,10 @@ public static class InvoiceEndpoints
             .WithName("listInvoices")
             .AddOpenApiOperationTransformer(QueryEnumTransformer.Uses("status", nameof(InvoiceStatus)))
             .RequireAuthorization(BillingPolicies.AnyUser);
+        api.MapGet("/pets/{petId:guid}/invoices", ListPetInvoicesAsync)
+            .WithName("listPetInvoices")
+            .WithTags("Invoices")
+            .RequireAuthorization(BillingPolicies.AnyUser);
         invoices.MapGet("/{id:guid}", GetInvoiceAsync)
             .WithName("getInvoice")
             .RequireAuthorization(BillingPolicies.AnyUser);
@@ -54,6 +58,16 @@ public static class InvoiceEndpoints
         var filter = InvoiceListFilter.Create(status, petId, clinicId, page, pageSize);
         var result = await queries.ListAsync(user.ToCaller(), filter, cancellationToken);
         return TypedResults.Ok(result.ToPage());
+    }
+
+    private static async Task<Ok<List<InvoiceSummaryResponse>>> ListPetInvoicesAsync(
+        Guid petId,
+        ClaimsPrincipal user,
+        IInvoiceQueries queries,
+        CancellationToken cancellationToken)
+    {
+        var invoices = await queries.ListForPetAsync(user.ToCaller(), petId, cancellationToken);
+        return TypedResults.Ok(invoices.Select(invoice => invoice.ToSummary()).ToList());
     }
 
     private static async Task<Ok<InvoiceDetailResponse>> GetInvoiceAsync(

@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from insights.analytics.no_show_model import RiskLevel
@@ -90,7 +90,7 @@ class DailyCountOut(CamelModel):
 class ForecastResponse(CamelModel):
     clinic_id: UUID
     clinic_name: str | None
-    timezone: str
+    timezone: str | None = Field(description="The clinic's time zone; null until its first appointment.")
     today: date
     method: str
     interval: float
@@ -109,7 +109,7 @@ class RateBucketOut(CamelModel):
 class NoShowStatsResponse(CamelModel):
     clinic_id: UUID
     clinic_name: str | None
-    timezone: str
+    timezone: str | None = Field(description="The clinic's time zone; null until its first appointment.")
     overall: RateBucketOut
     by_weekday: list[RateBucketOut]
     by_lead_time: list[RateBucketOut]
@@ -170,6 +170,6 @@ class WeeklyFindingOut(CamelModel):
 
 class WeeklyAnomaliesResponse(CamelModel):
     clinic_id: UUID
-    timezone: str
+    timezone: str | None = Field(description="The clinic's time zone; null until its first appointment.")
     weeks: list[WeekCountsOut]
     findings: list[WeeklyFindingOut]

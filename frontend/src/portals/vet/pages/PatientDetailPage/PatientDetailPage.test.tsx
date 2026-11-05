@@ -18,7 +18,6 @@ import { renderRoute } from '../../../../test-utils/router';
 import {
   appointment,
   invoiceDetail,
-  invoicePage,
   invoiceSummary,
   patient,
   PET_ID,
@@ -40,7 +39,7 @@ import {
   handleGetPetWeightTrend,
   handleGetInvoice,
   handleGetPriceList,
-  handleListInvoices,
+  handleListPetInvoices,
 } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 import { petRecord } from '../../../../test-utils/records';
@@ -146,7 +145,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       }),
       handleListAppointments(() => HttpResponse.json(visits)),
       handleGetPetWeightTrend(() => HttpResponse.json(trend)),
-      handleListInvoices(() => HttpResponse.json(invoicePage(invoices))),
+      handleListPetInvoices(() => HttpResponse.json(invoices)),
       handleGetInvoice(({ params }) =>
         HttpResponse.json(invoiceDetail(String(params['id']), { status: 'paid', number: 'INV-2026-0001' })),
       ),

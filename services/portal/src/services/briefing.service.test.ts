@@ -129,6 +129,11 @@ describe('BriefingService', () => {
       weeklyFindings: async () => null,
     }).forClinic(admin, clinicId);
     expect(nothing).toMatchObject({ headline: 'Not enough data for a briefing yet.', items: [] });
+    const newClinic = await service(invoices(null, null), new FakeProvider(), {
+      retention: async () => ({ activeClients: 0, lapsedClients: 0, lapsedRate: null }),
+      weeklyFindings: async () => [],
+    }).forClinic(admin, clinicId);
+    expect(newClinic).toMatchObject({ headline: 'Not enough data for a briefing yet.', facts: [] });
     expect(ruleBriefing([])).toEqual({ headline: 'Nothing stands out.', items: [] });
   });
 

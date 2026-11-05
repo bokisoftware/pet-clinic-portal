@@ -172,9 +172,9 @@ async def test_forecast_and_no_show_stats(api: ApiHarness) -> None:
         assert (
             await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OWNER)
         ).status_code == 403
-        assert (
-            await api.client.get(f"/api/insights/clinics/{uuid4()}/{path}", headers=ADMIN)
-        ).status_code == 404
+        empty = await api.client.get(f"/api/insights/clinics/{uuid4()}/{path}", headers=ADMIN)
+        assert empty.status_code == 200
+        assert empty.json().get("timezone") is None
 
 
 async def test_retention_and_weekly_anomalies(api: ApiHarness) -> None:
@@ -198,9 +198,9 @@ async def test_retention_and_weekly_anomalies(api: ApiHarness) -> None:
         assert (
             await api.client.get(f"/api/insights/clinics/{CLINIC_ID}/{path}", headers=OWNER)
         ).status_code == 403
-        assert (
-            await api.client.get(f"/api/insights/clinics/{uuid4()}/{path}", headers=ADMIN)
-        ).status_code == 404
+        empty = await api.client.get(f"/api/insights/clinics/{uuid4()}/{path}", headers=ADMIN)
+        assert empty.status_code == 200
+        assert empty.json().get("timezone") is None
 
 
 async def test_model_metadata_before_and_after_training(api: ApiHarness) -> None:
@@ -332,3 +332,18 @@ async def test_extract_is_vet_only_and_maps_llm_failures(api: ApiHarness) -> Non
     )
     missing = await api.client.post("/api/insights/records/extract", headers=VET)
     assert missing.status_code == 400
+
+
+async def test_a_clinic_without_appointments_has_empty_analytics(api: ApiHarness) -> None:
+    clinic = uuid4()
+    base = f"/api/insights/clinics/{clinic}"
+    forecast = (await api.client.get(f"{base}/forecast", headers=ADMIN)).json()
+    assert forecast["clinicName"] is None
+    assert {day["count"] for day in forecast["actuals"]} <= {0}
+    no_shows = (await api.client.get(f"{base}/no-show-stats", headers=ADMIN)).json()
+    assert no_shows["overall"]["finished"] == 0
+    retention = (await api.client.get(f"{base}/retention", headers=ADMIN)).json()
+    assert retention["activeClients"] == 0
+    assert retention["lapsed"] == []
+    weekly = (await api.client.get(f"{base}/weekly-anomalies", headers=ADMIN)).json()
+    assert weekly["findings"] == []

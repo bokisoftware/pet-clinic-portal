@@ -1,9 +1,8 @@
 import './PatientInvoices.css';
-import { useEffect, useRef } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { formatCents, formatDate } from '../../../../../lib/format';
 import type { InvoiceSummaryResponse } from '../../../../../api/generated';
 import { DataTable } from '../../../../../components/DataTable/DataTable';
@@ -14,7 +13,7 @@ import { StatusDot } from '../../../../../components/StatusDot';
 import { invoiceStatusLabel, invoiceStatusTone } from '../../../lib/invoices';
 import { InvoiceSheet } from '../InvoiceSheet';
 import { useQuery } from '@tanstack/react-query';
-import { petInvoicesQuery } from '../../../lib/queries';
+import { listPetInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './PatientInvoices.types';
 import { INVOICE_PARAM } from './PatientInvoices.constants';
 import { dateOf } from './PatientInvoices.helpers';
@@ -24,17 +23,11 @@ function statusOf(invoice: InvoiceSummaryResponse) {
 }
 
 export function PatientInvoices({ petId }: Props) {
-  const invoices = useQuery(petInvoicesQuery(petId));
+  const invoices = useQuery(listPetInvoicesOptions({ path: { petId } }));
   const [params, setParams] = useSearchParams();
   const openId = params.get(INVOICE_PARAM);
   const navigate = useNavigate();
-  const previousOpenId = useRef(openId);
-  const openedInApp = useRef(false);
-  useEffect(() => {
-    if (previousOpenId.current === null && openId !== null) openedInApp.current = true;
-    if (openId === null) openedInApp.current = false;
-    previousOpenId.current = openId;
-  }, [openId]);
+  const location = useLocation();
 
   function hrefOf(invoice: InvoiceSummaryResponse): string {
     const next = new URLSearchParams(params);
@@ -43,7 +36,7 @@ export function PatientInvoices({ petId }: Props) {
   }
 
   function close() {
-    if (openedInApp.current) {
+    if (location.key !== 'default') {
       void navigate(-1);
       return;
     }

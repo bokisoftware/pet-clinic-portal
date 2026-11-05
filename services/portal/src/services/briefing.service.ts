@@ -48,6 +48,16 @@ function percent(value: number): string {
   return `${Math.round(value * 1000) / 10}%`;
 }
 
+function signedPercent(value: number): string {
+  return value >= 0 ? `+${percent(value)}` : percent(value);
+}
+
+function grade(value: number, watchAbove: number, badAbove: number): BriefingTone {
+  if (value > badAbove) return 'bad';
+  if (value > watchAbove) return 'watch';
+  return 'good';
+}
+
 function change(current: number, previous: number): number | null {
   return previous === 0 ? null : (current - previous) / previous;
 }
@@ -150,17 +160,8 @@ function revenueFacts(current: RevenueFacts | null, previous: RevenueFacts | nul
       label: `Invoiced in the last ${PERIOD_DAYS} days`,
       value:
         formatAmount(current.issuedCents, current.currency) +
-        (delta === null
-          ? ''
-          : ` (${delta >= 0 ? '+' : ''}${percent(delta)} on the ${PERIOD_DAYS} days before)`),
-      tone:
-        delta === null
-          ? 'watch'
-          : delta >= REVENUE_DROP_WATCH
-            ? 'good'
-            : delta < REVENUE_DROP_BAD
-              ? 'bad'
-              : 'watch',
+        (delta === null ? '' : ` (${signedPercent(delta)} on the ${PERIOD_DAYS} days before)`),
+      tone: delta === null ? 'watch' : grade(-delta, -REVENUE_DROP_WATCH, -REVENUE_DROP_BAD),
     },
     {
       id: 'outstanding',
@@ -172,7 +173,7 @@ function revenueFacts(current: RevenueFacts | null, previous: RevenueFacts | nul
       id: 'drafts',
       label: `Completed visits with an invoice still in draft (last ${PERIOD_DAYS} days)`,
       value: String(current.drafts),
-      tone: current.drafts > DRAFTS_BAD ? 'bad' : current.drafts > 0 ? 'watch' : 'good',
+      tone: grade(current.drafts, 0, DRAFTS_BAD),
     },
   ];
 }
@@ -190,14 +191,13 @@ function noShowFacts(current: NoShowTotals, before: NoShowTotals): BriefingFact[
       value:
         percent(rate) +
         (previousRate === null ? '' : ` (${percent(previousRate)} in the ${NO_SHOW_DAYS} days before)`),
-      tone: rate > NO_SHOW_BAD ? 'bad' : rate > NO_SHOW_WATCH ? 'watch' : 'good',
+      tone: grade(rate, NO_SHOW_WATCH, NO_SHOW_BAD),
     },
   ];
 }
 
 function retentionFacts(retention: RetentionFacts | null): BriefingFact[] {
-  if (!retention) return [];
-  const lapsedRate = retention.lapsedRate ?? 0;
+  if (!retention || retention.activeClients + retention.lapsedClients === 0) return [];
   return [
     {
       id: 'lapsed_clients',
@@ -205,7 +205,7 @@ function retentionFacts(retention: RetentionFacts | null): BriefingFact[] {
       value: `${retention.lapsedClients} of ${retention.activeClients + retention.lapsedClients}${
         retention.lapsedRate === null ? '' : ` (${percent(retention.lapsedRate)})`
       }`,
-      tone: lapsedRate > LAPSED_BAD ? 'bad' : lapsedRate > LAPSED_WATCH ? 'watch' : 'good',
+      tone: grade(retention.lapsedRate ?? 0, LAPSED_WATCH, LAPSED_BAD),
     },
   ];
 }

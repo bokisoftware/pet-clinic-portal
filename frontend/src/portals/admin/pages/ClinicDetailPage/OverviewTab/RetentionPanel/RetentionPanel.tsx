@@ -11,21 +11,15 @@ import { ErrorState } from '../../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../../components/LoadingState';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicRetention } from '../../../../../../api/generated';
 import {
-  getClinicRetentionQueryKey,
+  getClinicRetentionOptions,
   listPatientsOptions,
 } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import { nullWhenMissing } from '../nullWhenMissing';
 import type { Props } from './RetentionPanel.types';
 import { SHOWN } from './RetentionPanel.constants';
 
 export function RetentionPanel({ clinicId }: Props) {
-  const retention = useQuery({
-    queryKey: getClinicRetentionQueryKey({ path: { clinic_id: clinicId } }),
-    queryFn: ({ signal }) =>
-      nullWhenMissing(() => getClinicRetention({ path: { clinic_id: clinicId }, signal })),
-  });
+  const retention = useQuery(getClinicRetentionOptions({ path: { clinic_id: clinicId } }));
   const patients = useQuery(listPatientsOptions({ query: { clinicId, includeArchived: true } }));
   const petsById = new Map((patients.data ?? []).map((row) => [row.pet.id, row]));
   const data = retention.data;
@@ -44,9 +38,7 @@ export function RetentionPanel({ clinicId }: Props) {
       {retention.isError && (
         <ErrorState message="Clients could not be loaded." onRetry={() => void retention.refetch()} />
       )}
-      {retention.isSuccess && (!data || data.lapsed.length === 0) && (
-        <EmptyState message="No lapsed clients." />
-      )}
+      {data && data.lapsed.length === 0 && <EmptyState message="No lapsed clients." />}
       {data && data.lapsed.length > 0 && (
         <List disablePadding className="clients">
           {data.lapsed.slice(0, SHOWN).map((client) => {

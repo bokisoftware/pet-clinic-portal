@@ -21,6 +21,7 @@ import {
   handleGetPetWeightTrend,
   handleGetInvoice,
   handleListInvoices,
+  handleListPetInvoices,
 } from '../api/generated/msw.gen';
 import type { OwnerData } from './owner-fixtures.types';
 
@@ -340,6 +341,9 @@ export function ownerHandlers(data: OwnerData): HttpHandler[] {
       const items = data.invoices.filter((i) => !petId || i.petId === petId).map(summaryOf);
       return HttpResponse.json({ items, total: items.length, page: 1, pageSize: 100 });
     }),
+    handleListPetInvoices(({ params }) =>
+      HttpResponse.json(data.invoices.filter((i) => i.petId === params['petId']).map(summaryOf)),
+    ),
     handleGetInvoice(({ params }) => {
       const invoice = data.invoices.find((i) => i.id === params['id']);
       return invoice

@@ -33,6 +33,15 @@ internal sealed class InvoiceQueries(BillingDbContext db) : IInvoiceQueries
         return new PagedResult<Invoice>(items, total, filter.Page, filter.PageSize);
     }
 
+    public async Task<IReadOnlyList<Invoice>> ListForPetAsync(Caller caller, Guid petId, CancellationToken cancellationToken) =>
+        await db.Invoices
+            .AsNoTracking()
+            .VisibleTo(caller)
+            .Where(invoice => invoice.PetId == petId)
+            .OrderByDescending(invoice => invoice.CreatedAt)
+            .ThenByDescending(invoice => invoice.Number)
+            .ToListAsync(cancellationToken);
+
     public Task<Invoice?> FindVisibleAsync(Guid invoiceId, Caller caller, CancellationToken cancellationToken) =>
         db.Invoices
             .AsNoTracking()

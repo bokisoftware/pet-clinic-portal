@@ -4,15 +4,11 @@ import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { InvoiceTable } from '../../../components/InvoiceTable';
 import { useQuery } from '@tanstack/react-query';
-import { listInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import { OWNER_PAGE_SIZE } from '../../../lib/invoices';
+import { listPetInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './PetInvoices.types';
 
 export function PetInvoices({ petId }: Props) {
-  const invoices = useQuery({
-    ...listInvoicesOptions({ query: { petId, pageSize: OWNER_PAGE_SIZE } }),
-    select: (page) => page.items,
-  });
+  const invoices = useQuery(listPetInvoicesOptions({ path: { petId } }));
   return (
     <Box className="pet-invoices">
       {invoices.isPending && <LoadingState label="Loading invoices" />}

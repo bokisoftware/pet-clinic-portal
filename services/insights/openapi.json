@@ -241,16 +241,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Not Found",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProblemDetails"
-                                }
-                            }
-                        }
-                    },
                     "503": {
                         "description": "Service Unavailable",
                         "content": {
@@ -321,16 +311,6 @@
                     },
                     "403": {
                         "description": "Forbidden",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProblemDetails"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -417,16 +397,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Not Found",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProblemDetails"
-                                }
-                            }
-                        }
-                    },
                     "503": {
                         "description": "Service Unavailable",
                         "content": {
@@ -497,16 +467,6 @@
                     },
                     "403": {
                         "description": "Forbidden",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProblemDetails"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1110,8 +1070,16 @@
                         "title": "Clinicname"
                     },
                     "timezone": {
-                        "type": "string",
-                        "title": "Timezone"
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Timezone",
+                        "description": "The clinic's time zone; null until its first appointment."
                     },
                     "today": {
                         "type": "string",
@@ -1415,8 +1383,16 @@
                         "title": "Clinicname"
                     },
                     "timezone": {
-                        "type": "string",
-                        "title": "Timezone"
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Timezone",
+                        "description": "The clinic's time zone; null until its first appointment."
                     },
                     "overall": {
                         "$ref": "#/components/schemas/RateBucketOut"
@@ -1790,8 +1766,16 @@
                         "title": "Clinicid"
                     },
                     "timezone": {
-                        "type": "string",
-                        "title": "Timezone"
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Timezone",
+                        "description": "The clinic's time zone; null until its first appointment."
                     },
                     "weeks": {
                         "items": {

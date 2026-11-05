@@ -5,17 +5,12 @@ import { LoadingState } from '../../../../../../components/LoadingState';
 import { ForecastChart } from '../../../../components/ForecastChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
-import { getClinicForecast } from '../../../../../../api/generated';
-import { getClinicForecastQueryKey } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import { nullWhenMissing } from '../nullWhenMissing';
+import { getClinicForecastOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './ForecastPanel.types';
+import { hasHistory } from './ForecastPanel.helpers';
 
 export function ForecastPanel({ clinicId }: Props) {
-  const forecast = useQuery({
-    queryKey: getClinicForecastQueryKey({ path: { clinic_id: clinicId } }),
-    queryFn: ({ signal }) =>
-      nullWhenMissing(() => getClinicForecast({ path: { clinic_id: clinicId }, signal })),
-  });
+  const forecast = useQuery(getClinicForecastOptions({ path: { clinic_id: clinicId } }));
 
   return (
     <OverviewPanel
@@ -28,10 +23,10 @@ export function ForecastPanel({ clinicId }: Props) {
       {forecast.isError && (
         <ErrorState message="The forecast could not be loaded." onRetry={() => void forecast.refetch()} />
       )}
-      {forecast.isSuccess && !forecast.data && (
+      {forecast.data && !hasHistory(forecast.data) && (
         <EmptyState message="Not enough history for a forecast yet." />
       )}
-      {forecast.data && (
+      {forecast.data && hasHistory(forecast.data) && (
         <ForecastChart
           actuals={forecast.data.actuals}
           forecast={forecast.data.days}

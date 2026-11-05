@@ -18,7 +18,6 @@ import { renderRoute } from '../../../../test-utils/router';
 import {
   appointment,
   invoiceDetail,
-  invoicePage,
   invoiceSummary,
   patient,
   PET_ID,
@@ -41,7 +40,7 @@ import {
   handleConfirmAppointment,
   handleGetInvoice,
   handleGetPriceList,
-  handleListInvoices,
+  handleListPetInvoices,
 } from '../../../../api/generated/msw.gen';
 import { type PostedAction, type ResolverInfo } from './AppointmentPage.test.types';
 import { problem } from '../../../../test-utils/problems';
@@ -139,7 +138,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
         posted.push({ action: 'record', body });
         return HttpResponse.json({ ...brief(current).lastRecords[0]!, ...body }, { status: 201 });
       }),
-      handleListInvoices(() => HttpResponse.json(invoicePage(invoices))),
+      handleListPetInvoices(() => HttpResponse.json(invoices)),
       handleGetInvoice(({ params }) => HttpResponse.json(invoiceDetail(String(params['id'])))),
       handleGetPriceList(() => HttpResponse.json(priceList)),
     );
