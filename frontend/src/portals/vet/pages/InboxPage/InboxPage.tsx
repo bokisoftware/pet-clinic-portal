@@ -15,14 +15,14 @@ import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { MessagingWorkspace } from '../../../../components/MessagingWorkspace';
 import { PageHeader } from '../../../../components/PageHeader';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../lib/ids';
 import { ThreadActions } from './ThreadActions';
 import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listConversationsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
-import { BASE } from './InboxPage.constants';
 import { urgentFirst, counterpartOf } from './InboxPage.helpers';
+import { vetPath } from '../../../../app/paths';
 
 export function InboxPage() {
   const { conversationId } = useParams();
@@ -53,7 +53,7 @@ export function InboxPage() {
   }
 
   const withSearch = (path: string) => (search ? `${path}?${search}` : path);
-  const hrefFor = (conversation: Conversation) => withSearch(`${BASE}/${toShortId(conversation.id)}`);
+  const hrefFor = (conversation: Conversation) => withSearch(vetPath.conversation(conversation.id));
 
   const thread =
     selectedId === undefined ? null : detail.isPending ? (
@@ -72,7 +72,7 @@ export function InboxPage() {
                 {' · '}
                 <Link
                   component={RouterLink}
-                  to={`/clinic/patients/${toShortId(detail.data.conversation.pet.id)}`}
+                  to={vetPath.patient(detail.data.conversation.pet.id)}
                   data-testid="conversation-pet-link"
                 >
                   {detail.data.conversation.pet.name}
@@ -81,7 +81,7 @@ export function InboxPage() {
             )}
           </>
         }
-        back={phone ? { to: withSearch(BASE), label: 'Inbox' } : undefined}
+        back={phone ? { to: withSearch(vetPath.inbox()), label: 'Inbox' } : undefined}
         actions={<ThreadActions detail={detail.data} />}
         onSend={send}
         onSendPhoto={sendPhoto}

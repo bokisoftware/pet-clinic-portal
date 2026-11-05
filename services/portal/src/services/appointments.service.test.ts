@@ -13,6 +13,7 @@ import { FakeProvider } from '../common/ai/providers/fake.provider.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../common/errors.js';
 import { HOUR_MS } from '../common/time.js';
 import { AppointmentsService, formatVisitDate, recordsOfVisit } from './appointments.service.js';
+import type { RecordRow } from '../domain/schema/records.js';
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
 const hours = { ...closed, mon: { open: '08:00', close: '18:00' } };
@@ -528,11 +529,12 @@ describe('AppointmentsService', () => {
     });
 
     it('picks the records of the visit day across midnight in the clinic time zone', () => {
-      const row = (occurredAt: string, kind: 'visit' | 'weight' | 'allergy' = 'visit') => ({
-        ...records.rows[0]!,
-        kind,
-        occurredAt: new Date(occurredAt),
-      });
+      const row = (occurredAt: string, kind: 'visit' | 'weight' | 'allergy' = 'visit'): RecordRow => {
+        const base = { ...records.rows[0]!, occurredAt: new Date(occurredAt) };
+        if (kind === 'weight') return { ...base, kind, data: { kg: 4 } };
+        if (kind === 'allergy') return { ...base, kind, data: { substance: 'Penicillin', severity: 'mild' } };
+        return { ...base, kind, data: { diagnosis: 'Check-up', medications: [] } };
+      };
       const startsAt = new Date('2026-06-13T22:30:00.000Z');
       const chosen = recordsOfVisit(
         [

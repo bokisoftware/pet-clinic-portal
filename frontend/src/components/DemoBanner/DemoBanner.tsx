@@ -28,6 +28,7 @@ import { usePhone } from '../../lib/usePhone';
 import type { DemoRole, Portal } from '../../api/generated';
 import { SESSION_REFRESH_MS, SWITCH_LABELS } from './DemoBanner.constants';
 import { aiLabel } from './DemoBanner.helpers';
+import { PUBLIC } from '../../app/paths';
 
 export function DemoBanner() {
   const { user, switchDemo } = useAuth();
@@ -161,7 +162,7 @@ export function DemoBanner() {
         </MenuItem>
         <MenuItem
           component={RouterLink}
-          to="/demo/how-it-works"
+          to={PUBLIC.demoHow}
           onClick={() => setHelp(null)}
           data-testid="help-how"
         >
@@ -170,7 +171,12 @@ export function DemoBanner() {
           </ListItemIcon>
           <ListItemText>How the demo works</ListItemText>
         </MenuItem>
-        <MenuItem component={RouterLink} to="/demo/ai" onClick={() => setHelp(null)} data-testid="help-ai">
+        <MenuItem
+          component={RouterLink}
+          to={PUBLIC.demoAi}
+          onClick={() => setHelp(null)}
+          data-testid="help-ai"
+        >
           <ListItemIcon>
             <AiIcon fontSize="small" />
           </ListItemIcon>

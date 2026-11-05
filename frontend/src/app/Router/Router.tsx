@@ -13,21 +13,22 @@ import { SignupPage } from '../../pages/SignupPage';
 import { adminRoutes } from '../../portals/admin/routes';
 import { ownerRoutes } from '../../portals/owner/routes';
 import { vetRoutes } from '../../portals/vet/routes';
+import { MOUNT, PUBLIC } from '../paths';
 
 const router = createBrowserRouter([
   {
     errorElement: <RouteError />,
     children: [
-      { path: '/', Component: ClinicLoginPage },
-      { path: '/demo', Component: DemoStartPage },
-      { path: '/demo/how-it-works', Component: HowDemoWorksPage },
-      { path: '/demo/ai', Component: AiFeaturesPage },
-      { path: '/admin/login', Component: AdminLoginPage },
-      { path: '/signup', Component: SignupPage },
-      { path: '/privacy', Component: PrivacyPage },
-      { path: '/portal/:clinicSlug', children: ownerRoutes },
-      { path: '/clinic', children: vetRoutes },
-      { path: '/admin', children: adminRoutes },
+      { path: PUBLIC.clinicLogin, Component: ClinicLoginPage },
+      { path: PUBLIC.demo, Component: DemoStartPage },
+      { path: PUBLIC.demoHow, Component: HowDemoWorksPage },
+      { path: PUBLIC.demoAi, Component: AiFeaturesPage },
+      { path: PUBLIC.adminLogin, Component: AdminLoginPage },
+      { path: PUBLIC.signup, Component: SignupPage },
+      { path: PUBLIC.privacy, Component: PrivacyPage },
+      { path: MOUNT.owner, children: ownerRoutes },
+      { path: MOUNT.vet, children: vetRoutes },
+      { path: MOUNT.admin, children: adminRoutes },
       { path: '*', Component: NotFoundPage },
     ],
   },

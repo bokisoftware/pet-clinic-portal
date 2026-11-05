@@ -7,7 +7,12 @@ import type {
   StoredCitation,
 } from '../../schema/assistant.js';
 import type { NewClinic } from '../../schema/clinics.js';
-import type { NewNotification, NotificationData, NotificationKind } from '../../schema/notifications.js';
+import type {
+  NewNotification,
+  NotificationContent,
+  NotificationData,
+  NotificationKind,
+} from '../../schema/notifications.js';
 import type { NewOwner } from '../../schema/owners.js';
 import type { NewPet } from '../../schema/pets.js';
 import type { NewRecord } from '../../schema/records.js';
@@ -128,20 +133,21 @@ export type NotificationInput = {
   now: Date;
 };
 
-type Candidate = {
+type Candidate = NotificationContent & {
   recipient: string;
   clinicId: string;
-  kind: NotificationKind;
   title: string;
   body: string;
-  data: NotificationData;
   at: Date;
   readAt?: Date | null;
   dedupeKey?: string;
 };
 
 function subjectOf(data: NotificationData): string {
-  return data.appointmentId ?? data.recordId ?? data.conversationId ?? '';
+  if ('appointmentId' in data) return data.appointmentId;
+  if ('recordId' in data) return data.recordId;
+  if ('conversationId' in data) return data.conversationId;
+  return '';
 }
 
 function relativeDay(startsAt: Date, at: Date, timeZone: string): string {
@@ -301,17 +307,14 @@ export function generatedNotificationRows(input: NotificationInput): NewNotifica
       const readAt = unread
         ? null
         : (n.readAt ?? new Date(Math.min(n.at.getTime() + 2 * HOUR_MS, now.getTime() - MINUTE_MS)));
+      const { recipient: _recipient, at, readAt: _readAt, dedupeKey, ...notice } = n;
       rows.push({
-        clinicId: n.clinicId,
+        ...notice,
         recipientUserId: recipient,
-        kind: n.kind,
-        title: n.title,
-        body: n.body,
-        data: n.data,
-        ...(n.dedupeKey ? { dedupeKey: n.dedupeKey } : {}),
+        ...(dedupeKey ? { dedupeKey } : {}),
         readAt,
-        createdAt: n.at,
-        updatedAt: n.at,
+        createdAt: at,
+        updatedAt: at,
       });
     });
   }

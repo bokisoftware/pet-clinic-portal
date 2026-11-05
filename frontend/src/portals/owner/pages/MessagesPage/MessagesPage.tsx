@@ -12,7 +12,7 @@ import { LoadingState } from '../../../../components/LoadingState';
 import { MessagingWorkspace } from '../../../../components/MessagingWorkspace';
 import { NewConversationSheet } from '../../../../components/NewConversationSheet';
 import { PageHeader } from '../../../../components/PageHeader';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../lib/ids';
 import { usePhone } from '../../../../lib/usePhone';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import {
@@ -21,11 +21,11 @@ import {
   listConversationsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
+import { ownerPath } from '../../../../app/paths';
 
 export function MessagesPage() {
   const { clinicSlug = '', conversationId } = useParams();
   const selectedId = conversationId ? toUuid(conversationId) : undefined;
-  const base = `/portal/${clinicSlug}/messages`;
   const navigate = useNavigate();
   const clinic = useQuery({
     ...getClinicOptions({ path: { slug: clinicSlug } }),
@@ -37,7 +37,7 @@ export function MessagesPage() {
   const [writing, setWriting] = useState(false);
   const phone = usePhone();
   const clinicName = clinic.data?.name ?? 'Your clinic';
-  const hrefFor = (conversation: Conversation) => `${base}/${toShortId(conversation.id)}`;
+  const hrefFor = (conversation: Conversation) => ownerPath.conversation(clinicSlug, conversation.id);
   const counterpartOf = (conversation: Conversation) =>
     conversation.assignedVet ? `${conversation.assignedVet.displayName} · ${clinicName}` : clinicName;
 
@@ -51,7 +51,7 @@ export function MessagesPage() {
         detail={detail.data}
         viewerIsClinic={false}
         subtitle={counterpartOf(detail.data.conversation)}
-        back={phone ? { to: base, label: 'Messages' } : undefined}
+        back={phone ? { to: ownerPath.messages(clinicSlug), label: 'Messages' } : undefined}
         onSend={send}
         onSendPhoto={sendPhoto}
       />
@@ -99,7 +99,7 @@ export function MessagesPage() {
         onClose={() => setWriting(false)}
         onStarted={(started) => {
           setWriting(false);
-          void navigate(`${base}/${toShortId(started.conversation.id)}`);
+          void navigate(ownerPath.conversation(clinicSlug, started.conversation.id));
         }}
       />
     </Box>

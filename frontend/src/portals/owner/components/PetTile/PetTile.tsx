@@ -6,9 +6,9 @@ import Typography from '@mui/material/Typography';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Link, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/PetAvatar';
-import { toShortId } from '../../../../lib/ids';
 import { describeAge, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetTile.types';
+import { ownerPath } from '../../../../app/paths';
 
 export function PetTile({ pet }: Props) {
   const { clinicSlug = '' } = useParams();
@@ -17,11 +17,7 @@ export function PetTile({ pet }: Props) {
     .join(' · ');
   return (
     <Card className="pet-tile" data-testid="home-pet-item">
-      <CardActionArea
-        className="action"
-        component={Link}
-        to={`/portal/${clinicSlug}/pets/${toShortId(pet.id)}`}
-      >
+      <CardActionArea className="action" component={Link} to={ownerPath.pet(clinicSlug, pet.id)}>
         <PetAvatar pet={pet} size="md" className="avatar" />
         <Stack className="text">
           <Typography variant="subtitle1" noWrap>

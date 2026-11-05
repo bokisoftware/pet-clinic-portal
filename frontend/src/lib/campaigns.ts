@@ -2,6 +2,7 @@ import { isProblem } from '../api/problems';
 import { CampaignStatus, type CampaignResponse, type Me } from '../api/generated';
 import type { Tone } from './status.types';
 import type { LinkTarget, StatusLook } from './campaigns.types';
+import { adminPath, vetPath } from '../app/paths';
 
 const STATUS: Record<CampaignStatus, StatusLook> = {
   draft: { label: 'Draft', tone: 'neutral' },
@@ -30,7 +31,7 @@ export function canRunCampaigns(user: Me | null): boolean {
 }
 
 export function campaignsBase(user: Me | null): string {
-  return user?.role === 'admin' ? '/admin/campaigns' : '/clinic/campaigns';
+  return user?.role === 'admin' ? adminPath.campaigns() : vetPath.campaigns();
 }
 
 export function formatRate(rate: number): string {

@@ -2,7 +2,7 @@
 
 import { faker, type Faker } from '@faker-js/faker';
 
-import type { ActivateAccountBody, ActivateAccountData, ActivateAccountErrors, ActivateAccountResponses, AddAdministratorBody, AddAdministratorData, AddAdministratorErrors, AddAdministratorResponses, AddClientBody, AddClientData, AddClientErrors, AddClientResponses, AddInvoiceLineData, AddInvoiceLineErrors, AddInvoiceLineRequest, AddInvoiceLineResponses, AdminClinic, Administrator, AllergyCandidate, AllergyData, AllergySeverity, AnalyticsDashboard, AnalyticsFinding, AnalyticsInsights, AnalyticsPeriod, AnomalyDirection, AnomalyMetric, Appointment, AppointmentBrief, AppointmentRisk, AppointmentStatus, ArchivePetData, ArchivePetErrors, ArchivePetResponses, ArchivePetResult, AskAssistantBody, AskAssistantData, AskAssistantErrors, AskAssistantResponses, AskClinicDataBody, AskClinicDataData, AskClinicDataErrors, AskClinicDataResponses, AssistantAnswer, AssistantConversation, AssistantMessage, AssistantMessageRole, AssistantThread, AudienceFilter, AudiencePreview, AudiencePreviewRequest, AudienceSample, Availability, BodyExtractRecords, BodyReplaceLetterheadLogo, BodyUploadFile, Briefing, BriefingFact, BriefingItem, BucketUnit, BusiestTimes, BusyCell, CampaignAudience, CampaignAudienceFilter, CampaignDraft, CampaignDraftAudience, CampaignListResponse, CampaignRecipient, CampaignResponse, CampaignStats, CampaignStatus, CampaignSummary, CancelAppointmentBody, CancelAppointmentData, CancelAppointmentErrors, CancelAppointmentResponses, CancelCampaignData, CancelCampaignErrors, CancelCampaignResponses, ChangePasswordBody, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChannelsBody, ChannelsResponse, Citation, Client, ClientInvite, Clinic, ClinicCount, ClinicDataAnswer, CompleteAppointmentData, CompleteAppointmentErrors, CompleteAppointmentResponses, ConfirmAppointmentData, ConfirmAppointmentErrors, ConfirmAppointmentResponses, Conversation, ConversationDetail, ConversationStatus, ConversationTriage, CountBucket, CountByClinicResult, CountByVetResult, CountResult, CreateAppointmentBody, CreateAppointmentData, CreateAppointmentErrors, CreateAppointmentResponses, CreateCampaignData, CreateCampaignErrors, CreateCampaignRequest, CreateCampaignResponses, CreateClientInviteData, CreateClientInviteErrors, CreateClientInviteResponses, CreateClinicBody, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateKnowledgeArticleBody, CreateKnowledgeArticleData, CreateKnowledgeArticleErrors, CreateKnowledgeArticleResponses, CreatePatientBody, CreatePatientData, CreatePatientErrors, CreatePatientResponses, CreatePetBody, CreatePetData, CreatePetErrors, CreatePetResponses, CreateRecordBody, CreateRecordData, CreateRecordErrors, CreateRecordResponses, CreateStaffMemberBody, CreateStaffMemberData, CreateStaffMemberErrors, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CurrencyTotals, DailyCountOut, DateOrder, DayHours, DeactivateClinicData, DeactivateClinicErrors, DeactivateClinicResponses, DeactivateClinicResult, DeactivateStaffMemberData, DeactivateStaffMemberErrors, DeactivateStaffMemberResponses, DeactivateStaffMemberResult, DeleteAssistantConversationData, DeleteAssistantConversationErrors, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DeliveryClickRequest, DemoAccount, DemoAccountList, DemoAccountPortal, DemoConfig, DemoRole, DemoSession, DicomSummary, DraftCampaignBody, DraftCampaignData, DraftCampaignErrors, DraftCampaignResponses, DraftConversationReplyData, DraftConversationReplyErrors, DraftConversationReplyResponses, DraftHomeCareData, DraftHomeCareErrors, DraftHomeCareResponses, DraftKnowledgeArticleBody, DraftKnowledgeArticleData, DraftKnowledgeArticleErrors, DraftKnowledgeArticleResponses, DueVaccination, EmailStats, EndDemoErrors, EndDemoResponses, ExtractedAllergy, ExtractedImaging, ExtractedLab, ExtractedMedication, ExtractedNote, ExtractedProcedure, ExtractedVaccination, ExtractedVisit, ExtractedWeight, ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, ExtractResponse, Factor, FieldError, FileKind, FileResponse, FileUpload, ForecastDayOut, ForecastResponse, GetAnalyticsDashboardData, GetAnalyticsDashboardErrors, GetAnalyticsDashboardResponses, GetAnalyticsInsightsData, GetAnalyticsInsightsErrors, GetAnalyticsInsightsResponses, GetAppointmentBriefData, GetAppointmentBriefErrors, GetAppointmentBriefResponses, GetAppointmentData, GetAppointmentErrors, GetAppointmentPrepData, GetAppointmentPrepErrors, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisData, GetAppointmentSynopsisErrors, GetAppointmentSynopsisResponses, GetAssistantConversationData, GetAssistantConversationErrors, GetAssistantConversationResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetCampaignData, GetCampaignErrors, GetCampaignResponses, GetCampaignStatsData, GetCampaignStatsErrors, GetCampaignStatsResponses, GetClinicBriefingData, GetClinicBriefingErrors, GetClinicBriefingResponses, GetClinicData, GetClinicErrors, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetDemoConfigResponse, GetDemoScenarioProgressErrors, GetDemoScenarioProgressResponses, GetDemoSessionErrors, GetDemoSessionResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetInvoiceData, GetInvoiceErrors, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeErrors, GetMeResponses, GetMessageAttachmentData, GetMessageAttachmentErrors, GetMessageAttachmentResponses, GetMetaResponse, GetModelMetadataErrors, GetModelMetadataResponses, GetPatientData, GetPatientErrors, GetPatientPhotoData, GetPatientPhotoErrors, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisData, GetPatientSynopsisErrors, GetPatientSynopsisResponses, GetPetData, GetPetErrors, GetPetPhotoData, GetPetPhotoErrors, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, GetPriceListData, GetPriceListErrors, GetPriceListResponses, GetRecordData, GetRecordErrors, GetRecordExplanationData, GetRecordExplanationErrors, GetRecordExplanationResponses, GetRecordResponses, GetReportDataData, GetReportDataErrors, GetReportDataResponses, GetRevenueSummaryData, GetRevenueSummaryErrors, GetRevenueSummaryResponses, GetUnreadConversationCountErrors, GetUnreadConversationCountResponses, GetUnreadNotificationCountErrors, GetUnreadNotificationCountResponses, GetUserContactData, GetUserContactErrors, GetUserContactResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, HomeCareDraft, HourCount, HourCycle, ImagingCandidate, ImagingData, ImagingModality, InAppStats, InvoiceDetailResponse, InvoiceLineResponse, InvoicePageResponse, InvoiceStatus, InvoiceSummaryResponse, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, KnowledgeArticle, KnowledgeArticleDraft, Kpi, KpiId, KpiUnit, LabCandidate, LabData, LabFlag, LapsedClientOut, LastWeight, LetterheadBody, LetterheadResponse, LinkStats, ListAdministratorsErrors, ListAdministratorsResponses, ListAllClinicsErrors, ListAllClinicsResponses, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses, ListAppointmentsData, ListAppointmentsErrors, ListAppointmentsResponses, ListAssistantConversationsData, ListAssistantConversationsErrors, ListAssistantConversationsResponses, ListCampaignsData, ListCampaignsErrors, ListCampaignsResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListClinicStaffData, ListClinicStaffErrors, ListClinicStaffResponses, ListClinicTeamData, ListClinicTeamErrors, ListClinicTeamResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListDemoAccountsResponse, ListDemoEventsErrors, ListDemoEventsResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, ListKnowledgeArticlesErrors, ListKnowledgeArticlesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPatientsData, ListPatientsErrors, ListPatientsResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListPetRecordsData, ListPetRecordsErrors, ListPetRecordsResponses, ListPetsErrors, ListPetsResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, LogInBody, LogInData, LogInErrors, LogInResponses, LogOutResponse, LogoutResult, MarkAllNotificationsReadErrors, MarkAllNotificationsReadResponses, MarkAllReadResult, MarkAppointmentNoShowData, MarkAppointmentNoShowErrors, MarkAppointmentNoShowResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, Me, Medication, MedicationCandidate, MedicationData, Message, MessageAttachment, MessageAuthor, Meta, ModelResponse, MonthlyRevenue, NewPatients, NonEmptyText, NoShowRateResult, NoShowStatsResponse, NoShowWeek, NoteCandidate, NoteData, NoteFormat, Notification, NotificationData, NotificationKind, NotificationPage, OpeningHours, Patient, PatientOwner, PayInvoiceData, PayInvoiceErrors, PayInvoiceRequest, PayInvoiceResponses, PaymentResponse, PeopleCounts, PersonRef, Pet, PetRecord, PetRef, PetSex, PetSpecies, Portal, Preferences, PreferencesPatch, PreviewAudienceData, PreviewAudienceErrors, PreviewAudienceResponses, PreviewCampaignAudienceData, PreviewCampaignAudienceErrors, PreviewCampaignAudienceResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, PriceListItemDto, PriceListResponse, ProblemDetails, ProcedureCandidate, ProcedureData, QuickReplies, RateBucketOut, RecordCandidate, RecordData, RecordDeliveryClickData, RecordDeliveryClickErrors, RecordExplanation, RecordKind, RefinedNotes, RefineNotesBody, RefineNotesData, RefineNotesErrors, RefineNotesResponses, RefreshSessionErrors, RefreshSessionResponses, RegisterOwnerBody, RegisterOwnerData, RegisterOwnerErrors, RegisterOwnerResponses, RemoveAdministratorData, RemoveAdministratorErrors, RemoveAdministratorResponses, RemoveInvoiceLineData, RemoveInvoiceLineErrors, RemoveInvoiceLineResponses, RemovePetPhotoData, RemovePetPhotoErrors, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, ReplacePatientPhotoData, ReplacePatientPhotoErrors, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoErrors, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListErrors, ReplacePriceListRequest, ReplacePriceListResponses, ReplyDraft, ReportAppointment, ReportClinic, ReportData, ReportOwner, ReportPet, ReportRecord, ReportVet, RetentionResponse, RevenueSummary, RiskFallback, RiskLevel, Role, SandboxEvent, SandboxEventList, SandboxEventStatus, SaveDemoTutorialBody, SaveDemoTutorialData, SaveDemoTutorialErrors, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, ScenarioProgress, SearchMedicationsData, SearchMedicationsErrors, SearchMedicationsResponses, SelectCampaignAudienceBody, SelectCampaignAudienceData, SelectCampaignAudienceErrors, SelectCampaignAudienceResponses, SendCampaignData, SendCampaignErrors, SendCampaignRequest, SendCampaignResponses, SendCampaignTestData, SendCampaignTestErrors, SendCampaignTestResponses, SendImageData, SendImageErrors, SendImageResponses, SendMessageBody, SendMessageData, SendMessageErrors, SendMessageResponses, Session, ShortText, SignUpClinicBody, SignUpClinicData, SignUpClinicErrors, SignUpClinicResponses, Slot, SpeciesMix, SpeciesShare, StaffDetail, StaffMember, StaffRole, StartConversationBody, StartConversationData, StartConversationErrors, StartConversationResponses, StartDemoBody, StartDemoData, StartDemoErrors, StartDemoResponses, StatsRates, StatusCounts, StructureNotesBody, StructureVisitNotesData, StructureVisitNotesErrors, StructureVisitNotesResponses, SuggestedAction, SuggestedAppointment, SuggestQuickRepliesData, SuggestQuickRepliesErrors, SuggestQuickRepliesResponses, SwitchDemoRoleBody, SwitchDemoRoleData, SwitchDemoRoleErrors, SwitchDemoRoleResponses, SwitchRoleBody, SwitchRoleData, SwitchRoleErrors, SwitchRoleResponses, Synopsis, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, TemplateSection, TestSendResult, TimelinePoint, Tone, ToolCall, ToolErrorResult, ToolResult, TutorialProgress, TutorialState, UnreadConversationCount, UnreadNotificationCount, UpdateCampaignData, UpdateCampaignErrors, UpdateCampaignRequest, UpdateCampaignResponses, UpdateClinicBody, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateConversationBody, UpdateConversationData, UpdateConversationErrors, UpdateConversationResponses, UpdateKnowledgeArticleBody, UpdateKnowledgeArticleData, UpdateKnowledgeArticleErrors, UpdateKnowledgeArticleResponses, UpdateMeBody, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdatePetBody, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdateStaffMemberBody, UpdateStaffMemberData, UpdateStaffMemberErrors, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses, Urgency, UserContact, VaccinationCandidate, VaccinationData, VetCount, VisitCandidate, VisitData, VisitMedication, VisitMinutesResult, VisitPrep, VisitReasons, VisitReasonShare, VoidInvoiceData, VoidInvoiceErrors, VoidInvoiceResponses, WeekAppointments, WeekCountsOut, WeekdayAverageOut, WeekdayCount, WeeklyAnomaliesResponse, WeeklyFindingOut, WeightCandidate, WeightData, WeightPointOut, WeightTrendDirection, WeightTrendResponse, WeightVerdict, WrittenBy } from '../types.gen';
+import type { ActivateAccountBody, ActivateAccountData, ActivateAccountErrors, ActivateAccountResponses, AddAdministratorBody, AddAdministratorData, AddAdministratorErrors, AddAdministratorResponses, AddClientBody, AddClientData, AddClientErrors, AddClientResponses, AddInvoiceLineData, AddInvoiceLineErrors, AddInvoiceLineRequest, AddInvoiceLineResponses, AdminClinic, Administrator, AllergyCandidate, AllergyData, AllergyRecord, AllergyRecordBody, AllergySeverity, AnalyticsDashboard, AnalyticsFinding, AnalyticsInsights, AnalyticsPeriod, AnomalyDirection, AnomalyMetric, Appointment, AppointmentBrief, AppointmentNotification, AppointmentNotificationData, AppointmentRisk, AppointmentStatus, ArchivePetData, ArchivePetErrors, ArchivePetResponses, ArchivePetResult, AskAssistantBody, AskAssistantData, AskAssistantErrors, AskAssistantResponses, AskClinicDataBody, AskClinicDataData, AskClinicDataErrors, AskClinicDataResponses, AssistantAnswer, AssistantConversation, AssistantMessage, AssistantMessageRole, AssistantThread, AudienceFilter, AudiencePreview, AudiencePreviewRequest, AudienceSample, Availability, BodyExtractRecords, BodyReplaceLetterheadLogo, BodyUploadFile, Briefing, BriefingFact, BriefingItem, BucketUnit, BusiestTimes, BusyCell, CampaignDraft, CampaignDraftAudience, CampaignListResponse, CampaignNotification, CampaignNotificationData, CampaignResponse, CampaignStats, CampaignStatus, CampaignSummary, CancelAppointmentBody, CancelAppointmentData, CancelAppointmentErrors, CancelAppointmentResponses, CancelCampaignData, CancelCampaignErrors, CancelCampaignResponses, ChangePasswordBody, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ChannelsBody, ChannelsResponse, Citation, Client, ClientInvite, Clinic, ClinicCount, ClinicDataAnswer, CompleteAppointmentData, CompleteAppointmentErrors, CompleteAppointmentResponses, ConfirmAppointmentData, ConfirmAppointmentErrors, ConfirmAppointmentResponses, Conversation, ConversationDetail, ConversationStatus, ConversationTriage, CountBucket, CountByClinicResult, CountByVetResult, CountResult, CreateAppointmentBody, CreateAppointmentData, CreateAppointmentErrors, CreateAppointmentResponses, CreateCampaignData, CreateCampaignErrors, CreateCampaignRequest, CreateCampaignResponses, CreateClientInviteData, CreateClientInviteErrors, CreateClientInviteResponses, CreateClinicBody, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateKnowledgeArticleBody, CreateKnowledgeArticleData, CreateKnowledgeArticleErrors, CreateKnowledgeArticleResponses, CreatePatientBody, CreatePatientData, CreatePatientErrors, CreatePatientResponses, CreatePetBody, CreatePetData, CreatePetErrors, CreatePetResponses, CreateRecordBody, CreateRecordData, CreateRecordErrors, CreateRecordResponses, CreateStaffMemberBody, CreateStaffMemberData, CreateStaffMemberErrors, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CurrencyTotals, DailyCountOut, DateOrder, DayHours, DeactivateClinicData, DeactivateClinicErrors, DeactivateClinicResponses, DeactivateClinicResult, DeactivateStaffMemberData, DeactivateStaffMemberErrors, DeactivateStaffMemberResponses, DeactivateStaffMemberResult, DeleteAssistantConversationData, DeleteAssistantConversationErrors, DeleteFileData, DeleteFileErrors, DeleteLetterheadLogoData, DeleteLetterheadLogoErrors, DeleteTemplateData, DeleteTemplateErrors, DeliveryClickRequest, DemoAccount, DemoAccountList, DemoAccountPortal, DemoConfig, DemoRole, DemoSession, DicomSummary, DraftCampaignBody, DraftCampaignData, DraftCampaignErrors, DraftCampaignResponses, DraftConversationReplyData, DraftConversationReplyErrors, DraftConversationReplyResponses, DraftHomeCareData, DraftHomeCareErrors, DraftHomeCareResponses, DraftKnowledgeArticleBody, DraftKnowledgeArticleData, DraftKnowledgeArticleErrors, DraftKnowledgeArticleResponses, DueVaccination, EmailStats, EndDemoErrors, EndDemoResponses, ExtractedAllergy, ExtractedImaging, ExtractedLab, ExtractedMedication, ExtractedNote, ExtractedProcedure, ExtractedVaccination, ExtractedVisit, ExtractedWeight, ExtractRecordsData, ExtractRecordsErrors, ExtractRecordsResponses, ExtractResponse, Factor, FieldError, FileKind, FileResponse, FileUpload, ForecastDayOut, ForecastResponse, GetAnalyticsDashboardData, GetAnalyticsDashboardErrors, GetAnalyticsDashboardResponses, GetAnalyticsInsightsData, GetAnalyticsInsightsErrors, GetAnalyticsInsightsResponses, GetAppointmentBriefData, GetAppointmentBriefErrors, GetAppointmentBriefResponses, GetAppointmentData, GetAppointmentErrors, GetAppointmentPrepData, GetAppointmentPrepErrors, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisData, GetAppointmentSynopsisErrors, GetAppointmentSynopsisResponses, GetAssistantConversationData, GetAssistantConversationErrors, GetAssistantConversationResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetCampaignData, GetCampaignErrors, GetCampaignResponses, GetCampaignStatsData, GetCampaignStatsErrors, GetCampaignStatsResponses, GetClinicBriefingData, GetClinicBriefingErrors, GetClinicBriefingResponses, GetClinicData, GetClinicErrors, GetClinicForecastData, GetClinicForecastErrors, GetClinicForecastResponses, GetClinicNoShowStatsData, GetClinicNoShowStatsErrors, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionData, GetClinicRetentionErrors, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesData, GetClinicWeeklyAnomaliesErrors, GetClinicWeeklyAnomaliesResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetDemoConfigResponse, GetDemoScenarioProgressErrors, GetDemoScenarioProgressResponses, GetDemoSessionErrors, GetDemoSessionResponses, GetFileContentData, GetFileContentErrors, GetFileContentResponses, GetFilePreviewData, GetFilePreviewErrors, GetFilePreviewResponses, GetFileThumbnailData, GetFileThumbnailErrors, GetFileThumbnailResponses, GetInvoiceData, GetInvoiceErrors, GetInvoicePdfData, GetInvoicePdfErrors, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadData, GetLetterheadErrors, GetLetterheadLogoData, GetLetterheadLogoErrors, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeErrors, GetMeResponses, GetMessageAttachmentData, GetMessageAttachmentErrors, GetMessageAttachmentResponses, GetMetaResponse, GetModelMetadataErrors, GetModelMetadataResponses, GetPatientData, GetPatientErrors, GetPatientPhotoData, GetPatientPhotoErrors, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisData, GetPatientSynopsisErrors, GetPatientSynopsisResponses, GetPetData, GetPetErrors, GetPetPhotoData, GetPetPhotoErrors, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendData, GetPetWeightTrendErrors, GetPetWeightTrendResponses, GetPriceListData, GetPriceListErrors, GetPriceListResponses, GetRecordData, GetRecordErrors, GetRecordExplanationData, GetRecordExplanationErrors, GetRecordExplanationResponses, GetRecordResponses, GetRevenueSummaryData, GetRevenueSummaryErrors, GetRevenueSummaryResponses, GetUnreadConversationCountErrors, GetUnreadConversationCountResponses, GetUnreadNotificationCountErrors, GetUnreadNotificationCountResponses, GetVisitReportPdfData, GetVisitReportPdfErrors, GetVisitReportPdfResponses, HomeCareDraft, HourCount, HourCycle, ImagingCandidate, ImagingData, ImagingModality, ImagingRecord, ImagingRecordBody, InAppStats, InvoiceDetailResponse, InvoiceLineResponse, InvoiceNotification, InvoiceNotificationData, InvoicePageResponse, InvoiceStatus, InvoiceSummaryResponse, IssueInvoiceData, IssueInvoiceErrors, IssueInvoiceResponses, KnowledgeArticle, KnowledgeArticleDraft, Kpi, KpiId, KpiUnit, LabCandidate, LabData, LabFlag, LabRecord, LabRecordBody, LapsedClientOut, LastWeight, LetterheadBody, LetterheadResponse, LinkStats, ListAdministratorsErrors, ListAdministratorsResponses, ListAllClinicsErrors, ListAllClinicsResponses, ListAppointmentFilesData, ListAppointmentFilesErrors, ListAppointmentFilesResponses, ListAppointmentRisksData, ListAppointmentRisksErrors, ListAppointmentRisksResponses, ListAppointmentsData, ListAppointmentsErrors, ListAppointmentsResponses, ListAssistantConversationsData, ListAssistantConversationsErrors, ListAssistantConversationsResponses, ListCampaignsData, ListCampaignsErrors, ListCampaignsResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListClinicStaffData, ListClinicStaffErrors, ListClinicStaffResponses, ListClinicTeamData, ListClinicTeamErrors, ListClinicTeamResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListDemoAccountsResponse, ListDemoEventsErrors, ListDemoEventsResponses, ListInvoicesData, ListInvoicesErrors, ListInvoicesResponses, ListKnowledgeArticlesErrors, ListKnowledgeArticlesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPatientsData, ListPatientsErrors, ListPatientsResponses, ListPetFilesData, ListPetFilesErrors, ListPetFilesResponses, ListPetRecordsData, ListPetRecordsErrors, ListPetRecordsResponses, ListPetsErrors, ListPetsResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, LogInBody, LogInData, LogInErrors, LogInResponses, LogOutResponse, LogoutResult, MarkAllNotificationsReadErrors, MarkAllNotificationsReadResponses, MarkAllReadResult, MarkAppointmentNoShowData, MarkAppointmentNoShowErrors, MarkAppointmentNoShowResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, Me, Medication, MedicationCandidate, MedicationData, MedicationRecord, MedicationRecordBody, Message, MessageAttachment, MessageAuthor, MessageNotification, MessageNotificationData, Meta, ModelResponse, MonthlyRevenue, NewPatients, NonEmptyText, NoShowRateResult, NoShowRiskNotification, NoShowRiskNotificationData, NoShowStatsResponse, NoShowWeek, NoteCandidate, NoteData, NoteFormat, NoteRecord, NoteRecordBody, Notification, NotificationPage, OpeningHours, Patient, PatientOwner, PayInvoiceData, PayInvoiceErrors, PayInvoiceRequest, PayInvoiceResponses, PaymentResponse, PeopleCounts, PersonRef, Pet, PetRecord, PetRef, PetSex, PetSpecies, Portal, Preferences, PreferencesPatch, PreviewAudienceData, PreviewAudienceErrors, PreviewAudienceResponses, PreviewCampaignAudienceData, PreviewCampaignAudienceErrors, PreviewCampaignAudienceResponses, PreviewTemplatePdfData, PreviewTemplatePdfErrors, PreviewTemplatePdfResponses, PriceListItemDto, PriceListResponse, ProblemDetails, ProcedureCandidate, ProcedureData, ProcedureRecord, ProcedureRecordBody, QuickReplies, RateBucketOut, RecordCandidate, RecordDeliveryClickData, RecordDeliveryClickErrors, RecordExplanation, RecordKind, RecordNotification, RecordNotificationData, RefinedNotes, RefineNotesBody, RefineNotesData, RefineNotesErrors, RefineNotesResponses, RefreshSessionErrors, RefreshSessionResponses, RegisterOwnerBody, RegisterOwnerData, RegisterOwnerErrors, RegisterOwnerResponses, RemoveAdministratorData, RemoveAdministratorErrors, RemoveAdministratorResponses, RemoveInvoiceLineData, RemoveInvoiceLineErrors, RemoveInvoiceLineResponses, RemovePetPhotoData, RemovePetPhotoErrors, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoErrors, ReplaceLetterheadLogoResponses, ReplacePatientPhotoData, ReplacePatientPhotoErrors, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoErrors, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListErrors, ReplacePriceListRequest, ReplacePriceListResponses, ReplyDraft, RetentionResponse, RevenueSummary, RiskFallback, RiskLevel, Role, SandboxEvent, SandboxEventList, SandboxEventStatus, SaveDemoTutorialBody, SaveDemoTutorialData, SaveDemoTutorialErrors, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadErrors, SaveLetterheadResponses, ScenarioProgress, SearchMedicationsData, SearchMedicationsErrors, SearchMedicationsResponses, SendCampaignData, SendCampaignErrors, SendCampaignRequest, SendCampaignResponses, SendCampaignTestData, SendCampaignTestErrors, SendCampaignTestResponses, SendImageData, SendImageErrors, SendImageResponses, SendMessageBody, SendMessageData, SendMessageErrors, SendMessageResponses, Session, ShortText, SignUpClinicBody, SignUpClinicData, SignUpClinicErrors, SignUpClinicResponses, Slot, SpeciesMix, SpeciesShare, StaffDetail, StaffMember, StaffRole, StartConversationBody, StartConversationData, StartConversationErrors, StartConversationResponses, StartDemoBody, StartDemoData, StartDemoErrors, StartDemoResponses, StatsRates, StatusCounts, StructureNotesBody, StructureVisitNotesData, StructureVisitNotesErrors, StructureVisitNotesResponses, SuggestedAction, SuggestedAppointment, SuggestQuickRepliesData, SuggestQuickRepliesErrors, SuggestQuickRepliesResponses, SwitchDemoRoleBody, SwitchDemoRoleData, SwitchDemoRoleErrors, SwitchDemoRoleResponses, SwitchRoleBody, SwitchRoleData, SwitchRoleErrors, SwitchRoleResponses, Synopsis, TemplateBody, TemplateKind, TemplatePatch, TemplateResponse, TemplateSection, TestSendResult, TimelinePoint, Tone, ToolCall, ToolErrorResult, ToolResult, TutorialProgress, TutorialState, UnreadConversationCount, UnreadNotificationCount, UpdateCampaignData, UpdateCampaignErrors, UpdateCampaignRequest, UpdateCampaignResponses, UpdateClinicBody, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateConversationBody, UpdateConversationData, UpdateConversationErrors, UpdateConversationResponses, UpdateKnowledgeArticleBody, UpdateKnowledgeArticleData, UpdateKnowledgeArticleErrors, UpdateKnowledgeArticleResponses, UpdateMeBody, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdatePetBody, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdateStaffMemberBody, UpdateStaffMemberData, UpdateStaffMemberErrors, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses, UploaderRole, UploadFileData, UploadFileErrors, UploadFileResponses, Urgency, VaccinationCandidate, VaccinationData, VaccinationRecord, VaccinationRecordBody, VetCount, VisitCandidate, VisitData, VisitMedication, VisitMinutesResult, VisitPrep, VisitReasons, VisitReasonShare, VisitRecord, VisitRecordBody, VoidInvoiceData, VoidInvoiceErrors, VoidInvoiceResponses, WeekAppointments, WeekCountsOut, WeekdayAverageOut, WeekdayCount, WeeklyAnomaliesResponse, WeeklyFindingOut, WeightAnomalyNotification, WeightAnomalyNotificationData, WeightCandidate, WeightData, WeightPointOut, WeightRecord, WeightRecordBody, WeightTrendDirection, WeightTrendResponse, WeightVerdict, WrittenBy } from '../types.gen';
 
 export type Options = {
     faker?: Faker;
@@ -74,6 +74,31 @@ export const fakeAllergyData = (options?: Options): AllergyData => {
     };
 };
 
+export const fakeAllergyRecord = (options?: Options): AllergyRecord => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        petId: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        authorUserId: f.string.uuid(),
+        kind: 'allergy',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeAllergyData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeAllergyRecordBody = (options?: Options): AllergyRecordBody => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'allergy',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeAllergyData(options)
+    };
+};
+
 export const fakeAnalyticsPeriod = (options?: Options): AnalyticsPeriod => {
     const f = options?.faker ?? faker;
     return f.helpers.arrayElement([
@@ -81,6 +106,35 @@ export const fakeAnalyticsPeriod = (options?: Options): AnalyticsPeriod => {
         '90d',
         '12m'
     ]);
+};
+
+export const fakeAppointmentNotificationData = (options?: Options): AppointmentNotificationData => {
+    const f = options?.faker ?? faker;
+    return {
+        petId: f.string.uuid(),
+        appointmentId: f.string.uuid()
+    };
+};
+
+export const fakeAppointmentNotification = (options?: Options): AppointmentNotification => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        recipientUserId: f.string.uuid(),
+        kind: f.helpers.arrayElement([
+            'appointment.requested',
+            'appointment.confirmed',
+            'appointment.cancelled',
+            'appointment.completed',
+            'appointment.reminder'
+        ]),
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        data: fakeAppointmentNotificationData(options),
+        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        createdAt: f.date.recent().toISOString()
+    };
 };
 
 export const fakeAppointmentStatus = (options?: Options): AppointmentStatus => {
@@ -141,21 +195,29 @@ export const fakeBusyCell = (options?: Options): BusyCell => {
     };
 };
 
-export const fakeCampaignRecipient = (options?: Options): CampaignRecipient => {
+export const fakeCampaignNotificationData = (options?: Options): CampaignNotificationData => {
     const f = options?.faker ?? faker;
     return {
-        userId: f.string.uuid(),
-        ownerId: f.string.uuid(),
-        email: f.internet.email(),
-        displayName: f.string.sample()
+        deliveryId: f.string.uuid(),
+        campaignId: f.string.uuid(),
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        link: f.datatype.boolean() ? f.string.sample() : null
     };
 };
 
-export const fakeCampaignAudience = (options?: Options): CampaignAudience => {
+export const fakeCampaignNotification = (options?: Options): CampaignNotification => {
     const f = options?.faker ?? faker;
     return {
-        clinicName: f.string.sample(),
-        recipients: f.helpers.multiple(() => fakeCampaignRecipient(options))
+        id: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        recipientUserId: f.string.uuid(),
+        kind: 'campaign.message',
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        data: fakeCampaignNotificationData(options),
+        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        createdAt: f.date.recent().toISOString()
     };
 };
 
@@ -414,6 +476,54 @@ export const fakeImagingData = (options?: Options): ImagingData => {
     };
 };
 
+export const fakeImagingRecord = (options?: Options): ImagingRecord => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        petId: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        authorUserId: f.string.uuid(),
+        kind: 'imaging',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeImagingData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeImagingRecordBody = (options?: Options): ImagingRecordBody => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'imaging',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeImagingData(options)
+    };
+};
+
+export const fakeInvoiceNotificationData = (options?: Options): InvoiceNotificationData => {
+    const f = options?.faker ?? faker;
+    return {
+        invoiceId: f.string.uuid(),
+        petId: f.string.uuid()
+    };
+};
+
+export const fakeInvoiceNotification = (options?: Options): InvoiceNotification => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        recipientUserId: f.string.uuid(),
+        kind: 'invoice.issued',
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        data: fakeInvoiceNotificationData(options),
+        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
 export const fakeKnowledgeArticle = (options?: Options): KnowledgeArticle => {
     const f = options?.faker ?? faker;
     return {
@@ -492,6 +602,31 @@ export const fakeLabData = (options?: Options): LabData => {
     };
 };
 
+export const fakeLabRecord = (options?: Options): LabRecord => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        petId: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        authorUserId: f.string.uuid(),
+        kind: 'lab',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeLabData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeLabRecordBody = (options?: Options): LabRecordBody => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'lab',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeLabData(options)
+    };
+};
+
 export const fakeLogoutResult = (options?: Options): LogoutResult => ({
     ok: true
 });
@@ -528,6 +663,31 @@ export const fakeMedicationData = (options?: Options): MedicationData => {
     };
 };
 
+export const fakeMedicationRecord = (options?: Options): MedicationRecord => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        petId: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        authorUserId: f.string.uuid(),
+        kind: 'medication',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeMedicationData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeMedicationRecordBody = (options?: Options): MedicationRecordBody => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'medication',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeMedicationData(options)
+    };
+};
+
 export const fakeMessageAttachment = (options?: Options): MessageAttachment => {
     const f = options?.faker ?? faker;
     return {
@@ -557,6 +717,29 @@ export const fakeMessage = (options?: Options): Message => {
     };
 };
 
+export const fakeMessageNotificationData = (options?: Options): MessageNotificationData => {
+    const f = options?.faker ?? faker;
+    return {
+        conversationId: f.string.uuid(),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { petId: f.string.uuid() }
+    };
+};
+
+export const fakeMessageNotification = (options?: Options): MessageNotification => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        recipientUserId: f.string.uuid(),
+        kind: 'message.received',
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        data: fakeMessageNotificationData(options),
+        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
 export const fakeNewPatients = (options?: Options): NewPatients => {
     const f = options?.faker ?? faker;
     return {
@@ -571,6 +754,28 @@ export const fakeNoShowRateResult = (options?: Options): NoShowRateResult => {
         completed: f.number.int(),
         noShow: f.number.int(),
         rate: f.number.float()
+    };
+};
+
+export const fakeNoShowRiskNotificationData = (options?: Options): NoShowRiskNotificationData => {
+    const f = options?.faker ?? faker;
+    return {
+        appointmentId: f.string.uuid()
+    };
+};
+
+export const fakeNoShowRiskNotification = (options?: Options): NoShowRiskNotification => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        recipientUserId: f.string.uuid(),
+        kind: 'insight.no_show_risk',
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        data: fakeNoShowRiskNotificationData(options),
+        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        createdAt: f.date.recent().toISOString()
     };
 };
 
@@ -597,60 +802,28 @@ export const fakeNoteFormat = (options?: Options): NoteFormat => {
     return f.helpers.arrayElement(['prose', 'soap']);
 };
 
-export const fakeNotificationData = (options?: Options): NotificationData => {
-    const f = options?.faker ?? faker;
-    return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { petId: f.string.uuid() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { appointmentId: f.string.uuid() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { recordId: f.string.uuid() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { invoiceId: f.string.uuid() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { conversationId: f.string.uuid() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { deliveryId: f.string.uuid() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { campaignId: f.string.uuid() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { title: f.lorem.words() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { body: f.string.sample() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { link: f.datatype.boolean() ? f.string.sample() : null }
-    };
-};
-
-export const fakeNotificationKind = (options?: Options): NotificationKind => {
-    const f = options?.faker ?? faker;
-    return f.helpers.arrayElement([
-        'appointment.requested',
-        'appointment.confirmed',
-        'appointment.cancelled',
-        'appointment.completed',
-        'appointment.reminder',
-        'vaccination.due',
-        'record.created',
-        'invoice.issued',
-        'insight.weight_anomaly',
-        'insight.no_show_risk',
-        'message.received',
-        'campaign.message'
-    ]);
-};
-
-export const fakeNotification = (options?: Options): Notification => {
+export const fakeNoteRecord = (options?: Options): NoteRecord => {
     const f = options?.faker ?? faker;
     return {
         id: f.string.uuid(),
+        petId: f.string.uuid(),
         clinicId: f.string.uuid(),
-        recipientUserId: f.string.uuid(),
-        kind: fakeNotificationKind(options),
-        title: f.lorem.words(),
-        body: f.string.sample(),
-        data: fakeNotificationData(options),
-        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        authorUserId: f.string.uuid(),
+        kind: 'note',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeNoteData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
 };
 
-export const fakeNotificationPage = (options?: Options): NotificationPage => {
+export const fakeNoteRecordBody = (options?: Options): NoteRecordBody => {
     const f = options?.faker ?? faker;
     return {
-        items: f.helpers.multiple(() => fakeNotification(options)),
-        nextCursor: f.datatype.boolean() ? f.string.sample() : null
+        kind: 'note',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeNoteData(options)
     };
 };
 
@@ -760,16 +933,6 @@ export const fakePetSpecies = (options?: Options): PetSpecies => {
         'reptile',
         'other'
     ]);
-};
-
-export const fakeCampaignAudienceFilter = (options?: Options): CampaignAudienceFilter => {
-    const f = options?.faker ?? faker;
-    return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { species: f.helpers.multiple(() => fakePetSpecies(options), { count: { min: 0, max: 6 } }) },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { vaccinationDue: f.datatype.boolean() },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { noVisitForMonths: f.number.int({ min: 1, max: 120 }) },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { upcomingAppointment: f.datatype.boolean() }
-    };
 };
 
 export const fakeCampaignDraftAudience = (options?: Options): CampaignDraftAudience => {
@@ -900,6 +1063,31 @@ export const fakeProcedureData = (options?: Options): ProcedureData => {
     };
 };
 
+export const fakeProcedureRecord = (options?: Options): ProcedureRecord => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        petId: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        authorUserId: f.string.uuid(),
+        kind: 'procedure',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeProcedureData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeProcedureRecordBody = (options?: Options): ProcedureRecordBody => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'procedure',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeProcedureData(options)
+    };
+};
+
 export const fakeQuickReplies = (options?: Options): QuickReplies => {
     const f = options?.faker ?? faker;
     return {
@@ -938,6 +1126,29 @@ export const fakeMeta = (options?: Options): Meta => {
     };
 };
 
+export const fakeRecordNotificationData = (options?: Options): RecordNotificationData => {
+    const f = options?.faker ?? faker;
+    return {
+        petId: f.string.uuid(),
+        recordId: f.string.uuid()
+    };
+};
+
+export const fakeRecordNotification = (options?: Options): RecordNotification => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        recipientUserId: f.string.uuid(),
+        kind: f.helpers.arrayElement(['vaccination.due', 'record.created']),
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        data: fakeRecordNotificationData(options),
+        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
 export const fakeRefineNotesBody = (options?: Options): RefineNotesBody => {
     const f = options?.faker ?? faker;
     return {
@@ -968,60 +1179,6 @@ export const fakeReplyDraft = (options?: Options): ReplyDraft => {
     const f = options?.faker ?? faker;
     return {
         draft: f.string.sample()
-    };
-};
-
-export const fakeReportAppointment = (options?: Options): ReportAppointment => {
-    const f = options?.faker ?? faker;
-    return {
-        id: f.string.uuid(),
-        startsAt: f.date.recent().toISOString(),
-        endsAt: f.date.recent().toISOString(),
-        status: fakeAppointmentStatus(options),
-        reason: f.string.sample(),
-        triageNote: f.datatype.boolean() ? f.string.sample() : null
-    };
-};
-
-export const fakeReportClinic = (options?: Options): ReportClinic => {
-    const f = options?.faker ?? faker;
-    return {
-        id: f.string.uuid(),
-        name: f.string.sample(),
-        address: f.location.streetAddress(),
-        timezone: f.location.timeZone()
-    };
-};
-
-export const fakeReportOwner = (options?: Options): ReportOwner => {
-    const f = options?.faker ?? faker;
-    return {
-        id: f.string.uuid(),
-        userId: f.string.uuid(),
-        displayName: f.string.sample(),
-        email: f.internet.email(),
-        phone: f.phone.number()
-    };
-};
-
-export const fakeReportPet = (options?: Options): ReportPet => {
-    const f = options?.faker ?? faker;
-    return {
-        id: f.string.uuid(),
-        name: f.string.sample(),
-        species: f.string.sample(),
-        breed: f.datatype.boolean() ? f.string.sample() : null,
-        sex: f.string.sample(),
-        birthDate: f.datatype.boolean() ? f.date.recent().toISOString().slice(0, 10) : null,
-        microchip: f.datatype.boolean() ? f.string.sample() : null
-    };
-};
-
-export const fakeReportVet = (options?: Options): ReportVet => {
-    const f = options?.faker ?? faker;
-    return {
-        id: f.string.uuid(),
-        displayName: f.string.sample()
     };
 };
 
@@ -1083,14 +1240,6 @@ export const fakeScenarioProgress = (options?: Options): ScenarioProgress => {
     const f = options?.faker ?? faker;
     return !resolveCondition(options?.includeOptional ?? true, f) ? {} as {} : {
         additionalProp: f.datatype.boolean()
-    };
-};
-
-export const fakeSelectCampaignAudienceBody = (options?: Options): SelectCampaignAudienceBody => {
-    const f = options?.faker ?? faker;
-    return {
-        clinicId: f.string.uuid(),
-        filter: fakeCampaignAudienceFilter(options)
     };
 };
 
@@ -1510,25 +1659,36 @@ export const fakeAssistantThread = (options?: Options): AssistantThread => {
     };
 };
 
-export const fakeUserContact = (options?: Options): UserContact => {
-    const f = options?.faker ?? faker;
-    return {
-        userId: f.string.uuid(),
-        email: f.internet.email(),
-        displayName: f.string.sample(),
-        role: fakeRole(options),
-        clinicId: f.datatype.boolean() ? f.string.uuid() : null,
-        clinicName: f.datatype.boolean() ? f.string.sample() : null,
-        isManager: f.datatype.boolean(),
-        isActive: f.datatype.boolean()
-    };
-};
-
 export const fakeVaccinationData = (options?: Options): VaccinationData => {
     const f = options?.faker ?? faker;
     return {
         vaccine: f.string.alpha({ length: { min: 1, max: 120 } }),
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { nextDueAt: f.date.recent().toISOString().slice(0, 10) }
+    };
+};
+
+export const fakeVaccinationRecord = (options?: Options): VaccinationRecord => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        petId: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        authorUserId: f.string.uuid(),
+        kind: 'vaccination',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeVaccinationData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeVaccinationRecordBody = (options?: Options): VaccinationRecordBody => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'vaccination',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeVaccinationData(options)
     };
 };
 
@@ -1630,6 +1790,31 @@ export const fakeVisitReasons = (options?: Options): VisitReasons => {
     };
 };
 
+export const fakeVisitRecord = (options?: Options): VisitRecord => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        petId: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        authorUserId: f.string.uuid(),
+        kind: 'visit',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeVisitData(options),
+        summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        explainable: f.datatype.boolean(),
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeVisitRecordBody = (options?: Options): VisitRecordBody => {
+    const f = options?.faker ?? faker;
+    return {
+        kind: 'visit',
+        occurredAt: f.date.recent().toISOString(),
+        data: fakeVisitData(options)
+    };
+};
+
 export const fakeWeekAppointments = (options?: Options): WeekAppointments => {
     const f = options?.faker ?? faker;
     return {
@@ -1680,6 +1865,49 @@ export const fakeAnalyticsDashboard = (options?: Options): AnalyticsDashboard =>
     };
 };
 
+export const fakeWeightAnomalyNotificationData = (options?: Options): WeightAnomalyNotificationData => {
+    const f = options?.faker ?? faker;
+    return {
+        petId: f.string.uuid()
+    };
+};
+
+export const fakeWeightAnomalyNotification = (options?: Options): WeightAnomalyNotification => {
+    const f = options?.faker ?? faker;
+    return {
+        id: f.string.uuid(),
+        clinicId: f.string.uuid(),
+        recipientUserId: f.string.uuid(),
+        kind: 'insight.weight_anomaly',
+        title: f.lorem.words(),
+        body: f.string.sample(),
+        data: fakeWeightAnomalyNotificationData(options),
+        readAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
+        createdAt: f.date.recent().toISOString()
+    };
+};
+
+export const fakeNotification = (options?: Options): Notification => {
+    const f = options?.faker ?? faker;
+    return f.helpers.arrayElement([
+        fakeAppointmentNotification(options),
+        fakeRecordNotification(options),
+        fakeInvoiceNotification(options),
+        fakeWeightAnomalyNotification(options),
+        fakeNoShowRiskNotification(options),
+        fakeMessageNotification(options),
+        fakeCampaignNotification(options)
+    ]) as any;
+};
+
+export const fakeNotificationPage = (options?: Options): NotificationPage => {
+    const f = options?.faker ?? faker;
+    return {
+        items: f.helpers.multiple(() => fakeNotification(options)),
+        nextCursor: f.datatype.boolean() ? f.string.sample() : null
+    };
+};
+
 export const fakeWeightData = (options?: Options): WeightData => {
     const f = options?.faker ?? faker;
     return {
@@ -1687,66 +1915,59 @@ export const fakeWeightData = (options?: Options): WeightData => {
     };
 };
 
-export const fakeRecordData = (options?: Options): RecordData => {
-    const f = options?.faker ?? faker;
-    return f.helpers.arrayElement([
-        fakeWeightData(options),
-        fakeVaccinationData(options),
-        fakeMedicationData(options),
-        fakeVisitData(options),
-        fakeNoteData(options),
-        fakeLabData(options),
-        fakeImagingData(options),
-        fakeProcedureData(options),
-        fakeAllergyData(options)
-    ]) as any;
-};
-
-export const fakeCreateRecordBody = (options?: Options): CreateRecordBody => {
-    const f = options?.faker ?? faker;
-    return {
-        kind: fakeRecordKind(options),
-        occurredAt: f.date.recent().toISOString(),
-        data: fakeRecordData(options)
-    };
-};
-
-export const fakePetRecord = (options?: Options): PetRecord => {
+export const fakeWeightRecord = (options?: Options): WeightRecord => {
     const f = options?.faker ?? faker;
     return {
         id: f.string.uuid(),
         petId: f.string.uuid(),
         clinicId: f.string.uuid(),
         authorUserId: f.string.uuid(),
-        kind: fakeRecordKind(options),
+        kind: 'weight',
         occurredAt: f.date.recent().toISOString(),
-        data: fakeRecordData(options),
+        data: fakeWeightData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
 };
 
-export const fakeReportRecord = (options?: Options): ReportRecord => {
+export const fakePetRecord = (options?: Options): PetRecord => {
+    const f = options?.faker ?? faker;
+    return f.helpers.arrayElement([
+        fakeWeightRecord(options),
+        fakeVaccinationRecord(options),
+        fakeMedicationRecord(options),
+        fakeVisitRecord(options),
+        fakeNoteRecord(options),
+        fakeLabRecord(options),
+        fakeImagingRecord(options),
+        fakeProcedureRecord(options),
+        fakeAllergyRecord(options)
+    ]) as any;
+};
+
+export const fakeWeightRecordBody = (options?: Options): WeightRecordBody => {
     const f = options?.faker ?? faker;
     return {
-        kind: fakeRecordKind(options),
+        kind: 'weight',
         occurredAt: f.date.recent().toISOString(),
-        data: fakeRecordData(options),
-        summary: f.datatype.boolean() ? f.lorem.sentence() : null
+        data: fakeWeightData(options)
     };
 };
 
-export const fakeReportData = (options?: Options): ReportData => {
+export const fakeCreateRecordBody = (options?: Options): CreateRecordBody => {
     const f = options?.faker ?? faker;
-    return {
-        appointment: fakeReportAppointment(options),
-        clinic: fakeReportClinic(options),
-        pet: fakeReportPet(options),
-        owner: fakeReportOwner(options),
-        vet: fakeReportVet(options),
-        records: f.helpers.multiple(() => fakeReportRecord(options))
-    };
+    return f.helpers.arrayElement([
+        fakeWeightRecordBody(options),
+        fakeVaccinationRecordBody(options),
+        fakeMedicationRecordBody(options),
+        fakeVisitRecordBody(options),
+        fakeNoteRecordBody(options),
+        fakeLabRecordBody(options),
+        fakeImagingRecordBody(options),
+        fakeProcedureRecordBody(options),
+        fakeAllergyRecordBody(options)
+    ]) as any;
 };
 
 export const fakeWeightTrendDirection = (options?: Options): WeightTrendDirection => {
@@ -3372,54 +3593,6 @@ export const fakeSuggestQuickRepliesResponse403 = (options?: Options): SuggestQu
 export const fakeSuggestQuickRepliesResponse404 = (options?: Options): SuggestQuickRepliesErrors[404] => fakeProblemDetails(options);
 
 export const fakeSuggestQuickRepliesResponse502 = (options?: Options): SuggestQuickRepliesErrors[502] => fakeProblemDetails(options);
-
-export const fakeSelectCampaignAudienceRequest = (options?: Options): Omit<SelectCampaignAudienceData, 'url'> => ({
-    body: fakeSelectCampaignAudienceBody(options)
-});
-
-export const fakeSelectCampaignAudienceResponse200 = (options?: Options): SelectCampaignAudienceResponses[200] => fakeCampaignAudience(options);
-
-export const fakeSelectCampaignAudienceResponse400 = (options?: Options): SelectCampaignAudienceErrors[400] => fakeProblemDetails(options);
-
-export const fakeSelectCampaignAudienceResponse401 = (options?: Options): SelectCampaignAudienceErrors[401] => fakeProblemDetails(options);
-
-export const fakeSelectCampaignAudienceResponse403 = (options?: Options): SelectCampaignAudienceErrors[403] => fakeProblemDetails(options);
-
-export const fakeSelectCampaignAudienceResponse404 = (options?: Options): SelectCampaignAudienceErrors[404] => fakeProblemDetails(options);
-
-export const fakeGetUserContactRequest = (options?: Options): Omit<GetUserContactData, 'url'> => {
-    const f = options?.faker ?? faker;
-    return {
-        path: {
-            id: f.string.uuid()
-        }
-    };
-};
-
-export const fakeGetUserContactResponse200 = (options?: Options): GetUserContactResponses[200] => fakeUserContact(options);
-
-export const fakeGetUserContactResponse401 = (options?: Options): GetUserContactErrors[401] => fakeProblemDetails(options);
-
-export const fakeGetUserContactResponse403 = (options?: Options): GetUserContactErrors[403] => fakeProblemDetails(options);
-
-export const fakeGetUserContactResponse404 = (options?: Options): GetUserContactErrors[404] => fakeProblemDetails(options);
-
-export const fakeGetReportDataRequest = (options?: Options): Omit<GetReportDataData, 'url'> => {
-    const f = options?.faker ?? faker;
-    return {
-        path: {
-            id: f.string.uuid()
-        }
-    };
-};
-
-export const fakeGetReportDataResponse200 = (options?: Options): GetReportDataResponses[200] => fakeReportData(options);
-
-export const fakeGetReportDataResponse401 = (options?: Options): GetReportDataErrors[401] => fakeProblemDetails(options);
-
-export const fakeGetReportDataResponse403 = (options?: Options): GetReportDataErrors[403] => fakeProblemDetails(options);
-
-export const fakeGetReportDataResponse404 = (options?: Options): GetReportDataErrors[404] => fakeProblemDetails(options);
 
 export const fakeListPetsResponse200 = (options?: Options): ListPetsResponses[200] => {
     const f = options?.faker ?? faker;

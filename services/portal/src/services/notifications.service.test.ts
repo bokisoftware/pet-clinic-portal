@@ -4,7 +4,7 @@ import { FakeClock } from '../../test/fakes/clock.js';
 import { FakeNotificationsRepository } from '../../test/fakes/notifications.repository.js';
 import { FakePublisher } from '../../test/fakes/publisher.js';
 import { ForbiddenError } from '../common/errors.js';
-import { NotificationsService } from './notifications.service.js';
+import { NotificationsService, type NotifyInput } from './notifications.service.js';
 
 const silent = pino({ level: 'silent' });
 
@@ -21,13 +21,15 @@ describe('NotificationsService', () => {
     service = new NotificationsService(repo, publisher, clock, silent);
   });
 
-  const input = (over: Partial<Parameters<NotificationsService['notify']>[0]> = {}) => ({
+  const input = (
+    over: Partial<Pick<NotifyInput, 'recipientUserId' | 'title' | 'dedupeKey'>> = {},
+  ): NotifyInput => ({
     clinicId: 'c1',
     recipientUserId: 'u1',
-    kind: 'appointment.requested' as const,
+    kind: 'appointment.requested',
     title: 'New booking',
     body: 'b',
-    data: { appointmentId: 'a1' },
+    data: { petId: 'p1', appointmentId: 'a1' },
     ...over,
   });
 
@@ -42,8 +44,13 @@ describe('NotificationsService', () => {
   });
 
   it('a duplicate dedupe key is a silent no-op: one row, no second push', async () => {
-    await service.notify(input({ kind: 'vaccination.due', dedupeKey: 'vaccination.due:r1' }));
-    const second = await service.notify(input({ kind: 'vaccination.due', dedupeKey: 'vaccination.due:r1' }));
+    const due = (): NotifyInput => ({
+      ...input({ dedupeKey: 'vaccination.due:r1' }),
+      kind: 'vaccination.due',
+      data: { petId: 'p1', recordId: 'r1' },
+    });
+    await service.notify(due());
+    const second = await service.notify(due());
     expect(second).toBeUndefined();
     expect(repo.rows).toHaveLength(1);
     expect(publisher.of('notification:new')).toHaveLength(1);

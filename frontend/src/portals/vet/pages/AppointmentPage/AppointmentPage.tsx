@@ -43,6 +43,7 @@ import {
   markAppointmentNoShowMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { tabsFor } from './AppointmentPage.helpers';
+import { vetPath } from '../../../../app/paths';
 
 export function AppointmentPage() {
   const { appointmentId: appointmentParam = '' } = useParams();
@@ -136,7 +137,7 @@ export function AppointmentPage() {
         <>
           <ObjectHeader
             testId="appointment-header"
-            back={{ to: '/clinic/schedule', label: 'Schedule', testId: 'back-to-schedule-link' }}
+            back={{ to: vetPath.schedule(), label: 'Schedule', testId: 'back-to-schedule-link' }}
             avatar={
               <PetAvatar
                 className="avatar"
@@ -174,7 +175,7 @@ export function AppointmentPage() {
                 <Button
                   variant="outlined"
                   component={RouterLink}
-                  to={`/clinic/patients/${a.petId}`}
+                  to={vetPath.patient(a.petId)}
                   data-testid="patient-link"
                 >
                   Open patient

@@ -11,6 +11,7 @@ import { ConfirmDialog } from '../../../../../components/ConfirmDialog';
 import { useMutation } from '@tanstack/react-query';
 import { deactivateClinicMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './ClinicActions.types';
+import { ownerPath } from '../../../../../app/paths';
 
 export function ClinicActions({ clinic }: Props) {
   const deactivate = useMutation(deactivateClinicMutation());
@@ -21,7 +22,7 @@ export function ClinicActions({ clinic }: Props) {
     <Stack direction="row" className="clinic-actions">
       <Button
         variant="outlined"
-        href={`/portal/${clinic.slug}`}
+        href={ownerPath.login(clinic.slug)}
         target="_blank"
         rel="noopener"
         endIcon={<OpenInNewIcon fontSize="small" />}

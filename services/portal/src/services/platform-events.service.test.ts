@@ -277,7 +277,7 @@ describe('PlatformEventsService', () => {
     expect(
       await service.handle(envelope('petportal.campaign.message.v1', campaignMessage({ link: null }))),
     ).toBe('handled');
-    expect(notifications.repo.rows[0]?.data.link).toBeNull();
+    expect(notifications.repo.rows[0]).toMatchObject({ kind: 'campaign.message', data: { link: null } });
   });
 
   it('skips campaign messages for unknown or inactive users, stale or malformed ones, and sent summaries', async () => {

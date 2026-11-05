@@ -1,6 +1,6 @@
 import type { Patient } from '../../../../api/generated';
-import { toShortId } from '../../../../lib/ids';
+import { vetPath } from '../../../../app/paths';
 
 export function patientHref(row: Patient): string {
-  return `/clinic/patients/${toShortId(row.pet.id)}`;
+  return vetPath.patient(row.pet.id);
 }

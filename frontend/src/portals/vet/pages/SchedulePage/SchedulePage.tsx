@@ -19,7 +19,6 @@ import { useAuth } from '../../../../auth/useAuth';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
-import { toShortId } from '../../../../lib/ids';
 import { VetBookingDialog } from '../../components/VetBookingDialog';
 import { AgendaList } from './AgendaList';
 import type { Scope, View } from './calendar.types';
@@ -34,6 +33,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { appointmentRisksQuery } from '../../lib/queries';
 import { shiftDays, windowFor, rangeLabel, dayTitle, isOpen } from './SchedulePage.helpers';
+import { vetPath } from '../../../../app/paths';
 
 export function SchedulePage() {
   const phone = usePhone();
@@ -153,7 +153,7 @@ export function SchedulePage() {
         open={booking}
         date={date}
         onClose={() => setBooking(false)}
-        onBooked={(appointment) => void navigate(`/clinic/appointments/${toShortId(appointment.id)}`)}
+        onBooked={(appointment) => void navigate(vetPath.appointment(appointment.id))}
       />
       <Stack direction="row" className="navigation">
         <Button

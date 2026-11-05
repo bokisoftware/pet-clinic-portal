@@ -23,6 +23,7 @@ import {
 import type { ArticleStatusProps } from './KnowledgePage.types';
 import { STATUS_OPTIONS } from './KnowledgePage.constants';
 import { articleHref, speciesText } from './KnowledgePage.helpers';
+import { adminPath } from '../../../../app/paths';
 
 function ArticleStatus({ article }: ArticleStatusProps) {
   return (
@@ -115,7 +116,7 @@ export function KnowledgePage() {
         actions={
           <Button
             component={RouterLink}
-            to="/admin/knowledge/new"
+            to={adminPath.newArticle()}
             variant="contained"
             startIcon={<AddIcon />}
             data-testid="create-article-button"

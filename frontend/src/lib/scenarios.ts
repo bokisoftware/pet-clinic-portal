@@ -1,4 +1,5 @@
 import type { ScenarioStep, Scenario, RouteTick } from './scenarios.types';
+import { MOUNT, ownerPath } from '../app/paths';
 
 export const SCENARIOS: Scenario[] = [
   {
@@ -77,7 +78,7 @@ export const SCENARIOS: Scenario[] = [
 ];
 
 export function scenarioHref(step: ScenarioStep, clinicSlug: string): string {
-  return step.role === 'vet' ? `/clinic/${step.path}` : `/portal/${clinicSlug}/${step.path}`;
+  return step.role === 'vet' ? `${MOUNT.vet}/${step.path}` : `${ownerPath.login(clinicSlug)}/${step.path}`;
 }
 
 const ROUTE_TICKS: RouteTick[] = [

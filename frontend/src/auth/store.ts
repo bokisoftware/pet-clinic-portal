@@ -1,6 +1,7 @@
 import type { Me, Role } from '../api/generated';
 import { setRegional } from '../lib/regional';
 import type { AuthState } from './store.types';
+import { MOUNT, PUBLIC, adminPath, ownerPath, vetPath } from '../app/paths';
 
 let state: AuthState = { status: 'loading', accessToken: null, user: null };
 let logoutGeneration = 0;
@@ -51,19 +52,19 @@ export function sessionGeneration(): number {
 }
 
 export function homeFor(user: Me): string {
-  if (user.role === 'admin') return '/admin/clinics';
-  if (user.role === 'vet') return '/clinic/today';
-  return `/portal/${user.clinicSlug}/home`;
+  if (user.role === 'admin') return adminPath.clinics();
+  if (user.role === 'vet') return vetPath.today();
+  return ownerPath.home(user.clinicSlug ?? '');
 }
 
 export function loginFor(role: Role, clinicSlug: string | null): string {
-  if (role === 'admin') return '/admin/login';
-  if (role === 'vet') return '/';
-  return `/portal/${clinicSlug}`;
+  if (role === 'admin') return PUBLIC.adminLogin;
+  if (role === 'vet') return PUBLIC.clinicLogin;
+  return ownerPath.login(clinicSlug ?? '');
 }
 
 export function portalBase(user: Me): string {
-  if (user.role === 'admin') return '/admin';
-  if (user.role === 'vet') return '/clinic';
-  return `/portal/${user.clinicSlug}`;
+  if (user.role === 'admin') return MOUNT.admin;
+  if (user.role === 'vet') return MOUNT.vet;
+  return ownerPath.login(user.clinicSlug ?? '');
 }

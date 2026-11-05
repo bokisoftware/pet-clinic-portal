@@ -21,6 +21,8 @@ import { TeamTab } from './TeamTab';
 import { useQuery } from '@tanstack/react-query';
 import { listAllClinicsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS } from './ClinicDetailPage.constants';
+import { adminPath } from '../../../../app/paths';
+import { ownerPath } from '../../../../app/paths';
 
 function factsOf(clinic: Clinic): ObjectFact[] {
   const today = clinic.openingHours[todayKey(clinic.timezone)];
@@ -28,7 +30,12 @@ function factsOf(clinic: Clinic): ObjectFact[] {
     {
       label: 'Portal',
       value: (
-        <Link href={`/portal/${clinic.slug}`} target="_blank" rel="noopener" data-testid="clinic-portal-link">
+        <Link
+          href={ownerPath.login(clinic.slug)}
+          target="_blank"
+          rel="noopener"
+          data-testid="clinic-portal-link"
+        >
           /portal/{clinic.slug}
         </Link>
       ),
@@ -58,8 +65,8 @@ export function ClinicDetailPage() {
           <ObjectHeader
             back={
               clinic.demoSandbox
-                ? { to: '/admin/clinics?view=demo', label: 'Demo clinics', testId: 'back-to-clinics-link' }
-                : { to: '/admin/clinics', label: 'Clinics', testId: 'back-to-clinics-link' }
+                ? { to: adminPath.clinics('demo'), label: 'Demo clinics', testId: 'back-to-clinics-link' }
+                : { to: adminPath.clinics(), label: 'Clinics', testId: 'back-to-clinics-link' }
             }
             title={
               <Box component="span" data-testid="clinic-name">

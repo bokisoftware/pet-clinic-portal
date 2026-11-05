@@ -43,6 +43,28 @@ export type AllergyData = {
     severity: AllergySeverity;
 };
 
+export type AllergyRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'allergy';
+    occurredAt: string;
+    data: AllergyData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type AllergyRecordBody = {
+    kind: 'allergy';
+    occurredAt: string;
+    data: AllergyData;
+};
+
 export const AllergySeverity = {
     MILD: 'mild',
     MODERATE: 'moderate',
@@ -131,6 +153,23 @@ export type AppointmentBrief = {
     lastRecords: Array<PetRecord>;
     dueVaccinations: Array<DueVaccination>;
     lastWeight: LastWeight | null;
+};
+
+export type AppointmentNotification = {
+    id: string;
+    clinicId: string;
+    recipientUserId: string;
+    kind: 'appointment.requested' | 'appointment.confirmed' | 'appointment.cancelled' | 'appointment.completed' | 'appointment.reminder';
+    title: string;
+    body: string;
+    data: AppointmentNotificationData;
+    readAt: string | null;
+    createdAt: string;
+};
+
+export type AppointmentNotificationData = {
+    petId: string;
+    appointmentId: string;
 };
 
 export const AppointmentStatus = {
@@ -243,18 +282,6 @@ export type BusyCell = {
     count: number;
 };
 
-export type CampaignAudience = {
-    clinicName: string;
-    recipients: Array<CampaignRecipient>;
-};
-
-export type CampaignAudienceFilter = {
-    species?: Array<PetSpecies>;
-    vaccinationDue?: boolean;
-    noVisitForMonths?: number;
-    upcomingAppointment?: boolean;
-};
-
 export type CampaignDraft = {
     name: string;
     subject: string;
@@ -271,11 +298,24 @@ export type CampaignDraftAudience = {
     upcomingAppointment?: boolean;
 };
 
-export type CampaignRecipient = {
-    userId: string;
-    ownerId: string;
-    email: string;
-    displayName: string;
+export type CampaignNotification = {
+    id: string;
+    clinicId: string;
+    recipientUserId: string;
+    kind: 'campaign.message';
+    title: string;
+    body: string;
+    data: CampaignNotificationData;
+    readAt: string | null;
+    createdAt: string;
+};
+
+export type CampaignNotificationData = {
+    deliveryId: string;
+    campaignId: string;
+    title: string;
+    body: string;
+    link: string | null;
 };
 
 export type CancelAppointmentBody = {
@@ -430,11 +470,25 @@ export type CreatePetBody = {
     microchip?: string | null;
 };
 
-export type CreateRecordBody = {
-    kind: RecordKind;
-    occurredAt: string;
-    data: RecordData;
-};
+export type CreateRecordBody = ({
+    kind: 'weight';
+} & WeightRecordBody) | ({
+    kind: 'vaccination';
+} & VaccinationRecordBody) | ({
+    kind: 'medication';
+} & MedicationRecordBody) | ({
+    kind: 'visit';
+} & VisitRecordBody) | ({
+    kind: 'note';
+} & NoteRecordBody) | ({
+    kind: 'lab';
+} & LabRecordBody) | ({
+    kind: 'imaging';
+} & ImagingRecordBody) | ({
+    kind: 'procedure';
+} & ProcedureRecordBody) | ({
+    kind: 'allergy';
+} & AllergyRecordBody);
 
 export type CreateStaffMemberBody = {
     email: string;
@@ -574,6 +628,45 @@ export const ImagingModality = {
 
 export type ImagingModality = typeof ImagingModality[keyof typeof ImagingModality];
 
+export type ImagingRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'imaging';
+    occurredAt: string;
+    data: ImagingData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type ImagingRecordBody = {
+    kind: 'imaging';
+    occurredAt: string;
+    data: ImagingData;
+};
+
+export type InvoiceNotification = {
+    id: string;
+    clinicId: string;
+    recipientUserId: string;
+    kind: 'invoice.issued';
+    title: string;
+    body: string;
+    data: InvoiceNotificationData;
+    readAt: string | null;
+    createdAt: string;
+};
+
+export type InvoiceNotificationData = {
+    invoiceId: string;
+    petId: string;
+};
+
 export type KnowledgeArticle = {
     id: string;
     clinicId: string | null;
@@ -637,6 +730,28 @@ export const LabFlag = {
 
 export type LabFlag = typeof LabFlag[keyof typeof LabFlag];
 
+export type LabRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'lab';
+    occurredAt: string;
+    data: LabData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type LabRecordBody = {
+    kind: 'lab';
+    occurredAt: string;
+    data: LabData;
+};
+
 export type LastWeight = {
     kg: number;
     occurredAt: string;
@@ -692,6 +807,28 @@ export type MedicationData = {
     durationDays?: number;
 };
 
+export type MedicationRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'medication';
+    occurredAt: string;
+    data: MedicationData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type MedicationRecordBody = {
+    kind: 'medication';
+    occurredAt: string;
+    data: MedicationData;
+};
+
 export type Message = {
     id: string;
     body: string;
@@ -710,6 +847,23 @@ export type MessageAuthor = {
     id: string;
     displayName: string;
     fromClinic: boolean;
+};
+
+export type MessageNotification = {
+    id: string;
+    clinicId: string;
+    recipientUserId: string;
+    kind: 'message.received';
+    title: string;
+    body: string;
+    data: MessageNotificationData;
+    readAt: string | null;
+    createdAt: string;
+};
+
+export type MessageNotificationData = {
+    conversationId: string;
+    petId?: string;
 };
 
 export type Meta = {
@@ -735,6 +889,22 @@ export type NoShowRateResult = {
     rate: number;
 };
 
+export type NoShowRiskNotification = {
+    id: string;
+    clinicId: string;
+    recipientUserId: string;
+    kind: 'insight.no_show_risk';
+    title: string;
+    body: string;
+    data: NoShowRiskNotificationData;
+    readAt: string | null;
+    createdAt: string;
+};
+
+export type NoShowRiskNotificationData = {
+    appointmentId: string;
+};
+
 export type NoShowWeek = {
     start: string;
     end: string;
@@ -751,47 +921,43 @@ export const NoteFormat = { PROSE: 'prose', SOAP: 'soap' } as const;
 
 export type NoteFormat = typeof NoteFormat[keyof typeof NoteFormat];
 
-export type Notification = {
+export type NoteRecord = {
     id: string;
+    petId: string;
     clinicId: string;
-    recipientUserId: string;
-    kind: NotificationKind;
-    title: string;
-    body: string;
-    data: NotificationData;
-    readAt: string | null;
+    authorUserId: string;
+    kind: 'note';
+    occurredAt: string;
+    data: NoteData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
     createdAt: string;
 };
 
-export type NotificationData = {
-    petId?: string;
-    appointmentId?: string;
-    recordId?: string;
-    invoiceId?: string;
-    conversationId?: string;
-    deliveryId?: string;
-    campaignId?: string;
-    title?: string;
-    body?: string;
-    link?: string | null;
+export type NoteRecordBody = {
+    kind: 'note';
+    occurredAt: string;
+    data: NoteData;
 };
 
-export const NotificationKind = {
-    APPOINTMENT_REQUESTED: 'appointment.requested',
-    APPOINTMENT_CONFIRMED: 'appointment.confirmed',
-    APPOINTMENT_CANCELLED: 'appointment.cancelled',
-    APPOINTMENT_COMPLETED: 'appointment.completed',
-    APPOINTMENT_REMINDER: 'appointment.reminder',
-    VACCINATION_DUE: 'vaccination.due',
-    RECORD_CREATED: 'record.created',
-    INVOICE_ISSUED: 'invoice.issued',
-    INSIGHT_WEIGHT_ANOMALY: 'insight.weight_anomaly',
-    INSIGHT_NO_SHOW_RISK: 'insight.no_show_risk',
-    MESSAGE_RECEIVED: 'message.received',
-    CAMPAIGN_MESSAGE: 'campaign.message'
-} as const;
-
-export type NotificationKind = typeof NotificationKind[keyof typeof NotificationKind];
+export type Notification = ({
+    kind: 'appointment.requested' | 'appointment.confirmed' | 'appointment.cancelled' | 'appointment.completed' | 'appointment.reminder';
+} & AppointmentNotification) | ({
+    kind: 'vaccination.due' | 'record.created';
+} & RecordNotification) | ({
+    kind: 'invoice.issued';
+} & InvoiceNotification) | ({
+    kind: 'insight.weight_anomaly';
+} & WeightAnomalyNotification) | ({
+    kind: 'insight.no_show_risk';
+} & NoShowRiskNotification) | ({
+    kind: 'message.received';
+} & MessageNotification) | ({
+    kind: 'campaign.message';
+} & CampaignNotification);
 
 export type NotificationPage = {
     items: Array<Notification>;
@@ -842,21 +1008,25 @@ export type Pet = {
     createdAt: string;
 };
 
-export type PetRecord = {
-    id: string;
-    petId: string;
-    clinicId: string;
-    authorUserId: string;
-    kind: RecordKind;
-    occurredAt: string;
-    data: RecordData;
-    summary: string | null;
-    /**
-     * Whether GET …/records/{recordId}/explanation answers for this record
-     */
-    explainable: boolean;
-    createdAt: string;
-};
+export type PetRecord = ({
+    kind: 'weight';
+} & WeightRecord) | ({
+    kind: 'vaccination';
+} & VaccinationRecord) | ({
+    kind: 'medication';
+} & MedicationRecord) | ({
+    kind: 'visit';
+} & VisitRecord) | ({
+    kind: 'note';
+} & NoteRecord) | ({
+    kind: 'lab';
+} & LabRecord) | ({
+    kind: 'imaging';
+} & ImagingRecord) | ({
+    kind: 'procedure';
+} & ProcedureRecord) | ({
+    kind: 'allergy';
+} & AllergyRecord);
 
 export type PetRef = {
     id: string;
@@ -916,11 +1086,31 @@ export type ProcedureData = {
     notes?: string;
 };
 
+export type ProcedureRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'procedure';
+    occurredAt: string;
+    data: ProcedureData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type ProcedureRecordBody = {
+    kind: 'procedure';
+    occurredAt: string;
+    data: ProcedureData;
+};
+
 export type QuickReplies = {
     suggestions: Array<string>;
 };
-
-export type RecordData = WeightData | VaccinationData | MedicationData | VisitData | NoteData | LabData | ImagingData | ProcedureData | AllergyData;
 
 export type RecordExplanation = {
     text: string;
@@ -939,6 +1129,23 @@ export const RecordKind = {
 } as const;
 
 export type RecordKind = typeof RecordKind[keyof typeof RecordKind];
+
+export type RecordNotification = {
+    id: string;
+    clinicId: string;
+    recipientUserId: string;
+    kind: 'vaccination.due' | 'record.created';
+    title: string;
+    body: string;
+    data: RecordNotificationData;
+    readAt: string | null;
+    createdAt: string;
+};
+
+export type RecordNotificationData = {
+    petId: string;
+    recordId: string;
+};
 
 export type RefineNotesBody = {
     notes: string;
@@ -959,61 +1166,6 @@ export type RegisterOwnerBody = {
 
 export type ReplyDraft = {
     draft: string;
-};
-
-export type ReportAppointment = {
-    id: string;
-    startsAt: string;
-    endsAt: string;
-    status: AppointmentStatus;
-    reason: string;
-    triageNote: string | null;
-};
-
-export type ReportClinic = {
-    id: string;
-    name: string;
-    address: string;
-    timezone: string;
-};
-
-export type ReportData = {
-    appointment: ReportAppointment;
-    clinic: ReportClinic;
-    pet: ReportPet;
-    owner: ReportOwner;
-    vet: ReportVet;
-    records: Array<ReportRecord>;
-};
-
-export type ReportOwner = {
-    id: string;
-    userId: string;
-    displayName: string;
-    email: string;
-    phone: string;
-};
-
-export type ReportPet = {
-    id: string;
-    name: string;
-    species: string;
-    breed: string | null;
-    sex: string;
-    birthDate: string | null;
-    microchip: string | null;
-};
-
-export type ReportRecord = {
-    kind: RecordKind;
-    occurredAt: string;
-    data: RecordData;
-    summary: string | null;
-};
-
-export type ReportVet = {
-    id: string;
-    displayName: string;
 };
 
 export const Role = {
@@ -1051,11 +1203,6 @@ export type SaveDemoTutorialBody = {
 
 export type ScenarioProgress = {
     [key: string]: boolean;
-};
-
-export type SelectCampaignAudienceBody = {
-    clinicId: string;
-    filter: CampaignAudienceFilter;
 };
 
 export type SendMessageBody = {
@@ -1245,20 +1392,31 @@ export const Urgency = {
 
 export type Urgency = typeof Urgency[keyof typeof Urgency];
 
-export type UserContact = {
-    userId: string;
-    email: string;
-    displayName: string;
-    role: Role;
-    clinicId: string | null;
-    clinicName: string | null;
-    isManager: boolean;
-    isActive: boolean;
-};
-
 export type VaccinationData = {
     vaccine: string;
     nextDueAt?: string;
+};
+
+export type VaccinationRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'vaccination';
+    occurredAt: string;
+    data: VaccinationData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type VaccinationRecordBody = {
+    kind: 'vaccination';
+    occurredAt: string;
+    data: VaccinationData;
 };
 
 export type VetCount = {
@@ -1300,6 +1458,28 @@ export type VisitReasons = {
     items: Array<VisitReasonShare>;
 };
 
+export type VisitRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'visit';
+    occurredAt: string;
+    data: VisitData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type VisitRecordBody = {
+    kind: 'visit';
+    occurredAt: string;
+    data: VisitData;
+};
+
 export type WeekAppointments = {
     start: string;
     end: string;
@@ -1314,8 +1494,46 @@ export type WeekdayCount = {
     count: number;
 };
 
+export type WeightAnomalyNotification = {
+    id: string;
+    clinicId: string;
+    recipientUserId: string;
+    kind: 'insight.weight_anomaly';
+    title: string;
+    body: string;
+    data: WeightAnomalyNotificationData;
+    readAt: string | null;
+    createdAt: string;
+};
+
+export type WeightAnomalyNotificationData = {
+    petId: string;
+};
+
 export type WeightData = {
     kg: number;
+};
+
+export type WeightRecord = {
+    id: string;
+    petId: string;
+    clinicId: string;
+    authorUserId: string;
+    kind: 'weight';
+    occurredAt: string;
+    data: WeightData;
+    summary: string | null;
+    /**
+     * Whether GET …/records/{recordId}/explanation answers for this record
+     */
+    explainable: boolean;
+    createdAt: string;
+};
+
+export type WeightRecordBody = {
+    kind: 'weight';
+    occurredAt: string;
+    data: WeightData;
 };
 
 export const WeightTrendDirection = {
@@ -4094,113 +4312,6 @@ export type SuggestQuickRepliesResponses = {
 };
 
 export type SuggestQuickRepliesResponse = SuggestQuickRepliesResponses[keyof SuggestQuickRepliesResponses];
-
-export type SelectCampaignAudienceData = {
-    body: SelectCampaignAudienceBody;
-    path?: never;
-    query?: never;
-    url: '/api/v1/internal/campaign-audience';
-};
-
-export type SelectCampaignAudienceErrors = {
-    /**
-     * Problem
-     */
-    400: ProblemDetails;
-    /**
-     * Problem
-     */
-    401: ProblemDetails;
-    /**
-     * Problem
-     */
-    403: ProblemDetails;
-    /**
-     * Problem
-     */
-    404: ProblemDetails;
-};
-
-export type SelectCampaignAudienceError = SelectCampaignAudienceErrors[keyof SelectCampaignAudienceErrors];
-
-export type SelectCampaignAudienceResponses = {
-    /**
-     * Default Response
-     */
-    200: CampaignAudience;
-};
-
-export type SelectCampaignAudienceResponse = SelectCampaignAudienceResponses[keyof SelectCampaignAudienceResponses];
-
-export type GetUserContactData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/internal/users/{id}/contact';
-};
-
-export type GetUserContactErrors = {
-    /**
-     * Problem
-     */
-    401: ProblemDetails;
-    /**
-     * Problem
-     */
-    403: ProblemDetails;
-    /**
-     * Problem
-     */
-    404: ProblemDetails;
-};
-
-export type GetUserContactError = GetUserContactErrors[keyof GetUserContactErrors];
-
-export type GetUserContactResponses = {
-    /**
-     * Default Response
-     */
-    200: UserContact;
-};
-
-export type GetUserContactResponse = GetUserContactResponses[keyof GetUserContactResponses];
-
-export type GetReportDataData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/internal/appointments/{id}/report-data';
-};
-
-export type GetReportDataErrors = {
-    /**
-     * Problem
-     */
-    401: ProblemDetails;
-    /**
-     * Problem
-     */
-    403: ProblemDetails;
-    /**
-     * Problem
-     */
-    404: ProblemDetails;
-};
-
-export type GetReportDataError = GetReportDataErrors[keyof GetReportDataErrors];
-
-export type GetReportDataResponses = {
-    /**
-     * Default Response
-     */
-    200: ReportData;
-};
-
-export type GetReportDataResponse = GetReportDataResponses[keyof GetReportDataResponses];
 
 export type ListPetsData = {
     body?: never;

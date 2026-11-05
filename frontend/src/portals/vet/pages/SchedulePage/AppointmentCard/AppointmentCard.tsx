@@ -5,11 +5,11 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
 import { formatTime } from '../../../../../lib/format';
-import { toShortId } from '../../../../../lib/ids';
 import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
 import type { Props } from './AppointmentCard.types';
+import { vetPath } from '../../../../../app/paths';
 
 export function AppointmentCard({ appointment }: Props) {
   const timeZone = useClinicTimeZone();
@@ -23,7 +23,7 @@ export function AppointmentCard({ appointment }: Props) {
       <CardActionArea
         className="action"
         component={Link}
-        to={`/clinic/appointments/${toShortId(appointment.id)}`}
+        to={vetPath.appointment(appointment.id)}
         data-testid="appointment-link"
       >
         <div className="header">

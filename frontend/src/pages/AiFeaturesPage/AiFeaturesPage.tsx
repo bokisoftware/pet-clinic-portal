@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
 import { PublicPage } from '../../components/PublicPage';
 import { ROLE_LABEL, AI_FEATURES, MODEL_NOTES } from './AiFeaturesPage.constants';
+import { PUBLIC } from '../../app/paths';
 
 export function AiFeaturesPage() {
   return (
@@ -50,10 +51,10 @@ export function AiFeaturesPage() {
         </ul>
       </section>
       <Stack direction="row" className="actions">
-        <Button component={RouterLink} to="/demo" variant="contained" data-testid="ai-start-demo">
+        <Button component={RouterLink} to={PUBLIC.demo} variant="contained" data-testid="ai-start-demo">
           Start the demo
         </Button>
-        <Link component={RouterLink} to="/demo/how-it-works" className="how">
+        <Link component={RouterLink} to={PUBLIC.demoHow} className="how">
           How the demo works
         </Link>
       </Stack>

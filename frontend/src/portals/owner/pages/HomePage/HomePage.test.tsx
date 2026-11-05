@@ -67,7 +67,7 @@ describe('owner HomePage', () => {
     expect(due[0]).toHaveTextContent('Pepper · Feline flu');
     expect(within(due[0]!).getByTestId('book-vaccination-button')).toHaveAttribute(
       'href',
-      `/portal/north-paws/appointments/new?petId=${toShortId(pepperPet.id)}&reason=Feline%20flu%20vaccination`,
+      `/portal/north-paws/appointments/new?petId=${toShortId(pepperPet.id)}&reason=Feline+flu+vaccination`,
     );
   });
 

@@ -14,6 +14,7 @@ import {
   getUnreadConversationCountOptions,
 } from '../../../api/generated/@tanstack/react-query.gen';
 import { useConversationUpdates } from '../../../realtime/useConversationUpdates';
+import { vetPath } from '../../../app/paths';
 
 export function VetShell() {
   const { user } = useAuth();
@@ -31,28 +32,28 @@ export function VetShell() {
         title={clinic.data?.name ?? 'Pet Portal'}
         clinic={clinic.data}
         nav={[
-          { to: '/clinic/today', label: 'Today', testId: 'nav-today', icon: <TodayIcon /> },
-          { to: '/clinic/schedule', label: 'Schedule', testId: 'nav-schedule', icon: <ScheduleIcon /> },
-          { to: '/clinic/patients', label: 'Patients', testId: 'nav-patients', icon: <PatientsIcon /> },
+          { to: vetPath.today(), label: 'Today', testId: 'nav-today', icon: <TodayIcon /> },
+          { to: vetPath.schedule(), label: 'Schedule', testId: 'nav-schedule', icon: <ScheduleIcon /> },
+          { to: vetPath.patients(), label: 'Patients', testId: 'nav-patients', icon: <PatientsIcon /> },
           {
-            to: '/clinic/inbox',
+            to: vetPath.inbox(),
             label: 'Inbox',
             testId: 'nav-inbox',
             icon: <InboxIcon />,
             badge: unread.data?.count,
           },
-          { to: '/clinic/billing', label: 'Billing', testId: 'nav-billing', icon: <BillingIcon /> },
+          { to: vetPath.billing(), label: 'Billing', testId: 'nav-billing', icon: <BillingIcon /> },
           ...(user?.isManager
             ? [
                 {
-                  to: '/clinic/campaigns',
+                  to: vetPath.campaigns(),
                   label: 'Campaigns',
                   testId: 'nav-campaigns',
                   icon: <CampaignsIcon />,
                 },
               ]
             : []),
-          { to: '/clinic/settings', label: 'Settings', testId: 'nav-settings', icon: <SettingsIcon /> },
+          { to: vetPath.settings(), label: 'Settings', testId: 'nav-settings', icon: <SettingsIcon /> },
         ]}
       />
     </div>

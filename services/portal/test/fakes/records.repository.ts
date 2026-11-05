@@ -1,5 +1,5 @@
 import type { RecordsRepo, VaccinationDue } from '../../src/domain/repositories/records.repository.js';
-import type { NewRecord, RecordRow } from '../../src/domain/schema/records.js';
+import { recordRow, type NewRecord, type RecordRow } from '../../src/domain/schema/records.js';
 import { baseRow, stripUndefined } from './ids.js';
 import type { FakeOwnersRepository } from './owners.repository.js';
 import type { FakePetsRepository } from './pets.repository.js';
@@ -9,7 +9,7 @@ type Lookups = { pets?: FakePetsRepository; owners?: FakeOwnersRepository; users
 
 export function materializeRecord(row: NewRecord): RecordRow {
   const base = baseRow();
-  return {
+  return recordRow({
     id: row.id ?? base.id,
     petId: row.petId,
     clinicId: row.clinicId,
@@ -20,7 +20,7 @@ export function materializeRecord(row: NewRecord): RecordRow {
     summary: row.summary ?? null,
     createdAt: row.createdAt ?? base.createdAt,
     updatedAt: row.updatedAt ?? base.updatedAt,
-  };
+  });
 }
 
 export class FakeRecordsRepository implements RecordsRepo {

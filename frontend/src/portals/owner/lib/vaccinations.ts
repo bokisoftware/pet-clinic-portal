@@ -13,7 +13,7 @@ export function vaccinationStateOf(nextDueAt: string, today: string): Vaccinatio
 export function vaccinationsOf(records: PetRecord[], today: string): VaccinationDue[] {
   const latest = new Map<string, VaccinationDue>();
   for (const record of records) {
-    if (record.kind !== 'vaccination' || !('vaccine' in record.data) || !record.data.nextDueAt) continue;
+    if (record.kind !== 'vaccination' || !record.data.nextDueAt) continue;
     const key = record.data.vaccine.trim().toLowerCase();
     const known = latest.get(key);
     if (known && known.givenAt >= record.occurredAt) continue;

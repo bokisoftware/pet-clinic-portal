@@ -57,4 +57,36 @@ describe('hoistNamedSchemas', () => {
     };
     expect(() => hoistNamedSchemas(document)).toThrow('Two different schemas are named Thing');
   });
+
+  it('maps each kind value of a discriminated union to its variant', () => {
+    const variant = (title: string, kind: object) => ({
+      title,
+      type: 'object',
+      properties: { kind },
+    });
+    const document = {
+      paths: {
+        a: {
+          title: 'Thing',
+          type: 'object',
+          oneOf: [variant('Round', { const: 'round' }), variant('Square', { enum: ['square', 'box'] })],
+          discriminator: { propertyName: 'kind' },
+        },
+      },
+    };
+    expect(Reflect.get(hoistNamedSchemas(document), 'components')).toMatchObject({
+      schemas: {
+        Thing: {
+          discriminator: {
+            propertyName: 'kind',
+            mapping: {
+              round: '#/components/schemas/Round',
+              square: '#/components/schemas/Square',
+              box: '#/components/schemas/Square',
+            },
+          },
+        },
+      },
+    });
+  });
 });

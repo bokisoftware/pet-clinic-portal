@@ -7,10 +7,10 @@ import clsx from 'clsx';
 import { Link } from 'react-router';
 import { formatTime } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
-import { toShortId } from '../../../../../lib/ids';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
 import type { Props } from './TodayAppointmentRow.types';
 import { formatDayAndTime } from './TodayAppointmentRow.helpers';
+import { vetPath } from '../../../../../app/paths';
 
 export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, action }: Props) {
   return (
@@ -20,11 +20,7 @@ export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, ac
       secondaryAction={action}
       data-testid="today-item"
     >
-      <ListItemButton
-        component={Link}
-        to={`/clinic/appointments/${toShortId(appointment.id)}`}
-        className="row"
-      >
+      <ListItemButton component={Link} to={vetPath.appointment(appointment.id)} className="row">
         <Typography variant="body2" className="when">
           {withDate
             ? formatDayAndTime(appointment.startsAt, timeZone)

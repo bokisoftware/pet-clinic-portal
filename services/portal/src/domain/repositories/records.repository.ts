@@ -2,7 +2,7 @@ import { and, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm';
 import type { Db } from '../db.js';
 import { owners } from '../schema/owners.js';
 import { pets } from '../schema/pets.js';
-import { records, type NewRecord, type RecordRow } from '../schema/records.js';
+import { recordRow, records, type NewRecord, type RecordRow } from '../schema/records.js';
 import { users } from '../schema/users.js';
 import { inClinic } from './_scoped.js';
 
@@ -30,7 +30,7 @@ export class RecordsRepository implements RecordsRepo {
   async create(row: NewRecord): Promise<RecordRow> {
     const [created] = await this.db.insert(records).values(row).returning();
     if (!created) throw new Error('insert returned no row');
-    return created;
+    return recordRow(created);
   }
 
   async findById(clinicId: string, recordId: string): Promise<RecordRow | undefined> {
@@ -39,16 +39,17 @@ export class RecordsRepository implements RecordsRepo {
       .from(records)
       .where(inClinic(records, clinicId, eq(records.id, recordId)))
       .limit(1);
-    return row;
+    return row && recordRow(row);
   }
 
   async listByPet(clinicId: string, petId: string, limit = 500): Promise<RecordRow[]> {
-    return this.db
+    const rows = await this.db
       .select()
       .from(records)
       .where(inClinic(records, clinicId, eq(records.petId, petId)))
       .orderBy(desc(records.occurredAt), desc(records.createdAt))
       .limit(limit);
+    return rows.map(recordRow);
   }
 
   async update(
@@ -61,7 +62,7 @@ export class RecordsRepository implements RecordsRepo {
       .set(patch)
       .where(inClinic(records, clinicId, eq(records.id, recordId)))
       .returning();
-    return updated;
+    return updated && recordRow(updated);
   }
 
   async findVaccinationsDueAllClinics(from: string, to: string): Promise<VaccinationDue[]> {

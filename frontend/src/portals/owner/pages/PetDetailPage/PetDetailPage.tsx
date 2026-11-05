@@ -43,6 +43,7 @@ import {
   updatePetMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS } from './PetDetailPage.constants';
+import { ownerPath } from '../../../../app/paths';
 
 function factsOf(pet: Pet): ObjectFact[] {
   const age = describeAge(pet.birthDate);
@@ -83,7 +84,7 @@ export function PetDetailPage() {
   const [archiving, setArchiving] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const listUrl = `/portal/${clinicSlug}/pets`;
+  const listUrl = ownerPath.pets(clinicSlug);
   const usesRecords = tab === 'overview' || tab === 'records';
 
   async function onArchive() {
@@ -144,7 +145,7 @@ export function PetDetailPage() {
                 <Button
                   variant="contained"
                   component={RouterLink}
-                  to={`/portal/${clinicSlug}/appointments/new?petId=${petParam}`}
+                  to={ownerPath.book(clinicSlug, { petId })}
                   data-testid="book-appointment-button"
                 >
                   Book visit

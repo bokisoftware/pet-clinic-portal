@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/useAuth';
 import { LoginForm } from '../../components/LoginForm';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
+import { PUBLIC } from '../../app/paths';
 
 export function ClinicLoginPage() {
   const { status, user, login } = useAuth();
@@ -29,7 +30,7 @@ export function ClinicLoginPage() {
       <DemoCallout />
       <LoginForm onSubmit={onSubmit} demoPortal="staff" />
       <Typography variant="body2" className="hint">
-        <Link component={RouterLink} to="/signup" data-testid="signup-link">
+        <Link component={RouterLink} to={PUBLIC.signup} data-testid="signup-link">
           Create a clinic
         </Link>
       </Typography>

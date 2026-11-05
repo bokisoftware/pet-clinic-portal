@@ -7,12 +7,12 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { toShortId } from '../../../../../lib/ids';
 import { cssVars } from '../../../../../lib/cssVars';
 import { formatClock, formatHour, minutesInZone, placeInLanes, visibleRange } from '../calendar';
 import type { Props } from './CalendarGrid.types';
 import { PX_PER_MINUTE } from './CalendarGrid.constants';
 import { closedBands } from './CalendarGrid.helpers';
+import { vetPath } from '../../../../../app/paths';
 
 function useNowMinute(timeZone: string | undefined): number {
   const [now, setNow] = useState(() => minutesInZone(new Date().toISOString(), timeZone));
@@ -102,7 +102,7 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
                 <ButtonBase
                   key={a.id}
                   component={Link}
-                  to={`/clinic/appointments/${toShortId(a.id)}`}
+                  to={vetPath.appointment(a.id)}
                   className={clsx('block', a.status.replace('_', '-'), short && 'short')}
                   ref={cssVars({
                     '--top': `${y(placed.startMinute) + 1}px`,

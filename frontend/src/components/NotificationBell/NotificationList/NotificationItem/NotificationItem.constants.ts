@@ -1,6 +1,6 @@
-import type { NotificationKind } from '../../../../api/generated';
+import type { Notification } from '../../../../api/generated';
 
-export const KIND_LABEL: Record<NotificationKind, string> = {
+export const KIND_LABEL: Record<Notification['kind'], string> = {
   'appointment.requested': 'New booking',
   'appointment.confirmed': 'Confirmed',
   'appointment.cancelled': 'Cancelled',

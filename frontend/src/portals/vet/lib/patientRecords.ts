@@ -15,7 +15,7 @@ const DUE_SOON_DAYS = 30;
 export function vaccinationStatuses(records: PetRecord[], today: Date = new Date()): VaccinationStatus[] {
   const latest = new Map<string, VaccinationStatus>();
   for (const record of records) {
-    if (record.kind !== 'vaccination' || !('vaccine' in record.data)) continue;
+    if (record.kind !== 'vaccination') continue;
     const key = record.data.vaccine.trim().toLowerCase();
     const known = latest.get(key);
     if (known && Date.parse(known.givenAt) >= Date.parse(record.occurredAt)) continue;
@@ -50,7 +50,7 @@ export function toCandidate(extracted: ExtractedRecord): RecordCandidate {
   return {
     kind: extracted.kind,
     occurredAt: extracted.occurredAt,
-    input: { kind: extracted.kind, occurredAt, data: extracted.data },
+    input: { ...extracted, occurredAt },
   };
 }
 

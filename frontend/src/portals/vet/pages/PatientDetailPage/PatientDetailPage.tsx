@@ -29,7 +29,7 @@ import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeade
 import { RecordFormDialog } from '../../../../components/RecordFormDialog';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../lib/ids';
 import { describeAge, sexLabel } from '../../../../lib/pets';
 import { allergiesOf } from '../../../../lib/records';
 import { PatientAppointments } from './PatientAppointments';
@@ -52,6 +52,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS, SPECIES_LABEL } from './PatientDetailPage.constants';
 import { newestFirst } from './PatientDetailPage.helpers';
+import { vetPath } from '../../../../app/paths';
 
 function factsOf({ pet, owner }: Patient): ObjectFact[] {
   const age = describeAge(pet.birthDate);
@@ -123,7 +124,7 @@ export function PatientDetailPage() {
         <>
           <ObjectHeader
             testId="patient-header"
-            back={{ to: '/clinic/patients', label: 'Patients', testId: 'back-to-patients-link' }}
+            back={{ to: vetPath.patients(), label: 'Patients', testId: 'back-to-patients-link' }}
             avatar={<PetPhotoButton pet={patient.data.pet} scope="patients" onError={setPhotoError} />}
             title={
               <Box component="span" data-testid="patient-name">
@@ -279,7 +280,7 @@ export function PatientDetailPage() {
             open={booking}
             patient={patient.data}
             onClose={() => setBooking(false)}
-            onBooked={(appointment) => void navigate(`/clinic/appointments/${toShortId(appointment.id)}`)}
+            onBooked={(appointment) => void navigate(vetPath.appointment(appointment.id))}
           />
           <NewConversationSheet
             open={messaging}
@@ -288,7 +289,7 @@ export function PatientDetailPage() {
             petId={patient.data.pet.id}
             ownerId={patient.data.owner.id}
             onClose={() => setMessaging(false)}
-            onStarted={(started) => void navigate(`/clinic/inbox/${toShortId(started.conversation.id)}`)}
+            onStarted={(started) => void navigate(vetPath.conversation(started.conversation.id))}
           />
           <ClientInviteDialog
             open={inviting}

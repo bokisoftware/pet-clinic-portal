@@ -1,7 +1,7 @@
 import type { InvoiceStatus, InvoiceSummaryResponse } from '../../../../api/generated';
 import type { Tone } from '../../../../lib/status.types';
-import { toShortId } from '../../../../lib/ids';
 import { STATUSES } from './BillingPage.constants';
+import { vetPath } from '../../../../app/paths';
 
 export function invoiceTone(status: InvoiceStatus): Tone {
   return STATUSES.find((s) => s.value === status)?.tone ?? 'neutral';
@@ -15,5 +15,5 @@ export function isoMonthsAgo(months: number): string {
 }
 
 export function invoiceHref(invoice: InvoiceSummaryResponse): string {
-  return `/clinic/patients/${toShortId(invoice.petId)}?tab=invoices&invoice=${invoice.id}`;
+  return vetPath.patient(invoice.petId, 'invoices', invoice.id);
 }

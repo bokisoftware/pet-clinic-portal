@@ -14,6 +14,7 @@ import { useAuth } from '../../auth/useAuth';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
 import { PublicPage } from '../../components/PublicPage';
 import { STEPS } from './DemoStartPage.constants';
+import { PUBLIC } from '../../app/paths';
 
 export function DemoStartPage() {
   const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
@@ -120,19 +121,19 @@ export function DemoStartPage() {
           {busy ? 'Preparing your clinic' : 'Start the demo'}
         </Button>
         <Typography variant="body2" className="hint">
-          <Link component={RouterLink} to="/demo/ai" data-testid="demo-ai-link">
+          <Link component={RouterLink} to={PUBLIC.demoAi} data-testid="demo-ai-link">
             What the AI does
           </Link>
           {' · '}
-          <Link component={RouterLink} to="/demo/how-it-works" data-testid="how-demo-works-link">
+          <Link component={RouterLink} to={PUBLIC.demoHow} data-testid="how-demo-works-link">
             How the demo works
           </Link>
           {' · '}
-          <Link component={RouterLink} to="/privacy" data-testid="privacy-link">
+          <Link component={RouterLink} to={PUBLIC.privacy} data-testid="privacy-link">
             Privacy
           </Link>
           {' · '}
-          <Link component={RouterLink} to="/" data-testid="demo-back-to-login">
+          <Link component={RouterLink} to={PUBLIC.clinicLogin} data-testid="demo-back-to-login">
             Log in instead
           </Link>
         </Typography>

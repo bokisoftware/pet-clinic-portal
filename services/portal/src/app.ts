@@ -417,7 +417,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     logger: buildLoggerOptions(opts.config, opts.config.demo.ipSalt),
     trustProxy: opts.config.trustProxy,
     ajv: {
-      customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true },
+      customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true, discriminator: true },
       plugins: [filePlugin],
     },
   }).withTypeProvider<TypeBoxTypeProvider>();

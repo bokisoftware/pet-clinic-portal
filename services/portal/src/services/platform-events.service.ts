@@ -10,7 +10,7 @@ import type { OwnersRepo } from '../domain/repositories/owners.repository.js';
 import type { PetsRepo } from '../domain/repositories/pets.repository.js';
 import type { UsersRepo } from '../domain/repositories/users.repository.js';
 import type { Pet } from '../domain/schema/pets.js';
-import type { NotificationsService, NotifyInput } from './notifications.service.js';
+import type { NotificationsService, Notice } from './notifications.service.js';
 
 const UUID = Type.String({
   pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -116,7 +116,7 @@ export class PlatformEventsService {
     return owner?.userId === ownerUserId ? pet : undefined;
   }
 
-  private async invoiceIssued(data: unknown): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
+  private async invoiceIssued(data: unknown): Promise<Notice | PlatformEventOutcome> {
     if (!Value.Check(InvoiceIssued, data)) return 'invalid';
     const pet = await this.ownedPet(data.clinicId, data.petId, data.ownerUserId);
     if (!pet) return 'ignored';
@@ -130,7 +130,7 @@ export class PlatformEventsService {
     };
   }
 
-  private async weightAnomaly(data: unknown): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
+  private async weightAnomaly(data: unknown): Promise<Notice | PlatformEventOutcome> {
     if (!Value.Check(WeightAnomaly, data)) return 'invalid';
     const pet = await this.ownedPet(data.clinicId, data.petId, data.ownerUserId);
     if (!pet) return 'ignored';
@@ -145,7 +145,7 @@ export class PlatformEventsService {
     };
   }
 
-  private async noShowRisk(data: unknown): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
+  private async noShowRisk(data: unknown): Promise<Notice | PlatformEventOutcome> {
     if (!Value.Check(NoShowRisk, data)) return 'invalid';
     const appointment = await this.appointments.findById(data.clinicId, data.appointmentId);
     if (!appointment || appointment.vetUserId !== data.vetUserId) return 'ignored';
@@ -161,9 +161,7 @@ export class PlatformEventsService {
     };
   }
 
-  private async campaignMessage(
-    data: unknown,
-  ): Promise<Omit<NotifyInput, 'dedupeKey'> | PlatformEventOutcome> {
+  private async campaignMessage(data: unknown): Promise<Notice | PlatformEventOutcome> {
     if (!Value.Check(CampaignMessage, data)) return 'invalid';
     const user = await this.users.findById(data.userId);
     if (!user?.isActive) return 'ignored';

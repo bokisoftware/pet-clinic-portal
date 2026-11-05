@@ -5,9 +5,9 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/PetAvatar';
-import { toShortId } from '../../../../lib/ids';
 import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetCard.types';
+import { ownerPath } from '../../../../app/paths';
 
 export function PetCard({ pet }: Props) {
   const { clinicSlug = '' } = useParams();
@@ -18,7 +18,7 @@ export function PetCard({ pet }: Props) {
       <CardActionArea
         className="action"
         component={Link}
-        to={`/portal/${clinicSlug}/pets/${toShortId(pet.id)}`}
+        to={ownerPath.pet(clinicSlug, pet.id)}
         data-testid="pet-link"
       >
         <PetAvatar pet={pet} size="cover" className="photo" />

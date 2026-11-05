@@ -19,7 +19,7 @@ import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PetAvatar } from '../../../../components/PetAvatar';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../lib/ids';
 import { markScenarioStep } from '../../../../lib/scenarios';
 import { usePhone } from '../../../../lib/usePhone';
 import { AssistantHistory } from './AssistantHistory';
@@ -36,13 +36,13 @@ import {
   listAssistantConversationsQueryKey,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
+import { ownerPath } from '../../../../app/paths';
 
 export function AssistantPage() {
   const { clinicSlug = '', conversationId: rawConversationId } = useParams();
   const [search] = useSearchParams();
   const navigate = useNavigate();
   const phone = usePhone();
-  const base = `/portal/${clinicSlug}/assistant`;
   const conversationId = rawConversationId ? toUuid(rawConversationId) : undefined;
   const pets = useQuery(listPetsOptions());
   const queryClient = useQueryClient();
@@ -87,12 +87,12 @@ export function AssistantPage() {
 
   function newChatFor(forPetId: string) {
     setHistoryOpen(false);
-    void navigate(`${base}?petId=${toShortId(forPetId)}`);
+    void navigate(ownerPath.assistant(clinicSlug, forPetId));
   }
 
   function open(conversation: AssistantConversation) {
     setHistoryOpen(false);
-    void navigate(`${base}/${toShortId(conversation.id)}`);
+    void navigate(ownerPath.chat(clinicSlug, conversation.id));
   }
 
   async function onAsk(question: string) {
@@ -105,7 +105,7 @@ export function AssistantPage() {
         body: conversationId ? { question, conversationId } : { question },
       });
       markScenarioStep('assistant.asked');
-      if (!conversationId) void navigate(`${base}/${toShortId(reply.conversationId)}`, { replace: true });
+      if (!conversationId) void navigate(ownerPath.chat(clinicSlug, reply.conversationId), { replace: true });
     } catch (error) {
       setFailure({ key, question, message: errorMessage(error, 'The assistant is unavailable. Try again.') });
     } finally {
@@ -117,16 +117,14 @@ export function AssistantPage() {
     if (!deleting) return;
     await remove.mutateAsync({ path: { id: deleting.id } });
     if (deleting.id === conversationId)
-      void navigate(`${base}?petId=${toShortId(deleting.petId)}`, { replace: true });
+      void navigate(ownerPath.assistant(clinicSlug, deleting.petId), { replace: true });
     setDeleting(null);
   }
 
   function onBook(reply: ChatReply) {
     if (!chosen) return;
     const duration = reply.suggestedAppointment?.durationMinutes ?? 30;
-    void navigate(
-      `/portal/${clinicSlug}/appointments/new?petId=${toShortId(chosen.id)}&duration=${duration}`,
-    );
+    void navigate(ownerPath.book(clinicSlug, { petId: chosen.id, duration }));
   }
 
   const historyList = chosen && (
@@ -197,7 +195,7 @@ export function AssistantPage() {
               <Button
                 variant="outlined"
                 component={RouterLink}
-                to={`/portal/${clinicSlug}/pets`}
+                to={ownerPath.pets(clinicSlug)}
                 data-testid="assistant-no-pets"
               >
                 Add pet
@@ -221,7 +219,7 @@ export function AssistantPage() {
             <ChatPanel
               key={key}
               petName={chosen.name}
-              recordsHref={`/portal/${clinicSlug}/pets/${toShortId(chosen.id)}?tab=records`}
+              recordsHref={ownerPath.pet(clinicSlug, chosen.id, 'records')}
               messages={messages}
               busy={pending?.key === key}
               loading={conversationId !== undefined && thread.isPending}

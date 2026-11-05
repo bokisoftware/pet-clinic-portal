@@ -34,10 +34,6 @@
       "x-displayName": "messages"
     },
     {
-      "name": "internal",
-      "x-displayName": "internal"
-    },
-    {
       "name": "pets",
       "x-displayName": "pets"
     },
@@ -2903,216 +2899,6 @@
             }
           },
           "502": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/internal/campaign-audience": {
-      "post": {
-        "operationId": "selectCampaignAudience",
-        "summary": "The active owners of a clinic that a campaign audience filter selects (service token only)",
-        "tags": [
-          "internal"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SelectCampaignAudienceBody"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CampaignAudience"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/internal/users/{id}/contact": {
-      "get": {
-        "operationId": "getUserContact",
-        "summary": "Email, name, role, clinic and manager flag of one user (service token only)",
-        "tags": [
-          "internal"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "in": "path",
-            "name": "id",
-            "required": true
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserContact"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/internal/appointments/{id}/report-data": {
-      "get": {
-        "operationId": "getReportData",
-        "summary": "Everything a visit report needs: the appointment, clinic, pet, owner, vet and that day’s records (service token only)",
-        "tags": [
-          "internal"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "in": "path",
-            "name": "id",
-            "required": true
-          }
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReportData"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
             "description": "Problem",
             "content": {
               "application/problem+json": {
@@ -12168,6 +11954,93 @@
           }
         }
       },
+      "AllergyRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "allergy"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AllergyData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AllergyRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "allergy"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AllergyData"
+          }
+        }
+      },
       "AllergySeverity": {
         "type": "string",
         "enum": [
@@ -12526,6 +12399,85 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "AppointmentNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "clinicId",
+          "recipientUserId",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "readAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipientUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "appointment.requested",
+              "appointment.confirmed",
+              "appointment.cancelled",
+              "appointment.completed",
+              "appointment.reminder"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AppointmentNotificationData"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AppointmentNotificationData": {
+        "type": "object",
+        "required": [
+          "petId",
+          "appointmentId"
+        ],
+        "properties": {
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "appointmentId": {
+            "format": "uuid",
+            "type": "string"
           }
         }
       },
@@ -12892,49 +12844,6 @@
           }
         }
       },
-      "CampaignAudience": {
-        "type": "object",
-        "required": [
-          "clinicName",
-          "recipients"
-        ],
-        "properties": {
-          "clinicName": {
-            "type": "string"
-          },
-          "recipients": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CampaignRecipient"
-            }
-          }
-        }
-      },
-      "CampaignAudienceFilter": {
-        "additionalProperties": false,
-        "type": "object",
-        "properties": {
-          "species": {
-            "maxItems": 6,
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PetSpecies"
-            }
-          },
-          "vaccinationDue": {
-            "type": "boolean"
-          },
-          "noVisitForMonths": {
-            "minimum": 1,
-            "maximum": 120,
-            "type": "integer"
-          },
-          "upcomingAppointment": {
-            "type": "boolean"
-          }
-        }
-      },
       "CampaignDraft": {
         "type": "object",
         "required": [
@@ -12986,28 +12895,97 @@
           }
         }
       },
-      "CampaignRecipient": {
+      "CampaignNotification": {
         "type": "object",
         "required": [
-          "userId",
-          "ownerId",
-          "email",
-          "displayName"
+          "id",
+          "clinicId",
+          "recipientUserId",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "readAt",
+          "createdAt"
         ],
         "properties": {
-          "userId": {
+          "id": {
             "format": "uuid",
             "type": "string"
           },
-          "ownerId": {
+          "clinicId": {
             "format": "uuid",
             "type": "string"
           },
-          "email": {
+          "recipientUserId": {
+            "format": "uuid",
             "type": "string"
           },
-          "displayName": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "campaign.message"
+            ]
+          },
+          "title": {
             "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CampaignNotificationData"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CampaignNotificationData": {
+        "type": "object",
+        "required": [
+          "deliveryId",
+          "campaignId",
+          "title",
+          "body",
+          "link"
+        ],
+        "properties": {
+          "deliveryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "campaignId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -13611,21 +13589,47 @@
       },
       "CreateRecordBody": {
         "type": "object",
-        "required": [
-          "kind",
-          "occurredAt",
-          "data"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WeightRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/VaccinationRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/MedicationRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/VisitRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/NoteRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/LabRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/ImagingRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureRecordBody"
+          },
+          {
+            "$ref": "#/components/schemas/AllergyRecordBody"
+          }
         ],
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/RecordKind"
-          },
-          "occurredAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/RecordData"
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "weight": "#/components/schemas/WeightRecordBody",
+            "vaccination": "#/components/schemas/VaccinationRecordBody",
+            "medication": "#/components/schemas/MedicationRecordBody",
+            "visit": "#/components/schemas/VisitRecordBody",
+            "note": "#/components/schemas/NoteRecordBody",
+            "lab": "#/components/schemas/LabRecordBody",
+            "imaging": "#/components/schemas/ImagingRecordBody",
+            "procedure": "#/components/schemas/ProcedureRecordBody",
+            "allergy": "#/components/schemas/AllergyRecordBody"
           }
         }
       },
@@ -14023,6 +14027,168 @@
           "other"
         ]
       },
+      "ImagingRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "imaging"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImagingData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ImagingRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "imaging"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImagingData"
+          }
+        }
+      },
+      "InvoiceNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "clinicId",
+          "recipientUserId",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "readAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipientUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "invoice.issued"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/InvoiceNotificationData"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "InvoiceNotificationData": {
+        "type": "object",
+        "required": [
+          "invoiceId",
+          "petId"
+        ],
+        "properties": {
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      },
       "KnowledgeArticle": {
         "type": "object",
         "required": [
@@ -14224,6 +14390,93 @@
           "normal",
           "high"
         ]
+      },
+      "LabRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lab"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LabData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LabRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lab"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LabData"
+          }
+        }
       },
       "LastWeight": {
         "type": "object",
@@ -14498,6 +14751,93 @@
           }
         }
       },
+      "MedicationRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "medication"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MedicationData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MedicationRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "medication"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MedicationData"
+          }
+        }
+      },
       "Message": {
         "type": "object",
         "required": [
@@ -14574,6 +14914,80 @@
           }
         }
       },
+      "MessageNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "clinicId",
+          "recipientUserId",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "readAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipientUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message.received"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MessageNotificationData"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MessageNotificationData": {
+        "type": "object",
+        "required": [
+          "conversationId"
+        ],
+        "properties": {
+          "conversationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      },
       "Meta": {
         "type": "object",
         "required": [
@@ -14640,6 +15054,76 @@
           }
         }
       },
+      "NoShowRiskNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "clinicId",
+          "recipientUserId",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "readAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipientUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "insight.no_show_risk"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NoShowRiskNotificationData"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NoShowRiskNotificationData": {
+        "type": "object",
+        "required": [
+          "appointmentId"
+        ],
+        "properties": {
+          "appointmentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      },
       "NoShowWeek": {
         "type": "object",
         "required": [
@@ -14698,17 +15182,18 @@
           "soap"
         ]
       },
-      "Notification": {
+      "NoteRecord": {
         "type": "object",
         "required": [
           "id",
+          "petId",
           "clinicId",
-          "recipientUserId",
+          "authorUserId",
           "kind",
-          "title",
-          "body",
+          "occurredAt",
           "data",
-          "readAt",
+          "summary",
+          "explainable",
           "createdAt"
         ],
         "properties": {
@@ -14716,81 +15201,32 @@
             "format": "uuid",
             "type": "string"
           },
-          "clinicId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "recipientUserId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/NotificationKind"
-          },
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/NotificationData"
-          },
-          "readAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "NotificationData": {
-        "type": "object",
-        "properties": {
           "petId": {
             "format": "uuid",
             "type": "string"
           },
-          "appointmentId": {
+          "clinicId": {
             "format": "uuid",
             "type": "string"
           },
-          "recordId": {
+          "authorUserId": {
             "format": "uuid",
             "type": "string"
           },
-          "invoiceId": {
-            "format": "uuid",
-            "type": "string"
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note"
+            ]
           },
-          "conversationId": {
-            "format": "uuid",
-            "type": "string"
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
           },
-          "deliveryId": {
-            "format": "uuid",
-            "type": "string"
+          "data": {
+            "$ref": "#/components/schemas/NoteData"
           },
-          "campaignId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "link": {
+          "summary": {
             "anyOf": [
               {
                 "type": "string"
@@ -14799,25 +15235,82 @@
                 "type": "null"
               }
             ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
-      "NotificationKind": {
-        "type": "string",
-        "enum": [
-          "appointment.requested",
-          "appointment.confirmed",
-          "appointment.cancelled",
-          "appointment.completed",
-          "appointment.reminder",
-          "vaccination.due",
-          "record.created",
-          "invoice.issued",
-          "insight.weight_anomaly",
-          "insight.no_show_risk",
-          "message.received",
-          "campaign.message"
-        ]
+      "NoteRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NoteData"
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AppointmentNotification"
+          },
+          {
+            "$ref": "#/components/schemas/RecordNotification"
+          },
+          {
+            "$ref": "#/components/schemas/InvoiceNotification"
+          },
+          {
+            "$ref": "#/components/schemas/WeightAnomalyNotification"
+          },
+          {
+            "$ref": "#/components/schemas/NoShowRiskNotification"
+          },
+          {
+            "$ref": "#/components/schemas/MessageNotification"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignNotification"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "appointment.requested": "#/components/schemas/AppointmentNotification",
+            "appointment.confirmed": "#/components/schemas/AppointmentNotification",
+            "appointment.cancelled": "#/components/schemas/AppointmentNotification",
+            "appointment.completed": "#/components/schemas/AppointmentNotification",
+            "appointment.reminder": "#/components/schemas/AppointmentNotification",
+            "vaccination.due": "#/components/schemas/RecordNotification",
+            "record.created": "#/components/schemas/RecordNotification",
+            "invoice.issued": "#/components/schemas/InvoiceNotification",
+            "insight.weight_anomaly": "#/components/schemas/WeightAnomalyNotification",
+            "insight.no_show_risk": "#/components/schemas/NoShowRiskNotification",
+            "message.received": "#/components/schemas/MessageNotification",
+            "campaign.message": "#/components/schemas/CampaignNotification"
+          }
+        }
       },
       "NotificationPage": {
         "type": "object",
@@ -15090,62 +15583,47 @@
       },
       "PetRecord": {
         "type": "object",
-        "required": [
-          "id",
-          "petId",
-          "clinicId",
-          "authorUserId",
-          "kind",
-          "occurredAt",
-          "data",
-          "summary",
-          "explainable",
-          "createdAt"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WeightRecord"
+          },
+          {
+            "$ref": "#/components/schemas/VaccinationRecord"
+          },
+          {
+            "$ref": "#/components/schemas/MedicationRecord"
+          },
+          {
+            "$ref": "#/components/schemas/VisitRecord"
+          },
+          {
+            "$ref": "#/components/schemas/NoteRecord"
+          },
+          {
+            "$ref": "#/components/schemas/LabRecord"
+          },
+          {
+            "$ref": "#/components/schemas/ImagingRecord"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureRecord"
+          },
+          {
+            "$ref": "#/components/schemas/AllergyRecord"
+          }
         ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "petId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "clinicId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "authorUserId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/RecordKind"
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "data": {
-            "$ref": "#/components/schemas/RecordData"
-          },
-          "summary": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "explainable": {
-            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
-            "type": "boolean"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "weight": "#/components/schemas/WeightRecord",
+            "vaccination": "#/components/schemas/VaccinationRecord",
+            "medication": "#/components/schemas/MedicationRecord",
+            "visit": "#/components/schemas/VisitRecord",
+            "note": "#/components/schemas/NoteRecord",
+            "lab": "#/components/schemas/LabRecord",
+            "imaging": "#/components/schemas/ImagingRecord",
+            "procedure": "#/components/schemas/ProcedureRecord",
+            "allergy": "#/components/schemas/AllergyRecord"
           }
         }
       },
@@ -15320,6 +15798,93 @@
           }
         }
       },
+      "ProcedureRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "procedure"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProcedureData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProcedureRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "procedure"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProcedureData"
+          }
+        }
+      },
       "QuickReplies": {
         "type": "object",
         "required": [
@@ -15335,37 +15900,6 @@
             }
           }
         }
-      },
-      "RecordData": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/WeightData"
-          },
-          {
-            "$ref": "#/components/schemas/VaccinationData"
-          },
-          {
-            "$ref": "#/components/schemas/MedicationData"
-          },
-          {
-            "$ref": "#/components/schemas/VisitData"
-          },
-          {
-            "$ref": "#/components/schemas/NoteData"
-          },
-          {
-            "$ref": "#/components/schemas/LabData"
-          },
-          {
-            "$ref": "#/components/schemas/ImagingData"
-          },
-          {
-            "$ref": "#/components/schemas/ProcedureData"
-          },
-          {
-            "$ref": "#/components/schemas/AllergyData"
-          }
-        ]
       },
       "RecordExplanation": {
         "type": "object",
@@ -15391,6 +15925,82 @@
           "weight",
           "allergy"
         ]
+      },
+      "RecordNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "clinicId",
+          "recipientUserId",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "readAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipientUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "vaccination.due",
+              "record.created"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecordNotificationData"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RecordNotificationData": {
+        "type": "object",
+        "required": [
+          "petId",
+          "recordId"
+        ],
+        "properties": {
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recordId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
       },
       "RefineNotesBody": {
         "type": "object",
@@ -15464,239 +16074,6 @@
         ],
         "properties": {
           "draft": {
-            "type": "string"
-          }
-        }
-      },
-      "ReportAppointment": {
-        "type": "object",
-        "required": [
-          "id",
-          "startsAt",
-          "endsAt",
-          "status",
-          "reason",
-          "triageNote"
-        ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "$ref": "#/components/schemas/AppointmentStatus"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "triageNote": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      "ReportClinic": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "address",
-          "timezone"
-        ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "address": {
-            "type": "string"
-          },
-          "timezone": {
-            "type": "string"
-          }
-        }
-      },
-      "ReportData": {
-        "type": "object",
-        "required": [
-          "appointment",
-          "clinic",
-          "pet",
-          "owner",
-          "vet",
-          "records"
-        ],
-        "properties": {
-          "appointment": {
-            "$ref": "#/components/schemas/ReportAppointment"
-          },
-          "clinic": {
-            "$ref": "#/components/schemas/ReportClinic"
-          },
-          "pet": {
-            "$ref": "#/components/schemas/ReportPet"
-          },
-          "owner": {
-            "$ref": "#/components/schemas/ReportOwner"
-          },
-          "vet": {
-            "$ref": "#/components/schemas/ReportVet"
-          },
-          "records": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportRecord"
-            }
-          }
-        }
-      },
-      "ReportOwner": {
-        "type": "object",
-        "required": [
-          "id",
-          "userId",
-          "displayName",
-          "email",
-          "phone"
-        ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          }
-        }
-      },
-      "ReportPet": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "species",
-          "breed",
-          "sex",
-          "birthDate",
-          "microchip"
-        ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "species": {
-            "type": "string"
-          },
-          "breed": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "sex": {
-            "type": "string"
-          },
-          "birthDate": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "microchip": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      "ReportRecord": {
-        "type": "object",
-        "required": [
-          "kind",
-          "occurredAt",
-          "data",
-          "summary"
-        ],
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/RecordKind"
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "data": {
-            "$ref": "#/components/schemas/RecordData"
-          },
-          "summary": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      "ReportVet": {
-        "type": "object",
-        "required": [
-          "id",
-          "displayName"
-        ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "displayName": {
             "type": "string"
           }
         }
@@ -15793,23 +16170,6 @@
         "type": "object",
         "additionalProperties": {
           "type": "boolean"
-        }
-      },
-      "SelectCampaignAudienceBody": {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "clinicId",
-          "filter"
-        ],
-        "properties": {
-          "clinicId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "filter": {
-            "$ref": "#/components/schemas/CampaignAudienceFilter"
-          }
         }
       },
       "SendMessageBody": {
@@ -16416,61 +16776,6 @@
           "urgent"
         ]
       },
-      "UserContact": {
-        "type": "object",
-        "required": [
-          "userId",
-          "email",
-          "displayName",
-          "role",
-          "clinicId",
-          "clinicName",
-          "isManager",
-          "isActive"
-        ],
-        "properties": {
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "role": {
-            "$ref": "#/components/schemas/Role"
-          },
-          "clinicId": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "clinicName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "isManager": {
-            "type": "boolean"
-          },
-          "isActive": {
-            "type": "boolean"
-          }
-        }
-      },
       "VaccinationData": {
         "type": "object",
         "required": [
@@ -16485,6 +16790,93 @@
           "nextDueAt": {
             "format": "date",
             "type": "string"
+          }
+        }
+      },
+      "VaccinationRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "vaccination"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/VaccinationData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VaccinationRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "vaccination"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/VaccinationData"
           }
         }
       },
@@ -16630,6 +17022,93 @@
           }
         }
       },
+      "VisitRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "visit"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/VisitData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VisitRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "visit"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/VisitData"
+          }
+        }
+      },
       "WeekAppointments": {
         "type": "object",
         "required": [
@@ -16685,6 +17164,76 @@
           }
         }
       },
+      "WeightAnomalyNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "clinicId",
+          "recipientUserId",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "readAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipientUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "insight.weight_anomaly"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WeightAnomalyNotificationData"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WeightAnomalyNotificationData": {
+        "type": "object",
+        "required": [
+          "petId"
+        ],
+        "properties": {
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      },
       "WeightData": {
         "type": "object",
         "required": [
@@ -16695,6 +17244,93 @@
             "exclusiveMinimum": 0,
             "maximum": 500,
             "type": "number"
+          }
+        }
+      },
+      "WeightRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "petId",
+          "clinicId",
+          "authorUserId",
+          "kind",
+          "occurredAt",
+          "data",
+          "summary",
+          "explainable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "petId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clinicId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "authorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "weight"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WeightData"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainable": {
+            "description": "Whether GET …/records/{recordId}/explanation answers for this record",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WeightRecordBody": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "data"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "weight"
+            ]
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WeightData"
           }
         }
       },

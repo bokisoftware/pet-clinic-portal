@@ -33,6 +33,7 @@ import {
   getMetaOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { PET, VET, TIME, REASON, REVIEW } from './BookAppointmentPage.constants';
+import { ownerPath } from '../../../../app/paths';
 
 export function BookAppointmentPage() {
   const { clinicSlug = '' } = useParams();
@@ -42,7 +43,7 @@ export function BookAppointmentPage() {
   const staff = useQuery(listClinicStaffOptions({ path: { slug: clinicSlug } }));
   const create = useMutation(createAppointmentMutation());
   const timeZone = useClinicTimeZone();
-  const appointmentsUrl = `/portal/${clinicSlug}/appointments`;
+  const appointmentsUrl = ownerPath.appointments(clinicSlug);
 
   const [step, setStep] = useState(() => (search.get('petId') ? VET : PET));
   const [petId, setPetId] = useState(toUuid(search.get('petId') ?? ''));
@@ -111,7 +112,7 @@ export function BookAppointmentPage() {
               <Button
                 variant="outlined"
                 component={RouterLink}
-                to={`/portal/${clinicSlug}/pets`}
+                to={ownerPath.pets(clinicSlug)}
                 data-testid="book-add-pet"
               >
                 Add pet

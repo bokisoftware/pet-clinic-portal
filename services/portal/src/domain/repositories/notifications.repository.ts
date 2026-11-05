@@ -1,6 +1,11 @@
 import { and, count, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import type { Db } from '../db.js';
-import { notifications, type NewNotification, type Notification } from '../schema/notifications.js';
+import {
+  notificationRow,
+  notifications,
+  type NewNotification,
+  type Notification,
+} from '../schema/notifications.js';
 
 export type ListOptions = { unreadOnly?: boolean; limit: number; cursor?: string };
 export type Page = { items: Notification[]; nextCursor: string | null };
@@ -34,7 +39,7 @@ export class NotificationsRepository implements NotificationsRepo {
       .values(row)
       .onConflictDoNothing({ target: notifications.dedupeKey })
       .returning();
-    return created;
+    return created && notificationRow(created);
   }
 
   async list(recipientUserId: string, opts: ListOptions): Promise<Page> {
@@ -56,7 +61,7 @@ export class NotificationsRepository implements NotificationsRepo {
       )
       .orderBy(desc(notifications.createdAt), desc(notifications.id))
       .limit(opts.limit + 1);
-    const items = rows.slice(0, opts.limit);
+    const items = rows.slice(0, opts.limit).map(notificationRow);
     const last = items.at(-1);
     return { items, nextCursor: rows.length > opts.limit && last ? encodeCursor(last) : null };
   }
@@ -75,7 +80,7 @@ export class NotificationsRepository implements NotificationsRepo {
       .from(notifications)
       .where(and(eq(notifications.recipientUserId, recipientUserId), eq(notifications.id, id)))
       .limit(1);
-    return row;
+    return row && notificationRow(row);
   }
 
   async markRead(recipientUserId: string, id: string, at: Date): Promise<Notification | undefined> {
@@ -90,7 +95,7 @@ export class NotificationsRepository implements NotificationsRepo {
         ),
       )
       .returning();
-    return updated ?? (await this.findById(recipientUserId, id));
+    return updated ? notificationRow(updated) : await this.findById(recipientUserId, id);
   }
 
   async markAllRead(recipientUserId: string, at: Date): Promise<number> {

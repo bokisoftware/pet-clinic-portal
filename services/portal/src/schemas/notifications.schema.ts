@@ -1,5 +1,5 @@
-import { Type } from '@sinclair/typebox';
-import { DateTimeOut, Id, Nullable, StringEnum } from './common.schema.js';
+import { Type, type Static, type TSchema } from '@sinclair/typebox';
+import { DateTimeOut, Id, KindUnion, KindValues, Nullable, StringEnum } from './common.schema.js';
 
 export const NotificationKindSchema = StringEnum(
   [
@@ -19,34 +19,81 @@ export const NotificationKindSchema = StringEnum(
   { title: 'NotificationKind' },
 );
 
-export const NotificationResponse = Type.Object(
-  {
-    id: Id,
-    clinicId: Id,
-    recipientUserId: Id,
-    kind: NotificationKindSchema,
-    title: Type.String(),
-    body: Type.String(),
-    data: Type.Object(
+type NotificationKind = Static<typeof NotificationKindSchema>;
+
+function notification<const K extends readonly NotificationKind[], D extends TSchema>(
+  kinds: K,
+  title: string,
+  data: D,
+) {
+  return Type.Object(
+    {
+      id: Id,
+      clinicId: Id,
+      recipientUserId: Id,
+      kind: KindValues(kinds),
+      title: Type.String(),
+      body: Type.String(),
+      data,
+      readAt: Nullable(DateTimeOut),
+      createdAt: DateTimeOut,
+    },
+    { title },
+  );
+}
+
+export const NotificationResponse = KindUnion('Notification', [
+  notification(
+    [
+      'appointment.requested',
+      'appointment.confirmed',
+      'appointment.cancelled',
+      'appointment.completed',
+      'appointment.reminder',
+    ],
+    'AppointmentNotification',
+    Type.Object({ petId: Id, appointmentId: Id }, { title: 'AppointmentNotificationData' }),
+  ),
+  notification(
+    ['vaccination.due', 'record.created'],
+    'RecordNotification',
+    Type.Object({ petId: Id, recordId: Id }, { title: 'RecordNotificationData' }),
+  ),
+  notification(
+    ['invoice.issued'],
+    'InvoiceNotification',
+    Type.Object({ invoiceId: Id, petId: Id }, { title: 'InvoiceNotificationData' }),
+  ),
+  notification(
+    ['insight.weight_anomaly'],
+    'WeightAnomalyNotification',
+    Type.Object({ petId: Id }, { title: 'WeightAnomalyNotificationData' }),
+  ),
+  notification(
+    ['insight.no_show_risk'],
+    'NoShowRiskNotification',
+    Type.Object({ appointmentId: Id }, { title: 'NoShowRiskNotificationData' }),
+  ),
+  notification(
+    ['message.received'],
+    'MessageNotification',
+    Type.Object({ conversationId: Id, petId: Type.Optional(Id) }, { title: 'MessageNotificationData' }),
+  ),
+  notification(
+    ['campaign.message'],
+    'CampaignNotification',
+    Type.Object(
       {
-        petId: Type.Optional(Id),
-        appointmentId: Type.Optional(Id),
-        recordId: Type.Optional(Id),
-        invoiceId: Type.Optional(Id),
-        conversationId: Type.Optional(Id),
-        deliveryId: Type.Optional(Id),
-        campaignId: Type.Optional(Id),
-        title: Type.Optional(Type.String()),
-        body: Type.Optional(Type.String()),
-        link: Type.Optional(Nullable(Type.String())),
+        deliveryId: Id,
+        campaignId: Id,
+        title: Type.String(),
+        body: Type.String(),
+        link: Nullable(Type.String()),
       },
-      { title: 'NotificationData' },
+      { title: 'CampaignNotificationData' },
     ),
-    readAt: Nullable(DateTimeOut),
-    createdAt: DateTimeOut,
-  },
-  { title: 'Notification' },
-);
+  ),
+]);
 
 export const NotificationsQuery = Type.Object({
   unreadOnly: Type.Optional(Type.Boolean()),

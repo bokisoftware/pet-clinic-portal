@@ -1,4 +1,14 @@
-import { Kind, Type, TypeRegistry, type SchemaOptions, type TSchema, type TUnsafe } from '@sinclair/typebox';
+import {
+  Kind,
+  Type,
+  TypeRegistry,
+  type SchemaOptions,
+  type Static,
+  type TObject,
+  type TSchema,
+  type TUnion,
+  type TUnsafe,
+} from '@sinclair/typebox';
 import { PROBLEM_JSON } from '../common/errors.js';
 
 const STRING_ENUM = 'StringEnum';
@@ -15,6 +25,24 @@ export function StringEnum<const T extends readonly string[]>(
   options: SchemaOptions & { title: string },
 ): TUnsafe<T[number]> {
   return Type.Unsafe<T[number]>({ ...options, [Kind]: STRING_ENUM, type: 'string', enum: [...values] });
+}
+
+export function KindValues<const T extends readonly string[]>(values: T): TUnsafe<T[number]> {
+  return values.length === 1
+    ? Type.Unsafe<T[number]>({ type: 'string', const: values[0] })
+    : Type.Unsafe<T[number]>({ [Kind]: STRING_ENUM, type: 'string', enum: [...values] });
+}
+
+export function KindUnion<const T extends TObject[]>(
+  title: string,
+  variants: [...T],
+): TUnsafe<Static<TUnion<T>>> {
+  return Type.Unsafe<Static<TUnion<T>>>({
+    title,
+    type: 'object',
+    oneOf: variants,
+    discriminator: { propertyName: 'kind' },
+  });
 }
 
 export const Id = Type.String({ format: 'uuid' });

@@ -8,10 +8,10 @@ import type { InvoiceSummaryResponse } from '../../../../api/generated';
 import { DataTable } from '../../../../components/DataTable/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable.types';
 import { StatusDot } from '../../../../components/StatusDot';
-import { toShortId } from '../../../../lib/ids';
 import { invoiceLabel, invoiceTone } from '../../lib/invoices';
 import type { Props } from './InvoiceTable.types';
 import { dateOf } from './InvoiceTable.helpers';
+import { ownerPath } from '../../../../app/paths';
 
 export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, testId, toolbar }: Props) {
   const { clinicSlug = '' } = useParams();
@@ -64,7 +64,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
         rows={[...invoices].sort((a, b) => Date.parse(dateOf(b)) - Date.parse(dateOf(a)))}
         columns={columns}
         getRowId={(i) => i.id}
-        rowHref={(i) => `/portal/${clinicSlug}/invoices/${toShortId(i.id)}`}
+        rowHref={(i) => ownerPath.invoice(clinicSlug, i.id)}
         searchText={searchable ? (i) => `${i.number} ${i.petName}` : undefined}
         searchPlaceholder="Search invoices"
         toolbar={toolbar}

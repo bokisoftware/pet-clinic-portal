@@ -15,7 +15,6 @@ import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
-import { toShortId } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery, useMutation, useQueries } from '@tanstack/react-query';
 import {
@@ -26,6 +25,7 @@ import {
 import type { ClinicStatusProps } from './ClinicsPage.types';
 import { STATUS_OPTIONS } from './ClinicsPage.constants';
 import { tabsFor, clinicHref } from './ClinicsPage.helpers';
+import { adminPath } from '../../../../app/paths';
 
 function ClinicStatus({ clinic }: ClinicStatusProps) {
   return (
@@ -177,7 +177,7 @@ export function ClinicsPage() {
         onClose={() => setCreating(false)}
         onSubmit={async (body) => {
           const created = await create.mutateAsync({ body });
-          void navigate(`/admin/clinics/${toShortId(created.id)}`, { replace: true });
+          void navigate(adminPath.clinic(created.id), { replace: true });
         }}
       />
     </section>

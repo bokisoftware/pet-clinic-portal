@@ -23,10 +23,10 @@ import {
   listPetRecordsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { UPCOMING_SHOWN } from './HomePage.constants';
+import { ownerPath } from '../../../../app/paths';
 
 export function HomePage() {
   const { clinicSlug = '' } = useParams();
-  const base = `/portal/${clinicSlug}`;
   const pets = useQuery(listPetsOptions());
   const appointments = useQuery(listAppointmentsOptions());
   const timeZone = useClinicTimeZone();
@@ -62,7 +62,7 @@ export function HomePage() {
           <Button
             variant="contained"
             component={RouterLink}
-            to={`${base}/appointments/new`}
+            to={ownerPath.book(clinicSlug)}
             data-testid="home-book-button"
           >
             Book a visit
@@ -81,7 +81,7 @@ export function HomePage() {
                 message="No pets yet"
                 testId="home-pets-empty"
                 action={
-                  <Button variant="outlined" component={RouterLink} to={`${base}/pets`}>
+                  <Button variant="outlined" component={RouterLink} to={ownerPath.pets(clinicSlug)}>
                     Add pet
                   </Button>
                 }
@@ -101,7 +101,7 @@ export function HomePage() {
               action={
                 <Link
                   component={RouterLink}
-                  to={`${base}/appointments`}
+                  to={ownerPath.appointments(clinicSlug)}
                   variant="body2"
                   data-testid="home-all-appointments"
                 >

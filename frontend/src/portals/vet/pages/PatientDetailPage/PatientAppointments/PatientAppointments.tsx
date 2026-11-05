@@ -9,6 +9,7 @@ import type { Column } from '../../../../../components/DataTable/DataTable.types
 import { StatusDot } from '../../../../../components/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
 import type { Props } from './PatientAppointments.types';
+import { vetPath } from '../../../../../app/paths';
 
 function statusOf(appointment: Appointment) {
   return (
@@ -46,7 +47,7 @@ export function PatientAppointments({ appointments, timeZone }: Props) {
         rows={appointments}
         columns={columns}
         getRowId={(a) => a.id}
-        rowHref={(a) => `/clinic/appointments/${a.id}`}
+        rowHref={(a) => vetPath.appointment(a.id)}
         searchText={(a) => `${a.reason} ${a.vetDisplayName} ${a.status}`}
         searchPlaceholder="Search appointments"
         defaultSort={{ key: 'date', direction: 'desc' }}

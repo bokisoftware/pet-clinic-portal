@@ -14,6 +14,7 @@ import {
   getUnreadConversationCountOptions,
 } from '../../../api/generated/@tanstack/react-query.gen';
 import { useConversationUpdates } from '../../../realtime/useConversationUpdates';
+import { ownerPath } from '../../../app/paths';
 
 export function OwnerShell() {
   const { clinicSlug = '' } = useParams();
@@ -21,7 +22,6 @@ export function OwnerShell() {
     ...getClinicOptions({ path: { slug: clinicSlug } }),
     enabled: clinicSlug !== '',
   });
-  const base = `/portal/${clinicSlug}`;
   const unread = useQuery(getUnreadConversationCountOptions());
   useConversationUpdates();
   return (
@@ -31,24 +31,39 @@ export function OwnerShell() {
         title={clinic.data?.name ?? 'Pet Portal'}
         clinic={clinic.data}
         nav={[
-          { to: `${base}/home`, label: 'Home', testId: 'nav-home', icon: <HomeIcon /> },
-          { to: `${base}/pets`, label: 'Pets', testId: 'nav-pets', icon: <PetsIcon /> },
+          { to: ownerPath.home(clinicSlug), label: 'Home', testId: 'nav-home', icon: <HomeIcon /> },
+          { to: ownerPath.pets(clinicSlug), label: 'Pets', testId: 'nav-pets', icon: <PetsIcon /> },
           {
-            to: `${base}/appointments`,
+            to: ownerPath.appointments(clinicSlug),
             label: 'Appointments',
             testId: 'nav-appointments',
             icon: <EventIcon />,
           },
           {
-            to: `${base}/messages`,
+            to: ownerPath.messages(clinicSlug),
             label: 'Messages',
             testId: 'nav-messages',
             icon: <MessagesIcon />,
             badge: unread.data?.count,
           },
-          { to: `${base}/invoices`, label: 'Invoices', testId: 'nav-invoices', icon: <ReceiptIcon /> },
-          { to: `${base}/assistant`, label: 'Assistant', testId: 'nav-assistant', icon: <AssistantIcon /> },
-          { to: `${base}/account`, label: 'Account', testId: 'nav-account', icon: <AccountIcon /> },
+          {
+            to: ownerPath.invoices(clinicSlug),
+            label: 'Invoices',
+            testId: 'nav-invoices',
+            icon: <ReceiptIcon />,
+          },
+          {
+            to: ownerPath.assistant(clinicSlug),
+            label: 'Assistant',
+            testId: 'nav-assistant',
+            icon: <AssistantIcon />,
+          },
+          {
+            to: ownerPath.account(clinicSlug),
+            label: 'Account',
+            testId: 'nav-account',
+            icon: <AccountIcon />,
+          },
         ]}
       />
     </div>

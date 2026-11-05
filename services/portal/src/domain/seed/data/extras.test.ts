@@ -209,7 +209,7 @@ describe('generated notifications', () => {
         kind: 'appointment.completed',
         title: 'x',
         body: 'x',
-        data: { appointmentId: 'a1' },
+        data: { petId: 'p1', appointmentId: 'a1' },
         dedupeKey: 'vaccination.due:r0000000-0000-4000-8000-000000000001',
       },
     ];

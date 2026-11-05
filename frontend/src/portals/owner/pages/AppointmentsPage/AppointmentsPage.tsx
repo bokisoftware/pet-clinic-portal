@@ -23,6 +23,7 @@ import {
   cancelAppointmentMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS, STATUSES } from './AppointmentsPage.constants';
+import { ownerPath } from '../../../../app/paths';
 
 export function AppointmentsPage() {
   const { clinicSlug = '' } = useParams();
@@ -85,7 +86,7 @@ export function AppointmentsPage() {
           <Button
             variant="contained"
             component={RouterLink}
-            to={`/portal/${clinicSlug}/appointments/new`}
+            to={ownerPath.book(clinicSlug)}
             data-testid="new-appointment-button"
           >
             Book a visit

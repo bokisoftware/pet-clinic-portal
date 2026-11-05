@@ -6,12 +6,12 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
 import { StatusDot } from '../../../../../components/StatusDot';
-import { toShortId } from '../../../../../lib/ids';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicBriefingOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import type { Props } from './ClinicBriefingCard.types';
 import { TONE } from './ClinicBriefingCard.constants';
+import { adminPath } from '../../../../../app/paths';
 
 export function ClinicBriefingCard({ clinic }: Props) {
   const query = useQuery({
@@ -22,7 +22,7 @@ export function ClinicBriefingCard({ clinic }: Props) {
   const briefing = query.data;
   return (
     <Card className="clinic-briefing-card" data-testid="clinic-briefing-card">
-      <CardActionArea component={RouterLink} to={`/admin/clinics/${toShortId(clinic.id)}`} className="area">
+      <CardActionArea component={RouterLink} to={adminPath.clinic(clinic.id)} className="area">
         <Typography variant="subtitle1" component="h2" className="name">
           {clinic.name}
         </Typography>

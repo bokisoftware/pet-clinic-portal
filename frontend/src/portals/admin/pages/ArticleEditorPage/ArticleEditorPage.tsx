@@ -12,7 +12,7 @@ import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../lib/ids';
 import { articleValuesOf, toArticleInput } from './article';
 import type { ArticleFormValues } from './article.types';
 import { ArticleBodyEditor } from './ArticleBodyEditor';
@@ -29,6 +29,7 @@ import { NO_REFRESH } from '../../../../api/queryClient';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zCreateKnowledgeArticleBody } from '../../../../api/generated/zod.gen';
 import { isFieldPath } from './ArticleEditorPage.helpers';
+import { adminPath } from '../../../../app/paths';
 
 export function ArticleEditorPage() {
   const { articleId: articleParam } = useParams();
@@ -84,7 +85,7 @@ export function ArticleEditorPage() {
         form.reset(values);
         leaving.current = true;
         setSavedMessage('Article created');
-        void navigate(`/admin/knowledge/${toShortId(created.id)}`, { replace: true });
+        void navigate(adminPath.article(created.id), { replace: true });
       }
     } catch (err) {
       const details = fieldErrorsOf(err);
@@ -115,7 +116,7 @@ export function ArticleEditorPage() {
     <section className="article-editor-page" data-testid="article-editor-page">
       <form onSubmit={form.handleSubmit(submit)} noValidate>
         <PageHeader
-          back={{ to: '/admin/knowledge', label: 'Knowledge', testId: 'back-to-knowledge-link' }}
+          back={{ to: adminPath.knowledge(), label: 'Knowledge', testId: 'back-to-knowledge-link' }}
           title={isNew ? 'New article' : title.trim() || article?.title || 'Article'}
           actions={
             !loading &&

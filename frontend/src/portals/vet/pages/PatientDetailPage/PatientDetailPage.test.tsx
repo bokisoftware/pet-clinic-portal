@@ -43,37 +43,27 @@ import {
   handleListInvoices,
 } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
+import { petRecord } from '../../../../test-utils/records';
+import type { RecordContent, RecordFields } from '../../../../test-utils/records.types';
 
 const PATH = '/clinic/patients/:petId';
 const ROUTE = `/clinic/patients/${toShortId(PET_ID)}`;
 
-function record(id: string, over: Partial<PetRecord>): PetRecord {
-  return {
-    id,
-    petId: PET_ID,
-    clinicId: clinic.id,
-    authorUserId: vetUser.id,
-    kind: 'note',
-    occurredAt: '2026-03-01T10:00:00Z',
-    data: { text: 'Friendly' },
-    summary: null,
-    explainable: false,
-    createdAt: '2026-03-01T10:00:00Z',
-    ...over,
-  };
+function record(id: string, content: RecordContent, fields: RecordFields = {}): PetRecord {
+  return petRecord(content, { id, petId: PET_ID, clinicId: clinic.id, authorUserId: vetUser.id, ...fields });
 }
 
 const records: PetRecord[] = [
-  record('f1000000-0000-4000-8000-000000000001', {
-    kind: 'vaccination',
-    occurredAt: '2025-06-01T10:00:00Z',
-    data: { vaccine: 'Rabies', nextDueAt: '2026-06-01' },
-  }),
-  record('f1000000-0000-4000-8000-000000000002', {
-    kind: 'weight',
-    occurredAt: '2026-05-01T10:00:00Z',
-    data: { kg: 31.4 },
-  }),
+  record(
+    'f1000000-0000-4000-8000-000000000001',
+    { kind: 'vaccination', data: { vaccine: 'Rabies', nextDueAt: '2026-06-01' } },
+    { occurredAt: '2025-06-01T10:00:00Z' },
+  ),
+  record(
+    'f1000000-0000-4000-8000-000000000002',
+    { kind: 'weight', data: { kg: 31.4 } },
+    { occurredAt: '2026-05-01T10:00:00Z' },
+  ),
   record('f1000000-0000-4000-8000-000000000003', { kind: 'note', data: { text: 'Nervous at the vet' } }),
 ];
 
@@ -150,7 +140,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       handleCreateRecord(async ({ request }) => {
         const body = await request.json();
         created.push(body);
-        return HttpResponse.json(record('f1000000-0000-4000-8000-000000000099', body as Partial<PetRecord>), {
+        return HttpResponse.json(record('f1000000-0000-4000-8000-000000000099', body), {
           status: 201,
         });
       }),

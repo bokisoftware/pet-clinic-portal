@@ -1,6 +1,12 @@
 import { formatCalendarDate, formatKg } from './format';
-import { RecordKind, type PetRecord, type LabFlag, type ImagingModality } from '../api/generated';
-import { type RecordCategory, type Allergy } from './records.types';
+import {
+  RecordKind,
+  type AllergySeverity,
+  type ImagingModality,
+  type LabFlag,
+  type PetRecord,
+} from '../api/generated';
+import { type Allergy, type AnyRecord, type RecordCategory } from './records.types';
 
 export const RECORD_KINDS = Object.values(RecordKind);
 
@@ -30,69 +36,89 @@ export function isCategoryId(value: unknown): value is RecordCategory['id'] {
   return RECORD_CATEGORIES.some((category) => category.id === value);
 }
 
-const MODALITY: Record<ImagingModality, string> = {
+export const MODALITY_LABEL: Record<ImagingModality, string> = {
   xray: 'X-ray',
   ultrasound: 'Ultrasound',
   ct: 'CT',
   mri: 'MRI',
-  other: 'Imaging',
+  other: 'Other imaging',
 };
 
-export function describeRecord(record: Pick<PetRecord, 'kind' | 'data'>): string {
-  const d = record.data;
+export const FLAG_LABEL: Record<LabFlag, string> = { low: 'Low', normal: 'Normal', high: 'High' };
+
+export const SEVERITY_LABEL: Record<AllergySeverity, string> = {
+  mild: 'Mild',
+  moderate: 'Moderate',
+  severe: 'Severe',
+};
+
+export function describeRecord(record: AnyRecord): string {
   switch (record.kind) {
     case 'weight':
-      return 'kg' in d ? formatKg(d.kg) : '';
+      return formatKg(record.data.kg);
     case 'vaccination':
-      if (!('vaccine' in d)) return '';
-      return d.nextDueAt ? `${d.vaccine}, next due ${formatCalendarDate(d.nextDueAt)}` : d.vaccine;
-    case 'medication':
-      if (!('dosage' in d)) return '';
-      return `${d.name}: ${d.dosage}${d.durationDays ? ` for ${d.durationDays} days` : ''}`;
+      return record.data.nextDueAt
+        ? `${record.data.vaccine}, next due ${formatCalendarDate(record.data.nextDueAt)}`
+        : record.data.vaccine;
+    case 'medication': {
+      const { name, dosage, durationDays } = record.data;
+      return `${name}: ${dosage}${durationDays ? ` for ${durationDays} days` : ''}`;
+    }
     case 'visit':
-      return 'diagnosis' in d ? d.diagnosis : '';
-    case 'lab':
-      return 'test' in d ? `${d.test}: ${d.result}${d.unit ? ` ${d.unit}` : ''}` : '';
+      return record.data.diagnosis;
+    case 'lab': {
+      const { test, result, unit } = record.data;
+      return `${test}: ${result}${unit ? ` ${unit}` : ''}`;
+    }
     case 'imaging':
-      return 'modality' in d ? `${MODALITY[d.modality]}, ${d.region}` : '';
+      return `${MODALITY_LABEL[record.data.modality]}, ${record.data.region}`;
     case 'procedure':
-      return 'procedure' in d ? d.procedure : '';
+      return record.data.procedure;
     case 'allergy':
-      return 'substance' in d ? `Allergic to ${d.substance}` : '';
+      return `Allergic to ${record.data.substance}`;
+    case 'note':
+      return record.data.text;
+  }
+}
+
+export function recordDetails(record: AnyRecord): string[] {
+  switch (record.kind) {
+    case 'visit': {
+      const lines = record.data.medications.map(
+        (m) => `${m.name}: ${m.dosage}${m.durationDays ? `, ${m.durationDays} days` : ''}`,
+      );
+      if (record.data.followUpAt) lines.push(`Follow-up ${formatCalendarDate(record.data.followUpAt)}`);
+      return lines;
+    }
+    case 'lab': {
+      const { referenceRange, unit } = record.data;
+      return referenceRange ? [`Reference ${referenceRange}${unit ? ` ${unit}` : ''}`] : [];
+    }
+    case 'imaging':
+      return [record.data.findings];
+    case 'procedure':
+      return record.data.notes ? [record.data.notes] : [];
+    case 'allergy': {
+      const { reaction, severity } = record.data;
+      return [reaction ? `${reaction} (${severity})` : severity];
+    }
     default:
-      return 'text' in d ? d.text : '';
+      return [];
   }
 }
 
-export function recordDetails(record: Pick<PetRecord, 'kind' | 'data'>): string[] {
-  const d = record.data;
-  if ('medications' in d) {
-    const lines = d.medications.map(
-      (m) => `${m.name}: ${m.dosage}${m.durationDays ? `, ${m.durationDays} days` : ''}`,
-    );
-    if (d.followUpAt) lines.push(`Follow-up ${formatCalendarDate(d.followUpAt)}`);
-    return lines;
-  }
-  if ('test' in d)
-    return d.referenceRange ? [`Reference ${d.referenceRange}${d.unit ? ` ${d.unit}` : ''}`] : [];
-  if ('findings' in d) return [d.findings];
-  if ('procedure' in d) return d.notes ? [d.notes] : [];
-  if ('severity' in d) return [d.reaction ? `${d.reaction} (${d.severity})` : d.severity];
-  return [];
-}
-
-export function labFlag(record: Pick<PetRecord, 'kind' | 'data'>): Extract<LabFlag, 'low' | 'high'> | null {
-  const d = record.data;
-  if (record.kind !== 'lab' || !('test' in d)) return null;
-  return d.flag === 'low' || d.flag === 'high' ? d.flag : null;
+export function labFlag(record: AnyRecord): Extract<LabFlag, 'low' | 'high'> | null {
+  if (record.kind !== 'lab') return null;
+  const { flag } = record.data;
+  return flag === 'low' || flag === 'high' ? flag : null;
 }
 
 export function allergiesOf(records: readonly PetRecord[]): Allergy[] {
   const seen = new Map<string, Allergy>();
   for (const record of records) {
-    const d = record.data;
-    if (record.kind !== 'allergy' || !('substance' in d)) continue;
-    seen.set(d.substance.trim().toLowerCase(), { substance: d.substance, severity: d.severity });
+    if (record.kind !== 'allergy') continue;
+    const { substance, severity } = record.data;
+    seen.set(substance.trim().toLowerCase(), { substance, severity });
   }
   return [...seen.values()];
 }

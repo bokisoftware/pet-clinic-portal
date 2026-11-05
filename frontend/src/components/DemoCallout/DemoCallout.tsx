@@ -7,6 +7,7 @@ import RocketIcon from '@mui/icons-material/RocketLaunchOutlined';
 import { Link as RouterLink } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.gen';
+import { PUBLIC } from '../../app/paths';
 
 export function DemoCallout() {
   const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
@@ -23,7 +24,7 @@ export function DemoCallout() {
       <div className="row">
         <Button
           component={RouterLink}
-          to="/demo"
+          to={PUBLIC.demo}
           variant="contained"
           size="small"
           startIcon={<RocketIcon />}
@@ -31,12 +32,7 @@ export function DemoCallout() {
         >
           Try the demo
         </Button>
-        <Link
-          component={RouterLink}
-          to="/demo/how-it-works"
-          variant="body2"
-          data-testid="how-demo-works-link"
-        >
+        <Link component={RouterLink} to={PUBLIC.demoHow} variant="body2" data-testid="how-demo-works-link">
           How it works
         </Link>
       </div>

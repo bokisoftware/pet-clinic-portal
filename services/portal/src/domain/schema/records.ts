@@ -72,5 +72,43 @@ export const records = pgTable(
   ],
 );
 
-export type RecordRow = typeof records.$inferSelect;
+export type RecordDataByKind = {
+  weight: WeightData;
+  vaccination: VaccinationData;
+  medication: MedicationData;
+  visit: VisitData;
+  note: NoteData;
+  lab: LabData;
+  imaging: ImagingData;
+  procedure: ProcedureData;
+  allergy: AllergyData;
+};
+
+export type StoredRecord = typeof records.$inferSelect;
+
+export type RecordRow = {
+  [K in RecordKind]: Omit<StoredRecord, 'kind' | 'data'> & { kind: K; data: RecordDataByKind[K] };
+}[RecordKind];
 export type NewRecord = typeof records.$inferInsert;
+
+const REQUIRED_DATA: { [K in RecordKind]: readonly (keyof RecordDataByKind[K])[] } = {
+  weight: ['kg'],
+  vaccination: ['vaccine'],
+  medication: ['name', 'dosage'],
+  visit: ['diagnosis', 'medications'],
+  note: ['text'],
+  lab: ['test', 'result'],
+  imaging: ['modality', 'region', 'findings'],
+  procedure: ['procedure'],
+  allergy: ['substance', 'severity'],
+};
+
+function matchesKind(row: StoredRecord): row is RecordRow {
+  const required: readonly string[] = REQUIRED_DATA[row.kind];
+  return required.every((key) => key in row.data);
+}
+
+export function recordRow(row: StoredRecord): RecordRow {
+  if (matchesKind(row)) return row;
+  throw new Error(`record ${row.id} holds data that does not fit a ${row.kind} record`);
+}

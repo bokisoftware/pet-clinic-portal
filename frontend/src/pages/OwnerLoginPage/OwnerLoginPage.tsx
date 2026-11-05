@@ -13,6 +13,7 @@ import { LoadingState } from '../../components/LoadingState';
 import { LoginForm } from '../../components/LoginForm';
 import { DemoCallout } from '../../components/DemoCallout';
 import { PublicPage } from '../../components/PublicPage';
+import { ownerPath } from '../../app/paths';
 
 export function OwnerLoginPage() {
   const { clinicSlug = '' } = useParams();
@@ -61,7 +62,7 @@ export function OwnerLoginPage() {
           />
           {clinic.data.isActive && (
             <Typography className="hint" variant="body2">
-              <Link component={RouterLink} to={`/portal/${clinicSlug}/register`} data-testid="register-link">
+              <Link component={RouterLink} to={ownerPath.register(clinicSlug)} data-testid="register-link">
                 Create an account
               </Link>
             </Typography>

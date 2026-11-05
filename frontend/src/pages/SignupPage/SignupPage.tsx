@@ -19,6 +19,7 @@ import { zSignUpClinicBody } from '../../api/generated/zod.gen';
 import type { TextFieldExtra } from './SignupPage.types';
 import { TIME_ZONES } from './SignupPage.constants';
 import { browserTimeZone, trimmed } from './SignupPage.helpers';
+import { PUBLIC } from '../../app/paths';
 
 export function SignupPage() {
   const { signup } = useAuth();
@@ -110,7 +111,7 @@ export function SignupPage() {
         </Button>
       </Stack>
       <Typography variant="body2" className="hint">
-        <Link component={RouterLink} to="/">
+        <Link component={RouterLink} to={PUBLIC.clinicLogin}>
           Log in instead
         </Link>
       </Typography>

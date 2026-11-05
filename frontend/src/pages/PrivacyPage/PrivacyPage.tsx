@@ -6,6 +6,7 @@ import { PublicPage } from '../../components/PublicPage';
 import { useQuery } from '@tanstack/react-query';
 import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { sections } from './PrivacyPage.helpers';
+import { PUBLIC } from '../../app/paths';
 
 export function PrivacyPage() {
   const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
@@ -28,7 +29,7 @@ export function PrivacyPage() {
         </section>
       ))}
       <Typography variant="body2">
-        <Link component={RouterLink} to="/">
+        <Link component={RouterLink} to={PUBLIC.clinicLogin}>
           Back to the demo
         </Link>
       </Typography>

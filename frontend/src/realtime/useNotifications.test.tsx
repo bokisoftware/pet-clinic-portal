@@ -21,20 +21,23 @@ import {
 } from '../api/generated/msw.gen';
 import type { InvalidateSpy, WrapperProps } from './useNotifications.test.types';
 import { type InvalidateQueryFilters } from '@tanstack/react-query';
+import { notification as buildNotification } from '../test-utils/records';
+import type { NotificationContent, NotificationFields } from '../test-utils/records.types';
 
-function notification(id: string, over: Partial<Notification> = {}): Notification {
-  return {
+function notification(
+  id: string,
+  content: NotificationContent,
+  fields: NotificationFields = {},
+): Notification {
+  return buildNotification(content, {
     id,
     clinicId: vetUser.clinicId ?? '',
     recipientUserId: vetUser.id,
-    kind: 'appointment.requested',
     title: `Booking ${id}`,
     body: 'Max on Monday',
-    data: { appointmentId: `appt-${id}`, petId: 'pet-1' },
-    readAt: null,
     createdAt: '2026-10-30T09:00:00.000Z',
-    ...over,
-  };
+    ...fields,
+  });
 }
 
 function fire(event: string, payload?: unknown) {
@@ -63,7 +66,14 @@ describe('useNotifications', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
   beforeEach(() => {
-    items = [notification('1'), notification('2', { readAt: '2026-10-30T10:00:00.000Z' })];
+    items = [
+      notification('1', { kind: 'appointment.requested', data: { appointmentId: 'appt-1', petId: 'pet-1' } }),
+      notification(
+        '2',
+        { kind: 'appointment.requested', data: { appointmentId: 'appt-1', petId: 'pet-1' } },
+        { readAt: '2026-10-30T10:00:00.000Z' },
+      ),
+    ];
     unread = 1;
     reads.length = 0;
     readAll = 0;
@@ -77,7 +87,13 @@ describe('useNotifications', () => {
       }),
       handleMarkNotificationRead(({ params }) => {
         reads.push(String(params['id']));
-        return HttpResponse.json(notification(String(params['id']), { readAt: '2026-10-31T08:00:00.000Z' }));
+        return HttpResponse.json(
+          notification(
+            String(params['id']),
+            { kind: 'appointment.requested', data: { appointmentId: 'appt-1', petId: 'pet-1' } },
+            { readAt: '2026-10-31T08:00:00.000Z' },
+          ),
+        );
       }),
     );
   });
@@ -106,8 +122,23 @@ describe('useNotifications', () => {
     setSession('tok', vetUser);
     const { result, invalidate } = setup();
     await waitFor(() => expect(result.current.items).toHaveLength(2));
-    act(() => fire('notification:new', { notification: notification('3') }));
-    act(() => fire('notification:new', { notification: notification('3', { title: 'Updated' }) }));
+    act(() =>
+      fire('notification:new', {
+        notification: notification('3', {
+          kind: 'appointment.requested',
+          data: { appointmentId: 'appt-1', petId: 'pet-1' },
+        }),
+      }),
+    );
+    act(() =>
+      fire('notification:new', {
+        notification: notification(
+          '3',
+          { kind: 'appointment.requested', data: { appointmentId: 'appt-1', petId: 'pet-1' } },
+          { title: 'Updated' },
+        ),
+      }),
+    );
     await waitFor(() => expect(result.current.items.map((n) => n.id)).toEqual(['3', '1', '2']));
     expect(result.current.items[0]?.title).toBe('Updated');
     expect(invalidate).toHaveBeenCalledWith({ predicate: expect.any(Function) });

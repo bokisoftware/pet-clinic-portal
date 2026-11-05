@@ -1,5 +1,16 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { AdminClinicId, DateOnly, DateTime, DateTimeOut, Id, Nullable, StringEnum } from './common.schema.js';
+import {
+  AdminClinicId,
+  DateOnly,
+  DateTime,
+  DateTimeOut,
+  Id,
+  KindValues,
+  KindUnion,
+  Nullable,
+  StringEnum,
+} from './common.schema.js';
+import type { TSchema } from '@sinclair/typebox';
 
 export const RECORD_KINDS = [
   'visit',
@@ -138,32 +149,53 @@ export const RecordDataSchema = Type.Union(
   { title: 'RecordData' },
 );
 
-export const CreateRecordBody = Type.Object(
-  {
-    kind: RecordKindSchema,
-    occurredAt: DateTime,
-    data: RecordDataSchema,
-  },
-  { title: 'CreateRecordBody' },
-);
+function recordBody<const K extends RecordKind, D extends TSchema>(kind: K, title: string, data: D) {
+  return Type.Object({ kind: KindValues([kind]), occurredAt: DateTime, data }, { title });
+}
 
-export const RecordResponse = Type.Object(
-  {
-    id: Id,
-    petId: Id,
-    clinicId: Id,
-    authorUserId: Id,
-    kind: RecordKindSchema,
-    occurredAt: DateTimeOut,
-    data: RecordDataSchema,
-    summary: Nullable(Type.String()),
-    explainable: Type.Boolean({
-      description: 'Whether GET …/records/{recordId}/explanation answers for this record',
-    }),
-    createdAt: DateTimeOut,
-  },
-  { title: 'PetRecord' },
-);
+export const CreateRecordBody = KindUnion('CreateRecordBody', [
+  recordBody('weight', 'WeightRecordBody', WeightData),
+  recordBody('vaccination', 'VaccinationRecordBody', VaccinationData),
+  recordBody('medication', 'MedicationRecordBody', MedicationData),
+  recordBody('visit', 'VisitRecordBody', VisitData),
+  recordBody('note', 'NoteRecordBody', NoteData),
+  recordBody('lab', 'LabRecordBody', LabData),
+  recordBody('imaging', 'ImagingRecordBody', ImagingData),
+  recordBody('procedure', 'ProcedureRecordBody', ProcedureData),
+  recordBody('allergy', 'AllergyRecordBody', AllergyData),
+]);
+
+function petRecord<const K extends RecordKind, D extends TSchema>(kind: K, title: string, data: D) {
+  return Type.Object(
+    {
+      id: Id,
+      petId: Id,
+      clinicId: Id,
+      authorUserId: Id,
+      kind: KindValues([kind]),
+      occurredAt: DateTimeOut,
+      data,
+      summary: Nullable(Type.String()),
+      explainable: Type.Boolean({
+        description: 'Whether GET …/records/{recordId}/explanation answers for this record',
+      }),
+      createdAt: DateTimeOut,
+    },
+    { title },
+  );
+}
+
+export const RecordResponse = KindUnion('PetRecord', [
+  petRecord('weight', 'WeightRecord', WeightData),
+  petRecord('vaccination', 'VaccinationRecord', VaccinationData),
+  petRecord('medication', 'MedicationRecord', MedicationData),
+  petRecord('visit', 'VisitRecord', VisitData),
+  petRecord('note', 'NoteRecord', NoteData),
+  petRecord('lab', 'LabRecord', LabData),
+  petRecord('imaging', 'ImagingRecord', ImagingData),
+  petRecord('procedure', 'ProcedureRecord', ProcedureData),
+  petRecord('allergy', 'AllergyRecord', AllergyData),
+]);
 
 export const RecordListResponse = Type.Array(RecordResponse);
 

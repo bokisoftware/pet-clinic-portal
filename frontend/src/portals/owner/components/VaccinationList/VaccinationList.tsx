@@ -8,10 +8,10 @@ import clsx from 'clsx';
 import { Link as RouterLink, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
-import { toShortId } from '../../../../lib/ids';
 import { formatCalendarDate } from '../../../../lib/format';
 import type { Props } from './VaccinationList.types';
 import { STATE_LABEL, STATE_TONE } from './VaccinationList.constants';
+import { ownerPath } from '../../../../app/paths';
 
 export function VaccinationList({ vaccinations, pets, bookable = false }: Props) {
   const { clinicSlug = '' } = useParams();
@@ -24,7 +24,10 @@ export function VaccinationList({ vaccinations, pets, bookable = false }: Props)
     >
       {vaccinations.map((vaccination) => {
         const pet = petsById.get(vaccination.petId);
-        const bookUrl = `/portal/${clinicSlug}/appointments/new?petId=${toShortId(vaccination.petId)}&reason=${encodeURIComponent(`${vaccination.vaccine} vaccination`)}`;
+        const bookUrl = ownerPath.book(clinicSlug, {
+          petId: vaccination.petId,
+          reason: `${vaccination.vaccine} vaccination`,
+        });
         return (
           <ListItem
             key={`${vaccination.petId}-${vaccination.vaccine}`}

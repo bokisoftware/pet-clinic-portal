@@ -3,17 +3,16 @@ import type { Logger } from '../common/logger.js';
 import type { NotificationPublisher } from '../common/realtime/publisher.js';
 import type { Clock } from '../common/time.js';
 import type { NotificationsRepo, Page } from '../domain/repositories/notifications.repository.js';
-import type { Notification, NotificationData, NotificationKind } from '../domain/schema/notifications.js';
+import type { Notification, NotificationContent } from '../domain/schema/notifications.js';
 
-export type NotifyInput = {
+export type Notice = NotificationContent & {
   clinicId: string;
   recipientUserId: string;
-  kind: NotificationKind;
   title: string;
   body: string;
-  data: NotificationData;
-  dedupeKey?: string;
 };
+
+export type NotifyInput = Notice & { dedupeKey?: string };
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
@@ -86,16 +85,8 @@ export class NotificationsService {
     return { marked };
   }
 
-  private insert(input: NotifyInput): Promise<Notification | undefined> {
-    return this.repo.insertIgnoringDuplicate({
-      clinicId: input.clinicId,
-      recipientUserId: input.recipientUserId,
-      kind: input.kind,
-      title: input.title,
-      body: input.body,
-      data: input.data,
-      dedupeKey: input.dedupeKey ?? null,
-    });
+  private insert({ dedupeKey, ...notice }: NotifyInput): Promise<Notification | undefined> {
+    return this.repo.insertIgnoringDuplicate({ ...notice, dedupeKey: dedupeKey ?? null });
   }
 
   endSessions(userIds: string[]): void {

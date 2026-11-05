@@ -17,6 +17,7 @@ import { PayDialog } from './PayDialog';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getInvoiceOptions, payInvoiceMutation } from '../../../../api/generated/@tanstack/react-query.gen';
 import { getInvoicePdf } from '../../../../api/generated';
+import { ownerPath } from '../../../../app/paths';
 
 export function InvoiceDetailPage() {
   const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams();
@@ -57,7 +58,7 @@ export function InvoiceDetailPage() {
         <>
           <ObjectHeader
             back={{
-              to: `/portal/${clinicSlug}/invoices`,
+              to: ownerPath.invoices(clinicSlug),
               label: 'Invoices',
               testId: 'back-to-invoices-link',
             }}

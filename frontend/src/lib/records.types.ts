@@ -1,4 +1,4 @@
-import { type RecordKind, type AllergyData } from '../api/generated';
+import { type AllergyData, type CreateRecordBody, type PetRecord, type RecordKind } from '../api/generated';
 
 export type RecordCategory = {
   id: 'clinical' | 'preventive' | 'medications' | 'diagnostics' | 'procedures' | 'measurements' | 'alerts';
@@ -7,3 +7,5 @@ export type RecordCategory = {
 };
 
 export type Allergy = Pick<AllergyData, 'substance' | 'severity'>;
+
+export type AnyRecord = CreateRecordBody | PetRecord;

@@ -32,6 +32,30 @@ function hoist(node: Json, found: Record<string, Json>): Json {
   return { $ref: `${COMPONENTS}${name}` };
 }
 
+function kindValues(schema: Json, property: string): string[] {
+  if (!isRecord(schema) || !isRecord(schema['properties'])) return [];
+  const kind = schema['properties'][property];
+  if (!isRecord(kind)) return [];
+  if (typeof kind['const'] === 'string') return [kind['const']];
+  return Array.isArray(kind['enum']) ? kind['enum'].filter((v): v is string => typeof v === 'string') : [];
+}
+
+function mapDiscriminators(schemas: Record<string, Json>): void {
+  for (const schema of Object.values(schemas)) {
+    if (!isRecord(schema) || !Array.isArray(schema['oneOf']) || !isRecord(schema['discriminator'])) continue;
+    const discriminator = schema['discriminator'];
+    const property = discriminator['propertyName'];
+    if (typeof property !== 'string') continue;
+    const mapping: Record<string, string> = {};
+    for (const variant of schema['oneOf']) {
+      const ref = isRecord(variant) ? variant['$ref'] : undefined;
+      if (typeof ref !== 'string') continue;
+      for (const value of kindValues(schemas[ref.slice(COMPONENTS.length)], property)) mapping[value] = ref;
+    }
+    discriminator['mapping'] = mapping;
+  }
+}
+
 export function hoistNamedSchemas<T extends object>(document: T): T {
   const found: Record<string, Json> = {};
   for (const key of Object.keys(document)) {
@@ -43,6 +67,7 @@ export function hoistNamedSchemas<T extends object>(document: T): T {
   const merged: Record<string, Json> = { ...known, ...found };
   const schemas: Record<string, Json> = {};
   for (const name of Object.keys(merged).sort()) schemas[name] = merged[name];
+  mapDiscriminators(schemas);
   components['schemas'] = schemas;
   Reflect.set(document, 'components', components);
   return document;

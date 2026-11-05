@@ -14,6 +14,7 @@ import { PatientsPage } from './pages/PatientsPage';
 import { SchedulePage } from './pages/SchedulePage';
 import { TodayPage } from './pages/TodayPage';
 import { VetShell } from './VetShell';
+import { VET } from '../../app/paths';
 
 export const vetRoutes: RouteObject[] = [
   {
@@ -22,23 +23,23 @@ export const vetRoutes: RouteObject[] = [
       {
         Component: VetShell,
         children: [
-          { index: true, element: createElement(Navigate, { to: 'today', replace: true }) },
-          { path: 'today', Component: TodayPage },
-          { path: 'billing', Component: BillingPage },
-          { path: 'schedule', Component: SchedulePage },
-          { path: 'appointments/:appointmentId', Component: AppointmentPage },
-          { path: 'inbox', Component: InboxPage },
-          { path: 'inbox/:conversationId', Component: InboxPage },
-          { path: 'patients', Component: PatientsPage },
-          { path: 'patients/:petId', Component: PatientDetailPage },
-          { path: 'settings', Component: ClinicSettingsPage },
+          { index: true, element: createElement(Navigate, { to: VET.today, replace: true }) },
+          { path: VET.today, Component: TodayPage },
+          { path: VET.billing, Component: BillingPage },
+          { path: VET.schedule, Component: SchedulePage },
+          { path: VET.appointment, Component: AppointmentPage },
+          { path: VET.inbox, Component: InboxPage },
+          { path: VET.conversation, Component: InboxPage },
+          { path: VET.patients, Component: PatientsPage },
+          { path: VET.patient, Component: PatientDetailPage },
+          { path: VET.settings, Component: ClinicSettingsPage },
           {
             element: createElement(ManagerGate),
             children: [
-              { path: 'campaigns', Component: CampaignsPage },
-              { path: 'campaigns/new', Component: CampaignEditorPage },
-              { path: 'campaigns/:campaignId', Component: CampaignDetailPage },
-              { path: 'campaigns/:campaignId/edit', Component: CampaignEditorPage },
+              { path: VET.campaigns, Component: CampaignsPage },
+              { path: VET.newCampaign, Component: CampaignEditorPage },
+              { path: VET.campaign, Component: CampaignDetailPage },
+              { path: VET.editCampaign, Component: CampaignEditorPage },
             ],
           },
         ],

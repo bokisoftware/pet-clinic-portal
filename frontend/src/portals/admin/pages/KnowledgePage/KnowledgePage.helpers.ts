@@ -1,8 +1,8 @@
 import type { KnowledgeArticle } from '../../../../api/generated';
-import { toShortId } from '../../../../lib/ids';
+import { adminPath } from '../../../../app/paths';
 
 export function articleHref(article: KnowledgeArticle): string {
-  return `/admin/knowledge/${toShortId(article.id)}`;
+  return adminPath.article(article.id);
 }
 
 export function speciesText(article: KnowledgeArticle): string {

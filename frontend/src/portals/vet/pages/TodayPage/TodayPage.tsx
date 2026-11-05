@@ -25,6 +25,7 @@ import {
 import { appointmentRisksQuery } from '../../lib/queries';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
 import { startOfDay } from './TodayPage.helpers';
+import { vetPath } from '../../../../app/paths';
 
 export function TodayPage() {
   const { user } = useAuth();
@@ -72,7 +73,7 @@ export function TodayPage() {
       <PageHeader
         title={title}
         actions={
-          <Button component={RouterLink} to="/clinic/schedule" variant="outlined">
+          <Button component={RouterLink} to={vetPath.schedule()} variant="outlined">
             Open calendar
           </Button>
         }
@@ -166,7 +167,7 @@ export function TodayPage() {
                       </Typography>
                     </Stack>
                   ))}
-                  <Link component={RouterLink} to="/clinic/billing?status=draft" data-testid="drafts-link">
+                  <Link component={RouterLink} to={vetPath.billing('draft')} data-testid="drafts-link">
                     All {drafts.data.total} drafts
                   </Link>
                 </Stack>

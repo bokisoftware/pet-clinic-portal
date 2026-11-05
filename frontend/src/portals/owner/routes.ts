@@ -15,29 +15,30 @@ import { InvoicesPage } from './pages/InvoicesPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { PetDetailPage } from './pages/PetDetailPage';
 import { PetListPage } from './pages/PetListPage';
+import { OWNER } from '../../app/paths';
 
 export const ownerRoutes: RouteObject[] = [
   { index: true, Component: OwnerLoginPage },
-  { path: 'register', Component: RegisterPage },
-  { path: 'activate', Component: ActivatePage },
+  { path: OWNER.register, Component: RegisterPage },
+  { path: OWNER.activate, Component: ActivatePage },
   {
     element: createElement(RoleGate, { role: 'owner' }),
     children: [
       {
         Component: OwnerShell,
         children: [
-          { path: 'home', Component: HomePage },
-          { path: 'pets', Component: PetListPage },
-          { path: 'pets/:petId', Component: PetDetailPage },
-          { path: 'appointments', Component: AppointmentsPage },
-          { path: 'appointments/new', Component: BookAppointmentPage },
-          { path: 'invoices', Component: InvoicesPage },
-          { path: 'invoices/:invoiceId', Component: InvoiceDetailPage },
-          { path: 'messages', Component: MessagesPage },
-          { path: 'messages/:conversationId', Component: MessagesPage },
-          { path: 'assistant', Component: AssistantPage },
-          { path: 'assistant/:conversationId', Component: AssistantPage },
-          { path: 'account', Component: AccountPage },
+          { path: OWNER.home, Component: HomePage },
+          { path: OWNER.pets, Component: PetListPage },
+          { path: OWNER.pet, Component: PetDetailPage },
+          { path: OWNER.appointments, Component: AppointmentsPage },
+          { path: OWNER.book, Component: BookAppointmentPage },
+          { path: OWNER.invoices, Component: InvoicesPage },
+          { path: OWNER.invoice, Component: InvoiceDetailPage },
+          { path: OWNER.messages, Component: MessagesPage },
+          { path: OWNER.conversation, Component: MessagesPage },
+          { path: OWNER.assistant, Component: AssistantPage },
+          { path: OWNER.chat, Component: AssistantPage },
+          { path: OWNER.account, Component: AccountPage },
         ],
       },
     ],

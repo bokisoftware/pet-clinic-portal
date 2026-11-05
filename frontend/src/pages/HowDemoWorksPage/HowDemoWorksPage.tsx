@@ -7,6 +7,7 @@ import { Link as RouterLink } from 'react-router';
 import { SCENARIOS } from '../../lib/scenarios';
 import { PublicPage } from '../../components/PublicPage';
 import { SECTIONS } from './HowDemoWorksPage.constants';
+import { PUBLIC } from '../../app/paths';
 
 export function HowDemoWorksPage() {
   return (
@@ -44,10 +45,10 @@ export function HowDemoWorksPage() {
         </ul>
       </section>
       <Stack direction="row" className="actions">
-        <Button component={RouterLink} to="/demo" variant="contained" data-testid="how-start-demo">
+        <Button component={RouterLink} to={PUBLIC.demo} variant="contained" data-testid="how-start-demo">
           Start the demo
         </Button>
-        <Link component={RouterLink} to="/privacy" className="privacy">
+        <Link component={RouterLink} to={PUBLIC.privacy} className="privacy">
           Privacy
         </Link>
       </Stack>

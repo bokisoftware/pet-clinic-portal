@@ -12,6 +12,7 @@ import { ClinicDetailPage } from './pages/ClinicDetailPage';
 import { ClinicsPage } from './pages/ClinicsPage';
 import { KnowledgePage } from './pages/KnowledgePage';
 import { OverviewPage } from './pages/OverviewPage';
+import { ADMIN } from '../../app/paths';
 
 export const adminRoutes: RouteObject[] = [
   {
@@ -20,18 +21,18 @@ export const adminRoutes: RouteObject[] = [
       {
         Component: AdminShell,
         children: [
-          { index: true, element: createElement(Navigate, { to: 'clinics', replace: true }) },
-          { path: 'overview', Component: OverviewPage },
-          { path: 'clinics', Component: ClinicsPage },
-          { path: 'clinics/:clinicId', Component: ClinicDetailPage },
-          { path: 'knowledge', Component: KnowledgePage },
-          { path: 'knowledge/:articleId', Component: ArticleEditorPage },
-          { path: 'analytics', Component: AnalyticsPage },
-          { path: 'campaigns', Component: CampaignsPage },
-          { path: 'campaigns/new', Component: CampaignEditorPage },
-          { path: 'campaigns/:campaignId', Component: CampaignDetailPage },
-          { path: 'campaigns/:campaignId/edit', Component: CampaignEditorPage },
-          { path: 'administrators', Component: AdministratorsPage },
+          { index: true, element: createElement(Navigate, { to: ADMIN.clinics, replace: true }) },
+          { path: ADMIN.overview, Component: OverviewPage },
+          { path: ADMIN.clinics, Component: ClinicsPage },
+          { path: ADMIN.clinic, Component: ClinicDetailPage },
+          { path: ADMIN.knowledge, Component: KnowledgePage },
+          { path: ADMIN.article, Component: ArticleEditorPage },
+          { path: ADMIN.analytics, Component: AnalyticsPage },
+          { path: ADMIN.campaigns, Component: CampaignsPage },
+          { path: ADMIN.newCampaign, Component: CampaignEditorPage },
+          { path: ADMIN.campaign, Component: CampaignDetailPage },
+          { path: ADMIN.editCampaign, Component: CampaignEditorPage },
+          { path: ADMIN.administrators, Component: AdministratorsPage },
         ],
       },
     ],

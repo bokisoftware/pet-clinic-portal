@@ -1,7 +1,7 @@
 import type { AdminClinic, Clinic } from '../../../../api/generated';
 import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import type { View } from './ClinicsPage.types';
-import { toShortId } from '../../../../lib/ids';
+import { adminPath } from '../../../../app/paths';
 
 export function tabsFor(clinics: AdminClinic[] | undefined): TabItem<View>[] {
   const demo = clinics?.filter((clinic) => clinic.demoSandbox).length;
@@ -17,5 +17,5 @@ export function tabsFor(clinics: AdminClinic[] | undefined): TabItem<View>[] {
 }
 
 export function clinicHref(clinic: Clinic): string {
-  return `/admin/clinics/${toShortId(clinic.id)}`;
+  return adminPath.clinic(clinic.id);
 }

@@ -1,5 +1,6 @@
 import type { RecordFormValues, ChoiceOption } from './RecordFormDialog.types';
 import { ImagingModality, LabFlag, AllergySeverity } from '../../api/generated';
+import { FLAG_LABEL, MODALITY_LABEL, SEVERITY_LABEL } from '../../lib/records';
 
 export const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   occurredAt: 'occurredAt',
@@ -22,22 +23,6 @@ export const FIELD_FOR_PATH: Partial<Record<string, keyof RecordFormValues>> = {
   notes: 'notes',
   substance: 'substance',
   reaction: 'reaction',
-};
-
-export const MODALITY_LABEL: Record<ImagingModality, string> = {
-  xray: 'X-ray',
-  ultrasound: 'Ultrasound',
-  ct: 'CT',
-  mri: 'MRI',
-  other: 'Other',
-};
-
-export const FLAG_LABEL: Record<LabFlag, string> = { low: 'Low', normal: 'Normal', high: 'High' };
-
-export const SEVERITY_LABEL: Record<AllergySeverity, string> = {
-  mild: 'Mild',
-  moderate: 'Moderate',
-  severe: 'Severe',
 };
 
 export const MODALITIES: ChoiceOption[] = Object.values(ImagingModality).map((value) => ({

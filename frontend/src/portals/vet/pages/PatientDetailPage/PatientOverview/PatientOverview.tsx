@@ -25,6 +25,7 @@ import {
 import type { Props } from './PatientOverview.types';
 import { UPCOMING_SHOWN, VACCINATION_TONE } from './PatientOverview.constants';
 import { vaccinationLabel, isUpcoming } from './PatientOverview.helpers';
+import { vetPath } from '../../../../../app/paths';
 
 export function PatientOverview({ petId, records, appointments, timeZone }: Props) {
   const synopsis = useQuery({
@@ -123,7 +124,7 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
                 <ListItem key={appointment.id} disablePadding>
                   <ListItemButton
                     component={RouterLink}
-                    to={`/clinic/appointments/${appointment.id}`}
+                    to={vetPath.appointment(appointment.id)}
                     className="row link"
                     data-testid="patient-upcoming-item"
                   >

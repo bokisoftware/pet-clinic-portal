@@ -44,6 +44,8 @@ import {
 } from '../../api/generated/msw.gen';
 import type { Handler, RecordedClick } from './NotificationBell.test.types';
 import { problem } from '../../test-utils/problems';
+import { notification } from '../../test-utils/records';
+import type { NotificationContent, NotificationFields } from '../../test-utils/records.types';
 
 const vet = {
   id: 'v1',
@@ -58,18 +60,8 @@ const vet = {
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
 };
-const n = (id: string, over: Partial<Notification> = {}): Notification => ({
-  id,
-  clinicId: 'c1',
-  recipientUserId: 'v1',
-  kind: 'appointment.requested',
-  title: `Booking ${id}`,
-  body: 'b',
-  data: { appointmentId: `a-${id}`, petId: 'p1' },
-  readAt: null,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  ...over,
-});
+const n = (id: string, content: NotificationContent, fields: NotificationFields = {}): Notification =>
+  notification(content, { id, recipientUserId: 'v1', title: `Booking ${id}`, ...fields });
 
 describe('NotificationBell', () => {
   let unread = 1;
@@ -84,7 +76,14 @@ describe('NotificationBell', () => {
   });
   beforeEach(() => {
     unread = 1;
-    items = [n('1'), n('2', { readAt: '2026-01-02T00:00:00.000Z' })];
+    items = [
+      n('1', { kind: 'appointment.requested', data: { appointmentId: 'a1', petId: 'p1' } }),
+      n(
+        '2',
+        { kind: 'appointment.requested', data: { appointmentId: 'a1', petId: 'p1' } },
+        { readAt: '2026-01-02T00:00:00.000Z' },
+      ),
+    ];
     readCalls.length = 0;
     setSession('tok', vet);
     server.use(
@@ -93,7 +92,13 @@ describe('NotificationBell', () => {
       handleMarkNotificationRead(({ params }) => {
         readCalls.push(String(params['id']));
         unread = 0;
-        return HttpResponse.json({ ...n(String(params['id'])), readAt: '2026-01-03T00:00:00.000Z' });
+        return HttpResponse.json({
+          ...n(String(params['id']), {
+            kind: 'appointment.requested',
+            data: { appointmentId: 'a1', petId: 'p1' },
+          }),
+          readAt: '2026-01-03T00:00:00.000Z',
+        });
       }),
     );
   });
@@ -110,7 +115,13 @@ describe('NotificationBell', () => {
   it('a socket notification:new prepends the item and notification:unread-count updates the badge live', async () => {
     renderWithProviders(<NotificationBell />);
     await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('1'));
-    fakeSocket.emit('notification:new', { notification: n('3', { title: 'Booking 3' }) });
+    fakeSocket.emit('notification:new', {
+      notification: n(
+        '3',
+        { kind: 'appointment.requested', data: { appointmentId: 'a1', petId: 'p1' } },
+        { title: 'Booking 3' },
+      ),
+    });
     fakeSocket.emit('notification:unread-count', { count: 2 });
     await waitFor(() => expect(screen.getByTestId('notification-badge')).toHaveTextContent('2'));
     await userEvent.click(screen.getByTestId('notification-bell'));
@@ -172,12 +183,17 @@ describe('NotificationBell', () => {
 
   describe('campaign messages', () => {
     const campaign = (link: string | null) =>
-      n('c1', {
-        kind: 'campaign.message',
-        title: 'Time for a vaccination check',
-        body: 'A vaccination is due.\n\nBook a visit in the portal.',
-        data: { deliveryId: 'd1', campaignId: 'k1', title: 'Time for a vaccination check', body: '', link },
-      });
+      n(
+        'c1',
+        {
+          kind: 'campaign.message',
+          data: { deliveryId: 'd1', campaignId: 'k1', title: 'Time for a vaccination check', body: '', link },
+        },
+        {
+          title: 'Time for a vaccination check',
+          body: 'A vaccination is due.\n\nBook a visit in the portal.',
+        },
+      );
     let clicks: RecordedClick[] = [];
 
     beforeEach(() => {

@@ -19,6 +19,7 @@ import { bodyResolver } from '../../lib/bodyResolver';
 import { zRegisterOwnerBody } from '../../api/generated/zod.gen';
 import type { Values } from './RegisterPage.types';
 import { FIELDS } from './RegisterPage.constants';
+import { ownerPath } from '../../app/paths';
 
 export function RegisterPage() {
   const { clinicSlug = '' } = useParams();
@@ -102,7 +103,7 @@ export function RegisterPage() {
             </Button>
           </form>
           <Typography className="hint" variant="body2">
-            <Link component={RouterLink} to={`/portal/${clinicSlug}`} data-testid="login-link">
+            <Link component={RouterLink} to={ownerPath.login(clinicSlug)} data-testid="login-link">
               Log in
             </Link>
           </Typography>

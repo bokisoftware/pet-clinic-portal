@@ -6,6 +6,7 @@ import AnalyticsIcon from '@mui/icons-material/InsightsOutlined';
 import CampaignsIcon from '@mui/icons-material/CampaignOutlined';
 import AdministratorsIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import { AppShell } from '../../../components/AppShell';
+import { adminPath } from '../../../app/paths';
 
 export function AdminShell() {
   return (
@@ -14,13 +15,13 @@ export function AdminShell() {
         portal="admin"
         title="Pet Portal Admin"
         nav={[
-          { to: '/admin/overview', label: 'Overview', testId: 'nav-overview', icon: <OverviewIcon /> },
-          { to: '/admin/clinics', label: 'Clinics', testId: 'nav-clinics', icon: <ClinicsIcon /> },
-          { to: '/admin/knowledge', label: 'Knowledge', testId: 'nav-knowledge', icon: <KnowledgeIcon /> },
-          { to: '/admin/analytics', label: 'Analytics', testId: 'nav-analytics', icon: <AnalyticsIcon /> },
-          { to: '/admin/campaigns', label: 'Campaigns', testId: 'nav-campaigns', icon: <CampaignsIcon /> },
+          { to: adminPath.overview(), label: 'Overview', testId: 'nav-overview', icon: <OverviewIcon /> },
+          { to: adminPath.clinics(), label: 'Clinics', testId: 'nav-clinics', icon: <ClinicsIcon /> },
+          { to: adminPath.knowledge(), label: 'Knowledge', testId: 'nav-knowledge', icon: <KnowledgeIcon /> },
+          { to: adminPath.analytics(), label: 'Analytics', testId: 'nav-analytics', icon: <AnalyticsIcon /> },
+          { to: adminPath.campaigns(), label: 'Campaigns', testId: 'nav-campaigns', icon: <CampaignsIcon /> },
           {
-            to: '/admin/administrators',
+            to: adminPath.administrators(),
             label: 'Administrators',
             testId: 'nav-administrators',
             icon: <AdministratorsIcon />,

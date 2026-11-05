@@ -36,6 +36,25 @@ export const zAllergyData = z.object({
     severity: zAllergySeverity
 });
 
+export const zAllergyRecord = z.object({
+    id: z.uuid(),
+    petId: z.uuid(),
+    clinicId: z.uuid(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['allergy']),
+    occurredAt: z.iso.datetime(),
+    data: zAllergyData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
+    createdAt: z.iso.datetime()
+});
+
+export const zAllergyRecordBody = z.object({
+    kind: z.enum(['allergy']),
+    occurredAt: z.iso.datetime(),
+    data: zAllergyData
+});
+
 /**
  * The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before
  */
@@ -44,6 +63,29 @@ export const zAnalyticsPeriod = z.enum([
     '90d',
     '12m'
 ]);
+
+export const zAppointmentNotificationData = z.object({
+    petId: z.uuid(),
+    appointmentId: z.uuid()
+});
+
+export const zAppointmentNotification = z.object({
+    id: z.uuid(),
+    clinicId: z.uuid(),
+    recipientUserId: z.uuid(),
+    kind: z.enum([
+        'appointment.requested',
+        'appointment.confirmed',
+        'appointment.cancelled',
+        'appointment.completed',
+        'appointment.reminder'
+    ]),
+    title: z.string(),
+    body: z.string(),
+    data: zAppointmentNotificationData,
+    readAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime()
+});
 
 export const zAppointmentStatus = z.enum([
     'requested',
@@ -82,16 +124,24 @@ export const zBusyCell = z.object({
     count: z.int().gte(0)
 });
 
-export const zCampaignRecipient = z.object({
-    userId: z.uuid(),
-    ownerId: z.uuid(),
-    email: z.string(),
-    displayName: z.string()
+export const zCampaignNotificationData = z.object({
+    deliveryId: z.uuid(),
+    campaignId: z.uuid(),
+    title: z.string(),
+    body: z.string(),
+    link: z.string().nullable()
 });
 
-export const zCampaignAudience = z.object({
-    clinicName: z.string(),
-    recipients: z.array(zCampaignRecipient)
+export const zCampaignNotification = z.object({
+    id: z.uuid(),
+    clinicId: z.uuid(),
+    recipientUserId: z.uuid(),
+    kind: z.enum(['campaign.message']),
+    title: z.string(),
+    body: z.string(),
+    data: zCampaignNotificationData,
+    readAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime()
 });
 
 export const zCancelAppointmentBody = z.object({
@@ -265,6 +315,42 @@ export const zImagingData = z.object({
     findings: z.string().min(1).max(2000)
 });
 
+export const zImagingRecord = z.object({
+    id: z.uuid(),
+    petId: z.uuid(),
+    clinicId: z.uuid(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['imaging']),
+    occurredAt: z.iso.datetime(),
+    data: zImagingData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
+    createdAt: z.iso.datetime()
+});
+
+export const zImagingRecordBody = z.object({
+    kind: z.enum(['imaging']),
+    occurredAt: z.iso.datetime(),
+    data: zImagingData
+});
+
+export const zInvoiceNotificationData = z.object({
+    invoiceId: z.uuid(),
+    petId: z.uuid()
+});
+
+export const zInvoiceNotification = z.object({
+    id: z.uuid(),
+    clinicId: z.uuid(),
+    recipientUserId: z.uuid(),
+    kind: z.enum(['invoice.issued']),
+    title: z.string(),
+    body: z.string(),
+    data: zInvoiceNotificationData,
+    readAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime()
+});
+
 export const zKnowledgeArticle = z.object({
     id: z.uuid(),
     clinicId: z.uuid().nullable(),
@@ -322,6 +408,25 @@ export const zLabData = z.object({
     flag: zLabFlag.optional()
 });
 
+export const zLabRecord = z.object({
+    id: z.uuid(),
+    petId: z.uuid(),
+    clinicId: z.uuid(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['lab']),
+    occurredAt: z.iso.datetime(),
+    data: zLabData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
+    createdAt: z.iso.datetime()
+});
+
+export const zLabRecordBody = z.object({
+    kind: z.enum(['lab']),
+    occurredAt: z.iso.datetime(),
+    data: zLabData
+});
+
 export const zLogoutResult = z.object({
     ok: z.literal(true)
 });
@@ -349,6 +454,25 @@ export const zMedicationData = z.object({
     durationDays: z.int().gte(1).lte(3650).optional()
 });
 
+export const zMedicationRecord = z.object({
+    id: z.uuid(),
+    petId: z.uuid(),
+    clinicId: z.uuid(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['medication']),
+    occurredAt: z.iso.datetime(),
+    data: zMedicationData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
+    createdAt: z.iso.datetime()
+});
+
+export const zMedicationRecordBody = z.object({
+    kind: z.enum(['medication']),
+    occurredAt: z.iso.datetime(),
+    data: zMedicationData
+});
+
 export const zMessageAttachment = z.object({
     id: z.uuid(),
     width: z.int(),
@@ -369,6 +493,23 @@ export const zMessage = z.object({
     attachment: zMessageAttachment.nullable()
 });
 
+export const zMessageNotificationData = z.object({
+    conversationId: z.uuid(),
+    petId: z.uuid().optional()
+});
+
+export const zMessageNotification = z.object({
+    id: z.uuid(),
+    clinicId: z.uuid(),
+    recipientUserId: z.uuid(),
+    kind: z.enum(['message.received']),
+    title: z.string(),
+    body: z.string(),
+    data: zMessageNotificationData,
+    readAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime()
+});
+
 export const zNewPatients = z.object({
     unit: zBucketUnit,
     buckets: z.array(zCountBucket)
@@ -378,6 +519,22 @@ export const zNoShowRateResult = z.object({
     completed: z.int(),
     noShow: z.int(),
     rate: z.number()
+});
+
+export const zNoShowRiskNotificationData = z.object({
+    appointmentId: z.uuid()
+});
+
+export const zNoShowRiskNotification = z.object({
+    id: z.uuid(),
+    clinicId: z.uuid(),
+    recipientUserId: z.uuid(),
+    kind: z.enum(['insight.no_show_risk']),
+    title: z.string(),
+    body: z.string(),
+    data: zNoShowRiskNotificationData,
+    readAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime()
 });
 
 export const zNoShowWeek = z.object({
@@ -394,49 +551,23 @@ export const zNoteData = z.object({
 
 export const zNoteFormat = z.enum(['prose', 'soap']);
 
-export const zNotificationData = z.object({
-    petId: z.uuid().optional(),
-    appointmentId: z.uuid().optional(),
-    recordId: z.uuid().optional(),
-    invoiceId: z.uuid().optional(),
-    conversationId: z.uuid().optional(),
-    deliveryId: z.uuid().optional(),
-    campaignId: z.uuid().optional(),
-    title: z.string().optional(),
-    body: z.string().optional(),
-    link: z.string().nullish()
-});
-
-export const zNotificationKind = z.enum([
-    'appointment.requested',
-    'appointment.confirmed',
-    'appointment.cancelled',
-    'appointment.completed',
-    'appointment.reminder',
-    'vaccination.due',
-    'record.created',
-    'invoice.issued',
-    'insight.weight_anomaly',
-    'insight.no_show_risk',
-    'message.received',
-    'campaign.message'
-]);
-
-export const zNotification = z.object({
+export const zNoteRecord = z.object({
     id: z.uuid(),
+    petId: z.uuid(),
     clinicId: z.uuid(),
-    recipientUserId: z.uuid(),
-    kind: zNotificationKind,
-    title: z.string(),
-    body: z.string(),
-    data: zNotificationData,
-    readAt: z.iso.datetime().nullable(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['note']),
+    occurredAt: z.iso.datetime(),
+    data: zNoteData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
 
-export const zNotificationPage = z.object({
-    items: z.array(zNotification),
-    nextCursor: z.string().nullable()
+export const zNoteRecordBody = z.object({
+    kind: z.enum(['note']),
+    occurredAt: z.iso.datetime(),
+    data: zNoteData
 });
 
 export const zOpeningHours = z.object({
@@ -516,13 +647,6 @@ export const zPetSpecies = z.enum([
     'reptile',
     'other'
 ]);
-
-export const zCampaignAudienceFilter = z.object({
-    species: z.array(zPetSpecies).max(6).optional(),
-    vaccinationDue: z.boolean().optional(),
-    noVisitForMonths: z.int().gte(1).lte(120).optional(),
-    upcomingAppointment: z.boolean().optional()
-});
 
 export const zCampaignDraftAudience = z.object({
     species: z.array(zPetSpecies).optional(),
@@ -619,6 +743,25 @@ export const zProcedureData = z.object({
     notes: z.string().max(2000).optional()
 });
 
+export const zProcedureRecord = z.object({
+    id: z.uuid(),
+    petId: z.uuid(),
+    clinicId: z.uuid(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['procedure']),
+    occurredAt: z.iso.datetime(),
+    data: zProcedureData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
+    createdAt: z.iso.datetime()
+});
+
+export const zProcedureRecordBody = z.object({
+    kind: z.enum(['procedure']),
+    occurredAt: z.iso.datetime(),
+    data: zProcedureData
+});
+
 export const zQuickReplies = z.object({
     suggestions: z.array(z.string().max(80)).max(3)
 });
@@ -645,6 +788,23 @@ export const zMeta = z.object({
     defaultAppointmentDuration: z.int().gte(1)
 });
 
+export const zRecordNotificationData = z.object({
+    petId: z.uuid(),
+    recordId: z.uuid()
+});
+
+export const zRecordNotification = z.object({
+    id: z.uuid(),
+    clinicId: z.uuid(),
+    recipientUserId: z.uuid(),
+    kind: z.enum(['vaccination.due', 'record.created']),
+    title: z.string(),
+    body: z.string(),
+    data: zRecordNotificationData,
+    readAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime()
+});
+
 export const zRefineNotesBody = z.object({
     notes: z.string().min(1).max(10000),
     format: zNoteFormat
@@ -664,45 +824,6 @@ export const zRegisterOwnerBody = z.object({
 
 export const zReplyDraft = z.object({
     draft: z.string()
-});
-
-export const zReportAppointment = z.object({
-    id: z.uuid(),
-    startsAt: z.iso.datetime(),
-    endsAt: z.iso.datetime(),
-    status: zAppointmentStatus,
-    reason: z.string(),
-    triageNote: z.string().nullable()
-});
-
-export const zReportClinic = z.object({
-    id: z.uuid(),
-    name: z.string(),
-    address: z.string(),
-    timezone: z.string()
-});
-
-export const zReportOwner = z.object({
-    id: z.uuid(),
-    userId: z.uuid(),
-    displayName: z.string(),
-    email: z.string(),
-    phone: z.string()
-});
-
-export const zReportPet = z.object({
-    id: z.uuid(),
-    name: z.string(),
-    species: z.string(),
-    breed: z.string().nullable(),
-    sex: z.string(),
-    birthDate: z.iso.date().nullable(),
-    microchip: z.string().nullable()
-});
-
-export const zReportVet = z.object({
-    id: z.uuid(),
-    displayName: z.string()
 });
 
 export const zRole = z.enum([
@@ -745,11 +866,6 @@ export const zSandboxEventList = z.object({
 });
 
 export const zScenarioProgress = z.record(z.string(), z.boolean());
-
-export const zSelectCampaignAudienceBody = z.object({
-    clinicId: z.uuid(),
-    filter: zCampaignAudienceFilter
-});
 
 export const zSendMessageBody = z.object({
     body: z.string().min(1).max(5000)
@@ -1039,20 +1155,28 @@ export const zAssistantThread = z.object({
     messages: z.array(zAssistantMessage)
 });
 
-export const zUserContact = z.object({
-    userId: z.uuid(),
-    email: z.string(),
-    displayName: z.string(),
-    role: zRole,
-    clinicId: z.uuid().nullable(),
-    clinicName: z.string().nullable(),
-    isManager: z.boolean(),
-    isActive: z.boolean()
-});
-
 export const zVaccinationData = z.object({
     vaccine: z.string().min(1).max(120),
     nextDueAt: z.iso.date().optional()
+});
+
+export const zVaccinationRecord = z.object({
+    id: z.uuid(),
+    petId: z.uuid(),
+    clinicId: z.uuid(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['vaccination']),
+    occurredAt: z.iso.datetime(),
+    data: zVaccinationData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
+    createdAt: z.iso.datetime()
+});
+
+export const zVaccinationRecordBody = z.object({
+    kind: z.enum(['vaccination']),
+    occurredAt: z.iso.datetime(),
+    data: zVaccinationData
 });
 
 export const zVetCount = z.object({
@@ -1118,6 +1242,25 @@ export const zVisitReasons = z.object({
     items: z.array(zVisitReasonShare)
 });
 
+export const zVisitRecord = z.object({
+    id: z.uuid(),
+    petId: z.uuid(),
+    clinicId: z.uuid(),
+    authorUserId: z.uuid(),
+    kind: z.enum(['visit']),
+    occurredAt: z.iso.datetime(),
+    data: zVisitData,
+    summary: z.string().nullable(),
+    explainable: z.boolean(),
+    createdAt: z.iso.datetime()
+});
+
+export const zVisitRecordBody = z.object({
+    kind: z.enum(['visit']),
+    occurredAt: z.iso.datetime(),
+    data: zVisitData
+});
+
 export const zWeekAppointments = z.object({
     start: z.iso.date(),
     end: z.iso.date(),
@@ -1156,56 +1299,88 @@ export const zAnalyticsDashboard = z.object({
     busiestTimes: zBusiestTimes
 });
 
+export const zWeightAnomalyNotificationData = z.object({
+    petId: z.uuid()
+});
+
+export const zWeightAnomalyNotification = z.object({
+    id: z.uuid(),
+    clinicId: z.uuid(),
+    recipientUserId: z.uuid(),
+    kind: z.enum(['insight.weight_anomaly']),
+    title: z.string(),
+    body: z.string(),
+    data: zWeightAnomalyNotificationData,
+    readAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime()
+});
+
+export const zNotification = z.discriminatedUnion('kind', [
+    zAppointmentNotification.extend({ kind: z.literal('appointment.requested') }),
+    zAppointmentNotification.extend({ kind: z.literal('appointment.confirmed') }),
+    zAppointmentNotification.extend({ kind: z.literal('appointment.cancelled') }),
+    zAppointmentNotification.extend({ kind: z.literal('appointment.completed') }),
+    zAppointmentNotification.extend({ kind: z.literal('appointment.reminder') }),
+    zRecordNotification.extend({ kind: z.literal('vaccination.due') }),
+    zRecordNotification.extend({ kind: z.literal('record.created') }),
+    zInvoiceNotification.extend({ kind: z.literal('invoice.issued') }),
+    zWeightAnomalyNotification.extend({ kind: z.literal('insight.weight_anomaly') }),
+    zNoShowRiskNotification.extend({ kind: z.literal('insight.no_show_risk') }),
+    zMessageNotification.extend({ kind: z.literal('message.received') }),
+    zCampaignNotification.extend({ kind: z.literal('campaign.message') })
+]);
+
+export const zNotificationPage = z.object({
+    items: z.array(zNotification),
+    nextCursor: z.string().nullable()
+});
+
 export const zWeightData = z.object({
     kg: z.number().gt(0).lte(500)
 });
 
-export const zRecordData = z.union([
-    zWeightData,
-    zVaccinationData,
-    zMedicationData,
-    zVisitData,
-    zNoteData,
-    zLabData,
-    zImagingData,
-    zProcedureData,
-    zAllergyData
-]);
-
-export const zCreateRecordBody = z.object({
-    kind: zRecordKind,
-    occurredAt: z.iso.datetime(),
-    data: zRecordData
-});
-
-export const zPetRecord = z.object({
+export const zWeightRecord = z.object({
     id: z.uuid(),
     petId: z.uuid(),
     clinicId: z.uuid(),
     authorUserId: z.uuid(),
-    kind: zRecordKind,
+    kind: z.enum(['weight']),
     occurredAt: z.iso.datetime(),
-    data: zRecordData,
+    data: zWeightData,
     summary: z.string().nullable(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
 
-export const zReportRecord = z.object({
-    kind: zRecordKind,
+export const zPetRecord = z.discriminatedUnion('kind', [
+    zWeightRecord.extend({ kind: z.literal('weight') }),
+    zVaccinationRecord.extend({ kind: z.literal('vaccination') }),
+    zMedicationRecord.extend({ kind: z.literal('medication') }),
+    zVisitRecord.extend({ kind: z.literal('visit') }),
+    zNoteRecord.extend({ kind: z.literal('note') }),
+    zLabRecord.extend({ kind: z.literal('lab') }),
+    zImagingRecord.extend({ kind: z.literal('imaging') }),
+    zProcedureRecord.extend({ kind: z.literal('procedure') }),
+    zAllergyRecord.extend({ kind: z.literal('allergy') })
+]);
+
+export const zWeightRecordBody = z.object({
+    kind: z.enum(['weight']),
     occurredAt: z.iso.datetime(),
-    data: zRecordData,
-    summary: z.string().nullable()
+    data: zWeightData
 });
 
-export const zReportData = z.object({
-    appointment: zReportAppointment,
-    clinic: zReportClinic,
-    pet: zReportPet,
-    owner: zReportOwner,
-    vet: zReportVet,
-    records: z.array(zReportRecord)
-});
+export const zCreateRecordBody = z.discriminatedUnion('kind', [
+    zWeightRecordBody.extend({ kind: z.literal('weight') }),
+    zVaccinationRecordBody.extend({ kind: z.literal('vaccination') }),
+    zMedicationRecordBody.extend({ kind: z.literal('medication') }),
+    zVisitRecordBody.extend({ kind: z.literal('visit') }),
+    zNoteRecordBody.extend({ kind: z.literal('note') }),
+    zLabRecordBody.extend({ kind: z.literal('lab') }),
+    zImagingRecordBody.extend({ kind: z.literal('imaging') }),
+    zProcedureRecordBody.extend({ kind: z.literal('procedure') }),
+    zAllergyRecordBody.extend({ kind: z.literal('allergy') })
+]);
 
 export const zWeightTrendDirection = z.enum([
     'up',
@@ -2430,31 +2605,6 @@ export const zSuggestQuickRepliesPath = z.object({
  * Default Response
  */
 export const zSuggestQuickRepliesResponse = zQuickReplies;
-
-export const zSelectCampaignAudienceBody2 = zSelectCampaignAudienceBody;
-
-/**
- * Default Response
- */
-export const zSelectCampaignAudienceResponse = zCampaignAudience;
-
-export const zGetUserContactPath = z.object({
-    id: z.uuid()
-});
-
-/**
- * Default Response
- */
-export const zGetUserContactResponse = zUserContact;
-
-export const zGetReportDataPath = z.object({
-    id: z.uuid()
-});
-
-/**
- * Default Response
- */
-export const zGetReportDataResponse = zReportData;
 
 /**
  * Default Response

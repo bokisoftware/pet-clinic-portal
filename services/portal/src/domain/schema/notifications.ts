@@ -19,18 +19,40 @@ export const notificationKind = pgEnum('notification_kind', [
 ]);
 export type NotificationKind = (typeof notificationKind.enumValues)[number];
 
-export type NotificationData = {
-  petId?: string;
-  appointmentId?: string;
-  recordId?: string;
-  invoiceId?: string;
-  conversationId?: string;
-  deliveryId?: string;
-  campaignId?: string;
-  title?: string;
-  body?: string;
-  link?: string | null;
+export type AppointmentNotificationData = { petId: string; appointmentId: string };
+export type RecordNotificationData = { petId: string; recordId: string };
+export type InvoiceNotificationData = { invoiceId: string; petId: string };
+export type WeightAnomalyNotificationData = { petId: string };
+export type NoShowRiskNotificationData = { appointmentId: string };
+export type MessageNotificationData = { conversationId: string; petId?: string };
+export type CampaignNotificationData = {
+  deliveryId: string;
+  campaignId: string;
+  title: string;
+  body: string;
+  link: string | null;
 };
+
+export type NotificationDataByKind = {
+  'appointment.requested': AppointmentNotificationData;
+  'appointment.confirmed': AppointmentNotificationData;
+  'appointment.cancelled': AppointmentNotificationData;
+  'appointment.completed': AppointmentNotificationData;
+  'appointment.reminder': AppointmentNotificationData;
+  'vaccination.due': RecordNotificationData;
+  'record.created': RecordNotificationData;
+  'invoice.issued': InvoiceNotificationData;
+  'insight.weight_anomaly': WeightAnomalyNotificationData;
+  'insight.no_show_risk': NoShowRiskNotificationData;
+  'message.received': MessageNotificationData;
+  'campaign.message': CampaignNotificationData;
+};
+
+export type NotificationData = NotificationDataByKind[NotificationKind];
+
+export type NotificationContent = {
+  [K in NotificationKind]: { kind: K; data: NotificationDataByKind[K] };
+}[NotificationKind];
 
 export const notifications = pgTable(
   'notifications',
@@ -53,5 +75,37 @@ export const notifications = pgTable(
   (t) => [index('notifications_inbox_idx').on(t.recipientUserId, t.readAt, t.createdAt.desc())],
 );
 
-export type Notification = typeof notifications.$inferSelect;
-export type NewNotification = typeof notifications.$inferInsert;
+export type StoredNotification = typeof notifications.$inferSelect;
+
+export type Notification = {
+  [K in NotificationKind]: Omit<StoredNotification, 'kind' | 'data'> & {
+    kind: K;
+    data: NotificationDataByKind[K];
+  };
+}[NotificationKind];
+
+const REQUIRED_DATA: { [K in NotificationKind]: readonly (keyof NotificationDataByKind[K])[] } = {
+  'appointment.requested': ['petId', 'appointmentId'],
+  'appointment.confirmed': ['petId', 'appointmentId'],
+  'appointment.cancelled': ['petId', 'appointmentId'],
+  'appointment.completed': ['petId', 'appointmentId'],
+  'appointment.reminder': ['petId', 'appointmentId'],
+  'vaccination.due': ['petId', 'recordId'],
+  'record.created': ['petId', 'recordId'],
+  'invoice.issued': ['invoiceId', 'petId'],
+  'insight.weight_anomaly': ['petId'],
+  'insight.no_show_risk': ['appointmentId'],
+  'message.received': ['conversationId'],
+  'campaign.message': ['deliveryId', 'campaignId', 'title', 'body', 'link'],
+};
+
+function matchesKind(row: StoredNotification): row is Notification {
+  const required: readonly string[] = REQUIRED_DATA[row.kind];
+  return required.every((key) => key in row.data);
+}
+
+export function notificationRow(row: StoredNotification): Notification {
+  if (matchesKind(row)) return row;
+  throw new Error(`notification ${row.id} holds data that does not fit ${row.kind}`);
+}
+export type NewNotification = NotificationContent & Omit<typeof notifications.$inferInsert, 'kind' | 'data'>;

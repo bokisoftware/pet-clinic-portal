@@ -5,12 +5,16 @@ import {
   type NotificationsRepo,
   type Page,
 } from '../../src/domain/repositories/notifications.repository.js';
-import type { NewNotification, Notification } from '../../src/domain/schema/notifications.js';
+import {
+  notificationRow,
+  type NewNotification,
+  type Notification,
+} from '../../src/domain/schema/notifications.js';
 import { baseRow } from './ids.js';
 
 export function materializeNotification(row: NewNotification): Notification {
   const base = baseRow();
-  return {
+  return notificationRow({
     id: row.id ?? base.id,
     clinicId: row.clinicId,
     recipientUserId: row.recipientUserId,
@@ -22,7 +26,7 @@ export function materializeNotification(row: NewNotification): Notification {
     readAt: row.readAt ?? null,
     createdAt: row.createdAt ?? base.createdAt,
     updatedAt: row.updatedAt ?? base.updatedAt,
-  };
+  });
 }
 
 export class FakeNotificationsRepository implements NotificationsRepo {
