@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Campaigns.Contracts.Campaigns;
 
 public sealed record AudienceFilter
@@ -6,6 +8,7 @@ public sealed record AudienceFilter
 
     public bool? VaccinationDue { get; init; }
 
+    [Range(1, CampaignLimits.NoVisitForMonths)]
     public int? NoVisitForMonths { get; init; }
 
     public bool? UpcomingAppointment { get; init; }

@@ -1,4 +1,6 @@
 import type { OpeningHours } from '../api/generated';
+import { zOpeningHours } from '../api/generated/zod.gen';
+import './zodMessages';
 import type { Day, HoursValue, HoursValues } from './openingHours.types';
 
 export const DAYS: readonly Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -55,5 +57,22 @@ export function toOpeningHours(values: HoursValues): OpeningHours {
     fri: spanOf(values.fri),
     sat: spanOf(values.sat),
     sun: spanOf(values.sun),
+  };
+}
+
+export const OPENING_HOURS_FORM = zOpeningHours.superRefine((hours, ctx) => {
+  for (const day of DAYS) {
+    const span = hours[day];
+    if (span && span.close <= span.open)
+      ctx.addIssue({ code: 'custom', path: [day, 'close'], message: 'Closes before it opens' });
+  }
+});
+
+export function hoursField(prefix: string) {
+  return (path: readonly PropertyKey[]): string | undefined => {
+    const [day, part] = path;
+    const known = DAYS.find((d) => d === day);
+    if (!known) return undefined;
+    return `${prefix}${known}.${part === 'open' ? 'from' : 'to'}`;
   };
 }

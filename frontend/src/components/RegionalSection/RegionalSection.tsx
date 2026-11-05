@@ -13,24 +13,26 @@ import { useSaveBarForm } from '../../lib/saveBarForm';
 import { SettingsSection } from '../SettingsSection';
 import type { Props, Values } from './RegionalSection.types';
 import { TIME_ZONES } from './RegionalSection.constants';
-import { toValues } from './RegionalSection.helpers';
+import { regionalField, toPreferencesBody, toValues } from './RegionalSection.helpers';
+import { bodyResolver } from '../../lib/bodyResolver';
+import { zUpdateMeBody } from '../../api/generated/zod.gen';
 
 export function RegionalSection({ preferences, defaultTimeZone }: Props) {
   const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });
-  const form = useForm<Values>({ values: toValues(preferences), resetOptions: { keepDirtyValues: true } });
-  const zoneOptions = useMemo(() => ['', ...TIME_ZONES], []);
   const showsTimeZone = defaultTimeZone !== undefined;
+  const form = useForm<Values>({
+    values: toValues(preferences),
+    resetOptions: { keepDirtyValues: true },
+    resolver: bodyResolver(
+      zUpdateMeBody,
+      (values: Values) => toPreferencesBody(values, showsTimeZone),
+      regionalField,
+    ),
+  });
+  const zoneOptions = useMemo(() => ['', ...TIME_ZONES], []);
 
   useSaveBarForm('regional', form, async (values) => {
-    await update.mutateAsync({
-      body: {
-        preferences: {
-          ...(showsTimeZone ? { timeZone: values.timeZone || null } : {}),
-          dateOrder: values.dateOrder || null,
-          hourCycle: values.hourCycle || null,
-        },
-      },
-    });
+    await update.mutateAsync({ body: toPreferencesBody(values, showsTimeZone) });
   });
 
   return (

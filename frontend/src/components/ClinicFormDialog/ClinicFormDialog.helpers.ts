@@ -1,7 +1,8 @@
 import type { UseFormReturn } from 'react-hook-form';
 import type { CreateClinicBody } from '../../api/generated';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
-import { toOpeningHours } from '../../lib/openingHours';
+import { firstField } from '../../lib/bodyResolver';
+import { hoursField, toOpeningHours } from '../../lib/openingHours';
 import type { ClinicFormValues } from './ClinicFormDialog.types';
 import { TEXT_FIELDS } from './ClinicFormDialog.constants';
 
@@ -27,4 +28,8 @@ export function showServerErrors(form: UseFormReturn<ClinicFormValues>, err: unk
     else form.setError('root', { message: `${d.path}: ${d.message}` });
   }
   if (details.length === 0) form.setError('root', { message: errorMessage(err, SAVE_FAILED) });
+}
+
+export function clinicField(path: readonly PropertyKey[], values: ClinicFormValues): string | undefined {
+  return path[0] === 'openingHours' ? hoursField('hours.')(path.slice(1)) : firstField(path, values);
 }

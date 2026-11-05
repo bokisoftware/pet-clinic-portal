@@ -18,7 +18,9 @@ import {
   replacePriceListMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Values, Props } from './PricesSection.types';
-import { toRows, toItems } from './PricesSection.helpers';
+import { priceField, toPriceListBody, toRows } from './PricesSection.helpers';
+import { PRICES_FORM } from './PricesSection.constants';
+import { bodyResolver } from '../../../../../lib/bodyResolver';
 
 export function PricesSection({ canEdit }: Props) {
   const list = useQuery(getPriceListOptions());
@@ -27,11 +29,12 @@ export function PricesSection({ canEdit }: Props) {
     defaultValues: { items: [] },
     ...(list.data ? { values: toRows(list.data) } : {}),
     resetOptions: { keepDirtyValues: true },
+    resolver: bodyResolver(PRICES_FORM, toPriceListBody, priceField),
   });
   const rows = useFieldArray({ control: form.control, name: 'items' });
 
   useSaveBarForm('prices', form, async (values) => {
-    await replace.mutateAsync({ body: { items: toItems(values) } });
+    await replace.mutateAsync({ body: toPriceListBody(values) });
   });
 
   const currency = list.data?.currency ?? 'EUR';
@@ -63,13 +66,6 @@ export function PricesSection({ canEdit }: Props) {
               <Controller
                 name={`items.${index}.code`}
                 control={form.control}
-                rules={{
-                  required: 'Code is required',
-                  validate: (code, values) =>
-                    values.items.filter(
-                      (item) => item.code.trim().toUpperCase() === code.trim().toUpperCase(),
-                    ).length === 1 || 'Codes must be unique',
-                }}
                 render={({ field, fieldState }) => (
                   <TextField
                     {...field}
@@ -84,7 +80,6 @@ export function PricesSection({ canEdit }: Props) {
               <Controller
                 name={`items.${index}.name`}
                 control={form.control}
-                rules={{ required: 'Name is required' }}
                 render={({ field, fieldState }) => (
                   <TextField
                     {...field}
@@ -99,7 +94,6 @@ export function PricesSection({ canEdit }: Props) {
               <Controller
                 name={`items.${index}.price`}
                 control={form.control}
-                rules={{ validate: (price) => (Number(price) >= 0 && price !== '') || 'Enter a price' }}
                 render={({ field, fieldState }) => (
                   <TextField
                     {...field}

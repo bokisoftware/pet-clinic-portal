@@ -9,17 +9,16 @@ import Typography from '@mui/material/Typography';
 import { createClinicMutation } from '../../api/generated/@tanstack/react-query.gen';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
-import { zCreateClinicBody } from '../../api/generated/zod.gen';
 import type { ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
 import { DAYS, DAY_LABEL } from '../../lib/openingHours';
-import { NEW_CLINIC } from './ClinicFormDialog.constants';
-import { showServerErrors, toClinicInput } from './ClinicFormDialog.helpers';
+import { CLINIC_FORM, NEW_CLINIC } from './ClinicFormDialog.constants';
+import { clinicField, showServerErrors, toClinicInput } from './ClinicFormDialog.helpers';
 
 export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
   const create = useMutation(createClinicMutation());
   const form = useForm<ClinicFormValues>({
     defaultValues: NEW_CLINIC,
-    resolver: bodyResolver(zCreateClinicBody, toClinicInput),
+    resolver: bodyResolver(CLINIC_FORM, toClinicInput, clinicField),
   });
   const rootError = form.formState.errors.root?.message;
 
@@ -90,9 +89,11 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
             <Controller
               name={`hours.${d}.from`}
               control={form.control}
-              render={({ field }) => (
+              render={({ field, fieldState }) => (
                 <TextField
                   {...field}
+                  error={fieldState.invalid}
+                  helperText={fieldState.error?.message}
                   type="time"
                   size="small"
                   disabled={!form.watch(`hours.${d}.open`)}
@@ -108,9 +109,11 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
             <Controller
               name={`hours.${d}.to`}
               control={form.control}
-              render={({ field }) => (
+              render={({ field, fieldState }) => (
                 <TextField
                   {...field}
+                  error={fieldState.invalid}
+                  helperText={fieldState.error?.message}
                   type="time"
                   size="small"
                   disabled={!form.watch(`hours.${d}.open`)}

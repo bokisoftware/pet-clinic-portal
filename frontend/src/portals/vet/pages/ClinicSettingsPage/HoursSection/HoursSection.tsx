@@ -8,12 +8,21 @@ import Typography from '@mui/material/Typography';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import type { Values, Props } from './HoursSection.types';
-import { DAYS, DAY_LABEL, hoursValuesOf, toOpeningHours } from '../../../../../lib/openingHours';
+import {
+  DAYS,
+  DAY_LABEL,
+  hoursField,
+  hoursValuesOf,
+  OPENING_HOURS_FORM,
+  toOpeningHours,
+} from '../../../../../lib/openingHours';
+import { bodyResolver } from '../../../../../lib/bodyResolver';
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({
     values: hoursValuesOf(clinic.openingHours),
     resetOptions: { keepDirtyValues: true },
+    resolver: bodyResolver(OPENING_HOURS_FORM, toOpeningHours, hoursField('')),
   });
 
   useSaveBarForm('hours', form, async (values) => onSave({ openingHours: toOpeningHours(values) }));
@@ -60,10 +69,6 @@ export function HoursSection({ clinic, canEdit, onSave }: Props) {
                   <Controller
                     name={`${day}.to`}
                     control={form.control}
-                    rules={{
-                      validate: (to, values) =>
-                        !values[day].open || to > values[day].from || 'Closes before it opens',
-                    }}
                     render={({ field, fieldState }) => (
                       <TextField
                         {...field}

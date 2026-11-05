@@ -47,8 +47,10 @@ by hand in the frontend.
   `src/lib` when two portals share it.
 - Forms validate with the generated Zod schemas: `src/lib/bodyResolver.ts` maps the form's values
   to the request body and validates that, with one set of plain messages. Form-only checks (a
-  repeated password) extend the generated schema. Bodies whose document carries no limits (the
-  price list) keep their form rules.
+  repeated password, a day that closes before it opens, unique price codes, a button that needs
+  both a label and a link) extend the generated schema. The .NET services publish their limits
+  with data annotations on the request records, and a unit test keeps them equal to the limits
+  the domain enforces.
 - Enum lists (species, sexes, record kinds, statuses) come from the generated enum objects.
   Label and colour maps are typed `Record<GeneratedEnum, …>` so a new value fails the typecheck.
 - Web tests mock the network with the generated MSW handlers and generated example data, overriding

@@ -91,10 +91,13 @@ describe('campaign form', () => {
 
   it('asks for the required fields, a channel and a complete button', () => {
     expect(validate(emptyValues(''), true)).toEqual({
-      clinicId: 'Choose a clinic.',
-      name: 'Give the campaign a name.',
-      subject: 'Write a subject.',
-      body: 'Write the message.',
+      clinicId: 'Required',
+      name: 'Required',
+      subject: 'Required',
+      body: 'Required',
+    });
+    expect(validate({ ...valuesOf(draftCampaign), name: 'x'.repeat(121) }, false)).toEqual({
+      name: 'At most 120 characters',
     });
     const values = valuesOf(draftCampaign);
     expect(validate({ ...values, inApp: false, email: false }, false)).toEqual({

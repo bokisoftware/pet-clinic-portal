@@ -20,8 +20,10 @@ import {
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import { toObjectUrl } from '../../../../../lib/objectUrl';
 import type { Values, Props } from './LetterheadSection.types';
-import { HEX, FIELDS } from './LetterheadSection.constants';
-import { toValues } from './LetterheadSection.helpers';
+import { DEFAULT_ACCENT, FIELDS } from './LetterheadSection.constants';
+import { isAccent, letterheadField, toLetterheadBody, toValues } from './LetterheadSection.helpers';
+import { bodyResolver } from '../../../../../lib/bodyResolver';
+import { zLetterheadBody } from '../../../../../api/generated/zod.gen';
 
 export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
   const path = { clinic_id: clinicId };
@@ -33,28 +35,17 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     meta: MANUAL_REFRESH,
     select: toObjectUrl,
   });
-  const form = useForm<Values>({ values: toValues(letterhead), resetOptions: { keepDirtyValues: true } });
+  const form = useForm<Values>({
+    values: toValues(letterhead),
+    resetOptions: { keepDirtyValues: true },
+    resolver: bodyResolver(zLetterheadBody, toLetterheadBody, letterheadField),
+  });
   const input = useRef<HTMLInputElement | null>(null);
   const accent = form.watch('accentColor');
-  const swatch = cssVars({ '--accent': HEX.test(accent) ? accent : '#1f6b62' });
+  const swatch = cssVars({ '--accent': isAccent(accent) ? accent : DEFAULT_ACCENT });
 
   useSaveBarForm('letterhead', form, async (values) => {
-    await save.mutateAsync({
-      path,
-      body: {
-        clinicName: values.clinicName.trim(),
-        addressLines: values.address
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .slice(0, 4),
-        phone: values.phone.trim(),
-        email: values.email.trim(),
-        website: values.website.trim(),
-        accentColor: values.accentColor,
-        footer: values.footer.trim(),
-      },
-    });
+    await save.mutateAsync({ path, body: toLetterheadBody(values) });
   });
 
   function onLogo(event: ChangeEvent<HTMLInputElement>) {
@@ -97,7 +88,6 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
           key={f.name}
           name={f.name}
           control={form.control}
-          rules={f.required ? { required: `${f.label} is required` } : {}}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
@@ -114,10 +104,12 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
       <Controller
         name="address"
         control={form.control}
-        render={({ field }) => (
+        render={({ field, fieldState }) => (
           <TextField
             {...field}
             label="Address"
+            error={fieldState.invalid}
+            helperText={fieldState.error?.message}
             multiline
             minRows={2}
             fullWidth
@@ -130,14 +122,13 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
         <Controller
           name="accentColor"
           control={form.control}
-          rules={{ validate: (value) => HEX.test(value) || 'Use a colour like #1f6b62' }}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
               label="Accent colour"
               disabled={!canEdit}
               error={fieldState.invalid}
-              helperText={fieldState.error?.message}
+              helperText={fieldState.error?.message ?? `Like ${DEFAULT_ACCENT}`}
               slotProps={{ htmlInput: { 'data-testid': 'letterhead-accent-input' } }}
             />
           )}
@@ -147,10 +138,12 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
       <Controller
         name="footer"
         control={form.control}
-        render={({ field }) => (
+        render={({ field, fieldState }) => (
           <TextField
             {...field}
             label="Footer"
+            error={fieldState.invalid}
+            helperText={fieldState.error?.message}
             fullWidth
             disabled={!canEdit}
             slotProps={{ htmlInput: { 'data-testid': 'letterhead-footer-input' } }}

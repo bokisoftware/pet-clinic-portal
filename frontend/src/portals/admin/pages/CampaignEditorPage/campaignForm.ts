@@ -6,6 +6,8 @@ import {
   PetSpecies,
   type FieldError,
 } from '../../../../api/generated';
+import { zCreateCampaignRequest } from '../../../../api/generated/zod.gen';
+import '../../../../lib/zodMessages';
 import type {
   TriState,
   CampaignFormValues,
@@ -29,6 +31,25 @@ export const SPECIES = Object.values(PetSpecies).map((value) => ({ value, label:
 export const NO_VISIT_MONTHS = ['3', '6', '12', '24'];
 
 export const MAX_SCHEDULE_DAYS = 90;
+
+const CAMPAIGN_FORM = zCreateCampaignRequest.superRefine((body, ctx) => {
+  if (!body.channels?.inApp && !body.channels?.email)
+    ctx.addIssue({ code: 'custom', path: ['channels'], message: 'Choose in-app, email or both.' });
+  if (body.ctaLabel && !body.ctaUrl)
+    ctx.addIssue({ code: 'custom', path: ['ctaUrl'], message: 'A button needs a link.' });
+  if (body.ctaUrl && !body.ctaLabel)
+    ctx.addIssue({ code: 'custom', path: ['ctaLabel'], message: 'A button needs a label.' });
+});
+
+const { shape } = zCreateCampaignRequest;
+
+export const MAX_LENGTH = {
+  name: shape.name.unwrap().maxLength ?? undefined,
+  subject: shape.subject.unwrap().maxLength ?? undefined,
+  body: shape.body.unwrap().maxLength ?? undefined,
+  ctaLabel: shape.ctaLabel.unwrap().maxLength ?? undefined,
+  ctaUrl: shape.ctaUrl.unwrap().maxLength ?? undefined,
+};
 export const MAX_GOAL_LENGTH = 300;
 
 export function emptyValues(clinicId: string): CampaignFormValues {
@@ -166,20 +187,6 @@ export function changed(values: CampaignFormValues, saved: CampaignFormValues): 
   return contentChanged(values, saved) || audienceKey(audienceOf(values)) !== audienceKey(audienceOf(saved));
 }
 
-export function validate(values: CampaignFormValues, needsClinic: boolean): FieldErrors {
-  const errors: FieldErrors = {};
-  if (needsClinic && !values.clinicId) errors.clinicId = 'Choose a clinic.';
-  if (!values.name.trim()) errors.name = 'Give the campaign a name.';
-  if (!values.subject.trim()) errors.subject = 'Write a subject.';
-  if (!values.body.trim()) errors.body = 'Write the message.';
-  if (!values.inApp && !values.email) errors.channels = 'Choose in-app, email or both.';
-  const label = values.ctaLabel.trim();
-  const url = values.ctaUrl.trim();
-  if (label && !url) errors.ctaUrl = 'A button needs a link.';
-  if (url && !label) errors.ctaLabel = 'A button needs a label.';
-  return errors;
-}
-
 const SERVER_FIELDS: Record<string, FieldKey> = {
   clinicId: 'clinicId',
   name: 'name',
@@ -193,6 +200,13 @@ const SERVER_FIELDS: Record<string, FieldKey> = {
   ctaUrl: 'ctaUrl',
   scheduledAt: 'scheduledAt',
 };
+
+export function validate(values: CampaignFormValues, needsClinic: boolean): FieldErrors {
+  const issues = CAMPAIGN_FORM.safeParse(createInput(values, needsClinic)).error?.issues ?? [];
+  return fieldErrorsFrom(
+    issues.map((issue) => ({ path: issue.path.map(String).join('.'), message: issue.message })),
+  );
+}
 
 export function fieldErrorsFrom(details: FieldError[]): FieldErrors {
   const errors: FieldErrors = {};

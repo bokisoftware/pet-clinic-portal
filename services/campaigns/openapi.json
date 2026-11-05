@@ -1313,6 +1313,8 @@
             ]
           },
           "noVisitForMonths": {
+            "maximum": 120,
+            "minimum": 1,
             "type": [
               "null",
               "integer"
@@ -1611,6 +1613,8 @@
             "format": "uuid"
           },
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "type": [
               "null",
               "string"
@@ -1637,24 +1641,30 @@
             ]
           },
           "subject": {
+            "maxLength": 200,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "body": {
+            "maxLength": 5000,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaLabel": {
+            "maxLength": 40,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaUrl": {
+            "maxLength": 2000,
             "type": [
               "null",
               "string"
@@ -1926,6 +1936,8 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "type": [
               "null",
               "string"
@@ -1952,24 +1964,30 @@
             ]
           },
           "subject": {
+            "maxLength": 200,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "body": {
+            "maxLength": 5000,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaLabel": {
+            "maxLength": 40,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaUrl": {
+            "maxLength": 2000,
             "type": [
               "null",
               "string"

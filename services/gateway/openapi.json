@@ -17810,12 +17810,19 @@
         "type": "object",
         "properties": {
           "code": {
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[A-Z0-9_]+$",
             "type": "string"
           },
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "type": "string"
           },
           "unitPriceCents": {
+            "maximum": 100000000,
+            "minimum": 0,
             "type": "integer",
             "format": "int64"
           }
@@ -17870,6 +17877,7 @@
         "type": "object",
         "properties": {
           "items": {
+            "maxItems": 200,
             "type": [
               "null",
               "array"
@@ -17961,6 +17969,8 @@
             ]
           },
           "noVisitForMonths": {
+            "maximum": 120,
+            "minimum": 1,
             "type": [
               "null",
               "integer"
@@ -18259,6 +18269,8 @@
             "format": "uuid"
           },
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "type": [
               "null",
               "string"
@@ -18285,24 +18297,30 @@
             ]
           },
           "subject": {
+            "maxLength": 200,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "body": {
+            "maxLength": 5000,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaLabel": {
+            "maxLength": 40,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaUrl": {
+            "maxLength": 2000,
             "type": [
               "null",
               "string"
@@ -18526,6 +18544,8 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "type": [
               "null",
               "string"
@@ -18552,24 +18572,30 @@
             ]
           },
           "subject": {
+            "maxLength": 200,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "body": {
+            "maxLength": 5000,
+            "minLength": 1,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaLabel": {
+            "maxLength": 40,
             "type": [
               "null",
               "string"
             ]
           },
           "ctaUrl": {
+            "maxLength": 2000,
             "type": [
               "null",
               "string"

@@ -50,6 +50,7 @@ import {
   emptyValues,
   fieldErrorsFrom,
   localInput,
+  MAX_LENGTH,
   scheduleBounds,
   scheduleError,
   updateInput,
@@ -309,7 +310,7 @@ export function CampaignEditor({ campaign: data }: Props) {
     set(patch);
   }
 
-  const field = (key: TextFieldName, label: string, maxLength: number, placeholder?: string) => (
+  const field = (key: TextFieldName, label: string, placeholder?: string) => (
     <TextField
       label={label}
       value={values[key]}
@@ -320,7 +321,7 @@ export function CampaignEditor({ campaign: data }: Props) {
       fullWidth
       slotProps={{
         inputLabel: placeholder ? { shrink: true } : {},
-        htmlInput: { maxLength, 'data-testid': `campaign-${key}-input` },
+        htmlInput: { maxLength: MAX_LENGTH[key], 'data-testid': `campaign-${key}-input` },
       }}
     />
   );
@@ -371,7 +372,7 @@ export function CampaignEditor({ campaign: data }: Props) {
           <AudienceFields values={values} onChange={set} error={errors.audience ?? audienceError} />
         </EditorSection>
         <EditorSection flat={phone} id="campaign-message" title="Message">
-          {field('name', 'Name', 120)}
+          {field('name', 'Name')}
           <Stack className="channels">
             <Stack direction="row" className="switches">
               <FormControlLabel
@@ -399,7 +400,7 @@ export function CampaignEditor({ campaign: data }: Props) {
             </Stack>
             {errors.channels && <FormHelperText error>{errors.channels}</FormHelperText>}
           </Stack>
-          {field('subject', 'Subject', 200)}
+          {field('subject', 'Subject')}
           <TextField
             label="Message"
             value={values.body}
@@ -410,11 +411,11 @@ export function CampaignEditor({ campaign: data }: Props) {
             minRows={6}
             maxRows={16}
             fullWidth
-            slotProps={{ htmlInput: { maxLength: 5000, 'data-testid': 'campaign-body-input' } }}
+            slotProps={{ htmlInput: { maxLength: MAX_LENGTH.body, 'data-testid': 'campaign-body-input' } }}
           />
           <Stack direction="row" className="cta">
-            {field('ctaLabel', 'Button label', 40)}
-            {field('ctaUrl', 'Button link', 2000, '/portal/… or https://…')}
+            {field('ctaLabel', 'Button label')}
+            {field('ctaUrl', 'Button link', '/portal/… or https://…')}
           </Stack>
         </EditorSection>
       </Stack>

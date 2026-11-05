@@ -7,7 +7,14 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { DAYS, DAY_LABEL, toOpeningHours } from '../../../../../../lib/openingHours';
+import {
+  DAYS,
+  DAY_LABEL,
+  hoursField,
+  OPENING_HOURS_FORM,
+  toOpeningHours,
+} from '../../../../../../lib/openingHours';
+import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
 import { useMutation } from '@tanstack/react-query';
@@ -17,7 +24,15 @@ import { hoursOf } from './AdminHoursSection.helpers';
 
 export function AdminHoursSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());
-  const form = useForm<HoursValues>({ values: hoursOf(clinic), resetOptions: { keepDirtyValues: true } });
+  const form = useForm<HoursValues>({
+    values: hoursOf(clinic),
+    resetOptions: { keepDirtyValues: true },
+    resolver: bodyResolver(
+      OPENING_HOURS_FORM,
+      (values: HoursValues) => toOpeningHours(values.hours),
+      hoursField('hours.'),
+    ),
+  });
   const rootError = form.formState.errors.root?.message;
   const hours = form.watch('hours');
 
@@ -61,9 +76,11 @@ export function AdminHoursSection({ clinic }: Props) {
                   <Controller
                     name={`hours.${day}.from`}
                     control={form.control}
-                    render={({ field }) => (
+                    render={({ field, fieldState }) => (
                       <TextField
                         {...field}
+                        error={fieldState.invalid}
+                        helperText={fieldState.error?.message}
                         type="time"
                         hiddenLabel
                         size="small"
@@ -82,9 +99,11 @@ export function AdminHoursSection({ clinic }: Props) {
                   <Controller
                     name={`hours.${day}.to`}
                     control={form.control}
-                    render={({ field }) => (
+                    render={({ field, fieldState }) => (
                       <TextField
                         {...field}
+                        error={fieldState.invalid}
+                        helperText={fieldState.error?.message}
                         type="time"
                         hiddenLabel
                         size="small"

@@ -1332,12 +1332,19 @@
         "type": "object",
         "properties": {
           "code": {
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[A-Z0-9_]+$",
             "type": "string"
           },
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "type": "string"
           },
           "unitPriceCents": {
+            "maximum": 100000000,
+            "minimum": 0,
             "type": "integer",
             "format": "int64"
           }
@@ -1425,6 +1432,7 @@
         "type": "object",
         "properties": {
           "items": {
+            "maxItems": 200,
             "type": [
               "null",
               "array"

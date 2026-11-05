@@ -195,7 +195,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
       await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red');
       await user.click(await screen.findByTestId('save-bar-save'));
-      expect(await within(letterhead).findByText('Use a colour like #1f6b62')).toBeInTheDocument();
+      expect(await within(letterhead).findByText('Not in the expected format')).toBeInTheDocument();
       await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
       await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300');
       await user.click(screen.getByTestId('save-bar-save'));

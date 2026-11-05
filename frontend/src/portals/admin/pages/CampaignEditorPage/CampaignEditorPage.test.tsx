@@ -171,9 +171,7 @@ describe('CampaignEditorPage', () => {
     expect(await screen.findByTestId('recipients-count')).toHaveTextContent('7');
     expect(screen.queryByTestId('section-campaign-send')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('save-campaign-button'));
-    expect(await screen.findByText('Give the campaign a name.')).toBeInTheDocument();
-    expect(screen.getByText('Write a subject.')).toBeInTheDocument();
-    expect(screen.getByText('Write the message.')).toBeInTheDocument();
+    expect(await screen.findAllByText('Required')).toHaveLength(3);
     await user.click(screen.getByTestId('campaign-email-switch'));
     await user.click(screen.getByTestId('campaign-in-app-switch'));
     await user.click(screen.getByTestId('save-campaign-button'));

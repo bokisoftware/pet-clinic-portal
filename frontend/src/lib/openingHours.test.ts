@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { hoursValuesOf, toOpeningHours, WEEKDAYS_NINE_TO_FIVE } from './openingHours';
+import {
+  hoursField,
+  hoursValuesOf,
+  OPENING_HOURS_FORM,
+  toOpeningHours,
+  WEEKDAYS_NINE_TO_FIVE,
+} from './openingHours';
 
 describe('opening hours in forms', () => {
   it('round-trips: closed days become null, open days keep their times', () => {
@@ -22,5 +28,17 @@ describe('opening hours in forms', () => {
     const hours = toOpeningHours(WEEKDAYS_NINE_TO_FIVE);
     expect(hours.fri).toEqual({ open: '09:00', close: '17:00' });
     expect(hours.sun).toBeNull();
+  });
+});
+
+describe('opening hours validation', () => {
+  it('refuses a day that closes before it opens and names its closing field', () => {
+    const values = { ...WEEKDAYS_NINE_TO_FIVE, tue: { open: true, from: '18:00', to: '09:00' } };
+    const issues = OPENING_HOURS_FORM.safeParse(toOpeningHours(values)).error?.issues ?? [];
+    expect(issues.map((issue) => [hoursField('hours.')(issue.path), issue.message])).toEqual([
+      ['hours.tue.to', 'Closes before it opens'],
+    ]);
+    expect(hoursField('')(['mon', 'open'])).toBe('mon.from');
+    expect(hoursField('')(['someday', 'open'])).toBeUndefined();
   });
 });

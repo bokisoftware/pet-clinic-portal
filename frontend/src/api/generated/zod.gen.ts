@@ -1524,9 +1524,9 @@ export const zInvoiceDetailResponse = z.object({
 });
 
 export const zPriceListItemDto = z.object({
-    code: z.string(),
-    name: z.string(),
-    unitPriceCents: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' })
+    code: z.string().min(1).max(32).regex(/^[A-Z0-9_]+$/),
+    name: z.string().min(1).max(120),
+    unitPriceCents: z.coerce.bigint().gte(BigInt(0)).lte(BigInt(100000000))
 });
 
 export const zPriceListResponse = z.object({
@@ -1539,7 +1539,7 @@ export const zPriceListResponse = z.object({
 });
 
 export const zReplacePriceListRequest = z.object({
-    items: z.array(zPriceListItemDto).nullable()
+    items: z.array(zPriceListItemDto).max(200).nullable()
 });
 
 export const zStatusCounts = z.object({
@@ -1560,7 +1560,7 @@ export const zRevenueSummary = z.object({
 export const zAudienceFilter = z.object({
     species: z.array(z.string()).nullish(),
     vaccinationDue: z.boolean().nullish(),
-    noVisitForMonths: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish(),
+    noVisitForMonths: z.int().gte(1).lte(120).nullish(),
     upcomingAppointment: z.boolean().nullish()
 });
 
@@ -1594,13 +1594,13 @@ export const zChannelsResponse = z.object({
 
 export const zCreateCampaignRequest = z.object({
     clinicId: z.uuid().nullable(),
-    name: z.string().nullable(),
+    name: z.string().min(1).max(120).nullable(),
     audience: zAudienceFilter.nullable(),
     channels: zChannelsBody.nullable(),
-    subject: z.string().nullable(),
-    body: z.string().nullable(),
-    ctaLabel: z.string().nullable(),
-    ctaUrl: z.string().nullable()
+    subject: z.string().min(1).max(200).nullable(),
+    body: z.string().min(1).max(5000).nullable(),
+    ctaLabel: z.string().max(40).nullable(),
+    ctaUrl: z.string().max(2000).nullable()
 });
 
 export const zDeliveryClickRequest = z.object({
@@ -1700,13 +1700,13 @@ export const zCampaignStats = z.object({
 });
 
 export const zUpdateCampaignRequest = z.object({
-    name: z.string().nullable(),
+    name: z.string().min(1).max(120).nullable(),
     audience: zAudienceFilter.nullable(),
     channels: zChannelsBody.nullable(),
-    subject: z.string().nullable(),
-    body: z.string().nullable(),
-    ctaLabel: z.string().nullable(),
-    ctaUrl: z.string().nullable()
+    subject: z.string().min(1).max(200).nullable(),
+    body: z.string().min(1).max(5000).nullable(),
+    ctaLabel: z.string().max(40).nullable(),
+    ctaUrl: z.string().max(2000).nullable()
 });
 
 export const zAnomalyDirection = z.enum(['up', 'down']);

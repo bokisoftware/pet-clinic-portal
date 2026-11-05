@@ -15,5 +15,4 @@ export type Props = { clinicId: string; letterhead: LetterheadResponse; canEdit:
 export type LetterheadField = {
   name: Exclude<keyof Values, 'address' | 'accentColor' | 'footer'>;
   label: string;
-  required?: boolean;
 };

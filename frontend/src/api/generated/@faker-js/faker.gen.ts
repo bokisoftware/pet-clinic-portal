@@ -2162,9 +2162,9 @@ export const fakeInvoiceDetailResponse = (options?: Options): InvoiceDetailRespo
 export const fakePriceListItemDto = (options?: Options): PriceListItemDto => {
     const f = options?.faker ?? faker;
     return {
-        code: f.string.sample(),
-        name: f.string.sample(),
-        unitPriceCents: f.number.int()
+        code: f.helpers.fromRegExp('^[A-Z0-9_]+$'),
+        name: f.string.alpha({ length: { min: 1, max: 120 } }),
+        unitPriceCents: f.number.int({ min: 0, max: 100000000 })
     };
 };
 
@@ -2183,7 +2183,7 @@ export const fakePriceListResponse = (options?: Options): PriceListResponse => {
 export const fakeReplacePriceListRequest = (options?: Options): ReplacePriceListRequest => {
     const f = options?.faker ?? faker;
     return {
-        items: f.datatype.boolean() ? f.helpers.multiple(() => fakePriceListItemDto(options)) : null
+        items: f.datatype.boolean() ? f.helpers.multiple(() => fakePriceListItemDto(options), { count: { min: 0, max: 200 } }) : null
     };
 };
 
@@ -2213,7 +2213,7 @@ export const fakeAudienceFilter = (options?: Options): AudienceFilter => {
     return {
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { species: f.datatype.boolean() ? f.helpers.multiple(() => f.string.sample()) : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { vaccinationDue: f.datatype.boolean() ? f.datatype.boolean() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { noVisitForMonths: f.datatype.boolean() ? f.number.int() : null },
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { noVisitForMonths: f.datatype.boolean() ? f.number.int({ min: 1, max: 120 }) : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { upcomingAppointment: f.datatype.boolean() ? f.datatype.boolean() : null }
     };
 };
@@ -2265,12 +2265,12 @@ export const fakeCreateCampaignRequest = (options?: Options): CreateCampaignRequ
     const f = options?.faker ?? faker;
     return {
         clinicId: f.datatype.boolean() ? f.string.uuid() : null,
-        name: f.datatype.boolean() ? f.string.sample() : null,
+        name: f.datatype.boolean() ? f.string.alpha({ length: { min: 1, max: 120 } }) : null,
         audience: f.datatype.boolean() ? fakeAudienceFilter(options) : null,
         channels: f.datatype.boolean() ? fakeChannelsBody(options) : null,
-        subject: f.datatype.boolean() ? f.string.sample() : null,
-        body: f.datatype.boolean() ? f.string.sample() : null,
-        ctaLabel: f.datatype.boolean() ? f.string.sample() : null,
+        subject: f.datatype.boolean() ? f.string.alpha({ length: { min: 1, max: 200 } }) : null,
+        body: f.datatype.boolean() ? f.string.alpha({ length: { min: 1, max: 5000 } }) : null,
+        ctaLabel: f.datatype.boolean() ? f.string.alpha({ length: { min: 0, max: 40 } }) : null,
         ctaUrl: f.datatype.boolean() ? f.internet.url() : null
     };
 };
@@ -2413,12 +2413,12 @@ export const fakeCampaignStats = (options?: Options): CampaignStats => {
 export const fakeUpdateCampaignRequest = (options?: Options): UpdateCampaignRequest => {
     const f = options?.faker ?? faker;
     return {
-        name: f.datatype.boolean() ? f.string.sample() : null,
+        name: f.datatype.boolean() ? f.string.alpha({ length: { min: 1, max: 120 } }) : null,
         audience: f.datatype.boolean() ? fakeAudienceFilter(options) : null,
         channels: f.datatype.boolean() ? fakeChannelsBody(options) : null,
-        subject: f.datatype.boolean() ? f.string.sample() : null,
-        body: f.datatype.boolean() ? f.string.sample() : null,
-        ctaLabel: f.datatype.boolean() ? f.string.sample() : null,
+        subject: f.datatype.boolean() ? f.string.alpha({ length: { min: 1, max: 200 } }) : null,
+        body: f.datatype.boolean() ? f.string.alpha({ length: { min: 1, max: 5000 } }) : null,
+        ctaLabel: f.datatype.boolean() ? f.string.alpha({ length: { min: 0, max: 40 } }) : null,
         ctaUrl: f.datatype.boolean() ? f.internet.url() : null
     };
 };

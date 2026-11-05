@@ -9,6 +9,7 @@ public static partial class PriceListRules
     public const int MaxCodeLength = 32;
     public const int MaxNameLength = 120;
     public const long MaxUnitPriceCents = 100_000_000;
+    public const string CodePatternText = "^[A-Z0-9_]+$";
 
     public static readonly string UnitPriceError = string.Create(
         CultureInfo.InvariantCulture,
@@ -74,6 +75,6 @@ public static partial class PriceListRules
     private static bool IsValidCode(string? code) =>
         code is { Length: > 0 and <= MaxCodeLength } && CodePattern().IsMatch(code);
 
-    [GeneratedRegex("^[A-Z0-9_]+$")]
+    [GeneratedRegex(CodePatternText)]
     private static partial Regex CodePattern();
 }
