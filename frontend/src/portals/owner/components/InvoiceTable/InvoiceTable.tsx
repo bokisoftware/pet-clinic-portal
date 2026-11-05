@@ -48,7 +48,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
       key: 'total',
       header: 'Total',
       align: 'right',
-      sortValue: (i) => Number(i.totalCents),
+      sortValue: (i) => i.totalCents,
       render: (i) => (
         <Typography component="span" variant="body2" className="amount">
           {formatCents(i.totalCents, i.currency)}

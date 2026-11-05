@@ -1333,15 +1333,15 @@ export type WrittenBy = typeof WrittenBy[keyof typeof WrittenBy];
 export type AddInvoiceLineRequest = {
     code: null | string;
     description: null | string;
-    quantity: null | number | string;
-    unitPriceCents: null | number | string;
+    quantity: null | number;
+    unitPriceCents: null | number;
 };
 
 export type CurrencyTotals = {
     currency: string;
-    issuedCents: number | string;
-    paidCents: number | string;
-    outstandingCents: number | string;
+    issuedCents: number;
+    paidCents: number;
+    outstandingCents: number;
 };
 
 export type InvoiceDetailResponse = {
@@ -1356,7 +1356,7 @@ export type InvoiceDetailResponse = {
     appointmentId: string;
     followUpOfInvoiceId: null | string;
     serviceDate: string;
-    totalCents: number | string;
+    totalCents: number;
     currency: string;
     createdAt: string;
     issuedAt: null | string;
@@ -1370,16 +1370,16 @@ export type InvoiceLineResponse = {
     id: string;
     code: null | string;
     description: string;
-    quantity: number | string;
-    unitPriceCents: number | string;
-    totalCents: number | string;
+    quantity: number;
+    unitPriceCents: number;
+    totalCents: number;
 };
 
 export type InvoicePageResponse = {
     items: Array<InvoiceSummaryResponse>;
-    total: number | string;
-    page: number | string;
-    pageSize: number | string;
+    total: number;
+    page: number;
+    pageSize: number;
 };
 
 export const InvoiceStatus = {
@@ -1401,7 +1401,7 @@ export type InvoiceSummaryResponse = {
     petName: string;
     appointmentId: string;
     followUpOfInvoiceId: null | string;
-    totalCents: number | string;
+    totalCents: number;
     currency: string;
     issuedAt: null | string;
     paidAt: null | string;
@@ -1411,9 +1411,9 @@ export type InvoiceSummaryResponse = {
 export type MonthlyRevenue = {
     month: string;
     currency: string;
-    issuedCents: number | string;
-    paidCents: number | string;
-    issuedCount: number | string;
+    issuedCents: number;
+    paidCents: number;
+    issuedCount: number;
 };
 
 export type PayInvoiceRequest = {
@@ -1424,7 +1424,7 @@ export type PaymentResponse = {
     id: string;
     method: string;
     reference: string;
-    amountCents: number | string;
+    amountCents: number;
     currency: string;
     paidAt: string;
 };
@@ -1432,7 +1432,7 @@ export type PaymentResponse = {
 export type PriceListItemDto = {
     code: string;
     name: string;
-    unitPriceCents: number | string;
+    unitPriceCents: number;
 };
 
 export type PriceListResponse = {
@@ -1457,21 +1457,21 @@ export type RevenueSummary = {
 };
 
 export type StatusCounts = {
-    draft: number | string;
-    issued: number | string;
-    paid: number | string;
-    void: number | string;
+    draft: number;
+    issued: number;
+    paid: number;
+    void: number;
 };
 
 export type AudienceFilter = {
     species?: null | Array<string>;
     vaccinationDue?: null | boolean;
-    noVisitForMonths?: null | number | string;
+    noVisitForMonths?: null | number;
     upcomingAppointment?: null | boolean;
 };
 
 export type AudiencePreview = {
-    count: number | string;
+    count: number;
     sample: Array<AudienceSample>;
 };
 
@@ -1510,7 +1510,7 @@ export type CampaignResponse = {
 };
 
 export type CampaignStats = {
-    recipients: number | string;
+    recipients: number;
     people: PeopleCounts;
     email: EmailStats;
     inApp: InAppStats;
@@ -1530,10 +1530,10 @@ export const CampaignStatus = {
 export type CampaignStatus = typeof CampaignStatus[keyof typeof CampaignStatus];
 
 export type CampaignSummary = {
-    recipients: number | string;
-    delivered: number | string;
-    opened: number | string;
-    clicked: number | string;
+    recipients: number;
+    delivered: number;
+    opened: number;
+    clicked: number;
     people: PeopleCounts;
 };
 
@@ -1563,30 +1563,30 @@ export type DeliveryClickRequest = {
 };
 
 export type EmailStats = {
-    sent: number | string;
-    failed: number | string;
-    opened: number | string;
-    clicked: number | string;
-    unsubscribed: number | string;
+    sent: number;
+    failed: number;
+    opened: number;
+    clicked: number;
+    unsubscribed: number;
 };
 
 export type InAppStats = {
-    sent: number | string;
-    read: number | string;
-    clicked: number | string;
+    sent: number;
+    read: number;
+    clicked: number;
 };
 
 export type LinkStats = {
     url: string;
-    clicks: number | string;
-    uniqueClickers: number | string;
+    clicks: number;
+    uniqueClickers: number;
 };
 
 export type PeopleCounts = {
-    recipients: number | string;
-    delivered: number | string;
-    opened: number | string;
-    clicked: number | string;
+    recipients: number;
+    delivered: number;
+    opened: number;
+    clicked: number;
 };
 
 export type SendCampaignRequest = {
@@ -1594,10 +1594,10 @@ export type SendCampaignRequest = {
 };
 
 export type StatsRates = {
-    emailOpen: number | string;
-    emailClick: number | string;
-    inAppRead: number | string;
-    inAppClick: number | string;
+    emailOpen: number;
+    emailClick: number;
+    inAppRead: number;
+    inAppClick: number;
 };
 
 export type TestSendResult = {
@@ -1607,9 +1607,9 @@ export type TestSendResult = {
 
 export type TimelinePoint = {
     at: string;
-    opened: number | string;
-    clicked: number | string;
-    read: number | string;
+    opened: number;
+    clicked: number;
+    read: number;
 };
 
 export type UpdateCampaignRequest = {
@@ -6239,8 +6239,8 @@ export type ListInvoicesData = {
         status?: InvoiceStatus;
         petId?: string;
         clinicId?: string;
-        page?: number | string;
-        pageSize?: number | string;
+        page?: number;
+        pageSize?: number;
     };
     url: '/api/billing/invoices';
 };

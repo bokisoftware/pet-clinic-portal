@@ -56,7 +56,6 @@ describe('campaign form', () => {
   it('compares audiences regardless of order and empty values', () => {
     expect(audienceKey({ species: ['cat', 'dog'] })).toBe(audienceKey({ species: ['dog', 'cat'] }));
     expect(audienceKey({ species: null })).toBe(audienceKey({}));
-    expect(audienceKey({ noVisitForMonths: '6' })).toBe(audienceKey({ noVisitForMonths: 6 }));
     expect(audienceKey({ vaccinationDue: false })).not.toBe(audienceKey({}));
   });
 

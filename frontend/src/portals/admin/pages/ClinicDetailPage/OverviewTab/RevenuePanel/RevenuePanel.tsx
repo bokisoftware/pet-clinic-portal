@@ -28,7 +28,7 @@ export function RevenuePanel({ clinicId }: Props) {
       className="revenue-panel"
       title="Revenue"
       testId="revenue-panel"
-      aside={totals ? `${formatCents(Number(totals.outstandingCents), currency)} outstanding` : undefined}
+      aside={totals ? `${formatCents(totals.outstandingCents, currency)} outstanding` : undefined}
     >
       {revenue.isPending && <LoadingState label="Loading revenue" />}
       {revenue.isError && (
@@ -48,9 +48,9 @@ export function RevenuePanel({ clinicId }: Props) {
               key: 'issued',
               label: 'Issued',
               tone: 'muted',
-              values: months.map((m) => Number(m.issuedCents)),
+              values: months.map((m) => m.issuedCents),
             },
-            { key: 'paid', label: 'Paid', tone: 'primary', values: months.map((m) => Number(m.paidCents)) },
+            { key: 'paid', label: 'Paid', tone: 'primary', values: months.map((m) => m.paidCents) },
           ]}
           formatValue={(cents) => formatCents(cents, currency)}
           formatTick={(cents) => compact.format(cents / 100)}

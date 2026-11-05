@@ -9,10 +9,10 @@ const HOUR_MS = 60 * 60 * 1000;
 
 export function funnelOf(stats: CampaignStats): Funnel {
   return {
-    recipients: Number(stats.people.recipients),
-    delivered: Number(stats.people.delivered),
-    opened: Number(stats.people.opened),
-    clicked: Number(stats.people.clicked),
+    recipients: stats.people.recipients,
+    delivered: stats.people.delivered,
+    opened: stats.people.opened,
+    clicked: stats.people.clicked,
   };
 }
 
@@ -38,14 +38,14 @@ export function rateItems(stats: CampaignStats, campaign: Pick<CampaignResponse,
       {
         key: 'email-open',
         label: 'Email opened',
-        count: Number(stats.email.opened),
-        share: Number(stats.rates.emailOpen),
+        count: stats.email.opened,
+        share: stats.rates.emailOpen,
       },
       {
         key: 'email-click',
         label: 'Email clicked',
-        count: Number(stats.email.clicked),
-        share: Number(stats.rates.emailClick),
+        count: stats.email.clicked,
+        share: stats.rates.emailClick,
       },
     );
   }
@@ -54,14 +54,14 @@ export function rateItems(stats: CampaignStats, campaign: Pick<CampaignResponse,
       {
         key: 'in-app-read',
         label: 'Notification read',
-        count: Number(stats.inApp.read),
-        share: Number(stats.rates.inAppRead),
+        count: stats.inApp.read,
+        share: stats.rates.inAppRead,
       },
       {
         key: 'in-app-click',
         label: 'Notification clicked',
-        count: Number(stats.inApp.clicked),
-        share: Number(stats.rates.inAppClick),
+        count: stats.inApp.clicked,
+        share: stats.rates.inAppClick,
       },
     );
   }
@@ -69,12 +69,12 @@ export function rateItems(stats: CampaignStats, campaign: Pick<CampaignResponse,
 }
 
 export function linkItems(stats: CampaignStats): RankedItem[] {
-  const total = stats.links.reduce((sum, link) => sum + Number(link.clicks), 0);
+  const total = stats.links.reduce((sum, link) => sum + link.clicks, 0);
   return stats.links.map((link) => ({
     key: link.url,
     label: linkLabel(link.url),
-    count: Number(link.clicks),
-    share: ratio(Number(link.clicks), total),
+    count: link.clicks,
+    share: ratio(link.clicks, total),
   }));
 }
 
@@ -104,7 +104,7 @@ export function timelineOf(stats: CampaignStats, channels: CampaignResponse['cha
       key: 'opened',
       label: 'Email opened',
       tone: 'primary',
-      values: points.map((p) => Number(p.opened)),
+      values: points.map((p) => p.opened),
     });
   }
   if (channels.inApp) {
@@ -112,18 +112,18 @@ export function timelineOf(stats: CampaignStats, channels: CampaignResponse['cha
       key: 'read',
       label: 'Notification read',
       tone: 'muted',
-      values: points.map((p) => Number(p.read)),
+      values: points.map((p) => p.read),
     });
   }
   series.push({
     key: 'clicked',
     label: 'Clicked',
     tone: 'accent',
-    values: points.map((p) => Number(p.clicked)),
+    values: points.map((p) => p.clicked),
   });
   return { categories, titles: points.map((p) => full.format(new Date(p.at))), series };
 }
 
 export function hasActivity(stats: CampaignStats): boolean {
-  return stats.timeline.some((p) => Number(p.opened) + Number(p.clicked) + Number(p.read) > 0);
+  return stats.timeline.some((p) => p.opened + p.clicked + p.read > 0);
 }

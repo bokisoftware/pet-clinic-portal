@@ -167,7 +167,7 @@ export const revenue: RevenueSummary = {
   months: [
     { month: '2026-08', currency: 'EUR', issuedCents: 120000, paidCents: 110000, issuedCount: 8 },
     { month: '2026-09', currency: 'EUR', issuedCents: 150000, paidCents: 140000, issuedCount: 9 },
-    { month: '2026-10', currency: 'EUR', issuedCents: '150000', paidCents: '130000', issuedCount: 7 },
+    { month: '2026-10', currency: 'EUR', issuedCents: 150000, paidCents: 130000, issuedCount: 7 },
     { month: '2026-10', currency: 'RSD', issuedCents: 999999, paidCents: 0, issuedCount: 1 },
   ],
 };

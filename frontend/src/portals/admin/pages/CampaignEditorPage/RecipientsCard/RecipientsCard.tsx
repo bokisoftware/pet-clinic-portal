@@ -33,7 +33,7 @@ export function RecipientsCard({ preview, hint, loading, stale, error }: Props) 
       </Stack>
     );
   }
-  const count = Number(preview.count);
+  const count = preview.count;
   const more = count - preview.sample.length;
   return (
     <Stack

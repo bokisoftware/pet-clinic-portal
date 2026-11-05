@@ -67,8 +67,8 @@ export function BillingPage() {
                 .filter((m) => m.currency === currency)
                 .map((m) => ({
                   month: m.month,
-                  issuedCents: Number(m.issuedCents),
-                  paidCents: Number(m.paidCents),
+                  issuedCents: m.issuedCents,
+                  paidCents: m.paidCents,
                 }))}
             />
           )}
@@ -77,15 +77,15 @@ export function BillingPage() {
           {totals && (
             <Stack className="figures">
               <Typography variant="h4" component="p" data-testid="outstanding-total">
-                {formatCents(Number(totals.outstandingCents), currency)}
+                {formatCents(totals.outstandingCents, currency)}
               </Typography>
               <Typography variant="body2" className="secondary">
-                Issued {formatCents(Number(totals.issuedCents), currency)} · Paid{' '}
-                {formatCents(Number(totals.paidCents), currency)}
+                Issued {formatCents(totals.issuedCents, currency)} · Paid{' '}
+                {formatCents(totals.paidCents, currency)}
               </Typography>
-              {Number(summary.data?.countsByStatus.draft ?? 0) > 0 && (
+              {(summary.data?.countsByStatus.draft ?? 0) > 0 && (
                 <Link component="button" className="drafts" onClick={() => set('status', 'draft')}>
-                  {Number(summary.data?.countsByStatus.draft ?? 0)} drafts to issue
+                  {summary.data?.countsByStatus.draft ?? 0} drafts to issue
                 </Link>
               )}
             </Stack>
@@ -136,7 +136,7 @@ export function BillingPage() {
                 <Stack direction="row" className="line">
                   <Typography className="number">{invoice.number}</Typography>
                   <Typography className="amount">
-                    {formatCents(Number(invoice.totalCents), invoice.currency)}
+                    {formatCents(invoice.totalCents, invoice.currency)}
                   </Typography>
                 </Stack>
                 <Stack direction="row" className="line">
@@ -149,7 +149,7 @@ export function BillingPage() {
             ))}
             <TablePagination
               component="div"
-              count={Number(invoices.data.total)}
+              count={invoices.data.total}
               page={page - 1}
               rowsPerPage={BILLING_PAGE_SIZE}
               rowsPerPageOptions={[BILLING_PAGE_SIZE]}
@@ -182,7 +182,7 @@ export function BillingPage() {
                       <StatusDot label={invoice.status} tone={invoiceTone(invoice.status)} />
                     </TableCell>
                     <TableCell align="right" className="amount">
-                      {formatCents(Number(invoice.totalCents), invoice.currency)}
+                      {formatCents(invoice.totalCents, invoice.currency)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -190,7 +190,7 @@ export function BillingPage() {
             </Table>
             <TablePagination
               component="div"
-              count={Number(invoices.data.total)}
+              count={invoices.data.total}
               page={page - 1}
               rowsPerPage={BILLING_PAGE_SIZE}
               rowsPerPageOptions={[BILLING_PAGE_SIZE]}

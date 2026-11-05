@@ -154,7 +154,7 @@ export function TodayPage() {
           </SettingsSection>
           <SettingsSection id="drafts" title="Invoices to issue">
             {drafts.data &&
-              (Number(drafts.data.total) === 0 ? (
+              (drafts.data.total === 0 ? (
                 <EmptyState message="All invoices issued" />
               ) : (
                 <Stack className="drafts">
@@ -162,12 +162,12 @@ export function TodayPage() {
                     <Stack direction="row" key={invoice.id} className="draft">
                       <Typography variant="body2">{invoice.petName}</Typography>
                       <Typography variant="body2" className="amount">
-                        {formatCents(Number(invoice.totalCents), invoice.currency)}
+                        {formatCents(invoice.totalCents, invoice.currency)}
                       </Typography>
                     </Stack>
                   ))}
                   <Link component={RouterLink} to="/clinic/billing?status=draft" data-testid="drafts-link">
-                    All {Number(drafts.data.total)} drafts
+                    All {drafts.data.total} drafts
                   </Link>
                 </Stack>
               ))}

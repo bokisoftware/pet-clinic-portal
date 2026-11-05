@@ -13,7 +13,7 @@ describe('vet invoice helpers', () => {
     expect(invoiceStatusTone('draft')).toBe('neutral');
   });
 
-  it('formats string cents as money', () => {
-    expect(formatCents('1999', 'USD')).toBe('$19.99');
+  it('formats cents as money', () => {
+    expect(formatCents(1999, 'USD')).toBe('$19.99');
   });
 });

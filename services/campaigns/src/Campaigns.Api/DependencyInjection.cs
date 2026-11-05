@@ -1,9 +1,8 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Campaigns.Api.Auth;
 using Campaigns.Api.Endpoints;
 using Campaigns.Api.Errors;
 using PetPortal.Hosting.AspNetCore.Endpoints;
+using PetPortal.Hosting.AspNetCore.Json;
 using PetPortal.Hosting.AspNetCore.OpenApi;
 using PetPortal.Hosting.AspNetCore.Problems;
 
@@ -13,11 +12,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddCampaignsApi(this IServiceCollection services, IConfiguration configuration)
     {
-        services.ConfigureHttpJsonOptions(options =>
-        {
-            options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
-        });
+        services.AddServiceJson();
         services.AddServiceProblemDetails();
         services.AddExceptionHandler<CampaignsExceptionHandler>();
         services.AddCampaignsAuthentication(configuration);

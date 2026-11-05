@@ -31,7 +31,7 @@ export function petInvoicesQuery(petId: string) {
       for (let page = 1; ; page += 1) {
         const { data } = await listInvoices({ query: { ...query, page }, signal });
         items.push(...data.items);
-        if (items.length >= Number(data.total) || data.items.length === 0) return items;
+        if (items.length >= data.total || data.items.length === 0) return items;
       }
     },
   };

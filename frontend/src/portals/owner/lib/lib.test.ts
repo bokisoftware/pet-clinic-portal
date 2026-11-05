@@ -51,8 +51,7 @@ describe('owner invoice helpers', () => {
     expect(INVOICE_STATUSES).toEqual(['issued', 'paid', 'void']);
   });
 
-  it('formats string or number cents as money', () => {
-    expect(formatCents('2500', 'EUR')).toBe(formatCents(2500, 'EUR'));
+  it('formats cents as money', () => {
     expect(formatCents(2500, 'USD')).toBe('$25.00');
   });
 });

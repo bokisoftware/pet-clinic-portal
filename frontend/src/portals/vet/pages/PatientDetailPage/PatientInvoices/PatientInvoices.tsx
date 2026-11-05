@@ -66,7 +66,7 @@ export function PatientInvoices({ petId }: Props) {
       header: 'Total',
       align: 'right',
       render: (i) => formatCents(i.totalCents, i.currency),
-      sortValue: (i) => Number(i.totalCents),
+      sortValue: (i) => i.totalCents,
     },
   ];
 

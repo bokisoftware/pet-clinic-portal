@@ -8,11 +8,11 @@ export function when(campaign: CampaignResponse): string {
 
 export function rates(campaign: CampaignResponse): Rates {
   const people = campaign.summary.people;
-  const recipients = Number(people.recipients);
+  const recipients = people.recipients;
   return {
-    delivered: Number(people.delivered),
-    opened: ratio(Number(people.opened), recipients),
-    clicked: ratio(Number(people.clicked), recipients),
+    delivered: people.delivered,
+    opened: ratio(people.opened, recipients),
+    clicked: ratio(people.clicked, recipients),
   };
 }
 

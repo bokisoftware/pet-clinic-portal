@@ -1816,16 +1816,8 @@ export const fakeAddInvoiceLineRequest = (options?: Options): AddInvoiceLineRequ
     return {
         code: f.datatype.boolean() ? f.string.sample() : null,
         description: f.datatype.boolean() ? f.lorem.sentence() : null,
-        quantity: f.helpers.arrayElement([
-            f.number.int({ max: 100, min: 1 }),
-            f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$'),
-            null
-        ]) as any,
-        unitPriceCents: f.helpers.arrayElement([
-            f.number.int(),
-            f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$'),
-            null
-        ]) as any
+        quantity: f.datatype.boolean() ? f.number.int({ max: 100, min: 1 }) : null,
+        unitPriceCents: f.datatype.boolean() ? f.number.int() : null
     };
 };
 
@@ -1833,9 +1825,9 @@ export const fakeCurrencyTotals = (options?: Options): CurrencyTotals => {
     const f = options?.faker ?? faker;
     return {
         currency: f.finance.currencyCode(),
-        issuedCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        paidCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        outstandingCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        issuedCents: f.number.int(),
+        paidCents: f.number.int(),
+        outstandingCents: f.number.int()
     };
 };
 
@@ -1845,9 +1837,9 @@ export const fakeInvoiceLineResponse = (options?: Options): InvoiceLineResponse 
         id: f.string.uuid(),
         code: f.datatype.boolean() ? f.string.sample() : null,
         description: f.lorem.sentence(),
-        quantity: f.helpers.arrayElement([f.number.int({ max: 100, min: 1 }), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        unitPriceCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        totalCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        quantity: f.number.int({ max: 100, min: 1 }),
+        unitPriceCents: f.number.int(),
+        totalCents: f.number.int()
     };
 };
 
@@ -1873,7 +1865,7 @@ export const fakeInvoiceSummaryResponse = (options?: Options): InvoiceSummaryRes
         petName: f.string.sample(),
         appointmentId: f.string.uuid(),
         followUpOfInvoiceId: f.datatype.boolean() ? f.string.uuid() : null,
-        totalCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
+        totalCents: f.number.int(),
         currency: f.finance.currencyCode(),
         issuedAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
         paidAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
@@ -1885,9 +1877,9 @@ export const fakeInvoicePageResponse = (options?: Options): InvoicePageResponse 
     const f = options?.faker ?? faker;
     return {
         items: f.helpers.multiple(() => fakeInvoiceSummaryResponse(options)),
-        total: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        page: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        pageSize: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        total: f.number.int(),
+        page: f.number.int(),
+        pageSize: f.number.int()
     };
 };
 
@@ -1896,9 +1888,9 @@ export const fakeMonthlyRevenue = (options?: Options): MonthlyRevenue => {
     return {
         month: f.string.sample(),
         currency: f.finance.currencyCode(),
-        issuedCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        paidCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        issuedCount: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        issuedCents: f.number.int(),
+        paidCents: f.number.int(),
+        issuedCount: f.number.int()
     };
 };
 
@@ -1915,7 +1907,7 @@ export const fakePaymentResponse = (options?: Options): PaymentResponse => {
         id: f.string.uuid(),
         method: f.string.sample(),
         reference: f.string.sample(),
-        amountCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
+        amountCents: f.number.int(),
         currency: f.finance.currencyCode(),
         paidAt: f.date.recent().toISOString()
     };
@@ -1935,7 +1927,7 @@ export const fakeInvoiceDetailResponse = (options?: Options): InvoiceDetailRespo
         appointmentId: f.string.uuid(),
         followUpOfInvoiceId: f.datatype.boolean() ? f.string.uuid() : null,
         serviceDate: f.date.recent().toISOString().slice(0, 10),
-        totalCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
+        totalCents: f.number.int(),
         currency: f.finance.currencyCode(),
         createdAt: f.date.recent().toISOString(),
         issuedAt: f.datatype.boolean() ? f.date.recent().toISOString() : null,
@@ -1951,7 +1943,7 @@ export const fakePriceListItemDto = (options?: Options): PriceListItemDto => {
     return {
         code: f.string.sample(),
         name: f.string.sample(),
-        unitPriceCents: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        unitPriceCents: f.number.int()
     };
 };
 
@@ -1977,10 +1969,10 @@ export const fakeReplacePriceListRequest = (options?: Options): ReplacePriceList
 export const fakeStatusCounts = (options?: Options): StatusCounts => {
     const f = options?.faker ?? faker;
     return {
-        draft: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        issued: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        paid: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        void: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        draft: f.number.int(),
+        issued: f.number.int(),
+        paid: f.number.int(),
+        void: f.number.int()
     };
 };
 
@@ -2000,11 +1992,7 @@ export const fakeAudienceFilter = (options?: Options): AudienceFilter => {
     return {
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { species: f.datatype.boolean() ? f.helpers.multiple(() => f.string.sample()) : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { vaccinationDue: f.datatype.boolean() ? f.datatype.boolean() : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { noVisitForMonths: f.helpers.arrayElement([
-                f.number.int(),
-                f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$'),
-                null
-            ]) as any },
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { noVisitForMonths: f.datatype.boolean() ? f.number.int() : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { upcomingAppointment: f.datatype.boolean() ? f.datatype.boolean() : null }
     };
 };
@@ -2028,7 +2016,7 @@ export const fakeAudienceSample = (options?: Options): AudienceSample => {
 export const fakeAudiencePreview = (options?: Options): AudiencePreview => {
     const f = options?.faker ?? faker;
     return {
-        count: f.helpers.arrayElement([f.number.int({ max: 1000, min: 0 }), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
+        count: f.number.int({ max: 1000, min: 0 }),
         sample: f.helpers.multiple(() => fakeAudienceSample(options))
     };
 };
@@ -2084,20 +2072,20 @@ export const fakeDeliveryClickRequest = (options?: Options): DeliveryClickReques
 export const fakeEmailStats = (options?: Options): EmailStats => {
     const f = options?.faker ?? faker;
     return {
-        sent: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        failed: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        opened: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        clicked: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        unsubscribed: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        sent: f.number.int(),
+        failed: f.number.int(),
+        opened: f.number.int(),
+        clicked: f.number.int(),
+        unsubscribed: f.number.int()
     };
 };
 
 export const fakeInAppStats = (options?: Options): InAppStats => {
     const f = options?.faker ?? faker;
     return {
-        sent: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        read: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        clicked: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        sent: f.number.int(),
+        read: f.number.int(),
+        clicked: f.number.int()
     };
 };
 
@@ -2105,28 +2093,28 @@ export const fakeLinkStats = (options?: Options): LinkStats => {
     const f = options?.faker ?? faker;
     return {
         url: f.internet.url(),
-        clicks: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        uniqueClickers: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        clicks: f.number.int(),
+        uniqueClickers: f.number.int()
     };
 };
 
 export const fakePeopleCounts = (options?: Options): PeopleCounts => {
     const f = options?.faker ?? faker;
     return {
-        recipients: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        delivered: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        opened: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        clicked: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        recipients: f.number.int(),
+        delivered: f.number.int(),
+        opened: f.number.int(),
+        clicked: f.number.int()
     };
 };
 
 export const fakeCampaignSummary = (options?: Options): CampaignSummary => {
     const f = options?.faker ?? faker;
     return {
-        recipients: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        delivered: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        opened: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        clicked: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
+        recipients: f.number.int(),
+        delivered: f.number.int(),
+        opened: f.number.int(),
+        clicked: f.number.int(),
         people: fakePeopleCounts(options)
     };
 };
@@ -2171,10 +2159,10 @@ export const fakeSendCampaignRequest = (options?: Options): SendCampaignRequest 
 export const fakeStatsRates = (options?: Options): StatsRates => {
     const f = options?.faker ?? faker;
     return {
-        emailOpen: f.helpers.arrayElement([f.number.float(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$')]) as any,
-        emailClick: f.helpers.arrayElement([f.number.float(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$')]) as any,
-        inAppRead: f.helpers.arrayElement([f.number.float(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$')]) as any,
-        inAppClick: f.helpers.arrayElement([f.number.float(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$')]) as any
+        emailOpen: f.number.float(),
+        emailClick: f.number.float(),
+        inAppRead: f.number.float(),
+        inAppClick: f.number.float()
     };
 };
 
@@ -2190,16 +2178,16 @@ export const fakeTimelinePoint = (options?: Options): TimelinePoint => {
     const f = options?.faker ?? faker;
     return {
         at: f.date.recent().toISOString(),
-        opened: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        clicked: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
-        read: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any
+        opened: f.number.int(),
+        clicked: f.number.int(),
+        read: f.number.int()
     };
 };
 
 export const fakeCampaignStats = (options?: Options): CampaignStats => {
     const f = options?.faker ?? faker;
     return {
-        recipients: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any,
+        recipients: f.number.int(),
         people: fakePeopleCounts(options),
         email: fakeEmailStats(options),
         inApp: fakeInAppStats(options),
@@ -4393,8 +4381,8 @@ export const fakeListInvoicesRequest = (options?: Options): Omit<ListInvoicesDat
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { status: fakeInvoiceStatus(options) },
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { petId: f.string.uuid() },
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { clinicId: f.string.uuid() },
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { page: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any },
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { pageSize: f.helpers.arrayElement([f.number.int(), f.helpers.fromRegExp('^-?(?:0|[1-9]\\d*)$')]) as any }
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { page: f.number.int() },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { pageSize: f.number.int() }
         }
     };
 };

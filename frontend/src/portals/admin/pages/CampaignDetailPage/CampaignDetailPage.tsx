@@ -83,8 +83,8 @@ export function CampaignDetailPage() {
   const rates = s ? rateItems(s, data) : [];
   const links = s ? linkItems(s) : [];
   const timeline = s ? timelineOf(s, data.channels) : null;
-  const failed = s ? Number(s.email.failed) : 0;
-  const unsubscribed = s ? Number(s.email.unsubscribed) : 0;
+  const failed = s ? s.email.failed : 0;
+  const unsubscribed = s ? s.email.unsubscribed : 0;
   const funnelAside = [
     failed > 0 ? `${count(failed)} email failed` : null,
     unsubscribed > 0 ? `${count(unsubscribed)} unsubscribed` : null,
@@ -181,7 +181,7 @@ export function CampaignDetailPage() {
               columns: ['Link', 'Clicks', 'People'],
               rows: s.links.map((link) => ({
                 key: link.url,
-                cells: [linkLabel(link.url), count(Number(link.clicks)), count(Number(link.uniqueClickers))],
+                cells: [linkLabel(link.url), count(link.clicks), count(link.uniqueClickers)],
               })),
             }}
           >

@@ -310,7 +310,7 @@ export function CampaignEditorPage() {
     ? (clinics.data?.find((c) => c.id === values.clinicId)?.name ?? data?.clinicName ?? 'Your clinic')
     : (ownClinic.data?.name ?? 'Your clinic');
   const title = isNew ? 'New campaign' : values.name.trim() || data?.name || 'Campaign';
-  const count = preview.data ? Number(preview.data.count) : null;
+  const count = preview.data ? preview.data.count : null;
 
   if (!isNew && campaign.isPending) {
     return (

@@ -236,7 +236,7 @@ export const paidInvoice: InvoiceDetailResponse = {
   status: 'paid',
   petId: pepperPet.id,
   petName: 'Pepper',
-  totalCents: '3000',
+  totalCents: 3000,
   issuedAt: '2026-04-10T13:00:00.000Z',
   paidAt: '2026-04-11T08:00:00.000Z',
   payment: {

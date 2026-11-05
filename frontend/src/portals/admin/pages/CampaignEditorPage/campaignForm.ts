@@ -102,9 +102,7 @@ export function audienceKey(audience: AudienceFilter): string {
   return JSON.stringify([
     [...(audience.species ?? [])].sort(),
     audience.vaccinationDue ?? null,
-    audience.noVisitForMonths === null || audience.noVisitForMonths === undefined
-      ? null
-      : Number(audience.noVisitForMonths),
+    audience.noVisitForMonths ?? null,
     audience.upcomingAppointment ?? null,
   ]);
 }

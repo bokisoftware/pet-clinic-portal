@@ -97,8 +97,8 @@ export function CampaignsPage() {
       key: 'recipients',
       header: 'Recipients',
       align: 'right',
-      render: (c) => Number(c.summary.recipients),
-      sortValue: (c) => Number(c.summary.recipients),
+      render: (c) => c.summary.recipients,
+      sortValue: (c) => c.summary.recipients,
     },
     {
       key: 'opened',
@@ -181,7 +181,7 @@ export function CampaignsPage() {
                 {[
                   admin ? c.clinicName : null,
                   formatDate(when(c)),
-                  `${Number(c.summary.recipients)} recipients`,
+                  `${c.summary.recipients} recipients`,
                   rates(c).delivered > 0
                     ? `${rateText(c, 'opened')} opened · ${rateText(c, 'clicked')} clicked`
                     : null,
