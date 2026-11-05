@@ -7,12 +7,7 @@ import Typography from '@mui/material/Typography';
 import { formatTime, hourIn } from '../../lib/format';
 import { EmptyState } from '../EmptyState';
 import type { Props } from './SlotPicker.types';
-
-const PARTS = [
-  { label: 'Morning', from: 0, to: 12 },
-  { label: 'Afternoon', from: 12, to: 17 },
-  { label: 'Evening', from: 17, to: 24 },
-];
+import { PARTS } from './SlotPicker.constants';
 
 export function SlotPicker({ slots, isPending, value, timeZone, onChange }: Props) {
   if (isPending) {

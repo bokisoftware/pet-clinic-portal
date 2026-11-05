@@ -24,12 +24,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { appointmentRisksQuery } from '../../lib/queries';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
-
-function startOfDay(): Date {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
+import { startOfDay } from './TodayPage.helpers';
 
 export function TodayPage() {
   const { user } = useAuth();

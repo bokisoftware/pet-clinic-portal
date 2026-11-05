@@ -5,14 +5,12 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { DAY_MS, formatDate, formatKg } from '../../../../../lib/format';
+import { DAY_MS, formatKg } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { cssVars } from '../../../../../lib/cssVars';
 import type { Props, PlotPoint, WeightPoint } from './WeightTrendChart.types';
-
-const HEIGHT = 200;
-const PAD = { top: 12, right: 12, bottom: 28, left: 44 };
-const DAYS_PER_MONTH = 30.4375;
+import { HEIGHT, PAD, DAYS_PER_MONTH, VERDICT_LABEL } from './WeightTrendChart.constants';
+import { formatSlope, formatDay, formatMonth, niceStep } from './WeightTrendChart.helpers';
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -28,33 +26,6 @@ function useWidth() {
   }, []);
   return { ref, width };
 }
-
-function formatSlope(kgPerMonth: number): string {
-  const sign = kgPerMonth > 0 ? '+' : kgPerMonth < 0 ? '−' : '';
-  const size = Math.abs(kgPerMonth);
-  const amount =
-    size < 0.1
-      ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(size * 1000)} g`
-      : `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(size)} kg`;
-  return `${sign}${amount} a month`;
-}
-
-function formatDay(time: number): string {
-  return formatDate(new Date(time).toISOString());
-}
-
-function formatMonth(time: number): string {
-  return new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' }).format(new Date(time));
-}
-
-function niceStep(span: number): number {
-  const raw = span / 4;
-  const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const steps = [1, 2, 2.5, 5, 10].map((s) => s * magnitude);
-  return steps.find((s) => s >= raw) ?? raw;
-}
-
-const VERDICT_LABEL = { stable: 'Stable', gaining: 'Gaining', losing: 'Losing' } as const;
 
 export function WeightTrendChart({ trend }: Props) {
   const { ref, width } = useWidth();

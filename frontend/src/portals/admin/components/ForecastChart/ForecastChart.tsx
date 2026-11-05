@@ -7,22 +7,8 @@ import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../.
 import { useElementWidth } from '../../charts/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
 import type { Props } from './ForecastChart.types';
-
-const DAY_FORMAT = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const LONG_FORMAT = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
-function dayLabel(date: string, format = DAY_FORMAT): string {
-  return format.format(new Date(`${date}T00:00:00Z`));
-}
-
-function round(value: number): string {
-  return String(Math.round(value * 10) / 10);
-}
+import { LONG_FORMAT } from './ForecastChart.constants';
+import { dayLabel, round } from './ForecastChart.helpers';
 
 export function ForecastChart({ actuals, forecast, testId }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();

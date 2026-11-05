@@ -4,7 +4,7 @@ import { problemBody } from '../../test-utils/problems';
 import type { StaffMember } from '../../api/generated';
 import { renderRoute } from '../../test-utils/router';
 import { StaffFormDialog } from '.';
-import { splitSpecialties, toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog';
+import { splitSpecialties, toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog.helpers';
 
 describe('StaffFormDialog mapping', () => {
   it('splits and trims comma-separated specialties', () => {

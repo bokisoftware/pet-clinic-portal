@@ -26,9 +26,7 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Props, Extraction } from './RecordImportSheet.types';
-
-const ACCEPT = 'application/pdf,text/plain';
-const MAX_BYTES = 5 * 1024 * 1024;
+import { ACCEPT, MAX_BYTES } from './RecordImportSheet.constants';
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   const { user } = useAuth();

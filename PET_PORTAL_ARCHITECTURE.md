@@ -743,7 +743,7 @@ The demo is entered through "Try the demo" (`/demo`), which leases a sandbox (se
 Enforced by ESLint, Stylelint and `scripts/check-components.mjs`, all part of `make check`.
 
 ### 18.1 Component folders
-1. Every React component lives in its own folder named after it, containing `Name.tsx` (a named export, one component per file), `Name.css` (always present), `index.ts` (`export { Name } from './Name';` and nothing else) and optionally `Name.test.tsx`.
+1. Every React component lives in its own folder named after it, containing `Name.tsx` (a named export, one component per file), `Name.css` (always present), `index.ts` (`export { Name } from './Name';` and nothing else) and optionally `Name.test.tsx`. Module-level values the component uses (label maps, option lists, field lists, limits) go in `Name.constants.ts`, and plain functions it uses (form converters, formatters, mappers) in `Name.helpers.ts`; the `.tsx` holds the component and nothing else at the top level.
 2. A sub-component used only by one component is a folder nested inside it. Shared components go in `src/components/`; components shared within one portal go in `portals/<portal>/components/`.
 3. `.tsx` is reserved for components. Hooks, stores, API modules and utilities are `.ts`. The only `.tsx` outside a component folder is `src/main.tsx`.
 4. Imports go through the folder: `import { PetCard } from './PetCard'`.

@@ -10,14 +10,13 @@ import Typography from '@mui/material/Typography';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { isProblem } from '../../api/problems';
-import { getFileContent, getFilePreview, type FileResponse } from '../../api/generated';
+import type { FileResponse } from '../../api/generated';
 import {
   deleteFileMutation,
   listAppointmentFilesOptions,
   listPetFilesOptions,
   uploadFileMutation,
 } from '../../api/generated/@tanstack/react-query.gen';
-import { toObjectUrl } from '../../lib/objectUrl';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { EmptyState } from '../EmptyState';
 import { ErrorState } from '../ErrorState';
@@ -25,18 +24,8 @@ import { FileTile } from '../FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
 import { LoadingState } from '../LoadingState';
 import type { Props } from './FileGallery.types';
-
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const ACCEPTED_FILES = 'image/jpeg,image/png,application/pdf,application/dicom,.dcm';
-
-async function contentUrl(fileId: string): Promise<string> {
-  return toObjectUrl((await getFileContent({ path: { file_id: fileId } })).data);
-}
-
-async function previewUrl(file: FileResponse): Promise<string> {
-  if (!file.hasPreview) return contentUrl(file.id);
-  return toObjectUrl((await getFilePreview({ path: { file_id: file.id } })).data);
-}
+import { MAX_FILE_BYTES, ACCEPTED_FILES } from './FileGallery.constants';
+import { contentUrl, previewUrl } from './FileGallery.helpers';
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
   const petFiles = useQuery({

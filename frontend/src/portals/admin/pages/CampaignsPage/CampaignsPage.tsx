@@ -19,9 +19,7 @@ import {
   campaignsBase,
   campaignStatusLabel,
   campaignStatusTone,
-  formatRate,
   isEditable,
-  ratio,
 } from '../../../../lib/campaigns';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
@@ -30,26 +28,7 @@ import {
   listAllClinicsOptions,
   listCampaignsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { RateName, Rates } from './CampaignsPage.types';
-
-function when(campaign: CampaignResponse): string {
-  return campaign.sentAt ?? campaign.scheduledAt ?? campaign.updatedAt;
-}
-
-function rates(campaign: CampaignResponse): Rates {
-  const people = campaign.summary.people;
-  const recipients = Number(people.recipients);
-  return {
-    delivered: Number(people.delivered),
-    opened: ratio(Number(people.opened), recipients),
-    clicked: ratio(Number(people.clicked), recipients),
-  };
-}
-
-function rateText(campaign: CampaignResponse, key: RateName): string {
-  const r = rates(campaign);
-  return r.delivered > 0 ? formatRate(r[key]) : '–';
-}
+import { when, rates, rateText } from './CampaignsPage.helpers';
 
 export function CampaignsPage() {
   const { user } = useAuth();

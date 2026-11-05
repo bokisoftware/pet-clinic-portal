@@ -16,12 +16,8 @@ import { InvoiceSheet } from '../InvoiceSheet';
 import { useQuery } from '@tanstack/react-query';
 import { petInvoicesQuery } from '../../../lib/queries';
 import type { Props } from './PatientInvoices.types';
-
-const INVOICE_PARAM = 'invoice';
-
-function dateOf(invoice: InvoiceSummaryResponse): string {
-  return invoice.issuedAt ?? invoice.createdAt;
-}
+import { INVOICE_PARAM } from './PatientInvoices.constants';
+import { dateOf } from './PatientInvoices.helpers';
 
 function statusOf(invoice: InvoiceSummaryResponse) {
   return <StatusDot tone={invoiceStatusTone(invoice.status)} label={invoiceStatusLabel(invoice.status)} />;

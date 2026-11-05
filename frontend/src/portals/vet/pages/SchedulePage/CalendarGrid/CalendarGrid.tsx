@@ -7,30 +7,12 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import type { OpeningHours } from '../../../../../api/generated';
 import { toShortId } from '../../../../../lib/ids';
 import { cssVars } from '../../../../../lib/cssVars';
-import {
-  formatClock,
-  formatHour,
-  minutesInZone,
-  placeInLanes,
-  visibleRange,
-  weekdayOf,
-  toMinutes,
-} from '../calendar';
+import { formatClock, formatHour, minutesInZone, placeInLanes, visibleRange } from '../calendar';
 import type { Props } from './CalendarGrid.types';
-
-const PX_PER_MINUTE = 1.6;
-
-function closedBands(hours: OpeningHours | undefined, date: string, start: number, end: number) {
-  const span = hours?.[weekdayOf(date)];
-  if (!span) return [{ from: start, to: end }];
-  const bands = [];
-  if (toMinutes(span.open) > start) bands.push({ from: start, to: toMinutes(span.open) });
-  if (toMinutes(span.close) < end) bands.push({ from: toMinutes(span.close), to: end });
-  return bands;
-}
+import { PX_PER_MINUTE } from './CalendarGrid.constants';
+import { closedBands } from './CalendarGrid.helpers';
 
 function useNowMinute(timeZone: string | undefined): number {
   const [now, setNow] = useState(() => minutesInZone(new Date().toISOString(), timeZone));

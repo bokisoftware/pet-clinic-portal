@@ -18,10 +18,7 @@ import {
   getMetaOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import type { Props, Errors } from './VetBookingDialog.types';
-
-function patientLabel(row: Patient): string {
-  return `${row.pet.name} · ${row.owner.displayName}`;
-}
+import { patientLabel } from './VetBookingDialog.helpers';
 
 export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Props) {
   const { user } = useAuth();

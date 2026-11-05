@@ -32,12 +32,7 @@ import {
   listClinicStaffOptions,
   getMetaOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-
-const PET = 0;
-const VET = 1;
-const TIME = 2;
-const REASON = 3;
-const REVIEW = 4;
+import { PET, VET, TIME, REASON, REVIEW } from './BookAppointmentPage.constants';
 
 export function BookAppointmentPage() {
   const { clinicSlug = '' } = useParams();

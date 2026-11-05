@@ -11,15 +11,8 @@ import { useMutation } from '@tanstack/react-query';
 import { changePasswordMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { setSession } from '../../../../../auth/store';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { zChangePasswordBody } from '../../../../../api/generated/zod.gen';
-import * as z from 'zod';
 import type { Values } from './PasswordSection.types';
-const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' };
-
-const PASSWORD_FORM = zChangePasswordBody
-  .extend({ repeat: z.string() })
-  .refine((values) => values.repeat === values.newPassword, { path: ['repeat'], message: 'Does not match' });
-
+import { EMPTY, PASSWORD_FORM } from './PasswordSection.constants';
 export function PasswordSection() {
   const change = useMutation({
     ...changePasswordMutation(),

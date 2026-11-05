@@ -11,9 +11,7 @@ import { linkTarget } from '../../lib/campaigns';
 import { notificationLink } from '../../realtime/notificationLink';
 import { useNotifications } from '../../realtime/useNotifications';
 import { NotificationList } from './NotificationList';
-
-const BADGE_TEST_ID: Record<string, string> = { 'data-testid': 'notification-badge' };
-const MENU_TEST_ID: Record<string, string> = { 'data-testid': 'notification-menu' };
+import { BADGE_TEST_ID, MENU_TEST_ID } from './NotificationBell.constants';
 
 export function NotificationBell() {
   const { user } = useAuth();

@@ -14,16 +14,8 @@ import { EmptyState } from '../EmptyState';
 import { ErrorState } from '../ErrorState';
 import { LoadingState } from '../LoadingState';
 import { StatusDot } from '../StatusDot';
-import type { Props, StatusLook } from './EventsPanel.types';
-import { type SandboxEventStatus } from '../../api/generated';
-
-const STATUS: Record<SandboxEventStatus, StatusLook> = {
-  published: { label: 'Published', tone: 'success' },
-  pending: { label: 'Waiting for Kafka', tone: 'warning' },
-  failed: { label: 'Gave up', tone: 'error' },
-};
-
-const EVENTS_REFRESH_MS = 3000;
+import type { Props } from './EventsPanel.types';
+import { STATUS, EVENTS_REFRESH_MS } from './EventsPanel.constants';
 
 export function EventsPanel({ open, onClose }: Props) {
   const events = useQuery({

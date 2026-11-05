@@ -11,10 +11,7 @@ import { StatusDot } from '../../../../components/StatusDot';
 import { toShortId } from '../../../../lib/ids';
 import { invoiceLabel, invoiceTone } from '../../lib/invoices';
 import type { Props } from './InvoiceTable.types';
-
-function dateOf(invoice: InvoiceSummaryResponse): string {
-  return invoice.issuedAt ?? invoice.createdAt;
-}
+import { dateOf } from './InvoiceTable.helpers';
 
 export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, testId, toolbar }: Props) {
   const { clinicSlug = '' } = useParams();

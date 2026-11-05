@@ -16,16 +16,12 @@ import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
-import { toShortId } from '../../../../lib/ids';
 import { describeAge } from '../../../../lib/pets';
 import { PatientFormDialog } from '../../components/PatientFormDialog';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { SPECIES } from '../../../../lib/petForm';
-
-function patientHref(row: Patient): string {
-  return `/clinic/patients/${toShortId(row.pet.id)}`;
-}
+import { patientHref } from './PatientsPage.helpers';
 
 const columns: Column<Patient>[] = [
   {

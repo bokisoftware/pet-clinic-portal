@@ -9,7 +9,6 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
-import type { PriceListItemDto, PriceListResponse } from '../../../../../api/generated';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { LoadingState } from '../../../../../components/LoadingState';
 import { SettingsSection } from '../../../../../components/SettingsSection';
@@ -20,24 +19,7 @@ import {
   replacePriceListMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Values, Props } from './PricesSection.types';
-
-export function toRows(list: PriceListResponse): Values {
-  return {
-    items: list.items.map((item) => ({
-      code: item.code,
-      name: item.name,
-      price: (Number(item.unitPriceCents) / 100).toFixed(2),
-    })),
-  };
-}
-
-export function toItems(values: Values): PriceListItemDto[] {
-  return values.items.map((row) => ({
-    code: row.code.trim().toUpperCase(),
-    name: row.name.trim(),
-    unitPriceCents: Math.round(Number(row.price) * 100),
-  }));
-}
+import { toRows, toItems } from './PricesSection.helpers';
 
 export function PricesSection({ canEdit }: Props) {
   const list = useQuery(getPriceListOptions());

@@ -11,24 +11,8 @@ import { FilterMenu } from '../../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { PatientRow, Props, PetStatusProps } from './PatientsTab.types';
-
-const SPECIES_OPTIONS = [
-  { value: 'dog', label: 'Dog' },
-  { value: 'cat', label: 'Cat' },
-  { value: 'rabbit', label: 'Rabbit' },
-  { value: 'bird', label: 'Bird' },
-  { value: 'reptile', label: 'Reptile' },
-  { value: 'other', label: 'Other' },
-];
-
-const STATUS_OPTIONS = [
-  { value: 'active', label: 'Active' },
-  { value: 'archived', label: 'Archived' },
-];
-
-function speciesLabel(species: string): string {
-  return SPECIES_OPTIONS.find((option) => option.value === species)?.label ?? species;
-}
+import { SPECIES_OPTIONS, STATUS_OPTIONS } from './PatientsTab.constants';
+import { speciesLabel } from './PatientsTab.helpers';
 
 function PetStatus({ row }: PetStatusProps) {
   return row.pet.archivedAt ? (

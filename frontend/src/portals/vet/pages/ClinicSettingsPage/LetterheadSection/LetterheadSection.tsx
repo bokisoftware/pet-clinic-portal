@@ -8,7 +8,6 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import { errorMessage } from '../../../../../api/problems';
-import type { LetterheadResponse } from '../../../../../api/generated';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { cssVars } from '../../../../../lib/cssVars';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
@@ -20,27 +19,9 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import { toObjectUrl } from '../../../../../lib/objectUrl';
-import type { Values, Props, LetterheadField } from './LetterheadSection.types';
-
-const HEX = /^#[0-9a-fA-F]{6}$/;
-const FIELDS: LetterheadField[] = [
-  { name: 'clinicName', label: 'Name on documents', required: true },
-  { name: 'phone', label: 'Phone' },
-  { name: 'email', label: 'Email' },
-  { name: 'website', label: 'Website' },
-];
-
-function toValues(letterhead: LetterheadResponse): Values {
-  return {
-    clinicName: letterhead.clinicName,
-    address: (letterhead.addressLines ?? []).join('\n'),
-    phone: letterhead.phone,
-    email: letterhead.email,
-    website: letterhead.website,
-    accentColor: letterhead.accentColor,
-    footer: letterhead.footer,
-  };
-}
+import type { Values, Props } from './LetterheadSection.types';
+import { HEX, FIELDS } from './LetterheadSection.constants';
+import { toValues } from './LetterheadSection.helpers';
 
 export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
   const path = { clinic_id: clinicId };

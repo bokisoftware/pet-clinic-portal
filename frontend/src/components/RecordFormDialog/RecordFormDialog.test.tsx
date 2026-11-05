@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { problemBody } from '../../test-utils/problems';
 import { renderWithProviders } from '../../test-utils/render';
 import { RecordFormDialog } from '.';
-import { toRecordInput } from './RecordFormDialog';
+import { toRecordInput } from './RecordFormDialog.helpers';
 import type { RecordFormValues } from './RecordFormDialog.types';
 
 const OWNER_KINDS = ['weight', 'medication', 'note'] as const;

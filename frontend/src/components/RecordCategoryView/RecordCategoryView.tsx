@@ -13,8 +13,7 @@ import { useSearchParams } from 'react-router';
 import { isCategoryId, RECORD_CATEGORIES } from '../../lib/records';
 import { EmptyState } from '../EmptyState';
 import type { Props } from './RecordCategoryView.types';
-
-const ALL = 'all';
+import { ALL } from './RecordCategoryView.constants';
 
 export function RecordCategoryView({ records, renderList, actions, className }: Props) {
   const [params, setParams] = useSearchParams();

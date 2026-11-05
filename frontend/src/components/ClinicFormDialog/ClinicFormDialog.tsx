@@ -7,72 +7,12 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
-import type { Clinic, CreateClinicBody, OpeningHours } from '../../api/generated';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zCreateClinicBody } from '../../api/generated/zod.gen';
-import type { Day, HoursValue, ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
-
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-const DAY_LABEL: Record<Day, string> = {
-  mon: 'Monday',
-  tue: 'Tuesday',
-  wed: 'Wednesday',
-  thu: 'Thursday',
-  fri: 'Friday',
-  sat: 'Saturday',
-  sun: 'Sunday',
-};
-
-const DEFAULT_HOURS: Record<Day, HoursValue> = {
-  mon: { open: true, from: '09:00', to: '17:00' },
-  tue: { open: true, from: '09:00', to: '17:00' },
-  wed: { open: true, from: '09:00', to: '17:00' },
-  thu: { open: true, from: '09:00', to: '17:00' },
-  fri: { open: true, from: '09:00', to: '17:00' },
-  sat: { open: false, from: '09:00', to: '13:00' },
-  sun: { open: false, from: '09:00', to: '13:00' },
-};
-
-export function toValues(clinic: Clinic | undefined): ClinicFormValues {
-  const hours = { ...DEFAULT_HOURS };
-  if (clinic) {
-    for (const d of DAYS) {
-      const h = clinic.openingHours[d];
-      hours[d] = h ? { open: true, from: h.open, to: h.close } : { open: false, from: '09:00', to: '17:00' };
-    }
-  }
-  return {
-    slug: clinic?.slug ?? '',
-    name: clinic?.name ?? '',
-    address: clinic?.address ?? '',
-    timezone: clinic?.timezone ?? 'Europe/Berlin',
-    hours,
-  };
-}
-
-export function toOpeningHours(hours: Record<Day, HoursValue>): OpeningHours {
-  const day = (d: Day) => (hours[d].open ? { open: hours[d].from, close: hours[d].to } : null);
-  return {
-    mon: day('mon'),
-    tue: day('tue'),
-    wed: day('wed'),
-    thu: day('thu'),
-    fri: day('fri'),
-    sat: day('sat'),
-    sun: day('sun'),
-  };
-}
-
-export function toClinicInput(v: ClinicFormValues): CreateClinicBody {
-  return {
-    slug: v.slug.trim(),
-    name: v.name.trim(),
-    address: v.address.trim(),
-    timezone: v.timezone.trim(),
-    openingHours: toOpeningHours(v.hours),
-  };
-}
+import type { ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
+import { DAYS, DAY_LABEL } from './ClinicFormDialog.constants';
+import { toValues, toClinicInput } from './ClinicFormDialog.helpers';
 
 export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
   const form = useForm<ClinicFormValues>({

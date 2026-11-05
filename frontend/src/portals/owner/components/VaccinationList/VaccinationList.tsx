@@ -8,19 +8,10 @@ import clsx from 'clsx';
 import { Link as RouterLink, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
-import type { Tone } from '../../../../lib/status.types';
 import { toShortId } from '../../../../lib/ids';
 import { formatCalendarDate } from '../../../../lib/format';
-import type { VaccinationState } from '../../lib/vaccinations.types';
 import type { Props } from './VaccinationList.types';
-
-const STATE_LABEL: Record<VaccinationState, string> = {
-  overdue: 'Overdue',
-  due: 'Due soon',
-  current: 'Up to date',
-};
-
-const STATE_TONE: Record<VaccinationState, Tone> = { overdue: 'error', due: 'warning', current: 'success' };
+import { STATE_LABEL, STATE_TONE } from './VaccinationList.constants';
 
 export function VaccinationList({ vaccinations, pets, bookable = false }: Props) {
   const { clinicSlug = '' } = useParams();

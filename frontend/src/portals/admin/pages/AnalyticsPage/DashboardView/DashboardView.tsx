@@ -26,9 +26,7 @@ import {
 } from '../dashboardFormat';
 import { KpiTile } from '../KpiTile';
 import type { Props, BusiestHour } from './DashboardView.types';
-
-const TILE_SKELETONS = 7;
-const CHART_SKELETONS = 4;
+import { TILE_SKELETONS, CHART_SKELETONS } from './DashboardView.constants';
 
 function TileSkeletons() {
   return (

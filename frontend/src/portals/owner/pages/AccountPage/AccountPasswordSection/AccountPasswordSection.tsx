@@ -10,8 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { changePasswordMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { setSession } from '../../../../../auth/store';
 import type { Errors, PasswordResult } from './AccountPasswordSection.types';
-
-const MIN_LENGTH = 8;
+import { MIN_LENGTH } from './AccountPasswordSection.constants';
 
 export function AccountPasswordSection() {
   const change = useMutation({

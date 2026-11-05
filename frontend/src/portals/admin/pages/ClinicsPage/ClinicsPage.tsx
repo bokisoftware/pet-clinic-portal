@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import type { AdminClinic, Clinic } from '../../../../api/generated';
+import type { AdminClinic } from '../../../../api/generated';
 import { ClinicFormDialog } from '../../../../components/ClinicFormDialog';
 import { DataTable } from '../../../../components/DataTable';
 import type { Column } from '../../../../components/DataTable/DataTable.types';
@@ -15,7 +15,6 @@ import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { toShortId } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery, useMutation, useQueries } from '@tanstack/react-query';
@@ -24,29 +23,9 @@ import {
   createClinicMutation,
   listClinicTeamOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { View, ClinicStatusProps } from './ClinicsPage.types';
-
-const STATUS_OPTIONS = [
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-];
-
-function tabsFor(clinics: AdminClinic[] | undefined): TabItem<View>[] {
-  const demo = clinics?.filter((clinic) => clinic.demoSandbox).length;
-  const real = clinics === undefined || demo === undefined ? undefined : clinics.length - demo;
-  return [
-    { value: 'clinics', label: real === undefined ? 'Clinics' : `Clinics (${real})`, testId: 'clinics-tab' },
-    {
-      value: 'demo',
-      label: demo === undefined ? 'Demo clinics' : `Demo clinics (${demo})`,
-      testId: 'demo-clinics-tab',
-    },
-  ];
-}
-
-function clinicHref(clinic: Clinic): string {
-  return `/admin/clinics/${toShortId(clinic.id)}`;
-}
+import type { ClinicStatusProps } from './ClinicsPage.types';
+import { STATUS_OPTIONS } from './ClinicsPage.constants';
+import { tabsFor, clinicHref } from './ClinicsPage.helpers';
 
 function ClinicStatus({ clinic }: ClinicStatusProps) {
   return (

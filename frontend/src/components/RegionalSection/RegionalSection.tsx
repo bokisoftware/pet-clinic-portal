@@ -8,21 +8,12 @@ import TextField from '@mui/material/TextField';
 import { useMutation } from '@tanstack/react-query';
 import { updateMeMutation } from '../../api/generated/@tanstack/react-query.gen';
 import { updateSessionUser } from '../../auth/store';
-import type { Me } from '../../api/generated';
 import { DATE_ORDERS } from '../../lib/regional';
 import { useSaveBarForm } from '../../lib/saveBarForm';
 import { SettingsSection } from '../SettingsSection';
 import type { Props, Values } from './RegionalSection.types';
-
-const TIME_ZONES = Intl.supportedValuesOf('timeZone');
-
-function toValues(preferences: Me['preferences']): Values {
-  return {
-    timeZone: preferences.timeZone ?? '',
-    dateOrder: preferences.dateOrder ?? '',
-    hourCycle: preferences.hourCycle ?? '',
-  };
-}
+import { TIME_ZONES } from './RegionalSection.constants';
+import { toValues } from './RegionalSection.helpers';
 
 export function RegionalSection({ preferences, defaultTimeZone }: Props) {
   const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });

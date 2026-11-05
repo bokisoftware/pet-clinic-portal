@@ -1,5 +1,5 @@
 import type { Clinic, UpdateClinicBody } from '../../../../../api/generated';
-import type { WEEK } from './HoursSection';
+import type { WEEK } from './HoursSection.constants';
 
 export type Day = (typeof WEEK)[number][0];
 

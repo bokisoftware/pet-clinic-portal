@@ -8,20 +8,13 @@ import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import ScanIcon from '@mui/icons-material/SettingsOverscanOutlined';
-import type { FileResponse } from '../../api/generated';
 import { formatDate } from '../../lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { getFileThumbnailOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../api/queryClient';
 import { toObjectUrl } from '../../lib/objectUrl';
 import type { Props } from './FileTile.types';
-
-const KIND_LABEL = { image: 'Photo', pdf: 'PDF', dicom: 'DICOM' } as const;
-
-function describe(file: FileResponse): string {
-  const dicom = file.dicom ? [file.dicom.modality, file.dicom.bodyPart].filter(Boolean).join(' · ') : '';
-  return dicom || KIND_LABEL[file.kind];
-}
+import { describe } from './FileTile.helpers';
 
 export function FileTile({ file, onOpen, onDelete }: Props) {
   const thumbnail = useQuery({

@@ -8,7 +8,8 @@ import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { appointment } from '../../../../test-utils/vet-fixtures';
-import { localDateIso, rangeLabel, SchedulePage, windowFor } from './SchedulePage';
+import { localDateIso, rangeLabel, windowFor } from './SchedulePage.helpers';
+import { SchedulePage } from './SchedulePage';
 import {
   handleGetAvailability,
   handleGetClinic,

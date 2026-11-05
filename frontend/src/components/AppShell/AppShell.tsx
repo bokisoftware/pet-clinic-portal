@@ -30,8 +30,7 @@ import { regionalKey } from '../../lib/regional';
 import { usePhone } from '../../lib/usePhone';
 import type { Props } from './AppShell.types';
 import { type StaffRole } from '../../api/generated';
-
-const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)';
+import { RAIL_QUERY } from './AppShell.constants';
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const { user, logout, switchRole } = useAuth();

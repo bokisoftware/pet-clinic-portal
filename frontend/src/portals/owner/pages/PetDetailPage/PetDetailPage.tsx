@@ -24,7 +24,6 @@ import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeade
 import { PetFormDialog } from '../../../../components/PetFormDialog';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { toUuid } from '../../../../lib/ids';
 import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
 import { formatCalendarDate } from '../../../../lib/format';
@@ -43,15 +42,7 @@ import {
   removePetPhotoMutation,
   updatePetMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { PetTab } from './PetDetailPage.types';
-
-const TABS: readonly TabItem<PetTab>[] = [
-  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
-  { value: 'records', label: 'Records', testId: 'tab-records' },
-  { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
-  { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
-  { value: 'files', label: 'Files', testId: 'tab-files' },
-];
+import { TABS } from './PetDetailPage.constants';
 
 function factsOf(pet: Pet): ObjectFact[] {
   const age = describeAge(pet.birthDate);

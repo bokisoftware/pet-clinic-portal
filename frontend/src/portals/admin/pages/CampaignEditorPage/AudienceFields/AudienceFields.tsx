@@ -6,19 +6,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { NO_VISIT_MONTHS, SPECIES } from '../campaignForm';
 import type { TriState } from '../campaignForm.types';
-import type { Props, TriStateOption } from './AudienceFields.types';
-
-const VACCINATION: TriStateOption[] = [
-  { value: 'any', label: 'Any' },
-  { value: 'yes', label: 'Due or overdue' },
-  { value: 'no', label: 'Up to date' },
-];
-
-const UPCOMING: TriStateOption[] = [
-  { value: 'any', label: 'Any' },
-  { value: 'yes', label: 'Booked' },
-  { value: 'no', label: 'Not booked' },
-];
+import type { Props } from './AudienceFields.types';
+import { VACCINATION, UPCOMING } from './AudienceFields.constants';
 
 export function AudienceFields({ values, onChange, error }: Props) {
   const months =

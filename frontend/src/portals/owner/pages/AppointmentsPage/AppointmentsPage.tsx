@@ -3,13 +3,12 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import { AppointmentStatus, type Appointment } from '../../../../api/generated';
+import type { Appointment } from '../../../../api/generated';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { appointmentStatusLabel } from '../../../../lib/status';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { AppointmentTable } from '../../components/AppointmentTable';
@@ -23,17 +22,7 @@ import {
   listAppointmentsOptions,
   cancelAppointmentMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { View } from './AppointmentsPage.types';
-
-const TABS: readonly TabItem<View>[] = [
-  { value: 'upcoming', label: 'Upcoming', testId: 'tab-upcoming' },
-  { value: 'past', label: 'Past', testId: 'tab-past' },
-];
-
-const STATUSES: Record<View, AppointmentStatus[]> = {
-  upcoming: ['requested', 'confirmed'],
-  past: Object.values(AppointmentStatus),
-};
+import { TABS, STATUSES } from './AppointmentsPage.constants';
 
 export function AppointmentsPage() {
   const { clinicSlug = '' } = useParams();

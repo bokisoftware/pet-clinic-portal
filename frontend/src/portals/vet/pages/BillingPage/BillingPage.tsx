@@ -14,15 +14,12 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import { formatCents, formatDate } from '../../../../lib/format';
-import type { InvoiceStatus, InvoiceSummaryResponse } from '../../../../api/generated';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { SettingsSection } from '../../../../components/SettingsSection';
 import { StatusDot } from '../../../../components/StatusDot';
-import type { Tone } from '../../../../lib/status.types';
-import { toShortId } from '../../../../lib/ids';
 import { RevenueChart } from './RevenueChart';
 import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -31,29 +28,8 @@ import {
   listInvoicesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
-import type { StatusOption } from './BillingPage.types';
-
-const STATUSES: StatusOption[] = [
-  { value: 'draft', label: 'Draft', tone: 'neutral' },
-  { value: 'issued', label: 'Issued', tone: 'warning' },
-  { value: 'paid', label: 'Paid', tone: 'success' },
-  { value: 'void', label: 'Void', tone: 'neutral' },
-];
-
-export function invoiceTone(status: InvoiceStatus): Tone {
-  return STATUSES.find((s) => s.value === status)?.tone ?? 'neutral';
-}
-
-function isoMonthsAgo(months: number): string {
-  const d = new Date();
-  d.setUTCDate(1);
-  d.setUTCMonth(d.getUTCMonth() - months);
-  return d.toISOString().slice(0, 10);
-}
-
-function invoiceHref(invoice: InvoiceSummaryResponse): string {
-  return `/clinic/patients/${toShortId(invoice.petId)}?tab=invoices&invoice=${invoice.id}`;
-}
+import { STATUSES } from './BillingPage.constants';
+import { invoiceTone, isoMonthsAgo, invoiceHref } from './BillingPage.helpers';
 
 export function BillingPage() {
   const phone = usePhone();

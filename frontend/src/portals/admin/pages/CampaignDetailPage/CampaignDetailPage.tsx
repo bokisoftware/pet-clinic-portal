@@ -35,14 +35,8 @@ import {
   getCampaignOptions,
   getCampaignStatsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-
-const NOT_SENT = 'Numbers appear once the campaign is sent.';
-
-function count(value: number): string {
-  return value.toLocaleString();
-}
-
-const LIVE_STATS_MS = 15_000;
+import { NOT_SENT, LIVE_STATS_MS } from './CampaignDetailPage.constants';
+import { count } from './CampaignDetailPage.helpers';
 
 export function CampaignDetailPage() {
   const { campaignId = '' } = useParams();

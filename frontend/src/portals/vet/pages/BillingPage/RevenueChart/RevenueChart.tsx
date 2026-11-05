@@ -6,10 +6,7 @@ import Typography from '@mui/material/Typography';
 import { formatCents } from '../../../../../lib/format';
 import { cssVars } from '../../../../../lib/cssVars';
 import type { Props } from './RevenueChart.types';
-
-function monthLabel(month: string): string {
-  return new Intl.DateTimeFormat(undefined, { month: 'short' }).format(new Date(`${month}-15T12:00:00Z`));
-}
+import { monthLabel } from './RevenueChart.helpers';
 
 export function RevenueChart({ months, currency }: Props) {
   const max = Math.max(1, ...months.flatMap((m) => [m.issuedCents, m.paidCents]));

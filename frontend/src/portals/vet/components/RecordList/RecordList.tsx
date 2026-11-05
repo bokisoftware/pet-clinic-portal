@@ -7,14 +7,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { formatDate } from '../../../../lib/format';
-import type { PetRecord } from '../../../../api/generated';
 import { RecordKindIcon } from '../../../../components/RecordKindIcon';
 import { describeRecord, labFlag, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
 import type { Props } from './RecordList.types';
-
-function yearOf(record: PetRecord): string {
-  return String(new Date(record.occurredAt).getFullYear());
-}
+import { yearOf } from './RecordList.helpers';
 
 export function RecordList({
   records,

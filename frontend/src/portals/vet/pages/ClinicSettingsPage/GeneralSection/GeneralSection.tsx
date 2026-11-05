@@ -8,26 +8,13 @@ import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ContentCopyIcon from '@mui/icons-material/ContentCopyOutlined';
-import type { Clinic, UpdateClinicBody } from '../../../../../api/generated';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zUpdateClinicBody } from '../../../../../api/generated/zod.gen';
 import type { Values, Props } from './GeneralSection.types';
-
-const TIME_ZONES = Intl.supportedValuesOf('timeZone');
-function toValues(clinic: Clinic): Values {
-  return { name: clinic.name, address: clinic.address, timezone: clinic.timezone, slug: clinic.slug };
-}
-
-export function changedFields(before: Values, after: Values): UpdateClinicBody {
-  const patch: UpdateClinicBody = {};
-  if (after.name.trim() !== before.name) patch.name = after.name.trim();
-  if (after.address.trim() !== before.address) patch.address = after.address.trim();
-  if (after.timezone !== before.timezone) patch.timezone = after.timezone;
-  if (after.slug !== before.slug) patch.slug = after.slug;
-  return patch;
-}
+import { TIME_ZONES } from './GeneralSection.constants';
+import { toValues, changedFields } from './GeneralSection.helpers';
 
 export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({

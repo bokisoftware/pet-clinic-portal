@@ -8,12 +8,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { searchMedicationsOptions } from '../../api/generated/@tanstack/react-query.gen';
 import type { Medication } from '../../api/generated';
 import type { Props } from './MedicationField.types';
-
-const SEARCH_DELAY_MS = 250;
-
-function detail(product: Medication): string {
-  return [product.activeSubstances.join(', '), product.form, product.category].filter(Boolean).join(' · ');
-}
+import { SEARCH_DELAY_MS } from './MedicationField.constants';
+import { detail } from './MedicationField.helpers';
 
 export function MedicationField({ value, onChange, label, testId, species, error }: Props) {
   const [query, setQuery] = useState(value);

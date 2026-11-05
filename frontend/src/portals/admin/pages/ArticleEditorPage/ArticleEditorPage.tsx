@@ -28,12 +28,7 @@ import {
 import { NO_REFRESH } from '../../../../api/queryClient';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zCreateKnowledgeArticleBody } from '../../../../api/generated/zod.gen';
-
-const FIELD_PATHS = ['title', 'body', 'clinicId'] as const;
-
-function isFieldPath(path: string): path is (typeof FIELD_PATHS)[number] {
-  return (FIELD_PATHS as readonly string[]).includes(path);
-}
+import { isFieldPath } from './ArticleEditorPage.helpers';
 
 export function ArticleEditorPage() {
   const { articleId: articleParam } = useParams();

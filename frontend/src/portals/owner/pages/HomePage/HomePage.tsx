@@ -22,8 +22,7 @@ import {
   listAppointmentsOptions,
   listPetRecordsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-
-const UPCOMING_SHOWN = 3;
+import { UPCOMING_SHOWN } from './HomePage.constants';
 
 export function HomePage() {
   const { clinicSlug = '' } = useParams();

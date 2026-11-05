@@ -16,8 +16,7 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Props } from './HomeCareSheet.types';
-
-export const HOME_CARE_MAX_CHARS = 2000;
+import { HOME_CARE_MAX_CHARS } from './HomeCareSheet.constants';
 
 export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
   const draft = useMutation({ ...draftHomeCareMutation(), meta: NO_REFRESH });

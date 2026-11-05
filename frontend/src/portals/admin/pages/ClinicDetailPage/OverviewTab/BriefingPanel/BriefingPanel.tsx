@@ -9,7 +9,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import { type Briefing, getClinicBriefing } from '../../../../../../api/generated';
+import { getClinicBriefing } from '../../../../../../api/generated';
 import { ErrorState } from '../../../../../../components/ErrorState';
 import { StatusDot } from '../../../../../../components/StatusDot';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,16 +19,8 @@ import {
 } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../../../api/queryClient';
 import type { Props } from './BriefingPanel.types';
-
-const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
-
-function factLine(briefing: Briefing, ids: string[]): string {
-  return ids
-    .map((id) => briefing.facts.find((fact) => fact.id === id))
-    .filter((fact) => fact !== undefined)
-    .map((fact) => `${fact.label}: ${fact.value}`)
-    .join(' · ');
-}
+import { TONE } from './BriefingPanel.constants';
+import { factLine } from './BriefingPanel.helpers';
 
 export function BriefingPanel({ clinicId }: Props) {
   const queryClient = useQueryClient();

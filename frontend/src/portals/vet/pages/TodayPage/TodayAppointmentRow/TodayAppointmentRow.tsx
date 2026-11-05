@@ -9,19 +9,8 @@ import { formatTime } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { toShortId } from '../../../../../lib/ids';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
-import { dateTimeFormat, displayZone } from '../../../../../lib/regional';
 import type { Props } from './TodayAppointmentRow.types';
-
-export function formatDayAndTime(iso: string, timeZone: string | undefined): string {
-  return dateTimeFormat({
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: displayZone(timeZone),
-  }).format(new Date(iso));
-}
+import { formatDayAndTime } from './TodayAppointmentRow.helpers';
 
 export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, action }: Props) {
   return (

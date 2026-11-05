@@ -9,10 +9,7 @@ import { getClinicNoShowStats } from '../../../../../../api/generated';
 import { getClinicNoShowStatsQueryKey } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { nullWhenMissing } from '../nullWhenMissing';
 import type { Props } from './NoShowPanel.types';
-
-function percent(rate: number): string {
-  return `${(Math.round(rate * 1000) / 10).toFixed(1)}%`;
-}
+import { percent } from './NoShowPanel.helpers';
 
 export function NoShowPanel({ clinicId }: Props) {
   const stats = useQuery({

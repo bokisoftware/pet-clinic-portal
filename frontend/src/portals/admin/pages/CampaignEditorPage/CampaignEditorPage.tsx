@@ -11,13 +11,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage, fieldErrorsOf } from '../../../../api/problems';
-import {
-  type CampaignResponse,
-  type TestSendResult,
-  previewAudience,
-  previewCampaignAudience,
-} from '../../../../api/generated';
-import { formatDateTime } from '../../../../lib/format';
+import { type CampaignResponse, previewAudience, previewCampaignAudience } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { ErrorState } from '../../../../components/ErrorState';
@@ -67,25 +61,8 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
 import type { TextFieldName, CountedAudience } from './CampaignEditorPage.types';
-
-export const AUDIENCE_SYNC_MS = 500;
-
-const EVERYONE_KEY = audienceKey({});
-
-function testNotice(result: TestSendResult): string {
-  if (result.email && result.inApp) return `Test sent to ${result.email} and to your notifications`;
-  if (result.email) return `Test sent to ${result.email}`;
-  if (result.inApp) return 'Test sent to your notifications';
-  return 'Nothing was sent: your account has no email address.';
-}
-
-function sendMessage(count: number, when: string | null): string {
-  const owners = `${count} ${count === 1 ? 'pet owner' : 'pet owners'}`;
-  const at = when ? new Date(when) : null;
-  return at && !Number.isNaN(at.getTime())
-    ? `It goes to ${owners} on ${formatDateTime(at.toISOString())}.`
-    : `It goes to ${owners}.`;
-}
+import { AUDIENCE_SYNC_MS, EVERYONE_KEY } from './CampaignEditorPage.constants';
+import { testNotice, sendMessage } from './CampaignEditorPage.helpers';
 
 export function CampaignEditorPage() {
   const { campaignId: param } = useParams();

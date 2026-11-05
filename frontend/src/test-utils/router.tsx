@@ -1,16 +1,12 @@
 import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material/styles';
 import { createMemoryRouter, RouterProvider, useLocation, type RouteObject } from 'react-router';
-import { createQueryClient } from '../api/queryClient';
 import { theme } from '../app/theme';
 import type { RouterRender, Options, TestProvidersProps } from './router.types';
-
-export function createTestQueryClient(): QueryClient {
-  return createQueryClient({ queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } });
-}
+import { createTestQueryClient } from './router.helpers';
 
 export function LocationProbe() {
   const location = useLocation();

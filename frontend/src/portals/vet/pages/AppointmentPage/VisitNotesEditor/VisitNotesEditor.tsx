@@ -24,20 +24,8 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Medication, Draft, Props } from './VisitNotesEditor.types';
-
-export function toDraft(d: VisitData): Draft {
-  return {
-    diagnosis: d.diagnosis,
-    medications: d.medications.map((m) => ({
-      name: m.name,
-      dosage: m.dosage,
-      durationDays: m.durationDays === undefined ? '' : String(m.durationDays),
-    })),
-    followUpAt: d.followUpAt ?? '',
-  };
-}
-
-const EMPTY_DRAFT: Draft = { diagnosis: '', medications: [], followUpAt: '' };
+import { toDraft } from './VisitNotesEditor.helpers';
+import { EMPTY_DRAFT } from './VisitNotesEditor.constants';
 
 export function VisitNotesEditor({ appointment }: Props) {
   const petId = appointment.petId;

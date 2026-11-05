@@ -14,8 +14,7 @@ import clsx from 'clsx';
 import { ErrorState } from '../../../../../components/ErrorState';
 import { StatusDot } from '../../../../../components/StatusDot';
 import type { Props } from './InsightsCard.types';
-
-const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
+import { TONE } from './InsightsCard.constants';
 
 export function InsightsCard({
   insights,

@@ -18,8 +18,7 @@ import {
 } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { nullWhenMissing } from '../nullWhenMissing';
 import type { Props } from './RetentionPanel.types';
-
-const SHOWN = 8;
+import { SHOWN } from './RetentionPanel.constants';
 
 export function RetentionPanel({ clinicId }: Props) {
   const retention = useQuery({

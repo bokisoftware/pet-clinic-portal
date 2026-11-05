@@ -23,7 +23,6 @@ import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeade
 import { PetAvatar } from '../../../../components/PetAvatar';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { FileGallery } from '../../../../components/FileGallery';
 import { PdfButton } from '../../../../components/PdfButton';
 import { toUuid } from '../../../../lib/ids';
@@ -43,26 +42,7 @@ import {
   getPatientOptions,
   markAppointmentNoShowMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { AppointmentTab } from './AppointmentPage.types';
-
-const BRIEF_TAB: TabItem<AppointmentTab> = { value: 'brief', label: 'Brief', testId: 'tab-brief' };
-const NOTES_TAB: TabItem<AppointmentTab> = {
-  value: 'visit-notes',
-  label: 'Visit notes',
-  testId: 'tab-visit-notes',
-};
-const INVOICE_TAB: TabItem<AppointmentTab> = { value: 'invoice', label: 'Invoice', testId: 'tab-invoice' };
-const FILES_TAB: TabItem<AppointmentTab> = { value: 'files', label: 'Files', testId: 'tab-files' };
-
-function tabsFor(appointment: Appointment | undefined, isAssigned: boolean): TabItem<AppointmentTab>[] {
-  const tabs = [BRIEF_TAB];
-  if (!appointment) return tabs;
-  const visited = appointment.status === 'confirmed' || appointment.status === 'completed';
-  if (visited && isAssigned) tabs.push(NOTES_TAB);
-  if (appointment.status === 'completed' || appointment.status === 'no_show') tabs.push(INVOICE_TAB);
-  tabs.push(FILES_TAB);
-  return tabs;
-}
+import { tabsFor } from './AppointmentPage.helpers';
 
 export function AppointmentPage() {
   const { appointmentId: appointmentParam = '' } = useParams();

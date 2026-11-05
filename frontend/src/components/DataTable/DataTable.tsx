@@ -20,13 +20,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { EmptyState } from '../EmptyState';
 import { usePhone } from '../../lib/usePhone';
 import type { SortDirection, Props } from './DataTable.types';
-
-export const SEARCH_DELAY_MS = 250;
-
-export function compareValues(a: string | number, b: string | number): number {
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
-}
+import { SEARCH_DELAY_MS } from './DataTable.constants';
+import { compareValues } from './DataTable.helpers';
 
 export function DataTable<T>({
   rows,

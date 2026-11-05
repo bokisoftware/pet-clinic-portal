@@ -15,16 +15,8 @@ import { StatusDot } from '../../../../../components/StatusDot';
 import { urgencyTone } from '../../../../../lib/status';
 import { CitationList } from '../CitationList';
 import type { Props } from './ChatPanel.types';
-
-const URGENCY_LABEL = { routine: 'Routine visit', soon: 'See a vet soon', urgent: 'Urgent' } as const;
-
-function suggestionsFor(petName: string): string[] {
-  return [
-    `Is ${petName} due for any vaccinations?`,
-    `How much exercise does ${petName} need?`,
-    `What should I watch for after ${petName}'s last visit?`,
-  ];
-}
+import { URGENCY_LABEL } from './ChatPanel.constants';
+import { suggestionsFor } from './ChatPanel.helpers';
 
 export function ChatPanel({
   petName,

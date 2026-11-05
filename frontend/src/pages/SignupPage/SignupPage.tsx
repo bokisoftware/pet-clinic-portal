@@ -17,22 +17,8 @@ import { PublicPage } from '../../components/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zSignUpClinicBody } from '../../api/generated/zod.gen';
 import type { TextFieldExtra } from './SignupPage.types';
-
-const TIME_ZONES = Intl.supportedValuesOf('timeZone');
-
-function browserTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
-
-function trimmed(values: SignUpClinicBody): SignUpClinicBody {
-  return {
-    ...values,
-    clinicName: values.clinicName.trim(),
-    address: values.address.trim(),
-    displayName: values.displayName.trim(),
-    email: values.email.trim(),
-  };
-}
+import { TIME_ZONES } from './SignupPage.constants';
+import { browserTimeZone, trimmed } from './SignupPage.helpers';
 
 export function SignupPage() {
   const { signup } = useAuth();

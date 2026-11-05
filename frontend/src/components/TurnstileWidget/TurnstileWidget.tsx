@@ -1,13 +1,10 @@
 import './TurnstileWidget.css';
 import { useEffect, useRef } from 'react';
 import type { Props, Turnstile } from './TurnstileWidget.types';
+import { SCRIPT_URL } from './TurnstileWidget.constants';
+import { isTurnstile } from './TurnstileWidget.helpers';
 
-const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let loading: Promise<Turnstile> | null = null;
-
-function isTurnstile(value: unknown): value is Turnstile {
-  return typeof value === 'object' && value !== null && 'render' in value && 'remove' in value;
-}
 
 function loadTurnstile(): Promise<Turnstile> {
   loading ??= new Promise((resolve, reject) => {

@@ -8,15 +8,14 @@ import TextField from '@mui/material/TextField';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/problems';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarSection } from '../../../../../../lib/saveBar';
-import { generalValuesOf, isGeneralField, timeZones, toGeneralInput } from './general';
+import { generalValuesOf, isGeneralField, toGeneralInput } from './general';
 import type { GeneralValues } from './general.types';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zUpdateClinicBody } from '../../../../../../api/generated/zod.gen';
 import type { Props, TextFieldName } from './AdminGeneralSection.types';
-
-const TIME_ZONES = timeZones();
+import { TIME_ZONES } from './AdminGeneralSection.constants';
 
 export function AdminGeneralSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());

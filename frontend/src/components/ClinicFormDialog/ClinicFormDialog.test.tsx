@@ -4,7 +4,7 @@ import { problemBody } from '../../test-utils/problems';
 import { renderRoute } from '../../test-utils/router';
 import { ClinicFormDialog } from '.';
 import type { Clinic } from '../../api/generated';
-import { toClinicInput, toValues } from './ClinicFormDialog';
+import { toClinicInput, toValues } from './ClinicFormDialog.helpers';
 
 const clinic: Clinic = {
   id: 'c1',

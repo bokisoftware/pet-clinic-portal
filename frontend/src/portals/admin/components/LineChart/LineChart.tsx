@@ -5,20 +5,8 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../charts/chartScale';
 import { useElementWidth } from '../../charts/useElementWidth';
-import type { Props, Point, PlotPoint } from './LineChart.types';
-
-function segments(points: PlotPoint[]): Point[][] {
-  const out: Point[][] = [];
-  let current: Point[] = [];
-  for (const point of points) {
-    if (point.y === null) {
-      if (current.length) out.push(current);
-      current = [];
-    } else current.push({ x: point.x, y: point.y });
-  }
-  if (current.length) out.push(current);
-  return out;
-}
+import type { Props } from './LineChart.types';
+import { segments } from './LineChart.helpers';
 
 export function LineChart({ points, formatValue, formatTick = formatValue, label, testId }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();

@@ -6,16 +6,7 @@ import clsx from 'clsx';
 import { todayKey } from '../../../../../../lib/clinic';
 import { OverviewPanel } from '../OverviewPanel';
 import type { Props } from './WeeklyHours.types';
-
-const DAYS = [
-  { key: 'mon', label: 'Monday' },
-  { key: 'tue', label: 'Tuesday' },
-  { key: 'wed', label: 'Wednesday' },
-  { key: 'thu', label: 'Thursday' },
-  { key: 'fri', label: 'Friday' },
-  { key: 'sat', label: 'Saturday' },
-  { key: 'sun', label: 'Sunday' },
-] as const;
+import { DAYS } from './WeeklyHours.constants';
 
 export function WeeklyHours({ clinic }: Props) {
   const today = todayKey(clinic.timezone);

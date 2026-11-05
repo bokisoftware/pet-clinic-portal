@@ -7,7 +7,8 @@ import { vetUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { invoiceSummary } from '../../../../test-utils/vet-fixtures';
-import { BillingPage, invoiceTone } from './BillingPage';
+import { BillingPage } from './BillingPage';
+import { invoiceTone } from './BillingPage.helpers';
 import { handleGetRevenueSummary, handleListInvoices } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 

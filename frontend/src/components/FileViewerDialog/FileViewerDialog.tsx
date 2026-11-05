@@ -16,8 +16,7 @@ import { cssVars } from '../../lib/cssVars';
 import { ErrorState } from '../ErrorState';
 import { usePhone } from '../../lib/usePhone';
 import type { Props } from './FileViewerDialog.types';
-
-const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3];
+import { ZOOMS } from './FileViewerDialog.constants';
 
 export function FileViewerDialog({ open, title, subtitle, kind, load, filename, onClose }: Props) {
   const phone = usePhone();

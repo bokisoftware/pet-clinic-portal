@@ -5,7 +5,8 @@ import type { Notification } from '../api/generated';
 import { clearSession, setSession } from '../auth/store';
 import { vetUser } from '../test-utils/fixtures';
 import { server } from '../test-utils/msw';
-import { createTestQueryClient, TestProviders } from '../test-utils/router';
+import { createTestQueryClient } from '../test-utils/router.helpers';
+import { TestProviders } from '../test-utils/router';
 import { socket } from './socket';
 import { useNotifications } from './useNotifications';
 import {

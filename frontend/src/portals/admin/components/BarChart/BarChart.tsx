@@ -8,13 +8,8 @@ import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../charts/c
 import { useElementWidth } from '../../charts/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
 import type { Props } from './BarChart.types';
-
-const STACK_GAP = 2;
-
-function topRounded(x: number, y: number, width: number, height: number, radius: number): string {
-  const r = Math.max(0, Math.min(radius, width / 2, height));
-  return `M${x},${y + height}V${y + r}Q${x},${y} ${x + r},${y}H${x + width - r}Q${x + width},${y} ${x + width},${y + r}V${y + height}Z`;
-}
+import { STACK_GAP } from './BarChart.constants';
+import { topRounded } from './BarChart.helpers';
 
 export function BarChart({
   categories,

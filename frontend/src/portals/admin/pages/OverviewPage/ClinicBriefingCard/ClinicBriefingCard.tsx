@@ -11,8 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getClinicBriefingOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import type { Props } from './ClinicBriefingCard.types';
-
-const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
+import { TONE } from './ClinicBriefingCard.constants';
 
 export function ClinicBriefingCard({ clinic }: Props) {
   const query = useQuery({

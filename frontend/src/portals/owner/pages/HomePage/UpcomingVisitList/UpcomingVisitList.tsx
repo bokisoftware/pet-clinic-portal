@@ -6,12 +6,8 @@ import Typography from '@mui/material/Typography';
 import { formatTime } from '../../../../../lib/format';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
-import { dateTimeFormat, displayZone } from '../../../../../lib/regional';
 import type { Props } from './UpcomingVisitList.types';
-
-function part(iso: string, options: Intl.DateTimeFormatOptions, timeZone: string | undefined): string {
-  return dateTimeFormat({ ...options, timeZone: displayZone(timeZone) }).format(new Date(iso));
-}
+import { part } from './UpcomingVisitList.helpers';
 
 export function UpcomingVisitList({ appointments, timeZone }: Props) {
   return (

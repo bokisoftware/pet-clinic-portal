@@ -1,0 +1,10 @@
+import type { TabItem } from '../../../../components/TabBar/TabBar.types';
+import type { PetTab } from './PetDetailPage.types';
+
+export const TABS: readonly TabItem<PetTab>[] = [
+  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
+  { value: 'records', label: 'Records', testId: 'tab-records' },
+  { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
+  { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
+  { value: 'files', label: 'Files', testId: 'tab-files' },
+];

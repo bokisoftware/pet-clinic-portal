@@ -12,12 +12,7 @@ import TextField from '@mui/material/TextField';
 import { SECTIONS } from './sections';
 import { FormSheet } from '../../../../../../components/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
-import {
-  type TemplateKind,
-  type TemplateResponse,
-  type TemplateBody,
-  type TemplatePatch,
-} from '../../../../../../api/generated';
+import type { TemplateKind } from '../../../../../../api/generated';
 import { useMutation } from '@tanstack/react-query';
 import {
   createTemplateMutation,
@@ -26,44 +21,8 @@ import {
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/zod.gen';
 import type { Props, Values } from './TemplateSheet.types';
-
-const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';
-
-function toValues(template: TemplateResponse | null): Values {
-  return template
-    ? {
-        kind: template.kind,
-        name: template.name,
-        isDefault: template.isDefault,
-        intro: template.intro,
-        closing: template.closing,
-        sections: template.sections,
-      }
-    : {
-        kind: 'visit_report',
-        name: '',
-        isDefault: false,
-        intro: 'Dear {{ owner.name }}, here is the report of {{ pet.name }}’s visit on {{ date }}.',
-        closing: 'Kind regards,\n{{ vet.name }}',
-        sections: SECTIONS.visit_report.map((section) => section.value),
-      };
-}
-
-function toBody(values: Values): TemplateBody {
-  return {
-    kind: values.kind,
-    name: values.name.trim(),
-    isDefault: values.isDefault,
-    intro: values.intro,
-    closing: values.closing,
-    sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
-  };
-}
-
-function toPatch(values: Values): TemplatePatch {
-  const { kind: _kind, ...patch } = toBody(values);
-  return patch;
-}
+import { PLACEHOLDERS } from './TemplateSheet.constants';
+import { toValues, toBody, toPatch } from './TemplateSheet.helpers';
 
 export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
   const create = useMutation(createTemplateMutation());

@@ -2,28 +2,9 @@ import './NotificationItem.css';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { NotificationKind } from '../../../../api/generated';
 import { firstLine } from '../../../../lib/campaigns';
 import type { Props } from './NotificationItem.types';
-
-const KIND_LABEL: Record<NotificationKind, string> = {
-  'appointment.requested': 'New booking',
-  'appointment.confirmed': 'Confirmed',
-  'appointment.cancelled': 'Cancelled',
-  'appointment.completed': 'Visit completed',
-  'appointment.reminder': 'Reminder',
-  'vaccination.due': 'Vaccination due',
-  'record.created': 'New record',
-  'invoice.issued': 'Invoice',
-  'insight.weight_anomaly': 'Weight change',
-  'insight.no_show_risk': 'Likely no-show',
-  'message.received': 'Message',
-  'campaign.message': 'From your clinic',
-};
-
-export function kindLabel(kind: NotificationKind): string {
-  return KIND_LABEL[kind];
-}
+import { kindLabel } from './NotificationItem.helpers';
 
 export function NotificationItem({ notification, onSelect }: Props) {
   const unread = notification.readAt === null;

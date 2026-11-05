@@ -19,7 +19,7 @@ import MoreIcon from '@mui/icons-material/MoreVert';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import { useNavigate, useParams } from 'react-router';
 import { formatCalendarDate } from '../../../../lib/format';
-import { type NoteFormat, type Patient, refineNotes, type Appointment } from '../../../../api/generated';
+import { type NoteFormat, type Patient, refineNotes } from '../../../../api/generated';
 import { ErrorState } from '../../../../components/ErrorState';
 import { FileGallery } from '../../../../components/FileGallery';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -29,7 +29,6 @@ import type { ObjectFact } from '../../../../components/ObjectHeader/ObjectHeade
 import { RecordFormDialog } from '../../../../components/RecordFormDialog';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
-import type { TabItem } from '../../../../components/TabBar/TabBar.types';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { describeAge, sexLabel } from '../../../../lib/pets';
 import { allergiesOf } from '../../../../lib/records';
@@ -51,24 +50,8 @@ import {
   listAppointmentsOptions,
   listPetRecordsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { PatientTab } from './PatientDetailPage.types';
-
-const TABS: readonly TabItem<PatientTab>[] = [
-  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
-  { value: 'records', label: 'Records', testId: 'tab-records' },
-  { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
-  { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
-  { value: 'files', label: 'Files', testId: 'tab-files' },
-];
-
-const SPECIES_LABEL: Record<Patient['pet']['species'], string> = {
-  dog: 'Dog',
-  cat: 'Cat',
-  rabbit: 'Rabbit',
-  bird: 'Bird',
-  reptile: 'Reptile',
-  other: 'Other',
-};
+import { TABS, SPECIES_LABEL } from './PatientDetailPage.constants';
+import { newestFirst } from './PatientDetailPage.helpers';
 
 function factsOf({ pet, owner }: Patient): ObjectFact[] {
   const age = describeAge(pet.birthDate);
@@ -97,10 +80,6 @@ function factsOf({ pet, owner }: Patient): ObjectFact[] {
     { label: 'Neutered', value: pet.neutered ? 'Yes' : 'No' },
     { label: 'Microchip', value: pet.microchip ?? '—' },
   ];
-}
-
-function newestFirst(appointments: Appointment[]): Appointment[] {
-  return [...appointments].sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
 }
 
 export function PatientDetailPage() {

@@ -6,45 +6,11 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import type { OpeningHours } from '../../../../../api/generated';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import type { Values, Props } from './HoursSection.types';
-
-export const WEEK = [
-  ['mon', 'Monday'],
-  ['tue', 'Tuesday'],
-  ['wed', 'Wednesday'],
-  ['thu', 'Thursday'],
-  ['fri', 'Friday'],
-  ['sat', 'Saturday'],
-  ['sun', 'Sunday'],
-] as const;
-
-const DEFAULT_SPAN = { from: '09:00', to: '17:00' };
-
-export function toHoursValues(hours: OpeningHours): Values {
-  const values = {} as Values;
-  for (const [day] of WEEK) {
-    const span = hours[day];
-    values[day] = span ? { open: true, from: span.open, to: span.close } : { open: false, ...DEFAULT_SPAN };
-  }
-  return values;
-}
-
-export function toOpeningHours(values: Values): OpeningHours {
-  const day = (key: keyof OpeningHours) =>
-    values[key].open ? { open: values[key].from, close: values[key].to } : null;
-  return {
-    mon: day('mon'),
-    tue: day('tue'),
-    wed: day('wed'),
-    thu: day('thu'),
-    fri: day('fri'),
-    sat: day('sat'),
-    sun: day('sun'),
-  };
-}
+import { WEEK } from './HoursSection.constants';
+import { toHoursValues, toOpeningHours } from './HoursSection.helpers';
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({ defaultValues: toHoursValues(clinic.openingHours) });

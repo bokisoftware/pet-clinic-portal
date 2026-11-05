@@ -9,9 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getInvoiceOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { petInvoicesQuery } from '../../../lib/queries';
 import type { Props } from './AppointmentInvoice.types';
-
-const POLL_MS = 3000;
-const POLL_ATTEMPTS = 10;
+import { POLL_MS, POLL_ATTEMPTS } from './AppointmentInvoice.constants';
 
 export function AppointmentInvoice({ appointmentId, petId }: Props) {
   const invoices = useQuery(petInvoicesQuery(petId));

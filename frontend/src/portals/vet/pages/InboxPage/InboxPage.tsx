@@ -21,21 +21,8 @@ import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listConversationsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
-
-const BASE = '/clinic/inbox';
-const URGENCY_RANK = { urgent: 0, soon: 1, routine: 2 };
-
-function urgentFirst(conversations: Conversation[]): Conversation[] {
-  const rank = (conversation: Conversation) =>
-    conversation.triage ? URGENCY_RANK[conversation.triage.urgency] : URGENCY_RANK.routine;
-  return [...conversations].sort((a, b) => rank(a) - rank(b));
-}
-
-function counterpartOf(conversation: Conversation): string {
-  return conversation.assignedVet
-    ? `${conversation.owner.displayName} → ${conversation.assignedVet.displayName}`
-    : conversation.owner.displayName;
-}
+import { BASE } from './InboxPage.constants';
+import { urgentFirst, counterpartOf } from './InboxPage.helpers';
 
 export function InboxPage() {
   const { conversationId } = useParams();

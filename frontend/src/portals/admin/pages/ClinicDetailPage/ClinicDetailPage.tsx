@@ -20,13 +20,7 @@ import { SettingsTab } from './SettingsTab';
 import { TeamTab } from './TeamTab';
 import { useQuery } from '@tanstack/react-query';
 import { listAllClinicsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-
-const TABS = [
-  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
-  { value: 'team', label: 'Team', testId: 'tab-team' },
-  { value: 'patients', label: 'Patients', testId: 'tab-patients' },
-  { value: 'settings', label: 'Settings', testId: 'tab-settings' },
-] as const;
+import { TABS } from './ClinicDetailPage.constants';
 
 function factsOf(clinic: Clinic): ObjectFact[] {
   const today = clinic.openingHours[todayKey(clinic.timezone)];

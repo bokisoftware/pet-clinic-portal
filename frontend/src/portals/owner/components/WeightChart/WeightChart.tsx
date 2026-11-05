@@ -6,9 +6,8 @@ import Typography from '@mui/material/Typography';
 import { formatKg, formatKgChange } from '../../lib/weights';
 import { formatDayMonth } from '../../lib/dates';
 import type { Props } from './WeightChart.types';
-
-const HEIGHT = 168;
-const PAD = { top: 16, right: 12, bottom: 26, left: 40 };
+import { HEIGHT, PAD } from './WeightChart.constants';
+import { formatShortDate } from './WeightChart.helpers';
 
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -23,10 +22,6 @@ function useWidth() {
     return () => observer.disconnect();
   }, []);
   return { ref, width };
-}
-
-function formatShortDate(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' }).format(new Date(iso));
 }
 
 export function WeightChart({ points }: Props) {

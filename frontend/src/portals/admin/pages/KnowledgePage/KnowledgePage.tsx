@@ -21,19 +21,8 @@ import {
   listKnowledgeArticlesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import type { ArticleStatusProps } from './KnowledgePage.types';
-
-const STATUS_OPTIONS = [
-  { value: 'published', label: 'Published' },
-  { value: 'draft', label: 'Draft' },
-];
-
-function articleHref(article: KnowledgeArticle): string {
-  return `/admin/knowledge/${toShortId(article.id)}`;
-}
-
-function speciesText(article: KnowledgeArticle): string {
-  return article.species?.length ? article.species.join(', ') : 'All species';
-}
+import { STATUS_OPTIONS } from './KnowledgePage.constants';
+import { articleHref, speciesText } from './KnowledgePage.helpers';
 
 function ArticleStatus({ article }: ArticleStatusProps) {
   return (

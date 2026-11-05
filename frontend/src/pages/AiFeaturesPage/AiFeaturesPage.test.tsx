@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../test-utils/render';
-import { AI_FEATURES, AiFeaturesPage } from './AiFeaturesPage';
+import { AI_FEATURES } from './AiFeaturesPage.constants';
+import { AiFeaturesPage } from './AiFeaturesPage';
 
 describe('AiFeaturesPage', () => {
   it('lists every AI feature with its place and role, explains the models, and links to the demo pages', () => {

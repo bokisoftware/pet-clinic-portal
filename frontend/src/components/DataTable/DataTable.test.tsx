@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setPhone } from '../../test-utils/media';
 import { renderRoute } from '../../test-utils/router';
 import { DataTable } from '.';
-import { compareValues } from './DataTable';
+import { compareValues } from './DataTable.helpers';
 import type { Column } from './DataTable.types';
 import type { Pet } from './DataTable.test.types';
 

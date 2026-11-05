@@ -7,21 +7,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link as RouterLink } from 'react-router';
-import { dateIsoIn, formatTime } from '../../lib/format';
-import { dateTimeFormat, displayZone } from '../../lib/regional';
 import { urgencyTone } from '../../lib/status';
 import { EmptyState } from '../EmptyState';
 import { StatusDot } from '../StatusDot';
 import type { Props } from './ConversationList.types';
-
-function when(iso: string): string {
-  const today = dateIsoIn(new Date().toISOString());
-  return dateIsoIn(iso) === today
-    ? formatTime(iso)
-    : dateTimeFormat({ day: 'numeric', month: 'short', timeZone: displayZone(undefined) }).format(
-        new Date(iso),
-      );
-}
+import { when } from './ConversationList.helpers';
 
 export function ConversationList({ conversations, selectedId, hrefFor, counterpartOf, emptyMessage }: Props) {
   if (conversations.length === 0)

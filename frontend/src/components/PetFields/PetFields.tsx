@@ -5,10 +5,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import { SEXES, SPECIES } from '../../lib/petForm';
 import type { Props } from './PetFields.types';
-
-function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
+import { capitalize } from './PetFields.helpers';
 
 export function PetFields({ control }: Props) {
   return (

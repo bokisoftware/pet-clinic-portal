@@ -21,10 +21,7 @@ import {
   getAppointmentSynopsisOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './BriefPanel.types';
-
-function signed(kg: number): string {
-  return `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${formatKg(Math.abs(kg))}`;
-}
+import { signed } from './BriefPanel.helpers';
 
 export function BriefPanel({ appointment }: Props) {
   const path = { id: appointment.id };

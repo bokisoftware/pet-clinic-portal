@@ -2,8 +2,7 @@ import './WeightVerdict.css';
 import Box from '@mui/material/Box';
 import { StatusDot } from '../../../../components/StatusDot';
 import type { Props } from './WeightVerdict.types';
-
-const VERDICT_LABEL = { stable: 'Stable', gaining: 'Gaining', losing: 'Losing' } as const;
+import { VERDICT_LABEL } from './WeightVerdict.constants';
 
 export function WeightVerdict({ trend }: Props) {
   if (!trend.verdict) return null;

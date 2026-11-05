@@ -5,8 +5,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { cssVars } from '../../../../lib/cssVars';
 import type { Props } from './Heatmap.types';
-
-const LEGEND_STEPS = [0.15, 0.4, 0.65, 0.9];
+import { LEGEND_STEPS } from './Heatmap.constants';
 
 export function Heatmap({ rows, columns, cells, unit, label, testId }: Props) {
   const counts = new Map(cells.map((cell) => [`${cell.row}:${cell.column}`, cell.count]));

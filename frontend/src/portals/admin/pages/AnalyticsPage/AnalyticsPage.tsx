@@ -26,12 +26,7 @@ import {
 import { getAnalyticsInsights } from '../../../../api/generated';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../api/queryClient';
 import type { AnalyticsEntry } from './AnalyticsPage.types';
-
-function figureElement(figure: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(
-    `.kpi-tile[data-figure="${figure}"], .chart-card[data-figure="${figure}"]`,
-  );
-}
+import { figureElement } from './AnalyticsPage.helpers';
 
 export function AnalyticsPage() {
   const clinics = useQuery(listAllClinicsOptions());

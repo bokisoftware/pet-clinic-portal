@@ -10,17 +10,7 @@ import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zUpdateStaffMemberBody } from '../../../../../api/generated/zod.gen';
 import type { Values, Props } from './ProfileSection.types';
-
-const COMMON_SPECIALTIES = [
-  'general',
-  'surgery',
-  'dentistry',
-  'dermatology',
-  'exotics',
-  'cardiology',
-  'internal medicine',
-  'ophthalmology',
-];
+import { COMMON_SPECIALTIES } from './ProfileSection.constants';
 
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({

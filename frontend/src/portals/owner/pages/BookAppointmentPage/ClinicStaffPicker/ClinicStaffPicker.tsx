@@ -7,16 +7,7 @@ import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
 import clsx from 'clsx';
 import type { Props } from './ClinicStaffPicker.types';
-
-function initialsOf(name: string): string {
-  return name
-    .replace(/^Dr\.?\s+/i, '')
-    .split(/\s+/)
-    .map((part) => part[0] ?? '')
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
+import { initialsOf } from './ClinicStaffPicker.helpers';
 
 export function ClinicStaffPicker({ staff, value, onChange }: Props) {
   return (

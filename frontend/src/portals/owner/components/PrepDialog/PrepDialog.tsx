@@ -13,8 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getAppointmentPrepOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
 import type { Props } from './PrepDialog.types';
-
-const PREP_STALE_MS = 24 * 60 * 60 * 1000;
+import { PREP_STALE_MS } from './PrepDialog.constants';
 
 export function PrepDialog({ appointment, timeZone, onClose }: Props) {
   const prep = useQuery({

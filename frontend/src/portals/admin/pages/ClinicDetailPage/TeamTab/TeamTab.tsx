@@ -24,16 +24,7 @@ import {
   updateStaffMemberMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props, MemberStatusProps } from './TeamTab.types';
-
-const STATUS_OPTIONS = [
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-];
-
-const ROLE_OPTIONS = [
-  { value: 'manager', label: 'Manager' },
-  { value: 'vet', label: 'Vet' },
-];
+import { STATUS_OPTIONS, ROLE_OPTIONS } from './TeamTab.constants';
 
 function MemberStatus({ member }: MemberStatusProps) {
   return (
