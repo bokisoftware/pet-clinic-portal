@@ -34,7 +34,6 @@ export function AnalyticsPage() {
   const ask = useMutation({ ...askClinicDataMutation(), meta: NO_REFRESH });
   const [params] = useSearchParams();
   const [entries, setEntries] = useState<AnalyticsEntry[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
   const clinicParam = params.get('clinic');
@@ -62,23 +61,21 @@ export function AnalyticsPage() {
   });
   const clinicName = (id: string) => clinics.data?.find((c) => c.id === id)?.name;
 
-  async function askQuestion(text: string): Promise<boolean> {
+  function askQuestion(text: string, onAnswered?: () => void) {
     const question = text.trim();
-    if (!question || ask.isPending) return false;
-    setError(null);
+    if (!question || ask.isPending) return;
     const id = Date.now();
     setEntries((list) => [{ id, question, scope: clinic?.name ?? 'All clinics', answer: null }, ...list]);
-    try {
-      const answer = await ask.mutateAsync({
-        body: clinic ? { question, clinicId: clinic.id } : { question },
-      });
-      setEntries((list) => list.map((entry) => (entry.id === id ? { ...entry, answer } : entry)));
-      return true;
-    } catch (err) {
-      setEntries((list) => list.filter((entry) => entry.id !== id));
-      setError(errorMessage(err, 'The question could not be answered. Try again.'));
-      return false;
-    }
+    ask.mutate(
+      { body: clinic ? { question, clinicId: clinic.id } : { question } },
+      {
+        onSuccess: (answer) => {
+          setEntries((list) => list.map((entry) => (entry.id === id ? { ...entry, answer } : entry)));
+          onAnswered?.();
+        },
+        onError: () => setEntries((list) => list.filter((entry) => entry.id !== id)),
+      },
+    );
   }
 
   function selectFigure(figure: string) {
@@ -88,7 +85,7 @@ export function AnalyticsPage() {
 
   function askFollowUp(question: string) {
     consoleRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-    void askQuestion(question);
+    askQuestion(question);
   }
 
   return (
@@ -139,9 +136,9 @@ export function AnalyticsPage() {
         </Typography>
         <Stack className="console">
           <QuestionComposer busy={ask.isPending} onAsk={askQuestion} />
-          {error && (
-            <Alert severity="error" onClose={() => setError(null)} data-testid="analytics-error">
-              {error}
+          {ask.isError && (
+            <Alert severity="error" onClose={ask.reset} data-testid="analytics-error">
+              {errorMessage(ask.error, 'The question could not be answered. Try again.')}
             </Alert>
           )}
           {entries.map((entry) => (

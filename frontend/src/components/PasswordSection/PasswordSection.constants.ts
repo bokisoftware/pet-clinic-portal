@@ -1,5 +1,5 @@
 import type { Values } from './PasswordSection.types';
-import { zChangePasswordBody } from '../../../../../api/generated/zod.gen';
+import { zChangePasswordBody } from '../../api/generated/zod.gen';
 import * as z from 'zod';
 
 export const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' };

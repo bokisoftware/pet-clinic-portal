@@ -1,9 +1,9 @@
-import type { NoteFormat } from '../../../api/generated';
+import type { RefineNotes } from '../../../lib/useRefineNotes.types';
 
 export type Props = {
   value: string;
   active: boolean;
-  refine: (notes: string, format: NoteFormat) => Promise<string>;
+  refine: RefineNotes;
   onStart: () => void;
   onAccept: (refined: string) => void;
   onClose: () => void;

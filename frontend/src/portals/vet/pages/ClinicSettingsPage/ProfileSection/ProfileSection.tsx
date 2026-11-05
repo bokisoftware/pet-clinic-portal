@@ -1,5 +1,4 @@
 import './ProfileSection.css';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -14,16 +13,13 @@ import { COMMON_SPECIALTIES } from './ProfileSection.constants';
 
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({
-    defaultValues: { displayName: me.displayName, specialties: me.specialties },
+    values: { displayName: me.displayName, specialties: me.specialties },
+    resetOptions: { keepDirtyValues: true },
     resolver: bodyResolver(zUpdateStaffMemberBody, (values) => ({
       displayName: values.displayName.trim(),
       specialties: values.specialties,
     })),
   });
-
-  useEffect(() => {
-    if (!form.formState.isDirty) form.reset({ displayName: me.displayName, specialties: me.specialties });
-  }, [me, form]);
 
   useSaveBarForm('profile', form, async (values) =>
     onSave({ displayName: values.displayName.trim(), specialties: values.specialties }),

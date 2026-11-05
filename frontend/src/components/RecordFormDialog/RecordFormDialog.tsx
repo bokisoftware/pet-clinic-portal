@@ -1,6 +1,9 @@
 import './RecordFormDialog.css';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
+import { createRecordMutation } from '../../api/generated/@tanstack/react-query.gen';
+import { useRefineNotes } from '../../lib/useRefineNotes';
 import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import { zCreateRecordBody } from '../../api/generated/zod.gen';
@@ -17,7 +20,7 @@ import type { Props, RecordFormValues, RefinableField } from './RecordFormDialog
 import { MODALITIES, LAB_FLAGS, SEVERITIES } from './RecordFormDialog.constants';
 import { toRecordInput, emptyValues, recordField } from './RecordFormDialog.helpers';
 
-export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, species }: Props) {
+export function RecordFormDialog({ open, petId, kinds, onClose, canRefine = false, species }: Props) {
   const form = useForm<RecordFormValues>({
     defaultValues: emptyValues(kinds[0] ?? 'note'),
     resolver: bodyResolver(zCreateRecordBody, toRecordInput, recordField),
@@ -25,15 +28,17 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
   const { control } = form;
   const kind = form.watch('kind');
   const rootError = form.formState.errors.root?.message;
+  const createRecord = useMutation(createRecordMutation());
+  const refine = useRefineNotes(petId);
   const [refining, setRefining] = useState<RefinableField | null>(null);
 
   function refineAction(name: RefinableField) {
-    if (!onRefine) return null;
+    if (!canRefine) return null;
     return (
       <RefineAction
         value={form.watch(name)}
         active={refining === name}
-        refine={onRefine}
+        refine={refine}
         onStart={() => setRefining(name)}
         onAccept={(refined) => {
           form.setValue(name, refined, { shouldDirty: true, shouldValidate: true });
@@ -44,27 +49,29 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
     );
   }
 
-  async function submit(values: RecordFormValues) {
-    try {
-      await onSubmit(toRecordInput(values));
-      onClose();
-    } catch (err) {
-      const details = fieldErrorsOf(err);
-      let shown = false;
-      for (const detail of details) {
-        const field = recordField(detail.path.split('.'), values);
-        if (!field) continue;
-        form.setError(field, { message: detail.message });
-        shown = true;
-      }
-      if (!shown)
-        form.setError('root', {
-          message:
-            isProblem(err) && details.length === 0
-              ? err.detail
-              : 'Saving failed. Check the fields and try again.',
-        });
+  function showServerErrors(values: RecordFormValues, err: unknown) {
+    const details = fieldErrorsOf(err);
+    let shown = false;
+    for (const detail of details) {
+      const field = recordField(detail.path.split('.'), values);
+      if (!field) continue;
+      form.setError(field, { message: detail.message });
+      shown = true;
     }
+    if (!shown)
+      form.setError('root', {
+        message:
+          isProblem(err) && details.length === 0
+            ? err.detail
+            : 'Saving failed. Check the fields and try again.',
+      });
+  }
+
+  function submit(values: RecordFormValues) {
+    createRecord.mutate(
+      { path: { id: petId }, body: toRecordInput(values) },
+      { onSuccess: onClose, onError: (err) => showServerErrors(values, err) },
+    );
   }
 
   return (
@@ -76,7 +83,7 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
       title="Add a record"
       onSubmit={form.handleSubmit(submit)}
       submitLabel="Save record"
-      submitting={form.formState.isSubmitting}
+      submitting={createRecord.isPending}
       submitTestId="save-record-button"
       testId="add-record-dialog"
     >

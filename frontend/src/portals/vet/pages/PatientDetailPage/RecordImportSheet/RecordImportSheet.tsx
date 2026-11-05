@@ -16,47 +16,41 @@ import { fetchSampleLetter } from '../../../../../lib/demoAssets';
 import { formatDate } from '../../../../../lib/format';
 import { FormSheet } from '../../../../../components/FormSheet';
 import { RECORD_KIND_LABEL } from '../../../../../lib/records';
-import { describeData, toCandidate } from '../../../lib/patientRecords';
+import { describeData } from '../../../lib/patientRecords';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { useAuth } from '../../../../../auth/useAuth';
 import { useMutation } from '@tanstack/react-query';
-import {
-  createRecordMutation,
-  extractRecordsMutation,
-} from '../../../../../api/generated/@tanstack/react-query.gen';
+import { extractRecordsMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
-import type { Props, Extraction } from './RecordImportSheet.types';
+import type { Props } from './RecordImportSheet.types';
+import { addRecords, extractionOf, importFailure, without } from './RecordImportSheet.helpers';
 import { ACCEPT, MAX_BYTES } from './RecordImportSheet.constants';
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   const { user } = useAuth();
   const extract = useMutation({ ...extractRecordsMutation(), meta: NO_REFRESH });
-  const createRecord = useMutation(createRecordMutation());
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [extraction, setExtraction] = useState<Extraction | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
-
-  function reset() {
-    setFile(null);
-    setExtraction(null);
-    setSelected(new Set());
-    setSaved(new Set());
-    setError(null);
-    if (input.current) input.current.value = '';
-  }
-
-  function close() {
-    reset();
-    onClose();
-  }
+  const extraction = extract.data ? extractionOf(extract.data) : null;
+  const importing = useMutation({
+    mutationFn: (chosen: number[]) =>
+      addRecords(petId, extraction?.candidates ?? [], chosen, (index) => {
+        setSelected((current) => without(current, index));
+        setSaved((current) => new Set(current).add(index));
+      }),
+    onSuccess: (added) => {
+      onImported(added);
+      onClose();
+    },
+  });
+  const busy = extract.isPending || importing.isPending;
 
   function pick(next: File | undefined) {
     setError(null);
-    setExtraction(null);
+    extract.reset();
     if (!next) return;
     if (next.size > MAX_BYTES) {
       setFile(null);
@@ -76,76 +70,41 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   }
 
   function toggle(index: number) {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
+    setSelected((current) => (current.has(index) ? without(current, index) : new Set(current).add(index)));
   }
 
-  async function read() {
+  function read() {
     if (!file) {
       setError('Choose a PDF or text file');
       return;
     }
     setError(null);
-    try {
-      const result = await extract.mutateAsync({ body: { file } });
-      const candidates = result.records.map(toCandidate);
-      setExtraction({ candidates, dropped: result.dropped, truncated: result.truncated });
-      setSelected(new Set(candidates.map((_, index) => index)));
-    } catch (err) {
-      setError(errorMessage(err, 'The document could not be read.'));
-    }
-  }
-
-  async function addSelected() {
-    if (!extraction) return;
-    const chosen = [...selected].sort((a, b) => a - b);
-    if (chosen.length === 0) return;
-    setSaving(true);
-    setError(null);
-    let added = 0;
-    try {
-      for (const index of chosen) {
-        const candidate = extraction.candidates[index];
-        if (!candidate) continue;
-        await createRecord.mutateAsync({ path: { id: petId }, body: candidate.input });
-        added += 1;
-        setSelected((current) => {
-          const next = new Set(current);
-          next.delete(index);
-          return next;
-        });
-        setSaved((current) => new Set(current).add(index));
-      }
-      reset();
-      onImported(added);
-      onClose();
-    } catch (err) {
-      const reason = errorMessage(err, 'Saving failed.');
-      setError(added > 0 ? `${added} added. The next one failed: ${reason}` : reason);
-    } finally {
-      setSaving(false);
-    }
+    extract.mutate(
+      { body: { file } },
+      { onSuccess: (result) => setSelected(new Set(result.records.map((_, index) => index))) },
+    );
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (extraction) void addSelected();
-    else void read();
+    if (!extraction) read();
+    else if (selected.size > 0) importing.mutate([...selected].sort((a, b) => a - b));
   }
+
+  const failure =
+    error ??
+    (extract.isError ? errorMessage(extract.error, 'The document could not be read.') : null) ??
+    (importing.isError ? importFailure(importing.error) : null);
 
   return (
     <FormSheet
       className="record-import-sheet"
       open={open}
       title="Import records"
-      onClose={close}
+      onClose={onClose}
       onSubmit={submit}
       submitLabel={extraction ? 'Add selected' : extract.isPending ? 'Reading' : 'Read document'}
-      submitting={extract.isPending || saving || (extraction !== null && selected.size === 0)}
+      submitting={busy || (extraction !== null && selected.size === 0)}
       submitTestId={extraction ? 'add-selected-records-button' : 'read-document-button'}
       testId="record-import-sheet"
     >
@@ -164,18 +123,14 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
           <Button
             variant="outlined"
             startIcon={<UploadFileIcon />}
-            disabled={extract.isPending || saving}
+            disabled={busy}
             onClick={() => input.current?.click()}
             data-testid="choose-import-file-button"
           >
             {file ? 'Choose another file' : 'Choose file'}
           </Button>
           {user?.demo && !file && (
-            <Button
-              disabled={extract.isPending || saving}
-              onClick={() => void loadSample()}
-              data-testid="use-sample-letter-button"
-            >
+            <Button disabled={busy} onClick={() => void loadSample()} data-testid="use-sample-letter-button">
               Use the sample referral letter
             </Button>
           )}
@@ -199,7 +154,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
                     key={`${candidate.kind}-${candidate.occurredAt}-${index}`}
                     className="candidate"
                     onClick={() => toggle(index)}
-                    disabled={saving || saved.has(index)}
+                    disabled={importing.isPending || saved.has(index)}
                     data-testid="import-candidate"
                   >
                     <ListItemIcon className="check">
@@ -231,9 +186,17 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
             )}
           </>
         )}
-        {error && (
-          <Alert severity="error" onClose={() => setError(null)} data-testid="import-error">
-            {error}
+        {failure && (
+          <Alert
+            severity="error"
+            onClose={() => {
+              setError(null);
+              extract.reset();
+              importing.reset();
+            }}
+            data-testid="import-error"
+          >
+            {failure}
           </Alert>
         )}
       </Stack>

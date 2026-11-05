@@ -14,7 +14,7 @@ import StopIcon from '@mui/icons-material/Stop';
 import clsx from 'clsx';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
 import { RefineNotePanel } from '../../../../../components/RefineNotePanel';
-import { type NoteFormat, type PetRecord, type VisitData, refineNotes } from '../../../../../api/generated';
+import { useRefineNotes } from '../../../../../lib/useRefineNotes';
 import { DemoWarning } from '../../../../../components/DemoWarning';
 import { appendSpeech, useDictation } from '../../../../../lib/useDictation';
 import type { Transcript } from '../../../../../lib/useDictation.types';
@@ -24,23 +24,17 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import type { Medication, Draft, Props } from './VisitNotesEditor.types';
-import { toDraft } from './VisitNotesEditor.helpers';
+import { occurredAt, toDraft, visitData } from './VisitNotesEditor.helpers';
 import { EMPTY_DRAFT } from './VisitNotesEditor.constants';
 
 export function VisitNotesEditor({ appointment }: Props) {
   const petId = appointment.petId;
   const structure = useMutation({ ...structureVisitNotesMutation(), meta: NO_REFRESH });
   const createRecord = useMutation(createRecordMutation());
+  const refine = useRefineNotes(petId);
   const [notes, setNotes] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<PetRecord | null>(null);
   const [refining, setRefining] = useState(false);
-  const refine = useCallback(
-    async (text: string, format: NoteFormat) =>
-      (await refineNotes({ path: { id: petId }, body: { notes: text, format } })).data.refined,
-    [petId],
-  );
   const dictationBase = useRef('');
   const dictation = useDictation(
     useCallback((transcript: Transcript) => setNotes(appendSpeech(dictationBase.current, transcript)), []),
@@ -55,28 +49,21 @@ export function VisitNotesEditor({ appointment }: Props) {
     dictation.start();
   }
 
-  async function saveAsNote() {
-    setError(null);
-    try {
-      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
-      const record = await createRecord.mutateAsync({
+  function saveAsNote() {
+    createRecord.mutate(
+      {
         path: { id: petId },
-        body: { kind: 'note', occurredAt, data: { text: notes.trim() } },
-      });
-      setSaved(record);
-      setNotes('');
-    } catch (err) {
-      setError(errorMessage(err, SAVE_FAILED));
-    }
+        body: { kind: 'note', occurredAt: occurredAt(appointment), data: { text: notes.trim() } },
+      },
+      { onSuccess: () => setNotes('') },
+    );
   }
 
-  async function draftFromNotes() {
-    setError(null);
-    try {
-      setDraft(toDraft(await structure.mutateAsync({ path: { id: petId }, body: { rawNotes: notes } })));
-    } catch (err) {
-      setError(errorMessage(err, 'Drafting failed. Try again.'));
-    }
+  function draftFromNotes() {
+    structure.mutate(
+      { path: { id: petId }, body: { rawNotes: notes } },
+      { onSuccess: (result) => setDraft(toDraft(result)) },
+    );
   }
 
   function update(patch: Partial<Draft>) {
@@ -89,30 +76,20 @@ export function VisitNotesEditor({ appointment }: Props) {
     );
   }
 
-  async function save() {
+  function save() {
     if (!draft) return;
-    setError(null);
-    try {
-      const data: VisitData = {
-        diagnosis: draft.diagnosis.trim(),
-        medications: draft.medications.map((m) =>
-          m.durationDays
-            ? { name: m.name.trim(), dosage: m.dosage.trim(), durationDays: Number(m.durationDays) }
-            : { name: m.name.trim(), dosage: m.dosage.trim() },
-        ),
-      };
-      if (draft.followUpAt) data.followUpAt = draft.followUpAt;
-      const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
-      const record = await createRecord.mutateAsync({
+    createRecord.mutate(
+      {
         path: { id: petId },
-        body: { kind: 'visit', occurredAt, data },
-      });
-      setSaved(record);
-      setDraft(null);
-      setNotes('');
-    } catch (err) {
-      setError(errorMessage(err, SAVE_FAILED));
-    }
+        body: { kind: 'visit', occurredAt: occurredAt(appointment), data: visitData(draft) },
+      },
+      {
+        onSuccess: () => {
+          setDraft(null);
+          setNotes('');
+        },
+      },
+    );
   }
 
   const canDraft = notes.trim().length > 0 && !structure.isPending;
@@ -143,7 +120,6 @@ export function VisitNotesEditor({ appointment }: Props) {
       />
       {refining && (
         <RefineNotePanel
-          source={notes}
           refine={refine}
           onAccept={(refined) => {
             setNotes(refined);
@@ -172,7 +148,10 @@ export function VisitNotesEditor({ appointment }: Props) {
         <Button
           startIcon={<AutoAwesomeIcon />}
           disabled={!notes.trim() || refining}
-          onClick={() => setRefining(true)}
+          onClick={() => {
+            setRefining(true);
+            refine.start(notes);
+          }}
           data-testid="refine-with-ai-button"
         >
           Refine with AI
@@ -180,7 +159,7 @@ export function VisitNotesEditor({ appointment }: Props) {
         <Button
           variant="outlined"
           disabled={!canDraft}
-          onClick={() => void draftFromNotes()}
+          onClick={draftFromNotes}
           data-testid="draft-from-notes-button"
         >
           {structure.isPending ? 'Reading the notes' : 'Draft from notes'}
@@ -192,7 +171,7 @@ export function VisitNotesEditor({ appointment }: Props) {
         )}
         <Button
           disabled={!notes.trim() || createRecord.isPending}
-          onClick={() => void saveAsNote()}
+          onClick={saveAsNote}
           data-testid="save-as-note-button"
         >
           Save as note
@@ -263,12 +242,7 @@ export function VisitNotesEditor({ appointment }: Props) {
             }}
           />
           <div className="row">
-            <Button
-              variant="contained"
-              disabled={!canSave}
-              onClick={() => void save()}
-              data-testid="save-visit-button"
-            >
+            <Button variant="contained" disabled={!canSave} onClick={save} data-testid="save-visit-button">
               Save visit record
             </Button>
             <Button onClick={() => setDraft(null)} data-testid="discard-draft-button">
@@ -278,14 +252,19 @@ export function VisitNotesEditor({ appointment }: Props) {
         </div>
       )}
 
-      {error && (
-        <Alert severity="error" onClose={() => setError(null)} data-testid="visit-notes-error">
-          {error}
+      {structure.isError && (
+        <Alert severity="error" onClose={structure.reset} data-testid="visit-notes-error">
+          {errorMessage(structure.error, 'Drafting failed. Try again.')}
         </Alert>
       )}
-      {saved && (
+      {createRecord.isError && (
+        <Alert severity="error" onClose={createRecord.reset} data-testid="visit-notes-error">
+          {errorMessage(createRecord.error, SAVE_FAILED)}
+        </Alert>
+      )}
+      {createRecord.data && (
         <Alert severity="success" data-testid="visit-saved">
-          {saved.summary ?? 'Visit saved.'}
+          {createRecord.data.summary ?? 'Visit saved.'}
         </Alert>
       )}
     </Paper>

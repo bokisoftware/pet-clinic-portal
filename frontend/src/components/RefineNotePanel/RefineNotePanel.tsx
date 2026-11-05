@@ -1,5 +1,4 @@
 import './RefineNotePanel.css';
-import { useEffect, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
@@ -12,30 +11,9 @@ import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { errorMessage } from '../../api/problems';
 import type { NoteFormat } from '../../api/generated';
-import type { Props, State } from './RefineNotePanel.types';
+import type { Props } from './RefineNotePanel.types';
 
-export function RefineNotePanel({ source, refine, onAccept, onClose }: Props) {
-  const [format, setFormat] = useState<NoteFormat>('prose');
-  const [state, setState] = useState<State>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let current = true;
-    setState({ status: 'loading' });
-    refine(source, format).then(
-      (text) => current && setState({ status: 'ready', text }),
-      (err: unknown) =>
-        current &&
-        setState({
-          status: 'error',
-          message: errorMessage(err, 'The notes could not be refined.'),
-        }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [source, format, refine, attempt]);
-
+export function RefineNotePanel({ refine, onAccept, onClose }: Props) {
   return (
     <Paper variant="outlined" className="refine-note-panel" data-testid="refine-note-panel">
       <Stack direction="row" className="head">
@@ -46,8 +24,8 @@ export function RefineNotePanel({ source, refine, onAccept, onClose }: Props) {
         <ToggleButtonGroup
           exclusive
           size="small"
-          value={format}
-          onChange={(_, value: NoteFormat | null) => value && setFormat(value)}
+          value={refine.format}
+          onChange={(_, value: NoteFormat | null) => value && refine.reformat(value)}
           aria-label="Note format"
         >
           <ToggleButton value="prose" data-testid="refine-format-prose">
@@ -58,30 +36,30 @@ export function RefineNotePanel({ source, refine, onAccept, onClose }: Props) {
           </ToggleButton>
         </ToggleButtonGroup>
       </Stack>
-      {state.status === 'loading' && (
+      {refine.pending && (
         <Stack className="loading" data-testid="refine-loading">
           <Skeleton variant="text" />
           <Skeleton variant="text" />
           <Skeleton variant="text" width="60%" />
         </Stack>
       )}
-      {state.status === 'error' && (
+      {refine.error !== null && (
         <Alert
           severity="error"
           action={
-            <Button color="inherit" size="small" onClick={() => setAttempt((n) => n + 1)}>
+            <Button color="inherit" size="small" onClick={refine.retry}>
               Retry
             </Button>
           }
           data-testid="refine-error"
         >
-          {state.message}
+          {errorMessage(refine.error, 'The notes could not be refined.')}
         </Alert>
       )}
-      {state.status === 'ready' && (
+      {refine.ready && (
         <TextField
-          value={state.text}
-          onChange={(event) => setState({ status: 'ready', text: event.target.value })}
+          value={refine.text}
+          onChange={(event) => refine.edit(event.target.value)}
           multiline
           minRows={3}
           fullWidth
@@ -95,8 +73,8 @@ export function RefineNotePanel({ source, refine, onAccept, onClose }: Props) {
         </Button>
         <Button
           variant="contained"
-          disabled={state.status !== 'ready' || !state.text.trim()}
-          onClick={() => state.status === 'ready' && onAccept(state.text.trim())}
+          disabled={!refine.ready || !refine.text.trim()}
+          onClick={() => onAccept(refine.text.trim())}
           data-testid="refine-accept"
         >
           Use refined

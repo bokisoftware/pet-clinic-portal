@@ -8,7 +8,7 @@ import { ErrorState } from '../../../../components/ErrorState';
 import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { SaveBar } from '../../../../components/SaveBar';
-import { AccountPasswordSection } from './AccountPasswordSection';
+import { PasswordSection } from '../../../../components/PasswordSection';
 import { AccountProfileSection } from './AccountProfileSection';
 import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
 import { useQuery } from '@tanstack/react-query';
@@ -32,7 +32,7 @@ export function AccountPage() {
             {user && (
               <RegionalSection preferences={user.preferences} defaultTimeZone={clinicTimeZone ?? 'UTC'} />
             )}
-            {!user?.demo && <AccountPasswordSection />}
+            {!user?.demo && <PasswordSection />}
             <TutorialSection portal="owner" />
           </Stack>
         </SaveBar>

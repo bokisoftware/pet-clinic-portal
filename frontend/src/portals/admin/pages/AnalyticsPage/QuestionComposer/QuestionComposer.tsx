@@ -11,14 +11,14 @@ import { EXAMPLES } from './QuestionComposer.constants';
 export function QuestionComposer({ busy, onAsk }: Props) {
   const [question, setQuestion] = useState('');
 
-  async function submit(text: string) {
-    if (await onAsk(text)) setQuestion('');
+  function submit(text: string) {
+    onAsk(text, () => setQuestion(''));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      void submit(question);
+      submit(question);
     }
   }
 
@@ -28,7 +28,7 @@ export function QuestionComposer({ busy, onAsk }: Props) {
         className="row"
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
-          void submit(question);
+          submit(question);
         }}
       >
         <TextField
@@ -67,7 +67,7 @@ export function QuestionComposer({ busy, onAsk }: Props) {
             size="small"
             variant="outlined"
             disabled={busy}
-            onClick={() => void submit(example)}
+            onClick={() => submit(example)}
             data-testid="analytics-suggestion"
           />
         ))}

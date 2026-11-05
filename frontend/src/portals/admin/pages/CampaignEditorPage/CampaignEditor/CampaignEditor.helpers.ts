@@ -26,9 +26,3 @@ export function audienceQuery(clinicId: string, audience: AudienceFilter): Previ
     query.upcomingAppointment = audience.upcomingAppointment;
   return query;
 }
-
-export function noticeOf(state: unknown): string | null {
-  return typeof state === 'object' && state !== null && 'notice' in state && typeof state.notice === 'string'
-    ? state.notice
-    : null;
-}

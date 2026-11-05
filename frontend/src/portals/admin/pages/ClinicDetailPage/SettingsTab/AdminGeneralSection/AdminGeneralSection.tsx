@@ -1,14 +1,12 @@
 import './AdminGeneralSection.css';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/problems';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
-import { useSaveBarSection } from '../../../../../../lib/saveBar';
-import { generalValuesOf, isGeneralField, toGeneralInput } from './general';
+import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
+import { generalValuesOf, toGeneralInput } from './general';
 import type { GeneralValues } from './general.types';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
@@ -20,36 +18,15 @@ import { TIME_ZONES } from './AdminGeneralSection.constants';
 export function AdminGeneralSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());
   const form = useForm<GeneralValues>({
-    defaultValues: generalValuesOf(clinic),
+    values: generalValuesOf(clinic),
+    resetOptions: { keepDirtyValues: true },
     resolver: bodyResolver(zUpdateClinicBody, toGeneralInput),
   });
-  const { isDirty } = form.formState;
   const rootError = form.formState.errors.root?.message;
 
-  useEffect(() => {
-    if (!form.formState.isDirty) form.reset(generalValuesOf(clinic));
-  }, [clinic, form]);
-
-  async function save(): Promise<boolean> {
-    let saved = false;
-    await form.handleSubmit(async (values) => {
-      try {
-        await update.mutateAsync({ path: { id: clinic.id }, body: toGeneralInput(values) });
-        form.reset(values);
-        saved = true;
-      } catch (err) {
-        const details = fieldErrorsOf(err);
-        for (const d of details) if (isGeneralField(d.path)) form.setError(d.path, { message: d.message });
-        if (!details.some((d) => isGeneralField(d.path)))
-          form.setError('root', {
-            message: errorMessage(err, SAVE_FAILED),
-          });
-      }
-    })();
-    return saved;
-  }
-
-  useSaveBarSection('general', { dirty: isDirty, save, discard: () => form.reset() });
+  useSaveBarForm('general', form, async (values) => {
+    await update.mutateAsync({ path: { id: clinic.id }, body: toGeneralInput(values) });
+  });
 
   const text = (name: TextFieldName, label: string, testId: string) => (
     <Controller

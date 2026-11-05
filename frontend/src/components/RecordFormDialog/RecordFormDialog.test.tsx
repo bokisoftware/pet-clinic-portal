@@ -1,7 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
-import { problemBody } from '../../test-utils/problems';
+import { HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CreateRecordBody } from '../../api/generated';
+import { handleCreateRecord, handleRefineNotes } from '../../api/generated/msw.gen';
+import { server } from '../../test-utils/msw';
+import { problem } from '../../test-utils/problems';
+import { petRecord } from '../../test-utils/records';
 import { renderWithProviders } from '../../test-utils/render';
 import { RecordFormDialog } from '.';
 import { toRecordInput } from './RecordFormDialog.helpers';
@@ -38,7 +43,25 @@ const base: RecordFormValues = {
   severity: 'moderate',
 };
 
+const PET_ID = '66666666-6666-4666-8666-666666666666';
+
 describe('RecordFormDialog', { timeout: 20000 }, () => {
+  let saved: CreateRecordBody[] = [];
+
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    saved = [];
+    server.use(
+      handleCreateRecord(async ({ request }) => {
+        saved.push(await request.json());
+        return HttpResponse.json(petRecord({ kind: 'note', data: { text: 'saved' } }), { status: 201 });
+      }),
+      handleRefineNotes({ body: { refined: 'Bright, alert and responsive. Eating well.' } }),
+    );
+  });
+  afterEach(() => server.resetHandlers());
+
   it('maps lab, imaging, procedure and allergy values to their payloads', () => {
     expect(
       toRecordInput({
@@ -81,14 +104,12 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   });
 
   it('refines a note with AI and saves the refined text', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const onRefine = vi.fn(async () => 'Bright, alert and responsive. Eating well.');
     renderWithProviders(
       <RecordFormDialog
         open
         kinds={['note', 'imaging', 'procedure']}
-        onSubmit={onSubmit}
-        onRefine={onRefine}
+        petId={PET_ID}
+        canRefine
         onClose={() => undefined}
       />,
     );
@@ -100,8 +121,8 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
     await user.click(screen.getByTestId('refine-accept'));
     expect(screen.getByTestId('record-note-input')).toHaveValue('Bright, alert and responsive. Eating well.');
     await user.click(screen.getByTestId('save-record-button'));
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0]).toMatchObject({
       data: { text: 'Bright, alert and responsive. Eating well.' },
     });
     await user.selectOptions(screen.getByTestId('record-kind-select'), 'imaging');
@@ -114,17 +135,16 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   });
 
   it('records a lab result with its flag through the form', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderWithProviders(
-      <RecordFormDialog open kinds={['lab', 'allergy']} onSubmit={onSubmit} onClose={() => undefined} />,
+      <RecordFormDialog open kinds={['lab', 'allergy']} petId={PET_ID} onClose={() => undefined} />,
     );
     const user = userEvent.setup();
     await user.type(screen.getByTestId('record-lab-test-input'), 'Glucose');
     await user.type(screen.getByTestId('record-lab-result-input'), '180');
     await user.selectOptions(screen.getByTestId('record-lab-flag-select'), 'high');
     await user.click(screen.getByTestId('save-record-button'));
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0]).toMatchObject({
       kind: 'lab',
       data: { test: 'Glucose', result: '180', flag: 'high' },
     });
@@ -166,7 +186,7 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   });
 
   it('offers only the kinds it is given and starts on the first', () => {
-    renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} onSubmit={vi.fn()} onClose={vi.fn()} />);
+    renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} petId={PET_ID} onClose={vi.fn()} />);
     const options = [...screen.getByTestId('record-kind-select').querySelectorAll('option')].map(
       (option) => option.value,
     );
@@ -175,23 +195,19 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   });
 
   it('validates before submitting and switches fields with the kind', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
-    renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} onSubmit={onSubmit} onClose={vi.fn()} />);
+    renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} petId={PET_ID} onClose={vi.fn()} />);
     await userEvent.click(screen.getByTestId('save-record-button'));
     expect(await screen.findByText('Required')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByTestId('record-kind-select'), 'note');
     await userEvent.type(screen.getByTestId('record-note-input'), 'Ate well');
     await userEvent.click(screen.getByTestId('save-record-button'));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ kind: 'note', data: { text: 'Ate well' } }),
-      ),
+      expect(saved).toContainEqual(expect.objectContaining({ kind: 'note', data: { text: 'Ate well' } })),
     );
   });
 
   it('adds and removes visit medication rows', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
-    renderWithProviders(<RecordFormDialog open kinds={VET_KINDS} onSubmit={onSubmit} onClose={vi.fn()} />);
+    renderWithProviders(<RecordFormDialog open kinds={VET_KINDS} petId={PET_ID} onClose={vi.fn()} />);
     await userEvent.selectOptions(screen.getByTestId('record-kind-select'), 'visit');
     await userEvent.type(screen.getByTestId('record-diagnosis-input'), 'Otitis externa');
     await userEvent.click(screen.getByTestId('add-medication-button'));
@@ -203,7 +219,7 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
     await userEvent.type(screen.getByTestId('visit-medication-days-input'), '7');
     await userEvent.click(screen.getByTestId('save-record-button'));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(
+      expect(saved).toContainEqual(
         expect.objectContaining({
           kind: 'visit',
           data: expect.objectContaining({
@@ -215,29 +231,26 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   });
 
   it('shows API field errors on the matching field', async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValue(
-        problemBody(400, 'bad', [{ path: 'occurredAt', message: 'Cannot be in the future' }]),
-      );
-    renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} onSubmit={onSubmit} onClose={vi.fn()} />);
+    server.use(
+      handleCreateRecord(() =>
+        problem(400, 'bad', [{ path: 'occurredAt', message: 'Cannot be in the future' }]),
+      ),
+    );
+    renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} petId={PET_ID} onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('record-kg-input'), '30');
     await userEvent.click(screen.getByTestId('save-record-button'));
     expect(await screen.findByText('Cannot be in the future')).toBeInTheDocument();
   });
 
   it('submits a medication with its days and closes', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
-    renderWithProviders(
-      <RecordFormDialog open kinds={['medication']} onSubmit={onSubmit} onClose={onClose} />,
-    );
+    renderWithProviders(<RecordFormDialog open kinds={['medication']} petId={PET_ID} onClose={onClose} />);
     await userEvent.type(screen.getByTestId('record-medication-name-input'), 'Drops');
     await userEvent.type(screen.getByTestId('record-dosage-input'), '2/day');
     await userEvent.type(screen.getByTestId('record-duration-input'), '5');
     await userEvent.click(screen.getByTestId('save-record-button'));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(
+      expect(saved).toContainEqual(
         expect.objectContaining({
           kind: 'medication',
           data: { name: 'Drops', dosage: '2/day', durationDays: 5 },
@@ -248,10 +261,10 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   });
 
   it('puts server field errors on the matching field', async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValue(problemBody(400, 'Invalid', [{ path: 'data.text', message: 'Too long' }]));
-    renderWithProviders(<RecordFormDialog open kinds={['note']} onSubmit={onSubmit} onClose={vi.fn()} />);
+    server.use(
+      handleCreateRecord(() => problem(400, 'Invalid', [{ path: 'data.text', message: 'Too long' }])),
+    );
+    renderWithProviders(<RecordFormDialog open kinds={['note']} petId={PET_ID} onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('record-note-input'), 'Itchy');
     await userEvent.click(screen.getByTestId('save-record-button'));
     expect(await screen.findByText('Too long')).toBeInTheDocument();
@@ -259,11 +272,11 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
   });
 
   it('shows the API message without details and a generic one for unmapped details', async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValueOnce(problemBody(403, 'Pet is archived'))
-      .mockRejectedValueOnce(problemBody(400, 'Invalid', [{ path: 'data.medications.0', message: 'Bad' }]));
-    renderWithProviders(<RecordFormDialog open kinds={['note']} onSubmit={onSubmit} onClose={vi.fn()} />);
+    server.use(
+      handleCreateRecord(() => problem(403, 'Pet is archived'), { once: true }),
+      handleCreateRecord(() => problem(400, 'Invalid', [{ path: 'data.medications.0', message: 'Bad' }])),
+    );
+    renderWithProviders(<RecordFormDialog open kinds={['note']} petId={PET_ID} onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('record-note-input'), 'Itchy');
     await userEvent.click(screen.getByTestId('save-record-button'));
     expect(await screen.findByTestId('record-form-error')).toHaveTextContent('Pet is archived');

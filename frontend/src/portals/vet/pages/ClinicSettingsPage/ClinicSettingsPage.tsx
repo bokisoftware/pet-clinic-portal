@@ -12,7 +12,7 @@ import { PageHeader } from '../../../../components/PageHeader';
 import { SaveBar } from '../../../../components/SaveBar';
 import { GeneralSection } from './GeneralSection';
 import { HoursSection } from './HoursSection';
-import { PasswordSection } from './PasswordSection';
+import { PasswordSection } from '../../../../components/PasswordSection';
 import { TutorialSection } from '../../../../components/TutorialSection';
 import { RegionalSection } from '../../../../components/RegionalSection';
 import { PricesSection } from './PricesSection';

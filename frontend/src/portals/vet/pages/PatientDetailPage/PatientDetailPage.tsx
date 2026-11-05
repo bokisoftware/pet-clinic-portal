@@ -1,5 +1,5 @@
 import './PatientDetailPage.css';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -19,7 +19,7 @@ import MoreIcon from '@mui/icons-material/MoreVert';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import { useNavigate, useParams } from 'react-router';
 import { formatCalendarDate } from '../../../../lib/format';
-import { type NoteFormat, type Patient, refineNotes } from '../../../../api/generated';
+import type { Patient } from '../../../../api/generated';
 import { ErrorState } from '../../../../components/ErrorState';
 import { FileGallery } from '../../../../components/FileGallery';
 import { LoadingState } from '../../../../components/LoadingState';
@@ -43,9 +43,8 @@ import { VET_RECORD_KINDS } from '../../lib/patientRecords';
 import { RecordImportSheet } from './RecordImportSheet';
 import { usePhone } from '../../../../lib/usePhone';
 import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
-  createRecordMutation,
   getPatientOptions,
   listAppointmentsOptions,
   listPetRecordsOptions,
@@ -95,21 +94,15 @@ export function PatientDetailPage() {
     enabled: petId !== '',
     select: newestFirst,
   });
-  const createRecord = useMutation(createRecordMutation());
   const timeZone = useClinicTimeZone();
   const tab = useTab(TABS);
   const adding = useSheet();
-  const [importing, setImporting] = useState(false);
+  const importing = useSheet();
   const booking = useSheet();
   const [inviting, setInviting] = useState(false);
   const messaging = useSheet();
   const navigate = useNavigate();
   const phone = usePhone();
-  const refineNote = useCallback(
-    async (notes: string, format: NoteFormat) =>
-      (await refineNotes({ path: { id: petId }, body: { notes, format } })).data.refined,
-    [petId],
-  );
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -190,7 +183,7 @@ export function PatientDetailPage() {
             <MenuItem
               onClick={() => {
                 setMenuAnchor(null);
-                setImporting(true);
+                importing.show();
               }}
               data-testid="import-records-button"
             >
@@ -263,19 +256,18 @@ export function PatientDetailPage() {
           {tab === 'files' && <FileGallery scope={{ petId }} canDelete={() => true} />}
           <RecordFormDialog
             kinds={VET_RECORD_KINDS}
-            onRefine={refineNote}
+            canRefine
             species={patient.data.pet.species}
             key={adding.key}
             open={adding.open}
+            petId={petId}
             onClose={adding.hide}
-            onSubmit={async (body) => {
-              await createRecord.mutateAsync({ path, body });
-            }}
           />
           <RecordImportSheet
-            open={importing}
+            key={importing.key}
+            open={importing.open}
             petId={petId}
-            onClose={() => setImporting(false)}
+            onClose={importing.hide}
             onImported={(count) => setNotice(count === 1 ? '1 record added' : `${count} records added`)}
           />
           <VetBookingDialog

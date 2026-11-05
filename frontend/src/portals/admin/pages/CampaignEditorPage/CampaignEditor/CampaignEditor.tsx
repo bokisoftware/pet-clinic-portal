@@ -64,7 +64,8 @@ import { RecipientsCard } from '../RecipientsCard';
 import { SendPanel } from '../SendPanel';
 import type { SendMode } from '../SendPanel/SendPanel.types';
 import { AUDIENCE_FIELDS, AUDIENCE_SYNC_MS, EVERYONE_KEY } from './CampaignEditor.constants';
-import { audienceQuery, noticeOf, sendMessage, testNotice } from './CampaignEditor.helpers';
+import { audienceQuery, sendMessage, testNotice } from './CampaignEditor.helpers';
+import { noticeOf } from '../../../../../lib/navigationNotice';
 import type { Props, TextFieldName } from './CampaignEditor.types';
 
 export function CampaignEditor({ campaign: data }: Props) {

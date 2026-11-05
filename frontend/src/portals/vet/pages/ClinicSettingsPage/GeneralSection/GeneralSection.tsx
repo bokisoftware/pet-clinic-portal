@@ -1,5 +1,5 @@
 import './GeneralSection.css';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -18,7 +18,8 @@ import { toValues, changedFields } from './GeneralSection.helpers';
 
 export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({
-    defaultValues: toValues(clinic),
+    values: toValues(clinic),
+    resetOptions: { keepDirtyValues: true },
     resolver: bodyResolver(zUpdateClinicBody, (values) => ({
       name: values.name.trim(),
       address: values.address.trim(),
@@ -29,10 +30,6 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   const [copied, setCopied] = useState(false);
   const slug = form.watch('slug');
   const portalUrl = `${window.location.origin}/portal/${clinic.slug}`;
-
-  useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toValues(clinic));
-  }, [clinic, form]);
 
   useSaveBarForm('general', form, async (values) => {
     const patch = changedFields(toValues(clinic), values);

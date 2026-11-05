@@ -1,5 +1,4 @@
 import './HoursSection.css';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
@@ -13,11 +12,10 @@ import { WEEK } from './HoursSection.constants';
 import { toHoursValues, toOpeningHours } from './HoursSection.helpers';
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
-  const form = useForm<Values>({ defaultValues: toHoursValues(clinic.openingHours) });
-
-  useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toHoursValues(clinic.openingHours));
-  }, [clinic, form]);
+  const form = useForm<Values>({
+    values: toHoursValues(clinic.openingHours),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   useSaveBarForm('hours', form, async (values) => onSave({ openingHours: toOpeningHours(values) }));
 

@@ -1,5 +1,5 @@
 import './LetterheadSection.css';
-import { useEffect, useRef, type ChangeEvent } from 'react';
+import { useRef, type ChangeEvent } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -33,14 +33,10 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     meta: MANUAL_REFRESH,
     select: toObjectUrl,
   });
-  const form = useForm<Values>({ defaultValues: toValues(letterhead) });
+  const form = useForm<Values>({ values: toValues(letterhead), resetOptions: { keepDirtyValues: true } });
   const input = useRef<HTMLInputElement | null>(null);
   const accent = form.watch('accentColor');
   const swatch = cssVars({ '--accent': HEX.test(accent) ? accent : '#1f6b62' });
-
-  useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toValues(letterhead));
-  }, [letterhead, form]);
 
   useSaveBarForm('letterhead', form, async (values) => {
     await save.mutateAsync({

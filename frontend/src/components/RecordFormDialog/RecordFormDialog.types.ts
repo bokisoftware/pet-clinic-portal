@@ -1,7 +1,5 @@
 import type { Control } from 'react-hook-form';
 import {
-  type CreateRecordBody,
-  type NoteFormat,
   type PetSpecies,
   type RecordKind,
   type AllergySeverity,
@@ -51,10 +49,10 @@ export type ChoiceOption = { value: string; label: string };
 
 export type Props = {
   open: boolean;
+  petId: string;
   kinds: readonly RecordKind[];
-  onSubmit: (body: CreateRecordBody) => Promise<void>;
   onClose: () => void;
-  onRefine?: ((notes: string, format: NoteFormat) => Promise<string>) | undefined;
+  canRefine?: boolean | undefined;
   species?: PetSpecies | undefined;
 };
 

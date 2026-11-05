@@ -1,5 +1,5 @@
 import './RegionalSection.css';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -17,13 +17,9 @@ import { toValues } from './RegionalSection.helpers';
 
 export function RegionalSection({ preferences, defaultTimeZone }: Props) {
   const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });
-  const form = useForm<Values>({ defaultValues: toValues(preferences) });
+  const form = useForm<Values>({ values: toValues(preferences), resetOptions: { keepDirtyValues: true } });
   const zoneOptions = useMemo(() => ['', ...TIME_ZONES], []);
   const showsTimeZone = defaultTimeZone !== undefined;
-
-  useEffect(() => {
-    if (!form.formState.isDirty) form.reset(toValues(preferences));
-  }, [preferences, form]);
 
   useSaveBarForm('regional', form, async (values) => {
     await update.mutateAsync({

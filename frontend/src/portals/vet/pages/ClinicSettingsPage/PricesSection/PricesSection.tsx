@@ -1,5 +1,4 @@
 import './PricesSection.css';
-import { useEffect } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -24,12 +23,12 @@ import { toRows, toItems } from './PricesSection.helpers';
 export function PricesSection({ canEdit }: Props) {
   const list = useQuery(getPriceListOptions());
   const replace = useMutation(replacePriceListMutation());
-  const form = useForm<Values>({ defaultValues: { items: [] } });
+  const form = useForm<Values>({
+    defaultValues: { items: [] },
+    ...(list.data ? { values: toRows(list.data) } : {}),
+    resetOptions: { keepDirtyValues: true },
+  });
   const rows = useFieldArray({ control: form.control, name: 'items' });
-
-  useEffect(() => {
-    if (list.data && !form.formState.isDirty) form.reset(toRows(list.data));
-  }, [list.data, form]);
 
   useSaveBarForm('prices', form, async (values) => {
     await replace.mutateAsync({ body: { items: toItems(values) } });

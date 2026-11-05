@@ -1,5 +1,4 @@
 import './AdminHoursSection.css';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import List from '@mui/material/List';
@@ -8,10 +7,9 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../../api/problems';
 import { toOpeningHours } from '../../../../../../components/ClinicFormDialog/ClinicFormDialog.helpers';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
-import { useSaveBarSection } from '../../../../../../lib/saveBar';
+import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { HoursValues, Props } from './AdminHoursSection.types';
@@ -20,34 +18,21 @@ import { hoursOf } from './AdminHoursSection.helpers';
 
 export function AdminHoursSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());
-  const form = useForm<HoursValues>({ defaultValues: hoursOf(clinic) });
-  const { isDirty } = form.formState;
+  const form = useForm<HoursValues>({ values: hoursOf(clinic), resetOptions: { keepDirtyValues: true } });
   const rootError = form.formState.errors.root?.message;
   const hours = form.watch('hours');
 
-  useEffect(() => {
-    if (!form.formState.isDirty) form.reset(hoursOf(clinic));
-  }, [clinic, form]);
-
-  async function save(): Promise<boolean> {
-    let saved = false;
-    await form.handleSubmit(async (values) => {
-      try {
-        await update.mutateAsync({
-          path: { id: clinic.id },
-          body: { openingHours: toOpeningHours(values.hours) },
-        });
-        form.reset(values);
-        saved = true;
-      } catch (err) {
-        const detail = fieldErrorsOf(err)[0];
-        form.setError('root', { message: detail?.message ?? errorMessage(err, SAVE_FAILED) });
-      }
-    })();
-    return saved;
-  }
-
-  useSaveBarSection('hours', { dirty: isDirty, save, discard: () => form.reset() });
+  useSaveBarForm(
+    'hours',
+    form,
+    async (values) => {
+      await update.mutateAsync({
+        path: { id: clinic.id },
+        body: { openingHours: toOpeningHours(values.hours) },
+      });
+    },
+    (path) => (path.startsWith('openingHours') ? 'root' : undefined),
+  );
 
   return (
     <SettingsSection id="hours" title="Opening hours">
