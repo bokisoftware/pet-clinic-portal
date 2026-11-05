@@ -1,5 +1,4 @@
 import './PatientsPage.css';
-import { useState } from 'react';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
@@ -22,6 +21,7 @@ import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { SPECIES } from '../../../../lib/petForm';
 import { patientHref } from './PatientsPage.helpers';
+import { useSheet } from '../../../../lib/useSheet';
 
 const columns: Column<Patient>[] = [
   {
@@ -93,7 +93,7 @@ export function PatientsPage() {
   const species = params.get('species') ?? '';
   const patients = useQuery(listPatientsOptions({ query: { includeArchived: false } }));
   const navigate = useNavigate();
-  const [adding, setAdding] = useState(false);
+  const adding = useSheet();
   const rows = (patients.data ?? []).filter((row) => !species || row.pet.species === species);
 
   function setSpecies(value: string) {
@@ -112,7 +112,7 @@ export function PatientsPage() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() => setAdding(true)}
+            onClick={adding.show}
             data-testid="add-patient-button"
           >
             Add patient
@@ -120,8 +120,9 @@ export function PatientsPage() {
         }
       />
       <PatientFormDialog
-        open={adding}
-        onClose={() => setAdding(false)}
+        key={adding.key}
+        open={adding.open}
+        onClose={adding.hide}
         onCreated={(patient) => void navigate(patientHref(patient))}
       />
       {patients.isPending && <LoadingState label="Loading patients" />}

@@ -119,6 +119,11 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
     },
   ];
 
+  function closeLeaving() {
+    setLeaving(null);
+    deactivate.reset();
+  }
+
   return (
     <SettingsSection
       id="team"
@@ -197,10 +202,13 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         title={`Deactivate ${leaving?.displayName ?? ''}?`}
         message="Their open appointments are cancelled and they can no longer log in."
         confirmLabel="Deactivate"
-        onConfirm={async () => {
-          if (leaving) await deactivate.mutateAsync({ path: { id: clinicId, userId: leaving.id } });
+        busy={deactivate.isPending}
+        error={deactivate.error}
+        onConfirm={() => {
+          if (leaving)
+            deactivate.mutate({ path: { id: clinicId, userId: leaving.id } }, { onSuccess: closeLeaving });
         }}
-        onClose={() => setLeaving(null)}
+        onClose={closeLeaving}
       />
     </SettingsSection>
   );

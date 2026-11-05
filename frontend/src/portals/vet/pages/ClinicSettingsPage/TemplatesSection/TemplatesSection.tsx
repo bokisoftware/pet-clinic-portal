@@ -26,12 +26,18 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './TemplatesSection.types';
 import { KIND_LABEL } from './TemplatesSection.constants';
+import { useSheetFor } from '../../../../../lib/useSheet';
 
 export function TemplatesSection({ clinicId, canEdit }: Props) {
   const templates = useQuery(listTemplatesOptions({ path: { clinic_id: clinicId } }));
   const remove = useMutation(deleteTemplateMutation());
-  const [editing, setEditing] = useState<TemplateResponse | null | 'new'>(null);
+  const editing = useSheetFor<TemplateResponse | 'new'>();
   const [deleting, setDeleting] = useState<TemplateResponse | null>(null);
+
+  function closeDelete() {
+    setDeleting(null);
+    remove.reset();
+  }
 
   return (
     <SettingsSection
@@ -40,7 +46,11 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
       className="templates-section"
       actions={
         canEdit && (
-          <Button startIcon={<AddIcon />} onClick={() => setEditing('new')} data-testid="new-template-button">
+          <Button
+            startIcon={<AddIcon />}
+            onClick={() => editing.show('new')}
+            data-testid="new-template-button"
+          >
             New template
           </Button>
         )
@@ -82,7 +92,7 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
                     <Tooltip title="Edit">
                       <IconButton
                         aria-label={`Edit ${template.name}`}
-                        onClick={() => setEditing(template)}
+                        onClick={() => editing.show(template)}
                         data-testid="edit-template-button"
                       >
                         <EditIcon fontSize="small" />
@@ -105,20 +115,22 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
         </List>
       )}
       <TemplateSheet
-        open={editing !== null}
+        key={editing.key}
+        open={editing.open}
         clinicId={clinicId}
-        template={editing === 'new' ? null : editing}
-        onClose={() => setEditing(null)}
+        template={editing.value === 'new' ? null : editing.value}
+        onClose={editing.hide}
       />
       <ConfirmDialog
         open={deleting !== null}
         title={`Delete ${deleting?.name ?? ''}?`}
         confirmLabel="Delete"
-        onConfirm={async () => {
-          if (deleting) await remove.mutateAsync({ path: { template_id: deleting.id } });
-          setDeleting(null);
+        busy={remove.isPending}
+        error={remove.error}
+        onConfirm={() => {
+          if (deleting) remove.mutate({ path: { template_id: deleting.id } }, { onSuccess: closeDelete });
         }}
-        onClose={() => setDeleting(null)}
+        onClose={closeDelete}
       />
     </SettingsSection>
   );

@@ -8,4 +8,4 @@ export type Props = {
   onBooked: (appointment: Appointment) => void;
 };
 
-export type Errors = Partial<Record<'patient' | 'slot' | 'reason' | 'root', string | undefined>>;
+export type Errors = Partial<Record<'patient' | 'slot' | 'reason', string | undefined>>;

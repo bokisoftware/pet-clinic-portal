@@ -1,5 +1,5 @@
 import './AdministratorsPage.css';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -46,17 +46,17 @@ export function AdministratorsPage() {
   const rootError = form.formState.errors.root?.message;
   const clinicName = new Map((clinics.data ?? []).map((clinic) => [clinic.id, clinic.name]));
 
-  useEffect(() => {
-    if (adding) form.reset({ email: '' });
-  }, [adding, form]);
+  function startAdding() {
+    form.reset({ email: '' });
+    grant.reset();
+    setAdding(true);
+  }
 
-  async function submit(values: GrantValues) {
-    try {
-      await grant.mutateAsync({ body: { email: values.email.trim() } });
-      setAdding(false);
-    } catch (err) {
-      applyServerErrors(form, err);
-    }
+  function submit(values: GrantValues) {
+    grant.mutate(
+      { body: { email: values.email.trim() } },
+      { onSuccess: () => setAdding(false), onError: (error) => applyServerErrors(form, error) },
+    );
   }
 
   const removeButton = (row: Administrator) =>
@@ -100,6 +100,11 @@ export function AdministratorsPage() {
     { key: 'actions', header: '', align: 'right', render: removeButton },
   ];
 
+  function closeRemove() {
+    setRemoving(null);
+    revoke.reset();
+  }
+
   return (
     <section className="administrators-page" data-testid="administrators-page">
       <PageHeader
@@ -108,7 +113,7 @@ export function AdministratorsPage() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() => setAdding(true)}
+            onClick={startAdding}
             data-testid="grant-admin-button"
           >
             Add administrator
@@ -159,7 +164,7 @@ export function AdministratorsPage() {
         title="Add administrator"
         onSubmit={form.handleSubmit(submit)}
         submitLabel="Add"
-        submitting={form.formState.isSubmitting}
+        submitting={grant.isPending}
         submitTestId="save-admin-button"
         testId="grant-admin-sheet"
       >
@@ -188,11 +193,12 @@ export function AdministratorsPage() {
         open={removing !== null}
         title={`Remove admin access from ${removing?.displayName ?? ''}?`}
         confirmLabel="Remove"
-        onConfirm={async () => {
-          if (removing) await revoke.mutateAsync({ path: { id: removing.id } });
-          setRemoving(null);
+        busy={revoke.isPending}
+        error={revoke.error}
+        onConfirm={() => {
+          if (removing) revoke.mutate({ path: { id: removing.id } }, { onSuccess: closeRemove });
         }}
-        onClose={() => setRemoving(null)}
+        onClose={closeRemove}
       />
     </section>
   );

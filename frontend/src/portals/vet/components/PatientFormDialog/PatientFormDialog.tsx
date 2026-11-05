@@ -1,12 +1,12 @@
 import './PatientFormDialog.css';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { errorMessage, SAVE_FAILED } from '../../../../api/problems';
+import { SAVE_FAILED } from '../../../../api/problems';
 import type { AddClientBody } from '../../../../api/generated';
 import { PetFields } from '../../../../components/PetFields';
 import { FormSheet } from '../../../../components/FormSheet';
@@ -22,7 +22,7 @@ import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/zod.gen';
 import type { Props, ClientOption } from './PatientFormDialog.types';
 import { EMPTY_CLIENT, CLIENT_FIELDS, filterClients } from './PatientFormDialog.constants';
-import { isNew, applyFieldErrors } from './PatientFormDialog.helpers';
+import { isNew, applyFieldErrors, unplacedMessage } from './PatientFormDialog.helpers';
 
 export function PatientFormDialog({ open, onClose, onCreated }: Props) {
   const clients = useQuery({ ...listClientsOptions(), enabled: open });
@@ -38,50 +38,41 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
   });
   const [client, setClient] = useState<ClientOption | null>(null);
   const [clientError, setClientError] = useState<string | undefined>();
-  const [rootError, setRootError] = useState<string | undefined>();
-  const [submitting, setSubmitting] = useState(false);
+  const rootError =
+    unplacedMessage(createClient.error, clientForm, 'The client could not be added. Try again.') ??
+    unplacedMessage(createPatient.error, petForm, SAVE_FAILED);
 
-  useEffect(() => {
-    if (!open) return;
-    petForm.reset(petFormValues());
-    clientForm.reset(EMPTY_CLIENT);
-    setClient(null);
-    setClientError(undefined);
-    setRootError(undefined);
-  }, [open, petForm, clientForm]);
-
-  async function ownerIdFor(option: ClientOption): Promise<string | undefined> {
-    if (!isNew(option)) return option.id;
-    try {
-      const created = await createClient.mutateAsync({ body: clientForm.getValues() });
-      setClient(created);
-      return created.id;
-    } catch (err) {
-      if (!applyFieldErrors(clientForm, err))
-        setRootError(errorMessage(err, 'The client could not be added. Try again.'));
-      return undefined;
-    }
+  function createPet(ownerId: string) {
+    createPatient.mutate(
+      { body: { ownerId, ...toPetInput(petForm.getValues()) } },
+      { onSuccess: onCreated, onError: (error) => applyFieldErrors(petForm, error) },
+    );
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setRootError(undefined);
     setClientError(client ? undefined : 'Choose a client or add a new one');
     const [petValid, clientValid] = await Promise.all([
       petForm.trigger(),
       isNew(client) ? clientForm.trigger() : Promise.resolve(client !== null),
     ]);
     if (!petValid || !clientValid || !client) return;
-    setSubmitting(true);
-    try {
-      const ownerId = await ownerIdFor(client);
-      if (!ownerId) return;
-      onCreated(await createPatient.mutateAsync({ body: { ownerId, ...toPetInput(petForm.getValues()) } }));
-    } catch (err) {
-      if (!applyFieldErrors(petForm, err)) setRootError(errorMessage(err, SAVE_FAILED));
-    } finally {
-      setSubmitting(false);
+    createClient.reset();
+    createPatient.reset();
+    if (!isNew(client)) {
+      createPet(client.id);
+      return;
     }
+    createClient.mutate(
+      { body: clientForm.getValues() },
+      {
+        onSuccess: (created) => {
+          setClient(created);
+          createPet(created.id);
+        },
+        onError: (error) => applyFieldErrors(clientForm, error),
+      },
+    );
   }
 
   return (
@@ -93,7 +84,7 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
       title="Add a patient"
       onSubmit={(event) => void submit(event)}
       submitLabel="Add patient"
-      submitting={submitting}
+      submitting={createClient.isPending || createPatient.isPending}
       submitTestId="save-patient-button"
       testId="patient-form-dialog"
     >

@@ -26,9 +26,13 @@ export function InvoiceDetailPage() {
   const pay = useMutation(payInvoiceMutation());
   const [paying, setPaying] = useState(false);
 
-  async function onPay() {
-    await pay.mutateAsync({ path: { id: invoiceId }, body: { method: 'card' } });
+  function closePay() {
     setPaying(false);
+    pay.reset();
+  }
+
+  function onPay() {
+    pay.mutate({ path: { id: invoiceId }, body: { method: 'card' } }, { onSuccess: closePay });
   }
 
   const facts: ObjectFact[] = invoice.data
@@ -97,8 +101,9 @@ export function InvoiceDetailPage() {
             open={paying}
             amount={formatCents(invoice.data.totalCents, invoice.data.currency)}
             busy={pay.isPending}
+            error={pay.error}
             onPay={onPay}
-            onClose={() => setPaying(false)}
+            onClose={closePay}
           />
         </>
       )}

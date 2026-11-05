@@ -75,6 +75,11 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
     setErrors(problems);
   }
 
+  function closeDelete() {
+    setDeleting(null);
+    remove.reset();
+  }
+
   return (
     <Paper variant="outlined" component="section" className="file-gallery" data-testid={testId}>
       <Stack direction="row" className="head">
@@ -146,11 +151,12 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
         open={deleting !== null}
         title={`Delete ${deleting?.title ?? ''}?`}
         confirmLabel="Delete"
-        onConfirm={async () => {
-          if (deleting) await remove.mutateAsync({ path: { file_id: deleting.id } });
-          setDeleting(null);
+        busy={remove.isPending}
+        error={remove.error}
+        onConfirm={() => {
+          if (deleting) remove.mutate({ path: { file_id: deleting.id } }, { onSuccess: closeDelete });
         }}
-        onClose={() => setDeleting(null)}
+        onClose={closeDelete}
       />
     </Paper>
   );

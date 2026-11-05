@@ -1,5 +1,4 @@
 import './PayDialog.css';
-import { useEffect, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -10,21 +9,8 @@ import Typography from '@mui/material/Typography';
 import { errorMessage } from '../../../../../api/problems';
 import type { Props } from './PayDialog.types';
 
-export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (open) setError(null);
-  }, [open]);
-
-  async function pay() {
-    setError(null);
-    try {
-      await onPay();
-    } catch (failure) {
-      setError(errorMessage(failure, 'The payment did not go through.'));
-    }
-  }
+export function PayDialog({ open, amount, busy, error, onPay, onClose }: Props) {
+  const problem = error ? errorMessage(error, 'The payment did not go through.') : null;
 
   return (
     <Dialog
@@ -40,9 +26,9 @@ export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
         <Typography variant="body2" className="note" data-testid="pay-simulated-note">
           Payments are simulated. No card is asked for or charged; the invoice is only marked as paid.
         </Typography>
-        {error && (
+        {problem && (
           <Alert severity="error" data-testid="pay-error">
-            {error}
+            {problem}
           </Alert>
         )}
       </DialogContent>
@@ -50,12 +36,7 @@ export function PayDialog({ open, amount, busy, onPay, onClose }: Props) {
         <Button onClick={onClose} disabled={busy} data-testid="cancel-button">
           Cancel
         </Button>
-        <Button
-          variant="contained"
-          onClick={() => void pay()}
-          disabled={busy}
-          data-testid="confirm-pay-button"
-        >
+        <Button variant="contained" onClick={onPay} disabled={busy} data-testid="confirm-pay-button">
           {busy ? 'Paying' : `Simulate payment of ${amount}`}
         </Button>
       </DialogActions>

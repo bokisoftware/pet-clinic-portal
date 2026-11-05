@@ -15,10 +15,13 @@ export function PetAppointments({ pet, appointments, timeZone }: Props) {
     .filter((appointment) => appointment.petId === pet.id)
     .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
 
-  async function onConfirmCancel() {
-    if (!cancelling) return;
-    await cancel.mutateAsync({ path: { id: cancelling.id }, body: {} });
+  function closeCancel() {
     setCancelling(null);
+    cancel.reset();
+  }
+
+  function onConfirmCancel() {
+    if (cancelling) cancel.mutate({ path: { id: cancelling.id }, body: {} }, { onSuccess: closeCancel });
   }
 
   return (
@@ -40,8 +43,9 @@ export function PetAppointments({ pet, appointments, timeZone }: Props) {
         title="Cancel this appointment?"
         confirmLabel="Cancel appointment"
         busy={cancel.isPending}
+        error={cancel.error}
         onConfirm={onConfirmCancel}
-        onClose={() => setCancelling(null)}
+        onClose={closeCancel}
       />
     </Box>
   );

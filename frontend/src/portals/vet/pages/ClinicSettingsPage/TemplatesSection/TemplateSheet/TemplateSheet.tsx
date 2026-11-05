@@ -1,5 +1,4 @@
 import './TemplateSheet.css';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Checkbox from '@mui/material/Checkbox';
@@ -34,18 +33,10 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
   const kind = form.watch('kind');
   const rootError = form.formState.errors.root?.message;
 
-  useEffect(() => {
-    if (open) form.reset(toValues(template));
-  }, [open, template, form]);
-
-  async function submit(values: Values) {
-    try {
-      if (template) await update.mutateAsync({ path: { template_id: template.id }, body: toPatch(values) });
-      else await create.mutateAsync({ path: { clinic_id: clinicId }, body: toBody(values) });
-      onClose();
-    } catch (err) {
-      applyServerErrors(form, err);
-    }
+  function submit(values: Values) {
+    const callbacks = { onSuccess: onClose, onError: (error: unknown) => applyServerErrors(form, error) };
+    if (template) update.mutate({ path: { template_id: template.id }, body: toPatch(values) }, callbacks);
+    else create.mutate({ path: { clinic_id: clinicId }, body: toBody(values) }, callbacks);
   }
 
   return (
@@ -57,7 +48,7 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
       title={template ? `Edit ${template.name}` : 'New template'}
       onSubmit={form.handleSubmit(submit)}
       submitLabel="Save"
-      submitting={form.formState.isSubmitting}
+      submitting={create.isPending || update.isPending}
       submitTestId="save-template-button"
       testId="template-sheet"
     >

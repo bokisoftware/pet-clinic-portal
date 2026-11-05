@@ -113,12 +113,24 @@ export function AssistantPage() {
     }
   }
 
-  async function confirmDelete() {
-    if (!deleting) return;
-    await remove.mutateAsync({ path: { id: deleting.id } });
-    if (deleting.id === conversationId)
-      void navigate(ownerPath.assistant(clinicSlug, deleting.petId), { replace: true });
+  function closeDelete() {
     setDeleting(null);
+    remove.reset();
+  }
+
+  function confirmDelete() {
+    if (!deleting) return;
+    const removed = deleting;
+    remove.mutate(
+      { path: { id: removed.id } },
+      {
+        onSuccess: () => {
+          if (removed.id === conversationId)
+            void navigate(ownerPath.assistant(clinicSlug, removed.petId), { replace: true });
+          closeDelete();
+        },
+      },
+    );
   }
 
   function onBook(reply: ChatReply) {
@@ -246,8 +258,9 @@ export function AssistantPage() {
         {...(deleting ? { message: `"${deleting.title}" and its answers will be removed.` } : {})}
         confirmLabel="Delete chat"
         busy={remove.isPending}
+        error={remove.error}
         onConfirm={confirmDelete}
-        onClose={() => setDeleting(null)}
+        onClose={closeDelete}
       />
     </Box>
   );

@@ -1,5 +1,4 @@
 import './NewConversationSheet.css';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import MenuItem from '@mui/material/MenuItem';
@@ -30,17 +29,11 @@ export function NewConversationSheet({ open, title, pets, petId, ownerId, onClos
     };
   }
 
-  useEffect(() => {
-    if (open) form.reset({ subject: '', petId: petId ?? '', body: '' });
-  }, [open, petId, form]);
-
-  async function submit(values: Values) {
-    try {
-      const detail = await start.mutateAsync({ body: toBody(values) });
-      onStarted(detail);
-    } catch (err) {
-      applyServerErrors(form, err);
-    }
+  function submit(values: Values) {
+    start.mutate(
+      { body: toBody(values) },
+      { onSuccess: onStarted, onError: (error) => applyServerErrors(form, error) },
+    );
   }
 
   return (
@@ -52,7 +45,7 @@ export function NewConversationSheet({ open, title, pets, petId, ownerId, onClos
       title={title}
       onSubmit={form.handleSubmit(submit)}
       submitLabel="Send"
-      submitting={form.formState.isSubmitting}
+      submitting={start.isPending}
       submitTestId="send-new-message-button"
       testId="new-conversation-sheet"
     >

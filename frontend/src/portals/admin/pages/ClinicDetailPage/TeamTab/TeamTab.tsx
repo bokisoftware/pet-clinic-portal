@@ -109,6 +109,11 @@ export function TeamTab({ clinic }: Props) {
     { key: 'actions', header: '', align: 'right', render: menuFor },
   ];
 
+  function closeRemove() {
+    setRemoving(null);
+    deactivate.reset();
+  }
+
   return (
     <Stack className="team-tab" data-testid="staff-table">
       {team.isPending && <LoadingState label="Loading team" />}
@@ -192,12 +197,12 @@ export function TeamTab({ clinic }: Props) {
         message="Their open appointments are cancelled and they can no longer sign in."
         confirmLabel="Deactivate"
         busy={deactivate.isPending}
-        onConfirm={async () => {
-          if (!removing) return;
-          await deactivate.mutateAsync({ path: { id: clinic.id, userId: removing.id } });
-          setRemoving(null);
+        error={deactivate.error}
+        onConfirm={() => {
+          if (removing)
+            deactivate.mutate({ path: { id: clinic.id, userId: removing.id } }, { onSuccess: closeRemove });
         }}
-        onClose={() => setRemoving(null)}
+        onClose={closeRemove}
       />
     </Stack>
   );

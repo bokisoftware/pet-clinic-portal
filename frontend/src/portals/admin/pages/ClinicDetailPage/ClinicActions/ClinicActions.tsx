@@ -18,6 +18,11 @@ export function ClinicActions({ clinic }: Props) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [confirming, setConfirming] = useState(false);
 
+  function closeConfirm() {
+    setConfirming(false);
+    deactivate.reset();
+  }
+
   return (
     <Stack direction="row" className="clinic-actions">
       <Button
@@ -67,11 +72,9 @@ export function ClinicActions({ clinic }: Props) {
         message="Every account at the clinic is signed out and its open appointments are cancelled."
         confirmLabel="Deactivate clinic"
         busy={deactivate.isPending}
-        onConfirm={async () => {
-          await deactivate.mutateAsync({ path: { id: clinic.id } });
-          setConfirming(false);
-        }}
-        onClose={() => setConfirming(false)}
+        error={deactivate.error}
+        onConfirm={() => deactivate.mutate({ path: { id: clinic.id } }, { onSuccess: closeConfirm })}
+        onClose={closeConfirm}
       />
     </Stack>
   );

@@ -37,10 +37,13 @@ export function AppointmentsPage() {
   const [preparing, setPreparing] = useState<Appointment | null>(null);
   const now = Date.now();
 
-  async function onConfirmCancel() {
-    if (!cancelling) return;
-    await cancel.mutateAsync({ path: { id: cancelling.id }, body: {} });
+  function closeCancel() {
     setCancelling(null);
+    cancel.reset();
+  }
+
+  function onConfirmCancel() {
+    if (cancelling) cancel.mutate({ path: { id: cancelling.id }, body: {} }, { onSuccess: closeCancel });
   }
 
   const petFilter = toUuid(params.get('pet') ?? '');
@@ -121,8 +124,9 @@ export function AppointmentsPage() {
         title="Cancel this appointment?"
         confirmLabel="Cancel appointment"
         busy={cancel.isPending}
+        error={cancel.error}
         onConfirm={onConfirmCancel}
-        onClose={() => setCancelling(null)}
+        onClose={closeCancel}
       />
     </Box>
   );

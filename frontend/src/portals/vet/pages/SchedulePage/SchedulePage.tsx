@@ -1,5 +1,4 @@
 import './SchedulePage.css';
-import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -34,6 +33,7 @@ import {
 import { appointmentRisksQuery } from '../../lib/queries';
 import { shiftDays, windowFor, rangeLabel, dayTitle, isOpen } from './SchedulePage.helpers';
 import { vetPath } from '../../../../app/paths';
+import { useSheet } from '../../../../lib/useSheet';
 
 export function SchedulePage() {
   const phone = usePhone();
@@ -43,7 +43,7 @@ export function SchedulePage() {
   const scope: Scope = params.get('scope') === 'clinic' ? 'clinic' : 'mine';
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [booking, setBooking] = useState(false);
+  const booking = useSheet();
   const clinicSlug = user?.clinicSlug ?? '';
   const clinic = useQuery({
     ...getClinicOptions({ path: { slug: clinicSlug } }),
@@ -113,7 +113,7 @@ export function SchedulePage() {
             <Button
               variant="contained"
               startIcon={<AddIcon />}
-              onClick={() => setBooking(true)}
+              onClick={booking.show}
               data-testid="new-appointment-button"
             >
               New appointment
@@ -150,9 +150,10 @@ export function SchedulePage() {
         }
       />
       <VetBookingDialog
-        open={booking}
+        key={booking.key}
+        open={booking.open}
         date={date}
-        onClose={() => setBooking(false)}
+        onClose={booking.hide}
         onBooked={(appointment) => void navigate(vetPath.appointment(appointment.id))}
       />
       <Stack direction="row" className="navigation">

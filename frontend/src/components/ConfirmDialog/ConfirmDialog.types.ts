@@ -4,7 +4,8 @@ export type Props = {
   message?: string;
   confirmLabel?: string;
   busy?: boolean;
+  error?: unknown;
   tone?: 'error' | 'primary';
-  onConfirm: () => Promise<void> | void;
+  onConfirm: () => void;
   onClose: () => void;
 };

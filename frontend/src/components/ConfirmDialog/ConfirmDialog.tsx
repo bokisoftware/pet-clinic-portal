@@ -1,5 +1,4 @@
 import './ConfirmDialog.css';
-import { useEffect, useState } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -16,24 +15,12 @@ export function ConfirmDialog({
   message,
   confirmLabel = 'Confirm',
   busy = false,
+  error = null,
   tone = 'error',
   onConfirm,
   onClose,
 }: Props) {
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (open) setError(null);
-  }, [open]);
-
-  async function confirm() {
-    setError(null);
-    try {
-      await onConfirm();
-    } catch (failure) {
-      setError(errorMessage(failure, 'That did not work. Try again.'));
-    }
-  }
+  const problem = error ? errorMessage(error, 'That did not work. Try again.') : null;
 
   return (
     <Dialog
@@ -43,12 +30,12 @@ export function ConfirmDialog({
       data-testid="confirm-dialog"
     >
       <DialogTitle>{title}</DialogTitle>
-      {(message || error) && (
+      {(message || problem) && (
         <DialogContent className="content">
           {message && <DialogContentText>{message}</DialogContentText>}
-          {error && (
+          {problem && (
             <Alert severity="error" data-testid="confirm-error">
-              {error}
+              {problem}
             </Alert>
           )}
         </DialogContent>
@@ -58,7 +45,7 @@ export function ConfirmDialog({
           Cancel
         </Button>
         <Button
-          onClick={() => void confirm()}
+          onClick={onConfirm}
           color={tone}
           variant="contained"
           disabled={busy}

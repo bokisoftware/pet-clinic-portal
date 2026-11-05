@@ -1,5 +1,5 @@
 import './VetBookingDialog.css';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
@@ -33,8 +33,10 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
   const timeZone = clinic.data?.timezone;
   const today = dateIsoIn(new Date().toISOString(), timeZone);
   const [chosen, setChosen] = useState<Patient | null>(null);
-  const [vetUserId, setVetUserId] = useState('');
-  const [day, setDay] = useState('');
+  const [chosenVet, setVetUserId] = useState<string | null>(null);
+  const vetUserId = chosenVet ?? user?.id ?? '';
+  const [chosenDay, setDay] = useState<string | null>(null);
+  const day = chosenDay ?? (date && date > today ? date : today);
   const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
   const [chosenDuration, setDurationMinutes] = useState<number | null>(null);
   const durationMinutes = chosenDuration ?? meta.data?.defaultAppointmentDuration ?? 0;
@@ -42,21 +44,12 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<Errors>({});
 
-  useEffect(() => {
-    if (!open) return;
-    setChosen(patient ?? null);
-    setVetUserId(user?.id ?? '');
-    setDay(date && date > today ? date : today);
-    setDurationMinutes(null);
-    setStartsAt(undefined);
-    setReason('');
-    setErrors({});
-  }, [open, patient, date, today, user?.id]);
+  const rootError = create.error ? errorMessage(create.error, 'Booking failed. Try again.') : undefined;
 
   const selected = patient ?? chosen;
   const bookable = (patients.data ?? []).filter((row) => row.pet.archivedAt === null);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next: Errors = {};
     if (!selected) next.patient = 'Choose a patient';
@@ -64,8 +57,8 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
     if (!reason.trim()) next.reason = 'Reason is required';
     setErrors(next);
     if (!selected || !startsAt || !reason.trim()) return;
-    try {
-      const booked = await create.mutateAsync({
+    create.mutate(
+      {
         body: {
           petId: selected.pet.id,
           vetUserId,
@@ -73,12 +66,9 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
           durationMinutes,
           reason: reason.trim(),
         },
-      });
-      onBooked(booked);
-    } catch (err) {
-      setStartsAt(undefined);
-      setErrors({ root: errorMessage(err, 'Booking failed. Try again.') });
-    }
+      },
+      { onSuccess: onBooked, onError: () => setStartsAt(undefined) },
+    );
   }
 
   return (
@@ -170,9 +160,9 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
         helperText={errors.reason}
         slotProps={{ htmlInput: { 'data-testid': 'booking-reason-input', maxLength: 500 } }}
       />
-      {errors.root && (
+      {rootError && (
         <Alert severity="error" data-testid="booking-error">
-          {errors.root}
+          {rootError}
         </Alert>
       )}
     </FormSheet>

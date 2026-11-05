@@ -100,9 +100,9 @@ export function PatientDetailPage() {
   const tab = useTab(TABS);
   const adding = useSheet();
   const [importing, setImporting] = useState(false);
-  const [booking, setBooking] = useState(false);
+  const booking = useSheet();
   const [inviting, setInviting] = useState(false);
-  const [messaging, setMessaging] = useState(false);
+  const messaging = useSheet();
   const navigate = useNavigate();
   const phone = usePhone();
   const refineNote = useCallback(
@@ -155,7 +155,7 @@ export function PatientDetailPage() {
                   <Button
                     variant="outlined"
                     startIcon={<EventIcon />}
-                    onClick={() => setBooking(true)}
+                    onClick={booking.show}
                     data-testid="book-appointment-button"
                   >
                     {phone ? 'Book' : 'Book appointment'}
@@ -202,7 +202,7 @@ export function PatientDetailPage() {
             <MenuItem
               onClick={() => {
                 setMenuAnchor(null);
-                setMessaging(true);
+                messaging.show();
               }}
               data-testid="message-owner-button"
             >
@@ -279,18 +279,20 @@ export function PatientDetailPage() {
             onImported={(count) => setNotice(count === 1 ? '1 record added' : `${count} records added`)}
           />
           <VetBookingDialog
-            open={booking}
+            key={booking.key}
+            open={booking.open}
             patient={patient.data}
-            onClose={() => setBooking(false)}
+            onClose={booking.hide}
             onBooked={(appointment) => void navigate(vetPath.appointment(appointment.id))}
           />
           <NewConversationSheet
-            open={messaging}
+            key={messaging.key}
+            open={messaging.open}
             title={`Message ${patient.data.owner.displayName}`}
             pets={[{ id: patient.data.pet.id, name: patient.data.pet.name }]}
             petId={patient.data.pet.id}
             ownerId={patient.data.owner.id}
-            onClose={() => setMessaging(false)}
+            onClose={messaging.hide}
             onStarted={(started) => void navigate(vetPath.conversation(started.conversation.id))}
           />
           <ClientInviteDialog

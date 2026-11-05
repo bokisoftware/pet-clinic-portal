@@ -61,6 +61,11 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
   if (invoice.voidedAt) dates.push({ label: 'Voided', value: formatDate(invoice.voidedAt) });
   if (invoice.payment) dates.push({ label: 'Payment', value: invoice.payment.method });
 
+  function closeVoid() {
+    setVoiding(false);
+    voidInvoice.reset();
+  }
+
   return (
     <Stack className="invoice-view" data-testid="invoice-view">
       <Stack direction="row" className="heading">
@@ -246,11 +251,9 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
         title={`Void ${invoice.number}?`}
         confirmLabel="Void invoice"
         busy={voidInvoice.isPending}
-        onConfirm={async () => {
-          await voidInvoice.mutateAsync({ path: { id: invoice.id } });
-          setVoiding(false);
-        }}
-        onClose={() => setVoiding(false)}
+        error={voidInvoice.error}
+        onConfirm={() => voidInvoice.mutate({ path: { id: invoice.id } }, { onSuccess: closeVoid })}
+        onClose={closeVoid}
       />
     </Stack>
   );

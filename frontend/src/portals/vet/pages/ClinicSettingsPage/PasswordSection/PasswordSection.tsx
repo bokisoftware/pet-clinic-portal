@@ -1,5 +1,4 @@
 import './PasswordSection.css';
-import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -19,19 +18,11 @@ export function PasswordSection() {
     onSuccess: (session) => setSession(session.accessToken, session.user),
   });
   const form = useForm<Values>({ defaultValues: EMPTY, resolver: bodyResolver(PASSWORD_FORM) });
-  const [done, setDone] = useState(false);
-
-  async function submit(values: Values) {
-    setDone(false);
-    try {
-      await change.mutateAsync({
-        body: { currentPassword: values.currentPassword, newPassword: values.newPassword },
-      });
-      form.reset(EMPTY);
-      setDone(true);
-    } catch (error) {
-      applyServerErrors(form, error);
-    }
+  function submit(values: Values) {
+    change.mutate(
+      { body: { currentPassword: values.currentPassword, newPassword: values.newPassword } },
+      { onSuccess: () => form.reset(EMPTY), onError: (error) => applyServerErrors(form, error) },
+    );
   }
 
   return (
@@ -80,7 +71,7 @@ export function PasswordSection() {
           )}
         />
         {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
-        {done && <Alert severity="success">Password changed</Alert>}
+        {change.isSuccess && <Alert severity="success">Password changed</Alert>}
         <Button type="submit" variant="outlined" className="submit" disabled={change.isPending}>
           Change password
         </Button>

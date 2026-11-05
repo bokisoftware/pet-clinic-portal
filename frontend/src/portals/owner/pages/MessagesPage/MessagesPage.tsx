@@ -1,5 +1,4 @@
 import './MessagesPage.css';
-import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/EditOutlined';
@@ -22,6 +21,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useOpenConversation } from '../../../../lib/useOpenConversation';
 import { ownerPath } from '../../../../app/paths';
+import { useSheet } from '../../../../lib/useSheet';
 
 export function MessagesPage() {
   const { clinicSlug = '', conversationId } = useParams();
@@ -34,7 +34,7 @@ export function MessagesPage() {
   const pets = useQuery(listPetsOptions());
   const conversations = useQuery({ ...listConversationsOptions(), placeholderData: keepPreviousData });
   const { detail, send, sendPhoto } = useOpenConversation(selectedId);
-  const [writing, setWriting] = useState(false);
+  const writing = useSheet();
   const phone = usePhone();
   const clinicName = clinic.data?.name ?? 'Your clinic';
   const hrefFor = (conversation: Conversation) => ownerPath.conversation(clinicSlug, conversation.id);
@@ -66,7 +66,7 @@ export function MessagesPage() {
             <Button
               variant="contained"
               startIcon={<EditIcon />}
-              onClick={() => setWriting(true)}
+              onClick={writing.show}
               data-testid="new-message-button"
             >
               New message
@@ -93,12 +93,13 @@ export function MessagesPage() {
         />
       )}
       <NewConversationSheet
-        open={writing}
+        key={writing.key}
+        open={writing.open}
         title={`Message ${clinicName}`}
         pets={(pets.data ?? []).filter((pet) => pet.archivedAt === null)}
-        onClose={() => setWriting(false)}
+        onClose={writing.hide}
         onStarted={(started) => {
-          setWriting(false);
+          writing.hide();
           void navigate(ownerPath.conversation(clinicSlug, started.conversation.id));
         }}
       />

@@ -87,10 +87,13 @@ export function PetDetailPage() {
   const listUrl = ownerPath.pets(clinicSlug);
   const usesRecords = tab === 'overview' || tab === 'records';
 
-  async function onArchive() {
-    await archivePet.mutateAsync({ path });
+  function onArchive() {
+    archivePet.mutate({ path }, { onSuccess: () => void navigate(listUrl, { replace: true }) });
+  }
+
+  function closeArchive() {
     setArchiving(false);
-    void navigate(listUrl, { replace: true });
+    archivePet.reset();
   }
 
   async function onRemovePhoto() {
@@ -229,8 +232,9 @@ export function PetDetailPage() {
             title={`Archive ${pet.data.name}?`}
             confirmLabel="Archive"
             busy={archivePet.isPending}
+            error={archivePet.error}
             onConfirm={onArchive}
-            onClose={() => setArchiving(false)}
+            onClose={closeArchive}
           />
         </>
       )}

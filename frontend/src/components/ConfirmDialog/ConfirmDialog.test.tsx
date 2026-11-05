@@ -1,13 +1,12 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { problemBody } from '../../test-utils/problems';
 import { ConfirmDialog } from '.';
 
 describe('ConfirmDialog', () => {
-  it('awaits the confirm handler and shows no error on success', async () => {
-    let finish: () => void = () => undefined;
-    const onConfirm = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+  it('asks with its title and message and calls the confirm handler', async () => {
+    const onConfirm = vi.fn();
     render(
       <ConfirmDialog
         open
@@ -22,26 +21,19 @@ describe('ConfirmDialog', () => {
     expect(screen.getByText('Max will be hidden.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Archive' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    finish();
-    await waitFor(() => expect(screen.queryByTestId('confirm-error')).not.toBeInTheDocument());
+    expect(screen.queryByTestId('confirm-error')).not.toBeInTheDocument();
   });
 
-  it('shows the API error message when confirming fails', async () => {
-    const onConfirm = vi.fn().mockRejectedValue(problemBody(409, 'Max has open invoices'));
-    render(<ConfirmDialog open title="Archive Max?" onConfirm={onConfirm} onClose={vi.fn()} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(await screen.findByTestId('confirm-error')).toHaveTextContent('Max has open invoices');
-  });
-
-  it('shows a generic error for unknown failures and clears it on reopen', async () => {
-    const onConfirm = vi.fn().mockRejectedValue(new Error('offline'));
-    const props = { title: 'Delete?', onConfirm, onClose: vi.fn() };
-    const { rerender } = render(<ConfirmDialog open {...props} />);
-    await userEvent.click(screen.getByTestId('confirm-button'));
-    expect(await screen.findByTestId('confirm-error')).toHaveTextContent('That did not work. Try again.');
-    rerender(<ConfirmDialog open={false} {...props} />);
-    rerender(<ConfirmDialog open {...props} />);
-    await waitFor(() => expect(screen.queryByTestId('confirm-error')).not.toBeInTheDocument());
+  it('shows the detail of a failed confirmation and a generic line for anything else', () => {
+    const props = { open: true, title: 'Archive Max?', onConfirm: vi.fn(), onClose: vi.fn() };
+    const { rerender } = render(
+      <ConfirmDialog {...props} error={problemBody(409, 'Max has open invoices')} />,
+    );
+    expect(screen.getByTestId('confirm-error')).toHaveTextContent('Max has open invoices');
+    rerender(<ConfirmDialog {...props} error={new Error('offline')} />);
+    expect(screen.getByTestId('confirm-error')).toHaveTextContent('That did not work. Try again.');
+    rerender(<ConfirmDialog {...props} error={null} />);
+    expect(screen.queryByTestId('confirm-error')).not.toBeInTheDocument();
   });
 
   it('cancel closes, and busy disables both buttons', async () => {
