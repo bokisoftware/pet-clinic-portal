@@ -1,86 +1,61 @@
-import { useEffect, useState } from 'react';
 import './RecordFormDialog.css';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import { zCreateRecordBody } from '../../api/generated/zod.gen';
 import { fieldErrorsOf, isProblem } from '../../api/problems';
-import { nowLocalInput } from '../../lib/format';
+import { bodyResolver } from '../../lib/bodyResolver';
 import { RECORD_KIND_LABEL } from '../../lib/records';
 import { MedicationField } from '../MedicationField';
-import { VisitMedications } from './VisitMedications';
-import { RefineNotePanel } from '../RefineNotePanel';
 import { FormSheet } from '../FormSheet';
-import {
-  type RecordFormValues,
-  type Props,
-  type RefinableField,
-  type ChoiceField,
-  type ChoiceOption,
-  type Validation,
-} from './RecordFormDialog.types';
-import { FIELD_FOR_PATH, MODALITIES, LAB_FLAGS, SEVERITIES } from './RecordFormDialog.constants';
-import { toRecordInput, emptyValues } from './RecordFormDialog.helpers';
+import { VisitMedications } from './VisitMedications';
+import { RecordTextField } from './RecordTextField';
+import { RecordChoiceField } from './RecordChoiceField';
+import { RefineAction } from './RefineAction';
+import type { Props, RecordFormValues, RefinableField } from './RecordFormDialog.types';
+import { MODALITIES, LAB_FLAGS, SEVERITIES } from './RecordFormDialog.constants';
+import { toRecordInput, emptyValues, recordField } from './RecordFormDialog.helpers';
 
 export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, species }: Props) {
-  const form = useForm<RecordFormValues>({ defaultValues: emptyValues(kinds[0] ?? 'note') });
+  const form = useForm<RecordFormValues>({
+    defaultValues: emptyValues(kinds[0] ?? 'note'),
+    resolver: bodyResolver(zCreateRecordBody, toRecordInput, recordField),
+  });
+  const { control } = form;
   const kind = form.watch('kind');
   const rootError = form.formState.errors.root?.message;
   const [refining, setRefining] = useState<RefinableField | null>(null);
 
-  useEffect(() => {
-    if (open) form.setValue('occurredAt', nowLocalInput());
-    setRefining(null);
-  }, [open, form]);
-
-  useEffect(() => {
-    setRefining(null);
-  }, [kind]);
-
-  const refineFor = (name: RefinableField) => {
+  function refineAction(name: RefinableField) {
     if (!onRefine) return null;
-    const value = form.getValues(name);
-    if (refining === name)
-      return (
-        <RefineNotePanel
-          source={value}
-          refine={onRefine}
-          onAccept={(refined) => {
-            form.setValue(name, refined, { shouldDirty: true, shouldValidate: true });
-            setRefining(null);
-          }}
-          onClose={() => setRefining(null)}
-        />
-      );
     return (
-      <Button
-        className="refine-button"
-        size="small"
-        startIcon={<AutoAwesomeIcon />}
-        disabled={!form.watch(name).trim()}
-        onClick={() => setRefining(name)}
-        data-testid="refine-with-ai-button"
-      >
-        Refine with AI
-      </Button>
+      <RefineAction
+        value={form.watch(name)}
+        active={refining === name}
+        refine={onRefine}
+        onStart={() => setRefining(name)}
+        onAccept={(refined) => {
+          form.setValue(name, refined, { shouldDirty: true, shouldValidate: true });
+          setRefining(null);
+        }}
+        onClose={() => setRefining(null)}
+      />
     );
-  };
+  }
 
   async function submit(values: RecordFormValues) {
     try {
       await onSubmit(toRecordInput(values));
-      form.reset(emptyValues(values.kind));
       onClose();
     } catch (err) {
       const details = fieldErrorsOf(err);
       let shown = false;
       for (const detail of details) {
-        const field = FIELD_FOR_PATH[detail.path];
-        if (field) {
-          form.setError(field, { message: detail.message });
-          shown = true;
-        }
+        const field = recordField(detail.path.split('.'), values);
+        if (!field) continue;
+        form.setError(field, { message: detail.message });
+        shown = true;
       }
       if (!shown)
         form.setError('root', {
@@ -91,67 +66,6 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
         });
     }
   }
-
-  const text = (
-    name: keyof RecordFormValues,
-    label: string,
-    testId: string,
-    extra: Record<string, unknown> = {},
-    required = true,
-    validate?: (value: string) => Validation,
-  ) => (
-    <Controller
-      name={name}
-      control={form.control}
-      rules={{
-        ...(required ? { required: `${label} is required` } : {}),
-        ...(validate
-          ? { validate: (value: unknown) => validate(typeof value === 'string' ? value : '') }
-          : {}),
-      }}
-      render={({ field, fieldState }) => (
-        <TextField
-          {...field}
-          value={typeof field.value === 'string' ? field.value : ''}
-          label={label}
-          fullWidth
-          error={fieldState.invalid}
-          helperText={fieldState.error?.message}
-          slotProps={{
-            inputLabel: extra['type'] ? { shrink: true } : {},
-            htmlInput: { 'data-testid': testId, ...extra },
-          }}
-          {...(extra['type'] ? { type: String(extra['type']) } : {})}
-        />
-      )}
-    />
-  );
-
-  const choice = (name: ChoiceField, label: string, testId: string, options: ChoiceOption[]) => (
-    <Controller
-      name={name}
-      control={form.control}
-      render={({ field }) => (
-        <TextField
-          {...field}
-          select
-          label={label}
-          fullWidth
-          slotProps={{
-            select: { native: true },
-            inputLabel: { shrink: true },
-            htmlInput: { 'data-testid': testId },
-          }}
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </TextField>
-      )}
-    />
-  );
 
   return (
     <FormSheet
@@ -169,10 +83,14 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
       <div className="row">
         <Controller
           name="kind"
-          control={form.control}
+          control={control}
           render={({ field }) => (
             <TextField
               {...field}
+              onChange={(event) => {
+                field.onChange(event);
+                setRefining(null);
+              }}
               select
               label="Kind"
               fullWidth
@@ -186,30 +104,43 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
             </TextField>
           )}
         />
-        {text('occurredAt', 'When', 'record-occurred-at-input', { type: 'datetime-local' })}
+        <RecordTextField
+          control={control}
+          name="occurredAt"
+          label="When"
+          testId="record-occurred-at-input"
+          type="datetime-local"
+        />
       </div>
 
-      {kind === 'weight' &&
-        text(
-          'kg',
-          'Weight (kg)',
-          'record-kg-input',
-          { type: 'number', step: '0.1', min: '0' },
-          true,
-          (value) => (Number(value) > 0 ? true : 'Must be above 0'),
-        )}
+      {kind === 'weight' && (
+        <RecordTextField
+          control={control}
+          name="kg"
+          label="Weight (kg)"
+          testId="record-kg-input"
+          type="number"
+          step="0.1"
+          min="0"
+        />
+      )}
       {kind === 'vaccination' && (
         <div className="row">
-          {text('vaccine', 'Vaccine', 'record-vaccine-input')}
-          {text('nextDueAt', 'Next due', 'record-next-due-input', { type: 'date' }, false)}
+          <RecordTextField control={control} name="vaccine" label="Vaccine" testId="record-vaccine-input" />
+          <RecordTextField
+            control={control}
+            name="nextDueAt"
+            label="Next due"
+            testId="record-next-due-input"
+            type="date"
+          />
         </div>
       )}
       {kind === 'medication' && (
         <>
           <Controller
             name="name"
-            control={form.control}
-            rules={{ required: 'Medication is required' }}
+            control={control}
             render={({ field, fieldState }) => (
               <MedicationField
                 value={field.value}
@@ -222,67 +153,137 @@ export function RecordFormDialog({ open, kinds, onSubmit, onClose, onRefine, spe
             )}
           />
           <div className="row">
-            {text('dosage', 'Dosage', 'record-dosage-input')}
-            {text(
-              'durationDays',
-              'Days (optional)',
-              'record-duration-input',
-              { type: 'number', min: '1' },
-              false,
-            )}
+            <RecordTextField control={control} name="dosage" label="Dosage" testId="record-dosage-input" />
+            <RecordTextField
+              control={control}
+              name="durationDays"
+              label="Days (optional)"
+              testId="record-duration-input"
+              type="number"
+              min="1"
+            />
           </div>
         </>
       )}
       {kind === 'visit' && (
         <>
-          {text('diagnosis', 'Diagnosis', 'record-diagnosis-input')}
-          <VisitMedications control={form.control} species={species} />
-          {text('followUpAt', 'Follow-up', 'record-follow-up-input', { type: 'date' }, false)}
+          <RecordTextField
+            control={control}
+            name="diagnosis"
+            label="Diagnosis"
+            testId="record-diagnosis-input"
+          />
+          <VisitMedications control={control} species={species} />
+          <RecordTextField
+            control={control}
+            name="followUpAt"
+            label="Follow-up"
+            testId="record-follow-up-input"
+            type="date"
+          />
         </>
       )}
       {kind === 'note' && (
         <>
-          {text('text', 'Note', 'record-note-input')}
-          {refineFor('text')}
+          <RecordTextField control={control} name="text" label="Note" testId="record-note-input" />
+          {refineAction('text')}
         </>
       )}
       {kind === 'lab' && (
         <>
           <div className="row">
-            {text('test', 'Test', 'record-lab-test-input')}
-            {text('result', 'Result', 'record-lab-result-input')}
+            <RecordTextField control={control} name="test" label="Test" testId="record-lab-test-input" />
+            <RecordTextField
+              control={control}
+              name="result"
+              label="Result"
+              testId="record-lab-result-input"
+            />
           </div>
           <div className="row">
-            {text('unit', 'Unit', 'record-lab-unit-input', {}, false)}
-            {text('referenceRange', 'Reference range', 'record-lab-range-input', {}, false)}
-            {choice('flag', 'Flag', 'record-lab-flag-select', LAB_FLAGS)}
+            <RecordTextField control={control} name="unit" label="Unit" testId="record-lab-unit-input" />
+            <RecordTextField
+              control={control}
+              name="referenceRange"
+              label="Reference range"
+              testId="record-lab-range-input"
+            />
+            <RecordChoiceField
+              control={control}
+              name="flag"
+              label="Flag"
+              testId="record-lab-flag-select"
+              options={LAB_FLAGS}
+            />
           </div>
         </>
       )}
       {kind === 'imaging' && (
         <>
           <div className="row">
-            {choice('modality', 'Modality', 'record-imaging-modality-select', MODALITIES)}
-            {text('region', 'Region', 'record-imaging-region-input')}
+            <RecordChoiceField
+              control={control}
+              name="modality"
+              label="Modality"
+              testId="record-imaging-modality-select"
+              options={MODALITIES}
+            />
+            <RecordTextField
+              control={control}
+              name="region"
+              label="Region"
+              testId="record-imaging-region-input"
+            />
           </div>
-          {text('findings', 'Findings', 'record-imaging-findings-input')}
-          {refineFor('findings')}
+          <RecordTextField
+            control={control}
+            name="findings"
+            label="Findings"
+            testId="record-imaging-findings-input"
+          />
+          {refineAction('findings')}
         </>
       )}
       {kind === 'procedure' && (
         <>
-          {text('procedure', 'Procedure', 'record-procedure-input')}
-          {text('notes', 'Notes', 'record-procedure-notes-input', {}, false)}
-          {refineFor('notes')}
+          <RecordTextField
+            control={control}
+            name="procedure"
+            label="Procedure"
+            testId="record-procedure-input"
+          />
+          <RecordTextField
+            control={control}
+            name="notes"
+            label="Notes"
+            testId="record-procedure-notes-input"
+          />
+          {refineAction('notes')}
         </>
       )}
       {kind === 'allergy' && (
         <>
           <div className="row">
-            {text('substance', 'Substance', 'record-allergy-substance-input')}
-            {choice('severity', 'Severity', 'record-allergy-severity-select', SEVERITIES)}
+            <RecordTextField
+              control={control}
+              name="substance"
+              label="Substance"
+              testId="record-allergy-substance-input"
+            />
+            <RecordChoiceField
+              control={control}
+              name="severity"
+              label="Severity"
+              testId="record-allergy-severity-select"
+              options={SEVERITIES}
+            />
           </div>
-          {text('reaction', 'Reaction', 'record-allergy-reaction-input', {}, false)}
+          <RecordTextField
+            control={control}
+            name="reaction"
+            label="Reaction"
+            testId="record-allergy-reaction-input"
+          />
         </>
       )}
 

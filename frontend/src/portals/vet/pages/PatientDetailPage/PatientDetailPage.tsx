@@ -53,6 +53,7 @@ import {
 import { TABS, SPECIES_LABEL } from './PatientDetailPage.constants';
 import { newestFirst } from './PatientDetailPage.helpers';
 import { vetPath } from '../../../../app/paths';
+import { useSheet } from '../../../../lib/useSheet';
 
 function factsOf({ pet, owner }: Patient): ObjectFact[] {
   const age = describeAge(pet.birthDate);
@@ -97,7 +98,7 @@ export function PatientDetailPage() {
   const createRecord = useMutation(createRecordMutation());
   const timeZone = useClinicTimeZone();
   const tab = useTab(TABS);
-  const [adding, setAdding] = useState(false);
+  const adding = useSheet();
   const [importing, setImporting] = useState(false);
   const [booking, setBooking] = useState(false);
   const [inviting, setInviting] = useState(false);
@@ -163,7 +164,7 @@ export function PatientDetailPage() {
                 <Button
                   variant="contained"
                   startIcon={<AddIcon />}
-                  onClick={() => setAdding(true)}
+                  onClick={adding.show}
                   data-testid="add-record-button"
                 >
                   Add record
@@ -264,8 +265,9 @@ export function PatientDetailPage() {
             kinds={VET_RECORD_KINDS}
             onRefine={refineNote}
             species={patient.data.pet.species}
-            open={adding}
-            onClose={() => setAdding(false)}
+            key={adding.key}
+            open={adding.open}
+            onClose={adding.hide}
             onSubmit={async (body) => {
               await createRecord.mutateAsync({ path, body });
             }}

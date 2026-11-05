@@ -1,3 +1,4 @@
+import type { Control } from 'react-hook-form';
 import {
   type CreateRecordBody,
   type NoteFormat,
@@ -40,6 +41,12 @@ export type MedicationRow = { name: string; dosage: string; durationDays: string
 
 export type ChoiceField = keyof Pick<RecordFormValues, 'flag' | 'modality' | 'severity'>;
 
+export type TextFieldName = {
+  [K in keyof RecordFormValues]: RecordFormValues[K] extends string ? K : never;
+}[keyof RecordFormValues];
+
+export type RecordControl = Control<RecordFormValues>;
+
 export type ChoiceOption = { value: string; label: string };
 
 export type Props = {
@@ -52,5 +59,3 @@ export type Props = {
 };
 
 export type RefinableField = 'text' | 'findings' | 'notes';
-
-export type Validation = true | string;

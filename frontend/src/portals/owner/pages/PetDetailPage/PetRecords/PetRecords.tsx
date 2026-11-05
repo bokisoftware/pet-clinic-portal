@@ -1,5 +1,4 @@
 import './PetRecords.css';
-import { useState } from 'react';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
 import { RecordCategoryView } from '../../../../../components/RecordCategoryView';
@@ -8,9 +7,10 @@ import { PetRecordList } from '../../../components/PetRecordList';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createRecordMutation, getMetaOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './PetRecords.types';
+import { useSheet } from '../../../../../lib/useSheet';
 
 export function PetRecords({ petId, records }: Props) {
-  const [adding, setAdding] = useState(false);
+  const adding = useSheet();
   const createRecord = useMutation(createRecordMutation());
   const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
 
@@ -24,7 +24,7 @@ export function PetRecords({ petId, records }: Props) {
           <Button
             variant="outlined"
             startIcon={<AddIcon />}
-            onClick={() => setAdding(true)}
+            onClick={adding.show}
             data-testid="add-record-button"
           >
             Add record
@@ -34,8 +34,9 @@ export function PetRecords({ petId, records }: Props) {
       {meta.data && (
         <RecordFormDialog
           kinds={meta.data.ownerRecordKinds}
-          open={adding}
-          onClose={() => setAdding(false)}
+          key={adding.key}
+          open={adding.open}
+          onClose={adding.hide}
           onSubmit={async (body) => {
             await createRecord.mutateAsync({ path: { id: petId }, body });
           }}

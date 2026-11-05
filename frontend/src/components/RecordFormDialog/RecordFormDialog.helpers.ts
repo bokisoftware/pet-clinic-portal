@@ -1,3 +1,4 @@
+import type { FieldPath } from 'react-hook-form';
 import type { RecordFormValues } from './RecordFormDialog.types';
 import type {
   CreateRecordBody,
@@ -7,9 +8,10 @@ import type {
   RecordKind,
 } from '../../api/generated';
 import { nowLocalInput } from '../../lib/format';
+import { KIND_FIELDS } from './RecordFormDialog.constants';
 
 export function toRecordInput(v: RecordFormValues): CreateRecordBody {
-  const occurredAt = new Date(v.occurredAt).toISOString();
+  const occurredAt = v.occurredAt ? new Date(v.occurredAt).toISOString() : '';
   switch (v.kind) {
     case 'weight':
       return { kind: 'weight', occurredAt, data: { kg: Number(v.kg) } };
@@ -72,7 +74,7 @@ export function toRecordInput(v: RecordFormValues): CreateRecordBody {
           ...(v.reaction.trim() ? { reaction: v.reaction.trim() } : {}),
         },
       };
-    default:
+    case 'note':
       return { kind: 'note', occurredAt, data: { text: v.text.trim() } };
   }
 }
@@ -104,3 +106,16 @@ export const emptyValues = (kind: RecordKind): RecordFormValues => ({
   reaction: '',
   severity: 'moderate',
 });
+
+function shownField(name: string, kind: RecordKind): name is FieldPath<RecordFormValues> {
+  const [head] = name.split('.');
+  return head === 'occurredAt' || KIND_FIELDS[kind].some((field) => field === head);
+}
+
+export function recordField(
+  path: readonly PropertyKey[],
+  values: RecordFormValues,
+): FieldPath<RecordFormValues> | undefined {
+  const name = (path[0] === 'data' ? path.slice(1) : path).map(String).join('.');
+  return shownField(name, values.kind) ? name : undefined;
+}

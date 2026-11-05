@@ -1,6 +1,7 @@
 import { toNestErrors } from '@hookform/resolvers';
-import type { FieldError, FieldValues, Resolver } from 'react-hook-form';
+import { get, type FieldError, type FieldValues, type Resolver } from 'react-hook-form';
 import * as z from 'zod';
+import type { FieldOf } from './bodyResolver.types';
 
 function plainMessage(issue: z.core.$ZodRawIssue): string | undefined {
   if (issue.input === undefined || issue.input === null || issue.input === '') return 'Required';
@@ -8,7 +9,9 @@ function plainMessage(issue: z.core.$ZodRawIssue): string | undefined {
     case 'too_small':
       if (issue.origin === 'string') return `At least ${String(issue.minimum)} characters`;
       if (issue.origin === 'array') return 'Choose at least one';
-      return `At least ${String(issue.minimum)}`;
+      return issue.inclusive === false
+        ? `More than ${String(issue.minimum)}`
+        : `At least ${String(issue.minimum)}`;
     case 'too_big':
       if (issue.origin === 'string') return `At most ${String(issue.maximum)} characters`;
       return `At most ${String(issue.maximum)}`;
@@ -23,17 +26,24 @@ function plainMessage(issue: z.core.$ZodRawIssue): string | undefined {
 
 z.config({ customError: plainMessage });
 
+export function firstField(path: readonly PropertyKey[], values: FieldValues): string | undefined {
+  const [field] = path;
+  return typeof field === 'string' && field in values ? path.map(String).join('.') : undefined;
+}
+
 export function bodyResolver<TValues extends FieldValues>(
   schema: z.ZodType,
   toBody: (values: TValues) => unknown = (values) => values,
+  fieldOf: FieldOf<TValues> = firstField,
 ): Resolver<TValues> {
   return async (values, _context, options) => {
     const result = await schema.safeParseAsync(toBody(values));
     const errors: Record<string, FieldError> = {};
     for (const issue of result.error?.issues ?? []) {
-      const [field] = issue.path;
-      if (typeof field !== 'string' || !(field in values)) continue;
-      errors[issue.path.join('.')] ??= { type: issue.code, message: issue.message };
+      const field = fieldOf(issue.path, values);
+      if (!field) continue;
+      const message = get(values, field) === '' ? 'Required' : issue.message;
+      errors[field] ??= { type: issue.code, message };
     }
     if (Object.keys(errors).length === 0) return { values, errors: {} };
     return { values: {}, errors: toNestErrors(errors, options) };

@@ -178,7 +178,7 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderWithProviders(<RecordFormDialog open kinds={OWNER_KINDS} onSubmit={onSubmit} onClose={vi.fn()} />);
     await userEvent.click(screen.getByTestId('save-record-button'));
-    expect(await screen.findByText('Weight (kg) is required')).toBeInTheDocument();
+    expect(await screen.findByText('Required')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByTestId('record-kind-select'), 'note');
     await userEvent.type(screen.getByTestId('record-note-input'), 'Ate well');
     await userEvent.click(screen.getByTestId('save-record-button'));
@@ -226,7 +226,7 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
     expect(await screen.findByText('Cannot be in the future')).toBeInTheDocument();
   });
 
-  it('submits a medication with its days and resets after closing', async () => {
+  it('submits a medication with its days and closes', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
     renderWithProviders(
@@ -245,13 +245,12 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
       ),
     );
     expect(onClose).toHaveBeenCalled();
-    expect(screen.getByTestId('record-medication-name-input')).toHaveValue('');
   });
 
   it('puts server field errors on the matching field', async () => {
     const onSubmit = vi
       .fn()
-      .mockRejectedValue(problemBody(400, 'Invalid', [{ path: 'text', message: 'Too long' }]));
+      .mockRejectedValue(problemBody(400, 'Invalid', [{ path: 'data.text', message: 'Too long' }]));
     renderWithProviders(<RecordFormDialog open kinds={['note']} onSubmit={onSubmit} onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('record-note-input'), 'Itchy');
     await userEvent.click(screen.getByTestId('save-record-button'));

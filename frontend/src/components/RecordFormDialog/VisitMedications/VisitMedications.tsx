@@ -16,7 +16,6 @@ export function VisitMedications({ control, species }: Props) {
           <Controller
             name={`medications.${i}.name`}
             control={control}
-            rules={{ required: 'Required' }}
             render={({ field, fieldState }) => (
               <MedicationField
                 value={field.value}
@@ -31,7 +30,6 @@ export function VisitMedications({ control, species }: Props) {
           <Controller
             name={`medications.${i}.dosage`}
             control={control}
-            rules={{ required: 'Required' }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
@@ -44,7 +42,6 @@ export function VisitMedications({ control, species }: Props) {
           <Controller
             name={`medications.${i}.durationDays`}
             control={control}
-            rules={{ validate: (v) => !v || Number(v) >= 1 || 'Days ≥ 1' }}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
