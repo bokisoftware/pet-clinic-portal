@@ -1,50 +1,36 @@
 import './ClinicFormDialog.css';
-import { useEffect } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
+import { createClinicMutation } from '../../api/generated/@tanstack/react-query.gen';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zCreateClinicBody } from '../../api/generated/zod.gen';
 import type { ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
-import { DAYS, DAY_LABEL } from './ClinicFormDialog.constants';
-import { toValues, toClinicInput } from './ClinicFormDialog.helpers';
+import { DAYS, DAY_LABEL } from '../../lib/openingHours';
+import { NEW_CLINIC } from './ClinicFormDialog.constants';
+import { showServerErrors, toClinicInput } from './ClinicFormDialog.helpers';
 
-export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, onClose }: Props) {
+export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
+  const create = useMutation(createClinicMutation());
   const form = useForm<ClinicFormValues>({
-    defaultValues: toValues(clinic),
+    defaultValues: NEW_CLINIC,
     resolver: bodyResolver(zCreateClinicBody, toClinicInput),
   });
   const rootError = form.formState.errors.root?.message;
 
-  useEffect(() => {
-    if (open) form.reset(toValues(clinic));
-  }, [open, clinic, form]);
-
-  async function submit(values: ClinicFormValues) {
-    try {
-      await onSubmit(toClinicInput(values));
-      onClose();
-    } catch (err) {
-      const details = fieldErrorsOf(err);
-      for (const d of details) {
-        const field = d.path.split('.')[0];
-        if (field === 'slug' || field === 'name' || field === 'address' || field === 'timezone')
-          form.setError(field, { message: d.message });
-        else form.setError('root', { message: `${d.path}: ${d.message}` });
-      }
-      if (details.length === 0)
-        form.setError('root', {
-          message: errorMessage(err, SAVE_FAILED),
-        });
-    }
+  function submit(values: ClinicFormValues) {
+    create.mutate(
+      { body: toClinicInput(values) },
+      { onSuccess: (created) => onCreated(created), onError: (err) => showServerErrors(form, err) },
+    );
   }
 
-  const text = (name: TextFieldName, label: string, testId: string, disabled = false) => (
+  const text = (name: TextFieldName, label: string, testId: string) => (
     <Controller
       name={name}
       control={form.control}
@@ -53,7 +39,6 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
           {...field}
           label={label}
           fullWidth
-          disabled={disabled}
           error={fieldState.invalid}
           helperText={fieldState.error?.message}
           slotProps={{ htmlInput: { 'data-testid': testId } }}
@@ -68,16 +53,16 @@ export function ClinicFormDialog({ open, clinic, allowSlug = false, onSubmit, on
       open={open}
       onClose={onClose}
       maxWidth="sm"
-      title={clinic ? `Edit ${clinic.name}` : 'New clinic'}
+      title="New clinic"
       onSubmit={form.handleSubmit(submit)}
-      submitLabel={clinic ? 'Save' : 'Create clinic'}
-      submitting={form.formState.isSubmitting}
+      submitLabel="Create clinic"
+      submitting={create.isPending}
       submitTestId="save-clinic-button"
       testId="clinic-form-dialog"
     >
       {text('name', 'Name', 'clinic-name-input')}
       <div className="row">
-        {text('slug', 'Portal name', 'clinic-slug-input', clinic !== undefined && !allowSlug)}
+        {text('slug', 'Portal name', 'clinic-slug-input')}
         {text('timezone', 'Time zone', 'clinic-timezone-input')}
       </div>
       {text('address', 'Address', 'clinic-address-input')}

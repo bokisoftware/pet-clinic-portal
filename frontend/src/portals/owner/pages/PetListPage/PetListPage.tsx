@@ -1,5 +1,5 @@
 import './PetListPage.css';
-import { useState } from 'react';
+import { useSheet } from '../../../../lib/useSheet';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -13,15 +13,14 @@ import { LoadingState } from '../../../../components/LoadingState';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PetFormDialog } from '../../../../components/PetFormDialog';
 import { PetCard } from '../../components/PetCard';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { listPetsOptions, createPetMutation } from '../../../../api/generated/@tanstack/react-query.gen';
+import { useQuery } from '@tanstack/react-query';
+import { listPetsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { SEARCH_FROM } from './PetListPage.constants';
 import { matches } from './PetListPage.helpers';
 
 export function PetListPage() {
   const pets = useQuery(listPetsOptions());
-  const createPet = useMutation(createPetMutation());
-  const [adding, setAdding] = useState(false);
+  const adding = useSheet();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const needle = query.trim().toLowerCase();
@@ -40,7 +39,7 @@ export function PetListPage() {
       <PageHeader
         title="Pets"
         actions={
-          <Button variant="contained" onClick={() => setAdding(true)} data-testid="add-pet-button">
+          <Button variant="contained" onClick={adding.show} data-testid="add-pet-button">
             Add pet
           </Button>
         }
@@ -75,7 +74,7 @@ export function PetListPage() {
             message="No pets yet"
             testId="pet-list-empty"
             action={
-              <Button variant="outlined" onClick={() => setAdding(true)}>
+              <Button variant="outlined" onClick={adding.show}>
                 Add pet
               </Button>
             }
@@ -94,13 +93,7 @@ export function PetListPage() {
           ))}
         </Box>
       )}
-      <PetFormDialog
-        open={adding}
-        onClose={() => setAdding(false)}
-        onSubmit={async (values) => {
-          await createPet.mutateAsync({ body: values });
-        }}
-      />
+      <PetFormDialog key={adding.key} open={adding.open} onClose={adding.hide} />
     </Box>
   );
 }

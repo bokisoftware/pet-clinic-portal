@@ -8,4 +8,4 @@ export type SheetFor<T> = {
   hide: () => void;
 };
 
-export type SheetState<T> = { value: T | null; key: number };
+export type SheetState<T> = { open: boolean; value: T | null; key: number };

@@ -1,10 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import { problemBody } from '../../test-utils/problems';
+import { HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Clinic, CreateClinicBody } from '../../api/generated';
+import { handleCreateClinic } from '../../api/generated/msw.gen';
+import { server } from '../../test-utils/msw';
+import { problem } from '../../test-utils/problems';
 import { renderRoute } from '../../test-utils/router';
 import { ClinicFormDialog } from '.';
-import type { Clinic } from '../../api/generated';
-import { toClinicInput, toValues } from './ClinicFormDialog.helpers';
+import { NEW_CLINIC } from './ClinicFormDialog.constants';
+import { toClinicInput } from './ClinicFormDialog.helpers';
 
 const clinic: Clinic = {
   id: 'c1',
@@ -25,31 +29,36 @@ const clinic: Clinic = {
 };
 
 describe('ClinicFormDialog mapping', () => {
-  it('round-trips opening hours: closed days become null, open days keep their times', () => {
-    const values = toValues(clinic);
-    expect(values.hours.mon).toEqual({ open: true, from: '08:00', to: '18:00' });
-    expect(values.hours.tue.open).toBe(false);
-    const input = toClinicInput(values);
-    expect(input.openingHours).toEqual(clinic.openingHours);
-    expect(input.slug).toBe('north-paws');
-  });
-
-  it('defaults a new clinic to weekdays 09:00–17:00', () => {
-    const input = toClinicInput(toValues(undefined));
+  it('defaults a new clinic to weekdays 09:00–17:00 and turns closed days into null', () => {
+    const input = toClinicInput(NEW_CLINIC);
     expect(input.openingHours.mon).toEqual({ open: '09:00', close: '17:00' });
     expect(input.openingHours.sat).toBeNull();
   });
 });
 
 describe('ClinicFormDialog', { timeout: 20000 }, () => {
+  let sent: CreateClinicBody[] = [];
+
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    sent = [];
+    server.use(
+      handleCreateClinic(async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(clinic, { status: 201 });
+      }),
+    );
+  });
+  afterEach(() => server.resetHandlers());
+
   it('requires the text fields and creates a clinic with the edited hours', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const onClose = vi.fn();
-    const { user } = renderRoute(<ClinicFormDialog open onSubmit={onSubmit} onClose={onClose} />);
+    const onCreated = vi.fn();
+    const { user } = renderRoute(<ClinicFormDialog open onCreated={onCreated} onClose={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'New clinic' })).toBeInTheDocument();
     await user.click(screen.getByTestId('save-clinic-button'));
     expect(await screen.findAllByText('Required')).toHaveLength(3);
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
     await user.type(screen.getByTestId('clinic-name-input'), ' South Tails ');
     await user.type(screen.getByTestId('clinic-slug-input'), 'south-tails');
     await user.type(screen.getByTestId('clinic-address-input'), 'Main 2');
@@ -60,8 +69,8 @@ describe('ClinicFormDialog', { timeout: 20000 }, () => {
     await user.clear(screen.getByTestId('hours-tue-to-input'));
     await user.type(screen.getByTestId('hours-tue-to-input'), '18:30');
     await user.click(screen.getByTestId('save-clinic-button'));
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({
       slug: 'south-tails',
       name: 'South Tails',
       address: 'Main 2',
@@ -73,45 +82,36 @@ describe('ClinicFormDialog', { timeout: 20000 }, () => {
         sun: null,
       },
     });
-    expect(onClose).toHaveBeenCalled();
-  });
-
-  it('locks the portal name when editing unless allowed', () => {
-    const { unmount } = renderRoute(
-      <ClinicFormDialog open clinic={clinic} onSubmit={vi.fn()} onClose={vi.fn()} />,
-    );
-    expect(screen.getByRole('heading', { name: 'Edit North Paws' })).toBeInTheDocument();
-    expect(screen.getByTestId('clinic-slug-input')).toBeDisabled();
-    expect(screen.getByTestId('hours-tue-from-input')).toBeDisabled();
-    unmount();
-    renderRoute(<ClinicFormDialog open allowSlug clinic={clinic} onSubmit={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.getByTestId('clinic-slug-input')).toBeEnabled();
+    expect(onCreated).toHaveBeenCalledWith(clinic);
   });
 
   it('places known field errors on fields and others in the form error', async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValueOnce(
-        problemBody(400, 'Invalid', [
-          { path: 'slug', message: 'Slug taken' },
-          { path: 'openingHours.mon', message: 'close before open' },
-        ]),
-      )
-      .mockRejectedValueOnce(problemBody(403, 'Admins only'))
-      .mockRejectedValueOnce(new Error('offline'));
-    const onClose = vi.fn();
-    const { user } = renderRoute(
-      <ClinicFormDialog open clinic={clinic} onSubmit={onSubmit} onClose={onClose} />,
+    server.use(
+      handleCreateClinic(
+        () =>
+          problem(400, 'Invalid', [
+            { path: 'slug', message: 'Slug taken' },
+            { path: 'openingHours.mon', message: 'close before open' },
+          ]),
+        { once: true },
+      ),
+      handleCreateClinic(() => problem(403, 'Admins only'), { once: true }),
+      handleCreateClinic(() => HttpResponse.error()),
     );
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const onCreated = vi.fn();
+    const { user } = renderRoute(<ClinicFormDialog open onCreated={onCreated} onClose={vi.fn()} />);
+    await user.type(screen.getByTestId('clinic-name-input'), 'South Tails');
+    await user.type(screen.getByTestId('clinic-slug-input'), 'south-tails');
+    await user.type(screen.getByTestId('clinic-address-input'), 'Main 2');
+    await user.click(screen.getByTestId('save-clinic-button'));
     expect(await screen.findByText('Slug taken')).toBeInTheDocument();
     expect(screen.getByTestId('clinic-form-error')).toHaveTextContent('openingHours.mon: close before open');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByTestId('save-clinic-button'));
     await waitFor(() => expect(screen.getByTestId('clinic-form-error')).toHaveTextContent('Admins only'));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByTestId('save-clinic-button'));
     await waitFor(() =>
       expect(screen.getByTestId('clinic-form-error')).toHaveTextContent('Saving failed. Try again.'),
     );
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onCreated).not.toHaveBeenCalled();
   });
 });

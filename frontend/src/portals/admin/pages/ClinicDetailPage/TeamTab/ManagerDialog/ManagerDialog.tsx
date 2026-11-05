@@ -1,5 +1,5 @@
 import './ManagerDialog.css';
-import { useEffect, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -8,43 +8,33 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import { errorMessage } from '../../../../../../api/problems';
-import type { StaffDetail } from '../../../../../../api/generated';
+import { updateStaffMemberMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './ManagerDialog.types';
 
-export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
-  const [error, setError] = useState<string | null>(null);
-  const [shown, setShown] = useState<StaffDetail | null>(member);
+export function ManagerDialog({ open, clinicId, member, onClose }: Props) {
+  const update = useMutation(updateStaffMemberMutation());
+  const busy = update.isPending;
+  const promoting = member ? !member.isManager : true;
 
-  useEffect(() => {
-    if (member) {
-      setShown(member);
-      setError(null);
-    }
-  }, [member]);
-
-  async function confirm() {
-    if (!shown) return;
-    setError(null);
-    try {
-      await onConfirm(shown);
-    } catch (failure) {
-      setError(errorMessage(failure, 'That did not work. Try again.'));
-    }
+  function confirm() {
+    if (!member) return;
+    update.mutate(
+      { path: { id: clinicId, userId: member.id }, body: { isManager: !member.isManager } },
+      { onSuccess: () => onClose() },
+    );
   }
-
-  const promoting = shown ? !shown.isManager : true;
 
   return (
     <Dialog
       className="manager-dialog"
-      open={member !== null}
+      open={open}
       onClose={busy ? undefined : onClose}
       data-testid="manager-dialog"
     >
       <DialogTitle>
         {promoting
-          ? `Make ${shown?.displayName ?? ''} a manager?`
-          : `Remove ${shown?.displayName ?? ''} as manager?`}
+          ? `Make ${member?.displayName ?? ''} a manager?`
+          : `Remove ${member?.displayName ?? ''} as manager?`}
       </DialogTitle>
       <DialogContent className="content">
         <DialogContentText>
@@ -52,9 +42,9 @@ export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
             ? 'Managers can edit the clinic settings and manage its team.'
             : 'They keep their account and appointments.'}
         </DialogContentText>
-        {error && (
+        {update.isError && (
           <Alert severity="error" data-testid="confirm-error">
-            {error}
+            {errorMessage(update.error, 'That did not work. Try again.')}
           </Alert>
         )}
       </DialogContent>
@@ -62,12 +52,7 @@ export function ManagerDialog({ member, busy, onConfirm, onClose }: Props) {
         <Button onClick={onClose} disabled={busy} data-testid="cancel-button">
           Cancel
         </Button>
-        <Button
-          variant="contained"
-          onClick={() => void confirm()}
-          disabled={busy}
-          data-testid="confirm-button"
-        >
+        <Button variant="contained" onClick={confirm} disabled={busy} data-testid="confirm-button">
           {promoting ? 'Make manager' : 'Remove as manager'}
         </Button>
       </DialogActions>

@@ -1,8 +1,11 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
-import { problemBody } from '../../test-utils/problems';
-import type { Pet } from '../../api/generated';
+import { HttpResponse } from 'msw';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CreatePetBody, Pet } from '../../api/generated';
+import { handleCreatePet, handleUpdatePet } from '../../api/generated/msw.gen';
+import { server } from '../../test-utils/msw';
+import { problem } from '../../test-utils/problems';
 import { renderWithProviders } from '../../test-utils/render';
 import { PetFormDialog } from '.';
 import { toPetInput } from '../../lib/petForm';
@@ -24,6 +27,21 @@ const pet: Pet = {
 };
 
 describe('PetFormDialog', { timeout: 20000 }, () => {
+  let sent: CreatePetBody[] = [];
+
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    sent = [];
+    server.use(
+      handleCreatePet(async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(pet, { status: 201 });
+      }),
+    );
+  });
+  afterEach(() => server.resetHandlers());
+
   it('maps empty optional fields to null', () => {
     expect(
       toPetInput({
@@ -47,29 +65,26 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
   });
 
   it('requires a name and submits the mapped values, then closes', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
-    renderWithProviders(<PetFormDialog open onSubmit={onSubmit} onClose={onClose} />);
+    renderWithProviders(<PetFormDialog open onClose={onClose} />);
     await userEvent.click(screen.getByTestId('save-pet-button'));
     expect(await screen.findByText('Required')).toBeInTheDocument();
     await userEvent.type(screen.getByTestId('pet-name-input'), 'Pixel');
     await userEvent.selectOptions(screen.getByTestId('pet-species-select'), 'cat');
     await userEvent.click(screen.getByTestId('save-pet-button'));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'Pixel', species: 'cat', breed: null }),
-      ),
+      expect(sent).toContainEqual(expect.objectContaining({ name: 'Pixel', species: 'cat', breed: null })),
     );
     expect(onClose).toHaveBeenCalled();
   });
 
   it('pre-fills from an existing pet and shows API field errors on the field', async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValue(
-        problemBody(409, 'dup', [{ path: 'microchip', message: 'Already registered at this clinic' }]),
-      );
-    renderWithProviders(<PetFormDialog open pet={pet} onSubmit={onSubmit} onClose={vi.fn()} />);
+    server.use(
+      handleUpdatePet(() =>
+        problem(409, 'dup', [{ path: 'microchip', message: 'Already registered at this clinic' }]),
+      ),
+    );
+    renderWithProviders(<PetFormDialog open pet={pet} onClose={vi.fn()} />);
     expect(screen.getByTestId('pet-name-input')).toHaveValue('Max');
     expect(screen.getByTestId('pet-microchip-input')).toHaveValue('985');
     await userEvent.click(screen.getByTestId('save-pet-button'));
@@ -78,12 +93,12 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
   });
 
   it('shows the API message, or a generic one, when the error has no field details', async () => {
-    const onSubmit = vi
-      .fn()
-      .mockRejectedValueOnce(problemBody(403, 'Not your pet'))
-      .mockRejectedValueOnce(new Error('offline'));
+    server.use(
+      handleUpdatePet(() => problem(403, 'Not your pet'), { once: true }),
+      handleUpdatePet(() => HttpResponse.error()),
+    );
     const onClose = vi.fn();
-    renderWithProviders(<PetFormDialog open pet={pet} onSubmit={onSubmit} onClose={onClose} />);
+    renderWithProviders(<PetFormDialog open pet={pet} onClose={onClose} />);
     await userEvent.click(screen.getByTestId('save-pet-button'));
     expect(await screen.findByTestId('pet-form-error')).toHaveTextContent('Not your pet');
     await userEvent.click(screen.getByTestId('save-pet-button'));
@@ -94,13 +109,12 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
   });
 
   it('submits sex, breed, birth date, microchip and neutered as typed', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
-    renderWithProviders(<PetFormDialog open onSubmit={onSubmit} onClose={vi.fn()} />);
+    renderWithProviders(<PetFormDialog open onClose={vi.fn()} />);
     await userEvent.type(screen.getByTestId('pet-name-input'), 'Kiwi');
     await userEvent.click(screen.getByTestId('pet-neutered-checkbox'));
     await userEvent.click(screen.getByTestId('save-pet-button'));
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ name: 'Kiwi', neutered: true })),
+      expect(sent).toContainEqual(expect.objectContaining({ name: 'Kiwi', neutered: true })),
     );
   });
 });

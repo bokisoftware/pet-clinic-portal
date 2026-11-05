@@ -16,12 +16,12 @@ describe('useSheet', () => {
 });
 
 describe('useSheetFor', () => {
-  it('opens with a value and a new key each time', () => {
+  it('opens with a value and a new key each time, and keeps the value while closing', () => {
     const { result } = renderHook(() => useSheetFor<string>());
     expect(result.current).toMatchObject({ open: false, value: null, key: 0 });
     act(() => result.current.show('a'));
     expect(result.current).toMatchObject({ open: true, value: 'a', key: 1 });
     act(() => result.current.hide());
-    expect(result.current).toMatchObject({ open: false, value: null, key: 1 });
+    expect(result.current).toMatchObject({ open: false, value: 'a', key: 1 });
   });
 });

@@ -41,19 +41,17 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
   const voidInvoice = useMutation(voidInvoiceMutation());
   const [code, setCode] = useState('');
   const [quantity, setQuantity] = useState('1');
-  const [error, setError] = useState<string | null>(null);
   const [voiding, setVoiding] = useState(false);
   const busy = addLine.isPending || removeLine.isPending || issue.isPending || voidInvoice.isPending;
   const validQuantity = Number.isInteger(Number(quantity)) && Number(quantity) >= 1;
 
-  async function run(action: () => Promise<unknown>, fallback: string) {
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      setError(errorMessage(err, fallback));
-    }
-  }
+  const edits = [
+    { mutation: addLine, fallback: 'The line could not be added.' },
+    { mutation: removeLine, fallback: 'The line could not be removed.' },
+    { mutation: issue, fallback: 'The invoice could not be issued.' },
+  ];
+  const failed = edits.find((edit) => edit.mutation.isError);
+  const resetEdits = () => edits.forEach((edit) => edit.mutation.reset());
 
   const dates: DateFact[] = [{ label: 'Service date', value: formatCalendarDate(invoice.serviceDate) }];
   if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) });
@@ -128,12 +126,10 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
                       size="small"
                       aria-label={`Remove ${line.description}`}
                       disabled={busy}
-                      onClick={() =>
-                        void run(
-                          () => removeLine.mutateAsync({ path: { id: invoice.id, lineId: line.id } }),
-                          'The line could not be removed.',
-                        )
-                      }
+                      onClick={() => {
+                        resetEdits();
+                        removeLine.mutate({ path: { id: invoice.id, lineId: line.id } });
+                      }}
                       data-testid="remove-invoice-line-button"
                     >
                       <CloseIcon fontSize="small" />
@@ -164,14 +160,19 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
           onSubmit={(event) => {
             event.preventDefault();
             if (!code || !validQuantity) return;
-            void run(async () => {
-              await addLine.mutateAsync({
+            resetEdits();
+            addLine.mutate(
+              {
                 path: { id: invoice.id },
                 body: { code, quantity: Number(quantity), description: null, unitPriceCents: null },
-              });
-              setCode('');
-              setQuantity('1');
-            }, 'The line could not be added.');
+              },
+              {
+                onSuccess: () => {
+                  setCode('');
+                  setQuantity('1');
+                },
+              },
+            );
           }}
         >
           <TextField
@@ -212,9 +213,9 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
         </Stack>
       )}
 
-      {error && (
-        <Alert severity="error" onClose={() => setError(null)} data-testid="invoice-error">
-          {error}
+      {failed && (
+        <Alert severity="error" onClose={resetEdits} data-testid="invoice-error">
+          {errorMessage(failed.mutation.error, failed.fallback)}
         </Alert>
       )}
 
@@ -232,12 +233,10 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
             <Button
               variant="contained"
               disabled={busy || invoice.lines.length === 0}
-              onClick={() =>
-                void run(
-                  () => issue.mutateAsync({ path: { id: invoice.id } }),
-                  'The invoice could not be issued.',
-                )
-              }
+              onClick={() => {
+                resetEdits();
+                issue.mutate({ path: { id: invoice.id } });
+              }}
               data-testid="issue-invoice-button"
             >
               Issue invoice

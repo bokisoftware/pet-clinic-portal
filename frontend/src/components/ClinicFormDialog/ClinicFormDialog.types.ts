@@ -1,23 +1,18 @@
-import { type Clinic, type CreateClinicBody, type OpeningHours } from '../../api/generated';
-
-export type Day = keyof OpeningHours;
-
-export type HoursValue = { open: boolean; from: string; to: string };
+import type { Clinic } from '../../api/generated';
+import type { HoursValues } from '../../lib/openingHours.types';
 
 export type ClinicFormValues = {
   slug: string;
   name: string;
   address: string;
   timezone: string;
-  hours: Record<Day, HoursValue>;
+  hours: HoursValues;
 };
 
 export type Props = {
   open: boolean;
-  clinic?: Clinic;
-  allowSlug?: boolean;
-  onSubmit: (body: CreateClinicBody) => Promise<void>;
   onClose: () => void;
+  onCreated: (clinic: Clinic) => void;
 };
 
 export type TextFieldName = 'slug' | 'name' | 'address' | 'timezone';

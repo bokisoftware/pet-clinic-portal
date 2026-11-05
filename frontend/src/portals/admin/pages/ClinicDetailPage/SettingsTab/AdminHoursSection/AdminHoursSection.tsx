@@ -7,13 +7,12 @@ import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { toOpeningHours } from '../../../../../../components/ClinicFormDialog/ClinicFormDialog.helpers';
+import { DAYS, DAY_LABEL, toOpeningHours } from '../../../../../../lib/openingHours';
 import { SettingsSection } from '../../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { HoursValues, Props } from './AdminHoursSection.types';
-import { DAYS } from './AdminHoursSection.constants';
 import { hoursOf } from './AdminHoursSection.helpers';
 
 export function AdminHoursSection({ clinic }: Props) {
@@ -38,28 +37,29 @@ export function AdminHoursSection({ clinic }: Props) {
     <SettingsSection id="hours" title="Opening hours">
       <List disablePadding className="admin-hours-section">
         {DAYS.map((day) => {
-          const open = hours[day.key].open;
+          const label = DAY_LABEL[day];
+          const open = hours[day].open;
           return (
-            <ListItem key={day.key} disableGutters className="day" data-testid={`settings-hours-${day.key}`}>
+            <ListItem key={day} disableGutters className="day" data-testid={`settings-hours-${day}`}>
               <Typography variant="body2" className="day-name">
-                {day.label}
+                {label}
               </Typography>
               <Controller
-                name={`hours.${day.key}.open`}
+                name={`hours.${day}.open`}
                 control={form.control}
                 render={({ field }) => (
                   <Switch
                     checked={field.value}
                     onChange={(event) => field.onChange(event.target.checked)}
-                    slotProps={{ input: { 'aria-label': `${day.label} open` } }}
-                    data-testid={`hours-${day.key}-open-switch`}
+                    slotProps={{ input: { 'aria-label': `${label} open` } }}
+                    data-testid={`hours-${day}-open-switch`}
                   />
                 )}
               />
               {open ? (
                 <Stack direction="row" className="times">
                   <Controller
-                    name={`hours.${day.key}.from`}
+                    name={`hours.${day}.from`}
                     control={form.control}
                     render={({ field }) => (
                       <TextField
@@ -69,8 +69,8 @@ export function AdminHoursSection({ clinic }: Props) {
                         size="small"
                         slotProps={{
                           htmlInput: {
-                            'aria-label': `${day.label} opens`,
-                            'data-testid': `hours-${day.key}-from-input`,
+                            'aria-label': `${label} opens`,
+                            'data-testid': `hours-${day}-from-input`,
                           },
                         }}
                       />
@@ -80,7 +80,7 @@ export function AdminHoursSection({ clinic }: Props) {
                     –
                   </Typography>
                   <Controller
-                    name={`hours.${day.key}.to`}
+                    name={`hours.${day}.to`}
                     control={form.control}
                     render={({ field }) => (
                       <TextField
@@ -90,8 +90,8 @@ export function AdminHoursSection({ clinic }: Props) {
                         size="small"
                         slotProps={{
                           htmlInput: {
-                            'aria-label': `${day.label} closes`,
-                            'data-testid': `hours-${day.key}-to-input`,
+                            'aria-label': `${label} closes`,
+                            'data-testid': `hours-${day}-to-input`,
                           },
                         }}
                       />

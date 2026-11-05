@@ -14,13 +14,13 @@ export function useSheet(): Sheet {
 }
 
 export function useSheetFor<T>(): SheetFor<T> {
-  const [state, setState] = useState<SheetState<T>>({ value: null, key: 0 });
+  const [state, setState] = useState<SheetState<T>>({ open: false, value: null, key: 0 });
   const actions = useMemo(
     () => ({
-      show: (value: T) => setState((current) => ({ value, key: current.key + 1 })),
-      hide: () => setState((current) => ({ ...current, value: null })),
+      show: (value: T) => setState((current) => ({ open: true, value, key: current.key + 1 })),
+      hide: () => setState((current) => ({ ...current, open: false })),
     }),
     [],
   );
-  return { open: state.value !== null, value: state.value, key: state.key, ...actions };
+  return { ...state, ...actions };
 }

@@ -1,8 +1,9 @@
 import './PetFormDialog.css';
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
+import { useMutation } from '@tanstack/react-query';
+import { createPetMutation, updatePetMutation } from '../../api/generated/@tanstack/react-query.gen';
+import { applyServerErrors } from '../../lib/saveBarForm';
 import { petFormValues, toPetInput } from '../../lib/petForm';
 import type { PetFormValues } from '../../lib/petForm.types';
 import { FormSheet } from '../FormSheet';
@@ -11,32 +12,20 @@ import { bodyResolver } from '../../lib/bodyResolver';
 import { zCreatePetBody } from '../../api/generated/zod.gen';
 import type { Props } from './PetFormDialog.types';
 
-export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
+export function PetFormDialog({ open, pet, onClose }: Props) {
+  const create = useMutation(createPetMutation());
+  const update = useMutation(updatePetMutation());
   const form = useForm<PetFormValues>({
     defaultValues: petFormValues(pet),
     resolver: bodyResolver(zCreatePetBody, toPetInput),
   });
   const rootError = form.formState.errors.root?.message;
+  const onError = (err: unknown) => applyServerErrors(form, err);
 
-  useEffect(() => {
-    if (open) form.reset(petFormValues(pet));
-  }, [open, pet, form]);
-
-  async function submit(values: PetFormValues) {
-    try {
-      await onSubmit(toPetInput(values));
-      onClose();
-    } catch (err) {
-      const details = fieldErrorsOf(err);
-      for (const d of details) {
-        if (d.path in values) form.setError(d.path as keyof PetFormValues, { message: d.message });
-      }
-      if (details.length === 0) {
-        form.setError('root', {
-          message: errorMessage(err, SAVE_FAILED),
-        });
-      }
-    }
+  function submit(values: PetFormValues) {
+    const body = toPetInput(values);
+    if (pet) update.mutate({ path: { id: pet.id }, body }, { onSuccess: onClose, onError });
+    else create.mutate({ body }, { onSuccess: onClose, onError });
   }
 
   return (
@@ -48,7 +37,7 @@ export function PetFormDialog({ open, pet, onSubmit, onClose }: Props) {
       title={pet ? `Edit ${pet.name}` : 'Add a pet'}
       onSubmit={form.handleSubmit(submit)}
       submitLabel={pet ? 'Save' : 'Add pet'}
-      submitting={form.formState.isSubmitting}
+      submitting={create.isPending || update.isPending}
       submitTestId="save-pet-button"
       testId="pet-form-dialog"
     >

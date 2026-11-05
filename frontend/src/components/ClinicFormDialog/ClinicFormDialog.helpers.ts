@@ -1,36 +1,9 @@
-import type { Clinic, OpeningHours, CreateClinicBody } from '../../api/generated';
-import type { ClinicFormValues, Day, HoursValue } from './ClinicFormDialog.types';
-import { DEFAULT_HOURS, DAYS } from './ClinicFormDialog.constants';
-
-export function toValues(clinic: Clinic | undefined): ClinicFormValues {
-  const hours = { ...DEFAULT_HOURS };
-  if (clinic) {
-    for (const d of DAYS) {
-      const h = clinic.openingHours[d];
-      hours[d] = h ? { open: true, from: h.open, to: h.close } : { open: false, from: '09:00', to: '17:00' };
-    }
-  }
-  return {
-    slug: clinic?.slug ?? '',
-    name: clinic?.name ?? '',
-    address: clinic?.address ?? '',
-    timezone: clinic?.timezone ?? 'Europe/Berlin',
-    hours,
-  };
-}
-
-export function toOpeningHours(hours: Record<Day, HoursValue>): OpeningHours {
-  const day = (d: Day) => (hours[d].open ? { open: hours[d].from, close: hours[d].to } : null);
-  return {
-    mon: day('mon'),
-    tue: day('tue'),
-    wed: day('wed'),
-    thu: day('thu'),
-    fri: day('fri'),
-    sat: day('sat'),
-    sun: day('sun'),
-  };
-}
+import type { UseFormReturn } from 'react-hook-form';
+import type { CreateClinicBody } from '../../api/generated';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
+import { toOpeningHours } from '../../lib/openingHours';
+import type { ClinicFormValues } from './ClinicFormDialog.types';
+import { TEXT_FIELDS } from './ClinicFormDialog.constants';
 
 export function toClinicInput(v: ClinicFormValues): CreateClinicBody {
   return {
@@ -40,4 +13,18 @@ export function toClinicInput(v: ClinicFormValues): CreateClinicBody {
     timezone: v.timezone.trim(),
     openingHours: toOpeningHours(v.hours),
   };
+}
+
+function isTextField(field: string | undefined): field is (typeof TEXT_FIELDS)[number] {
+  return TEXT_FIELDS.some((name) => name === field);
+}
+
+export function showServerErrors(form: UseFormReturn<ClinicFormValues>, err: unknown): void {
+  const details = fieldErrorsOf(err);
+  for (const d of details) {
+    const field = d.path.split('.')[0];
+    if (isTextField(field)) form.setError(field, { message: d.message });
+    else form.setError('root', { message: `${d.path}: ${d.message}` });
+  }
+  if (details.length === 0) form.setError('root', { message: errorMessage(err, SAVE_FAILED) });
 }

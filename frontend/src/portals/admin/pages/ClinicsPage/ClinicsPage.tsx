@@ -1,5 +1,5 @@
 import './ClinicsPage.css';
-import { useState } from 'react';
+import { useSheet } from '../../../../lib/useSheet';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
@@ -16,10 +16,9 @@ import { PageHeader } from '../../../../components/PageHeader';
 import { StatusDot } from '../../../../components/StatusDot';
 import { TabBar, useTab } from '../../../../components/TabBar/TabBar';
 import { FilterMenu } from '../../components/FilterMenu';
-import { useQuery, useMutation, useQueries } from '@tanstack/react-query';
+import { useQuery, useQueries } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,
-  createClinicMutation,
   listClinicTeamOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import type { ClinicStatusProps } from './ClinicsPage.types';
@@ -39,10 +38,9 @@ function ClinicStatus({ clinic }: ClinicStatusProps) {
 
 export function ClinicsPage() {
   const clinics = useQuery(listAllClinicsOptions());
-  const create = useMutation(createClinicMutation());
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [creating, setCreating] = useState(false);
+  const creating = useSheet();
   const clinicIds = (clinics.data ?? []).map((clinic) => clinic.id);
   const vetCounts = useQueries({
     queries: clinicIds.map((id) => listClinicTeamOptions({ path: { id } })),
@@ -123,7 +121,7 @@ export function ClinicsPage() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() => setCreating(true)}
+            onClick={creating.show}
             data-testid="create-clinic-button"
           >
             New clinic
@@ -173,12 +171,10 @@ export function ClinicsPage() {
         />
       )}
       <ClinicFormDialog
-        open={creating}
-        onClose={() => setCreating(false)}
-        onSubmit={async (body) => {
-          const created = await create.mutateAsync({ body });
-          void navigate(adminPath.clinic(created.id), { replace: true });
-        }}
+        key={creating.key}
+        open={creating.open}
+        onClose={creating.hide}
+        onCreated={(created) => void navigate(adminPath.clinic(created.id), { replace: true })}
       />
     </section>
   );

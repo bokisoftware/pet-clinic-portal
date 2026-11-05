@@ -1,5 +1,6 @@
 import './PetDetailPage.css';
 import { useState } from 'react';
+import { useSheet } from '../../../../lib/useSheet';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -40,7 +41,6 @@ import {
   getPetOptions,
   listPetRecordsOptions,
   removePetPhotoMutation,
-  updatePetMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS } from './PetDetailPage.constants';
 import { ownerPath } from '../../../../app/paths';
@@ -74,13 +74,12 @@ export function PetDetailPage() {
   const records = useQuery(listPetRecordsOptions({ path }));
   const appointments = useQuery(listAppointmentsOptions());
   const timeZone = useClinicTimeZone();
-  const updatePet = useMutation(updatePetMutation());
   const archivePet = useMutation(archivePetMutation());
   const removePhoto = useMutation(removePetPhotoMutation());
   const navigate = useNavigate();
   const tab = useTab(TABS);
   const { user } = useAuth();
-  const [editing, setEditing] = useState(false);
+  const editing = useSheet();
   const [archiving, setArchiving] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -138,7 +137,7 @@ export function PetDetailPage() {
             facts={factsOf(pet.data)}
             actions={
               <>
-                <Button variant="outlined" onClick={() => setEditing(true)} data-testid="edit-pet-button">
+                <Button variant="outlined" onClick={editing.show} data-testid="edit-pet-button">
                   Edit
                 </Button>
                 <Button
@@ -215,14 +214,7 @@ export function PetDetailPage() {
           {tab === 'files' && (
             <FileGallery scope={{ petId }} canDelete={(file) => file.uploadedByUserId === user?.id} />
           )}
-          <PetFormDialog
-            open={editing}
-            pet={pet.data}
-            onClose={() => setEditing(false)}
-            onSubmit={async (values) => {
-              await updatePet.mutateAsync({ path, body: values });
-            }}
-          />
+          <PetFormDialog key={editing.key} open={editing.open} pet={pet.data} onClose={editing.hide} />
           <ConfirmDialog
             open={archiving}
             title={`Archive ${pet.data.name}?`}

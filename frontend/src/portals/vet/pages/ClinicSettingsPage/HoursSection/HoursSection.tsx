@@ -8,12 +8,11 @@ import Typography from '@mui/material/Typography';
 import { SettingsSection } from '../../../../../components/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import type { Values, Props } from './HoursSection.types';
-import { WEEK } from './HoursSection.constants';
-import { toHoursValues, toOpeningHours } from './HoursSection.helpers';
+import { DAYS, DAY_LABEL, hoursValuesOf, toOpeningHours } from '../../../../../lib/openingHours';
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({
-    values: toHoursValues(clinic.openingHours),
+    values: hoursValuesOf(clinic.openingHours),
     resetOptions: { keepDirtyValues: true },
   });
 
@@ -22,7 +21,8 @@ export function HoursSection({ clinic, canEdit, onSave }: Props) {
   return (
     <SettingsSection id="hours" title="Opening hours">
       <Stack className="hours-section">
-        {WEEK.map(([day, label]) => {
+        {DAYS.map((day) => {
+          const label = DAY_LABEL[day];
           const open = form.watch(`${day}.open`);
           return (
             <Stack direction="row" key={day} className="day" data-testid={`hours-${day}`}>

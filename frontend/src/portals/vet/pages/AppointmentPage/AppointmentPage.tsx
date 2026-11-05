@@ -65,21 +65,14 @@ export function AppointmentPage() {
   const [cancelReason, setCancelReason] = useState('');
   const homeCare = useSheet();
   const [homeCareSent, setHomeCareSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const isAssigned = a !== undefined && user !== null && a.vetUserId === user.id;
   const tabs = tabsFor(a, isAssigned);
   const tab = useTab(tabs);
 
-  async function run(action: () => Promise<unknown>) {
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      setError(errorMessage(err, 'The action failed. Try again.'));
-    }
-  }
-
-  const busy = confirm.isPending || complete.isPending || noShow.isPending || cancel.isPending;
+  const actions = [confirm, complete, noShow, cancel];
+  const busy = actions.some((action) => action.isPending);
+  const failed = actions.find((action) => action.isError);
+  const resetActions = () => actions.forEach((action) => action.reset());
 
   function factsOf(appointment: Appointment): ObjectFact[] {
     const owner = patient.data?.owner;
@@ -215,7 +208,10 @@ export function AppointmentPage() {
                   <Button
                     variant="outlined"
                     disabled={busy}
-                    onClick={() => void run(() => noShow.mutateAsync({ path: { id: a.id } }))}
+                    onClick={() => {
+                      resetActions();
+                      noShow.mutate({ path: { id: a.id } });
+                    }}
                     data-testid="no-show-button"
                   >
                     No-show
@@ -225,7 +221,10 @@ export function AppointmentPage() {
                   <Button
                     variant="contained"
                     disabled={busy}
-                    onClick={() => void run(() => confirm.mutateAsync({ path: { id: a.id } }))}
+                    onClick={() => {
+                      resetActions();
+                      confirm.mutate({ path: { id: a.id } });
+                    }}
                     data-testid="confirm-button"
                   >
                     Confirm
@@ -235,7 +234,10 @@ export function AppointmentPage() {
                   <Button
                     variant="contained"
                     disabled={busy}
-                    onClick={() => void run(() => complete.mutateAsync({ path: { id: a.id } }))}
+                    onClick={() => {
+                      resetActions();
+                      complete.mutate({ path: { id: a.id } });
+                    }}
                     data-testid="complete-button"
                   >
                     Complete
@@ -246,14 +248,9 @@ export function AppointmentPage() {
             tabs={<TabBar tabs={tabs} label="Appointment sections" />}
           />
 
-          {error && (
-            <Alert
-              severity="error"
-              className="error"
-              onClose={() => setError(null)}
-              data-testid="appointment-error"
-            >
-              {error}
+          {failed && (
+            <Alert severity="error" className="error" onClose={resetActions} data-testid="appointment-error">
+              {errorMessage(failed.error, 'The action failed. Try again.')}
             </Alert>
           )}
           {homeCareSent && (
@@ -319,12 +316,13 @@ export function AppointmentPage() {
                 color="error"
                 variant="contained"
                 disabled={!cancelReason.trim() || busy}
-                onClick={() =>
-                  void run(async () => {
-                    await cancel.mutateAsync({ path: { id: a.id }, body: { reason: cancelReason.trim() } });
-                    setCancelOpen(false);
-                  })
-                }
+                onClick={() => {
+                  resetActions();
+                  cancel.mutate(
+                    { path: { id: a.id }, body: { reason: cancelReason.trim() } },
+                    { onSuccess: () => setCancelOpen(false) },
+                  );
+                }}
                 data-testid="confirm-cancel-button"
               >
                 Cancel appointment

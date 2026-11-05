@@ -20,7 +20,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   deactivateStaffMemberMutation,
   listClinicTeamOptions,
-  updateStaffMemberMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props, MemberStatusProps } from './TeamTab.types';
 import { STATUS_OPTIONS, ROLE_OPTIONS } from './TeamTab.constants';
@@ -38,11 +37,10 @@ function MemberStatus({ member }: MemberStatusProps) {
 
 export function TeamTab({ clinic }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));
-  const update = useMutation(updateStaffMemberMutation());
   const deactivate = useMutation(deactivateStaffMemberMutation());
   const [params] = useSearchParams();
   const staffSheet = useSheetFor<StaffDetail | 'new'>();
-  const [changingRole, setChangingRole] = useState<StaffDetail | null>(null);
+  const changingRole = useSheetFor<StaffDetail>();
   const [removing, setRemoving] = useState<StaffDetail | null>(null);
   const status = params.get('status');
   const role = params.get('role');
@@ -56,7 +54,7 @@ export function TeamTab({ clinic }: Props) {
     <TeamMemberMenu
       member={member}
       onEdit={() => staffSheet.show(member)}
-      onToggleManager={() => setChangingRole(member)}
+      onToggleManager={() => changingRole.show(member)}
       onDeactivate={() => setRemoving(member)}
     />
   );
@@ -171,16 +169,11 @@ export function TeamTab({ clinic }: Props) {
         onClose={staffSheet.hide}
       />
       <ManagerDialog
-        member={changingRole}
-        busy={update.isPending}
-        onConfirm={async (member) => {
-          await update.mutateAsync({
-            path: { id: clinic.id, userId: member.id },
-            body: { isManager: !member.isManager },
-          });
-          setChangingRole(null);
-        }}
-        onClose={() => setChangingRole(null)}
+        key={changingRole.key}
+        open={changingRole.open}
+        clinicId={clinic.id}
+        member={changingRole.value}
+        onClose={changingRole.hide}
       />
       <ConfirmDialog
         open={removing !== null}
