@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from insights.api.dependencies import RuntimeDep
 from insights.api.schemas import HealthResponse, KafkaHealth
 from insights.runtime import Runtime
-from petportal_shared.kafka_consumer import ConsumerState
+from petportal_service.kafka_consumer import ConsumerState
 
 router = APIRouter(tags=["health"])
 

@@ -5,8 +5,8 @@ using Billing.Application.PriceLists;
 using Billing.Domain.BillableRecords;
 using Billing.Domain.Invoices;
 using Billing.Domain.PriceLists;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
-using PetPortal.BuildingBlocks.Application.Outbox;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.Outbox;
 
 namespace Billing.Application.Tests.Support;
 

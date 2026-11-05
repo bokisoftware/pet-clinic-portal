@@ -15,9 +15,9 @@ from testcontainers.kafka import KafkaContainer
 from insights.application import create_app
 from insights.db.repository import appointment_by_id, pet_weights
 from insights.events.types import APPOINTMENTS_TOPIC, INSIGHTS_TOPIC, RECORDS_TOPIC, WEIGHT_ANOMALY_TYPE
-from petportal_shared.kafka_consumer import ConsumerState
-from petportal_shared.telemetry import TRACEPARENT, header_value, traceparent_headers
-from petportal_shared.telemetry_testing import InMemoryTelemetry
+from petportal_service.kafka_consumer import ConsumerState
+from petportal_service.telemetry import TRACEPARENT, header_value, traceparent_headers
+from petportal_service.telemetry_testing import InMemoryTelemetry
 from tests.factories import (
     CONTRACTS_DIR,
     INCOMING_SPAN_ID,

@@ -14,8 +14,8 @@ from insights.db.repository import all_appointments, save_model_run
 from insights.services.detector import InsightDetector
 from insights.services.model_registry import ModelRegistry
 from insights.services.outbox import OutboxRelay
-from petportal_shared.clock import Clock
-from petportal_shared.telemetry import internal_span
+from petportal_service.clock import Clock
+from petportal_service.telemetry import internal_span
 
 logger = logging.getLogger(__name__)
 

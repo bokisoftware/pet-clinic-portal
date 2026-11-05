@@ -21,7 +21,7 @@
     <ProjectReference Include="../Campaigns.Application/Campaigns.Application.csproj" />
     <ProjectReference Include="../Campaigns.Infrastructure/Campaigns.Infrastructure.csproj" />
     <ProjectReference Include="../Campaigns.Contracts/Campaigns.Contracts.csproj" />
-    <ProjectReference Include="../../../building-blocks/src/PetPortal.BuildingBlocks.Api/PetPortal.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="../../../libraries/PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Campaigns.Api.IntegrationTests" />

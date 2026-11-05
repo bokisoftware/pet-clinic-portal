@@ -118,7 +118,7 @@ openapi-billing openapi-campaigns: ## rewrite services/<billing|campaigns>/opena
 		cp $(@:openapi-%=%)/openapi.json /out/openapi.json'
 
 openapi-insights openapi-documents: backend/.env ## export services/<insights|documents>/openapi.json from the service image, run on the checked-out source
-	$(OPENAPI_RUN) --build -v $(CURDIR)/services:/contract -e PYTHONPATH=/contract/$(@:openapi-%=%)/src:/contract/shared/src \
+	$(OPENAPI_RUN) --build -v $(CURDIR)/services:/contract -e PYTHONPATH=/contract/$(@:openapi-%=%)/src:/contract/libraries/petportal-service/src \
 		$(@:openapi-%=%) python -m $(@:openapi-%=%).openapi_export /contract/$(@:openapi-%=%)/openapi.json
 
 client: ## generate the typed API clients from the backend, billing, campaigns, insights and documents OpenAPI documents
@@ -192,10 +192,10 @@ ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px in
 	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-7401} -e TOUR_AI=$${TOUR_AI:-0} \
 		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
 
-coverage: ## coverage with enforced minimums for every package (the .NET building blocks, billing and campaigns need the .NET 10 SDK and Docker, insights and documents need uv)
+coverage: ## coverage with enforced minimums for every package (the .NET libraries, billing and campaigns need the .NET 10 SDK and Docker, insights and documents need uv)
 	$(COMPOSE_TEST) --profile test run --rm backend-test pnpm test:coverage
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm test:coverage
-	cd services/building-blocks && MIN_LINE_COVERAGE=85 ./coverage.sh
+	cd services/libraries && MIN_LINE_COVERAGE=85 ./coverage.sh
 	cd services/billing && MIN_LINE_COVERAGE=90 ./coverage.sh
 	cd services/campaigns && MIN_LINE_COVERAGE=90 ./coverage.sh
 	$(MAKE) -C services/insights check

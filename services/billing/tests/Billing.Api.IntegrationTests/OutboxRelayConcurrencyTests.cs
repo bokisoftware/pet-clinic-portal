@@ -9,10 +9,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using PetPortal.BuildingBlocks.Application.Outbox;
-using PetPortal.BuildingBlocks.Infrastructure.Messaging;
-using PetPortal.BuildingBlocks.Infrastructure.Persistence;
-using PetPortal.BuildingBlocks.Infrastructure.Telemetry;
+using PetPortal.Hosting.Persistence;
+using PetPortal.Messaging.Abstractions.Outbox;
+using PetPortal.Messaging.Kafka;
+using PetPortal.Messaging.Kafka.Telemetry;
 
 namespace Billing.Api.IntegrationTests;
 

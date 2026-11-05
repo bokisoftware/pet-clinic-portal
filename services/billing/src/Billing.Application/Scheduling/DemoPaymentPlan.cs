@@ -1,5 +1,5 @@
 using System.Text.Json;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Application.Scheduling;
 

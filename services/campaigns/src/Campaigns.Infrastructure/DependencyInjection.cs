@@ -11,8 +11,9 @@ using Campaigns.Infrastructure.Persistence;
 using Campaigns.Infrastructure.Persistence.Repositories;
 using Campaigns.Infrastructure.Telemetry;
 using Microsoft.Extensions.Options;
-using PetPortal.BuildingBlocks.Infrastructure;
-using PetPortal.BuildingBlocks.Infrastructure.Auth;
+using PetPortal.Hosting;
+using PetPortal.Hosting.Auth;
+using PetPortal.Messaging.Kafka;
 
 namespace Campaigns.Infrastructure;
 

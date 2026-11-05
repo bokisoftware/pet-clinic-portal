@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using PetPortal.BuildingBlocks.Infrastructure.Auth;
+using PetPortal.Hosting.Auth;
 
 namespace Billing.Api.Auth;
 

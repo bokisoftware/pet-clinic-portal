@@ -16,7 +16,7 @@ from insights.projection.apply import (
     WeightProjected,
     apply_event,
 )
-from petportal_shared.envelope import CloudEvent
+from petportal_service.envelope import CloudEvent
 from tests.factories import NOW, appointment, appointment_event, record_event, weight_event
 
 

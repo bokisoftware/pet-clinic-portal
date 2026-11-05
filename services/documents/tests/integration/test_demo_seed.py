@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from documents.clients.upstream import Upstream
 from documents.db.tables import files
 from documents.demo_seed import DemoFilePlan, demo_file_id, main, run, seed_demo_files
-from petportal_shared.errors import ApiError
+from petportal_service.errors import ApiError
 from tests.factories import APPOINTMENT_ID, CLINIC_ID, PET_ID, VET_USER_ID, FakeClock, report_data
 from tests.integration.conftest import Upstreams, settings_for
 

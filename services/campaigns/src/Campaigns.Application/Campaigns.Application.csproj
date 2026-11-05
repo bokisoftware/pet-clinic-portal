@@ -7,6 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../Campaigns.Domain/Campaigns.Domain.csproj" />
     <ProjectReference Include="../Campaigns.Contracts/Campaigns.Contracts.csproj" />
-    <ProjectReference Include="../../../building-blocks/src/PetPortal.BuildingBlocks.Application/PetPortal.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="../../../libraries/PetPortal.Messaging.Abstractions/src/PetPortal.Messaging.Abstractions.csproj" />
   </ItemGroup>
 </Project>

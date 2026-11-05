@@ -4,9 +4,9 @@ using Campaigns.Application.Seeding;
 using Campaigns.Infrastructure;
 using Campaigns.Infrastructure.Persistence;
 using Campaigns.Infrastructure.Telemetry;
-using PetPortal.BuildingBlocks.Api.Health;
-using PetPortal.BuildingBlocks.Api.OpenApi;
-using PetPortal.BuildingBlocks.Api.Telemetry;
+using PetPortal.Hosting.AspNetCore.Health;
+using PetPortal.Hosting.AspNetCore.OpenApi;
+using PetPortal.Hosting.AspNetCore.Telemetry;
 
 if (HealthProbe.IsRequested(args))
 {
@@ -23,7 +23,7 @@ builder.Logging.AddJsonConsole(options =>
     options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
 });
 
-builder.AddServiceTelemetry<CampaignsDbContext>(CampaignsDiagnostics.Instance);
+builder.AddServiceTelemetry(CampaignsDiagnostics.Instance);
 builder.Services
     .AddCampaignsApplication(builder.Configuration)
     .AddCampaignsInfrastructure(builder.Configuration)

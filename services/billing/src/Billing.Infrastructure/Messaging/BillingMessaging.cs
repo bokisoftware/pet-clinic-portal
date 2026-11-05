@@ -1,6 +1,6 @@
 using Billing.Application.IntegrationEvents;
 using Billing.Contracts.Invoices.Events;
-using PetPortal.BuildingBlocks.Infrastructure.Messaging;
+using PetPortal.Messaging.Kafka;
 
 namespace Billing.Infrastructure.Messaging;
 

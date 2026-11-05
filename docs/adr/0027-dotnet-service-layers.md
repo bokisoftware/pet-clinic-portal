@@ -34,12 +34,15 @@ service also carried its own copy of `Directory.Build.props`, `Directory.Package
 - **One build config** in `services/` (`global.json`, CPM, `.editorconfig`, coverage settings, tool
   manifest, `.dockerignore`), with `services/` as the image build context and `services.slnx`
   opening both services.
-- **Shared plumbing in `services/building-blocks/`**: three projects that mirror the Application,
-  Infrastructure and Api layers hold the CloudEvents parsing, outbox, Kafka consumer and relay,
-  migrator, health, telemetry and JWT code both services had copied. Each service layer references
-  the building block of its own layer only; the building blocks are generic over the service's
-  `DbContext` and take topics, relay lock and trace source as values. The architecture tests are
-  shared base classes in `PetPortal.BuildingBlocks.Testing`.
+- **Shared code in `services/libraries/`**, one folder per library named for what it does, not for
+  a layer or a language: `PetPortal.Messaging.Abstractions` (CloudEvents parsing, outbox and
+  processed-event types), `PetPortal.Messaging.Kafka` (consumer, relay, publisher), `PetPortal.Hosting`
+  (migrator, database setup, health, JWT key, diagnostics), `PetPortal.Hosting.AspNetCore` (health
+  endpoints, telemetry, OpenAPI) and `PetPortal.Testing.Architecture` (the architecture test bases),
+  next to the Python `petportal-service`. Application references Messaging.Abstractions,
+  Infrastructure references Hosting and Messaging.Kafka, Api references Hosting.AspNetCore; the
+  libraries are generic over the service's `DbContext` and take topics, relay lock and trace source
+  as values.
 - **`openapi.json` is a build output** of each `Api` project, compared to the served document by an
   integration test.
 
@@ -53,5 +56,6 @@ service also carried its own copy of `Directory.Build.props`, `Directory.Package
   stay per service because Domain references nothing.
 - The Kafka partition settings are `Kafka:TopicPartitions` and `Kafka:TopicReplicationFactor` in both
   services (they were `Kafka:BillingTopicPartitions` and `Kafka:CampaignsTopicPartitions`; nothing set
-  them). Log categories of the shared workers start with `PetPortal.BuildingBlocks`; the messages, event
+  them). Log categories of the shared workers start with `PetPortal.Messaging.Kafka` and
+  `PetPortal.Hosting`; the messages, event
   ids, activity sources, metric names and relay locks are unchanged.

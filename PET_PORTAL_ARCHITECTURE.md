@@ -46,7 +46,7 @@ The codebase is also a teaching codebase: conventional layering, explicit over c
 
 Frontend: React 19, Vite, TypeScript, React Router, TanStack Query, MUI v7 (path imports, CSS-variables theme), react-hook-form, Hey API (`@hey-api/openapi-ts`) for the generated contract (types, SDK, TanStack Query options, Zod schemas, MSW handlers; ADR 0028), `socket.io-client`, `short-uuid`, Vitest + Testing Library + MSW.
 
-Services: billing and campaigns are .NET 10 (ASP.NET Core minimal API, EF Core, Npgsql, Confluent.Kafka); insights and documents are Python 3.12 (FastAPI, SQLAlchemy, Alembic, aiokafka) and share `services/shared`.
+Services: billing and campaigns are .NET 10 (ASP.NET Core minimal API, EF Core, Npgsql, Confluent.Kafka); insights and documents are Python 3.12 (FastAPI, SQLAlchemy, Alembic, aiokafka) and share `services/libraries/petportal-service`.
 
 Not used: NestJS, DI containers (Awilix, tsyringe, InversifyJS), MediatR-style buses, TypeORM/Prisma/Sequelize, any agent framework, a separate vector database, GraphQL, monorepo workspace tooling (Turborepo, Nx, pnpm workspaces), CI pipelines (every gate runs locally through `make` and the pre-push hook), `sx`/`styled()`/emotion in application code, Redux or any global state library.
 
@@ -65,7 +65,7 @@ services/
   campaigns/                  .NET 10: campaigns, deliveries, tracking, transactional email over SMTP (ADR 0026)
   insights/                   Python: no-show risk, weight trends, forecasts, retention, records import (ADR 0017)
   documents/                  Python: pet and visit files, letterheads, PDF invoices and visit reports (ADR 0020)
-  shared/                     Python package shared by insights and documents
+  libraries/                  code the services share: PetPortal.* .NET libraries and the petportal-service Python library
 contracts/events/             JSON Schemas of every CloudEvent, with examples
 deploy/
   k8s/                        kustomize base, components and overlays (ADR 0018)

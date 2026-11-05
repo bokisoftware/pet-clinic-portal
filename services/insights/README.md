@@ -84,11 +84,11 @@ requests (not `/health`), outbound httpx calls (the LLM) and psycopg queries, ex
 Kafka metrics, and sends its logs with their trace ids; stdout JSON logs carry `traceId` and
 `spanId` inside a span. Each Kafka message is handled in a consumer span that is a child of the
 message's `traceparent` header, so an insight published because of an api event joins the api's
-trace. Each training run starts its own trace. The setup lives in `petportal_shared.telemetry`.
+trace. Each training run starts its own trace. The setup lives in `petportal_service.telemetry`.
 
 ## Run
 
-The image builds from `services/`, so the shared package is in the context:
+The image builds from `services/`, so the `petportal-service` library is in the context:
 
 ```sh
 docker build -t pet-portal-insights:dev -f services/insights/Dockerfile services
@@ -98,8 +98,8 @@ docker run --rm -p 8000:8000 -e JWT_SECRET=... -e DATABASE_URL=... pet-portal-in
 ## Develop and test
 
 Tooling runs in a local venv managed by uv (`.venv`, from `uv.lock`). Auth, errors, logging, the
-upload limit, database bootstrap, the Kafka consumer loop and telemetry come from the shared package
-in `../shared` (installed editable as `petportal-shared`). Integration tests start Postgres and Kafka
+upload limit, database bootstrap, the Kafka consumer loop and telemetry come from the `petportal-service` library
+in `../libraries/petportal-service` (an editable uv path dependency). Integration tests start Postgres and Kafka
 with testcontainers, so Docker must be running.
 
 ```sh

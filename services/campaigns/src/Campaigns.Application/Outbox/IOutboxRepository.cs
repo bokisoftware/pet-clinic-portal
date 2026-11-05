@@ -1,4 +1,5 @@
-using PetPortal.BuildingBlocks.Application.Outbox;
+using PetPortal.Messaging.Abstractions.Outbox;
+
 namespace Campaigns.Application.Outbox;
 
 public interface IOutboxRepository

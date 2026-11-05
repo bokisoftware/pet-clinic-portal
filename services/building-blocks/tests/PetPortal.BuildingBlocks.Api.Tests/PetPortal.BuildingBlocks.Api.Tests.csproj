@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../../src/PetPortal.BuildingBlocks.Api/PetPortal.BuildingBlocks.Api.csproj" />
-  </ItemGroup>
-</Project>

@@ -20,7 +20,7 @@ from insights.projection.records import UPCOMING_STATUSES, AppointmentRecord
 from insights.services.model_registry import ModelRegistry
 from insights.services.outbox import enqueue_insight
 from insights.services.risk import assess
-from petportal_shared.clock import Clock
+from petportal_service.clock import Clock
 
 RECENT_WEIGHT_WINDOW: Final = timedelta(days=30)
 

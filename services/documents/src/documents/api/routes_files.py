@@ -27,9 +27,9 @@ from documents.db.repository import (
 )
 from documents.files.previews import PREVIEW_MAX_PX, THUMBNAIL_MAX_PX, Rendered, render
 from documents.files.sniff import FileKind, sniff
-from petportal_shared.auth import Principal, require_roles
-from petportal_shared.errors import ApiError, bad_request, error_responses, forbidden, not_found
-from petportal_shared.upload_limit import size_label, too_large_message
+from petportal_service.auth import Principal, require_roles
+from petportal_service.errors import ApiError, bad_request, error_responses, forbidden, not_found
+from petportal_service.upload_limit import size_label, too_large_message
 
 logger = logging.getLogger(__name__)
 

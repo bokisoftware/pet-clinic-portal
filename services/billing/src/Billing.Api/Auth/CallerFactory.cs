@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Billing.Application.Access;
-using PetPortal.BuildingBlocks.Api.Auth;
+using PetPortal.Hosting.AspNetCore.Auth;
 
 namespace Billing.Api.Auth;
 

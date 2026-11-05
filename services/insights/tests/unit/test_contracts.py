@@ -16,7 +16,7 @@ from insights.events.payloads import (
     WeightAnomalyData,
 )
 from insights.events.types import NO_SHOW_RISK_TYPE, WEIGHT_ANOMALY_TYPE
-from petportal_shared.envelope import CloudEvent, parse_envelope
+from petportal_service.envelope import CloudEvent, parse_envelope
 from tests.factories import CLINIC_ID, CONTRACTS_DIR, OWNER_USER_ID, VET_USER_ID
 
 pytestmark = pytest.mark.skipif(

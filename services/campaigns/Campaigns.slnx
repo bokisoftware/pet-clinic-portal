@@ -14,5 +14,5 @@
     <Project Path="tests/Campaigns.Domain.Tests/Campaigns.Domain.Tests.csproj" />
     <Project Path="tests/Campaigns.Infrastructure.Tests/Campaigns.Infrastructure.Tests.csproj" />
   </Folder>
-  <Project Path="../building-blocks/tests/PetPortal.BuildingBlocks.Testing/PetPortal.BuildingBlocks.Testing.csproj" />
+  <Project Path="../libraries/PetPortal.Testing.Architecture/src/PetPortal.Testing.Architecture.csproj" />
 </Solution>

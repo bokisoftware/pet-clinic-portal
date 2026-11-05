@@ -4,9 +4,9 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from documents.projection.apply import Duplicate, ProjectionOutcome, Skipped, apply_event
-from petportal_shared.clock import Clock
-from petportal_shared.envelope import parse_envelope
-from petportal_shared.kafka_consumer import ConsumerStatus
+from petportal_service.clock import Clock
+from petportal_service.envelope import parse_envelope
+from petportal_service.kafka_consumer import ConsumerStatus
 
 logger = logging.getLogger(__name__)
 

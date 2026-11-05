@@ -8,6 +8,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Billing.Domain.Tests/Support/TestInvoices.cs" Link="Support/TestInvoices.cs" />
-    <Compile Include="../../../building-blocks/tests/PetPortal.BuildingBlocks.Infrastructure.Tests/Support/ActivityRecorder.cs" Link="Support/ActivityRecorder.cs" />
+    <Compile Include="../../../libraries/PetPortal.Messaging.Kafka/tests/Support/ActivityRecorder.cs" Link="Support/ActivityRecorder.cs" />
   </ItemGroup>
 </Project>

@@ -8,7 +8,7 @@ from opentelemetry.trace import SpanKind
 
 from insights.db.tables import insight_outbox
 from insights.events.types import RECORDS_TOPIC
-from petportal_shared.telemetry_testing import InMemoryTelemetry
+from petportal_service.telemetry_testing import InMemoryTelemetry
 from tests.factories import INCOMING_SPAN_ID, INCOMING_TRACE_ID, INCOMING_TRACEPARENT, NOW, weight_event
 from tests.integration.conftest import ApiHarness
 

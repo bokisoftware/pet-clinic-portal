@@ -5,7 +5,7 @@ using Campaigns.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PetPortal.BuildingBlocks.Api.Auth;
+using PetPortal.Hosting.AspNetCore.Auth;
 
 namespace Campaigns.Api.Tests.Errors;
 
@@ -59,7 +59,7 @@ public sealed class ExceptionMappingTests
             new DomainRuleException(), new DomainRuleException("m", new InvalidOperationException()),
             new DomainValidationException(), new DomainValidationException("m", new InvalidOperationException()),
             new InvalidCallerException(), new InvalidCallerException("m", new InvalidOperationException()),
-            new PetPortal.BuildingBlocks.Application.IntegrationEvents.MalformedEventException(),
+            new PetPortal.Messaging.Abstractions.IntegrationEvents.MalformedEventException(),
         ];
 
         all.ShouldAllBe(exception => exception.Message.Length > 0);

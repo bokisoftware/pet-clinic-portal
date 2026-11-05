@@ -27,8 +27,8 @@ from insights.api.schemas import (
 )
 from insights.db.repository import clinic_appointments
 from insights.projection.records import AppointmentRecord
-from petportal_shared.auth import Principal, require_roles
-from petportal_shared.errors import error_responses, not_found
+from petportal_service.auth import Principal, require_roles
+from petportal_service.errors import error_responses, not_found
 
 router = APIRouter(prefix="/clinics", tags=["clinics"])
 

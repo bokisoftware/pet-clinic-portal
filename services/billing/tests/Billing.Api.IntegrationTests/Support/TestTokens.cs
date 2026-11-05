@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using PetPortal.BuildingBlocks.Infrastructure.Auth;
+using PetPortal.Hosting.Auth;
 
 namespace Billing.Api.IntegrationTests.Support;
 

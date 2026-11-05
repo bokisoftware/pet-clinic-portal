@@ -14,9 +14,9 @@ from testcontainers.kafka import KafkaContainer
 from documents.application import create_app
 from documents.db.tables import appointments, pets
 from documents.events.types import APPOINTMENTS_TOPIC, PETS_TOPIC
-from petportal_shared.kafka_consumer import ConsumerState
-from petportal_shared.telemetry import traceparent_headers
-from petportal_shared.telemetry_testing import InMemoryTelemetry
+from petportal_service.kafka_consumer import ConsumerState
+from petportal_service.telemetry import traceparent_headers
+from petportal_service.telemetry_testing import InMemoryTelemetry
 from tests.factories import PET_ID, appointment_event, pet_event
 from tests.integration.conftest import settings_for
 

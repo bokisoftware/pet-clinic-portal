@@ -4,8 +4,8 @@ from fastapi import FastAPI
 
 from insights.application import create_app
 from insights.settings import Settings
-from petportal_shared.app import openapi_document as render_openapi
-from petportal_shared.app import write_openapi
+from petportal_service.app import openapi_document as render_openapi
+from petportal_service.app import write_openapi
 
 
 def export_app() -> FastAPI:

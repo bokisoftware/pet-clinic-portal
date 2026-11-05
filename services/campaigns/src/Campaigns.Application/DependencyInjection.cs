@@ -7,7 +7,7 @@ using Campaigns.Application.Tracking;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Campaigns.Application;
 

@@ -2,8 +2,8 @@ using Billing.Application.BillableRecords;
 using Billing.Application.Invoices;
 using Billing.Application.Persistence;
 using Billing.Application.PriceLists;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
-using PetPortal.BuildingBlocks.Infrastructure.Persistence;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Kafka.Persistence;
 
 namespace Billing.Infrastructure.Persistence.Repositories;
 

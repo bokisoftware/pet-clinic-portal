@@ -17,7 +17,7 @@ from documents.db.tables import metadata
 from documents.projection.apply import ProjectionOutcome
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
-from petportal_shared.database import ensure_database, run_migrations
+from petportal_service.database import ensure_database, run_migrations
 from tests.factories import JWT_SECRET, FakeClock
 
 POSTGRES_IMAGE = "pgvector/pgvector:pg16"

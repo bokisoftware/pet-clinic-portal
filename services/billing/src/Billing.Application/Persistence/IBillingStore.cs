@@ -1,7 +1,7 @@
 using Billing.Application.BillableRecords;
 using Billing.Application.Invoices;
 using Billing.Application.PriceLists;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Application.Persistence;
 

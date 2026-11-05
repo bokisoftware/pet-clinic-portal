@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using PetPortal.BuildingBlocks.Infrastructure.Persistence;
+using PetPortal.Hosting.Persistence;
 
 namespace Campaigns.Infrastructure.Persistence;
 

@@ -9,9 +9,9 @@ from documents.api import routes_files, routes_health, routes_letterhead, routes
 from documents.pdf.snippets import SnippetRenderError
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
-from petportal_shared.app import service_app
-from petportal_shared.errors import error_response
-from petportal_shared.upload_limit import UploadLimit, UploadSizeLimitMiddleware
+from petportal_service.app import service_app
+from petportal_service.errors import error_response
+from petportal_service.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 
 API_PREFIX: Final = "/api/documents"
 UPLOAD_LIMITS: Final = (

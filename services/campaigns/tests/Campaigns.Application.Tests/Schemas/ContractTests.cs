@@ -3,7 +3,7 @@ using System.Text.Json;
 using Campaigns.Application.Campaigns;
 using Campaigns.Application.IntegrationEvents;
 using Campaigns.Contracts.Campaigns.Events;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Campaigns.Application.Tests.Schemas;
 

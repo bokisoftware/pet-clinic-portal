@@ -1,7 +1,7 @@
 using Billing.Application.Appointments;
 using Billing.Application.BillableRecords;
 using Billing.Application.Persistence;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Application.IntegrationEvents;
 

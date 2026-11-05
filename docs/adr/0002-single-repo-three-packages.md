@@ -6,7 +6,7 @@ Date: 2026-10-13
 
 Accepted. Amended by ADR 0016, ADR 0017, ADR 0020 and ADR 0026, which add `services/billing`,
 `services/insights`, `services/documents` and `services/campaigns` as further packages, with
-`services/shared` holding the Python code insights and documents share.
+`services/libraries/petportal-service` holding the Python code insights and documents share.
 
 ## Context
 

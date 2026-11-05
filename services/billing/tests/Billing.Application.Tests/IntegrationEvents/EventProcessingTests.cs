@@ -4,7 +4,7 @@ using Billing.Contracts.Invoices.Events;
 using Billing.Domain.Clinics;
 using Billing.Domain.Invoices;
 using Billing.Domain.PriceLists;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Application.Tests.IntegrationEvents;
 

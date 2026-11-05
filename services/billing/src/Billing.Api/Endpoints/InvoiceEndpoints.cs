@@ -4,8 +4,8 @@ using Billing.Api.Mapping;
 using Billing.Application.Access;
 using Billing.Application.Invoices;
 using Billing.Contracts.Invoices;
-using PetPortal.BuildingBlocks.Api.OpenApi;
 using Microsoft.AspNetCore.Http.HttpResults;
+using PetPortal.Hosting.AspNetCore.OpenApi;
 
 namespace Billing.Api.Endpoints;
 

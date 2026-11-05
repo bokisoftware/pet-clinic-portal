@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using PetPortal.BuildingBlocks.Api.Auth;
+using PetPortal.Hosting.AspNetCore.Auth;
 
 namespace Billing.Api.Errors;
 

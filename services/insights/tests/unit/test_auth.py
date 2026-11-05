@@ -1,8 +1,8 @@
 import pytest
 
 from insights.api.access import can_see_appointment, ensure_clinic_access
-from petportal_shared.auth import Principal
-from petportal_shared.errors import ApiError
+from petportal_service.auth import Principal
+from petportal_service.errors import ApiError
 from tests.factories import CLINIC_ID, OTHER_CLINIC_ID, OWNER_USER_ID, VET_USER_ID
 
 

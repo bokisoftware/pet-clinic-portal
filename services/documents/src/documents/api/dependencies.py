@@ -5,7 +5,7 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.runtime import Runtime
-from petportal_shared.errors import ApiError
+from petportal_service.errors import ApiError
 
 
 def get_runtime(request: Request) -> Runtime:

@@ -8,8 +8,8 @@ import pytest
 
 from documents.api.auth import SERVICE_SUBJECT, documents_service_token
 from documents.clients.upstream import Upstream
-from petportal_shared.auth import SERVICE_TOKEN_LIFETIME_SECONDS, Principal, decode_token
-from petportal_shared.errors import ApiError
+from petportal_service.auth import SERVICE_TOKEN_LIFETIME_SECONDS, Principal, decode_token
+from petportal_service.errors import ApiError
 from tests.factories import CLINIC_ID, JWT_SECRET, OWNER_USER_ID, token
 
 

@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Billing.Contracts.Invoices.Events;
 using Billing.Domain.Invoices;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
-using PetPortal.BuildingBlocks.Application.Outbox;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.Outbox;
 
 namespace Billing.Application.Invoices;
 

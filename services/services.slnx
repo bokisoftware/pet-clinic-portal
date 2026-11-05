@@ -1,15 +1,23 @@
 <Solution>
-  <Folder Name="/building-blocks/src/">
-    <Project Path="building-blocks/src/PetPortal.BuildingBlocks.Api/PetPortal.BuildingBlocks.Api.csproj" />
-    <Project Path="building-blocks/src/PetPortal.BuildingBlocks.Application/PetPortal.BuildingBlocks.Application.csproj" />
-    <Project Path="building-blocks/src/PetPortal.BuildingBlocks.Infrastructure/PetPortal.BuildingBlocks.Infrastructure.csproj" />
+  <Folder Name="/libraries/PetPortal.Hosting/">
+    <Project Path="libraries/PetPortal.Hosting/src/PetPortal.Hosting.csproj" />
+    <Project Path="libraries/PetPortal.Hosting/tests/PetPortal.Hosting.Tests.csproj" />
   </Folder>
-  <Folder Name="/building-blocks/tests/">
-    <Project Path="building-blocks/tests/PetPortal.BuildingBlocks.Api.Tests/PetPortal.BuildingBlocks.Api.Tests.csproj" />
-    <Project Path="building-blocks/tests/PetPortal.BuildingBlocks.Application.Tests/PetPortal.BuildingBlocks.Application.Tests.csproj" />
-    <Project Path="building-blocks/tests/PetPortal.BuildingBlocks.ArchitectureTests/PetPortal.BuildingBlocks.ArchitectureTests.csproj" />
-    <Project Path="building-blocks/tests/PetPortal.BuildingBlocks.Infrastructure.Tests/PetPortal.BuildingBlocks.Infrastructure.Tests.csproj" />
-    <Project Path="building-blocks/tests/PetPortal.BuildingBlocks.Testing/PetPortal.BuildingBlocks.Testing.csproj" />
+  <Folder Name="/libraries/PetPortal.Hosting.AspNetCore/">
+    <Project Path="libraries/PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj" />
+    <Project Path="libraries/PetPortal.Hosting.AspNetCore/tests/PetPortal.Hosting.AspNetCore.Tests.csproj" />
+  </Folder>
+  <Folder Name="/libraries/PetPortal.Messaging.Abstractions/">
+    <Project Path="libraries/PetPortal.Messaging.Abstractions/src/PetPortal.Messaging.Abstractions.csproj" />
+    <Project Path="libraries/PetPortal.Messaging.Abstractions/tests/PetPortal.Messaging.Abstractions.Tests.csproj" />
+  </Folder>
+  <Folder Name="/libraries/PetPortal.Messaging.Kafka/">
+    <Project Path="libraries/PetPortal.Messaging.Kafka/src/PetPortal.Messaging.Kafka.csproj" />
+    <Project Path="libraries/PetPortal.Messaging.Kafka/tests/PetPortal.Messaging.Kafka.Tests.csproj" />
+  </Folder>
+  <Folder Name="/libraries/PetPortal.Testing.Architecture/">
+    <Project Path="libraries/PetPortal.Testing.Architecture/src/PetPortal.Testing.Architecture.csproj" />
+    <Project Path="libraries/PetPortal.Testing.Architecture/tests/PetPortal.Testing.Architecture.Tests.csproj" />
   </Folder>
   <Folder Name="/billing/src/">
     <Project Path="billing/src/Billing.Api/Billing.Api.csproj" />

@@ -6,7 +6,7 @@ using Billing.Application.PriceLists;
 using Billing.Application.Scheduling;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Application.Tests.Support;
 

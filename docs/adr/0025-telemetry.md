@@ -24,7 +24,7 @@ keep no personal data.
   instrumentation, log export, and three gauges of its own: outbox backlog, AI calls today and AI
   spend today.
 - **The other services.** Billing and campaigns use the .NET OpenTelemetry SDK; insights and
-  documents use the Python SDK through `services/shared`. They export to the same collector.
+  documents use the Python SDK through `services/libraries/petportal-service`. They export to the same collector.
 - **Trace context across the outbox.** Domain events are written by database triggers, which cannot
   see the request's span. The pg instrumentation's SQL commenter appends `traceparent='…'` to each
   statement; the trigger reads it back with `current_query()` and stores it in

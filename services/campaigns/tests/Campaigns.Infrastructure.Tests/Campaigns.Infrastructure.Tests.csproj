@@ -7,6 +7,6 @@
     <ProjectReference Include="../../src/Campaigns.Infrastructure/Campaigns.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../../building-blocks/tests/PetPortal.BuildingBlocks.Infrastructure.Tests/Support/ActivityRecorder.cs" Link="Support/ActivityRecorder.cs" />
+    <Compile Include="../../../libraries/PetPortal.Messaging.Kafka/tests/Support/ActivityRecorder.cs" Link="Support/ActivityRecorder.cs" />
   </ItemGroup>
 </Project>

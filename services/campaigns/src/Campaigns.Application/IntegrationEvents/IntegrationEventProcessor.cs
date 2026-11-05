@@ -2,7 +2,7 @@ using Campaigns.Application.Mail;
 using Campaigns.Application.Persistence;
 using Campaigns.Domain.Deliveries;
 using Microsoft.Extensions.Options;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Campaigns.Application.IntegrationEvents;
 

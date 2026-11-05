@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 using Campaigns.Api.Auth;
 using Campaigns.Api.Endpoints;
 using Campaigns.Api.Errors;
-using PetPortal.BuildingBlocks.Api.Endpoints;
-using PetPortal.BuildingBlocks.Api.OpenApi;
+using PetPortal.Hosting.AspNetCore.Endpoints;
+using PetPortal.Hosting.AspNetCore.OpenApi;
 
 namespace Campaigns.Api;
 

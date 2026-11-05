@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Billing.Application.IntegrationEvents;
 using Confluent.Kafka;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Api.IntegrationTests.Support;
 

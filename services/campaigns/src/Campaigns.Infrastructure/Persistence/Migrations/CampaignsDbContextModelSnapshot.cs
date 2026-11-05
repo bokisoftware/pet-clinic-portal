@@ -21,7 +21,7 @@ namespace Campaigns.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("PetPortal.BuildingBlocks.Application.Outbox.OutboxMessage", b =>
+            modelBuilder.Entity("PetPortal.Messaging.Abstractions.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -93,7 +93,7 @@ namespace Campaigns.Infrastructure.Persistence.Migrations
                     b.ToTable("outbox_messages", (string)null);
                 });
 
-            modelBuilder.Entity("PetPortal.BuildingBlocks.Application.IntegrationEvents.ProcessedEvent", b =>
+            modelBuilder.Entity("PetPortal.Messaging.Abstractions.IntegrationEvents.ProcessedEvent", b =>
                 {
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid")

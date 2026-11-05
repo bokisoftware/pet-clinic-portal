@@ -5,8 +5,8 @@ from typing import Protocol
 from aiokafka import AIOKafkaProducer
 
 from insights.events.builder import encode_event
-from petportal_shared.envelope import CloudEvent
-from petportal_shared.telemetry import traceparent_headers
+from petportal_service.envelope import CloudEvent
+from petportal_service.telemetry import traceparent_headers
 
 logger = logging.getLogger(__name__)
 

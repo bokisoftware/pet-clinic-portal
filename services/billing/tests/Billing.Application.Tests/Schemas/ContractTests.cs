@@ -11,7 +11,7 @@ using Billing.Domain.Clinics;
 using Billing.Domain.Invoices;
 using Billing.Domain.PriceLists;
 using Billing.Domain.Tests.Support;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Application.Tests.Schemas;
 

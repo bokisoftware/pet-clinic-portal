@@ -39,8 +39,8 @@ from documents.pdf.builders import (
 )
 from documents.pdf.render import Letterhead, render_pdf_async
 from documents.pdf.snippets import SnippetError, SnippetRenderError, render_snippets, validate_snippet
-from petportal_shared.auth import Principal, require_roles
-from petportal_shared.errors import ApiError, bad_request, error_responses, not_found
+from petportal_service.auth import Principal, require_roles
+from petportal_service.errors import ApiError, bad_request, error_responses, not_found
 
 router = APIRouter(tags=["templates"])
 Staff = Annotated[Principal, Depends(require_roles("vet", "admin"))]

@@ -6,8 +6,8 @@ from insights.analytics.no_show_features import FEATURE_NAMES, GLOBAL_NO_SHOW_PR
 from insights.api.dependencies import ConnectionDep, RuntimeDep
 from insights.api.schemas import ModelResponse
 from insights.db.repository import latest_model_run
-from petportal_shared.auth import Principal, require_roles
-from petportal_shared.errors import error_responses
+from petportal_service.auth import Principal, require_roles
+from petportal_service.errors import error_responses
 
 router = APIRouter(tags=["model"])
 

@@ -19,7 +19,7 @@ from insights.llm.fake import FakeJsonChatClient
 from insights.projection.apply import ProjectionOutcome
 from insights.runtime import Runtime, RuntimeOverrides
 from insights.settings import Settings
-from petportal_shared.database import ensure_database, run_migrations
+from petportal_service.database import ensure_database, run_migrations
 from tests.factories import JWT_SECRET, FakeClock
 
 POSTGRES_IMAGE = "pgvector/pgvector:pg16"

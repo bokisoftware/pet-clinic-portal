@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using PetPortal.BuildingBlocks.Infrastructure.Telemetry;
+using PetPortal.Hosting.Telemetry;
 
 namespace Campaigns.Infrastructure.Telemetry;
 

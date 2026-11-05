@@ -283,7 +283,7 @@ dependencies = [
     { name = "httpx" },
     { name = "jinja2" },
     { name = "numpy" },
-    { name = "petportal-shared" },
+    { name = "petportal-service" },
     { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
@@ -318,7 +318,7 @@ requires-dist = [
     { name = "httpx", specifier = "==0.28.1" },
     { name = "jinja2", specifier = "==3.1.6" },
     { name = "numpy", specifier = "==2.3.3" },
-    { name = "petportal-shared", editable = "../shared" },
+    { name = "petportal-service", editable = "../libraries/petportal-service" },
     { name = "pillow", specifier = "==11.3.0" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.2.10" },
     { name = "pydantic", specifier = "==2.11.9" },
@@ -837,9 +837,9 @@ wheels = [
 ]
 
 [[package]]
-name = "petportal-shared"
+name = "petportal-service"
 version = "0.1.0"
-source = { editable = "../shared" }
+source = { editable = "../libraries/petportal-service" }
 dependencies = [
     { name = "aiokafka" },
     { name = "alembic" },

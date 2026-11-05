@@ -3,7 +3,7 @@ using Billing.Domain.BillableRecords;
 using Billing.Domain.Clinics;
 using Billing.Domain.Invoices;
 using Billing.Domain.PriceLists;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Billing.Application.BillableRecords;
 

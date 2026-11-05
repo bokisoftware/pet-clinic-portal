@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Confluent.Kafka;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Campaigns.Api.IntegrationTests.Support;
 

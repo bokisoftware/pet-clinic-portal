@@ -1,4 +1,4 @@
-using PetPortal.BuildingBlocks.Testing.Architecture;
+using PetPortal.Testing.Architecture;
 
 namespace Billing.ArchitectureTests;
 

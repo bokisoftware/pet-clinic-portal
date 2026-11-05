@@ -7,7 +7,7 @@ from sqlalchemy.engine import make_url
 
 from insights.db.bootstrap import MIGRATIONS
 from insights.db.tables import metadata
-from petportal_shared.database import ensure_database, migrations_config, run_migrations
+from petportal_service.database import ensure_database, migrations_config, run_migrations
 
 
 def test_migrations_match_the_table_metadata(database_url: str) -> None:

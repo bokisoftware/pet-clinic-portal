@@ -27,9 +27,9 @@ from documents.pdf.builders import (
 )
 from documents.pdf.render import render_pdf_async
 from documents.settings import Settings
-from petportal_shared.clock import Clock, system_clock
-from petportal_shared.database import Database
-from petportal_shared.errors import ApiError
+from petportal_service.clock import Clock, system_clock
+from petportal_service.database import Database
+from petportal_service.errors import ApiError
 
 logger = logging.getLogger("documents.demo_seed")
 

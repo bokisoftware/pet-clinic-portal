@@ -3,9 +3,9 @@ using Billing.Application;
 using Billing.Infrastructure;
 using Billing.Infrastructure.Persistence;
 using Billing.Infrastructure.Telemetry;
-using PetPortal.BuildingBlocks.Api.Health;
-using PetPortal.BuildingBlocks.Api.OpenApi;
-using PetPortal.BuildingBlocks.Api.Telemetry;
+using PetPortal.Hosting.AspNetCore.Health;
+using PetPortal.Hosting.AspNetCore.OpenApi;
+using PetPortal.Hosting.AspNetCore.Telemetry;
 
 if (HealthProbe.IsRequested(args))
 {
@@ -22,7 +22,7 @@ builder.Logging.AddJsonConsole(options =>
     options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
 });
 
-builder.AddServiceTelemetry<BillingDbContext>(BillingDiagnostics.Instance);
+builder.AddServiceTelemetry(BillingDiagnostics.Instance);
 builder.Services
     .AddBillingApplication(builder.Configuration)
     .AddBillingInfrastructure(builder.Configuration)

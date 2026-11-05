@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 using Billing.Api.Auth;
 using Billing.Api.Endpoints;
 using Billing.Api.Errors;
-using PetPortal.BuildingBlocks.Api.Endpoints;
-using PetPortal.BuildingBlocks.Api.OpenApi;
+using PetPortal.Hosting.AspNetCore.Endpoints;
+using PetPortal.Hosting.AspNetCore.OpenApi;
 
 namespace Billing.Api;
 

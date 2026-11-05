@@ -396,13 +396,14 @@ latest file. Contains public sector information licensed under the Open Governme
 | `make test-e2e-layout` | the geometry gate alone: every page and overlay at desktop and phone size with normal and 10% larger fonts; fails when anything sticks out of its card, dialog, menu or the screen, or text is cut off while its row has room |
 | `make serve-app` | rebuild and restart only the api and web of the serve stack with the same switches as `make serve` |
 | `make hooks` | point git at `.githooks`, whose pre-push runs `make check` and `make test-e2e-layout` |
-| `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, .NET building blocks 85%, billing 90%, campaigns 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
+| `make coverage` | coverage with enforced line minimums: api 92% (unit + integration), web 97%, .NET libraries 85%, billing 90%, campaigns 90%, insights 85%, documents 90%, seedgen 90%, meddata 95% |
 | `make seedgen-check` / `make meddata-check` | ruff, mypy and pytest for the two Python tools |
 | `make ui-tour` | screenshots of every page of the running dev stack at 1440 and 390 px; fails on console errors |
 
 Billing: `cd services/billing && ./coverage.sh` (xUnit, Testcontainers Postgres and Kafka).
 Campaigns: `cd services/campaigns && ./coverage.sh` (xUnit, Testcontainers Postgres, Kafka and Mailpit).
-Building blocks: `cd services/building-blocks && ./coverage.sh` (the shared .NET code, measured over every .NET test).
+Libraries: `cd services/libraries && ./coverage.sh` (the shared .NET code, measured over every .NET test);
+`make -C services/libraries/petportal-service check` for the Python library.
 All .NET projects in one go: `cd services && dotnet test services.slnx`; only the
 `*.Api.IntegrationTests` projects need Docker.
 Insights: `make -C services/insights check` (ruff, mypy --strict, pytest with Testcontainers).

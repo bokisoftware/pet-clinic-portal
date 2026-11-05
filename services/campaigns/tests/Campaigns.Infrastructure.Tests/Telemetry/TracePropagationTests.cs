@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Campaigns.Application.Campaigns;
 using Campaigns.Contracts.Campaigns.Events;
 using Campaigns.Infrastructure.Telemetry;
-using PetPortal.BuildingBlocks.Infrastructure.Tests.Support;
+using PetPortal.Messaging.Kafka.Tests.Support;
 
 namespace Campaigns.Infrastructure.Tests.Telemetry;
 

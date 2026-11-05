@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Campaigns.Contracts.Campaigns.Events;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
-using PetPortal.BuildingBlocks.Application.Outbox;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.Outbox;
 
 namespace Campaigns.Application.Campaigns;
 

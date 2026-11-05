@@ -15,9 +15,9 @@ from insights.events.builder import build_insight_event
 from insights.events.payloads import OutboundPayload
 from insights.events.types import INSIGHTS_TOPIC
 from insights.kafka.publisher import EventPublisher, PublishError
-from petportal_shared.clock import Clock
-from petportal_shared.envelope import CloudEvent
-from petportal_shared.telemetry import current_traceparent
+from petportal_service.clock import Clock
+from petportal_service.envelope import CloudEvent
+from petportal_service.telemetry import current_traceparent
 
 logger = logging.getLogger(__name__)
 

@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Campaigns.Application.Access;
 using Campaigns.Infrastructure.Auth;
-using PetPortal.BuildingBlocks.Api.Auth;
+using PetPortal.Hosting.AspNetCore.Auth;
 
 namespace Campaigns.Api.Auth;
 

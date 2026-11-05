@@ -1,6 +1,6 @@
 using Campaigns.Application.IntegrationEvents;
 using Campaigns.Contracts.Campaigns.Events;
-using PetPortal.BuildingBlocks.Infrastructure.Messaging;
+using PetPortal.Messaging.Kafka;
 
 namespace Campaigns.Infrastructure.Messaging;
 

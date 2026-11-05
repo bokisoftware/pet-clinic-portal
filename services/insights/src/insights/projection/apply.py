@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from insights.db.tables import appointments, processed_events, weights
 from insights.events.payloads import AppointmentData, RecordCreatedData, WeightMeasurement
 from insights.events.types import APPOINTMENT_TYPES, RECORD_CREATED_TYPE, AppointmentStatus
-from petportal_shared.envelope import CloudEvent
+from petportal_service.envelope import CloudEvent
 
 logger = logging.getLogger(__name__)
 

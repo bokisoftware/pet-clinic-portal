@@ -10,22 +10,20 @@ services/
 ├── .dockerignore                    # image build context = services/ (.NET and Python)
 ├── .config/
 │   └── dotnet-tools.json            # dotnet-ef, reportgenerator
-├── services.slnx                    # building blocks and both .NET services, one IDE window
+├── services.slnx                    # the libraries and both .NET services, one IDE window
 │
-├── building-blocks/                 # .NET code both services share
-│   ├── BuildingBlocks.slnx
-│   ├── coverage.sh                  # coverage of the shared code over every .NET test
-│   ├── src/
-│   │   ├── PetPortal.BuildingBlocks.Application/     # no refs, no packages: CloudEvents envelope and parser,
-│   │   │                                             #   outbox message, processed-event log, IIntegrationEventProcessor
-│   │   ├── PetPortal.BuildingBlocks.Infrastructure/  # → Application: Kafka consumer, outbox relay and publisher,
-│   │   │                                             #   topic setup, migrator, health checks, Postgres options, JWT key
-│   │   └── PetPortal.BuildingBlocks.Api/             # → Infrastructure: health endpoints and probe, OpenTelemetry setup,
-│   │                                                 #   bearer OpenAPI transformer, build-time document hook
-│   └── tests/
-│       ├── PetPortal.BuildingBlocks.{Application,Infrastructure,Api}.Tests/
-│       ├── PetPortal.BuildingBlocks.ArchitectureTests/
-│       └── PetPortal.BuildingBlocks.Testing/        # shared architecture test bases (CodeRuleTests, ServiceLayerTests)
+├── libraries/                       # code the services share; one folder per library, src/ + tests/
+│   ├── Libraries.slnx
+│   ├── coverage.sh                  # coverage of the .NET libraries over every .NET test
+│   ├── PetPortal.Messaging.Abstractions/  # no refs, no packages: CloudEvents envelope and parser,
+│   │                                      #   outbox message, processed-event log, IIntegrationEventProcessor
+│   ├── PetPortal.Messaging.Kafka/         # → Abstractions, Hosting: consumer, outbox relay and publisher,
+│   │                                      #   topic setup, Kafka health check, outbox EF configurations
+│   ├── PetPortal.Hosting/                 # no refs: migrator, database setup and health check, JWT key, diagnostics
+│   ├── PetPortal.Hosting.AspNetCore/      # → Hosting: health endpoints and probe, OpenTelemetry setup,
+│   │                                      #   OpenAPI transformers, problem responses, build-time document hook
+│   ├── PetPortal.Testing.Architecture/    # shared architecture test bases (CodeRuleTests, ServiceLayerTests)
+│   └── petportal-service/                 # Python: FastAPI app base, auth, errors, Kafka loop, telemetry
 │
 ├── billing/
 │   ├── Billing.slnx                 # this service only
@@ -86,8 +84,7 @@ services/
 │   └── tests/
 │
 ├── documents/                       # Python
-├── insights/                        # Python
-└── shared/                          # petportal-shared (Python)
+└── insights/                        # Python
 ```
 
 ## Dependency rule
@@ -99,24 +96,24 @@ Api ──────────► Application ──► Domain
 Api ──► Contracts
 ```
 
-Each service layer may also reference the building block of the same layer, and only that one:
+Each service layer may also reference the libraries of its layer, and only those:
 
 ```
-<Svc>.Application    ──► PetPortal.BuildingBlocks.Application
-<Svc>.Infrastructure ──► PetPortal.BuildingBlocks.Infrastructure ──► PetPortal.BuildingBlocks.Application
-<Svc>.Api            ──► PetPortal.BuildingBlocks.Api            ──► PetPortal.BuildingBlocks.Infrastructure
+<Svc>.Application    ──► PetPortal.Messaging.Abstractions
+<Svc>.Infrastructure ──► PetPortal.Hosting, PetPortal.Messaging.Kafka
+<Svc>.Api            ──► PetPortal.Hosting.AspNetCore
 ```
 
 Domain and Contracts of a service still reference nothing, so the two domain exception types stay
-in each service. The building blocks know no service: they take the service's `DbContext` as a type
+in each service. The libraries know no service: they take the service's `DbContext` as a type
 parameter (constrained to `IMessagingDbContext`), its topics and relay lock as a `MessagingTopology`,
 and its trace source and metric prefix as a `ServiceDiagnostics`. A service wires them with
-`AddServiceDatabase<TDbContext>`, `AddKafkaMessaging<TDbContext>` and `AddServiceTelemetry<TDbContext>`.
+`AddServiceDatabase<TDbContext>`, `AddKafkaMessaging<TDbContext>` and `AddServiceTelemetry`.
 
 `<Svc>.ArchitectureTests` (two one-line classes deriving from `ServiceLayerTests` and `CodeRuleTests`
-in `PetPortal.BuildingBlocks.Testing`) reads every `.csproj` and the compiled assemblies and fails when:
+in `PetPortal.Testing.Architecture`) reads every `.csproj` and the compiled assemblies and fails when:
 
-- a source project references a project the rule does not allow (including a building block of another
+- a source project references a project the rule does not allow (including a library of another
   layer), or a sixth source project appears;
 - Domain or Contracts take a package, or Domain references anything beyond the runtime;
 - a unit-test project references anything but the project it tests;
@@ -132,9 +129,10 @@ Namespaces follow the folder (`IDE0130` is an error), so a type in
   Small helpers shared between test projects are linked as source files, not referenced.
 - Anything needing Docker/containers goes in `*.Api.IntegrationTests` only, so unit tests always run
   without Docker.
-- The building blocks have unit tests per project; their Kafka and Postgres paths run inside the two
-  services' integration tests, so `building-blocks/coverage.sh` measures them over `services.slnx`
-  (minimum 85%; the services keep 90%).
+- Each .NET library has unit tests in its `tests/`; their Kafka and Postgres paths run inside the two
+  services' integration tests, so `libraries/coverage.sh` measures them over `services.slnx`
+  (minimum 85%; the services keep 90%). `PetPortal.Testing.Architecture.Tests` checks which library
+  may reference which.
 
 ## Events
 
@@ -156,7 +154,8 @@ the running service serves.
 
 ## Conventions
 
-- Layout: `services/<name>/{src,tests}`, one `.slnx` per service plus `services/services.slnx`.
+- Layout: `services/<name>/{src,tests}` and `services/libraries/<Library>/{src,tests}`, one `.slnx`
+  per service, `libraries/Libraries.slnx` and `services/services.slnx`.
 - Shared build config in `services/`: `Directory.Build.props`, `Directory.Packages.props` (CPM),
   `global.json`, `.editorconfig`.
 - Api: minimal API endpoints in `Endpoints/`, `TypedResults`, ProblemDetails,

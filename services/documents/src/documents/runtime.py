@@ -12,10 +12,10 @@ from documents.db.bootstrap import MIGRATIONS
 from documents.events.types import CONSUMED_TOPICS
 from documents.kafka.consumer import EventProcessor
 from documents.settings import Settings
-from petportal_shared.app import BackgroundTasks
-from petportal_shared.clock import Clock, system_clock
-from petportal_shared.database import Database
-from petportal_shared.kafka_consumer import (
+from petportal_service.app import BackgroundTasks
+from petportal_service.clock import Clock, system_clock
+from petportal_service.database import Database
+from petportal_service.kafka_consumer import (
     ConsumerState,
     ConsumerStatus,
     KafkaProjectionConsumer,

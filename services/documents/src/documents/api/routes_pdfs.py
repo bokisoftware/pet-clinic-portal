@@ -20,8 +20,8 @@ from documents.pdf.builders import (
     spec_from_row,
 )
 from documents.pdf.render import render_pdf_async
-from petportal_shared.auth import Principal, require_roles
-from petportal_shared.errors import ApiError, error_responses, not_found
+from petportal_service.auth import Principal, require_roles
+from petportal_service.errors import ApiError, error_responses, not_found
 
 logger = logging.getLogger(__name__)
 

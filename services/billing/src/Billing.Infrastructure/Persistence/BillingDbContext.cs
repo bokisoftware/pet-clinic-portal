@@ -3,9 +3,9 @@ using Billing.Domain.BillableRecords;
 using Billing.Domain.Invoices;
 using Billing.Domain.PriceLists;
 using Microsoft.EntityFrameworkCore;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
-using PetPortal.BuildingBlocks.Application.Outbox;
-using PetPortal.BuildingBlocks.Infrastructure.Persistence;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.Outbox;
+using PetPortal.Messaging.Kafka.Persistence;
 
 namespace Billing.Infrastructure.Persistence;
 

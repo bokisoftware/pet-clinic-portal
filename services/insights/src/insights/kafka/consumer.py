@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from insights.projection.apply import Duplicate, ProjectionOutcome, Skipped, apply_event
 from insights.services.detector import InsightDetector
 from insights.services.outbox import OutboxRelay
-from petportal_shared.clock import Clock
-from petportal_shared.envelope import parse_envelope
-from petportal_shared.kafka_consumer import ConsumerStatus
+from petportal_service.clock import Clock
+from petportal_service.envelope import parse_envelope
+from petportal_service.kafka_consumer import ConsumerStatus
 
 logger = logging.getLogger(__name__)
 

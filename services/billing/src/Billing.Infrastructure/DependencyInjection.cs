@@ -5,7 +5,8 @@ using Billing.Infrastructure.Messaging;
 using Billing.Infrastructure.Persistence;
 using Billing.Infrastructure.Persistence.Repositories;
 using Billing.Infrastructure.Telemetry;
-using PetPortal.BuildingBlocks.Infrastructure;
+using PetPortal.Hosting;
+using PetPortal.Messaging.Kafka;
 
 namespace Billing.Infrastructure;
 

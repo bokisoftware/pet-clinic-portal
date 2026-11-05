@@ -7,8 +7,8 @@ from insights.analytics.weight_trend import WeightPoint, weight_trend
 from insights.api.dependencies import ConnectionDep
 from insights.api.schemas import WeightPointOut, WeightTrendResponse
 from insights.db.repository import latest_pet_appointment, pet_weights
-from petportal_shared.auth import Principal, require_roles
-from petportal_shared.errors import error_responses, not_found
+from petportal_service.auth import Principal, require_roles
+from petportal_service.errors import error_responses, not_found
 
 router = APIRouter(prefix="/pets", tags=["pets"])
 

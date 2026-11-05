@@ -2,8 +2,8 @@ using System.Diagnostics;
 using Billing.Application.Invoices;
 using Billing.Domain.Tests.Support;
 using Billing.Infrastructure.Telemetry;
-using PetPortal.BuildingBlocks.Application.Outbox;
-using PetPortal.BuildingBlocks.Infrastructure.Tests.Support;
+using PetPortal.Messaging.Abstractions.Outbox;
+using PetPortal.Messaging.Kafka.Tests.Support;
 
 namespace Billing.Infrastructure.Tests.Telemetry;
 

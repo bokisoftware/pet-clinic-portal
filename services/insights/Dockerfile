@@ -7,7 +7,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/app/.venv
 WORKDIR /app
-COPY shared /shared
+COPY libraries/petportal-service /libraries/petportal-service
 COPY insights/pyproject.toml insights/uv.lock ./
 RUN uv sync --frozen --no-dev --no-editable --no-install-project
 COPY insights/src ./src

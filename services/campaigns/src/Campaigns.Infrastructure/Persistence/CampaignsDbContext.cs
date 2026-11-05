@@ -2,9 +2,9 @@ using Campaigns.Domain.Campaigns;
 using Campaigns.Domain.Deliveries;
 using Campaigns.Domain.Unsubscribes;
 using Microsoft.EntityFrameworkCore;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
-using PetPortal.BuildingBlocks.Application.Outbox;
-using PetPortal.BuildingBlocks.Infrastructure.Persistence;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.Outbox;
+using PetPortal.Messaging.Kafka.Persistence;
 
 namespace Campaigns.Infrastructure.Persistence;
 

@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/PetPortal.Hosting/">
+    <Project Path="PetPortal.Hosting/src/PetPortal.Hosting.csproj" />
+    <Project Path="PetPortal.Hosting/tests/PetPortal.Hosting.Tests.csproj" />
+  </Folder>
+  <Folder Name="/PetPortal.Hosting.AspNetCore/">
+    <Project Path="PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj" />
+    <Project Path="PetPortal.Hosting.AspNetCore/tests/PetPortal.Hosting.AspNetCore.Tests.csproj" />
+  </Folder>
+  <Folder Name="/PetPortal.Messaging.Abstractions/">
+    <Project Path="PetPortal.Messaging.Abstractions/src/PetPortal.Messaging.Abstractions.csproj" />
+    <Project Path="PetPortal.Messaging.Abstractions/tests/PetPortal.Messaging.Abstractions.Tests.csproj" />
+  </Folder>
+  <Folder Name="/PetPortal.Messaging.Kafka/">
+    <Project Path="PetPortal.Messaging.Kafka/src/PetPortal.Messaging.Kafka.csproj" />
+    <Project Path="PetPortal.Messaging.Kafka/tests/PetPortal.Messaging.Kafka.Tests.csproj" />
+  </Folder>
+  <Folder Name="/PetPortal.Testing.Architecture/">
+    <Project Path="PetPortal.Testing.Architecture/src/PetPortal.Testing.Architecture.csproj" />
+    <Project Path="PetPortal.Testing.Architecture/tests/PetPortal.Testing.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -21,7 +21,7 @@
     <ProjectReference Include="../Billing.Application/Billing.Application.csproj" />
     <ProjectReference Include="../Billing.Infrastructure/Billing.Infrastructure.csproj" />
     <ProjectReference Include="../Billing.Contracts/Billing.Contracts.csproj" />
-    <ProjectReference Include="../../../building-blocks/src/PetPortal.BuildingBlocks.Api/PetPortal.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="../../../libraries/PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Billing.Api.IntegrationTests" />

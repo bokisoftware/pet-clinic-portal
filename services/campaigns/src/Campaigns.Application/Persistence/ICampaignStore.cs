@@ -2,7 +2,7 @@ using Campaigns.Application.Campaigns;
 using Campaigns.Application.Deliveries;
 using Campaigns.Application.Outbox;
 using Campaigns.Application.Unsubscribes;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
 
 namespace Campaigns.Application.Persistence;
 

@@ -1,6 +1,6 @@
 from typing import Final
 
-from petportal_shared.auth import service_token
+from petportal_service.auth import service_token
 
 SERVICE_SUBJECT: Final = "00000000-0000-4000-8000-00000000a002"
 

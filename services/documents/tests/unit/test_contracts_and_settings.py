@@ -7,8 +7,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from documents.events.payloads import PetData
 from documents.settings import Settings
-from petportal_shared.envelope import parse_envelope
-from petportal_shared.logging_setup import JsonFormatter, configure_logging
+from petportal_service.envelope import parse_envelope
+from petportal_service.logging_setup import JsonFormatter, configure_logging
 from tests.factories import CONTRACTS_DIR
 
 pytestmark = pytest.mark.skipif(

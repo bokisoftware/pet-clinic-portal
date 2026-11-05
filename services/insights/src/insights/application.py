@@ -16,8 +16,8 @@ from insights.api import (
 from insights.records_import.source_text import MAX_UPLOAD_BYTES
 from insights.runtime import Runtime, RuntimeOverrides
 from insights.settings import Settings
-from petportal_shared.app import service_app
-from petportal_shared.upload_limit import UploadLimit, UploadSizeLimitMiddleware
+from petportal_service.app import service_app
+from petportal_service.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 
 API_PREFIX: Final = "/api/insights"
 

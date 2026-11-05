@@ -1,5 +1,5 @@
 using Campaigns.Application.Outbox;
-using PetPortal.BuildingBlocks.Application.Outbox;
+using PetPortal.Messaging.Abstractions.Outbox;
 
 namespace Campaigns.Infrastructure.Persistence.Repositories;
 

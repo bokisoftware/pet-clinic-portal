@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from insights.application import create_app
 from insights.kafka.publisher import RecordingPublisher
 from insights.runtime import Runtime, RuntimeOverrides
-from petportal_shared.kafka_consumer import ConsumerState
+from petportal_service.kafka_consumer import ConsumerState
 from tests.factories import NOW, appointment, appointment_event, bearer
 from tests.integration.conftest import settings_for
 

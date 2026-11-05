@@ -69,7 +69,7 @@ dotnet_diagnostic.CA1515.severity = none
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
 
-[*/tests/**.cs]
+[{**/tests/**.cs,libraries/PetPortal.Testing.Architecture/src/**.cs}]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA2234.severity = none
 dotnet_diagnostic.CA1062.severity = none

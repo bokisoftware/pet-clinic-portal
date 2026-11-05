@@ -4,8 +4,8 @@ using Campaigns.Application.Outbox;
 using Campaigns.Application.Persistence;
 using Campaigns.Application.Unsubscribes;
 using Microsoft.EntityFrameworkCore;
-using PetPortal.BuildingBlocks.Application.IntegrationEvents;
-using PetPortal.BuildingBlocks.Infrastructure.Persistence;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Kafka.Persistence;
 
 namespace Campaigns.Infrastructure.Persistence.Repositories;
 

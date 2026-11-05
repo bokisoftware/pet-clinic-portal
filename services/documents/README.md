@@ -51,9 +51,10 @@ api and billing, and psycopg queries, exports HTTP and Kafka metrics and the log
 Each Kafka message is handled in a span that is a child of its `traceparent` header.
 
 **Shared code:** auth, errors, logging, the upload limit, database bootstrap, the Kafka consumer
-loop and telemetry come from `../shared` (`petportal-shared`, an editable uv path dependency).
+loop and telemetry come from the `petportal-service` library
+(`../libraries/petportal-service`, an editable uv path dependency).
 
-**Image:** built from `services/` so the shared package is in the context:
+**Image:** built from `services/` so the `petportal-service` library is in the context:
 `docker build -t pet-portal-documents:dev -f services/documents/Dockerfile services` (or `make image`).
 
 **Run alone:** `make install` creates the uv venv; `make -C services/documents check` runs ruff,
