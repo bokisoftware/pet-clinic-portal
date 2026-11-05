@@ -22,30 +22,23 @@ import { StaffFormDialog } from '../../../../../components/StaffFormDialog';
 import { StatusDot } from '../../../../../components/StatusDot';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  createStaffMemberMutation,
   deactivateStaffMemberMutation,
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Member, Props, MenuTarget } from './TeamSection.types';
+import { useSheet } from '../../../../../lib/useSheet';
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinicId } }));
-  const create = useMutation(createStaffMemberMutation());
   const update = useMutation(updateStaffMemberMutation());
   const deactivate = useMutation(deactivateStaffMemberMutation());
-  const [adding, setAdding] = useState(false);
+  const adding = useSheet();
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [leaving, setLeaving] = useState<Member | null>(null);
-  const [roleError, setRoleError] = useState<string | null>(null);
 
-  async function setManager(member: Member, value: boolean) {
-    setRoleError(null);
-    try {
-      await update.mutateAsync({ path: { id: clinicId, userId: member.id }, body: { isManager: value } });
-    } catch (err) {
-      setRoleError(errorMessage(err, 'The role could not be changed. Try again.'));
-    }
+  function setManager(member: Member, value: boolean) {
+    update.mutate({ path: { id: clinicId, userId: member.id }, body: { isManager: value } });
   }
 
   const columns: Column<Member>[] = [
@@ -89,7 +82,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         <Switch
           checked={m.isManager}
           disabled={!isManager || !m.isActive || update.isPending}
-          onChange={(event) => void setManager(m, event.target.checked)}
+          onChange={(event) => setManager(m, event.target.checked)}
           slotProps={{ input: { 'aria-label': `${m.displayName} is a manager` } }}
           data-testid="manager-switch"
         />
@@ -131,7 +124,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
       className="team-section"
       actions={
         isManager && (
-          <Button startIcon={<PersonAddIcon />} onClick={() => setAdding(true)} data-testid="add-vet-button">
+          <Button startIcon={<PersonAddIcon />} onClick={adding.show} data-testid="add-vet-button">
             Add vet
           </Button>
         )
@@ -174,19 +167,12 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
           )}
         />
       )}
-      {roleError && (
-        <Alert severity="error" onClose={() => setRoleError(null)} data-testid="team-role-error">
-          {roleError}
+      {update.isError && (
+        <Alert severity="error" onClose={update.reset} data-testid="team-role-error">
+          {errorMessage(update.error, 'The role could not be changed. Try again.')}
         </Alert>
       )}
-      <StaffFormDialog
-        open={adding}
-        onClose={() => setAdding(false)}
-        onCreate={async (body) => {
-          await create.mutateAsync({ path: { id: clinicId }, body });
-        }}
-        onUpdate={async () => undefined}
-      />
+      <StaffFormDialog key={adding.key} open={adding.open} clinicId={clinicId} onClose={adding.hide} />
       <Menu open={menu !== null} anchorEl={menu?.anchor} onClose={() => setMenu(null)}>
         <MenuItem
           onClick={() => {

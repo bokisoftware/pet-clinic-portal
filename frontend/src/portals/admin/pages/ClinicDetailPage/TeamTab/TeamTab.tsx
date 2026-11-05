@@ -18,13 +18,13 @@ import { ManagerDialog } from './ManagerDialog';
 import { TeamMemberMenu } from './TeamMemberMenu';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  createStaffMemberMutation,
   deactivateStaffMemberMutation,
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props, MemberStatusProps } from './TeamTab.types';
 import { STATUS_OPTIONS, ROLE_OPTIONS } from './TeamTab.constants';
+import { useSheetFor } from '../../../../../lib/useSheet';
 
 function MemberStatus({ member }: MemberStatusProps) {
   return (
@@ -38,12 +38,10 @@ function MemberStatus({ member }: MemberStatusProps) {
 
 export function TeamTab({ clinic }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));
-  const create = useMutation(createStaffMemberMutation());
   const update = useMutation(updateStaffMemberMutation());
   const deactivate = useMutation(deactivateStaffMemberMutation());
   const [params] = useSearchParams();
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<StaffDetail | null>(null);
+  const staffSheet = useSheetFor<StaffDetail | 'new'>();
   const [changingRole, setChangingRole] = useState<StaffDetail | null>(null);
   const [removing, setRemoving] = useState<StaffDetail | null>(null);
   const status = params.get('status');
@@ -57,7 +55,7 @@ export function TeamTab({ clinic }: Props) {
   const menuFor = (member: StaffDetail) => (
     <TeamMemberMenu
       member={member}
-      onEdit={() => setEditing(member)}
+      onEdit={() => staffSheet.show(member)}
       onToggleManager={() => setChangingRole(member)}
       onDeactivate={() => setRemoving(member)}
     />
@@ -136,7 +134,7 @@ export function TeamTab({ clinic }: Props) {
                 variant="contained"
                 startIcon={<AddIcon />}
                 disabled={!clinic.isActive}
-                onClick={() => setCreating(true)}
+                onClick={() => staffSheet.show('new')}
                 data-testid="create-staff-button"
               >
                 Add vet
@@ -166,18 +164,11 @@ export function TeamTab({ clinic }: Props) {
         />
       )}
       <StaffFormDialog
-        open={creating || editing !== null}
-        staff={editing ?? undefined}
-        onClose={() => {
-          setCreating(false);
-          setEditing(null);
-        }}
-        onCreate={async (body) => {
-          await create.mutateAsync({ path: { id: clinic.id }, body });
-        }}
-        onUpdate={async (body) => {
-          if (editing) await update.mutateAsync({ path: { id: clinic.id, userId: editing.id }, body });
-        }}
+        key={staffSheet.key}
+        open={staffSheet.open}
+        clinicId={clinic.id}
+        staff={staffSheet.value === 'new' ? undefined : (staffSheet.value ?? undefined)}
+        onClose={staffSheet.hide}
       />
       <ManagerDialog
         member={changingRole}

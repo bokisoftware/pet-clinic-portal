@@ -20,21 +20,21 @@ export function PetPhotoButton({ pet, scope, onError }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const label = pet.photoUpdatedAt ? 'Replace photo' : 'Upload photo';
 
-  async function onPick(file: File | undefined) {
+  function clearInput() {
+    if (input.current) input.current.value = '';
+  }
+
+  function onPick(file: File | undefined) {
     if (!file) return;
     onError(null);
     if (file.size > MAX_PHOTO_BYTES) {
       onError('Larger than 5 MB');
       return;
     }
-    try {
-      await upload.mutateAsync(file);
-    } catch (err) {
-      const field = fieldErrorsOf(err)[0];
-      onError(field?.message ?? errorMessage(err, 'Upload failed'));
-    } finally {
-      if (input.current) input.current.value = '';
-    }
+    upload.mutate(file, {
+      onError: (error) => onError(fieldErrorsOf(error)[0]?.message ?? errorMessage(error, 'Upload failed')),
+      onSettled: clearInput,
+    });
   }
 
   return (
@@ -45,7 +45,7 @@ export function PetPhotoButton({ pet, scope, onError }: Props) {
         type="file"
         accept={PHOTO_TYPES}
         disabled={upload.isPending}
-        onChange={(event) => void onPick(event.target.files?.[0])}
+        onChange={(event) => onPick(event.target.files?.[0])}
         data-testid="photo-input"
         aria-label="Photo file"
       />

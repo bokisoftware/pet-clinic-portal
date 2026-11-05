@@ -96,14 +96,10 @@ export function PetDetailPage() {
     archivePet.reset();
   }
 
-  async function onRemovePhoto() {
+  function onRemovePhoto() {
     setMenuAnchor(null);
     setPhotoError(null);
-    try {
-      await removePhoto.mutateAsync({ path });
-    } catch (err) {
-      setPhotoError(errorMessage(err, 'Remove failed'));
-    }
+    removePhoto.mutate({ path }, { onError: (error) => setPhotoError(errorMessage(error, 'Remove failed')) });
   }
 
   return (
@@ -172,7 +168,7 @@ export function PetDetailPage() {
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           >
             {pet.data.photoUpdatedAt && (
-              <MenuItem onClick={() => void onRemovePhoto()} data-testid="remove-photo-button">
+              <MenuItem onClick={onRemovePhoto} data-testid="remove-photo-button">
                 Remove photo
               </MenuItem>
             )}

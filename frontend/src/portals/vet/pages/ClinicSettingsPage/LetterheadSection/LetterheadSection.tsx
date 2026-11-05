@@ -1,5 +1,5 @@
 import './LetterheadSection.css';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, type ChangeEvent } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -35,7 +35,6 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
   });
   const form = useForm<Values>({ defaultValues: toValues(letterhead) });
   const input = useRef<HTMLInputElement | null>(null);
-  const [logoError, setLogoError] = useState<string | null>(null);
   const accent = form.watch('accentColor');
   const swatch = cssVars({ '--accent': HEX.test(accent) ? accent : '#1f6b62' });
 
@@ -62,16 +61,10 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     });
   });
 
-  async function onLogo(event: ChangeEvent<HTMLInputElement>) {
+  function onLogo(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return;
-    setLogoError(null);
-    try {
-      await uploadLogo.mutateAsync({ path, body: { file } });
-    } catch (err) {
-      setLogoError(errorMessage(err, 'The logo could not be uploaded.'));
-    }
+    if (file) uploadLogo.mutate({ path, body: { file } });
   }
 
   return (
@@ -100,7 +93,9 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
           data-testid="logo-input"
         />
       </Stack>
-      {logoError && <Alert severity="error">{logoError}</Alert>}
+      {uploadLogo.isError && (
+        <Alert severity="error">{errorMessage(uploadLogo.error, 'The logo could not be uploaded.')}</Alert>
+      )}
       {FIELDS.map((f) => (
         <Controller
           key={f.name}

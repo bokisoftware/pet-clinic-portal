@@ -54,18 +54,16 @@ export function BookAppointmentPage() {
   const durationMinutes = chosenDuration ?? (meta.data ? durationFrom(search.get('duration'), meta.data) : 0);
   const [startsAt, setStartsAt] = useState<string | undefined>(undefined);
   const [reason, setReason] = useState(search.get('reason') ?? '');
-  const [error, setError] = useState<string | null>(null);
 
   const chosenPet = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0];
   const chosenVet = staff.data?.find((vet) => vet.id === vetUserId);
   const ready = [Boolean(chosenPet), Boolean(chosenVet), Boolean(startsAt), Boolean(reason.trim()), true];
   const reachable = (target: number) => ready.slice(0, target).every(Boolean);
 
-  async function book() {
+  function book() {
     if (!chosenPet || !vetUserId || !startsAt) return;
-    setError(null);
-    try {
-      await create.mutateAsync({
+    create.mutate(
+      {
         body: {
           petId: chosenPet.id,
           vetUserId,
@@ -73,12 +71,9 @@ export function BookAppointmentPage() {
           durationMinutes,
           reason: reason.trim(),
         },
-      });
-      void navigate(appointmentsUrl);
-    } catch (err) {
-      setError(errorMessage(err, 'Booking failed. Try again.'));
-      setStartsAt(undefined);
-    }
+      },
+      { onSuccess: () => void navigate(appointmentsUrl), onError: () => setStartsAt(undefined) },
+    );
   }
 
   function changeSchedule(update: () => void) {
@@ -192,9 +187,9 @@ export function BookAppointmentPage() {
                 ]}
               />
             )}
-            {error && (
+            {create.isError && (
               <Alert severity="error" className="error" data-testid="booking-error">
-                {error}
+                {errorMessage(create.error, 'Booking failed. Try again.')}
               </Alert>
             )}
           </Paper>
@@ -221,7 +216,7 @@ export function BookAppointmentPage() {
               <Button
                 variant="contained"
                 disabled={!ready.every(Boolean) || create.isPending}
-                onClick={() => void book()}
+                onClick={book}
                 data-testid="book-button"
               >
                 {create.isPending ? 'Booking' : 'Book visit'}

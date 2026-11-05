@@ -10,7 +10,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import HistoryIcon from '@mui/icons-material/History';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/problems';
-import type { ChatMessage, ChatReply, Pending, Failure } from './AssistantPage.types';
+import type { ChatMessage, ChatReply } from './AssistantPage.types';
 import { threadAfterAnswer, toChatMessage } from './chatMessages';
 import { ConfirmDialog } from '../../../../components/ConfirmDialog';
 import { DemoWarning } from '../../../../components/DemoWarning';
@@ -72,17 +72,18 @@ export function AssistantPage() {
     onSuccess: (_, { path }) =>
       queryClient.removeQueries({ queryKey: getAssistantConversationQueryKey({ path }) }),
   });
-  const [pending, setPending] = useState<Pending | null>(null);
-  const [failure, setFailure] = useState<Failure | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [deleting, setDeleting] = useState<AssistantConversation | null>(null);
   const key = conversationId ?? `new:${chosen?.id ?? ''}`;
-  const busy = pending !== null;
+  const asked = ask.variables;
+  const askedHere = asked !== undefined && (asked.body.conversationId ?? `new:${asked.path.id}`) === key;
+  const unanswered = askedHere && (ask.isPending || ask.isError) ? asked.body.question : null;
+  const askError =
+    askedHere && ask.isError ? errorMessage(ask.error, 'The assistant is unavailable. Try again.') : null;
 
   const stored: ChatMessage[] = conversationId ? (thread.data?.messages ?? []).map(toChatMessage) : [];
-  const unanswered = pending?.key === key ? pending : failure?.key === key ? failure : null;
   const messages: ChatMessage[] = unanswered
-    ? [...stored, { id: 'unanswered', role: 'user', text: unanswered.question }]
+    ? [...stored, { id: 'unanswered', role: 'user', text: unanswered }]
     : stored;
 
   function newChatFor(forPetId: string) {
@@ -95,22 +96,18 @@ export function AssistantPage() {
     void navigate(ownerPath.chat(clinicSlug, conversation.id));
   }
 
-  async function onAsk(question: string) {
+  function onAsk(question: string) {
     if (!chosen) return;
-    setFailure(null);
-    setPending({ key, question });
-    try {
-      const reply = await ask.mutateAsync({
-        path: { id: chosen.id },
-        body: conversationId ? { question, conversationId } : { question },
-      });
-      markScenarioStep('assistant.asked');
-      if (!conversationId) void navigate(ownerPath.chat(clinicSlug, reply.conversationId), { replace: true });
-    } catch (error) {
-      setFailure({ key, question, message: errorMessage(error, 'The assistant is unavailable. Try again.') });
-    } finally {
-      setPending(null);
-    }
+    ask.mutate(
+      { path: { id: chosen.id }, body: conversationId ? { question, conversationId } : { question } },
+      {
+        onSuccess: (reply) => {
+          markScenarioStep('assistant.asked');
+          if (!conversationId)
+            void navigate(ownerPath.chat(clinicSlug, reply.conversationId), { replace: true });
+        },
+      },
+    );
   }
 
   function closeDelete() {
@@ -144,7 +141,7 @@ export function AssistantPage() {
       conversations={history.data}
       failed={history.isError}
       activeId={conversationId}
-      disabled={busy}
+      disabled={ask.isPending}
       onRetry={() => void history.refetch()}
       onNew={() => newChatFor(chosen.id)}
       onOpen={open}
@@ -175,7 +172,7 @@ export function AssistantPage() {
             exclusive
             size="small"
             value={chosen.id}
-            disabled={busy}
+            disabled={ask.isPending}
             onChange={(_, value: string | null) => value && value !== chosen.id && newChatFor(value)}
             aria-label="Pet"
             data-testid="assistant-pet-select"
@@ -233,10 +230,10 @@ export function AssistantPage() {
               petName={chosen.name}
               recordsHref={ownerPath.pet(clinicSlug, chosen.id, 'records')}
               messages={messages}
-              busy={pending?.key === key}
+              busy={ask.isPending && askedHere}
               loading={conversationId !== undefined && thread.isPending}
-              error={failure?.key === key ? failure.message : null}
-              onAsk={(question) => void onAsk(question)}
+              error={askError}
+              onAsk={onAsk}
               onBook={onBook}
             />
           )}

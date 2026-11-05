@@ -1,53 +1,46 @@
 import './StaffFormDialog.css';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
 import Alert from '@mui/material/Alert';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
-import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../api/problems';
 import { FormSheet } from '../FormSheet';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zCreateStaffMemberBody, zUpdateStaffMemberBody } from '../../api/generated/zod.gen';
 import type { StaffFormValues, Props } from './StaffFormDialog.types';
 import { toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog.helpers';
+import { useMutation } from '@tanstack/react-query';
+import {
+  createStaffMemberMutation,
+  updateStaffMemberMutation,
+} from '../../api/generated/@tanstack/react-query.gen';
+import { applyServerErrors } from '../../lib/saveBarForm';
 
-export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Props) {
+export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
+  const create = useMutation(createStaffMemberMutation());
+  const update = useMutation(updateStaffMemberMutation());
   const form = useForm<StaffFormValues>({
-    defaultValues: { email: '', password: '', displayName: '', specialties: '', isManager: false },
+    defaultValues: {
+      email: '',
+      password: '',
+      displayName: staff?.displayName ?? '',
+      specialties: staff?.specialties.join(', ') ?? '',
+      isManager: false,
+    },
     resolver: staff
       ? bodyResolver(zUpdateStaffMemberBody, toUpdateStaffInput)
       : bodyResolver(zCreateStaffMemberBody, toCreateStaffInput),
   });
   const rootError = form.formState.errors.root?.message;
 
-  useEffect(() => {
-    if (open)
-      form.reset({
-        email: '',
-        password: '',
-        displayName: staff?.displayName ?? '',
-        specialties: staff?.specialties.join(', ') ?? '',
-        isManager: false,
-      });
-  }, [open, staff, form]);
-
-  async function submit(values: StaffFormValues) {
-    try {
-      if (staff) await onUpdate(toUpdateStaffInput(values));
-      else await onCreate(toCreateStaffInput(values));
-      onClose();
-    } catch (err) {
-      const details = fieldErrorsOf(err);
-      for (const d of details) {
-        if (d.path === 'email' || d.path === 'password' || d.path === 'displayName')
-          form.setError(d.path, { message: d.message });
-      }
-      if (details.length === 0)
-        form.setError('root', {
-          message: errorMessage(err, SAVE_FAILED),
-        });
-    }
+  function submit(values: StaffFormValues) {
+    const callbacks = { onSuccess: onClose, onError: (error: unknown) => applyServerErrors(form, error) };
+    if (staff)
+      update.mutate(
+        { path: { id: clinicId, userId: staff.id }, body: toUpdateStaffInput(values) },
+        callbacks,
+      );
+    else create.mutate({ path: { id: clinicId }, body: toCreateStaffInput(values) }, callbacks);
   }
 
   return (
@@ -59,7 +52,7 @@ export function StaffFormDialog({ open, staff, onCreate, onUpdate, onClose }: Pr
       title={staff ? `Edit ${staff.displayName}` : 'New staff member'}
       onSubmit={form.handleSubmit(submit)}
       submitLabel={staff ? 'Save' : 'Create'}
-      submitting={form.formState.isSubmitting}
+      submitting={create.isPending || update.isPending}
       submitTestId="save-staff-button"
       testId="staff-form-dialog"
     >

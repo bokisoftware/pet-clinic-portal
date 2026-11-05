@@ -1,4 +1,4 @@
-import type { CreateStaffMemberBody, StaffMember, UpdateStaffMemberBody } from '../../api/generated';
+import type { StaffMember } from '../../api/generated';
 
 export type StaffFormValues = {
   email: string;
@@ -10,8 +10,7 @@ export type StaffFormValues = {
 
 export type Props = {
   open: boolean;
+  clinicId: string;
   staff?: StaffMember | undefined;
-  onCreate: (body: CreateStaffMemberBody) => Promise<void>;
-  onUpdate: (body: UpdateStaffMemberBody) => Promise<void>;
   onClose: () => void;
 };
