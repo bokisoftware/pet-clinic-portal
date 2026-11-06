@@ -1,21 +1,9 @@
 import { Type } from '@sinclair/typebox';
 import { DEFAULT_DURATION_MINUTES } from '../../common/booking.js';
-import { ClinicSlug, DateOnly, DateTimeOut, Id, Nullable } from '../../common/schema.js';
+import { ClinicSlug, DateOnly, DateTimeOut, Id } from '../../common/schema.js';
+import { OpeningHoursSchema } from '../../common/opening-hours.js';
 
-const Hours = Nullable(
-  Type.Object(
-    {
-      open: Type.String({ pattern: '^\\d{2}:\\d{2}$' }),
-      close: Type.String({ pattern: '^\\d{2}:\\d{2}$' }),
-    },
-    { title: 'DayHours' },
-  ),
-);
-
-export const OpeningHoursSchema = Type.Object(
-  { mon: Hours, tue: Hours, wed: Hours, thu: Hours, fri: Hours, sat: Hours, sun: Hours },
-  { title: 'OpeningHours' },
-);
+export { OpeningHoursSchema };
 
 export const ClinicResponse = Type.Object(
   {

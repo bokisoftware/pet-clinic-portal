@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeAppointmentsRepository } from '../../../test/fakes/appointments.repository.js';
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
@@ -311,5 +312,34 @@ describe('PlatformEventsService', () => {
       ),
     ).toBe('ignored');
     expect(notifications.repo.rows).toHaveLength(0);
+  });
+  describe('the published contract examples', () => {
+    const directory = new URL('../../../../../contracts/events/examples/', import.meta.url);
+    const examples = readdirSync(directory).map(
+      (file) => JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as { type: string; data: object },
+    );
+    const consumed = () => examples.filter((example) => service.handles(example.type));
+
+    it('cover every event type the portal consumes', () => {
+      expect(
+        consumed()
+          .map((example) => example.type)
+          .sort(),
+      ).toEqual(service.consumedTypes().sort());
+    });
+
+    it('are all read by the portal', async () => {
+      for (const example of consumed()) {
+        expect(await service.handle(envelope(example.type, { ...example.data })), example.type).not.toBe(
+          'invalid',
+        );
+      }
+    });
+
+    it('turn invalid without their data', async () => {
+      for (const example of consumed()) {
+        expect(await service.handle(envelope(example.type, {})), example.type).toBe('invalid');
+      }
+    });
   });
 });

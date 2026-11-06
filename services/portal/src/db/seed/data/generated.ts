@@ -22,10 +22,9 @@ import {
 import { EnumOf, Id } from '../../../common/schema.js';
 import type { ImagingModality } from '../../../common/vocabulary.js';
 import { VisitMedication } from '../../../common/record-data.js';
+import { OpeningHoursSchema, TimeOfDay } from '../../../common/opening-hours.js';
 
 const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' });
-const Clock = Type.String({ pattern: '^\\d{2}:\\d{2}$' });
-const Span = Type.Union([Type.Object({ open: Clock, close: Clock }), Type.Null()]);
 const GeneratedRecordData = Type.Union([
   Type.Object({ kg: Type.Number() }),
   Type.Object({ vaccine: Type.String(), nextDueAt: Type.Optional(IsoDate) }),
@@ -64,15 +63,7 @@ const rowFields = {
       name: Type.String(),
       address: Type.String(),
       timezone: Type.String(),
-      openingHours: Type.Object({
-        mon: Span,
-        tue: Span,
-        wed: Span,
-        thu: Span,
-        fri: Span,
-        sat: Span,
-        sun: Span,
-      }),
+      openingHours: OpeningHoursSchema,
     }),
   ),
   vets: Type.Array(
@@ -116,13 +107,13 @@ const rowFields = {
       clinicId: Id,
       vetUserId: Id,
       date: IsoDate,
-      time: Clock,
+      time: TimeOfDay,
       minutes: Type.Integer({ minimum: 5 }),
       status: EnumOf(APPOINTMENT_STATUSES),
       reason: Type.String(),
       urgency: EnumOf(URGENCIES),
       bookedDate: IsoDate,
-      bookedTime: Clock,
+      bookedTime: TimeOfDay,
       cancelReason: Type.Union([Type.String(), Type.Null()]),
     }),
   ),
@@ -134,7 +125,7 @@ const rowFields = {
       authorUserId: Id,
       kind: EnumOf(RECORD_KINDS),
       date: IsoDate,
-      time: Clock,
+      time: TimeOfDay,
       data: GeneratedRecordData,
     }),
   ),

@@ -1,4 +1,5 @@
 import { CompressionTypes, Kafka, logLevel, Partitioners, type Consumer, type Producer } from 'kafkajs';
+import type { Logger } from '../observability/logger.js';
 
 export type OutgoingMessage = { topic: string; key: string; value: string; traceparent?: string | null };
 export type IncomingMessage = {
@@ -11,11 +12,7 @@ export type IncomingMessage = {
 };
 export type MessageHandler = (message: IncomingMessage) => Promise<void>;
 
-export type EventBusLogger = {
-  info: (obj: object, msg?: string) => void;
-  warn: (obj: object, msg?: string) => void;
-  error: (obj: object, msg?: string) => void;
-};
+export type EventBusLogger = Pick<Logger, 'info' | 'warn' | 'error'>;
 
 export interface EventPublisher {
   publish(messages: OutgoingMessage[]): Promise<void>;

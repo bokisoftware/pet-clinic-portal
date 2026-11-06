@@ -2,8 +2,9 @@ import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { errorMessage } from '../http/errors.js';
 import { getChecked } from './insights-client.js';
+import type { WarnLogger } from '../observability/logger.js';
 
-const InvoicePage = Type.Object({
+export const InvoicePage = Type.Object({
   items: Type.Array(
     Type.Object({
       number: Type.String(),
@@ -25,7 +26,7 @@ export type InvoiceFact = {
   paidAt: string | null;
 };
 
-const RevenueSummary = Type.Object({
+export const RevenueSummary = Type.Object({
   totals: Type.Array(
     Type.Object({
       currency: Type.String(),
@@ -66,7 +67,7 @@ export function toRevenueFacts(body: Static<typeof RevenueSummary>): RevenueFact
   };
 }
 
-export type BillingLogger = { warn: (obj: object, msg?: string) => void };
+export type BillingLogger = WarnLogger;
 
 export function formatAmount(cents: number, currency: string): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);

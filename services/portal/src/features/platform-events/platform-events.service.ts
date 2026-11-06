@@ -83,6 +83,14 @@ export class PlatformEventsService {
     ['petportal.campaign.message.v1', (data) => this.campaignMessage(data)],
   ]);
 
+  handles(type: string): boolean {
+    return this.handlers.has(type);
+  }
+
+  consumedTypes(): string[] {
+    return [...this.handlers.keys()];
+  }
+
   async handle(raw: string): Promise<PlatformEventOutcome> {
     let parsed: unknown;
     try {

@@ -1,20 +1,18 @@
-import { Type, type Static } from '@sinclair/typebox';
+import { Type } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { parseJson } from '../../../common/ai/json.js';
-import { TRIAGE_ACTIONS, URGENCIES } from '../../../common/vocabulary.js';
-import { EnumOf } from '../../../common/schema.js';
+import { ConversationTriage } from '../../../common/triage.js';
 
 export const TRIAGE_REASON_CHARS = 120;
 
 export const InboxTriageOutput = Type.Object({
-  urgency: EnumOf(URGENCIES),
+  ...ConversationTriage.properties,
   reason: Type.String({ minLength: 1 }),
-  suggestedAction: EnumOf(TRIAGE_ACTIONS),
 });
 
-export type InboxTriageResult = Static<typeof InboxTriageOutput>;
+export type InboxTriageResult = ConversationTriage;
 
 export type InboxTriageInput = {
   pet: { name: string; species: string; ageYears: number | null } | null;

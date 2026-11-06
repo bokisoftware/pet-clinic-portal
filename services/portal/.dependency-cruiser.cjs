@@ -71,7 +71,7 @@ module.exports = {
         path: '^src/',
         pathNot: [
           '^src/db/',
-          '^src/common/(config|time|vocabulary|record-data|notification-data|schema)\\.ts$',
+          '^src/common/(config|time|vocabulary|record-data|notification-data|triage|opening-hours|schema)\\.ts$',
           '^src/common/http/errors\\.ts$',
         ],
       },
@@ -100,7 +100,7 @@ module.exports = {
         path: '^src/',
         pathNot: [
           '^src/db/',
-          '^src/common/(config|time|vocabulary|notify-text|schema|record-data|notification-data)\\.ts$',
+          '^src/common/(config|time|vocabulary|notify-text|schema|record-data|notification-data|opening-hours)\\.ts$',
           '^src/common/http/(errors|validation)\\.ts$',
           '^src/common/observability/logger\\.ts$',
           '^src/common/ai/',

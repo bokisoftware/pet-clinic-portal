@@ -9,6 +9,7 @@ import { FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS } from '../features/auth/auth.
 import type { NotificationsService } from '../features/notifications/notifications.service.js';
 import { runAppointmentReminders } from './appointment-reminders.job.js';
 import { runVaccinationReminders } from './vaccination-reminders.job.js';
+import type { Logger } from '../common/observability/logger.js';
 
 export type SchedulerDeps = {
   records: RecordsRepo;
@@ -19,10 +20,7 @@ export type SchedulerDeps = {
   clock: Clock;
 };
 
-export type JobLogger = {
-  info: (obj: object, msg?: string) => void;
-  error: (obj: object, msg?: string) => void;
-};
+export type JobLogger = Pick<Logger, 'info' | 'error'>;
 
 export const JOB_NAMES = [
   'vaccination-reminders',

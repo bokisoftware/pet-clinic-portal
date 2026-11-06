@@ -53,11 +53,7 @@ const ModelCampaignDraftShape = Type.Object({
 });
 
 const ModelCampaignDraft = Type.Object({
-  name: Type.String(),
-  subject: Type.String(),
-  body: Type.String(),
-  ctaLabel: Type.String(),
-  ctaPath: Type.String(),
+  ...ModelCampaignDraftShape.properties,
   audience: Type.Optional(Type.Unknown()),
 });
 type ModelCampaignDraft = Static<typeof ModelCampaignDraft>;

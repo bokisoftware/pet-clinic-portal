@@ -1,14 +1,15 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { errorMessage } from '../http/errors.js';
+import type { WarnLogger } from '../observability/logger.js';
 
-const Retention = Type.Object({
+export const Retention = Type.Object({
   activeClients: Type.Integer(),
   lapsedClients: Type.Integer(),
   lapsedRate: Type.Union([Type.Number(), Type.Null()]),
 });
 
-const WeeklyAnomalies = Type.Object({
+export const WeeklyAnomalies = Type.Object({
   findings: Type.Array(
     Type.Object({
       metric: Type.Union([
@@ -38,7 +39,7 @@ export const NO_CLINIC_INSIGHTS: ClinicInsightsSource = {
   weeklyFindings: async () => null,
 };
 
-export type ServiceLogger = { warn: (obj: object, msg?: string) => void };
+export type ServiceLogger = WarnLogger;
 
 export async function getChecked<T extends Parameters<typeof Value.Check>[0]>(
   url: string,
