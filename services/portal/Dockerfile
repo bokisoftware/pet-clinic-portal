@@ -22,7 +22,7 @@ CMD ["pnpm", "dev"]
 FROM deps AS build
 COPY --chown=node:node tsconfig.json tsconfig.build.json ./
 COPY --chown=node:node src ./src
-RUN pnpm build
+RUN pnpm build && cd src && find features -name '*.md' | while read -r f; do mkdir -p "../dist/$(dirname "$f")" && cp "$f" "../dist/$f"; done
 
 FROM base AS prod-deps
 COPY --chown=node:node package.json pnpm-lock.yaml ./
@@ -35,12 +35,11 @@ ENV NODE_ENV=production
 COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
-COPY --from=build --chown=node:node /app/src/domain/migrations ./dist/domain/migrations
-COPY --from=build --chown=node:node /app/src/domain/seed/manifest.json ./dist/domain/seed/manifest.json
-COPY --from=build --chown=node:node /app/src/domain/seed/generated.json ./dist/domain/seed/generated.json
-COPY --from=build --chown=node:node /app/src/domain/seed/medications.json ./dist/domain/seed/medications.json
-COPY --from=build --chown=node:node /app/src/domain/seed/assets ./dist/domain/seed/assets
-COPY --from=build --chown=node:node /app/src/common/ai/prompts ./dist/common/ai/prompts
+COPY --from=build --chown=node:node /app/src/db/migrations ./dist/db/migrations
+COPY --from=build --chown=node:node /app/src/db/seed/manifest.json ./dist/db/seed/manifest.json
+COPY --from=build --chown=node:node /app/src/db/seed/generated.json ./dist/db/seed/generated.json
+COPY --from=build --chown=node:node /app/src/db/seed/medications.json ./dist/db/seed/medications.json
+COPY --from=build --chown=node:node /app/src/db/seed/assets ./dist/db/seed/assets
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=5s --timeout=3s --retries=20 CMD wget -qO- http://127.0.0.1:3000/health || exit 1

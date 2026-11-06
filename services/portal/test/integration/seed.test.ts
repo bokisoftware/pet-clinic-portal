@@ -2,9 +2,9 @@ import { and, count, eq, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FakeProvider } from '../../src/common/ai/providers/fake.provider.js';
-import * as schema from '../../src/domain/schema/index.js';
-import { runSeed } from '../../src/domain/seed/index.js';
-import { loadManifest } from '../../src/domain/seed/manifest.js';
+import * as schema from '../../src/db/schema/index.js';
+import { runSeed } from '../../src/db/seed/index.js';
+import { loadManifest } from '../../src/db/seed/manifest.js';
 import { buildTestApp } from '../helpers/app.js';
 
 describe('seed runner', () => {

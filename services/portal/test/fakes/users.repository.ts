@@ -1,5 +1,5 @@
-import type { UsersRepo } from '../../src/domain/repositories/users.repository.js';
-import type { NewUser, User } from '../../src/domain/schema/users.js';
+import type { UsersRepo } from '../../src/features/auth/users.repository.js';
+import type { NewUser, User } from '../../src/db/schema/users.js';
 import { baseRow, stripUndefined } from './ids.js';
 
 export class FakeUsersRepository implements UsersRepo {

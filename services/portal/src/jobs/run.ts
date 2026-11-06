@@ -1,6 +1,6 @@
 import { buildDeps, schedulerDeps } from '../app.js';
 import { loadConfig } from '../common/config.js';
-import { createLogger } from '../common/logger.js';
+import { createLogger } from '../common/observability/logger.js';
 import { JOB_NAMES, runJob, type JobName } from './scheduler.js';
 
 function isJobName(value: string | undefined): value is JobName {

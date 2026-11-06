@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
 import pg from 'pg';
 import { Server } from 'socket.io';
-import { verifyToken, type JwtUser } from '../auth.js';
+import { verifyToken, type JwtUser } from '../auth/auth.js';
 import type { JwtConfig } from '../config.js';
 
 declare module 'fastify' {

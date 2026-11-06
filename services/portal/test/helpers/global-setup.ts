@@ -1,5 +1,5 @@
 import { loadConfig } from '../../src/common/config.js';
-import { runMigrations } from '../../src/domain/migrate.js';
+import { runMigrations } from '../../src/db/migrate.js';
 
 export async function setup(): Promise<void> {
   const config = loadConfig();

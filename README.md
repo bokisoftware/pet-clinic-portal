@@ -25,7 +25,7 @@ show how the seams are cut and tested, not because the load demands them.
 
 | Area | Start with |
 |---|---|
-| TypeScript api | `services/portal/src/app.ts` (wiring), `services/portal/src/services/appointments.service.ts`, `services/portal/src/domain/migrations/0006_event_triggers.sql` (outbox triggers) |
+| TypeScript api | `services/portal/src/app.ts` (wiring), `services/portal/src/features/appointments/appointments.service.ts`, `services/portal/src/db/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
 | Web contract | `services/gateway/merge-openapi.sh`, `frontend/openapi-ts.config.ts`, `frontend/src/api/clientConfig.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADRs 0028 and 0029 |
 | .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs`, [docs/services-structure.md](docs/services-structure.md) |
@@ -33,7 +33,7 @@ show how the seams are cut and tested, not because the load demands them.
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
 | Python documents | `services/documents/README.md` and its PDF rendering |
 | AI | `services/portal/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
-| Demo sandbox | `services/portal/src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/common/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py`, ADR 0023 |
+| Demo sandbox | `services/portal/src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/features/demo/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py`, ADR 0023 |
 | Platform and quality gates | `docker-compose*.yml`, `Makefile`, `.githooks/pre-push`, `deploy/` |
 | Security | `SECURITY.md`, `docs/threat-model.md` |
 | Design questions | `docs/design-questions.md`: outbox, delivery, ordering, failures, contracts, the monolith trade-off |
@@ -231,7 +231,7 @@ Anyone can create a clinic at `/signup` and becomes its manager; owners sign up 
 portal. A client the clinic added has no password until they open the invite link a vet creates on
 the patient page (`/portal/<clinic>/activate`, valid 7 days, one use); signing up with that email
 instead is refused, so knowing someone's email is not enough to see their pet's records.
-`make seedgen` regenerates `services/portal/src/domain/seed/generated.json` and
+`make seedgen` regenerates `services/portal/src/db/seed/generated.json` and
 `services/campaigns/demo-campaigns.json` after a generator change (then `make format`).
 
 ## Demo mode
@@ -361,7 +361,7 @@ assistant's retrieval against the dev api: hit@k and MRR.
 ## Reference data
 
 Medication search uses the UK Veterinary Medicines Directorate Product Information Database,
-converted by `tools/meddata` into `services/portal/src/domain/seed/medications.json` and searched in
+converted by `tools/meddata` into `services/portal/src/db/seed/medications.json` and searched in
 Postgres with trigram matching; no query leaves the machine. `make meddata` rebuilds it from the
 latest file. Contains public sector information licensed under the Open Government Licence v3.0.
 

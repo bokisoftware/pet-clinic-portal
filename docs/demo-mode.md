@@ -54,7 +54,7 @@ banner's Help menu) lists every AI feature, where it is and which role sees it:
     the audience (here: vaccination due).
 
 The page also says which model runs where (local llama.cpp or OpenRouter), the per-session budget,
-the canned answers as the fallback, and where the prompts are (`services/portal/src/common/ai/prompts`).
+the canned answers as the fallback, and where the prompts are (`services/portal/src/features/*/agents/` (each prompt next to its agent)).
 
 Grafana is on http://127.0.0.1:7440 (localhost only); the dashboard is under Dashboards → "Pet
 Portal: demo health, events and AI". The api (production and dev), billing, campaigns, insights and

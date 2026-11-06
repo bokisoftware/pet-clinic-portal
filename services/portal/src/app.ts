@@ -4,109 +4,112 @@ import swaggerUi from '@fastify/swagger-ui';
 import { type TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { sql } from 'drizzle-orm';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
-import { ActiveUsers } from './common/active-users.js';
+import { ActiveUsers } from './common/limits/active-users.js';
 import { BudgetedProvider } from './common/ai/budgeted.provider.js';
 import { createProvider } from './common/ai/create-provider.js';
 import type { ModelProvider } from './common/ai/provider.js';
 import { FakeProvider } from './common/ai/providers/fake.provider.js';
-import { jwtPlugin, TokenService } from './common/auth.js';
-import { BillingHttpClient, type InvoiceSource } from './common/billing-client.js';
+import { jwtPlugin, TokenService } from './common/auth/auth.js';
+import { BillingHttpClient, type InvoiceSource } from './common/clients/billing-client.js';
 import type { Config } from './common/config.js';
-import { registerDemoGuard } from './common/demo-guard.js';
-import { createErrorTracker, type ErrorTracker } from './common/error-tracking.js';
-import { createErrorHandler, errorMessage, notFoundHandler } from './common/errors.js';
-import { hoistNamedSchemas } from './common/openapi.js';
-import { InsightsHttpClient, type ClinicInsightsSource } from './common/insights-client.js';
-import { buildLoggerOptions, createLogger } from './common/logger.js';
-import { registerMetrics } from './common/metrics.js';
+import { registerDemoGuard } from './features/demo/demo-guard.js';
+import { createErrorTracker, type ErrorTracker } from './common/observability/error-tracking.js';
+import { createErrorHandler, errorMessage, notFoundHandler } from './common/http/errors.js';
+import { hoistNamedSchemas } from './common/http/openapi.js';
+import { InsightsHttpClient, type ClinicInsightsSource } from './common/clients/insights-client.js';
+import { buildLoggerOptions, createLogger } from './common/observability/logger.js';
+import { registerMetrics } from './common/observability/metrics.js';
 import { NoopPublisher, type NotificationPublisher } from './common/realtime/publisher.js';
 import { SocketIoPublisher } from './common/realtime/socket-io.publisher.js';
 import { socketPlugin } from './common/realtime/socket.plugin.js';
-import { currentContext } from './common/request-context.js';
+import { currentContext } from './common/http/request-context.js';
 import { systemClock, utcDateIso, type Clock } from './common/time.js';
-import { NoHumanCheck, TurnstileCheck } from './common/turnstile.js';
-import { MAX_UPLOAD_BYTES } from './common/upload.js';
-import { adminController } from './controllers/admin.controller.js';
-import { analyticsController } from './controllers/analytics.controller.js';
-import { administratorsController } from './controllers/administrators.controller.js';
-import { appointmentsController } from './controllers/appointments.controller.js';
-import { assistantController } from './controllers/assistant.controller.js';
-import { authController } from './controllers/auth.controller.js';
-import { briefingController } from './controllers/briefing.controller.js';
-import { campaignsController } from './controllers/campaigns.controller.js';
-import { clientsController } from './controllers/clients.controller.js';
-import { clinicsController } from './controllers/clinics.controller.js';
-import { conversationsController } from './controllers/conversations.controller.js';
-import { demoController } from './controllers/demo.controller.js';
-import { internalController } from './controllers/internal.controller.js';
-import { medicationsController } from './controllers/medications.controller.js';
-import { metaController } from './controllers/meta.controller.js';
-import { notificationsController } from './controllers/notifications.controller.js';
-import { patientsController } from './controllers/patients.controller.js';
-import { petsController } from './controllers/pets.controller.js';
-import { recordsController } from './controllers/records.controller.js';
-import { createDb, type Db } from './domain/db.js';
-import { AiUsageRepository } from './domain/repositories/ai-usage.repository.js';
-import { AnalyticsRepository, type AnalyticsRepo } from './domain/repositories/analytics.repository.js';
+import { NoHumanCheck, TurnstileCheck } from './features/demo/turnstile.js';
+import { MAX_UPLOAD_BYTES } from './common/http/upload.js';
+import { adminController } from './features/admin/admin.controller.js';
+import { analyticsController } from './features/analytics/analytics.controller.js';
+import { administratorsController } from './features/administrators/administrators.controller.js';
+import { appointmentsController } from './features/appointments/appointments.controller.js';
+import { assistantController } from './features/assistant/assistant.controller.js';
+import { authController } from './features/auth/auth.controller.js';
+import { briefingController } from './features/briefing/briefing.controller.js';
+import { campaignsController } from './features/campaigns/campaigns.controller.js';
+import { clientsController } from './features/clients/clients.controller.js';
+import { clinicsController } from './features/clinics/clinics.controller.js';
+import { conversationsController } from './features/messaging/messaging.controller.js';
+import { demoController } from './features/demo/demo.controller.js';
+import { internalController } from './features/internal/internal.controller.js';
+import { medicationsController } from './features/medications/medications.controller.js';
+import { metaController } from './features/meta/meta.controller.js';
+import { notificationsController } from './features/notifications/notifications.controller.js';
+import { patientsController } from './features/pets/patients.controller.js';
+import { petsController } from './features/pets/pets.controller.js';
+import { recordsController } from './features/records/records.controller.js';
+import { createDb, type Db } from './db/connection.js';
+import { AiUsageRepository } from './features/demo/ai-usage.repository.js';
+import { AnalyticsRepository, type AnalyticsRepo } from './features/analytics/analytics.repository.js';
 import {
   AppointmentsRepository,
   type AppointmentsRepo,
-} from './domain/repositories/appointments.repository.js';
+} from './features/appointments/appointments.repository.js';
 import {
   CampaignAudienceRepository,
   type CampaignAudienceRepo,
-} from './domain/repositories/campaign-audience.repository.js';
-import { ClinicsRepository, type ClinicsRepo } from './domain/repositories/clinics.repository.js';
+} from './features/campaigns/campaign-audience.repository.js';
+import { ClinicsRepository, type ClinicsRepo } from './features/clinics/clinics.repository.js';
 import {
   ConversationsRepository,
   type ConversationsRepo,
-} from './domain/repositories/conversations.repository.js';
-import { DemoRepository, type DemoRepo } from './domain/repositories/demo.repository.js';
-import { KnowledgeRepository, type KnowledgeRepo } from './domain/repositories/knowledge.repository.js';
-import { MedicationsRepository, type MedicationsRepo } from './domain/repositories/medications.repository.js';
+} from './features/messaging/conversations.repository.js';
+import { DemoRepository, type DemoRepo } from './features/demo/demo.repository.js';
+import { KnowledgeRepository, type KnowledgeRepo } from './features/admin/knowledge.repository.js';
+import {
+  MedicationsRepository,
+  type MedicationsRepo,
+} from './features/medications/medications.repository.js';
 import {
   NotificationsRepository,
   type NotificationsRepo,
-} from './domain/repositories/notifications.repository.js';
-import { OutboxRepository } from './domain/repositories/outbox.repository.js';
-import { OwnersRepository, type OwnersRepo } from './domain/repositories/owners.repository.js';
-import { PetPhotosRepository, type PetPhotosRepo } from './domain/repositories/pet-photos.repository.js';
-import { PetsRepository, type PetsRepo } from './domain/repositories/pets.repository.js';
-import { RateLimitsRepository, type RateLimitsRepo } from './domain/repositories/rate-limits.repository.js';
+} from './features/notifications/notifications.repository.js';
+import { OutboxRepository } from './features/platform-events/outbox.repository.js';
+import { OwnersRepository, type OwnersRepo } from './features/clients/owners.repository.js';
+import { PetPhotosRepository, type PetPhotosRepo } from './features/pets/pet-photos.repository.js';
+import { PetsRepository, type PetsRepo } from './features/pets/pets.repository.js';
+import { RateLimitsRepository, type RateLimitsRepo } from './features/auth/rate-limits.repository.js';
 import {
   AssistantConversationsRepository,
   type AssistantConversationsRepo,
-} from './domain/repositories/assistant-conversations.repository.js';
+} from './features/assistant/assistant-conversations.repository.js';
 import {
   RecordExplanationsRepository,
   type RecordExplanationsRepo,
-} from './domain/repositories/record-explanations.repository.js';
-import { RecordsRepository, type RecordsRepo } from './domain/repositories/records.repository.js';
-import { UsersRepository, type UsersRepo } from './domain/repositories/users.repository.js';
+} from './features/records/record-explanations.repository.js';
+import { RecordsRepository, type RecordsRepo } from './features/records/records.repository.js';
+import { UsersRepository, type UsersRepo } from './features/auth/users.repository.js';
 import { startEventPlatform } from './jobs/event-platform.js';
 import { startScheduler, type SchedulerDeps } from './jobs/scheduler.js';
-import { HealthResponse } from './schemas/common.schema.js';
-import { AdminService } from './services/admin.service.js';
-import { AnalyticsService } from './services/analytics.service.js';
-import { AdministratorsService } from './services/administrators.service.js';
-import { AiBudgetService } from './services/ai-budget.service.js';
-import { AppointmentsService } from './services/appointments.service.js';
-import { AssistantService } from './services/assistant.service.js';
-import { AuthService } from './services/auth.service.js';
-import { BriefingService } from './services/briefing.service.js';
-import { CampaignsService } from './services/campaigns.service.js';
-import { ClientsService } from './services/clients.service.js';
-import { ClinicsService } from './services/clinics.service.js';
-import { DemoAccountsService } from './services/demo-accounts.service.js';
-import { DemoService } from './services/demo.service.js';
-import { MedicationsService } from './services/medications.service.js';
-import { MessagingService } from './services/messaging.service.js';
-import { NotificationsService } from './services/notifications.service.js';
-import { PetPhotosService } from './services/pet-photos.service.js';
-import { PetsService } from './services/pets.service.js';
-import { PlatformEventsService } from './services/platform-events.service.js';
-import { RecordsService } from './services/records.service.js';
-import { ReportsService } from './services/reports.service.js';
+import { HealthResponse } from './common/schema.js';
+import { AdminService } from './features/admin/admin.service.js';
+import { AnalyticsService } from './features/analytics/analytics.service.js';
+import { AdministratorsService } from './features/administrators/administrators.service.js';
+import { AiBudgetService } from './features/demo/ai-budget.service.js';
+import { AppointmentsService } from './features/appointments/appointments.service.js';
+import { AssistantService } from './features/assistant/assistant.service.js';
+import { AuthService } from './features/auth/auth.service.js';
+import { BriefingService } from './features/briefing/briefing.service.js';
+import { CampaignsService } from './features/campaigns/campaigns.service.js';
+import { ClientsService } from './features/clients/clients.service.js';
+import { ClinicsService } from './features/clinics/clinics.service.js';
+import { DemoAccountsService } from './features/demo/demo-accounts.service.js';
+import { DemoService } from './features/demo/demo.service.js';
+import { MedicationsService } from './features/medications/medications.service.js';
+import { MessagingService } from './features/messaging/messaging.service.js';
+import { NotificationsService } from './features/notifications/notifications.service.js';
+import { PetPhotosService } from './features/pets/pet-photos.service.js';
+import { PetsService } from './features/pets/pets.service.js';
+import { PlatformEventsService } from './features/platform-events/platform-events.service.js';
+import { RecordsService } from './features/records/records.service.js';
+import { ReportsService } from './features/internal/reports.service.js';
 
 export type Repos = {
   users: UsersRepo;

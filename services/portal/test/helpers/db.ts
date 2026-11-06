@@ -1,5 +1,5 @@
-import type { Db } from '../../src/domain/db.js';
-import { truncateAll } from '../../src/domain/seed/index.js';
+import type { Db } from '../../src/db/connection.js';
+import { truncateAll } from '../../src/db/seed/index.js';
 
 export async function resetDb(db: Db): Promise<void> {
   await truncateAll(db);

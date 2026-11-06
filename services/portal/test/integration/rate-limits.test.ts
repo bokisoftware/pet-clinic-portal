@@ -2,9 +2,9 @@ import { count } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MINUTE_MS } from '../../src/common/time.js';
-import * as schema from '../../src/domain/schema/index.js';
+import * as schema from '../../src/db/schema/index.js';
 import { runJob } from '../../src/jobs/scheduler.js';
-import { MAX_FAILED_LOGINS, MAX_SIGNUPS_PER_WINDOW } from '../../src/services/auth.service.js';
+import { MAX_FAILED_LOGINS, MAX_SIGNUPS_PER_WINDOW } from '../../src/features/auth/auth.service.js';
 import { buildTestApp, testConfig } from '../helpers/app.js';
 import { seedAll, seedClinic, seedUser } from '../helpers/seed.js';
 

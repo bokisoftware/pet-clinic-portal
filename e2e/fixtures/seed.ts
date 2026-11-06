@@ -39,7 +39,7 @@ function isManifest(value: unknown): value is Manifest {
 
 export function manifest(): Manifest {
   if (!cached) {
-    const path = process.env['SEED_MANIFEST'] ?? '../services/portal/src/domain/seed/manifest.json';
+    const path = process.env['SEED_MANIFEST'] ?? '../services/portal/src/db/seed/manifest.json';
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
     if (!isManifest(parsed)) throw new Error(`seed manifest at ${path} has an unexpected shape`);
     cached = parsed;

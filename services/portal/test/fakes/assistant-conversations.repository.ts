@@ -4,8 +4,8 @@ import type {
   AssistantConversationSummary,
   AssistantTurn,
   NewAssistantThread,
-} from '../../src/domain/repositories/assistant-conversations.repository.js';
-import type { AssistantConversation, AssistantMessage } from '../../src/domain/schema/assistant.js';
+} from '../../src/features/assistant/assistant-conversations.repository.js';
+import type { AssistantConversation, AssistantMessage } from '../../src/db/schema/assistant.js';
 
 export class FakeAssistantConversationsRepository implements AssistantConversationsRepo {
   rows: AssistantConversation[] = [];

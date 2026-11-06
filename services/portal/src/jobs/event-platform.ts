@@ -1,5 +1,5 @@
 import type { EventsConfig } from '../common/config.js';
-import { errorMessage } from '../common/errors.js';
+import { errorMessage } from '../common/http/errors.js';
 import {
   KafkaEventBus,
   reconnectDelay,
@@ -8,9 +8,9 @@ import {
   type MessageHandler,
   type TopicSpec,
 } from '../common/events/kafka.js';
-import { consumeWithTrace } from '../common/tracing.js';
-import type { OutboxRepo } from '../domain/repositories/outbox.repository.js';
-import type { PlatformEventsService } from '../services/platform-events.service.js';
+import { consumeWithTrace } from '../common/observability/tracing.js';
+import type { OutboxRepo } from '../features/platform-events/outbox.repository.js';
+import type { PlatformEventsService } from '../features/platform-events/platform-events.service.js';
 import { OutboxRelay } from './outbox-relay.job.js';
 
 const TOPIC_PARTITIONS = 3;

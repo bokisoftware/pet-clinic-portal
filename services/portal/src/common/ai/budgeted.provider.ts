@@ -1,4 +1,4 @@
-import type { RequestContext } from '../request-context.js';
+import type { RequestContext } from '../http/request-context.js';
 import type { CompleteRequest, Completion, EmbedPurpose, ModelProvider } from './provider.js';
 
 export interface AiBudget {

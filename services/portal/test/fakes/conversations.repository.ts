@@ -4,14 +4,14 @@ import type {
   ConversationsRepo,
   MessageRow,
   NewAttachment,
-} from '../../src/domain/repositories/conversations.repository.js';
+} from '../../src/features/messaging/conversations.repository.js';
 import type {
   Conversation,
   Message,
   MessageAttachment,
   NewConversation,
   NewMessage,
-} from '../../src/domain/schema/messaging.js';
+} from '../../src/db/schema/messaging.js';
 import { baseRow } from './ids.js';
 import type { FakeOwnersRepository } from './owners.repository.js';
 import type { FakePetsRepository } from './pets.repository.js';

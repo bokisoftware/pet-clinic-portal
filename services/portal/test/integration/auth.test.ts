@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { REFRESH_COOKIE } from '../../src/common/auth.js';
-import * as schema from '../../src/domain/schema/index.js';
+import { REFRESH_COOKIE } from '../../src/common/auth/auth.js';
+import * as schema from '../../src/db/schema/index.js';
 import { buildTestApp } from '../helpers/app.js';
 import { authHeader, loginAs } from '../helpers/auth.js';
 import { seedAll, seedClinic, seedPassword, seedUser } from '../helpers/seed.js';

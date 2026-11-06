@@ -1,12 +1,12 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import type { Config } from '../common/config.js';
 import { DAY_MS, type Clock } from '../common/time.js';
-import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js';
-import type { OutboxRepo } from '../domain/repositories/outbox.repository.js';
-import type { RateLimitsRepo } from '../domain/repositories/rate-limits.repository.js';
-import type { RecordsRepo } from '../domain/repositories/records.repository.js';
-import { FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS } from '../services/auth.service.js';
-import type { NotificationsService } from '../services/notifications.service.js';
+import type { AppointmentsRepo } from '../features/appointments/appointments.repository.js';
+import type { OutboxRepo } from '../features/platform-events/outbox.repository.js';
+import type { RateLimitsRepo } from '../features/auth/rate-limits.repository.js';
+import type { RecordsRepo } from '../features/records/records.repository.js';
+import { FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS } from '../features/auth/auth.service.js';
+import type { NotificationsService } from '../features/notifications/notifications.service.js';
 import { runAppointmentReminders } from './appointment-reminders.job.js';
 import { runVaccinationReminders } from './vaccination-reminders.job.js';
 

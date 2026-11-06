@@ -21,9 +21,10 @@
 - **No comments in code** (ADR 0013). Names and small functions carry the meaning; the why goes in
   the commit message or an ADR. ESLint, Stylelint, the audit script and the .NET and Python tests
   reject them.
-- **Layers in the api** (ADR 0003): controllers import services, schemas and common; services
-  import repositories and common, never other services; the domain imports nothing above it.
-  `dependency-cruiser` fails `make check` otherwise.
+- **Feature folders in the api** (ADR 0030): a controller imports its services and schemas, a
+  service its repositories and agents, a repository only `db/` and `common/`; between features only
+  repositories, schemas and types cross (plus `NotificationsService`), and `common/` imports no
+  feature. `dependency-cruiser` fails `make check` otherwise.
 - **The audit** (`make audit`, `scripts/audit.sh`) forbids `any`, `as unknown as` and `console.*` in the
   api, `process.env` outside `services/portal/src/common/config.ts`, `fetch` outside
   `frontend/src/api/`, inline styles in the frontend, `.only`/`.skip` in tests, `waitForTimeout` in
@@ -36,7 +37,7 @@
 - **Contracts:** event payloads change only through `contracts/events/`; every producer and
   consumer tests against the schemas.
 - **Migrations:** `make generate`, then rename the file to say what it does and update
-  `services/portal/src/domain/migrations/meta/_journal.json`.
+  `services/portal/src/db/migrations/meta/_journal.json`.
 
 ## Commits
 

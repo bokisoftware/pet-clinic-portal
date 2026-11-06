@@ -1,8 +1,8 @@
 import { Type, type Static, type TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import type { AiConfig } from '../../config.js';
-import { errorMessage, UpstreamError } from '../../errors.js';
-import { parseJson } from '../agents/json.js';
+import { errorMessage, UpstreamError } from '../../http/errors.js';
+import { parseJson } from '../json.js';
 import {
   EMBEDDING_DIMENSIONS,
   type CompleteRequest,

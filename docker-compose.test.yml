@@ -44,7 +44,7 @@ services:
 
   api-e2e: &api-e2e
     build: { context: ./services/portal, target: runtime }
-    command: sh -c "node dist/domain/migrate.js && node dist/domain/seed/index.js && node dist/server.js"
+    command: sh -c "node dist/db/migrate.js && node dist/db/seed/index.js && node dist/server.js"
     environment: &api-e2e-env
       <<: *test-env
       DEMO_MODE: "true"
@@ -88,7 +88,7 @@ services:
       - ./e2e/.prettierrc:/app/.prettierrc
       - ./e2e/.prettierignore:/app/.prettierignore
       - ./e2e/report:/app/report
-      - ./services/portal/src/domain/seed/manifest.json:/app/seed-manifest.json:ro
+      - ./services/portal/src/db/seed/manifest.json:/app/seed-manifest.json:ro
     environment:
       BASE_URL: "http://gateway-e2e"
       API_URL: "http://api-e2e:3000"

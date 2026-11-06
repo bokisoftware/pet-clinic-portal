@@ -111,7 +111,7 @@ Playwright image, the same one `make test-e2e` runs: after an intended UI change
 
 ## Fixtures
 
-- `fixtures/seed.ts`: reads `services/portal/src/domain/seed/manifest.json` and gives clinics, users,
+- `fixtures/seed.ts`: reads `services/portal/src/db/seed/manifest.json` and gives clinics, users,
   pets, credentials and login and home URLs by key.
 - `fixtures/auth.ts`: log in through the UI, register a new owner, and `contextFor`, which caches
   a signed-in storage state per user.

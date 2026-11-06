@@ -28,7 +28,7 @@ more often than written, and must obey the same clinic and owner scoping as the 
   `Cache-Control: private, no-cache`, so the browser revalidates; a matching `If-None-Match` returns 304. Because the API
   uses bearer tokens, the browser cannot load the image through a plain `<img src>`; the frontend fetches
   it with the API client (`parseAs: 'blob'`) and shows an object URL, cached per `photoUpdatedAt`.
-- **Seed.** `services/portal/src/domain/seed/assets/` holds `dog.avif` (Max) and `cat.jpg` (Luna); the seed
+- **Seed.** `services/portal/src/db/seed/assets/` holds `dog.avif` (Max) and `cat.jpg` (Luna); the seed
   reads them relative to its own file in both `src` and `dist` (the Dockerfile copies the folder).
 
 ## Consequences

@@ -29,10 +29,10 @@ until $podman exec petportal-db pg_isready -h 127.0.0.1 -U pet_portal -d pet_por
   sleep 2
 done
 
-$podman exec petportal-api node dist/domain/migrate.js
+$podman exec petportal-api node dist/db/migrate.js
 
 if [ "${SEED:-1}" = "1" ]; then
-  $podman exec -e NODE_ENV=development petportal-api node dist/domain/seed/index.js
+  $podman exec -e NODE_ENV=development petportal-api node dist/db/seed/index.js
 fi
 
 i=0

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { JwtUser } from '../../src/common/auth.js';
+import type { JwtUser } from '../../src/common/auth/auth.js';
 import { manifest, seedClinic, seedUser } from './seed.js';
 
 export function tokenFor(app: FastifyInstance, userKey: string): string {

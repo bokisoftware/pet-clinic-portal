@@ -1,5 +1,5 @@
 import { pino } from 'pino';
-import { NotificationsService } from '../../src/services/notifications.service.js';
+import { NotificationsService } from '../../src/features/notifications/notifications.service.js';
 import { FakeClock } from './clock.js';
 import { FakeNotificationsRepository } from './notifications.repository.js';
 import { FakePublisher } from './publisher.js';

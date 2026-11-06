@@ -1,4 +1,4 @@
-import type { WarnLogger } from '../../src/common/logger.js';
+import type { WarnLogger } from '../../src/common/observability/logger.js';
 
 export type Warning = { fields: unknown; message: string | undefined };
 

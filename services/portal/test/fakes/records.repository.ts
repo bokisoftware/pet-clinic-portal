@@ -1,5 +1,5 @@
-import type { RecordsRepo, VaccinationDue } from '../../src/domain/repositories/records.repository.js';
-import { recordRow, type NewRecord, type RecordRow } from '../../src/domain/schema/records.js';
+import type { RecordsRepo, VaccinationDue } from '../../src/features/records/records.repository.js';
+import { recordRow, type NewRecord, type RecordRow } from '../../src/db/schema/records.js';
 import { baseRow, stripUndefined } from './ids.js';
 import type { FakeOwnersRepository } from './owners.repository.js';
 import type { FakePetsRepository } from './pets.repository.js';

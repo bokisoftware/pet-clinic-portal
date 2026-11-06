@@ -1,6 +1,6 @@
-import { errorMessage } from '../common/errors.js';
+import { errorMessage } from '../common/http/errors.js';
 import { isTransientKafkaError, type EventBusLogger, type EventPublisher } from '../common/events/kafka.js';
-import type { OutboxRepo } from '../domain/repositories/outbox.repository.js';
+import type { OutboxRepo } from '../features/platform-events/outbox.repository.js';
 
 export type OutboxRelayOptions = { pollMs: number; batchSize: number };
 

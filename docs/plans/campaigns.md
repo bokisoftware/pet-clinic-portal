@@ -76,7 +76,7 @@ stores the recipients as deliveries at send time.
 - `POST /api/v1/campaigns/draft` (admin or clinic manager): body `{ clinicId, goal }` (goal: free
   text, up to 300 characters, e.g. "remind owners whose vaccination is due"); returns
   `{ name, subject, body, ctaLabel, ctaPath, audience }` from a new `campaign-draft` agent with a
-  prompt in `common/ai/prompts`, TypeBox-validated, budgeted like the other agents, and a
+  prompt in a file next to the agent, TypeBox-validated, budgeted like the other agents, and a
   deterministic answer from the fake provider. `ctaPath` must be one of the app paths the agent is
   given (book a visit, pets, appointments, invoices, messages, assistant). `audience` has the fields
   of the audience filter (`species`, `vaccinationDue`, `noVisitForMonths`, `upcomingAppointment`),

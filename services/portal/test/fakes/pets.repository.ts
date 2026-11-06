@@ -1,9 +1,5 @@
-import type {
-  ClinicPatientCount,
-  PatientRow,
-  PetsRepo,
-} from '../../src/domain/repositories/pets.repository.js';
-import type { NewPet, Pet } from '../../src/domain/schema/pets.js';
+import type { ClinicPatientCount, PatientRow, PetsRepo } from '../../src/features/pets/pets.repository.js';
+import type { NewPet, Pet } from '../../src/db/schema/pets.js';
 import { baseRow, stripUndefined } from './ids.js';
 import type { FakeOwnersRepository } from './owners.repository.js';
 import type { FakeUsersRepository } from './users.repository.js';

@@ -4,8 +4,8 @@ import type {
   DemoSessionView,
   LeasedSandbox,
   SandboxActivity,
-} from '../../src/domain/repositories/demo.repository.js';
-import type { DemoSandbox, DemoSession, TutorialProgress } from '../../src/domain/schema/demo.js';
+} from '../../src/features/demo/demo.repository.js';
+import type { DemoSandbox, DemoSession, TutorialProgress } from '../../src/db/schema/demo.js';
 
 export class FakeDemoRepository implements DemoRepo {
   sandboxes: DemoSandbox[] = [];

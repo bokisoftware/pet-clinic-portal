@@ -1,8 +1,5 @@
-import type { RecordExplanationsRepo } from '../../src/domain/repositories/record-explanations.repository.js';
-import type {
-  NewRecordExplanation,
-  RecordExplanationRow,
-} from '../../src/domain/schema/record-explanations.js';
+import type { RecordExplanationsRepo } from '../../src/features/records/record-explanations.repository.js';
+import type { NewRecordExplanation, RecordExplanationRow } from '../../src/db/schema/record-explanations.js';
 
 export class FakeRecordExplanationsRepository implements RecordExplanationsRepo {
   rows: RecordExplanationRow[] = [];

@@ -6,10 +6,10 @@ Node 24, Fastify 5, TypeBox, Drizzle on Postgres with pgvector, kafkajs, socket.
 and their images, notifications, the medication list, clinic briefings, the knowledge base, the AI
 assistant and agents, the demo sandboxes and the outbox that publishes every domain event to Kafka.
 
-**Layers** (ADR 0003): `controllers/` (routes) with `schemas/` (TypeBox request and response
-schemas) → `services/` (rules) → `domain/repositories/` (SQL) → `domain/schema/`. `common/` holds
-auth, config, errors, password hashing (`password.ts`), the photo response with its ETag
-(`photo-reply.ts`), the AI provider interface (`common/ai/`), realtime, Kafka and tracing. Wiring
+**Layout** (ADR 0030): one folder per feature under `src/features/` (controller, service, TypeBox
+schema, repositories and the feature's AI agents with their prompts), `src/db/` for the Drizzle
+tables, migrations and seed, `src/jobs/`, and `src/common/` for auth, config, errors, enumerations
+(`vocabulary.ts`), the AI provider interface (`common/ai/`), realtime, Kafka and tracing. Wiring
 is by hand in `src/app.ts` (ADR 0004); `src/telemetry.ts` starts OpenTelemetry when
 `OTEL_EXPORTER_OTLP_ENDPOINT` is set (ADR 0025), in production and under `make up` alike.
 
@@ -106,8 +106,8 @@ enum and reused object a `title`, because the web client is generated from this 
 API (ADR 0028): `make contract` exports `openapi.json` and regenerates the client, and during
 `make up` the `openapi-watch` service rewrites `openapi.json` on every save.
 
-**Worth reading:** `src/domain/migrations/0006_event_triggers.sql` (outbox triggers; `0026` adds the
+**Worth reading:** `src/db/migrations/0006_event_triggers.sql` (outbox triggers; `0026` adds the
 notification triggers),
 `src/jobs/outbox-relay.job.ts`, `src/jobs/event-platform.ts` (topics and the `api` consumer
-group), `src/domain/repositories/demo.repository.ts` (`SKIP LOCKED` leasing),
-`src/common/ai/budgeted.provider.ts`, `src/services/appointments.service.ts` (booking rules, the pre-visit brief, home-care instructions drafted from the visit's records and the owner's preparation notes cached for a day).
+group), `src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing),
+`src/common/ai/budgeted.provider.ts`, `src/features/appointments/appointments.service.ts` (booking rules, the pre-visit brief, home-care instructions drafted from the visit's records and the owner's preparation notes cached for a day).

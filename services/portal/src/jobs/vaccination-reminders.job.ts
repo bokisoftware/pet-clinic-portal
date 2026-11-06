@@ -1,8 +1,8 @@
 import type { Config } from '../common/config.js';
 import { formatDay } from '../common/notify-text.js';
 import { addDays, utcDateIso, type Clock } from '../common/time.js';
-import type { RecordsRepo } from '../domain/repositories/records.repository.js';
-import type { NotificationsService } from '../services/notifications.service.js';
+import type { RecordsRepo } from '../features/records/records.repository.js';
+import type { NotificationsService } from '../features/notifications/notifications.service.js';
 
 export type JobResult = { created: number; candidates: number };
 

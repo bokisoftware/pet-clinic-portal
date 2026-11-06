@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { REFRESH_COOKIE } from '../../src/common/auth.js';
+import { REFRESH_COOKIE } from '../../src/common/auth/auth.js';
 import { buildTestApp } from '../helpers/app.js';
 import { authHeader } from '../helpers/auth.js';
 import { seedAll, seedPassword, seedUser } from '../helpers/seed.js';

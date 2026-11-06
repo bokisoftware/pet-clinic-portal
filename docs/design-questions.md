@@ -5,7 +5,7 @@ The questions an interviewer usually asks about this system, answered from the c
 ## How does a change in the api become an event?
 
 Through a transactional outbox (ADR 0015). Postgres triggers on `appointments`, `records`, `pets`,
-`messages` and `notifications` (`services/portal/src/domain/migrations/0006_event_triggers.sql`, `0016`,
+`messages` and `notifications` (`services/portal/src/db/migrations/0006_event_triggers.sql`, `0016`,
 `0020`, `0026`) call
 `petportal_enqueue_event`, which inserts a CloudEvents envelope into `outbox_events` in the same
 transaction as the change. Either both commit or neither does, so there is no window where the row

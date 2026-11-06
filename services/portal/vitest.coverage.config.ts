@@ -12,7 +12,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/domain/migrations/**', 'src/server.ts', 'src/openapi-export.ts'],
+      exclude: ['src/**/*.test.ts', 'src/db/migrations/**', 'src/server.ts', 'src/openapi-export.ts'],
       reporter: ['text-summary', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
       thresholds: { lines: 92, statements: 92, functions: 90, branches: 85 },

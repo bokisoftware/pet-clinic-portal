@@ -1,7 +1,7 @@
 import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import * as schema from '../../src/domain/schema/index.js';
+import * as schema from '../../src/db/schema/index.js';
 import { runJob } from '../../src/jobs/scheduler.js';
 import { buildTestApp, testConfig } from '../helpers/app.js';
 import { manifest, seedAll, seedUser } from '../helpers/seed.js';

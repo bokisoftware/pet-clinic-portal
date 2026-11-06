@@ -1,7 +1,7 @@
 import type { Config } from '../common/config.js';
 import { addHours, zonedDateIso, zonedTimeHm, type Clock } from '../common/time.js';
-import type { AppointmentsRepo } from '../domain/repositories/appointments.repository.js';
-import type { NotificationsService } from '../services/notifications.service.js';
+import type { AppointmentsRepo } from '../features/appointments/appointments.repository.js';
+import type { NotificationsService } from '../features/notifications/notifications.service.js';
 import type { JobResult } from './vaccination-reminders.job.js';
 
 export type AppointmentRemindersDeps = {

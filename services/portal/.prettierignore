@@ -3,5 +3,5 @@ dist
 coverage
 pnpm-lock.yaml
 openapi.json
-src/domain/migrations
+src/db/migrations
 .pnpm-store

@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import * as schema from '../../src/domain/schema/index.js';
+import * as schema from '../../src/db/schema/index.js';
 import { buildTestApp } from '../helpers/app.js';
 import { authHeader } from '../helpers/auth.js';
 import { manifest, seedAll, seedClinic, seedPet, seedUser } from '../helpers/seed.js';

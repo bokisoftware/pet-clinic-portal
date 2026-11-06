@@ -5,9 +5,12 @@ import { eq, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { OutgoingMessage } from '../../src/common/events/kafka.js';
-import { DEAD_AFTER_ATTEMPTS, OutboxRepository } from '../../src/domain/repositories/outbox.repository.js';
-import * as schema from '../../src/domain/schema/index.js';
-import type { CloudEvent } from '../../src/domain/schema/outbox.js';
+import {
+  DEAD_AFTER_ATTEMPTS,
+  OutboxRepository,
+} from '../../src/features/platform-events/outbox.repository.js';
+import * as schema from '../../src/db/schema/index.js';
+import type { CloudEvent } from '../../src/db/schema/outbox.js';
 import { OutboxRelay } from '../../src/jobs/outbox-relay.job.js';
 import { buildTestApp } from '../helpers/app.js';
 import { authHeader } from '../helpers/auth.js';

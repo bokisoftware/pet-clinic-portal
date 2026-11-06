@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseConfig } from '../../config.js';
-import { UpstreamError } from '../../errors.js';
+import { UpstreamError } from '../../http/errors.js';
 import type { Usage } from '../provider.js';
 import { OpenAiCompatibleProvider } from './openai-compatible.provider.js';
 

@@ -1,9 +1,5 @@
-import type {
-  ChunkHit,
-  ChunkInput,
-  KnowledgeRepo,
-} from '../../src/domain/repositories/knowledge.repository.js';
-import type { KnowledgeArticle, NewKnowledgeArticle } from '../../src/domain/schema/knowledge.js';
+import type { ChunkHit, ChunkInput, KnowledgeRepo } from '../../src/features/admin/knowledge.repository.js';
+import type { KnowledgeArticle, NewKnowledgeArticle } from '../../src/db/schema/knowledge.js';
 import { baseRow, stripUndefined } from './ids.js';
 
 export function materializeArticle(row: NewKnowledgeArticle): KnowledgeArticle {

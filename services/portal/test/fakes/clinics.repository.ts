@@ -1,6 +1,6 @@
-import type { ClinicListRow, ClinicsRepo } from '../../src/domain/repositories/clinics.repository.js';
-import type { Clinic, NewClinic } from '../../src/domain/schema/clinics.js';
-import type { NewUser, User } from '../../src/domain/schema/users.js';
+import type { ClinicListRow, ClinicsRepo } from '../../src/features/clinics/clinics.repository.js';
+import type { Clinic, NewClinic } from '../../src/db/schema/clinics.js';
+import type { NewUser, User } from '../../src/db/schema/users.js';
 import { baseRow, stripUndefined } from './ids.js';
 import type { FakeUsersRepository } from './users.repository.js';
 

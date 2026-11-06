@@ -23,7 +23,7 @@ remove it from history.
 ## Seeded accounts
 
 `make reset` seeds these accounts. All share the password **`Passw0rd!`** (from
-`services/portal/src/domain/seed/manifest.json`). They exist for development, tests and the showcase
+`services/portal/src/db/seed/manifest.json`). They exist for development, tests and the showcase
 clinics; anyone who reads the README can log in with them (see the
 [threat model](threat-model.md)).
 

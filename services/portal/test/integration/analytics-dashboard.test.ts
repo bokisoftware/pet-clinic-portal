@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { RevenueFacts } from '../../src/common/billing-client.js';
+import type { RevenueFacts } from '../../src/common/clients/billing-client.js';
 import { addDaysIso, utcDateIso } from '../../src/common/time.js';
-import { aiUsage } from '../../src/domain/schema/ai-usage.js';
-import { demoSandboxes } from '../../src/domain/schema/demo.js';
+import { aiUsage } from '../../src/db/schema/ai-usage.js';
+import { demoSandboxes } from '../../src/db/schema/demo.js';
 import { buildTestApp } from '../helpers/app.js';
 import { authHeader } from '../helpers/auth.js';
 import { seedAll, seedClinic, seedUser } from '../helpers/seed.js';

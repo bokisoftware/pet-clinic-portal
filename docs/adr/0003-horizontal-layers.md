@@ -4,7 +4,7 @@ Date: 2026-10-13
 
 ## Status
 
-Accepted
+Superseded for `services/portal` by ADR 0030 (feature folders).
 
 ## Context
 

@@ -25,7 +25,7 @@ except:
 - the root compose files and `Makefile`,
 - `scripts/` (repo-level mechanical checks),
 - `services/portal/openapi.json`, consumed by the frontend client generator,
-- `services/portal/src/domain/seed/manifest.json`, consumed by the e2e fixtures.
+- `services/portal/src/db/seed/manifest.json`, consumed by the e2e fixtures.
 
 Building, testing and running the three packages needs nothing on the host except `docker`,
 `docker compose`, `make` and `git`. The kind and Podman targets need `kind`, `kubectl` and

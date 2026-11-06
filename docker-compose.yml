@@ -43,7 +43,7 @@ services:
 
   migrate:
     build: { context: ./services/portal, target: runtime }
-    command: node dist/domain/migrate.js
+    command: node dist/db/migrate.js
     <<: *backend-env
     depends_on:
       db: { condition: service_healthy }
@@ -51,7 +51,7 @@ services:
 
   seed:
     build: { context: ./services/portal, target: runtime }
-    command: node dist/domain/seed/index.js
+    command: node dist/db/seed/index.js
     <<: *backend-env
     depends_on:
       db: { condition: service_healthy }

@@ -1,11 +1,7 @@
-import type {
-  ClientRow,
-  OwnersRepo,
-  OwnerWithUser,
-} from '../../src/domain/repositories/owners.repository.js';
-import type { Owner } from '../../src/domain/schema/owners.js';
-import type { Pet } from '../../src/domain/schema/pets.js';
-import type { NewUser } from '../../src/domain/schema/users.js';
+import type { ClientRow, OwnersRepo, OwnerWithUser } from '../../src/features/clients/owners.repository.js';
+import type { Owner } from '../../src/db/schema/owners.js';
+import type { Pet } from '../../src/db/schema/pets.js';
+import type { NewUser } from '../../src/db/schema/users.js';
 import { baseRow } from './ids.js';
 import type { FakeUsersRepository } from './users.repository.js';
 

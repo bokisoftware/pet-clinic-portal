@@ -1,7 +1,7 @@
 import { FakeProvider } from '../../src/common/ai/providers/fake.provider.js';
-import type { Db } from '../../src/domain/db.js';
-import { runSeed } from '../../src/domain/seed/index.js';
-import { loadManifest, must, type Manifest } from '../../src/domain/seed/manifest.js';
+import type { Db } from '../../src/db/connection.js';
+import { runSeed } from '../../src/db/seed/index.js';
+import { loadManifest, must, type Manifest } from '../../src/db/seed/manifest.js';
 
 let cached: Manifest | undefined;
 

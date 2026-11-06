@@ -4,5 +4,5 @@ dist
 coverage
 .env
 *.md
-!src/common/ai/prompts/*.md
+!src/features/*/agents/*.md
 .pnpm-store

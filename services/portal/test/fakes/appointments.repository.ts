@@ -7,8 +7,8 @@ import type {
   ConfirmedStarting,
   DurationTotal,
   VetCount,
-} from '../../src/domain/repositories/appointments.repository.js';
-import type { Appointment, NewAppointment } from '../../src/domain/schema/appointments.js';
+} from '../../src/features/appointments/appointments.repository.js';
+import type { Appointment, NewAppointment } from '../../src/db/schema/appointments.js';
 import type { FakeClinicsRepository } from './clinics.repository.js';
 import { baseRow, stripUndefined } from './ids.js';
 import type { FakeOwnersRepository } from './owners.repository.js';

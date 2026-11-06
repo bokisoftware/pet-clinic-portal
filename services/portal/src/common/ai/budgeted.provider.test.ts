@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { RequestContext } from '../request-context.js';
+import type { RequestContext } from '../http/request-context.js';
 import { BudgetedProvider, type AiBudget } from './budgeted.provider.js';
 import type { ModelProvider } from './provider.js';
 

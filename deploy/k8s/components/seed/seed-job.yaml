@@ -28,7 +28,7 @@ spec:
         - name: migrate
           image: petportal/api
           imagePullPolicy: IfNotPresent
-          command: ["node", "dist/domain/migrate.js"]
+          command: ["node", "dist/db/migrate.js"]
           envFrom:
             - configMapRef:
                 name: api-config
@@ -67,7 +67,7 @@ spec:
         - name: seed
           image: petportal/api
           imagePullPolicy: IfNotPresent
-          command: ["node", "dist/domain/seed/index.js"]
+          command: ["node", "dist/db/seed/index.js"]
           envFrom:
             - configMapRef:
                 name: api-config

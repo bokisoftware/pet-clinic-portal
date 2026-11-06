@@ -18,8 +18,8 @@
     "test:int": "vitest run --config vitest.int.config.ts",
     "depcruise": "depcruise src --config .dependency-cruiser.cjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/domain/migrate.ts",
-    "db:seed": "tsx src/domain/seed/index.ts",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed/index.ts",
     "openapi:export": "tsx src/openapi-export.ts",
     "job": "tsx src/jobs/run.ts",
     "test:coverage": "vitest run --config vitest.coverage.config.ts --coverage"

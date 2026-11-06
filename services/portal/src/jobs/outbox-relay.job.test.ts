@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { EventPublisher, OutgoingMessage } from '../common/events/kafka.js';
 import { reconnectDelay } from '../common/events/kafka.js';
-import type { OutboxEvent, OutboxRepo } from '../domain/repositories/outbox.repository.js';
+import type { OutboxEvent, OutboxRepo } from '../features/platform-events/outbox.repository.js';
 import { OutboxRelay } from './outbox-relay.job.js';
 
 function event(n: number): OutboxEvent {

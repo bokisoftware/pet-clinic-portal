@@ -1,4 +1,4 @@
-import type { RateLimitsRepo } from '../../src/domain/repositories/rate-limits.repository.js';
+import type { RateLimitsRepo } from '../../src/features/auth/rate-limits.repository.js';
 
 type Hit = { bucket: string; key: string; at: Date };
 

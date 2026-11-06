@@ -21,7 +21,7 @@ OPENAPI_RUN  := $(COMPOSE_BASE) --profile platform run --rm --no-deps --user $(U
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
 PYTHON_IMAGE := python:3.12-slim
 PYTHON_TOOL  := docker run --rm -v $(CURDIR):/repo $(PYTHON_IMAGE) sh -c
-SEED_DIR     := services/portal/src/domain/seed
+SEED_DIR     := services/portal/src/db/seed
 CAMPAIGNS_PLAN := services/campaigns/demo-campaigns.json
 BILLING_PLAN := services/billing/demo-billing.json
 DOCUMENTS_PLAN := services/documents/demo-files.json
@@ -97,7 +97,7 @@ build: ## build the dev images and the e2e runner without starting anything
 migrate: services/portal/.env ## apply migrations
 	$(COMPOSE_DEV) --profile tools run --rm --build migrate
 
-generate: services/portal/.env ## drizzle-kit generate → services/portal/src/domain/migrations
+generate: services/portal/.env ## drizzle-kit generate → services/portal/src/db/migrations
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm db:generate
 
 seed: services/portal/.env ## load seed data (idempotent)
@@ -246,7 +246,7 @@ seedgen: ## regenerate generated.json and the demo plans of campaigns, billing a
 seedgen-check: ## lint, typecheck and test tools/seedgen
 	$(PYTHON_TOOL) "/repo/tools/seedgen/check.sh && chown -R $(UID):$(GID) /repo/tools/seedgen"
 
-meddata: ## rebuild services/portal/src/domain/seed/medications.json from the latest UK VMD product database
+meddata: ## rebuild services/portal/src/db/seed/medications.json from the latest UK VMD product database
 	$(PYTHON_TOOL) "cd /repo/tools/meddata && pip install --quiet -e . && python -m meddata --out /repo/$(SEED_DIR)/medications.json && chown -R $(UID):$(GID) /repo/tools/meddata /repo/$(SEED_DIR)/medications.json"
 
 meddata-check: ## lint, typecheck and test tools/meddata

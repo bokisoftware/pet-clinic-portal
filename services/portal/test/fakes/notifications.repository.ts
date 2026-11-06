@@ -4,12 +4,12 @@ import {
   type ListOptions,
   type NotificationsRepo,
   type Page,
-} from '../../src/domain/repositories/notifications.repository.js';
+} from '../../src/features/notifications/notifications.repository.js';
 import {
   notificationRow,
   type NewNotification,
   type Notification,
-} from '../../src/domain/schema/notifications.js';
+} from '../../src/db/schema/notifications.js';
 import { baseRow } from './ids.js';
 
 export function materializeNotification(row: NewNotification): Notification {
