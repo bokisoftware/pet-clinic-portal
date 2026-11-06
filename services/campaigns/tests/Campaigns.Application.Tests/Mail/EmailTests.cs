@@ -125,9 +125,12 @@ public sealed class EmailTests
     [Fact]
     public void The_button_colour_is_the_app_primary_colour()
     {
-        var theme = File.ReadAllText(Path.Combine(RepositoryPaths.CampaignsRootDirectory, "..", "..", "frontend", "src", "app", "theme.ts"));
+        var app = Path.Combine(RepositoryPaths.CampaignsRootDirectory, "..", "..", "frontend", "src", "app");
+        var colors = File.ReadAllText(Path.Combine(app, "colors.ts"));
+        var theme = File.ReadAllText(Path.Combine(app, "theme.ts"));
 
-        theme.ShouldContain($"primary: {{ main: '{EmailTemplate.PrimaryColor}'");
+        colors.ShouldContain($"teal: '{EmailTemplate.PrimaryColor}'");
+        theme.ShouldContain("main: colors.teal,");
     }
 
     [Fact]

@@ -20,9 +20,9 @@ folder with its own CSS file (ADR 0008); `make components` checks the folder str
 screen works at 390 px: below 720 px (`usePhone` in `src/lib/usePhone.ts`) the navigation is a
 drawer and forms (`FormSheet`) open as full pages.
 
-**Data and errors:** every mutation hook awaits its query invalidation in `onSuccess`, so a
-`mutateAsync` resolves once the affected lists have refetched; pages do not invalidate after a
-hook. A crash inside any route shows `RouteError` and is reported to Sentry or GlitchTip when the
+**Data and errors:** a successful mutation refreshes the server data on screen
+(`src/api/queryClient.ts`) before its `onSuccess` runs; screens call `mutate` and show
+`mutation.error`, and only the save bar waits on a save, so it can report which section failed. A crash inside any route shows `RouteError` and is reported to Sentry or GlitchTip when the
 image is built with `VITE_SENTRY_DSN` (`VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_RELEASE` are
 optional; the release defaults to `pet-portal-web@<package version>`). The SDK is loaded only
 then, without personal data, breadcrumbs or query strings. In a demo session the banner's Help menu
