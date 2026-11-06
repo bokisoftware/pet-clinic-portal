@@ -1,10 +1,12 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { errorResponses, secured } from '../../common/schema.js';
+import type { MedicationResponse } from './medications.schema.js';
 import { MedicationListResponse, MedicationsQuery } from './medications.schema.js';
 import type { MedicationsService, MedicationView } from './medications.service.js';
 
-function toMedication(row: MedicationView) {
+function toMedication(row: MedicationView): Static<typeof MedicationResponse> {
   const { searchText: _searchText, ...rest } = row;
   return rest;
 }

@@ -12,18 +12,12 @@ import type { OwnersRepo } from '../clients/owners.repository.js';
 import type { PatientRow, PetsRepo } from './pets.repository.js';
 import type { Appointment } from '../../db/schema/appointments.js';
 import type { Owner } from '../../db/schema/owners.js';
-import type { Pet, PetSex, PetSpecies } from '../../db/schema/pets.js';
+import type { Pet } from '../../db/schema/pets.js';
+import type { CreatePetBody, UpdatePetBody } from './pets.schema.js';
+import type { Static } from '@sinclair/typebox';
 
-export type CreatePetInput = {
-  name: string;
-  species: PetSpecies;
-  breed?: string | null;
-  sex: PetSex;
-  birthDate?: string | null;
-  neutered?: boolean;
-  microchip?: string | null;
-};
-export type UpdatePetInput = Partial<CreatePetInput>;
+export type CreatePetInput = Static<typeof CreatePetBody>;
+export type UpdatePetInput = Static<typeof UpdatePetBody>;
 export type ArchiveResult = { pet: Pet; cancelledAppointments: Appointment[] };
 export type PatientView = PatientRow;
 

@@ -12,14 +12,10 @@ import type { KnowledgeRepo } from './knowledge.repository.js';
 import type { PetsRepo } from '../pets/pets.repository.js';
 import type { Clinic } from '../../db/schema/clinics.js';
 import type { KnowledgeArticle } from '../../db/schema/knowledge.js';
+import type { CreateArticleBody } from './admin.schema.js';
+import type { Static } from '@sinclair/typebox';
 
-export type ArticleInput = {
-  clinicId?: string | null;
-  title: string;
-  body: string;
-  species?: string[] | null;
-  published?: boolean;
-};
+export type ArticleInput = Static<typeof CreateArticleBody>;
 export type ArticleWithChunks = { article: KnowledgeArticle; chunkCount: number };
 
 export class AdminService {

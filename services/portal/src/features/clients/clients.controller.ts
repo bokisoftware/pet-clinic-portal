@@ -1,3 +1,4 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import {
@@ -10,7 +11,7 @@ import {
 import { errorResponses, IdParams, secured } from '../../common/schema.js';
 import type { ClientsService, ClientView } from './clients.service.js';
 
-function toClient(row: ClientView) {
+function toClient(row: ClientView): Static<typeof ClientResponse> {
   return {
     id: row.owner.id,
     displayName: row.displayName,

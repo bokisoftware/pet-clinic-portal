@@ -1,3 +1,4 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { photoReply } from './photo-reply.js';
@@ -18,7 +19,7 @@ import type { AppointmentsService } from '../appointments/appointments.service.j
 import type { PetPhotosService } from './pet-photos.service.js';
 import type { PatientView, PetsService } from './pets.service.js';
 
-function toPatient(row: PatientView) {
+function toPatient(row: PatientView): Static<typeof PatientResponse> {
   return {
     pet: row.pet,
     owner: {

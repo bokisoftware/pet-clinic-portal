@@ -25,34 +25,26 @@ import type { OwnersRepo } from '../clients/owners.repository.js';
 import type { PetsRepo } from '../pets/pets.repository.js';
 import type { UsersRepo } from '../auth/users.repository.js';
 import type { Appointment } from '../../db/schema/appointments.js';
-import type { Clinic, OpeningHours } from '../../db/schema/clinics.js';
+import type { Clinic } from '../../db/schema/clinics.js';
 import type { User } from '../../db/schema/users.js';
 import type { NotificationsService } from '../notifications/notifications.service.js';
+import type {
+  CreateClinicBody,
+  UpdateClinicBody,
+  CreateStaffBody,
+  UpdateStaffBody,
+  StaffMemberResponse,
+  StaffDetailResponse,
+} from './clinics.schema.js';
+import type { Static } from '@sinclair/typebox';
 
-export type StaffMember = { id: string; displayName: string; specialties: string[] };
-export type StaffDetail = StaffMember & {
-  email: string;
-  isActive: boolean;
-  isManager: boolean;
-  clinicId: string;
-};
+export type StaffMember = Static<typeof StaffMemberResponse>;
+export type StaffDetail = Static<typeof StaffDetailResponse>;
 
-export type CreateClinicInput = {
-  slug: string;
-  name: string;
-  address: string;
-  timezone: string;
-  openingHours: OpeningHours;
-};
-export type UpdateClinicInput = Partial<CreateClinicInput>;
-export type CreateStaffInput = {
-  email: string;
-  password: string;
-  displayName: string;
-  specialties?: string[];
-  isManager?: boolean;
-};
-export type UpdateStaffInput = { displayName?: string; specialties?: string[]; isManager?: boolean };
+export type CreateClinicInput = Static<typeof CreateClinicBody>;
+export type UpdateClinicInput = Static<typeof UpdateClinicBody>;
+export type CreateStaffInput = Static<typeof CreateStaffBody>;
+export type UpdateStaffInput = Static<typeof UpdateStaffBody>;
 export type Slot = { startsAt: Date; endsAt: Date };
 export type Availability = {
   date: string;

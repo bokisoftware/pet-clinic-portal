@@ -19,13 +19,11 @@ import type { RecordsRepo } from '../records/records.repository.js';
 import type { AssistantConversation, AssistantMessage } from '../../db/schema/assistant.js';
 import type { Owner } from '../../db/schema/owners.js';
 import type { Pet } from '../../db/schema/pets.js';
+import type { CitationSchema, AskResponse } from './assistant.schema.js';
+import type { Static } from '@sinclair/typebox';
 
-export type Citation = { recordId?: string; articleId?: string; label: string };
-export type AssistantAnswer = {
-  answer: string;
-  citations: Citation[];
-  suggestedAppointment?: { urgency: 'routine' | 'soon' | 'urgent'; durationMinutes: number };
-};
+export type Citation = Static<typeof CitationSchema>;
+export type AssistantAnswer = Omit<Static<typeof AskResponse>, 'conversationId' | 'title'>;
 export type AssistantReply = AssistantAnswer & { conversationId: string; title: string };
 export type AssistantConversationView = AssistantConversationSummary;
 export type AssistantMessageView = AssistantMessage;

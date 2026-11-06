@@ -18,6 +18,7 @@ import { owners } from '../../db/schema/owners.js';
 import { pets } from '../../db/schema/pets.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
+import type { UserRole } from '../../common/vocabulary.js';
 
 export type ConversationRow = {
   conversation: Conversation;
@@ -35,7 +36,7 @@ export type AttachmentMeta = { id: string; width: number; height: number };
 export type MessageRow = {
   message: Message;
   authorDisplayName: string;
-  authorRole: 'owner' | 'vet' | 'admin';
+  authorRole: UserRole;
   attachment: AttachmentMeta | null;
 };
 

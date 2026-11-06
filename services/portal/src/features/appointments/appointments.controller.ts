@@ -1,3 +1,4 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireAuth, requireRole } from '../../common/auth/auth.js';
 import {
@@ -16,7 +17,7 @@ import { errorResponses, IdParams, secured } from '../../common/schema.js';
 import { withExplainable } from '../records/records.schema.js';
 import type { AppointmentDetail, AppointmentsService, Brief } from './appointments.service.js';
 
-function toResponse(view: AppointmentDetail) {
+function toResponse(view: AppointmentDetail): Static<typeof AppointmentResponse> {
   const a = view.appointment;
   return {
     id: a.id,
@@ -40,7 +41,7 @@ function toResponse(view: AppointmentDetail) {
   };
 }
 
-function toBrief(b: Brief) {
+function toBrief(b: Brief): Static<typeof BriefResponse> {
   return { ...b, appointment: toResponse(b.appointment), lastRecords: b.lastRecords.map(withExplainable) };
 }
 

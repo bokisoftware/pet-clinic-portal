@@ -64,7 +64,8 @@ export const AppointmentQuery = Type.Object({
   clinicId: AdminClinicId,
 });
 
-export const WeightTrendDirection = StringEnum(['up', 'down', 'stable'], { title: 'WeightTrendDirection' });
+export const WEIGHT_TRENDS = ['up', 'down', 'stable'] as const;
+export const WeightTrendDirection = StringEnum(WEIGHT_TRENDS, { title: 'WeightTrendDirection' });
 
 export const BriefResponse = Type.Object(
   {

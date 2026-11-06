@@ -41,14 +41,12 @@ import type { Pet } from '../../db/schema/pets.js';
 import type { RecordRow } from '../../db/schema/records.js';
 import type { User } from '../../db/schema/users.js';
 import type { NotificationsService } from '../notifications/notifications.service.js';
+import type { CreateAppointmentBody, WEIGHT_TRENDS } from './appointments.schema.js';
+import type { Static } from '@sinclair/typebox';
+import type { Urgency } from '../../common/vocabulary.js';
+type WeightTrend = (typeof WEIGHT_TRENDS)[number];
 
-export type CreateAppointmentInput = {
-  petId: string;
-  vetUserId: string;
-  startsAt: string;
-  durationMinutes: number;
-  reason: string;
-};
+export type CreateAppointmentInput = Static<typeof CreateAppointmentBody>;
 export type ListFilters = {
   mine?: boolean;
   petId?: string;
@@ -62,13 +60,13 @@ export type Brief = {
   appointment: AppointmentView;
   reason: string;
   triageNote: string | null;
-  urgency: 'routine' | 'soon' | 'urgent' | null;
+  urgency: Urgency | null;
   lastRecords: RecordRow[];
   dueVaccinations: { recordId: string; vaccine: string; nextDueAt: string; overdue: boolean }[];
   lastWeight: {
     kg: number;
     occurredAt: Date;
-    trend: 'up' | 'down' | 'stable' | null;
+    trend: WeightTrend | null;
     deltaKg: number | null;
   } | null;
 };
@@ -638,7 +636,7 @@ export function weightTrend(records: RecordRow[]): Brief['lastWeight'] {
   return { kg: last.data.kg, occurredAt: last.occurredAt, trend, deltaKg: delta };
 }
 
-function trendOf(delta: number): 'stable' | 'up' | 'down' {
+function trendOf(delta: number): WeightTrend {
   if (Math.abs(delta) < 0.1) return 'stable';
   return delta > 0 ? 'up' : 'down';
 }

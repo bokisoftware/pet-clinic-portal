@@ -21,7 +21,8 @@ import type {
 } from './analytics.repository.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
 import type { PetSpecies } from '../../db/schema/pets.js';
-import type { ANALYTICS_PERIODS, KPI_UNITS } from './analytics.schema.js';
+import type { ANALYTICS_PERIODS, DashboardResponse, InsightsResponse } from './analytics.schema.js';
+import type { Static } from '@sinclair/typebox';
 
 export type AnalyticsPeriod = (typeof ANALYTICS_PERIODS)[number];
 export const PERIOD_DAYS: Record<AnalyticsPeriod, number> = { '30d': 30, '90d': 90, '12m': 365 };
@@ -31,14 +32,7 @@ const PERIOD_LABEL: Record<AnalyticsPeriod, string> = {
   '12m': '12 months',
 };
 
-export type KpiId =
-  | 'appointments'
-  | 'completion_rate'
-  | 'no_show_rate'
-  | 'new_patients'
-  | 'active_owners'
-  | 'revenue'
-  | 'ai_requests';
+export type KpiId = Kpi['id'];
 export type ChartId =
   | 'appointments_by_week'
   | 'no_show_trend'
@@ -48,66 +42,17 @@ export type ChartId =
   | 'busiest_times';
 export type FigureId = KpiId | ChartId;
 
-export type KpiUnit = (typeof KPI_UNITS)[number];
-export type Kpi = {
-  id: KpiId;
-  label: string;
-  unit: KpiUnit;
-  value: number | null;
-  previous: number | null;
-  change: number | null;
-  currency: string | null;
-  platformWide: boolean;
-};
-export type WeekOutcomes = {
-  start: string;
-  end: string;
-  completed: number;
-  cancelled: number;
-  noShow: number;
-  open: number;
-};
-export type NoShowPoint = {
-  start: string;
-  end: string;
-  noShows: number;
-  finished: number;
-  rate: number | null;
-};
-export type CountBucket = { start: string; end: string; count: number };
+export type KpiUnit = Kpi['unit'];
+export type Kpi = Dashboard['kpis'][number];
+export type WeekOutcomes = Dashboard['appointmentsByWeek'][number];
+export type NoShowPoint = Dashboard['noShowTrend'][number];
+export type CountBucket = Dashboard['newPatients']['buckets'][number];
 export type Share<T> = T & { count: number; share: number };
-export type BusiestTimes = {
-  cells: SlotCount[];
-  byWeekday: { weekday: number; count: number }[];
-  byHour: { hour: number; count: number }[];
-};
+export type BusiestTimes = Dashboard['busiestTimes'];
 
-export type Dashboard = {
-  clinicId: string | null;
-  clinicName: string | null;
-  period: AnalyticsPeriod;
-  from: string;
-  to: string;
-  previousFrom: string;
-  previousTo: string;
-  generatedAt: Date;
-  kpis: Kpi[];
-  appointmentsByWeek: WeekOutcomes[];
-  noShowTrend: NoShowPoint[];
-  newPatients: { unit: 'week' | 'month'; buckets: CountBucket[] };
-  visitReasons: { total: number; other: number; items: Share<{ reason: string }>[] };
-  speciesMix: { total: number; items: Share<{ species: PetSpecies }>[] };
-  busiestTimes: BusiestTimes;
-};
+export type Dashboard = Static<typeof DashboardResponse>;
 
-export type Insights = {
-  clinicId: string | null;
-  period: AnalyticsPeriod;
-  generatedAt: Date;
-  writtenBy: 'model' | 'rules';
-  findings: InsightFinding[];
-  followUps: string[];
-};
+export type Insights = Static<typeof InsightsResponse>;
 
 export type PeriodDays = { from: string; to: string; previousFrom: string; previousTo: string; end: string };
 
@@ -245,7 +190,7 @@ export function newPatientBuckets(
   rows: DailyCount[],
   days: PeriodDays,
   period: AnalyticsPeriod,
-): { unit: 'week' | 'month'; buckets: CountBucket[] } {
+): Dashboard['newPatients'] {
   const ranges =
     period === '12m'
       ? fullMonths(days)

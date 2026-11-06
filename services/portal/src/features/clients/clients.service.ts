@@ -6,8 +6,10 @@ import { normalizeEmail } from '../../common/http/validation.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
 import type { ClientRow, OwnersRepo } from './owners.repository.js';
 import type { UsersRepo } from '../auth/users.repository.js';
+import type { CreateClientBody } from './clients.schema.js';
+import type { Static } from '@sinclair/typebox';
 
-export type CreateClientInput = { displayName: string; email: string; phone: string };
+export type CreateClientInput = Static<typeof CreateClientBody>;
 export type ClientInvite = { path: string; expiresAt: Date };
 export type ClientView = ClientRow;
 

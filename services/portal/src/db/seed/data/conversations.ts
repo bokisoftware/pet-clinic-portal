@@ -1,6 +1,7 @@
 import { HOUR_MS } from '../../../common/time.js';
 import type { conversationReads, NewConversation, NewMessage } from '../../schema/messaging.js';
 import { must, type Manifest } from '../manifest.js';
+import type { ConversationStatus } from '../../../common/vocabulary.js';
 
 type ReadRow = typeof conversationReads.$inferInsert;
 
@@ -18,7 +19,7 @@ type Thread = {
   pet: string | null;
   subject: string;
   assigned: string | null;
-  status: 'open' | 'closed';
+  status: ConversationStatus;
   lines: Line[];
   readUpTo: Record<string, number>;
 };

@@ -1,3 +1,4 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import {
@@ -8,7 +9,7 @@ import {
 import { errorResponses, IdParams, secured } from '../../common/schema.js';
 import type { AdministratorsService, AdministratorView } from './administrators.service.js';
 
-function toAdministrator(user: AdministratorView) {
+function toAdministrator(user: AdministratorView): Static<typeof AdministratorResponse> {
   return { id: user.id, displayName: user.displayName, email: user.email, clinicId: user.clinicId };
 }
 

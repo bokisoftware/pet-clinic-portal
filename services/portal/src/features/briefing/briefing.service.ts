@@ -17,16 +17,10 @@ import type {
 import { addDaysIso, DAY_MS, utcDateIso, type Clock } from '../../common/time.js';
 import type { AppointmentsRepo } from '../appointments/appointments.repository.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
+import type { BriefingResponse } from './briefing.schema.js';
+import type { Static } from '@sinclair/typebox';
 
-export type Briefing = {
-  clinicId: string;
-  clinicName: string;
-  generatedAt: Date;
-  headline: string;
-  items: BriefingItem[];
-  facts: BriefingFact[];
-  writtenBy: 'model' | 'rules';
-};
+export type Briefing = Static<typeof BriefingResponse>;
 
 const PERIOD_DAYS = 30;
 const NO_SHOW_DAYS = 90;

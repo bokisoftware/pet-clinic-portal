@@ -8,7 +8,7 @@ import type { Message, ModelProvider } from '../../../common/ai/provider.js';
 import { describeAgo, withDateFacts } from '../../../common/ai/record-facts.js';
 import type { KnowledgeHit, RecordContext } from '../../../common/ai/retrieval.js';
 import { parseJson } from '../../../common/ai/json.js';
-import { URGENCIES } from '../../../common/vocabulary.js';
+import { URGENCIES, type Urgency } from '../../../common/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
 export const AssistantOutput = Type.Object({
@@ -38,7 +38,7 @@ export type AssistantAnswer = {
   answer: string;
   citations: { recordId?: string; articleId?: string }[];
   suggestBooking: boolean;
-  urgency?: 'routine' | 'soon' | 'urgent';
+  urgency?: Urgency;
 };
 
 export const MAX_HISTORY_TURNS = 4;

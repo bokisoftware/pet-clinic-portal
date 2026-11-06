@@ -1,16 +1,10 @@
 import type { DemoAccountsConfig } from '../../common/config.js';
-import type { DEMO_ACCOUNT_PORTALS } from './demo.schema.js';
+import type { DEMO_ACCOUNT_PORTALS, DemoAccountSchema } from './demo.schema.js';
+import type { Static } from '@sinclair/typebox';
 
 export type DemoAccountPortal = (typeof DEMO_ACCOUNT_PORTALS)[number];
 
-export type DemoAccount = {
-  portal: DemoAccountPortal;
-  clinicSlug: string | null;
-  label: string;
-  detail: string;
-  email: string;
-  password: string;
-};
+export type DemoAccount = Static<typeof DemoAccountSchema>;
 
 export const DEMO_PASSWORD = 'Passw0rd!';
 

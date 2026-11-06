@@ -1,5 +1,7 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
+import type { AssistantConversationSchema, AssistantMessageSchema } from './assistant.schema.js';
 import {
   AskBody,
   AskResponse,
@@ -14,7 +16,7 @@ import type {
   AssistantService,
 } from './assistant.service.js';
 
-function toConversation(row: AssistantConversationView) {
+function toConversation(row: AssistantConversationView): Static<typeof AssistantConversationSchema> {
   return {
     id: row.id,
     petId: row.petId,
@@ -25,7 +27,7 @@ function toConversation(row: AssistantConversationView) {
   };
 }
 
-function toMessage(row: AssistantMessageView) {
+function toMessage(row: AssistantMessageView): Static<typeof AssistantMessageSchema> {
   return {
     id: row.id,
     role: row.role,

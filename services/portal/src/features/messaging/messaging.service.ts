@@ -29,6 +29,8 @@ import type { UsersRepo } from '../auth/users.repository.js';
 import type { ConversationStatus } from '../../db/schema/messaging.js';
 import type { Owner } from '../../db/schema/owners.js';
 import type { NotificationsService } from '../notifications/notifications.service.js';
+import type { StartConversationBody, UpdateConversationBody } from './messaging.schema.js';
+import type { Static } from '@sinclair/typebox';
 
 export type ConversationView = ConversationRow;
 export type MessageView = MessageRow;
@@ -43,8 +45,8 @@ export type DemoReplies = { delayMs: number; schedule: (run: () => void, delayMs
 
 const SCRIPTED_REPLY =
   "Thanks for your message. I've read it and added a note to the record; we'll go through it together at the visit.";
-export type StartConversationInput = { subject: string; body: string; petId?: string; ownerId?: string };
-export type ConversationPatch = { status?: ConversationStatus; assignedVetUserId?: string | null };
+export type StartConversationInput = Static<typeof StartConversationBody>;
+export type ConversationPatch = Static<typeof UpdateConversationBody>;
 export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean };
 
 const PREVIEW_CHARS = 140;

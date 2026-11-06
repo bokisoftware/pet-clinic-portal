@@ -19,37 +19,28 @@ import type { OwnersRepo } from '../clients/owners.repository.js';
 import type { RateLimitsRepo } from './rate-limits.repository.js';
 import type { UsersRepo } from './users.repository.js';
 import type { OpeningHours } from '../../db/schema/clinics.js';
-import type { DateOrder, HourCycle, User, UserPreferences } from '../../db/schema/users.js';
+import type { User, UserPreferences } from '../../db/schema/users.js';
+import type {
+  RegisterBody,
+  LoginBody,
+  SignupBody,
+  UpdateProfileBody,
+  PreferencesSchema,
+  ChangePasswordBody,
+  ActivateBody,
+  MeResponse,
+  AuthResponse,
+} from './auth.schema.js';
+import type { Static } from '@sinclair/typebox';
 
-export type RegisterInput = {
-  clinicSlug: string;
-  email: string;
-  password: string;
-  displayName: string;
-  phone: string;
-};
-export type LoginInput = { clinicSlug?: string; email: string; password: string; as?: 'vet' | 'admin' };
-export type SignupInput = {
-  clinicName: string;
-  address: string;
-  timezone: string;
-  displayName: string;
-  email: string;
-  password: string;
-};
-export type PreferencesPatch = {
-  timeZone?: string | null;
-  dateOrder?: DateOrder | null;
-  hourCycle?: HourCycle | null;
-};
-export type ProfilePatch = { displayName?: string; phone?: string; preferences?: PreferencesPatch };
-export type PreferencesView = {
-  timeZone: string | null;
-  dateOrder: DateOrder | null;
-  hourCycle: HourCycle | null;
-};
-export type PasswordChange = { currentPassword: string; newPassword: string };
-export type ActivationInput = { token: string; password: string };
+export type RegisterInput = Static<typeof RegisterBody>;
+export type LoginInput = Static<typeof LoginBody>;
+export type SignupInput = Static<typeof SignupBody>;
+export type PreferencesPatch = NonNullable<ProfilePatch['preferences']>;
+export type ProfilePatch = Static<typeof UpdateProfileBody>;
+export type PreferencesView = Static<typeof PreferencesSchema>;
+export type PasswordChange = Static<typeof ChangePasswordBody>;
+export type ActivationInput = Static<typeof ActivateBody>;
 
 export interface DemoSessions {
   isLive(sessionId: string): Promise<boolean>;
@@ -57,21 +48,9 @@ export interface DemoSessions {
 
 export type AuthOptions = { demoSessions?: DemoSessions };
 
-export type MeView = {
-  id: string;
-  email: string;
-  role: User['role'];
-  roles: Role[];
-  displayName: string;
-  clinicId: string | null;
-  clinicSlug: string | null;
-  isManager: boolean;
-  phone: string | null;
-  preferences: PreferencesView;
-  demo: boolean;
-};
+export type MeView = Static<typeof MeResponse>;
 
-export type AuthResult = { accessToken: string; refreshToken: string; user: MeView };
+export type AuthResult = Static<typeof AuthResponse> & { refreshToken: string };
 
 export const MAX_FAILED_LOGINS = 10;
 export const FAILED_LOGIN_WINDOW_MS = 15 * MINUTE_MS;

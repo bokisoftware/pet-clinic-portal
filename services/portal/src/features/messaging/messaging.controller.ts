@@ -1,8 +1,10 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { Actor } from '../../common/auth/actor.js';
 import { requireRole } from '../../common/auth/auth.js';
 import { readUpload } from '../../common/http/upload.js';
 import { errorResponses, IdParams, secured } from '../../common/schema.js';
+import type { MessageResponse } from './messaging.schema.js';
 import {
   AttachmentParams,
   AttachmentResponse,
@@ -23,7 +25,7 @@ import type { ConversationView, MessageView, MessagingService } from './messagin
 
 const LIST_PREVIEW_CHARS = 200;
 
-function toConversation(row: ConversationView, viewer: Actor) {
+function toConversation(row: ConversationView, viewer: Actor): Static<typeof ConversationResponse> {
   const c = row.conversation;
   return {
     id: c.id,
@@ -44,7 +46,7 @@ function toConversation(row: ConversationView, viewer: Actor) {
   };
 }
 
-function toMessage(row: MessageView) {
+function toMessage(row: MessageView): Static<typeof MessageResponse> {
   return {
     id: row.message.id,
     body: row.message.body,

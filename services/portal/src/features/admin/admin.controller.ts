@@ -1,3 +1,4 @@
+import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { Value } from '@sinclair/typebox/value';
 import type { AnalyticsAnswer } from './agents/analytics.agent.js';
@@ -17,11 +18,11 @@ import {
 import { errorResponses, IdParams, secured } from '../../common/schema.js';
 import type { AdminService, ArticleWithChunks } from './admin.service.js';
 
-function toArticle(r: ArticleWithChunks) {
+function toArticle(r: ArticleWithChunks): Static<typeof ArticleResponse> {
   return { ...r.article, chunkCount: r.chunkCount };
 }
 
-function toAnswer(a: AnalyticsAnswer) {
+function toAnswer(a: AnalyticsAnswer): Static<typeof AskAdminResponse> {
   return {
     answer: a.answer,
     toolCalls: a.toolCalls.map((t) => {
