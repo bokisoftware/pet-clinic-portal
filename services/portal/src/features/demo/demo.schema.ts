@@ -1,6 +1,11 @@
 import { Type } from '@sinclair/typebox';
 import { DateTimeOut, Nullable, StringEnum } from '../../common/schema.js';
+import { USER_ROLES } from '../../common/vocabulary.js';
+import { TUTORIAL_STATES, type UserRole } from '../../common/vocabulary.js';
 
+export const DEMO_ROLES = ['vet', 'owner'] as const satisfies readonly UserRole[];
+export const SANDBOX_EVENT_STATUSES = ['published', 'pending', 'failed'] as const;
+export const DEMO_ACCOUNT_PORTALS = ['staff', 'admin', 'owner'] as const;
 export const DemoConfigResponse = Type.Object(
   {
     enabled: Type.Boolean(),
@@ -20,12 +25,12 @@ export const StartDemoBody = Type.Object(
 
 export const SwitchDemoRoleBody = Type.Object(
   {
-    role: StringEnum(['vet', 'owner'], { title: 'DemoRole' }),
+    role: StringEnum(DEMO_ROLES, { title: 'DemoRole' }),
   },
   { title: 'SwitchDemoRoleBody' },
 );
 
-const TutorialState = StringEnum(['finished', 'skipped'], { title: 'TutorialState' });
+const TutorialState = StringEnum(TUTORIAL_STATES, { title: 'TutorialState' });
 
 export const TutorialProgress = Type.Record(Type.String(), TutorialState, { title: 'TutorialProgress' });
 
@@ -43,7 +48,7 @@ export const DemoSessionResponse = Type.Object(
 );
 
 export const TutorialParams = Type.Object({
-  portal: StringEnum(['owner', 'vet', 'admin'], { title: 'Portal' }),
+  portal: StringEnum(USER_ROLES, { title: 'Portal' }),
 });
 
 export const SaveTutorialBody = Type.Object(
@@ -61,7 +66,7 @@ export const SandboxEvent = Type.Object(
     type: Type.String(),
     topic: Type.String(),
     createdAt: DateTimeOut,
-    status: StringEnum(['published', 'pending', 'failed'], { title: 'SandboxEventStatus' }),
+    status: StringEnum(SANDBOX_EVENT_STATUSES, { title: 'SandboxEventStatus' }),
     traceId: Nullable(Type.String()),
   },
   { title: 'SandboxEvent' },
@@ -74,7 +79,7 @@ export const SandboxEventsResponse = Type.Object(
 
 export const DemoAccountSchema = Type.Object(
   {
-    portal: StringEnum(['staff', 'admin', 'owner'], {
+    portal: StringEnum(DEMO_ACCOUNT_PORTALS, {
       title: 'DemoAccountPortal',
       description: 'The login page that offers the account: staff (/), admin (/admin/login) or owner',
     }),

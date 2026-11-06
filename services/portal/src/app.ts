@@ -110,6 +110,7 @@ import { PetsService } from './features/pets/pets.service.js';
 import { PlatformEventsService } from './features/platform-events/platform-events.service.js';
 import { RecordsService } from './features/records/records.service.js';
 import { ReportsService } from './features/internal/reports.service.js';
+import type { Static } from '@sinclair/typebox';
 
 export type Repos = {
   users: UsersRepo;
@@ -475,7 +476,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   });
 
   const healthHandler = async () => {
-    let db: 'ok' | 'fail' = 'ok';
+    let db: Static<typeof HealthResponse>['db'] = 'ok';
     try {
       await deps.db.execute(sql`select 1`);
     } catch (err) {

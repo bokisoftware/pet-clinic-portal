@@ -24,15 +24,13 @@ export type JobLogger = {
   error: (obj: object, msg?: string) => void;
 };
 
-export type JobName =
-  'vaccination-reminders' | 'appointment-reminders' | 'event-retention' | 'rate-limit-retention';
-
-export const JOB_NAMES: JobName[] = [
+export const JOB_NAMES = [
   'vaccination-reminders',
   'appointment-reminders',
   'event-retention',
   'rate-limit-retention',
-];
+] as const;
+export type JobName = (typeof JOB_NAMES)[number];
 
 export const EVENT_RETENTION_MS = 7 * DAY_MS;
 export const RATE_LIMIT_RETENTION_MS = Math.max(FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS);

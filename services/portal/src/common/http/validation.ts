@@ -22,6 +22,10 @@ export function fieldErrors<T extends TSchema>(schema: T, value: unknown): Field
   }));
 }
 
+export function matches<T extends TSchema>(schema: T, value: unknown): value is Static<T> {
+  return Value.Check(schema, value);
+}
+
 export function parseOrThrow<T extends TSchema>(
   schema: T,
   value: unknown,

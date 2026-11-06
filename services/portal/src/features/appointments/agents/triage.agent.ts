@@ -1,16 +1,18 @@
-import { Type } from '@sinclair/typebox';
+import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { parseJson } from '../../../common/ai/json.js';
+import { URGENCIES } from '../../../common/vocabulary.js';
+import { EnumOf } from '../../../common/schema.js';
 
 export const TriageOutput = Type.Object({
-  urgency: Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')]),
+  urgency: EnumOf(URGENCIES),
   note: Type.String({ minLength: 1 }),
 });
 
 export type TriageInput = { reason: string; species: string; ageYears: number | null };
-export type TriageResult = { urgency: 'routine' | 'soon' | 'urgent'; note: string };
+export type TriageResult = Static<typeof TriageOutput>;
 
 export const TRIAGE_TIMEOUT_MS = 8000;
 

@@ -1,8 +1,11 @@
 import { Type } from '@sinclair/typebox';
 import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
 import { SpeciesSchema } from '../pets/pets.schema.js';
+import { TONES } from '../../common/vocabulary.js';
 
-const Period = StringEnum(['30d', '90d', '12m'], {
+export const ANALYTICS_PERIODS = ['30d', '90d', '12m'] as const;
+export const KPI_UNITS = ['count', 'rate', 'money'] as const;
+const Period = StringEnum(ANALYTICS_PERIODS, {
   title: 'AnalyticsPeriod',
   description:
     'The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before',
@@ -21,7 +24,7 @@ const KpiId = StringEnum(
   { title: 'KpiId' },
 );
 
-export const ToneSchema = StringEnum(['good', 'watch', 'bad'], { title: 'Tone' });
+export const ToneSchema = StringEnum(TONES, { title: 'Tone' });
 export const WrittenBySchema = StringEnum(['model', 'rules'], { title: 'WrittenBy' });
 const Count = Type.Integer({ minimum: 0 });
 const Weekday = Type.Integer({ minimum: 1, maximum: 7 });
@@ -51,7 +54,7 @@ export const DashboardResponse = Type.Object(
         {
           id: KpiId,
           label: Type.String(),
-          unit: StringEnum(['count', 'rate', 'money'], { title: 'KpiUnit' }),
+          unit: StringEnum(KPI_UNITS, { title: 'KpiUnit' }),
           value: Nullable(Type.Number()),
           previous: Nullable(Type.Number()),
           change: Nullable(

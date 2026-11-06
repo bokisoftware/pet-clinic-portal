@@ -1,11 +1,12 @@
 import type { MultipartFile } from '@fastify/multipart';
 import { Type } from '@sinclair/typebox';
 import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
+import { PET_SEXES, PET_SPECIES } from '../../common/vocabulary.js';
 
-export const SpeciesSchema = StringEnum(['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other'], {
+export const SpeciesSchema = StringEnum(PET_SPECIES, {
   title: 'PetSpecies',
 });
-export const SexSchema = StringEnum(['male', 'female', 'unknown'], { title: 'PetSex' });
+export const SexSchema = StringEnum(PET_SEXES, { title: 'PetSex' });
 
 export const PetResponse = Type.Object(
   {

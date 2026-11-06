@@ -13,13 +13,12 @@ import {
 } from 'drizzle-orm/pg-core';
 import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
+import { USER_ROLES, type DateOrder, type HourCycle } from '../../common/vocabulary.js';
 
-export type DateOrder = 'dmy' | 'mdy' | 'ymd';
-export type HourCycle = 'h12' | 'h23';
+export type { DateOrder, HourCycle, UserRole } from '../../common/vocabulary.js';
 export type UserPreferences = { timeZone?: string; dateOrder?: DateOrder; hourCycle?: HourCycle };
 
-export const userRole = pgEnum('user_role', ['owner', 'vet', 'admin']);
-export type UserRole = (typeof userRole.enumValues)[number];
+export const userRole = pgEnum('user_role', USER_ROLES);
 
 export const users = pgTable(
   'users',

@@ -2,22 +2,10 @@ import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-or
 import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { users } from './users.js';
+import { NOTIFICATION_KINDS, type NotificationKind } from '../../common/vocabulary.js';
 
-export const notificationKind = pgEnum('notification_kind', [
-  'appointment.requested',
-  'appointment.confirmed',
-  'appointment.cancelled',
-  'appointment.completed',
-  'appointment.reminder',
-  'vaccination.due',
-  'record.created',
-  'invoice.issued',
-  'insight.weight_anomaly',
-  'insight.no_show_risk',
-  'message.received',
-  'campaign.message',
-]);
-export type NotificationKind = (typeof notificationKind.enumValues)[number];
+export const notificationKind = pgEnum('notification_kind', NOTIFICATION_KINDS);
+export type { NotificationKind } from '../../common/vocabulary.js';
 
 export type AppointmentNotificationData = { petId: string; appointmentId: string };
 export type RecordNotificationData = { petId: string; recordId: string };

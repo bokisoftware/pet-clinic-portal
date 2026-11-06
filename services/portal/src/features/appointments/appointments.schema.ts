@@ -1,13 +1,11 @@
 import { Type } from '@sinclair/typebox';
 import { AdminClinicId, DateTime, DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
 import { RecordResponse } from '../records/records.schema.js';
+import { APPOINTMENT_STATUSES, URGENCIES } from '../../common/vocabulary.js';
 
-export const AppointmentStatusSchema = StringEnum(
-  ['requested', 'confirmed', 'completed', 'cancelled', 'no_show'],
-  { title: 'AppointmentStatus' },
-);
+export const AppointmentStatusSchema = StringEnum(APPOINTMENT_STATUSES, { title: 'AppointmentStatus' });
 
-export const UrgencySchema = StringEnum(['routine', 'soon', 'urgent'], { title: 'Urgency' });
+export const UrgencySchema = StringEnum(URGENCIES, { title: 'Urgency' });
 
 export const AppointmentResponse = Type.Object(
   {

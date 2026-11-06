@@ -5,17 +5,19 @@ import { toPlainText } from '../../../common/ai/plain-text.js';
 import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { parseJson } from '../../../common/ai/json.js';
+import { TONES, type Tone } from '../../../common/vocabulary.js';
+import { EnumOf } from '../../../common/schema.js';
 
-export type InsightTone = 'good' | 'watch' | 'bad';
+export type InsightTone = Tone;
 export type FigureFacts = { id: string; label: string; facts: string };
 export type InsightFinding = { headline: string; text: string; figure: string; tone: InsightTone };
 export type InsightDraft = { findings: InsightFinding[]; followUps: string[] };
 export type InsightRequest = { scope: string; periodLabel: string; figures: readonly FigureFacts[] };
 
-const Tone = Type.Union([Type.Literal('good'), Type.Literal('watch'), Type.Literal('bad')]);
+const ToneSchema = EnumOf(TONES);
 const ModelInsights = Type.Object({
   findings: Type.Array(
-    Type.Object({ headline: Type.String(), text: Type.String(), figure: Type.String(), tone: Tone }),
+    Type.Object({ headline: Type.String(), text: Type.String(), figure: Type.String(), tone: ToneSchema }),
   ),
   followUps: Type.Optional(Type.Array(Type.String())),
 });

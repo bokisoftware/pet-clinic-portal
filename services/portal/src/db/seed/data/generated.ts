@@ -8,8 +8,20 @@ import type { NewOwner } from '../../schema/owners.js';
 import type { NewPet } from '../../schema/pets.js';
 import type { NewRecord, RecordData } from '../../schema/records.js';
 import type { NewUser } from '../../schema/users.js';
+import {
+  ALLERGY_SEVERITIES,
+  APPOINTMENT_STATUSES,
+  ASSISTANT_MESSAGE_ROLES,
+  CONVERSATION_STATUSES,
+  LAB_FLAGS,
+  PET_SEXES,
+  PET_SPECIES,
+  RECORD_KINDS,
+  URGENCIES,
+} from '../../../common/vocabulary.js';
+import { EnumOf, Id } from '../../../common/schema.js';
+import type { ImagingModality } from '../../../common/vocabulary.js';
 
-const Id = Type.String({ format: 'uuid' });
 const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' });
 const Clock = Type.String({ pattern: '^\\d{2}:\\d{2}$' });
 const Span = Type.Union([Type.Object({ open: Clock, close: Clock }), Type.Null()]);
@@ -32,10 +44,10 @@ const GeneratedRecordData = Type.Union([
     result: Type.String(),
     unit: Type.String(),
     referenceRange: Type.String(),
-    flag: Type.Union([Type.Literal('low'), Type.Literal('normal'), Type.Literal('high')]),
+    flag: EnumOf(LAB_FLAGS),
   }),
   Type.Object({
-    modality: Type.Union([Type.Literal('xray'), Type.Literal('ultrasound')]),
+    modality: EnumOf(['xray', 'ultrasound'] as const satisfies readonly ImagingModality[]),
     region: Type.String(),
     findings: Type.String(),
   }),
@@ -43,7 +55,7 @@ const GeneratedRecordData = Type.Union([
   Type.Object({
     substance: Type.String(),
     reaction: Type.String(),
-    severity: Type.Union([Type.Literal('mild'), Type.Literal('moderate'), Type.Literal('severe')]),
+    severity: EnumOf(ALLERGY_SEVERITIES),
   }),
 ]);
 type GeneratedRecordData = Static<typeof GeneratedRecordData>;
@@ -93,16 +105,9 @@ const rowFields = {
       ownerId: Id,
       clinicId: Id,
       name: Type.String(),
-      species: Type.Union([
-        Type.Literal('dog'),
-        Type.Literal('cat'),
-        Type.Literal('rabbit'),
-        Type.Literal('bird'),
-        Type.Literal('reptile'),
-        Type.Literal('other'),
-      ]),
+      species: EnumOf(PET_SPECIES),
       breed: Type.String(),
-      sex: Type.Union([Type.Literal('male'), Type.Literal('female'), Type.Literal('unknown')]),
+      sex: EnumOf(PET_SEXES),
       birthDate: IsoDate,
       neutered: Type.Boolean(),
       microchip: Type.Union([Type.String(), Type.Null()]),
@@ -117,15 +122,9 @@ const rowFields = {
       date: IsoDate,
       time: Clock,
       minutes: Type.Integer({ minimum: 5 }),
-      status: Type.Union([
-        Type.Literal('requested'),
-        Type.Literal('confirmed'),
-        Type.Literal('completed'),
-        Type.Literal('cancelled'),
-        Type.Literal('no_show'),
-      ]),
+      status: EnumOf(APPOINTMENT_STATUSES),
       reason: Type.String(),
-      urgency: Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')]),
+      urgency: EnumOf(URGENCIES),
       bookedDate: IsoDate,
       bookedTime: Clock,
       cancelReason: Type.Union([Type.String(), Type.Null()]),
@@ -137,17 +136,7 @@ const rowFields = {
       petId: Id,
       clinicId: Id,
       authorUserId: Id,
-      kind: Type.Union([
-        Type.Literal('weight'),
-        Type.Literal('vaccination'),
-        Type.Literal('medication'),
-        Type.Literal('visit'),
-        Type.Literal('note'),
-        Type.Literal('lab'),
-        Type.Literal('imaging'),
-        Type.Literal('procedure'),
-        Type.Literal('allergy'),
-      ]),
+      kind: EnumOf(RECORD_KINDS),
       date: IsoDate,
       time: Clock,
       data: GeneratedRecordData,
@@ -161,7 +150,7 @@ const Conversation = Type.Object({
   ownerId: Id,
   petId: Id,
   subject: Type.String(),
-  status: Type.Union([Type.Literal('open'), Type.Literal('closed')]),
+  status: EnumOf(CONVERSATION_STATUSES),
   assignedVetUserId: Id,
   messages: Type.Array(
     Type.Object({ authorUserId: Id, minutesAgo: Type.Integer({ minimum: 1 }), body: Type.String() }),
@@ -177,7 +166,7 @@ const AssistantChat = Type.Object({
   title: Type.String(),
   messages: Type.Array(
     Type.Object({
-      role: Type.Union([Type.Literal('user'), Type.Literal('assistant')]),
+      role: EnumOf(ASSISTANT_MESSAGE_ROLES),
       content: Type.String(),
       minutesAgo: Type.Integer({ minimum: 1 }),
       citations: Type.Array(Type.Union([Type.Object({ articleId: Id }), Type.Object({ recordId: Id })])),

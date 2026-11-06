@@ -3,17 +3,11 @@ import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { pets } from './pets.js';
 import { users } from './users.js';
+import { APPOINTMENT_STATUSES, URGENCIES } from '../../common/vocabulary.js';
 
-export const appointmentStatus = pgEnum('appointment_status', [
-  'requested',
-  'confirmed',
-  'completed',
-  'cancelled',
-  'no_show',
-]);
-export const appointmentUrgency = pgEnum('appointment_urgency', ['routine', 'soon', 'urgent']);
-export type AppointmentStatus = (typeof appointmentStatus.enumValues)[number];
-export type AppointmentUrgency = (typeof appointmentUrgency.enumValues)[number];
+export const appointmentStatus = pgEnum('appointment_status', APPOINTMENT_STATUSES);
+export const appointmentUrgency = pgEnum('appointment_urgency', URGENCIES);
+export type { AppointmentStatus, Urgency as AppointmentUrgency } from '../../common/vocabulary.js';
 
 export const appointments = pgTable(
   'appointments',

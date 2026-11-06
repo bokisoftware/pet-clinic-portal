@@ -1,6 +1,7 @@
 import { Type } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { formatAmount } from '../../common/clients/billing-client.js';
+import { matches } from '../../common/http/validation.js';
+import { Id } from '../../common/schema.js';
 import { formatWhen } from '../../common/notify-text.js';
 import { DAY_MS, type Clock } from '../../common/time.js';
 import type { AppointmentsRepo } from '../appointments/appointments.repository.js';
@@ -12,13 +13,9 @@ import type { UsersRepo } from '../auth/users.repository.js';
 import type { Pet } from '../../db/schema/pets.js';
 import type { NotificationsService, Notice } from '../notifications/notifications.service.js';
 
-const UUID = Type.String({
-  pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-});
-
 const Envelope = Type.Object({
   specversion: Type.Literal('1.0'),
-  id: UUID,
+  id: Id,
   type: Type.String(),
   time: Type.String(),
   subject: Type.String(),
@@ -26,36 +23,36 @@ const Envelope = Type.Object({
 });
 
 const InvoiceIssued = Type.Object({
-  invoiceId: UUID,
+  invoiceId: Id,
   invoiceNumber: Type.String(),
-  clinicId: UUID,
-  petId: UUID,
-  ownerUserId: UUID,
+  clinicId: Id,
+  petId: Id,
+  ownerUserId: Id,
   totalCents: Type.Integer(),
   currency: Type.String(),
 });
 
 const WeightAnomaly = Type.Object({
-  petId: UUID,
-  clinicId: UUID,
-  ownerUserId: UUID,
+  petId: Id,
+  clinicId: Id,
+  ownerUserId: Id,
   latestKg: Type.Number(),
   deltaPct: Type.Number(),
 });
 
 const NoShowRisk = Type.Object({
-  appointmentId: UUID,
-  clinicId: UUID,
-  vetUserId: UUID,
+  appointmentId: Id,
+  clinicId: Id,
+  vetUserId: Id,
   startsAt: Type.String(),
   probability: Type.Number(),
 });
 
 const CampaignMessage = Type.Object({
-  deliveryId: UUID,
-  campaignId: UUID,
-  clinicId: UUID,
-  userId: UUID,
+  deliveryId: Id,
+  campaignId: Id,
+  clinicId: Id,
+  userId: Id,
   title: Type.String({ minLength: 1, maxLength: 200 }),
   body: Type.String({ maxLength: 5000 }),
   link: Type.Union([Type.String({ maxLength: 2000 }), Type.Null()]),
@@ -93,7 +90,7 @@ export class PlatformEventsService {
     } catch {
       return 'invalid';
     }
-    if (!Value.Check(Envelope, parsed)) return 'invalid';
+    if (!matches(Envelope, parsed)) return 'invalid';
     const event = parsed;
     const handler = this.handlers.get(event.type);
     if (!handler) return 'ignored';
@@ -115,7 +112,7 @@ export class PlatformEventsService {
   }
 
   private async invoiceIssued(data: unknown): Promise<Notice | PlatformEventOutcome> {
-    if (!Value.Check(InvoiceIssued, data)) return 'invalid';
+    if (!matches(InvoiceIssued, data)) return 'invalid';
     const pet = await this.ownedPet(data.clinicId, data.petId, data.ownerUserId);
     if (!pet) return 'ignored';
     return {
@@ -129,7 +126,7 @@ export class PlatformEventsService {
   }
 
   private async weightAnomaly(data: unknown): Promise<Notice | PlatformEventOutcome> {
-    if (!Value.Check(WeightAnomaly, data)) return 'invalid';
+    if (!matches(WeightAnomaly, data)) return 'invalid';
     const pet = await this.ownedPet(data.clinicId, data.petId, data.ownerUserId);
     if (!pet) return 'ignored';
     const direction = data.deltaPct > 0 ? 'above' : 'below';
@@ -144,7 +141,7 @@ export class PlatformEventsService {
   }
 
   private async noShowRisk(data: unknown): Promise<Notice | PlatformEventOutcome> {
-    if (!Value.Check(NoShowRisk, data)) return 'invalid';
+    if (!matches(NoShowRisk, data)) return 'invalid';
     const appointment = await this.appointments.findById(data.clinicId, data.appointmentId);
     if (!appointment || appointment.vetUserId !== data.vetUserId) return 'ignored';
     const clinic = await this.clinics.findById(data.clinicId);
@@ -160,7 +157,7 @@ export class PlatformEventsService {
   }
 
   private async campaignMessage(data: unknown): Promise<Notice | PlatformEventOutcome> {
-    if (!Value.Check(CampaignMessage, data)) return 'invalid';
+    if (!matches(CampaignMessage, data)) return 'invalid';
     const user = await this.users.findById(data.userId);
     if (!user?.isActive) return 'ignored';
     return {

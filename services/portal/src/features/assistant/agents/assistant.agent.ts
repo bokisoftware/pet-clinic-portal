@@ -8,6 +8,8 @@ import type { Message, ModelProvider } from '../../../common/ai/provider.js';
 import { describeAgo, withDateFacts } from '../../../common/ai/record-facts.js';
 import type { KnowledgeHit, RecordContext } from '../../../common/ai/retrieval.js';
 import { parseJson } from '../../../common/ai/json.js';
+import { URGENCIES } from '../../../common/vocabulary.js';
+import { EnumOf } from '../../../common/schema.js';
 
 export const AssistantOutput = Type.Object({
   answer: Type.String({ minLength: 1 }),
@@ -15,7 +17,7 @@ export const AssistantOutput = Type.Object({
     Type.Object({ recordId: Type.Optional(Type.String()), articleId: Type.Optional(Type.String()) }),
   ),
   suggestBooking: Type.Boolean(),
-  urgency: Type.Optional(Type.Union([Type.Literal('routine'), Type.Literal('soon'), Type.Literal('urgent')])),
+  urgency: Type.Optional(EnumOf(URGENCIES)),
 });
 
 export type ConversationTurn = { question: string; answer: string };

@@ -27,6 +27,10 @@ export function StringEnum<const T extends readonly string[]>(
   return Type.Unsafe<T[number]>({ ...options, [Kind]: STRING_ENUM, type: 'string', enum: [...values] });
 }
 
+export function EnumOf<const T extends readonly string[]>(values: T): TUnsafe<T[number]> {
+  return Type.Unsafe<T[number]>({ [Kind]: STRING_ENUM, type: 'string', enum: [...values] });
+}
+
 export function KindValues<const T extends readonly string[]>(values: T): TUnsafe<T[number]> {
   return values.length === 1
     ? Type.Unsafe<T[number]>({ type: 'string', const: values[0] })

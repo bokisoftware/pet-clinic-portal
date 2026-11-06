@@ -1,23 +1,8 @@
 import { Type, type Static, type TSchema } from '@sinclair/typebox';
 import { DateTimeOut, Id, KindUnion, KindValues, Nullable, StringEnum } from '../../common/schema.js';
+import { NOTIFICATION_KINDS } from '../../common/vocabulary.js';
 
-export const NotificationKindSchema = StringEnum(
-  [
-    'appointment.requested',
-    'appointment.confirmed',
-    'appointment.cancelled',
-    'appointment.completed',
-    'appointment.reminder',
-    'vaccination.due',
-    'record.created',
-    'invoice.issued',
-    'insight.weight_anomaly',
-    'insight.no_show_risk',
-    'message.received',
-    'campaign.message',
-  ],
-  { title: 'NotificationKind' },
-);
+export const NotificationKindSchema = StringEnum(NOTIFICATION_KINDS, { title: 'NotificationKind' });
 
 type NotificationKind = Static<typeof NotificationKindSchema>;
 

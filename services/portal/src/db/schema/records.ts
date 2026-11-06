@@ -3,19 +3,16 @@ import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { pets } from './pets.js';
 import { users } from './users.js';
+import {
+  RECORD_KINDS,
+  type RecordKind,
+  type AllergySeverity,
+  type ImagingModality,
+  type LabFlag,
+} from '../../common/vocabulary.js';
 
-export const recordKind = pgEnum('record_kind', [
-  'weight',
-  'vaccination',
-  'medication',
-  'visit',
-  'note',
-  'lab',
-  'imaging',
-  'procedure',
-  'allergy',
-]);
-export type RecordKind = (typeof recordKind.enumValues)[number];
+export const recordKind = pgEnum('record_kind', RECORD_KINDS);
+export type { AllergySeverity, ImagingModality, LabFlag, RecordKind } from '../../common/vocabulary.js';
 
 export type WeightData = { kg: number };
 export type VaccinationData = { vaccine: string; nextDueAt?: string };
@@ -23,7 +20,6 @@ export type MedicationData = { name: string; dosage: string; durationDays?: numb
 export type VisitMedication = { name: string; dosage: string; durationDays?: number };
 export type VisitData = { diagnosis: string; medications: VisitMedication[]; followUpAt?: string };
 export type NoteData = { text: string };
-export type LabFlag = 'low' | 'normal' | 'high';
 export type LabData = {
   test: string;
   result: string;
@@ -31,10 +27,8 @@ export type LabData = {
   referenceRange?: string;
   flag?: LabFlag;
 };
-export type ImagingModality = 'xray' | 'ultrasound' | 'ct' | 'mri' | 'other';
 export type ImagingData = { modality: ImagingModality; region: string; findings: string };
 export type ProcedureData = { procedure: string; notes?: string };
-export type AllergySeverity = 'mild' | 'moderate' | 'severe';
 export type AllergyData = { substance: string; reaction?: string; severity: AllergySeverity };
 export type RecordData =
   | WeightData

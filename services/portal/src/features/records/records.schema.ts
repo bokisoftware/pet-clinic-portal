@@ -11,8 +11,19 @@ import {
   StringEnum,
 } from '../../common/schema.js';
 import type { TSchema } from '@sinclair/typebox';
+import {
+  ALLERGY_SEVERITIES,
+  IMAGING_MODALITIES,
+  inOrder,
+  LAB_FLAGS,
+  NOTE_FORMATS,
+  RECORD_KINDS,
+  type RecordKind,
+} from '../../common/vocabulary.js';
 
-export const RECORD_KINDS = [
+export type { RecordKind };
+
+const RECORD_KINDS_IN_API_ORDER = inOrder(RECORD_KINDS)([
   'visit',
   'note',
   'vaccination',
@@ -22,10 +33,9 @@ export const RECORD_KINDS = [
   'procedure',
   'weight',
   'allergy',
-] as const;
+]);
 
-export const RecordKindSchema = StringEnum(RECORD_KINDS, { title: 'RecordKind' });
-export type RecordKind = Static<typeof RecordKindSchema>;
+export const RecordKindSchema = StringEnum(RECORD_KINDS_IN_API_ORDER, { title: 'RecordKind' });
 
 export const OWNER_RECORD_KINDS: readonly RecordKind[] = ['weight', 'medication', 'note', 'allergy'];
 export const EXPLAINABLE_RECORD_KINDS: readonly RecordKind[] = ['lab', 'imaging', 'visit'];
@@ -85,14 +95,14 @@ export const LabData = Type.Object(
     result: Type.String({ minLength: 1, maxLength: 200 }),
     unit: Type.Optional(Type.String({ maxLength: 40 })),
     referenceRange: Type.Optional(Type.String({ maxLength: 80 })),
-    flag: Type.Optional(StringEnum(['low', 'normal', 'high'], { title: 'LabFlag' })),
+    flag: Type.Optional(StringEnum(LAB_FLAGS, { title: 'LabFlag' })),
   },
   { title: 'LabData' },
 );
 
 export const ImagingData = Type.Object(
   {
-    modality: StringEnum(['xray', 'ultrasound', 'ct', 'mri', 'other'], { title: 'ImagingModality' }),
+    modality: StringEnum(IMAGING_MODALITIES, { title: 'ImagingModality' }),
     region: Type.String({ minLength: 1, maxLength: 120 }),
     findings: Type.String({ minLength: 1, maxLength: 2000 }),
   },
@@ -111,7 +121,7 @@ export const AllergyData = Type.Object(
   {
     substance: Type.String({ minLength: 1, maxLength: 120 }),
     reaction: Type.Optional(Type.String({ maxLength: 200 })),
-    severity: StringEnum(['mild', 'moderate', 'severe'], { title: 'AllergySeverity' }),
+    severity: StringEnum(ALLERGY_SEVERITIES, { title: 'AllergySeverity' }),
   },
   { title: 'AllergyData' },
 );
@@ -203,7 +213,7 @@ export const RecordsQuery = Type.Object({
   clinicId: AdminClinicId,
 });
 
-export const NoteFormatSchema = StringEnum(['prose', 'soap'], { title: 'NoteFormat' });
+export const NoteFormatSchema = StringEnum(NOTE_FORMATS, { title: 'NoteFormat' });
 
 export const RefineNotesBody = Type.Object(
   {

@@ -21,8 +21,8 @@ import type {
 } from './analytics.repository.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
 import type { PetSpecies } from '../../db/schema/pets.js';
+import type { ANALYTICS_PERIODS, KPI_UNITS } from './analytics.schema.js';
 
-export const ANALYTICS_PERIODS = ['30d', '90d', '12m'] as const;
 export type AnalyticsPeriod = (typeof ANALYTICS_PERIODS)[number];
 export const PERIOD_DAYS: Record<AnalyticsPeriod, number> = { '30d': 30, '90d': 90, '12m': 365 };
 const PERIOD_LABEL: Record<AnalyticsPeriod, string> = {
@@ -48,7 +48,7 @@ export type ChartId =
   | 'busiest_times';
 export type FigureId = KpiId | ChartId;
 
-export type KpiUnit = 'count' | 'rate' | 'money';
+export type KpiUnit = (typeof KPI_UNITS)[number];
 export type Kpi = {
   id: KpiId;
   label: string;

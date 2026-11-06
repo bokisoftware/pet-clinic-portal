@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { Type, type Static } from '@sinclair/typebox';
 import { parseOrThrow } from '../../common/http/validation.js';
-
-const Id = Type.String({ format: 'uuid' });
+import { USER_ROLES } from '../../common/vocabulary.js';
+import { EnumOf, Id } from '../../common/schema.js';
 
 const ManifestSchema = Type.Object({
   password: Type.String({ minLength: 8 }),
@@ -16,7 +16,7 @@ const ManifestSchema = Type.Object({
     Type.Object({
       id: Id,
       email: Type.String({ format: 'email' }),
-      role: Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]),
+      role: EnumOf(USER_ROLES),
       isAdmin: Type.Optional(Type.Boolean()),
       clinic: Type.Union([Type.String(), Type.Null()]),
       displayName: Type.String(),

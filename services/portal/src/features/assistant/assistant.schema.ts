@@ -1,6 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import { UrgencySchema } from '../appointments/appointments.schema.js';
 import { DateTimeOut, Id, StringEnum } from '../../common/schema.js';
+import { ASSISTANT_MESSAGE_ROLES } from '../../common/vocabulary.js';
 
 export const AskBody = Type.Object(
   {
@@ -49,7 +50,7 @@ export const AssistantConversationSchema = Type.Object(
 export const AssistantMessageSchema = Type.Object(
   {
     id: Id,
-    role: StringEnum(['user', 'assistant'], { title: 'AssistantMessageRole' }),
+    role: StringEnum(ASSISTANT_MESSAGE_ROLES, { title: 'AssistantMessageRole' }),
     content: Type.String(),
     citations: Type.Array(CitationSchema),
     suggestedAppointment: Type.Optional(SuggestedAppointmentSchema),

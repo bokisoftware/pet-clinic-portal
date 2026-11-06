@@ -12,11 +12,11 @@ import {
 import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { owners } from './owners.js';
+import { PET_SEXES, PET_SPECIES } from '../../common/vocabulary.js';
 
-export const petSpecies = pgEnum('pet_species', ['dog', 'cat', 'rabbit', 'bird', 'reptile', 'other']);
-export const petSex = pgEnum('pet_sex', ['male', 'female', 'unknown']);
-export type PetSpecies = (typeof petSpecies.enumValues)[number];
-export type PetSex = (typeof petSex.enumValues)[number];
+export const petSpecies = pgEnum('pet_species', PET_SPECIES);
+export const petSex = pgEnum('pet_sex', PET_SEXES);
+export type { PetSex, PetSpecies } from '../../common/vocabulary.js';
 
 export const pets = pgTable(
   'pets',

@@ -96,7 +96,7 @@ module.exports = {
         path: '^src/',
         pathNot: [
           '^src/db/',
-          '^src/common/(config|time|vocabulary|notify-text)\\.ts$',
+          '^src/common/(config|time|vocabulary|notify-text|schema)\\.ts$',
           '^src/common/http/(errors|validation)\\.ts$',
           '^src/common/observability/logger\\.ts$',
           '^src/common/ai/',

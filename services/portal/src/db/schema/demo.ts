@@ -2,8 +2,9 @@ import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid
 import { idColumn } from './_shared.js';
 import { clinics } from './clinics.js';
 import { users } from './users.js';
+import type { TutorialState } from '../../common/vocabulary.js';
 
-export type TutorialProgress = Record<string, 'finished' | 'skipped'>;
+export type TutorialProgress = Record<string, TutorialState>;
 
 export const demoSandboxes = pgTable(
   'demo_sandboxes',

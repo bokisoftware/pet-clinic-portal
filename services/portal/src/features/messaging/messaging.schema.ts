@@ -2,14 +2,15 @@ import type { MultipartFile } from '@fastify/multipart';
 import { Type } from '@sinclair/typebox';
 import { UrgencySchema } from '../appointments/appointments.schema.js';
 import { DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
+import { CONVERSATION_STATUSES, TRIAGE_ACTIONS } from '../../common/vocabulary.js';
 
-const ConversationStatusSchema = StringEnum(['open', 'closed'], { title: 'ConversationStatus' });
+const ConversationStatusSchema = StringEnum(CONVERSATION_STATUSES, { title: 'ConversationStatus' });
 
 export const ConversationTriageSchema = Type.Object(
   {
     urgency: UrgencySchema,
     reason: Type.String(),
-    suggestedAction: StringEnum(['reply', 'book', 'call'], { title: 'SuggestedAction' }),
+    suggestedAction: StringEnum(TRIAGE_ACTIONS, { title: 'SuggestedAction' }),
   },
   {
     title: 'ConversationTriage',

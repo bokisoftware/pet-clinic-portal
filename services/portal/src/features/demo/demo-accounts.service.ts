@@ -1,6 +1,7 @@
 import type { DemoAccountsConfig } from '../../common/config.js';
+import type { DEMO_ACCOUNT_PORTALS } from './demo.schema.js';
 
-export type DemoAccountPortal = 'staff' | 'admin' | 'owner';
+export type DemoAccountPortal = (typeof DEMO_ACCOUNT_PORTALS)[number];
 
 export type DemoAccount = {
   portal: DemoAccountPortal;

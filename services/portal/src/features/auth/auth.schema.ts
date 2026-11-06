@@ -1,7 +1,9 @@
 import { Type } from '@sinclair/typebox';
 import { ClinicSlug, Id, Nullable, StringEnum } from '../../common/schema.js';
+import { DATE_ORDERS, HOUR_CYCLES, USER_ROLES, type UserRole } from '../../common/vocabulary.js';
 
-export const RoleSchema = StringEnum(['owner', 'vet', 'admin'], { title: 'Role' });
+const STAFF_ROLES = ['vet', 'admin'] as const satisfies readonly UserRole[];
+export const RoleSchema = StringEnum(USER_ROLES, { title: 'Role' });
 
 export const RegisterBody = Type.Object(
   {
@@ -26,9 +28,9 @@ export const SignupBody = Type.Object(
   { title: 'SignUpClinicBody' },
 );
 
-const DateOrderSchema = StringEnum(['dmy', 'mdy', 'ymd'], { title: 'DateOrder' });
-const HourCycleSchema = StringEnum(['h12', 'h23'], { title: 'HourCycle' });
-const StaffRoleSchema = StringEnum(['vet', 'admin'], { title: 'StaffRole' });
+const DateOrderSchema = StringEnum(DATE_ORDERS, { title: 'DateOrder' });
+const HourCycleSchema = StringEnum(HOUR_CYCLES, { title: 'HourCycle' });
+const StaffRoleSchema = StringEnum(STAFF_ROLES, { title: 'StaffRole' });
 
 export const PreferencesSchema = Type.Object(
   {

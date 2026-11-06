@@ -9,15 +9,17 @@ import type { ActiveUsers } from '../limits/active-users.js';
 import type { JwtConfig } from '../config.js';
 import { ForbiddenError, UnauthorizedError } from '../http/errors.js';
 import { parseDuration } from '../time.js';
+import { USER_ROLES, type UserRole } from '../vocabulary.js';
+import { EnumOf } from '../schema.js';
 
-export type Role = 'owner' | 'vet' | 'admin';
+export type Role = UserRole;
 
 export type JwtUser = { sub: string; role: Role; clinicId?: string; ver?: number; demo?: string };
 export type RefreshClaims = { sub: string; version: number; role?: Role; demo?: string };
 
 const JwtUserSchema = Type.Object({
   sub: Type.String(),
-  role: Type.Union([Type.Literal('owner'), Type.Literal('vet'), Type.Literal('admin')]),
+  role: EnumOf(USER_ROLES),
   clinicId: Type.Optional(Type.String()),
   ver: Type.Optional(Type.Integer({ minimum: 0 })),
   demo: Type.Optional(Type.String()),

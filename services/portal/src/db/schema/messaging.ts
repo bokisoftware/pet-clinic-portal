@@ -15,13 +15,13 @@ import { clinics } from './clinics.js';
 import { owners } from './owners.js';
 import { pets } from './pets.js';
 import { users } from './users.js';
+import { CONVERSATION_STATUSES, type TriageAction, type Urgency } from '../../common/vocabulary.js';
 
-export const conversationStatus = pgEnum('conversation_status', ['open', 'closed']);
-export type ConversationStatus = (typeof conversationStatus.enumValues)[number];
+export const conversationStatus = pgEnum('conversation_status', CONVERSATION_STATUSES);
+export type { ConversationStatus } from '../../common/vocabulary.js';
 
-export type TriageUrgency = 'routine' | 'soon' | 'urgent';
-export type TriageAction = 'reply' | 'book' | 'call';
-export type ConversationTriage = { urgency: TriageUrgency; reason: string; suggestedAction: TriageAction };
+export type { TriageAction, Urgency as TriageUrgency } from '../../common/vocabulary.js';
+export type ConversationTriage = { urgency: Urgency; reason: string; suggestedAction: TriageAction };
 
 export const conversations = pgTable(
   'conversations',

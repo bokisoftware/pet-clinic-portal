@@ -5,13 +5,15 @@ import { toPlainText } from '../../../common/ai/plain-text.js';
 import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { parseJson } from '../../../common/ai/json.js';
+import { TONES, type Tone } from '../../../common/vocabulary.js';
+import { EnumOf } from '../../../common/schema.js';
 
-export type BriefingTone = 'good' | 'watch' | 'bad';
+export type BriefingTone = Tone;
 export type BriefingFact = { id: string; label: string; value: string; tone: BriefingTone };
 export type BriefingItem = { text: string; facts: string[]; tone: BriefingTone };
 export type BriefingDraft = { headline: string; items: BriefingItem[] };
 
-const Tone = Type.Union([Type.Literal('good'), Type.Literal('watch'), Type.Literal('bad')]);
+const Tone = EnumOf(TONES);
 const ModelBriefing = Type.Object({
   headline: Type.String(),
   items: Type.Array(Type.Object({ text: Type.String(), facts: Type.Array(Type.String()), tone: Tone })),

@@ -11,6 +11,8 @@ import type { HumanCheck } from './turnstile.js';
 import type { DemoRepo, DemoSessionView } from './demo.repository.js';
 import type { ClinicOutboxRepo, OutboxSummary } from '../platform-events/outbox.repository.js';
 import type { TutorialProgress } from '../../db/schema/demo.js';
+import type { DEMO_ROLES, SANDBOX_EVENT_STATUSES } from './demo.schema.js';
+import type { TutorialState } from '../../common/vocabulary.js';
 
 export const RESET_HOUR_UTC = 3;
 const LIVE_CHECK_MS = MINUTE_MS;
@@ -20,7 +22,7 @@ const TRACE_ID = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/;
 
 const NO_OUTBOX: ClinicOutboxRepo = { recentForClinic: async () => [] };
 
-export type DemoRole = 'vet' | 'owner';
+export type DemoRole = (typeof DEMO_ROLES)[number];
 export type DemoPublicConfig = {
   enabled: boolean;
   turnstileSiteKey: string | null;
@@ -38,7 +40,7 @@ export type DemoSessionInfo = {
 
 export type ScenarioProgress = Record<string, boolean>;
 
-export type SandboxEventStatus = 'published' | 'pending' | 'failed';
+export type SandboxEventStatus = (typeof SANDBOX_EVENT_STATUSES)[number];
 export type SandboxEvent = {
   id: string;
   type: string;
@@ -161,7 +163,7 @@ export class DemoService {
   async saveTutorial(
     sessionId: string,
     portal: string,
-    state: 'finished' | 'skipped' | null,
+    state: TutorialState | null,
   ): Promise<TutorialProgress> {
     const view = await this.live(sessionId);
     const progress: TutorialProgress = { ...view.session.tutorial };
