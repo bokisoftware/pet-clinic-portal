@@ -3,43 +3,13 @@ import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { pets } from './pets.js';
 import { users } from './users.js';
-import {
-  RECORD_KINDS,
-  type RecordKind,
-  type AllergySeverity,
-  type ImagingModality,
-  type LabFlag,
-} from '../../common/vocabulary.js';
+import { RECORD_KINDS, type RecordKind } from '../../common/vocabulary.js';
+import { RECORD_DATA_SCHEMAS, type RecordData, type RecordDataByKind } from '../../common/record-data.js';
 
 export const recordKind = pgEnum('record_kind', RECORD_KINDS);
 export type { AllergySeverity, ImagingModality, LabFlag, RecordKind } from '../../common/vocabulary.js';
 
-export type WeightData = { kg: number };
-export type VaccinationData = { vaccine: string; nextDueAt?: string };
-export type MedicationData = { name: string; dosage: string; durationDays?: number };
-export type VisitMedication = { name: string; dosage: string; durationDays?: number };
-export type VisitData = { diagnosis: string; medications: VisitMedication[]; followUpAt?: string };
-export type NoteData = { text: string };
-export type LabData = {
-  test: string;
-  result: string;
-  unit?: string;
-  referenceRange?: string;
-  flag?: LabFlag;
-};
-export type ImagingData = { modality: ImagingModality; region: string; findings: string };
-export type ProcedureData = { procedure: string; notes?: string };
-export type AllergyData = { substance: string; reaction?: string; severity: AllergySeverity };
-export type RecordData =
-  | WeightData
-  | VaccinationData
-  | MedicationData
-  | VisitData
-  | NoteData
-  | LabData
-  | ImagingData
-  | ProcedureData
-  | AllergyData;
+export type { RecordData, RecordDataByKind, VisitMedication } from '../../common/record-data.js';
 
 export const records = pgTable(
   'records',
@@ -66,18 +36,6 @@ export const records = pgTable(
   ],
 );
 
-export type RecordDataByKind = {
-  weight: WeightData;
-  vaccination: VaccinationData;
-  medication: MedicationData;
-  visit: VisitData;
-  note: NoteData;
-  lab: LabData;
-  imaging: ImagingData;
-  procedure: ProcedureData;
-  allergy: AllergyData;
-};
-
 export type StoredRecord = typeof records.$inferSelect;
 
 export type RecordRow = {
@@ -85,20 +43,8 @@ export type RecordRow = {
 }[RecordKind];
 export type NewRecord = typeof records.$inferInsert;
 
-const REQUIRED_DATA: { [K in RecordKind]: readonly (keyof RecordDataByKind[K])[] } = {
-  weight: ['kg'],
-  vaccination: ['vaccine'],
-  medication: ['name', 'dosage'],
-  visit: ['diagnosis', 'medications'],
-  note: ['text'],
-  lab: ['test', 'result'],
-  imaging: ['modality', 'region', 'findings'],
-  procedure: ['procedure'],
-  allergy: ['substance', 'severity'],
-};
-
 function matchesKind(row: StoredRecord): row is RecordRow {
-  const required: readonly string[] = REQUIRED_DATA[row.kind];
+  const required: readonly string[] = RECORD_DATA_SCHEMAS[row.kind].required ?? [];
   return required.every((key) => key in row.data);
 }
 

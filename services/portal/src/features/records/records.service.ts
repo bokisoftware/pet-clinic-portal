@@ -20,9 +20,9 @@ import {
   RECORD_DATA_SCHEMAS,
   VisitData,
   type RecordKind,
-  type VisitDataT,
 } from './records.schema.js';
 import type { NotificationsService } from '../notifications/notifications.service.js';
+import type { RecordDataByKind } from '../../common/record-data.js';
 
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown };
 
@@ -74,7 +74,11 @@ export class RecordsService {
     return text;
   }
 
-  async structureVisitNotes(actor: Actor, petId: string, rawNotes: string): Promise<VisitDataT> {
+  async structureVisitNotes(
+    actor: Actor,
+    petId: string,
+    rawNotes: string,
+  ): Promise<RecordDataByKind['visit']> {
     if (actor.role !== 'vet') throw new ForbiddenError('Only vets structure visit notes');
     const pet = await this.readablePet(actor, petId, undefined);
     const trimmed = rawNotes.trim();

@@ -64,12 +64,16 @@ module.exports = {
     {
       name: 'db-only-config-errors-time',
       comment:
-        'db/** → common/config, common/http/errors, common/time and common/vocabulary only; the migrate CLI may also log',
+        'db/** → common/config, common/http/errors, common/time, the vocabulary and the jsonb payload schemas only; the migrate CLI may also log',
       severity: 'error',
       from: { path: '^src/db/', pathNot: ['^src/db/seed/', '^src/db/migrate\\.ts$'] },
       to: {
         path: '^src/',
-        pathNot: ['^src/db/', '^src/common/(config|time|vocabulary)\\.ts$', '^src/common/http/errors\\.ts$'],
+        pathNot: [
+          '^src/db/',
+          '^src/common/(config|time|vocabulary|record-data|notification-data|schema)\\.ts$',
+          '^src/common/http/errors\\.ts$',
+        ],
       },
     },
     {
@@ -96,7 +100,7 @@ module.exports = {
         path: '^src/',
         pathNot: [
           '^src/db/',
-          '^src/common/(config|time|vocabulary|notify-text|schema)\\.ts$',
+          '^src/common/(config|time|vocabulary|notify-text|schema|record-data|notification-data)\\.ts$',
           '^src/common/http/(errors|validation)\\.ts$',
           '^src/common/observability/logger\\.ts$',
           '^src/common/ai/',

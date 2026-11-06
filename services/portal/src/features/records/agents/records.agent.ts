@@ -6,13 +6,14 @@ import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { parseJson } from '../../../common/ai/json.js';
 import type { NoteFormat } from '../../../common/vocabulary.js';
+import type { RecordDataByKind } from '../../../common/record-data.js';
 
 export type PetContext = { name: string; species: string };
 export type { NoteFormat };
 export type RefineContext = PetContext & { ageYears: number | null };
 
-export type VisitMedicationDraft = { name: string; dosage: string; durationDays?: number };
-export type VisitDraft = { diagnosis: string; medications: VisitMedicationDraft[]; followUpAt?: string };
+export type VisitDraft = RecordDataByKind['visit'];
+export type VisitMedicationDraft = VisitDraft['medications'][number];
 
 const ModelVisitDraft = Type.Object({
   diagnosis: Type.String(),

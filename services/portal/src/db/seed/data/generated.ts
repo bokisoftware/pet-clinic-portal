@@ -21,21 +21,17 @@ import {
 } from '../../../common/vocabulary.js';
 import { EnumOf, Id } from '../../../common/schema.js';
 import type { ImagingModality } from '../../../common/vocabulary.js';
+import { VisitMedication } from '../../../common/record-data.js';
 
 const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' });
 const Clock = Type.String({ pattern: '^\\d{2}:\\d{2}$' });
 const Span = Type.Union([Type.Object({ open: Clock, close: Clock }), Type.Null()]);
-const Medication = Type.Object({
-  name: Type.String(),
-  dosage: Type.String(),
-  durationDays: Type.Optional(Type.Integer()),
-});
 const GeneratedRecordData = Type.Union([
   Type.Object({ kg: Type.Number() }),
   Type.Object({ vaccine: Type.String(), nextDueAt: Type.Optional(IsoDate) }),
   Type.Object({
     diagnosis: Type.String(),
-    medications: Type.Array(Medication),
+    medications: Type.Array(VisitMedication),
     followUpAt: Type.Optional(IsoDate),
   }),
   Type.Object({ text: Type.String() }),

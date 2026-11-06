@@ -1,6 +1,7 @@
 import { Type, type Static, type TSchema } from '@sinclair/typebox';
 import { DateTimeOut, Id, KindUnion, KindValues, Nullable, StringEnum } from '../../common/schema.js';
 import { NOTIFICATION_KINDS } from '../../common/vocabulary.js';
+import { NOTIFICATION_GROUPS } from '../../common/notification-data.js';
 
 export const NotificationKindSchema = StringEnum(NOTIFICATION_KINDS, { title: 'NotificationKind' });
 
@@ -27,57 +28,20 @@ function notification<const K extends readonly NotificationKind[], D extends TSc
   );
 }
 
+const G = NOTIFICATION_GROUPS;
+
 export const NotificationResponse = KindUnion('Notification', [
+  notification(G.AppointmentNotification.kinds, 'AppointmentNotification', G.AppointmentNotification.data),
+  notification(G.RecordNotification.kinds, 'RecordNotification', G.RecordNotification.data),
+  notification(G.InvoiceNotification.kinds, 'InvoiceNotification', G.InvoiceNotification.data),
   notification(
-    [
-      'appointment.requested',
-      'appointment.confirmed',
-      'appointment.cancelled',
-      'appointment.completed',
-      'appointment.reminder',
-    ],
-    'AppointmentNotification',
-    Type.Object({ petId: Id, appointmentId: Id }, { title: 'AppointmentNotificationData' }),
-  ),
-  notification(
-    ['vaccination.due', 'record.created'],
-    'RecordNotification',
-    Type.Object({ petId: Id, recordId: Id }, { title: 'RecordNotificationData' }),
-  ),
-  notification(
-    ['invoice.issued'],
-    'InvoiceNotification',
-    Type.Object({ invoiceId: Id, petId: Id }, { title: 'InvoiceNotificationData' }),
-  ),
-  notification(
-    ['insight.weight_anomaly'],
+    G.WeightAnomalyNotification.kinds,
     'WeightAnomalyNotification',
-    Type.Object({ petId: Id }, { title: 'WeightAnomalyNotificationData' }),
+    G.WeightAnomalyNotification.data,
   ),
-  notification(
-    ['insight.no_show_risk'],
-    'NoShowRiskNotification',
-    Type.Object({ appointmentId: Id }, { title: 'NoShowRiskNotificationData' }),
-  ),
-  notification(
-    ['message.received'],
-    'MessageNotification',
-    Type.Object({ conversationId: Id, petId: Type.Optional(Id) }, { title: 'MessageNotificationData' }),
-  ),
-  notification(
-    ['campaign.message'],
-    'CampaignNotification',
-    Type.Object(
-      {
-        deliveryId: Id,
-        campaignId: Id,
-        title: Type.String(),
-        body: Type.String(),
-        link: Nullable(Type.String()),
-      },
-      { title: 'CampaignNotificationData' },
-    ),
-  ),
+  notification(G.NoShowRiskNotification.kinds, 'NoShowRiskNotification', G.NoShowRiskNotification.data),
+  notification(G.MessageNotification.kinds, 'MessageNotification', G.MessageNotification.data),
+  notification(G.CampaignNotification.kinds, 'CampaignNotification', G.CampaignNotification.data),
 ]);
 
 export const NotificationsQuery = Type.Object({
