@@ -6,13 +6,12 @@ import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router';
 import type { KnowledgeArticle } from '../../../../../api/generated';
 import {
   createKnowledgeArticleMutation,
   draftKnowledgeArticleMutation,
-  listKnowledgeArticlesOptions,
   updateKnowledgeArticleMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { zCreateKnowledgeArticleBody } from '../../../../../api/generated/zod.gen';
@@ -35,7 +34,6 @@ export function ArticleEditor({ article, clinics }: Props) {
   const isNew = article === undefined;
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
   const create = useMutation(createKnowledgeArticleMutation());
   const update = useMutation(updateKnowledgeArticleMutation());
   const draft = useMutation({ ...draftKnowledgeArticleMutation(), meta: NO_REFRESH });
@@ -60,9 +58,6 @@ export function ArticleEditor({ article, clinics }: Props) {
   }
 
   function opened(created: KnowledgeArticle) {
-    queryClient.setQueryData(listKnowledgeArticlesOptions().queryKey, (list) =>
-      list ? [...list, created] : [created],
-    );
     leaving.current = true;
     void navigate(adminPath.article(created.id), { replace: true, state: { notice: 'Article created' } });
   }

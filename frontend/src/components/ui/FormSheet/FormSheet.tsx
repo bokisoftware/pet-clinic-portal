@@ -12,7 +12,7 @@ import clsx from 'clsx';
 import { usePhone } from '../../../lib/usePhone';
 import type { Props } from './FormSheet.types';
 import { useBackGestureCloses } from './FormSheet.hooks';
-import { SlideIn } from './SlideIn';
+import { SlideIn } from './FormSheet.helpers';
 
 export function FormSheet({
   open,

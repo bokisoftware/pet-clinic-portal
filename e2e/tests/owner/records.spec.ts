@@ -38,6 +38,6 @@ test.describe('owner records', () => {
     await page.getByTestId('add-record-button').click();
     await page.getByTestId('record-kg-input').fill('0');
     await page.getByTestId('save-record-button').click();
-    await expect(page.getByTestId('add-record-dialog')).toContainText('Must be above 0');
+    await expect(page.getByTestId('add-record-dialog')).toContainText('More than 0');
   });
 });

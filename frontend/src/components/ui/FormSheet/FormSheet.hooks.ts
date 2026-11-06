@@ -1,11 +1,12 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useId } from 'react';
 
 export function useBackGestureCloses(active: boolean, onClose: () => void) {
   const close = useEffectEvent(onClose);
+  const sheetId = useId();
 
   useEffect(() => {
     if (!active) return;
-    const marker = { formSheet: crypto.randomUUID() };
+    const marker = { formSheet: sheetId };
     window.history.pushState({ ...window.history.state, ...marker }, '');
     const onPopState = () => close();
     window.addEventListener('popstate', onPopState);
@@ -19,5 +20,5 @@ export function useBackGestureCloses(active: boolean, onClose: () => void) {
         state.formSheet === marker.formSheet;
       if (stillOurs) window.history.back();
     };
-  }, [active]);
+  }, [active, sheetId]);
 }
