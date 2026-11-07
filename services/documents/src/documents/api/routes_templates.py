@@ -24,25 +24,26 @@ from documents.db.repository import (
 )
 from documents.pdf.builders import (
     PLACEHOLDER_CLINIC_NAME,
-    SAMPLE_INVOICE,
-    SAMPLE_REPORT,
     SECTIONS,
     TEMPLATE_FILES,
+    SnippetPeople,
     TemplateKind,
     TemplateSection,
     TemplateSpec,
-    invoice_context,
     letterhead_with_defaults,
-    report_context,
     snippet_context,
     spec_from_row,
 )
+from documents.pdf.invoice import invoice_context
 from documents.pdf.render import Letterhead, render_pdf_async
+from documents.pdf.report import report_context
+from documents.pdf.samples import SAMPLE_INVOICE, SAMPLE_REPORT
 from documents.pdf.snippets import SnippetError, SnippetRenderError, render_snippets, validate_snippet
 from petportal_service.auth import Principal, require_roles
 from petportal_service.errors import ApiError, bad_request, error_responses, not_found
 
 router = APIRouter(tags=["templates"])
+CHECK_PEOPLE: Final = SnippetPeople(pet="Max", species="dog", owner="Owner", vet="Vet", clinic="Clinic")
 Staff = Annotated[Principal, Depends(require_roles("vet", "admin"))]
 Vet = Annotated[Principal, Depends(require_roles("vet"))]
 
@@ -79,7 +80,7 @@ async def check_snippets(intro: str | None, closing: str | None, today: date) ->
             continue
         try:
             validate_snippet(value)
-            await render_snippets([value], snippet_context("Max", "dog", "Owner", "Vet", "Clinic", today))
+            await render_snippets([value], snippet_context(CHECK_PEOPLE, today))
         except (SnippetError, SnippetRenderError) as error:
             raise bad_request(f"{field}: {error}") from error
 
@@ -188,11 +189,10 @@ async def sample_context(
     kind: TemplateKind, letterhead: Letterhead, spec: TemplateSpec, today: date
 ) -> dict[str, Any]:
     if kind == "invoice":
-        return await invoice_context(
-            {**SAMPLE_INVOICE, "clinicName": letterhead.clinic_name}, None, spec, today
-        )
-    sample = {**SAMPLE_REPORT, "clinic": {**SAMPLE_REPORT["clinic"], "name": letterhead.clinic_name}}
-    return await report_context(sample, spec, today)
+        invoice = SAMPLE_INVOICE.model_copy(update={"clinic_name": letterhead.clinic_name})
+        return await invoice_context(invoice, None, spec, today)
+    clinic = SAMPLE_REPORT.clinic.model_copy(update={"name": letterhead.clinic_name})
+    return await report_context(SAMPLE_REPORT.model_copy(update={"clinic": clinic}), spec, today)
 
 
 @router.get(

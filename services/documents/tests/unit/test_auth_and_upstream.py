@@ -7,10 +7,11 @@ import jwt
 import pytest
 
 from documents.api.auth import SERVICE_SUBJECT, documents_service_token
+from documents.clients.models import ReportData
 from documents.clients.upstream import Upstream
 from petportal_service.auth import SERVICE_TOKEN_LIFETIME_SECONDS, Principal, decode_token
 from petportal_service.errors import ApiError
-from tests.factories import CLINIC_ID, JWT_SECRET, OWNER_USER_ID, token
+from tests.factories import CLINIC_ID, JWT_SECRET, OWNER_USER_ID, billing_invoice, token
 
 
 def test_tokens_decode_into_principals_and_bad_ones_are_rejected() -> None:
@@ -47,7 +48,9 @@ async def test_upstream_maps_answers_to_api_errors() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
         path = request.url.path
-        if path.endswith("/ok") or "invoices" in path:
+        if "invoices" in path:
+            return httpx.Response(200, json=billing_invoice())
+        if path.endswith("/ok") or "shape" in path:
             return httpx.Response(200, json={"number": "1"})
         if "missing" in path:
             return httpx.Response(404)
@@ -60,7 +63,7 @@ async def test_upstream_maps_answers_to_api_errors() -> None:
         return httpx.Response(500)
 
     client = upstream(handler)
-    assert await client.invoice(uuid4()) == {"number": "1"}
+    assert (await client.invoice(uuid4())).number == "INV-2026-0042"
     assert seen[0].headers["authorization"] == "Bearer tok"
     assert seen[0].url.path.startswith("/api/billing/invoices/")
     with pytest.raises(ApiError) as missing:
@@ -70,6 +73,9 @@ async def test_upstream_maps_answers_to_api_errors() -> None:
         with pytest.raises(ApiError) as failed:
             await client.get_json(path, "appointment")
         assert failed.value.status == 502
+    with pytest.raises(ApiError) as unexpected:
+        await client.get_model("http://x/shape", "appointment", ReportData)
+    assert unexpected.value.status == 502
     with pytest.raises(ApiError):
         await client.report_data(uuid4())
     await client.close()

@@ -50,8 +50,8 @@ async def test_seeds_one_pdf_per_kind_and_skips_them_the_second_time(engine: Asy
     wanted = plan((APPOINTMENT_ID, "lab"), (APPOINTMENT_ID, "imaging"), (APPOINTMENT_ID, "vaccination"))
     upstream = upstream_for(upstreams)
 
-    first = await seed_demo_files(engine, upstream, wanted, FakeClock())
-    second = await seed_demo_files(engine, upstream, wanted, FakeClock())
+    first = await seed_demo_files(engine, upstream, wanted)
+    second = await seed_demo_files(engine, upstream, wanted)
     await upstream.close()
 
     assert (first.created, first.skipped, first.missing) == (3, 0, 0)
@@ -80,7 +80,7 @@ async def test_a_missing_appointment_is_skipped_and_the_rest_seeded(engine: Asyn
     upstream = upstream_for(upstreams)
 
     summary = await seed_demo_files(
-        engine, upstream, plan((MISSING_APPOINTMENT, "lab"), (APPOINTMENT_ID, "lab")), FakeClock()
+        engine, upstream, plan((MISSING_APPOINTMENT, "lab"), (APPOINTMENT_ID, "lab"))
     )
     await upstream.close()
 
@@ -94,7 +94,7 @@ async def test_an_upstream_failure_stops_the_seed(engine: AsyncEngine) -> None:
     upstream = upstream_for(upstreams)
 
     with pytest.raises(ApiError) as raised:
-        await seed_demo_files(engine, upstream, plan((APPOINTMENT_ID, "lab")), FakeClock())
+        await seed_demo_files(engine, upstream, plan((APPOINTMENT_ID, "lab")))
     await upstream.close()
 
     assert raised.value.status == 502

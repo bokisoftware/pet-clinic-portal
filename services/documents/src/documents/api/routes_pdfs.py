@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.api.dependencies import ConnectionDep, RuntimeDep
 from documents.api.responses import PDF_MEDIA_TYPE, binary_content, pdf_response
+from documents.clients.models import Invoice, ReportData
 from documents.clients.upstream import Upstream
 from documents.db.repository import default_template, saved_letterhead, template_by_id
 from documents.pdf.builders import (
@@ -14,12 +15,12 @@ from documents.pdf.builders import (
     TEMPLATE_FILES,
     TemplateKind,
     TemplateSpec,
-    invoice_context,
     letterhead_with_defaults,
-    report_context,
     spec_from_row,
 )
+from documents.pdf.invoice import invoice_context
 from documents.pdf.render import render_pdf_async
+from documents.pdf.report import report_context
 from petportal_service.auth import Principal, require_roles
 from petportal_service.errors import ApiError, error_responses, not_found
 
@@ -46,22 +47,13 @@ async def chosen_spec(
     return spec_from_row(row) if row is not None else BUILT_IN[kind]
 
 
-def uuid_of(value: Any) -> UUID:
+async def visit_of_invoice(upstream: Upstream, invoice: Invoice) -> ReportData | None:
     try:
-        return UUID(str(value))
-    except ValueError as error:
-        raise ApiError(502, "The upstream answer had no valid id") from error
-
-
-async def visit_of_invoice(upstream: Upstream, invoice: dict[str, Any]) -> dict[str, Any] | None:
-    if not invoice.get("appointmentId"):
-        return None
-    try:
-        return await upstream.report_data(uuid_of(invoice.get("appointmentId")))
+        return await upstream.report_data(invoice.appointment_id)
     except ApiError as error:
         logger.warning(
             "invoice visit unavailable, rendering without it",
-            extra={"invoiceId": str(invoice.get("id")), "status": error.status, "error": error.message},
+            extra={"invoiceId": str(invoice.id), "status": error.status, "error": error.message},
         )
         return None
 
@@ -80,20 +72,19 @@ async def get_invoice_pdf(
     template_id: TemplateChoice = None,
 ) -> Response:
     invoice = await runtime.upstream.invoice(invoice_id)
-    clinic_id = uuid_of(invoice.get("clinicId"))
-    if not principal.can_see(clinic_id, uuid_of(invoice.get("ownerUserId"))):
+    clinic_id = invoice.clinic_id
+    if not principal.can_see(clinic_id, invoice.owner_user_id):
         raise not_found("Invoice not found")
     visit = await visit_of_invoice(runtime.upstream, invoice)
     spec = await chosen_spec(connection, clinic_id, "invoice", template_id)
-    clinic = (visit or {}).get("clinic", {})
     letterhead = letterhead_with_defaults(
         await saved_letterhead(connection, clinic_id),
-        str(invoice.get("clinicName") or clinic.get("name") or ""),
-        str(clinic.get("address") or ""),
+        invoice.clinic_name or (visit.clinic.name if visit else ""),
+        visit.clinic.address if visit else "",
     )
     context = await invoice_context(invoice, visit, spec, runtime.clock().date())
     pdf = await render_pdf_async(TEMPLATE_FILES["invoice"], letterhead, context)
-    return pdf_response(pdf, f"{invoice.get('number') or 'invoice'}.pdf")
+    return pdf_response(pdf, f"{invoice.number}.pdf")
 
 
 @router.get(
@@ -110,18 +101,14 @@ async def get_visit_report_pdf(
     template_id: TemplateChoice = None,
 ) -> Response:
     data = await runtime.upstream.report_data(appointment_id)
-    clinic = data.get("clinic", {})
-    clinic_id = uuid_of(clinic.get("id"))
-    if not principal.can_see(clinic_id, uuid_of(data.get("owner", {}).get("userId"))):
+    clinic = data.clinic
+    if not principal.can_see(clinic.id, data.owner.user_id):
         raise not_found("Appointment not found")
-    spec = await chosen_spec(connection, clinic_id, "visit_report", template_id)
+    spec = await chosen_spec(connection, clinic.id, "visit_report", template_id)
     letterhead = letterhead_with_defaults(
-        await saved_letterhead(connection, clinic_id),
-        str(clinic.get("name") or ""),
-        str(clinic.get("address") or ""),
+        await saved_letterhead(connection, clinic.id), clinic.name, clinic.address
     )
     context = await report_context(data, spec, runtime.clock().date())
     pdf = await render_pdf_async(TEMPLATE_FILES["visit_report"], letterhead, context)
-    pet = str(data.get("pet", {}).get("name") or "visit")
-    starts = str(data.get("appointment", {}).get("startsAt") or "")[:10]
-    return pdf_response(pdf, f"Visit report {pet} {starts}.pdf".strip())
+    starts = data.appointment.starts_at.date().isoformat()
+    return pdf_response(pdf, f"Visit report {data.pet.name} {starts}.pdf")

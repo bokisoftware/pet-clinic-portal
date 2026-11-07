@@ -5,7 +5,8 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from insights.events.types import AppointmentStatus, RecordKind, Species, Urgency
+from insights.events.types import AppointmentStatus, Species, Urgency
+from petportal_service.contracts.records import RecordKind
 
 
 class InboundPayload(BaseModel):
@@ -47,10 +48,6 @@ class RecordCreatedData(InboundPayload):
     kind: RecordKind
     occurred_at: AwareDatetime
     data: dict[str, Any]
-
-
-class WeightMeasurement(InboundPayload):
-    kg: float = Field(gt=0, lt=1000)
 
 
 class WeightAnomalyData(OutboundPayload):

@@ -4,6 +4,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from documents.api import routes_files, routes_health, routes_letterhead, routes_pdfs, routes_templates
+from documents.files import storage
 from documents.pdf.snippets import SnippetRenderError
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
@@ -16,7 +17,7 @@ UPLOAD_LIMITS: Final = (
     UploadLimit(
         pattern=routes_files.FILE_UPLOAD_PATH,
         methods=frozenset({"POST"}),
-        max_file_bytes=routes_files.MAX_FILE_BYTES,
+        max_file_bytes=storage.MAX_FILE_BYTES,
     ),
     UploadLimit(
         pattern=routes_letterhead.LOGO_UPLOAD_PATH,

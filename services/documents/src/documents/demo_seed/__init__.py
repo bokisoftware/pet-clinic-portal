@@ -5,7 +5,7 @@ import logging
 import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
-from typing import Any, Final, Literal, TextIO
+from typing import Final, Literal, TextIO
 from uuid import UUID, uuid5
 
 import httpx
@@ -13,19 +13,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from documents.api.auth import documents_service_token
+from documents.clients.models import ImagingRecord, ReportData
 from documents.clients.upstream import Upstream
 from documents.db.bootstrap import MIGRATIONS
 from documents.db.repository import NewFile, file_by_id, insert_file, saved_letterhead
-from documents.pdf.builders import (
-    TEMPLATE_FILES,
-    TemplateSpec,
-    clinic_zone,
-    letterhead_with_defaults,
-    parse_instant,
-    report_context,
-    text,
-)
+from documents.pdf.builders import TEMPLATE_FILES, TemplateSpec, clinic_zone, letterhead_with_defaults
 from documents.pdf.render import render_pdf_async
+from documents.pdf.report import report_context
 from documents.settings import Settings
 from petportal_service.clock import Clock, system_clock
 from petportal_service.database import Database
@@ -90,54 +84,44 @@ def demo_file_id(appointment_id: UUID, kind: DemoFileKind) -> UUID:
     return uuid5(DEMO_FILE_NAMESPACE, f"{appointment_id}:{kind}")
 
 
-def document_title(kind: DemoFileKind, data: dict[str, Any]) -> str:
+def document_title(kind: DemoFileKind, data: ReportData) -> str:
     if kind != "imaging":
         return SPECS[kind].name
-    modalities = {
-        str((record.get("data") or {}).get("modality"))
-        for record in data.get("records") or []
-        if record.get("kind") == "imaging"
-    }
+    modalities = {record.data.modality for record in data.records if isinstance(record, ImagingRecord)}
     return "X-ray report" if "xray" in modalities else SPECS[kind].name
 
 
-def uploaded_at(data: dict[str, Any], fallback: datetime) -> datetime:
-    appointment = data.get("appointment", {})
-    ends = parse_instant(appointment.get("endsAt"))
-    if ends is not None:
-        return ends + UPLOADED_AFTER_END
-    starts = parse_instant(appointment.get("startsAt"))
-    return starts + UPLOADED_AFTER_START if starts is not None else fallback
+def uploaded_at(data: ReportData) -> datetime:
+    appointment = data.appointment
+    if appointment.ends_at is not None:
+        return appointment.ends_at + UPLOADED_AFTER_END
+    return appointment.starts_at + UPLOADED_AFTER_START
 
 
 async def render_document(
-    engine: AsyncEngine, kind: DemoFileKind, data: dict[str, Any], today: datetime
+    engine: AsyncEngine, kind: DemoFileKind, data: ReportData, today: datetime
 ) -> tuple[str, bytes]:
-    clinic = data.get("clinic", {})
-    pet_name = text(data.get("pet", {}).get("name"))
+    clinic = data.clinic
     title = document_title(kind, data)
     async with engine.connect() as connection:
-        saved = await saved_letterhead(connection, UUID(str(clinic.get("id"))))
-    letterhead = letterhead_with_defaults(saved, text(clinic.get("name")), text(clinic.get("address")))
+        saved = await saved_letterhead(connection, clinic.id)
+    letterhead = letterhead_with_defaults(saved, clinic.name, clinic.address)
     context = await report_context(data, SPECS[kind], today.date())
-    context.update(title=f"{title}, {pet_name}", heading=title)
+    context.update(title=f"{title}, {data.pet.name}", heading=title)
     return title, await render_pdf_async(TEMPLATE_FILES["visit_report"], letterhead, context)
 
 
-async def planned_file(
-    engine: AsyncEngine, file_id: UUID, entry: PlannedFile, data: dict[str, Any], now: datetime
-) -> NewFile:
-    created_at = uploaded_at(data, now)
+async def planned_file(engine: AsyncEngine, file_id: UUID, entry: PlannedFile, data: ReportData) -> NewFile:
+    created_at = uploaded_at(data)
     title, pdf = await render_document(engine, entry.kind, data, created_at)
-    pet_name = text(data.get("pet", {}).get("name"))
-    day = created_at.astimezone(clinic_zone(text(data.get("clinic", {}).get("timezone")))).date()
+    day = created_at.astimezone(clinic_zone(data.clinic.timezone)).date()
     return NewFile(
         id=file_id,
-        clinic_id=UUID(str(data["clinic"]["id"])),
-        pet_id=UUID(str(data["pet"]["id"])),
+        clinic_id=data.clinic.id,
+        pet_id=data.pet.id,
         appointment_id=entry.appointment_id,
         title=title,
-        filename=f"{title} {pet_name} {day.isoformat()}.pdf",
+        filename=f"{title} {data.pet.name} {day.isoformat()}.pdf",
         content_type="application/pdf",
         kind="pdf",
         sha256=hashlib.sha256(pdf).hexdigest(),
@@ -147,15 +131,13 @@ async def planned_file(
         dicom_modality=None,
         dicom_body_part=None,
         dicom_study_date=None,
-        uploaded_by_user_id=UUID(str(data["vet"]["id"])),
+        uploaded_by_user_id=data.vet.id,
         uploaded_by_role="vet",
         created_at=created_at,
     )
 
 
-async def seed_demo_files(
-    engine: AsyncEngine, upstream: Upstream, plan: DemoFilePlan, clock: Clock = system_clock
-) -> SeedSummary:
+async def seed_demo_files(engine: AsyncEngine, upstream: Upstream, plan: DemoFilePlan) -> SeedSummary:
     summary = SeedSummary()
     for entry in plan.files:
         file_id = demo_file_id(entry.appointment_id, entry.kind)
@@ -174,7 +156,7 @@ async def seed_demo_files(
             )
             summary.missing += 1
             continue
-        new = await planned_file(engine, file_id, entry, data, clock())
+        new = await planned_file(engine, file_id, entry, data)
         async with engine.begin() as connection:
             await insert_file(connection, new)
         summary.created += 1
@@ -198,7 +180,7 @@ async def run(
     )
     try:
         await asyncio.to_thread(database.prepare)
-        return await seed_demo_files(database.engine, upstream, plan, clock)
+        return await seed_demo_files(database.engine, upstream, plan)
     finally:
         await upstream.close()
         await database.dispose()

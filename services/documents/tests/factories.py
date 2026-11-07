@@ -11,6 +11,9 @@ from PIL import Image
 from pydicom.dataset import Dataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, SecondaryCaptureImageStorage, generate_uid
 
+from documents.clients.models import Invoice, ReportData
+from petportal_service.contracts.billing import InvoiceDetailResponse
+
 NOW = datetime(2026, 11, 1, 9, 0, tzinfo=UTC)
 CLINIC_ID = UUID("0c000000-0000-4000-8000-000000000001")
 OTHER_CLINIC_ID = UUID("0c000000-0000-4000-8000-000000000002")
@@ -343,3 +346,11 @@ def report_data(**over: Any) -> dict[str, Any]:
     }
     data.update(over)
     return data
+
+
+def typed_report(**over: Any) -> ReportData:
+    return ReportData.model_validate(report_data(**over))
+
+
+def typed_invoice(**over: Any) -> Invoice:
+    return InvoiceDetailResponse.model_validate(billing_invoice(**over))

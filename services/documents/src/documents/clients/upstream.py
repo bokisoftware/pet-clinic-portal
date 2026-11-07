@@ -5,7 +5,10 @@ from typing import Any
 from uuid import UUID
 
 import httpx
+from pydantic import BaseModel, ValidationError
 
+from documents.clients.models import Invoice, ReportData
+from petportal_service.contracts.billing import InvoiceDetailResponse
 from petportal_service.errors import ApiError, not_found
 
 logger = logging.getLogger(__name__)
@@ -45,12 +48,23 @@ class Upstream:
             raise ApiError(502, f"The {what} came back in an unexpected shape")
         return body
 
-    async def invoice(self, invoice_id: UUID) -> dict[str, Any]:
-        return await self.get_json(f"{self.billing_base_url}/api/billing/invoices/{invoice_id}", "invoice")
+    async def get_model[Model: BaseModel](self, url: str, what: str, model: type[Model]) -> Model:
+        body = await self.get_json(url, what)
+        try:
+            return model.model_validate(body)
+        except ValidationError as error:
+            logger.warning(
+                "upstream answer does not match the contract", extra={"url": url, "error": str(error)}
+            )
+            raise ApiError(502, f"The {what} came back in an unexpected shape") from error
 
-    async def report_data(self, appointment_id: UUID) -> dict[str, Any]:
+    async def invoice(self, invoice_id: UUID) -> Invoice:
+        url = f"{self.billing_base_url}/api/billing/invoices/{invoice_id}"
+        return await self.get_model(url, "invoice", InvoiceDetailResponse)
+
+    async def report_data(self, appointment_id: UUID) -> ReportData:
         url = f"{self.api_base_url}/api/v1/internal/appointments/{appointment_id}/report-data"
-        return await self.get_json(url, "appointment")
+        return await self.get_model(url, "appointment", ReportData)
 
     async def close(self) -> None:
         await self.client.aclose()

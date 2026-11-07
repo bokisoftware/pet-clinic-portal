@@ -127,12 +127,23 @@ REDOCLY := redocly/cli:1.34.5
 openapi-gateway: ## merge the five documents into services/gateway/openapi.json; fails when two services publish the same path or operation, or one schema name with different content
 	docker run --rm --user $(UID):$(GID) -v $(CURDIR)/services:/services --entrypoint sh $(REDOCLY) /services/gateway/merge-openapi.sh
 
+UV_IMAGE := ghcr.io/astral-sh/uv:0.8.22-python3.12-bookworm-slim
+PY_CONTRACTS := services/libraries/petportal-service/src/petportal_service/contracts
+RECORD_DATA := WeightData,VaccinationData,MedicationData,VisitData,NoteData,LabData,ImagingData,ProcedureData,AllergyData
+CONTRACT_MODELS := docker run --rm --user $(UID):$(GID) -e HOME=/tmp -e UV_CACHE_DIR=/tmp/uv -v $(CURDIR)/services:/services \
+	-w /services/libraries/petportal-service $(UV_IMAGE) \
+	uvx --from 'datamodel-code-generator[ruff]==0.34.0' --with ruff==0.13.3 python scripts/contract_models.py
+
+python-contract: ## generate petportal_service.contracts: the record data models from the portal's OpenAPI document and the invoice models from billing's
+	$(CONTRACT_MODELS) /services/portal/openapi.json src/petportal_service/contracts/records.py --roots $(RECORD_DATA) --aliases RecordKind
+	$(CONTRACT_MODELS) /services/billing/openapi.json src/petportal_service/contracts/billing.py --roots InvoiceDetailResponse
+
 client: ## generate the typed API client from the merged gateway document
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm generate:client
 
-CONTRACT_FILES := services/gateway/openapi.json services/portal/openapi.json services/billing/openapi.json services/campaigns/openapi.json services/insights/openapi.json services/documents/openapi.json frontend/src/api
+CONTRACT_FILES := $(PY_CONTRACTS) services/gateway/openapi.json services/portal/openapi.json services/billing/openapi.json services/campaigns/openapi.json services/insights/openapi.json services/documents/openapi.json frontend/src/api
 
-contract: openapi client ## regenerate the whole web contract: the five OpenAPI documents, then everything Hey API generates from them
+contract: openapi client python-contract ## regenerate the whole contract: the five OpenAPI documents, everything Hey API generates from them and the Python record models
 
 contract-check: contract ## fail if any OpenAPI document or anything generated from them differs from what is committed
 	@git diff --exit-code --stat -- $(CONTRACT_FILES) && test -z "$$(git status --porcelain --untracked-files=all -- $(CONTRACT_FILES))" || { echo "The contract is stale: run make contract and commit the result."; exit 1; }

@@ -10,8 +10,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from insights.db.tables import appointments, processed_events, weights
-from insights.events.payloads import AppointmentData, RecordCreatedData, WeightMeasurement
+from insights.events.payloads import AppointmentData, RecordCreatedData
 from insights.events.types import APPOINTMENT_TYPES, RECORD_CREATED_TYPE, AppointmentStatus
+from petportal_service.contracts.records import WeightData
 from petportal_service.envelope import CloudEvent
 from petportal_service.projection import Duplicate, Skipped, mark_processed
 
@@ -81,7 +82,7 @@ async def project_appointment(
 
 
 async def project_weight(connection: AsyncConnection, event: CloudEvent, data: RecordCreatedData) -> None:
-    measurement = WeightMeasurement.model_validate(data.data)
+    measurement = WeightData.model_validate(data.data)
     statement = (
         insert(weights)
         .values(
@@ -107,7 +108,7 @@ def decode_payload(event: CloudEvent) -> AppointmentData | RecordCreatedData | S
         record = RecordCreatedData.model_validate(event.data)
         if record.kind != "weight":
             return Skipped(reason=f"record kind {record.kind}")
-        WeightMeasurement.model_validate(record.data)
+        WeightData.model_validate(record.data)
     except ValidationError as error:
         logger.warning(
             "event data rejected",

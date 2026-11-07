@@ -116,7 +116,7 @@ async def test_upstream_failures_surface_as_404_or_502(api: ApiHarness) -> None:
     api.upstreams.json("/api/billing/invoices/", billing_invoice(clinicId="not-a-uuid"))
     assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet())).status_code == 502
     api.upstreams.json("/api/billing/invoices/", billing_invoice(appointmentId=None))
-    assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet())).status_code == 200
+    assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf", headers=vet())).status_code == 502
     assert (await api.client.get(f"{BASE}/invoices/{INVOICE_ID}.pdf")).status_code == 401
 
 
