@@ -13,6 +13,7 @@ from insights.db.tables import appointments, processed_events, weights
 from insights.events.payloads import AppointmentData, RecordCreatedData, WeightMeasurement
 from insights.events.types import APPOINTMENT_TYPES, RECORD_CREATED_TYPE, AppointmentStatus
 from petportal_service.envelope import CloudEvent
+from petportal_service.projection import Duplicate, Skipped, mark_processed
 
 logger = logging.getLogger(__name__)
 
@@ -37,31 +38,11 @@ class WeightProjected:
     pet_id: UUID
 
 
-@dataclass(frozen=True, slots=True)
-class Skipped:
-    reason: str
-
-
-@dataclass(frozen=True, slots=True)
-class Duplicate:
-    event_id: UUID
-
-
 type ProjectionOutcome = AppointmentProjected | WeightProjected | Skipped | Duplicate
 
 
 def is_known_type(event_type: str) -> bool:
     return event_type in APPOINTMENT_TYPES or event_type == RECORD_CREATED_TYPE
-
-
-async def mark_processed(connection: AsyncConnection, event: CloudEvent, now: datetime) -> bool:
-    statement = (
-        insert(processed_events)
-        .values(event_id=event.id, event_type=event.type, processed_at=now)
-        .on_conflict_do_nothing(index_elements=[processed_events.c.event_id])
-        .returning(processed_events.c.event_id)
-    )
-    return (await connection.execute(statement)).first() is not None
 
 
 async def project_appointment(
@@ -140,7 +121,7 @@ async def apply_event(connection: AsyncConnection, event: CloudEvent, now: datet
     payload = decode_payload(event)
     if isinstance(payload, Skipped):
         return payload
-    if not await mark_processed(connection, event, now):
+    if not await mark_processed(connection, processed_events, event, now):
         return Duplicate(event_id=event.id)
     if isinstance(payload, RecordCreatedData):
         await project_weight(connection, event, payload)

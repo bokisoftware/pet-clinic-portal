@@ -3,6 +3,8 @@ from typing import Final
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import BYTEA, JSONB, UUID
 
+from petportal_service.projection import processed_events_table
+
 DEFAULT_TEMPLATE_INDEX: Final = "templates_one_default_idx"
 
 metadata = sa.MetaData()
@@ -35,13 +37,7 @@ appointments = sa.Table(
     sa.Index("appointments_clinic_idx", "clinic_id", "event_time"),
 )
 
-processed_events = sa.Table(
-    "processed_events",
-    metadata,
-    sa.Column("event_id", UUID(as_uuid=True), primary_key=True),
-    sa.Column("event_type", sa.Text(), nullable=False),
-    sa.Column("processed_at", sa.DateTime(timezone=True), nullable=False),
-)
+processed_events = processed_events_table(metadata)
 
 files = sa.Table(
     "files",

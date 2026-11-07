@@ -10,13 +10,12 @@ from insights.db.repository import appointment_by_id, pet_weights
 from insights.db.tables import appointments, processed_events
 from insights.projection.apply import (
     AppointmentProjected,
-    Duplicate,
     ProjectionOutcome,
-    Skipped,
     WeightProjected,
     apply_event,
 )
 from petportal_service.envelope import CloudEvent
+from petportal_service.projection import Duplicate, Skipped
 from tests.factories import NOW, appointment, appointment_event, record_event, weight_event
 
 

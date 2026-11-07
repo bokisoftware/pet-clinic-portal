@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from insights.db.bootstrap import MIGRATIONS
 from insights.events.types import CONSUMED_TOPICS
-from insights.kafka.consumer import EventProcessor
+from insights.kafka.consumer import insight_projection
 from insights.kafka.publisher import EventPublisher, KafkaEventPublisher
 from insights.llm.client import JsonChatClient, LlmSettings, OpenAiCompatibleClient
 from insights.services.detector import InsightDetector
@@ -25,6 +25,7 @@ from petportal_service.kafka_consumer import (
     KafkaProjectionConsumer,
     default_consumer_factory,
 )
+from petportal_service.projection import EventProcessor
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,7 @@ class Runtime:
             TrainingSchedule(settings.retrain_interval_seconds, settings.untrained_retry_seconds),
         )
         self.processor = EventProcessor(
-            self.engine, self.detector, self.relay, self.clock, self.consumer_status
+            self.engine, insight_projection(self.detector, self.relay), self.clock, self.consumer_status
         )
         self.consumer = KafkaProjectionConsumer(
             self.processor,

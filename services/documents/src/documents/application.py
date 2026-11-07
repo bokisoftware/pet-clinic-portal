@@ -1,5 +1,3 @@
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from typing import Final
 
 from fastapi import APIRouter, FastAPI, Request
@@ -9,7 +7,7 @@ from documents.api import routes_files, routes_health, routes_letterhead, routes
 from documents.pdf.snippets import SnippetRenderError
 from documents.runtime import Runtime, RuntimeOverrides
 from documents.settings import Settings
-from petportal_service.app import service_app
+from petportal_service.app import runtime_lifespan, service_app
 from petportal_service.errors import problem_response
 from petportal_service.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 
@@ -35,17 +33,13 @@ async def handle_snippet_render_error(_: Request, error: Exception) -> JSONRespo
 def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | None = None) -> FastAPI:
     chosen = settings or Settings()
 
-    @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        runtime = Runtime(chosen, overrides)
-        app.state.runtime = runtime
-        await runtime.start()
-        try:
-            yield
-        finally:
-            await runtime.stop()
-
-    app = service_app("documents", "Pet Portal documents", API_PREFIX, lifespan, chosen.log_level)
+    app = service_app(
+        "documents",
+        "Pet Portal documents",
+        API_PREFIX,
+        runtime_lifespan(lambda: Runtime(chosen, overrides)),
+        chosen.log_level,
+    )
     app.add_exception_handler(SnippetRenderError, handle_snippet_render_error)
     for limit in UPLOAD_LIMITS:
         app.add_middleware(UploadSizeLimitMiddleware, limit=limit)

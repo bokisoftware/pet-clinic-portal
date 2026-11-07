@@ -1,57 +1,18 @@
-from fastapi import APIRouter
-from fastapi.responses import JSONResponse
+from fastapi import Request
 
-from insights.api.dependencies import RuntimeDep
-from insights.api.schemas import HealthResponse, KafkaHealth
-from insights.runtime import Runtime
-from petportal_service.kafka_consumer import ConsumerState
-
-router = APIRouter(tags=["health"])
+from insights.api.dependencies import get_runtime
+from insights.api.schemas import HealthResponse
+from petportal_service.health import health_router, service_health
 
 
-async def health_report(runtime: Runtime) -> HealthResponse:
+async def health_report(request: Request) -> HealthResponse:
+    runtime = get_runtime(request)
     database_up = await runtime.database_up()
-    status = runtime.consumer_status
-    kafka_ok = status.state in (ConsumerState.CONNECTED, ConsumerState.DISABLED)
-    overall = "down" if not database_up else ("ok" if kafka_ok else "degraded")
     return HealthResponse(
-        status=overall,
-        database="up" if database_up else "down",
-        kafka=KafkaHealth(
-            state=status.state.value,
-            last_error=status.last_error,
-            processed=status.processed,
-            skipped=status.skipped,
-            duplicates=status.duplicates,
-        ),
+        **service_health(database_up, runtime.consumer_status).model_dump(),
         model_trained=runtime.registry.model is not None,
         outbox_pending=await runtime.outbox_pending() if database_up else None,
     )
 
 
-async def health_response(runtime: Runtime) -> JSONResponse:
-    report = await health_report(runtime)
-    return JSONResponse(
-        status_code=503 if report.status == "down" else 200,
-        content=report.model_dump(mode="json", by_alias=True),
-    )
-
-
-@router.get(
-    "/health",
-    response_model=HealthResponse,
-    summary="Liveness and dependency state (no auth)",
-    include_in_schema=False,
-)
-async def health(runtime: RuntimeDep) -> JSONResponse:
-    return await health_response(runtime)
-
-
-@router.get(
-    "/api/insights/health",
-    include_in_schema=False,
-    response_model=HealthResponse,
-    summary="Liveness and dependency state (no auth)",
-)
-async def get_health(runtime: RuntimeDep) -> JSONResponse:
-    return await health_response(runtime)
+router = health_router("insights", health_report, HealthResponse)

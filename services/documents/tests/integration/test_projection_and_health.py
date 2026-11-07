@@ -4,7 +4,8 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from documents.db.tables import appointments, pets
-from documents.projection.apply import Duplicate, Projected, Skipped
+from documents.projection.apply import Projected
+from petportal_service.projection import Duplicate, Skipped
 from tests.factories import NOW, PET_ID, appointment_event, envelope, pet_event
 from tests.integration.conftest import ApiHarness
 

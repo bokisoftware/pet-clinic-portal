@@ -1,6 +1,4 @@
 import re
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from typing import Final
 
 from fastapi import APIRouter, FastAPI
@@ -16,7 +14,7 @@ from insights.api import (
 from insights.records_import.source_text import MAX_UPLOAD_BYTES
 from insights.runtime import Runtime, RuntimeOverrides
 from insights.settings import Settings
-from petportal_service.app import service_app
+from petportal_service.app import runtime_lifespan, service_app
 from petportal_service.upload_limit import UploadLimit, UploadSizeLimitMiddleware
 
 API_PREFIX: Final = "/api/insights"
@@ -25,17 +23,13 @@ API_PREFIX: Final = "/api/insights"
 def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | None = None) -> FastAPI:
     chosen = settings or Settings()
 
-    @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        runtime = Runtime(chosen, overrides)
-        app.state.runtime = runtime
-        await runtime.start()
-        try:
-            yield
-        finally:
-            await runtime.stop()
-
-    app = service_app("insights", "Pet Portal insights", API_PREFIX, lifespan, chosen.log_level)
+    app = service_app(
+        "insights",
+        "Pet Portal insights",
+        API_PREFIX,
+        runtime_lifespan(lambda: Runtime(chosen, overrides)),
+        chosen.log_level,
+    )
     app.add_middleware(
         UploadSizeLimitMiddleware,
         limit=UploadLimit(

@@ -1,6 +1,8 @@
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
+from petportal_service.projection import processed_events_table
+
 metadata = sa.MetaData()
 
 appointments = sa.Table(
@@ -43,13 +45,7 @@ weights = sa.Table(
     sa.Index("weights_pet_measured_idx", "pet_id", "measured_at"),
 )
 
-processed_events = sa.Table(
-    "processed_events",
-    metadata,
-    sa.Column("event_id", UUID(as_uuid=True), primary_key=True),
-    sa.Column("event_type", sa.Text(), nullable=False),
-    sa.Column("processed_at", sa.DateTime(timezone=True), nullable=False),
-)
+processed_events = processed_events_table(metadata)
 
 insight_outbox = sa.Table(
     "insight_outbox",

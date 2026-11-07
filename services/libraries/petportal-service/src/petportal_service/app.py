@@ -1,10 +1,10 @@
 import asyncio
 import contextlib
 import json
-from collections.abc import Callable, Coroutine, Sequence
-from contextlib import AbstractAsyncContextManager
+from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
@@ -14,6 +14,26 @@ from petportal_service.logging_setup import configure_logging
 from petportal_service.telemetry import start_telemetry
 
 type Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
+
+
+class StartableRuntime(Protocol):
+    async def start(self) -> None: ...
+
+    async def stop(self) -> None: ...
+
+
+def runtime_lifespan(make_runtime: Callable[[], StartableRuntime]) -> Lifespan:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        runtime = make_runtime()
+        app.state.runtime = runtime
+        await runtime.start()
+        try:
+            yield
+        finally:
+            await runtime.stop()
+
+    return lifespan
 
 
 def operation_id(route: APIRoute) -> str:

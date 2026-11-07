@@ -2,35 +2,15 @@ from datetime import date, datetime
 from typing import Final, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+from pydantic import ConfigDict, Field
 
 from documents.pdf.builders import TemplateKind, TemplateSection
 from documents.pdf.render import DEFAULT_ACCENT
 from documents.pdf.snippets import MAX_SNIPPET_CHARS
+from petportal_service.models import CamelModel
 
-type ServiceStatus = Literal["ok", "degraded", "down"]
-type DatabaseStatus = Literal["up", "down"]
 type FileKind = Literal["image", "pdf", "dicom"]
 type UploaderRole = Literal["owner", "vet"]
-
-
-class CamelModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-
-class KafkaHealth(CamelModel):
-    state: str
-    last_error: str | None
-    processed: int
-    skipped: int
-    duplicates: int
-
-
-class HealthResponse(CamelModel):
-    status: ServiceStatus
-    database: DatabaseStatus
-    kafka: KafkaHealth
 
 
 class DicomSummary(CamelModel):

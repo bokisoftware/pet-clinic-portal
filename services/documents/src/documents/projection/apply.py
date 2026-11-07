@@ -11,6 +11,7 @@ from documents.db.tables import appointments, pets, processed_events
 from documents.events.payloads import AppointmentData, PetData
 from documents.events.types import APPOINTMENT_TYPES, PET_TYPES
 from petportal_service.envelope import CloudEvent
+from petportal_service.projection import Duplicate, Projection, Skipped, mark_processed
 
 logger = logging.getLogger(__name__)
 
@@ -20,27 +21,7 @@ class Projected:
     subject: UUID
 
 
-@dataclass(frozen=True, slots=True)
-class Skipped:
-    reason: str
-
-
-@dataclass(frozen=True, slots=True)
-class Duplicate:
-    event_id: UUID
-
-
 type ProjectionOutcome = Projected | Skipped | Duplicate
-
-
-async def mark_processed(connection: AsyncConnection, event: CloudEvent, now: datetime) -> bool:
-    statement = (
-        insert(processed_events)
-        .values(event_id=event.id, event_type=event.type, processed_at=now)
-        .on_conflict_do_nothing(index_elements=[processed_events.c.event_id])
-        .returning(processed_events.c.event_id)
-    )
-    return (await connection.execute(statement)).first() is not None
 
 
 async def project_pet(connection: AsyncConnection, data: PetData, event_time: datetime) -> None:
@@ -101,10 +82,16 @@ async def apply_event(connection: AsyncConnection, event: CloudEvent, now: datet
             extra={"eventId": str(event.id), "type": event.type, "errors": error.errors(include_url=False)},
         )
         return Skipped(reason="invalid data")
-    if not await mark_processed(connection, event, now):
+    if not await mark_processed(connection, processed_events, event, now):
         return Duplicate(event_id=event.id)
     if event.type in PET_TYPES:
         await project_pet(connection, pet, event.time)
     else:
         await project_appointment(connection, appointment, event.time)
     return Projected(subject=subject)
+
+
+async def project(
+    connection: AsyncConnection, event: CloudEvent, now: datetime
+) -> Projection[ProjectionOutcome]:
+    return Projection(outcome=await apply_event(connection, event, now))

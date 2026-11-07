@@ -1,11 +1,10 @@
-from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from documents.runtime import Runtime
-from petportal_service.errors import ApiError
+from petportal_service.dependencies import connection_dependency
 
 
 def get_runtime(request: Request) -> Runtime:
@@ -14,13 +13,4 @@ def get_runtime(request: Request) -> Runtime:
 
 
 RuntimeDep = Annotated[Runtime, Depends(get_runtime)]
-
-
-async def get_connection(runtime: RuntimeDep) -> AsyncIterator[AsyncConnection]:
-    if not runtime.database_ready.is_set():
-        raise ApiError(503, "The documents database is not ready yet")
-    async with runtime.engine.begin() as connection:
-        yield connection
-
-
-ConnectionDep = Annotated[AsyncConnection, Depends(get_connection)]
+ConnectionDep = Annotated[AsyncConnection, Depends(connection_dependency(get_runtime, "documents"))]

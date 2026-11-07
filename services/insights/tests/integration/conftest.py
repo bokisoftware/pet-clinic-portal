@@ -6,9 +6,7 @@ from typing import Any
 
 import httpx
 import pytest
-import sqlalchemy as sa
-from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine
 from testcontainers.postgres import PostgresContainer
 
 from insights.application import create_app
@@ -19,36 +17,30 @@ from insights.llm.fake import FakeJsonChatClient
 from insights.projection.apply import ProjectionOutcome
 from insights.runtime import Runtime, RuntimeOverrides
 from insights.settings import Settings
-from petportal_service.database import ensure_database, run_migrations
+from petportal_service.database_testing import (
+    POSTGRES_IMAGE,
+    POSTGRES_SETTINGS,
+    emptied_engine,
+    migrated_database,
+)
 from tests.factories import JWT_SECRET, FakeClock
-
-POSTGRES_IMAGE = "pgvector/pgvector:pg16"
 
 
 @pytest.fixture(scope="session")
 def postgres_server() -> Iterator[str]:
-    with PostgresContainer(
-        POSTGRES_IMAGE, username="pet_portal", password="pet_portal", dbname="postgres", driver="psycopg"
-    ) as container:
+    with PostgresContainer(POSTGRES_IMAGE, **POSTGRES_SETTINGS) as container:
         yield container.get_connection_url()
 
 
 @pytest.fixture(scope="session")
 def database_url(postgres_server: str) -> str:
-    url = make_url(postgres_server).set(database="insights_test").render_as_string(hide_password=False)
-    ensure_database(url)
-    run_migrations(url, MIGRATIONS)
-    return url
+    return migrated_database(postgres_server, "insights_test", MIGRATIONS)
 
 
 @pytest.fixture
 async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
-    created = create_async_engine(database_url)
-    async with created.begin() as connection:
-        names = ", ".join(table.name for table in metadata.sorted_tables)
-        await connection.execute(sa.text(f"TRUNCATE {names}"))
-    yield created
-    await created.dispose()
+    async with emptied_engine(database_url, metadata) as created:
+        yield created
 
 
 @dataclass

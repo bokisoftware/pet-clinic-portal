@@ -10,7 +10,7 @@ from documents.api.auth import documents_service_token
 from documents.clients.upstream import Upstream
 from documents.db.bootstrap import MIGRATIONS
 from documents.events.types import CONSUMED_TOPICS
-from documents.kafka.consumer import EventProcessor
+from documents.projection.apply import project
 from documents.settings import Settings
 from petportal_service.app import BackgroundTasks
 from petportal_service.clock import Clock, system_clock
@@ -21,6 +21,7 @@ from petportal_service.kafka_consumer import (
     KafkaProjectionConsumer,
     default_consumer_factory,
 )
+from petportal_service.projection import EventProcessor
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +52,7 @@ class Runtime:
         self.consumer_status = ConsumerStatus(
             state=ConsumerState.CONNECTING if settings.kafka_enabled else ConsumerState.DISABLED
         )
-        self.processor = EventProcessor(self.engine, self.clock, self.consumer_status)
+        self.processor = EventProcessor(self.engine, project, self.clock, self.consumer_status)
         self.consumer = KafkaProjectionConsumer(
             self.processor,
             chosen.consumer_factory

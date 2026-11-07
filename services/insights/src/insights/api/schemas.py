@@ -2,36 +2,20 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+from pydantic import Field
 
 from insights.analytics.no_show_model import RiskLevel
 from insights.analytics.weight_trend import WeightVerdict
 from insights.records_import.candidates import RecordCandidate
+from petportal_service.health import ServiceHealth
+from petportal_service.models import CamelModel
 
-type ServiceStatus = Literal["ok", "degraded", "down"]
-type DatabaseStatus = Literal["up", "down"]
 type RiskFallback = Literal["clinic_base_rate"]
 type AnomalyMetric = Literal["bookings", "visits", "no_shows", "cancellations"]
 type AnomalyDirection = Literal["up", "down"]
 
 
-class CamelModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-
-class KafkaHealth(CamelModel):
-    state: str
-    last_error: str | None
-    processed: int
-    skipped: int
-    duplicates: int
-
-
-class HealthResponse(CamelModel):
-    status: ServiceStatus
-    database: DatabaseStatus
-    kafka: KafkaHealth
+class HealthResponse(ServiceHealth):
     model_trained: bool
     outbox_pending: int | None
 
