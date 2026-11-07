@@ -1,3 +1,4 @@
+import { Value } from '@sinclair/typebox/value';
 import { Type, type Static } from '@sinclair/typebox';
 import { DateOnly, StringEnum } from './schema.js';
 import { ALLERGY_SEVERITIES, IMAGING_MODALITIES, LAB_FLAGS, type RecordKind } from './vocabulary.js';
@@ -106,4 +107,13 @@ export const RecordDataSchema = Type.Union(
 
 export type RecordDataByKind = { [K in RecordKind]: Static<(typeof RECORD_DATA_SCHEMAS)[K]> };
 export type RecordData = RecordDataByKind[RecordKind];
+type ModelRecordByKind = {
+  [K in RecordKind]: { kind: K; occurredAt: string; data: RecordDataByKind[K]; summary: string | null };
+};
+export type ModelRecord<K extends RecordKind = RecordKind> = ModelRecordByKind[K];
+export type LooseModelRecord = { kind: RecordKind; occurredAt: string; data: unknown; summary: string | null };
+
+export function isModelRecord(record: LooseModelRecord): record is ModelRecord {
+  return Value.Check(RECORD_DATA_SCHEMAS[record.kind], record.data);
+}
 export type VisitMedication = Static<typeof VisitMedication>;

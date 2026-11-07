@@ -4,6 +4,7 @@ import type { ModelProvider } from '../../common/ai/provider.js';
 import { ConflictError, NotFoundError } from '../../common/http/errors.js';
 import { addDaysIso, ageInYears, DAY_MS, utcDateIso, zonedDateIso, type Clock } from '../../common/time.js';
 import type { Urgency } from '../../common/vocabulary.js';
+import { isModelRecord, type ModelRecord } from '../../common/record-data.js';
 import type { RecordRow } from '../../db/schema/records.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
 import type { OwnersRepo } from '../clients/owners.repository.js';
@@ -42,7 +43,6 @@ export type VisitAssistantDeps = {
   clock: Clock;
 };
 
-export type ModelRecord = { kind: string; occurredAt: string; data: unknown; summary: string | null };
 
 const BRIEF_RECORDS = 5;
 const HISTORY_RECORDS = 200;
@@ -98,12 +98,14 @@ export function recordsForSynopsis(records: RecordRow[]): RecordRow[] {
 }
 
 export function toModelRecord(record: RecordRow): ModelRecord {
-  return {
+  const model = {
     kind: record.kind,
     occurredAt: utcDateIso(record.occurredAt),
     data: record.data,
     summary: record.summary ? record.summary.slice(0, SYNOPSIS_SUMMARY_CHARS) : null,
   };
+  if (isModelRecord(model)) return model;
+  throw new Error(`record ${record.id} holds data that does not fit a ${record.kind} record`);
 }
 
 export function dueVaccinations(

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { keepSynopsisLine, MAX_SYNOPSIS_LINES, readable, SynopsisAgent } from './synopsis.agent.js';
+import { keepSynopsisLine, MAX_SYNOPSIS_LINES, readable, SynopsisAgent, type SynopsisInput } from './synopsis.agent.js';
 
-const input = {
+const input: SynopsisInput = {
   petName: 'Max',
   species: 'dog',
   breed: 'Labrador Retriever',

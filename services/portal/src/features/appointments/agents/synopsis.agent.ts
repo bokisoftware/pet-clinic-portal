@@ -1,16 +1,16 @@
+import type { ModelRecord } from '../../../common/record-data.js';
 import { UpstreamError } from '../../../common/http/errors.js';
 import { completeText } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { withDateFacts } from '../../../common/ai/record-facts.js';
 
-export type SynopsisRecord = { kind: string; occurredAt: string; data: unknown; summary: string | null };
 export type SynopsisInput = {
   petName: string;
   species: string;
   breed: string | null;
   ageYears: number | null;
   today: string;
-  records: SynopsisRecord[];
+  records: ModelRecord[];
 };
 
 export const MAX_SYNOPSIS_LINES = 4;

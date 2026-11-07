@@ -1,11 +1,11 @@
 import { Type, type Static } from '@sinclair/typebox';
+import type { ModelRecord } from '../../../common/record-data.js';
 import { UpstreamError } from '../../../common/http/errors.js';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { readableFacts } from './synopsis.agent.js';
 
-export type HomeCareRecord = { kind: string; occurredAt: string; data: unknown; summary: string | null };
 export type HomeCareInput = {
   petName: string;
   species: string;
@@ -13,7 +13,7 @@ export type HomeCareInput = {
   visitDate: string;
   reason: string;
   today: string;
-  records: HomeCareRecord[];
+  records: ModelRecord[];
 };
 export type RecordedMedicine = { name: string; dosage: string; durationDays?: number };
 
@@ -32,28 +32,12 @@ const MAX_LINE_CHARS = 240;
 const MAX_WATCH_LINES = 6;
 const MAX_MEDICINE_LINES = 10;
 
-function isMedicine(value: unknown): value is RecordedMedicine {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'name' in value &&
-    typeof value.name === 'string' &&
-    'dosage' in value &&
-    typeof value.dosage === 'string'
-  );
-}
-
-export function recordedMedicines(records: { kind: string; data: unknown }[]): RecordedMedicine[] {
-  const out: RecordedMedicine[] = [];
-  for (const record of records) {
-    if (record.kind === 'medication' && isMedicine(record.data)) out.push(record.data);
-    if (record.kind === 'visit' && typeof record.data === 'object' && record.data !== null) {
-      const medications = 'medications' in record.data ? record.data.medications : undefined;
-      if (Array.isArray(medications))
-        for (const medicine of medications) if (isMedicine(medicine)) out.push(medicine);
-    }
-  }
-  return out;
+export function recordedMedicines(records: ModelRecord[]): RecordedMedicine[] {
+  return records.flatMap((record) => {
+    if (record.kind === 'medication') return [record.data];
+    if (record.kind === 'visit') return record.data.medications;
+    return [];
+  });
 }
 
 function describePet(input: HomeCareInput): string {
