@@ -12,13 +12,17 @@ projections `pets` and `appointments`, and `processed_events`.
 projects `petportal.pets` and `petportal.appointments` to decide who may see which file, and the
 PDF renderer asks billing (`GET /api/billing/invoices/{id}`) and the api
 (`GET /api/v1/internal/appointments/{id}/report-data`) for invoice and visit data with a service
-token (`sub` `00000000-0000-4000-8000-00000000a002`). It publishes no events.
+token (`sub` `00000000-0000-4000-8000-00000000a002`). Both answers are parsed into typed models at
+the edge (`src/documents/clients/models.py`, built on the generated `petportal_service.contracts`);
+an answer that does not fit is a 502, and a record kind documents does not know fails a test. It
+publishes no events.
 
 **HTTP** under `/api/documents`: pet and appointment files (upload JPEG, PNG, PDF or DICOM up to
 25 MB; content, preview, thumbnail, delete), the clinic letterhead and logo, PDF templates with a
 preview, `invoices/{id}.pdf` and `appointments/{id}/report.pdf`. `GET /health` and
 `GET /api/documents/health` need no auth. OpenAPI docs are served at `/api/documents/docs`.
-Who may read or change a clinic's documents is decided in `src/documents/api/access.py`.
+Who may read or change a clinic's documents is decided in `src/documents/api/access.py`; the
+routes keep HTTP concerns and hand uploads, reads and deletes to `src/documents/files/storage.py`.
 
 **Limits:** previews decode at most 40 million pixels (JPEGs decode at a reduced scale first); a
 larger image or DICOM is stored without a preview. Template intro and closing are Jinja snippets in a
@@ -51,7 +55,8 @@ api and billing, and psycopg queries, exports HTTP and Kafka metrics and the log
 Each Kafka message is handled in a span that is a child of its `traceparent` header.
 
 **Shared code:** auth, errors, logging, the upload limit, database bootstrap, the Kafka consumer
-loop and telemetry come from the `petportal-service` library
+loop and projection, health, telemetry and the generated record and invoice models come from the
+`petportal-service` library
 (`../libraries/petportal-service`, an editable uv path dependency).
 
 **Image:** built from `services/` so the `petportal-service` library is in the context:

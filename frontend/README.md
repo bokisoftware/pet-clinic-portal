@@ -11,7 +11,11 @@ The generated client takes its settings from `src/api/clientConfig.ts`: same-ori
 call throws the generated `ProblemDetails`, read by `src/api/problems.ts`. Forms validate their request body with the generated Zod schema through
 `src/lib/bodyResolver.ts`, and tests mock the network with the generated MSW handlers. Every type
 that is not generated lives in a `.types.ts` file next to the module that uses it; ESLint enforces
-it, and `pnpm lint` fails on a hand-typed copy of an api enum.
+it, and `pnpm lint` fails on a hand-typed copy of an api enum. Dates, numbers and money are
+formatted in `src/lib/format.ts` with the user's date order, clock and time zone; ESLint rejects
+`new Intl.*` and `toLocaleString` anywhere else. Loading, error, empty and loaded states go through
+`QueryView` (`src/components/ui/QueryView`). Both booking flows share `useBookingDefaults`, so
+"today" is the clinic's day and the default length is the clinic's.
 
 **Three portals in one app:** pet owners under `/portal/<clinic>`, clinic staff under `/clinic`,
 administrators under `/admin` (`src/portals/`). The public pages (sign-in, sign-up, owner

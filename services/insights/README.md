@@ -3,6 +3,8 @@
 Python 3.12 / FastAPI service for Pet Portal: no-show risk, weight trends, clinic demand forecasts
 and records import from documents. It never reads the api's database. It builds its own projection
 in its own Postgres database (`insights`) from Kafka and publishes insight events back to Kafka.
+The projection keeps appointments, weights and a `clinics` row per clinic (name and time zone from
+the newest appointment event); the clinic endpoints read the clinic from there.
 
 ## HTTP API
 

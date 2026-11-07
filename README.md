@@ -391,7 +391,7 @@ latest file. Contains public sector information licensed under the Open Governme
 
 | Command | What |
 |---|---|
-| `make check` | a stale-contract check, typecheck, lint (ESLint, Stylelint, Prettier, types only in `.types.ts`, no copied enum values), layer rules (dependency-cruiser), component structure, the audit script, api and web unit tests |
+| `make check` | a stale-contract check, typecheck, lint (ESLint, Stylelint, Prettier, types only in `.types.ts`, no copied enum values, size and complexity limits), layer rules (dependency-cruiser), component structure, copied code (jscpd), the audit script, api and web unit tests |
 | `make test-int` | api integration tests against a disposable Postgres, including the outbox triggers validated against the event schemas |
 | `make test-e2e` | Playwright against the production images of the api and web with demo mode on and the fake AI provider: desktop and phone specs, axe accessibility checks on every main page at both sizes (serious and critical findings fail), screenshot comparisons at 1440 and 390 px, and the geometry gate (`tests/layout/`) at desktop and phone size with normal and 10% larger fonts; Kafka, billing, campaigns, insights and documents are not in that stack, so specs that need billing mock it |
 | `make test-e2e-platform` | Playwright against the whole platform (Kafka, billing, campaigns with Mailpit, insights, documents, a stub model): a visit becomes an invoice the owner pays, uploads and PDFs, records import from the sample letter |
@@ -427,8 +427,8 @@ Run `make help` for the full list.
 | `make down` / `make logs` | stop everything; follow both apis and both web apps |
 | `make reset` | drop the databases and Kafka, migrate, seed |
 | `make migrate` / `make seed` / `make generate` | apply migrations, reload seed data, generate a migration |
-| `make contract` / `make contract-check` | export the five OpenAPI documents and regenerate the web client with Hey API; fail when either differs from what is committed (the first step of `make check`) |
-| `make openapi` / `make client` | the two halves of `make contract`: export the documents in containers (billing and campaigns through `dotnet build` in the .NET SDK image); regenerate `frontend/src/api/generated` |
+| `make contract` / `make contract-check` | export the five OpenAPI documents, regenerate the web client with Hey API and the Python record and invoice models (`petportal_service.contracts`); fail when any of it differs from what is committed (the first step of `make check`) |
+| `make openapi` / `make client` / `make python-contract` | the three parts of `make contract`: export the documents in containers (billing and campaigns through `dotnet build` in the .NET SDK image); regenerate `frontend/src/api/generated`; regenerate the Python models from the portal and billing documents with datamodel-code-generator |
 | `make ai-up` / `make ai-down` | start or stop the local models |
 | `make reindex-knowledge` | re-embed the knowledge base after changing the embedding model |
 | `make demo-reset` / `make demo-assets` | the demo reset (`make mail-clear`, `make reset`, then `make serve`, which seeds the campaigns); render the sample referral letter offered for records import |

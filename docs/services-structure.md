@@ -20,10 +20,14 @@ services/
 │   ├── PetPortal.Messaging.Kafka/         # → Abstractions, Hosting: consumer, outbox relay and publisher,
 │   │                                      #   topic setup, Kafka health check, outbox EF configurations
 │   ├── PetPortal.Hosting/                 # no refs: migrator, database setup and health check, JWT key, diagnostics
-│   ├── PetPortal.Hosting.AspNetCore/      # → Hosting: health endpoints and probe, OpenTelemetry setup,
-│   │                                      #   OpenAPI transformers, problem responses, build-time document hook
+│   ├── PetPortal.Hosting.AspNetCore/      # → Hosting: ServiceHost, health endpoints and probe, OpenTelemetry,
+│   │                                      #   service JWT auth, AddServiceApi/MapServiceApi, OpenAPI transformers,
+│   │                                      #   ProblemExceptionHandler with the common problems, build-time document hook
 │   ├── PetPortal.Testing.Architecture/    # shared architecture test bases (CodeRuleTests, ServiceLayerTests)
-│   └── petportal-service/                 # Python: FastAPI app base, auth, errors, Kafka loop, telemetry
+│   ├── PetPortal.Testing.Integration/     # Kafka and HTTP helpers for the integration tests: Eventually,
+│   │                                      #   CloudEventProducer, TopicListener, ServiceClient
+│   └── petportal-service/                 # Python: FastAPI app base, auth, errors, Kafka loop and projection,
+│                                          #   health, telemetry, generated contract models
 │
 ├── billing/
 │   ├── Billing.slnx                 # this service only

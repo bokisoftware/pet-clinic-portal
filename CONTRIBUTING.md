@@ -30,9 +30,18 @@
   `frontend/src/api/`, inline styles in the frontend, `.only`/`.skip` in tests, `waitForTimeout` in
   end-to-end tests, and TODO/FIXME.
 - **Frontend:** one component per folder with its own CSS file nested under the component's root
-  class, MUI components, no inline styles, every page usable at 390 px.
+  class, MUI components, no inline styles, every page usable at 390 px. Dates, numbers and money
+  go through `src/lib/format.ts`; ESLint rejects `new Intl.*` and `toLocaleString` elsewhere.
+- **Size and complexity:** ESLint fails a function over complexity 15, over 80 lines (150 for a
+  component), with more than four parameters, with a one-letter name or a shadowed variable, in
+  the api and the web app (api controllers and seed data may be longer). Ruff fails complexity over 10, more than five arguments and unnamed
+  magic numbers in the Python services and tools; tests may compare against literals. Roslyn fails
+  CA1502 (complexity) and CA1506 (coupling) in .NET source.
+- **Copied code:** `make duplicates` (part of `make check`) fails on any block of 12 lines or 80
+  tokens that appears twice in the web app, the services or the tools.
 - **Python:** ruff, ruff format and mypy strict; tests with Testcontainers in the services;
-  coverage minimums.
+  coverage minimums. Record and invoice shapes come from `petportal_service.contracts`, which
+  `make contract` generates.
 - **.NET:** nullable enabled, warnings and analyzers as errors, 90% line coverage.
 - **Contracts:** event payloads change only through `contracts/events/`; every producer and
   consumer tests against the schemas.
