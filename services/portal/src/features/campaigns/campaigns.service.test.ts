@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
 import { FakeClock } from '../../../test/fakes/clock.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import { ForbiddenError, NotFoundError } from '../../common/http/errors.js';
 import type {
   AudienceQuery,
@@ -35,7 +35,7 @@ describe('CampaignsService', () => {
     users = new FakeUsersRepository();
     clinics = new FakeClinicsRepository();
     audience = new RecordingAudience();
-    service = new CampaignsService(clinics, users, audience, new FakeProvider(), new FakeClock(NOW));
+    service = new CampaignsService(clinics, users, audience, new RecordingProvider(), new FakeClock(NOW));
     clinicId = (
       await clinics.create({
         slug: 'north',

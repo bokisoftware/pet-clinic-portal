@@ -1,8 +1,6 @@
 import { Type } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { parseJson } from '../../../common/ai/json.js';
 import { ConversationTriage } from '../../../common/triage.js';
 
 export const TRIAGE_REASON_CHARS = 120;
@@ -21,6 +19,7 @@ export type InboxTriageInput = {
 };
 
 export const INBOX_TRIAGE_TIMEOUT_MS = 10_000;
+const INBOX_TRIAGE_MAX_TOKENS = 300;
 
 export class InboxTriageAgent {
   constructor(
@@ -29,25 +28,20 @@ export class InboxTriageAgent {
   ) {}
 
   async run(input: InboxTriageInput): Promise<InboxTriageResult> {
-    const system = interpolate(loadPrompt(new URL('./inbox-triage.md', import.meta.url)), {
-      species: input.pet?.species ?? 'unknown',
-      age: input.pet?.ageYears == null ? 'unknown' : `${input.pet.ageYears} years`,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify({ pet: input.pet, records: input.records, conversation: input.messages }),
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./inbox-triage.md', import.meta.url),
+        vars: {
+          species: input.pet?.species ?? 'unknown',
+          age: input.pet?.ageYears == null ? 'unknown' : `${input.pet.ageYears} years`,
         },
-      ],
-      json: InboxTriageOutput,
-      maxTokens: 300,
-      timeoutMs: this.timeoutMs,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(InboxTriageOutput, raw))
-      throw new Error('inbox triage did not match the expected shape');
+        message: JSON.stringify({ pet: input.pet, records: input.records, conversation: input.messages }),
+        maxTokens: INBOX_TRIAGE_MAX_TOKENS,
+        timeoutMs: this.timeoutMs,
+      },
+      { schema: InboxTriageOutput, what: 'a conversation triage' },
+    );
     const reason = raw.reason.replace(/\s+/g, ' ').trim();
     return {
       urgency: raw.urgency,

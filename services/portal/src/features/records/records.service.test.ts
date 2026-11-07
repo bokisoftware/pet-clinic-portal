@@ -8,7 +8,7 @@ import { FakeRecordExplanationsRepository } from '../../../test/fakes/record-exp
 import { FakeRecordsRepository } from '../../../test/fakes/records.repository.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import type { Actor } from '../../common/auth/actor.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { RecordsService } from './records.service.js';
 
@@ -45,7 +45,7 @@ describe('RecordsService', () => {
       owners,
       explanations,
       notifications.service,
-      new FakeProvider(),
+      new RecordingProvider(),
       clock,
     );
     const m = await owners.createWithUser(
@@ -204,7 +204,7 @@ describe('RecordsService', () => {
     });
 
     it('a summary failure never blocks the record: summary is null and the reason is logged', async () => {
-      const failing = new FakeProvider();
+      const failing = new RecordingProvider();
       failing.complete = async () => {
         throw new Error('down');
       };
@@ -289,7 +289,7 @@ describe('RecordsService', () => {
     };
 
     it('explains a lab record for the owner and a vet of the clinic, and caches the text per record', async () => {
-      const provider = new FakeProvider();
+      const provider = new RecordingProvider();
       const svc = new RecordsService(
         records,
         pets,
@@ -333,7 +333,7 @@ describe('RecordsService', () => {
     });
 
     it('passes a model failure through and caches nothing', async () => {
-      const failing = new FakeProvider();
+      const failing = new RecordingProvider();
       failing.complete = async () => {
         throw new Error('down');
       };

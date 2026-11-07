@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { ReplyAgent, type ReplyContext } from './reply.agent.js';
 
 const context: ReplyContext = {
@@ -15,7 +15,7 @@ const context: ReplyContext = {
 
 describe('ReplyAgent', () => {
   it('names the vet and clinic and sends the thread and records to the model', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const draft = await new ReplyAgent(provider).draft(context);
     expect(draft).toBe('Scripted response (reply-draft)');
     expect(provider.requests[0]!.system).toContain('Dr. Ann James, a vet at North Paws');
@@ -24,7 +24,7 @@ describe('ReplyAgent', () => {
   });
 
   it('rejects an empty draft', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => ({ text: '', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(new ReplyAgent(provider).draft({ ...context, pet: null })).rejects.toBeInstanceOf(
       UpstreamError,

@@ -1,10 +1,7 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
+import { completeJson, completeText } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { parseJson } from '../../../common/ai/json.js';
 import type { NoteFormat } from '../../../common/vocabulary.js';
 import type { RecordDataByKind } from '../../../common/record-data.js';
 
@@ -75,54 +72,49 @@ export class RecordsAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async structure(rawNotes: string, pet: PetContext, today: string): Promise<VisitDraft> {
-    const system = interpolate(loadPrompt(new URL('./records-structure.md', import.meta.url)), {
-      petName: pet.name,
-      species: pet.species,
-      today,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [{ role: 'user', content: rawNotes }],
-      json: ModelVisitDraft,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(ModelVisitDraft, raw))
-      throw new UpstreamError('The model returned a visit draft in an unexpected shape');
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./records-structure.md', import.meta.url),
+        vars: { petName: pet.name, species: pet.species, today },
+        message: rawNotes,
+      },
+      { schema: ModelVisitDraft, what: 'a visit draft' },
+    );
     return toDraft(raw, today);
   }
 
-  async summarize(visit: VisitDraft, pet: PetContext): Promise<string> {
-    const system = interpolate(loadPrompt(new URL('./records-summarize.md', import.meta.url)), {
-      petName: pet.name,
-      species: pet.species,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [{ role: 'user', content: JSON.stringify({ petName: pet.name, ...visit }) }],
-      maxTokens: SUMMARY_MAX_TOKENS,
-      timeoutMs: SUMMARY_TIMEOUT_MS,
-    });
-    const text = toPlainText(completion.text);
-    if (!text) throw new UpstreamError('The model returned an empty summary');
-    return text;
+  summarize(visit: VisitDraft, pet: PetContext): Promise<string> {
+    return completeText(
+      this.provider,
+      {
+        prompt: new URL('./records-summarize.md', import.meta.url),
+        vars: { petName: pet.name, species: pet.species },
+        message: JSON.stringify({ petName: pet.name, ...visit }),
+        maxTokens: SUMMARY_MAX_TOKENS,
+        timeoutMs: SUMMARY_TIMEOUT_MS,
+      },
+      'summary',
+    );
   }
 
-  async refine(notes: string, pet: RefineContext, format: NoteFormat): Promise<string> {
-    const system = interpolate(loadPrompt(new URL('./notes-refine.md', import.meta.url)), {
-      petName: pet.name,
-      species: pet.species,
-      age: pet.ageYears === null ? '' : `, ${pet.ageYears} years old`,
-      format: FORMATS[format].name,
-      shape: FORMATS[format].shape,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [{ role: 'user', content: notes }],
-      maxTokens: REFINE_MAX_TOKENS,
-      timeoutMs: REFINE_TIMEOUT_MS,
-    });
-    const text = toPlainText(completion.text);
-    if (!text) throw new UpstreamError('The model returned an empty note');
-    return text;
+  refine(notes: string, pet: RefineContext, format: NoteFormat): Promise<string> {
+    return completeText(
+      this.provider,
+      {
+        prompt: new URL('./notes-refine.md', import.meta.url),
+        vars: {
+          petName: pet.name,
+          species: pet.species,
+          age: pet.ageYears === null ? '' : `, ${pet.ageYears} years old`,
+          format: FORMATS[format].name,
+          shape: FORMATS[format].shape,
+        },
+        message: notes,
+        maxTokens: REFINE_MAX_TOKENS,
+        timeoutMs: REFINE_TIMEOUT_MS,
+      },
+      'note',
+    );
   }
 }

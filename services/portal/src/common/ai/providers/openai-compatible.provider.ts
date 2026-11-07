@@ -2,7 +2,7 @@ import { Type, type Static, type TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import type { AiConfig } from '../../config.js';
 import { errorMessage, UpstreamError } from '../../http/errors.js';
-import { parseJson } from '../json.js';
+import { isRecord, parseJson } from '../json.js';
 import {
   EMBEDDING_DIMENSIONS,
   type CompleteRequest,
@@ -83,17 +83,9 @@ function toWireMessage(message: Message): WireMessage {
   return { role: message.role, content: message.content };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function parseArguments(raw: string): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(raw);
-    return isRecord(value) ? value : {};
-  } catch {
-    return {};
-  }
+  const value = parseJson(raw);
+  return isRecord(value) ? value : {};
 }
 
 export class OpenAiCompatibleProvider implements ModelProvider {

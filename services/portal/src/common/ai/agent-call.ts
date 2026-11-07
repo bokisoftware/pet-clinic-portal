@@ -1,0 +1,51 @@
+import type { Static, TSchema } from '@sinclair/typebox';
+import { Value } from '@sinclair/typebox/value';
+import { UpstreamError } from '../http/errors.js';
+import { parseJson } from './json.js';
+import { toPlainText } from './plain-text.js';
+import { interpolate, loadPrompt } from './prompt.js';
+import type { CompleteRequest, Message, ModelProvider } from './provider.js';
+
+export type AgentCall = {
+  prompt: URL;
+  vars?: Record<string, string>;
+  message: string;
+  history?: Message[];
+  maxTokens?: number;
+  timeoutMs?: number;
+};
+
+export type JsonAnswer<T extends TSchema> = {
+  schema: T;
+  sent?: TSchema;
+  what: string;
+};
+
+function requestOf(call: AgentCall): CompleteRequest {
+  const request: CompleteRequest = {
+    system: interpolate(loadPrompt(call.prompt), call.vars ?? {}),
+    messages: [...(call.history ?? []), { role: 'user', content: call.message }],
+  };
+  if (call.maxTokens !== undefined) request.maxTokens = call.maxTokens;
+  if (call.timeoutMs !== undefined) request.timeoutMs = call.timeoutMs;
+  return request;
+}
+
+export async function completeJson<T extends TSchema>(
+  provider: ModelProvider,
+  call: AgentCall,
+  answer: JsonAnswer<T>,
+): Promise<Static<T>> {
+  const completion = await provider.complete({ ...requestOf(call), json: answer.sent ?? answer.schema });
+  const raw: unknown = completion.json ?? parseJson(completion.text);
+  if (!Value.Check(answer.schema, raw))
+    throw new UpstreamError(`The model returned ${answer.what} in an unexpected shape`);
+  return raw;
+}
+
+export async function completeText(provider: ModelProvider, call: AgentCall, what: string): Promise<string> {
+  const completion = await provider.complete(requestOf(call));
+  const text = toPlainText(completion.text);
+  if (!text) throw new UpstreamError(`The model returned an empty ${what}`);
+  return text;
+}

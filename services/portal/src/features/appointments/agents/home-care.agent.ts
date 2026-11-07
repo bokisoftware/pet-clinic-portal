@@ -1,12 +1,9 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { UpstreamError } from '../../../common/http/errors.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { withDateFacts } from '../../../common/ai/record-facts.js';
-import { parseJson } from '../../../common/ai/json.js';
-import { readable } from './synopsis.agent.js';
+import { readableFacts } from './synopsis.agent.js';
 
 export type HomeCareRecord = { kind: string; occurredAt: string; data: unknown; summary: string | null };
 export type HomeCareInput = {
@@ -103,33 +100,25 @@ export class HomeCareAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async draft(input: HomeCareInput): Promise<string> {
-    const system = interpolate(loadPrompt(new URL('./home-care.md', import.meta.url)), {
-      petName: input.petName,
-      description: describePet(input),
-      visitDate: input.visitDate,
-      reason: input.reason,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify({
-            petName: input.petName,
-            records: input.records.map((record) => {
-              const facts = withDateFacts(record, input.today);
-              return { ...facts, data: readable(facts.data) };
-            }),
-          }),
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./home-care.md', import.meta.url),
+        vars: {
+          petName: input.petName,
+          description: describePet(input),
+          visitDate: input.visitDate,
+          reason: input.reason,
         },
-      ],
-      json: ModelHomeCare,
-      maxTokens: HOME_CARE_MAX_TOKENS,
-      timeoutMs: HOME_CARE_TIMEOUT_MS,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(ModelHomeCare, raw))
-      throw new UpstreamError('The model returned home-care instructions in an unexpected shape');
+        message: JSON.stringify({
+          petName: input.petName,
+          records: input.records.map((record) => readableFacts(record, input.today)),
+        }),
+        maxTokens: HOME_CARE_MAX_TOKENS,
+        timeoutMs: HOME_CARE_TIMEOUT_MS,
+      },
+      { schema: ModelHomeCare, what: 'home-care instructions' },
+    );
     if (!clean(raw.found) || !clean(raw.comeBack))
       throw new UpstreamError('The model returned empty home-care instructions');
     return homeCareText(raw, input);

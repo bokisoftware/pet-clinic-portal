@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { QuickRepliesAgent, type QuickRepliesInput } from './quick-replies.agent.js';
 
 const input: QuickRepliesInput = {
@@ -11,7 +11,7 @@ const input: QuickRepliesInput = {
 
 describe('QuickRepliesAgent', () => {
   it('tells the model who is replying and returns the fake suggestions for each side', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const vet = await new QuickRepliesAgent(provider).run(input);
     expect(vet).toHaveLength(3);
     expect(provider.requests[0]?.system).toContain('the vet can send next');
@@ -23,7 +23,7 @@ describe('QuickRepliesAgent', () => {
   });
 
   it('keeps at most three distinct suggestions of 80 characters and rejects an unexpected shape', async () => {
-    const noisy = new FakeProvider();
+    const noisy = new RecordingProvider();
     noisy.complete = async () => ({
       text: JSON.stringify({
         suggestions: ['  One ', 'one', 'x'.repeat(81), '', 'Two', 'Three', 'Four'],
@@ -31,7 +31,7 @@ describe('QuickRepliesAgent', () => {
       usage: { inputTokens: 1, outputTokens: 1 },
     });
     expect(await new QuickRepliesAgent(noisy).run(input)).toEqual(['One', 'Two', 'Three']);
-    const odd = new FakeProvider();
+    const odd = new RecordingProvider();
     odd.complete = async () => ({ text: '{"suggestions":"no"}', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(new QuickRepliesAgent(odd).run(input)).rejects.toThrow('expected shape');
   });

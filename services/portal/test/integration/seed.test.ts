@@ -1,7 +1,7 @@
 import { and, count, eq, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FakeProvider } from '../../src/common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../fakes/recording-provider.js';
 import * as schema from '../../src/db/schema/index.js';
 import { runSeed } from '../../src/db/seed/index.js';
 import { loadManifest } from '../../src/db/seed/manifest.js';
@@ -19,8 +19,8 @@ describe('seed runner', () => {
 
   it('loads every manifest row and is idempotent', async () => {
     const m = loadManifest();
-    const first = await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false });
-    const second = await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false });
+    const first = await runSeed(app.deps.db, new RecordingProvider(), new Date(), { bulk: false });
+    const second = await runSeed(app.deps.db, new RecordingProvider(), new Date(), { bulk: false });
     expect(second).toEqual(first);
     expect(first.clinics).toBe(Object.keys(m.clinics).length);
     expect(first.users).toBe(Object.keys(m.users).length);
@@ -37,7 +37,7 @@ describe('seed runner', () => {
   });
 
   it('loads the generated demo data on top of the fixtures without double-booking any vet', async () => {
-    const result = await runSeed(app.deps.db, new FakeProvider());
+    const result = await runSeed(app.deps.db, new RecordingProvider());
     expect(result.appointments).toBeGreaterThan(800);
     expect(result.appointments).toBeLessThan(1300);
     expect(result.records).toBeGreaterThan(1500);
@@ -125,11 +125,11 @@ describe('seed runner', () => {
         'vaccination.due',
       ]),
     );
-    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false });
+    await runSeed(app.deps.db, new RecordingProvider(), new Date(), { bulk: false });
   }, 60_000);
 
   it('creates two separate accounts for the same email at two clinics (rows 7 and 9 of 16.3)', async () => {
-    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false });
+    await runSeed(app.deps.db, new RecordingProvider(), new Date(), { bulk: false });
     const m = loadManifest();
     const north = m.users['samRiversNorth'];
     const south = m.users['samRiversSouth'];
@@ -140,7 +140,7 @@ describe('seed runner', () => {
   });
 
   it('seeds the unread counts of section 16.3', async () => {
-    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false });
+    await runSeed(app.deps.db, new RecordingProvider(), new Date(), { bulk: false });
     const m = loadManifest();
     for (const [key, u] of Object.entries(m.users)) {
       const [row] = await app.deps.db
@@ -152,7 +152,7 @@ describe('seed runner', () => {
   });
 
   it('gives every pet the clinic of its owner', async () => {
-    await runSeed(app.deps.db, new FakeProvider(), new Date(), { bulk: false });
+    await runSeed(app.deps.db, new RecordingProvider(), new Date(), { bulk: false });
     const rows = await app.deps.db
       .select({ petClinic: schema.pets.clinicId, ownerClinic: schema.owners.clinicId })
       .from(schema.pets)

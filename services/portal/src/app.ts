@@ -110,6 +110,7 @@ import { PetsService } from './features/pets/pets.service.js';
 import { PlatformEventsService } from './features/platform-events/platform-events.service.js';
 import { RecordsService } from './features/records/records.service.js';
 import { ReportsService } from './features/internal/reports.service.js';
+import { SCRIPTED_ANSWERS } from './scripted-answers.js';
 import type { Static } from '@sinclair/typebox';
 
 export type Repos = {
@@ -194,13 +195,13 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const aiBudget = new AiBudgetService(demoRepo, config.demo.budgets, clock);
   const baseProvider =
     overrides.provider ??
-    createProvider(config.ai, (event) => {
+    createProvider(config.ai, SCRIPTED_ANSWERS, (event) => {
       usage
         .record(utcDateIso(clock.now()), config.ai.provider, event)
         .catch((error: unknown) => usageLog.warn({ err: errorMessage(error) }, 'ai usage not recorded'));
     });
   const provider = config.demo.enabled
-    ? new BudgetedProvider(baseProvider, new FakeProvider(), aiBudget, currentContext)
+    ? new BudgetedProvider(baseProvider, new FakeProvider(SCRIPTED_ANSWERS), aiBudget, currentContext)
     : baseProvider;
 
   const repos: Repos = {

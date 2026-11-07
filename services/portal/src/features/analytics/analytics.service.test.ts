@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
 import { FakeClock } from '../../../test/fakes/clock.js';
 import { recordingLogger } from '../../../test/fakes/logger.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import type { InvoiceSource, RevenueFacts } from '../../common/clients/billing-client.js';
 import { ValidationError } from '../../common/http/errors.js';
 import { runInContext } from '../../common/http/request-context.js';
@@ -227,7 +227,7 @@ describe('AnalyticsService', () => {
   function service(
     repo: AnalyticsRepo = new StubAnalyticsRepo(),
     invoices: InvoiceSource = billing({}),
-    provider = new FakeProvider(),
+    provider = new RecordingProvider(),
     log = recordingLogger(),
   ) {
     return new AnalyticsService(repo, clinics, invoices, provider, clock, log);
@@ -321,7 +321,7 @@ describe('AnalyticsService', () => {
   });
 
   it('analyses with the model, caches per clinic, period and day, and regenerates on request', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const analytics = service(new StubAnalyticsRepo(), billing({}), provider);
     const first = await analytics.insights(northId, '30d');
     expect(first.writtenBy).toBe('model');
@@ -340,7 +340,7 @@ describe('AnalyticsService', () => {
   });
 
   it('does not cache an analysis that came from the budget fallback', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const analytics = service(new StubAnalyticsRepo(), billing({}), provider);
     const context = { demoSessionId: 's', ipGroup: 'g', aiFallback: true };
     await runInContext(context, () => analytics.insights(northId, '30d'));
@@ -349,7 +349,7 @@ describe('AnalyticsService', () => {
   });
 
   it('falls back to rule findings when the model fails, and retries next time', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => {
       throw new Error('model down');
     };

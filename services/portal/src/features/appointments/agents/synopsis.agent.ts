@@ -1,6 +1,5 @@
 import { UpstreamError } from '../../../common/http/errors.js';
-import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
+import { completeText } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { withDateFacts } from '../../../common/ai/record-facts.js';
 
@@ -40,6 +39,11 @@ export function readable(value: unknown): unknown {
   );
 }
 
+export function readableFacts<T extends { occurredAt: string; data: unknown }>(record: T, today: string) {
+  const facts = withDateFacts(record, today);
+  return { ...facts, data: readable(facts.data) };
+}
+
 export function keepSynopsisLine(line: string): boolean {
   return !ABSENCE.test(line) && !/^[a-z]+[A-Z]\w*\s*:/.test(line);
 }
@@ -53,26 +57,16 @@ export class SynopsisAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async run(input: SynopsisInput): Promise<string[]> {
-    const system = interpolate(loadPrompt(new URL('./patient-synopsis.md', import.meta.url)), {
-      petName: input.petName,
-      description: describePet(input),
-      today: input.today,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify(
-            input.records.map((record) => {
-              const facts = withDateFacts(record, input.today);
-              return { ...facts, data: readable(facts.data) };
-            }),
-          ),
-        },
-      ],
-    });
-    const lines = toPlainText(completion.text)
+    const text = await completeText(
+      this.provider,
+      {
+        prompt: new URL('./patient-synopsis.md', import.meta.url),
+        vars: { petName: input.petName, description: describePet(input), today: input.today },
+        message: JSON.stringify(input.records.map((record) => readableFacts(record, input.today))),
+      },
+      'synopsis',
+    );
+    const lines = text
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)

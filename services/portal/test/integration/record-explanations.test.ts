@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
+import { RecordingProvider } from '../fakes/recording-provider.js';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FakeProvider } from '../../src/common/ai/providers/fake.provider.js';
 import * as schema from '../../src/db/schema/index.js';
 import { buildTestApp } from '../helpers/app.js';
 import { authHeader } from '../helpers/auth.js';
@@ -9,10 +9,10 @@ import { manifest, seedAll, seedClinic, seedPet } from '../helpers/seed.js';
 
 describe('record explanations API', () => {
   let app: FastifyInstance;
-  let provider: FakeProvider;
+  let provider: RecordingProvider;
 
   beforeAll(async () => {
-    provider = new FakeProvider();
+    provider = new RecordingProvider();
     app = await buildTestApp({ provider });
   });
   afterAll(async () => {

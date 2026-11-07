@@ -1,12 +1,9 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { UpstreamError } from '../../../common/http/errors.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { withDateFacts } from '../../../common/ai/record-facts.js';
-import { parseJson } from '../../../common/ai/json.js';
-import { readable } from './synopsis.agent.js';
+import { readableFacts } from './synopsis.agent.js';
 
 export type VisitPrepRecord = { kind: string; occurredAt: string; data: unknown };
 export type VisitPrepInput = {
@@ -50,35 +47,27 @@ export class VisitPrepAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async run(input: VisitPrepInput): Promise<string[]> {
-    const system = interpolate(loadPrompt(new URL('./visit-prep.md', import.meta.url)), {
-      petName: input.petName,
-      description: describePet(input),
-      today: input.today,
-      reason: input.reason,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify({
-            reason: input.reason,
-            species: input.species,
-            firstVisit: input.firstVisit,
-            records: input.records.map((record) => {
-              const facts = withDateFacts(record, input.today);
-              return { ...facts, data: readable(facts.data) };
-            }),
-          }),
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./visit-prep.md', import.meta.url),
+        vars: {
+          petName: input.petName,
+          description: describePet(input),
+          today: input.today,
+          reason: input.reason,
         },
-      ],
-      json: ModelVisitPrep,
-      maxTokens: VISIT_PREP_MAX_TOKENS,
-      timeoutMs: VISIT_PREP_TIMEOUT_MS,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(ModelVisitPrep, raw))
-      throw new UpstreamError('The model returned preparation notes in an unexpected shape');
+        message: JSON.stringify({
+          reason: input.reason,
+          species: input.species,
+          firstVisit: input.firstVisit,
+          records: input.records.map((record) => readableFacts(record, input.today)),
+        }),
+        maxTokens: VISIT_PREP_MAX_TOKENS,
+        timeoutMs: VISIT_PREP_TIMEOUT_MS,
+      },
+      { schema: ModelVisitPrep, what: 'preparation notes' },
+    );
     const lines = prepLines(raw);
     if (lines.length === 0) throw new UpstreamError('The model returned no preparation notes');
     return lines;

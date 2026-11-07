@@ -8,7 +8,7 @@ import { FakePetsRepository } from '../../../test/fakes/pets.repository.js';
 import { FakeRecordExplanationsRepository } from '../../../test/fakes/record-explanations.repository.js';
 import { FakeRecordsRepository } from '../../../test/fakes/records.repository.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import { AppointmentsService } from '../appointments/appointments.service.js';
 import { ClinicsService } from '../clinics/clinics.service.js';
 import { RecordsService } from '../records/records.service.js';
@@ -53,7 +53,7 @@ describe('notification emission', () => {
       owners,
       records,
       notifications.service,
-      new FakeProvider(),
+      new RecordingProvider(),
       clock,
     );
     recordsService = new RecordsService(
@@ -62,7 +62,7 @@ describe('notification emission', () => {
       owners,
       new FakeRecordExplanationsRepository(),
       notifications.service,
-      new FakeProvider(),
+      new RecordingProvider(),
       clock,
     );
     clinicsService = new ClinicsService(

@@ -4,7 +4,7 @@ import { FakeAppointmentsRepository } from '../../../test/fakes/appointments.rep
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
 import { FakeClock } from '../../../test/fakes/clock.js';
 import { groundedItems } from './agents/briefing.agent.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import type { InvoiceSource, RevenueFacts } from '../../common/clients/billing-client.js';
 import { ForbiddenError, NotFoundError } from '../../common/http/errors.js';
 import type { ClinicInsightsSource } from '../../common/clients/insights-client.js';
@@ -50,7 +50,7 @@ describe('BriefingService', () => {
 
   function service(
     source: InvoiceSource,
-    provider = new FakeProvider(),
+    provider = new RecordingProvider(),
     clinicInsights = insights,
     log = recordingLogger(),
   ) {
@@ -86,7 +86,7 @@ describe('BriefingService', () => {
   });
 
   it('writes a grounded briefing with the model, caches a complete one for the day, and refreshes on request', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const steady: InvoiceSource = {
       recentForPet: async () => [],
       summary: async () => ({ currency: 'EUR', issuedCents: 100, outstandingCents: 0, drafts: 0 }),
@@ -109,7 +109,7 @@ describe('BriefingService', () => {
   });
 
   it('does not keep a briefing built while a service was unreachable', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const briefings = service(invoices(null, null), provider);
     await briefings.forClinic(admin, clinicId);
     await briefings.forClinic(admin, clinicId);
@@ -117,19 +117,19 @@ describe('BriefingService', () => {
   });
 
   it('falls back to rules when the model fails and says so when there is no data', async () => {
-    const broken = new FakeProvider();
+    const broken = new RecordingProvider();
     broken.complete = async () => ({ text: 'not json', usage: { inputTokens: 1, outputTokens: 1 } });
     const log = recordingLogger();
     const ruled = await service(invoices(null, null), broken, insights, log).forClinic(admin, clinicId);
     expect(ruled.writtenBy).toBe('rules');
     expect(log.warnings.map((warning) => warning.message)).toEqual(['briefing fell back to rules']);
     expect(ruled.items[0]?.tone).toBe('bad');
-    const nothing = await service(invoices(null, null), new FakeProvider(), {
+    const nothing = await service(invoices(null, null), new RecordingProvider(), {
       retention: async () => null,
       weeklyFindings: async () => null,
     }).forClinic(admin, clinicId);
     expect(nothing).toMatchObject({ headline: 'Not enough data for a briefing yet.', items: [] });
-    const newClinic = await service(invoices(null, null), new FakeProvider(), {
+    const newClinic = await service(invoices(null, null), new RecordingProvider(), {
       retention: async () => ({ activeClients: 0, lapsedClients: 0, lapsedRate: null }),
       weeklyFindings: async () => [],
     }).forClinic(admin, clinicId);

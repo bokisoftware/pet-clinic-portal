@@ -1,4 +1,5 @@
 import { recordingLogger } from '../../../test/fakes/logger.js';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeAppointmentsRepository } from '../../../test/fakes/appointments.repository.js';
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
@@ -9,7 +10,6 @@ import { FakePetsRepository } from '../../../test/fakes/pets.repository.js';
 import { FakeRecordsRepository } from '../../../test/fakes/records.repository.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import type { Actor } from '../../common/auth/actor.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { HOUR_MS } from '../../common/time.js';
 import { AppointmentsService, formatVisitDate, recordsOfVisit } from './appointments.service.js';
@@ -55,7 +55,7 @@ describe('AppointmentsService', () => {
       owners,
       records,
       notifications.service,
-      new FakeProvider(),
+      new RecordingProvider(),
       clock,
     );
     clinicA = (
@@ -221,7 +221,7 @@ describe('AppointmentsService', () => {
 
     it('a triage failure never blocks the booking: urgency stays null and the reason is logged', async () => {
       const log = recordingLogger();
-      const failing = new FakeProvider();
+      const failing = new RecordingProvider();
       failing.complete = async () => {
         throw new Error('provider down');
       };
@@ -258,7 +258,7 @@ describe('AppointmentsService', () => {
 
   describe('history summary', () => {
     it('does not ask the model about a pet with no records, and caches a summary for the day', async () => {
-      const provider = new FakeProvider();
+      const provider = new RecordingProvider();
       const summarising = new AppointmentsService(
         appointments,
         pets,
@@ -466,11 +466,11 @@ describe('AppointmentsService', () => {
   });
 
   describe('home-care instructions', () => {
-    let provider: FakeProvider;
+    let provider: RecordingProvider;
     let completedId: string;
 
     beforeEach(async () => {
-      provider = new FakeProvider();
+      provider = new RecordingProvider();
       service = new AppointmentsService(
         appointments,
         pets,
@@ -555,10 +555,10 @@ describe('AppointmentsService', () => {
   });
 
   describe('preparation notes', () => {
-    let provider: FakeProvider;
+    let provider: RecordingProvider;
 
     beforeEach(() => {
-      provider = new FakeProvider();
+      provider = new RecordingProvider();
       service = new AppointmentsService(
         appointments,
         pets,

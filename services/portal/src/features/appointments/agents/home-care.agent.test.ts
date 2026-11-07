@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
 import {
   HOME_CARE_MAX_CHARS,
   HomeCareAgent,
@@ -37,8 +37,8 @@ const input: HomeCareInput = {
   ],
 };
 
-function scripted(json: unknown): FakeProvider {
-  const provider = new FakeProvider();
+function scripted(json: unknown): RecordingProvider {
+  const provider = new RecordingProvider();
   provider.complete = async (request) => {
     provider.requests.push(request);
     return { text: JSON.stringify(json), json, usage: { inputTokens: 1, outputTokens: 1 } };
@@ -48,7 +48,7 @@ function scripted(json: unknown): FakeProvider {
 
 describe('HomeCareAgent', () => {
   it('describes the pet and the visit, and hands the model readable records with their dates', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const text = await new HomeCareAgent(provider).draft(input);
     const request = provider.requests[0]!;
     expect(request.system).toContain('Max, a 7-year-old dog');

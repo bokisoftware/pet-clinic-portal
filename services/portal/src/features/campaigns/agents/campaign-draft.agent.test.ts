@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
 import {
   CampaignDraftAgent,
   cleanAudience,
@@ -25,8 +25,8 @@ const input: CampaignDraftInput<'dog' | 'cat' | 'rabbit'> = {
   audience: options,
 };
 
-function scripted(json: unknown): FakeProvider {
-  const provider = new FakeProvider();
+function scripted(json: unknown): RecordingProvider {
+  const provider = new RecordingProvider();
   provider.complete = async () => ({
     text: JSON.stringify(json),
     json,
@@ -37,7 +37,7 @@ function scripted(json: unknown): FakeProvider {
 
 describe('CampaignDraftAgent', () => {
   it('gives the model the clinic, the goal and the paths, and returns the scripted vaccination draft', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const draft = await new CampaignDraftAgent(provider).run(input);
     const request = provider.requests[0]!;
     expect(request.system).toContain('# agent: campaign-draft');
@@ -58,7 +58,7 @@ describe('CampaignDraftAgent', () => {
   });
 
   it('answers other goals with the pets page', async () => {
-    const draft = await new CampaignDraftAgent(new FakeProvider()).run({
+    const draft = await new CampaignDraftAgent(new RecordingProvider()).run({
       ...input,
       goal: 'summer newsletter',
     });
@@ -157,7 +157,7 @@ describe('CampaignDraftAgent', () => {
   });
 
   it('reads a JSON answer from the text when the provider gives no structured output', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const json = { name: 'N', subject: 'S', body: 'B', ctaLabel: 'C', ctaPath: paths[1]!.path };
     provider.complete = async () => ({
       text: JSON.stringify(json),

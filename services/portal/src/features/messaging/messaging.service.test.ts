@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
 import { FakeClock } from '../../../test/fakes/clock.js';
 import { FakeConversationsRepository } from '../../../test/fakes/conversations.repository.js';
@@ -10,7 +11,6 @@ import { FakePublisher } from '../../../test/fakes/publisher.js';
 import { FakeRecordsRepository } from '../../../test/fakes/records.repository.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import type { Actor } from '../../common/auth/actor.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
 import { NotFoundError } from '../../common/http/errors.js';
 import { MessagingService } from './messaging.service.js';
 
@@ -19,7 +19,7 @@ const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: nul
 describe('MessagingService', () => {
   let conversations: FakeConversationsRepository;
   let publisher: FakePublisher;
-  let provider: FakeProvider;
+  let provider: RecordingProvider;
   let log: ReturnType<typeof recordingLogger>;
   let service: MessagingService;
   let mia: Actor;
@@ -35,7 +35,7 @@ describe('MessagingService', () => {
     const records = new FakeRecordsRepository({ pets, owners, users });
     conversations = new FakeConversationsRepository({ owners, pets, users });
     publisher = new FakePublisher();
-    provider = new FakeProvider();
+    provider = new RecordingProvider();
     log = recordingLogger();
     const clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z'));
     const clinicA = (

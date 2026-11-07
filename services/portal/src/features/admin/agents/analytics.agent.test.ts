@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../../../common/ai/provider.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { AnalyticsAgent, MAX_TOOL_CALLS } from './analytics.agent.js';
 import type { AnalyticsSource } from './tools/analytics.tools.js';
 
@@ -14,7 +14,7 @@ const source: AnalyticsSource = {
 
 describe('AnalyticsAgent', () => {
   it('forces the chosen clinic onto every tool call and answers from the result', async () => {
-    const agent = new AnalyticsAgent(new FakeProvider(), source);
+    const agent = new AnalyticsAgent(new RecordingProvider(), source);
     const result = await agent.run({
       question: 'How many appointments?',
       today: '2026-10-30',
@@ -27,7 +27,7 @@ describe('AnalyticsAgent', () => {
   });
 
   it('sends the assistant tool call back before its result', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     await new AnalyticsAgent(provider, source).run({ question: 'How many?', today: '2026-10-30' });
     const second: Message[] = provider.requests[1]?.messages ?? [];
     expect(second.map((message) => message.role)).toEqual(['user', 'assistant', 'tool']);
@@ -36,7 +36,7 @@ describe('AnalyticsAgent', () => {
   });
 
   it('stops at the tool budget and asks for a final answer without tools', async () => {
-    const greedy = new FakeProvider();
+    const greedy = new RecordingProvider();
     const requests: { tools: boolean }[] = [];
     greedy.complete = async (request) => {
       requests.push({ tools: (request.tools ?? []).length > 0 });

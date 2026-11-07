@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FakeProvider } from '../../src/common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../fakes/recording-provider.js';
 import { runSeed } from '../../src/db/seed/index.js';
 import * as schema from '../../src/db/schema/index.js';
 import { buildTestApp } from '../helpers/app.js';
@@ -235,7 +235,7 @@ describe('campaign audience in a demo sandbox', () => {
 
   beforeAll(async () => {
     app = await buildTestApp();
-    await runSeed(app.deps.db, new FakeProvider());
+    await runSeed(app.deps.db, new RecordingProvider());
   });
   afterAll(async () => {
     await app.close();

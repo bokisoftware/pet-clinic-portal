@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
 import { MAX_PREP_LINES, prepLines, VisitPrepAgent, type VisitPrepInput } from './visit-prep.agent.js';
 
 const input: VisitPrepInput = {
@@ -15,8 +15,8 @@ const input: VisitPrepInput = {
   ],
 };
 
-function scripted(json: unknown): FakeProvider {
-  const provider = new FakeProvider();
+function scripted(json: unknown): RecordingProvider {
+  const provider = new RecordingProvider();
   provider.complete = async () => ({
     text: JSON.stringify(json),
     json,
@@ -27,7 +27,7 @@ function scripted(json: unknown): FakeProvider {
 
 describe('VisitPrepAgent', () => {
   it('tells the model the pet, the reason and computed due dates, and returns the scripted lines', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const lines = await new VisitPrepAgent(provider).run(input);
     const request = provider.requests[0]!;
     expect(request.system).toContain('Miso, a 3-year-old cat');

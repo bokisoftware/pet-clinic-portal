@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import { FakeAssistantConversationsRepository } from '../../../test/fakes/assistant-conversations.repository.js';
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
 import { FakeClock } from '../../../test/fakes/clock.js';
@@ -8,7 +9,7 @@ import { FakePetsRepository } from '../../../test/fakes/pets.repository.js';
 import { FakeRecordsRepository } from '../../../test/fakes/records.repository.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import type { Actor } from '../../common/auth/actor.js';
-import { fakeEmbedding, FakeProvider } from '../../common/ai/providers/fake.provider.js';
+import { fakeEmbedding } from '../../common/ai/providers/fake.provider.js';
 import { ForbiddenError, NotFoundError, RateLimitError } from '../../common/http/errors.js';
 import { DAY_MS } from '../../common/time.js';
 import { AssistantService, turnsOf } from './assistant.service.js';
@@ -22,7 +23,7 @@ describe('AssistantService', () => {
   let records: FakeRecordsRepository;
   let knowledge: FakeKnowledgeRepository;
   let clinics: FakeClinicsRepository;
-  let provider: FakeProvider;
+  let provider: RecordingProvider;
   let conversations: FakeAssistantConversationsRepository;
   let clock: FakeClock;
   let service: AssistantService;
@@ -41,7 +42,7 @@ describe('AssistantService', () => {
     records = new FakeRecordsRepository({ pets, owners, users });
     knowledge = new FakeKnowledgeRepository();
     clinics = new FakeClinicsRepository();
-    provider = new FakeProvider();
+    provider = new RecordingProvider();
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'));
     conversations = new FakeAssistantConversationsRepository();
     service = new AssistantService(

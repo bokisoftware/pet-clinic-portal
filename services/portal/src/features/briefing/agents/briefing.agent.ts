@@ -1,10 +1,8 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { UpstreamError } from '../../../common/http/errors.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { parseJson } from '../../../common/ai/json.js';
 import { TONES, type Tone } from '../../../common/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
@@ -40,23 +38,17 @@ export class BriefingAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async write(clinicName: string, facts: readonly BriefingFact[]): Promise<BriefingDraft> {
-    const completion = await this.provider.complete({
-      system: interpolate(loadPrompt(new URL('./admin-briefing.md', import.meta.url)), { clinicName }),
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify(
-            facts.map((fact) => ({ id: fact.id, label: fact.label, value: fact.value })),
-          ),
-        },
-      ],
-      json: ModelBriefing,
-      maxTokens: BRIEFING_MAX_TOKENS,
-      timeoutMs: BRIEFING_TIMEOUT_MS,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(ModelBriefing, raw))
-      throw new UpstreamError('The model returned a briefing in an unexpected shape');
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./admin-briefing.md', import.meta.url),
+        vars: { clinicName },
+        message: JSON.stringify(facts.map((fact) => ({ id: fact.id, label: fact.label, value: fact.value }))),
+        maxTokens: BRIEFING_MAX_TOKENS,
+        timeoutMs: BRIEFING_TIMEOUT_MS,
+      },
+      { schema: ModelBriefing, what: 'a briefing' },
+    );
     const items = groundedItems(raw, facts);
     const headline = toPlainText(raw.headline);
     if (!headline || items.length === 0)

@@ -1,10 +1,8 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { UpstreamError } from '../../../common/http/errors.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { parseJson } from '../../../common/ai/json.js';
 import { TONES, type Tone } from '../../../common/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
@@ -79,28 +77,17 @@ export class DashboardInsightsAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async analyse(request: InsightRequest): Promise<InsightDraft> {
-    const completion = await this.provider.complete({
-      system: interpolate(loadPrompt(new URL('./dashboard-insights.md', import.meta.url)), {
-        scope: request.scope,
-        period: request.periodLabel,
-      }),
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify({
-            scope: request.scope,
-            period: request.periodLabel,
-            figures: request.figures,
-          }),
-        },
-      ],
-      json: ModelInsights,
-      maxTokens: INSIGHTS_MAX_TOKENS,
-      timeoutMs: INSIGHTS_TIMEOUT_MS,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(ModelInsights, raw))
-      throw new UpstreamError('The model returned an analysis in an unexpected shape');
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./dashboard-insights.md', import.meta.url),
+        vars: { scope: request.scope, period: request.periodLabel },
+        message: JSON.stringify({ scope: request.scope, period: request.periodLabel, figures: request.figures }),
+        maxTokens: INSIGHTS_MAX_TOKENS,
+        timeoutMs: INSIGHTS_TIMEOUT_MS,
+      },
+      { schema: ModelInsights, what: 'an analysis' },
+    );
     const findings = groundedFindings(raw, request.figures, request.periodLabel);
     if (findings.length === 0)
       throw new UpstreamError('The model returned an analysis without grounded findings');

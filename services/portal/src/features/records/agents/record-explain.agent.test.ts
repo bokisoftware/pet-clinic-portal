@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { RecordExplainAgent } from './record-explain.agent.js';
 
 const pet = { name: 'Max', species: 'dog', ageYears: 7 };
@@ -12,7 +12,7 @@ const lab = {
 
 describe('RecordExplainAgent', () => {
   it('names the pet in the prompt, sends the record and returns the explanation text', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const text = await new RecordExplainAgent(provider).explain(lab, pet);
     expect(text).toContain('ALT');
     expect(text).not.toContain('ask your vet');
@@ -24,7 +24,7 @@ describe('RecordExplainAgent', () => {
   });
 
   it('leaves the age out when it is unknown and accepts the answer from text', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => ({
       text: '{"text":"# Plain\\n\\nThe test looks at the liver."}',
       usage: { inputTokens: 1, outputTokens: 1 },
@@ -34,7 +34,7 @@ describe('RecordExplainAgent', () => {
   });
 
   it('rejects an unexpected shape and an empty text', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => ({ text: '{"answer":"x"}', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(new RecordExplainAgent(provider).explain(lab, pet)).rejects.toBeInstanceOf(UpstreamError);
     provider.complete = async () => ({

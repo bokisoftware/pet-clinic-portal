@@ -8,7 +8,7 @@ import { FakeOwnersRepository } from '../../../test/fakes/owners.repository.js';
 import { FakePetsRepository } from '../../../test/fakes/pets.repository.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import { EMBEDDING_DIMENSIONS } from '../../common/ai/provider.js';
-import { FakeProvider } from '../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import { NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { AdminService } from './admin.service.js';
 
@@ -33,7 +33,7 @@ describe('AdminService knowledge', () => {
       new FakeAppointmentsRepository(),
       new FakePetsRepository(owners, users),
       knowledge,
-      new FakeProvider(),
+      new RecordingProvider(),
       new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
     );
     clinicId = (
@@ -55,7 +55,7 @@ describe('AdminService knowledge', () => {
   });
 
   it('saves the article without chunks when the embedding model is down', async () => {
-    const down = new FakeProvider();
+    const down = new RecordingProvider();
     down.embed = async () => Promise.reject(new Error('embedding server down'));
     const log = recordingLogger();
     const offline = new AdminService(

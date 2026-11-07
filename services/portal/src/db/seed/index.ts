@@ -221,7 +221,7 @@ async function main(config: Config): Promise<void> {
   }
   const { db, close } = createDb(config.databaseUrl);
   try {
-    const result = await runSeed(db, createProvider(config.ai));
+    const result = await runSeed(db, createProvider(config.ai, {}));
     log.info(result, 'seed complete');
   } finally {
     await close();

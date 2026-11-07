@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
 import { RecordsAgent } from './records.agent.js';
 
 const pet = { name: 'Max', species: 'dog' };
 const today = '2026-10-30';
 
-function scripted(json: unknown): FakeProvider {
-  const provider = new FakeProvider();
+function scripted(json: unknown): RecordingProvider {
+  const provider = new RecordingProvider();
   provider.complete = async () => ({
     text: JSON.stringify(json),
     json,
@@ -18,7 +18,7 @@ function scripted(json: unknown): FakeProvider {
 
 describe('RecordsAgent', () => {
   it('refine: tells the model the pet, the age and the format, and strips Markdown from the answer', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async (request) => {
       provider.requests.push(request);
       return { text: '**S:** Bright\n- O: NSF', usage: { inputTokens: 1, outputTokens: 1 } };
@@ -27,7 +27,7 @@ describe('RecordsAgent', () => {
     expect(refined).toBe('S: Bright\nO: NSF');
     expect(provider.requests[0]!.system).toContain('Max, a dog, 7 years old');
     expect(provider.requests[0]!.system).toContain('SOAP form');
-    const prose = new FakeProvider();
+    const prose = new RecordingProvider();
     await new RecordsAgent(prose).refine('bar', { ...pet, ageYears: null }, 'prose');
     expect(prose.requests[0]!.system).toContain(
       'Max, a dog. Rewrite them as a clean clinical note in short paragraphs',
@@ -35,7 +35,7 @@ describe('RecordsAgent', () => {
   });
 
   it('refine: an empty answer is an upstream error', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => ({ text: '  ', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(
       new RecordsAgent(provider).refine('bar', { ...pet, ageYears: 1 }, 'prose'),
@@ -43,7 +43,7 @@ describe('RecordsAgent', () => {
   });
 
   it('structure: sends today and the raw notes, and returns a draft', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const draft = await new RecordsAgent(provider).structure(
       'Mild otitis externa, left ear\nDrops twice daily for a week',
       pet,
@@ -94,12 +94,12 @@ describe('RecordsAgent', () => {
   });
 
   it('summarize: returns the owner-facing paragraph; empty output is an UpstreamError', async () => {
-    const text = await new RecordsAgent(new FakeProvider()).summarize(
+    const text = await new RecordsAgent(new RecordingProvider()).summarize(
       { diagnosis: 'Mild otitis externa', medications: [] },
       pet,
     );
     expect(text).toContain('Max was seen today');
-    const empty = new FakeProvider();
+    const empty = new RecordingProvider();
     empty.complete = async () => ({ text: '   ', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(
       new RecordsAgent(empty).summarize({ diagnosis: 'x', medications: [] }, pet),

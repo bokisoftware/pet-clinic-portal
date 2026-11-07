@@ -17,11 +17,8 @@ export class BudgetedProvider implements ModelProvider {
     private readonly context: () => RequestContext | undefined,
   ) {
     if (real.rerankMinScore !== undefined) this.rerankMinScore = real.rerankMinScore;
-    if (real.rerank)
-      this.rerank = async (query, documents) => {
-        const provider = await this.pick();
-        return provider.rerank ? provider.rerank(query, documents) : documents.map(() => 0);
-      };
+    const rerank = real.rerank?.bind(real);
+    if (rerank) this.rerank = rerank;
   }
 
   get name(): ModelProvider['name'] {
@@ -36,8 +33,8 @@ export class BudgetedProvider implements ModelProvider {
     return (await this.pick()).complete(request);
   }
 
-  async embed(texts: string[], purpose: EmbedPurpose): Promise<number[][]> {
-    return (await this.pick()).embed(texts, purpose);
+  embed(texts: string[], purpose: EmbedPurpose): Promise<number[][]> {
+    return this.real.embed(texts, purpose);
   }
 
   private async pick(): Promise<ModelProvider> {

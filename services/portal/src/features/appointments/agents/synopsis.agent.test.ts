@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
 import { keepSynopsisLine, MAX_SYNOPSIS_LINES, readable, SynopsisAgent } from './synopsis.agent.js';
 
 const input = {
@@ -19,8 +19,8 @@ const input = {
   ],
 };
 
-function scripted(text: string): FakeProvider {
-  const provider = new FakeProvider();
+function scripted(text: string): RecordingProvider {
+  const provider = new RecordingProvider();
   provider.complete = async (request) => {
     provider.requests.push(request);
     return { text, usage: { inputTokens: 1, outputTokens: 1 } };

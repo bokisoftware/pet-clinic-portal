@@ -1,13 +1,10 @@
 import { Type } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import type { InvoiceFact } from '../../../common/clients/billing-client.js';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { Message, ModelProvider } from '../../../common/ai/provider.js';
 import { describeAgo, withDateFacts } from '../../../common/ai/record-facts.js';
 import type { KnowledgeHit, RecordContext } from '../../../common/ai/retrieval.js';
-import { parseJson } from '../../../common/ai/json.js';
 import { URGENCIES, type Urgency } from '../../../common/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
@@ -47,12 +44,6 @@ export class AssistantAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async run(input: AssistantInput): Promise<AssistantAnswer> {
-    const system = interpolate(loadPrompt(new URL('./assistant.md', import.meta.url)), {
-      clinicName: input.clinicName,
-      petName: input.petName,
-      species: input.species,
-      today: input.today,
-    });
     const history: Message[] = input.history.slice(-MAX_HISTORY_TURNS).flatMap((turn): Message[] => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer },
@@ -84,14 +75,21 @@ export class AssistantAgent {
         paid: invoice.paidAt ? describeAgo(invoice.paidAt.slice(0, 10), input.today) : null,
       })),
     };
-    const completion = await this.provider.complete({
-      system,
-      messages: [...history, { role: 'user', content: JSON.stringify(context) }],
-      json: AssistantOutput,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(AssistantOutput, raw))
-      throw new UpstreamError('The assistant returned an unexpected answer shape');
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./assistant.md', import.meta.url),
+        vars: {
+          clinicName: input.clinicName,
+          petName: input.petName,
+          species: input.species,
+          today: input.today,
+        },
+        history,
+        message: JSON.stringify(context),
+      },
+      { schema: AssistantOutput, what: 'an answer' },
+    );
     const knownIds = new Set([
       ...input.chunks.map((chunk) => chunk.articleId),
       ...input.records.map((record) => record.id),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { AssistantAgent } from './assistant.agent.js';
 
 const base = {
@@ -16,7 +16,7 @@ const base = {
 
 describe('AssistantAgent', () => {
   it("gives the model the pet's invoices with plain dates and never lets it cite them", async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     await new AssistantAgent(provider).run({
       ...base,
       question: 'Did I pay for the last visit?',
@@ -38,7 +38,7 @@ describe('AssistantAgent', () => {
   });
 
   it('sends the clinic, pet, date and JSON context, and keeps citations it was given', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const result = await new AssistantAgent(provider).run({
       ...base,
       question: 'Can I book a check?',
@@ -62,7 +62,7 @@ describe('AssistantAgent', () => {
   });
 
   it('replays the last turns as a conversation before the new question', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const history = Array.from({ length: 6 }, (_, turn) => ({ question: `q${turn}`, answer: `a${turn}` }));
     await new AssistantAgent(provider).run({ ...base, question: 'and the dose?', history });
     const roles = provider.requests[0]!.messages.map((message) => message.role);
@@ -81,7 +81,7 @@ describe('AssistantAgent', () => {
   });
 
   it('drops citations to sources it was not given', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => ({
       text: JSON.stringify({ answer: 'Yes.', citations: [{ articleId: 'made-up' }], suggestBooking: false }),
       usage: { inputTokens: 1, outputTokens: 1 },
@@ -91,7 +91,7 @@ describe('AssistantAgent', () => {
   });
 
   it('rejects an answer that does not match the schema', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => ({ text: '{"nope":true}', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(new AssistantAgent(provider).run({ ...base, question: 'q' })).rejects.toBeInstanceOf(
       UpstreamError,

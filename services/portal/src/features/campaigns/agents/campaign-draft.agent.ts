@@ -1,10 +1,9 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { UpstreamError } from '../../../common/http/errors.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
+import { isRecord } from '../../../common/ai/json.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { parseJson } from '../../../common/ai/json.js';
 
 export type CampaignPath = { label: string; path: string };
 
@@ -79,10 +78,6 @@ function paragraphs(text: string): string {
     .trim();
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 export function cleanAudience<S extends string>(raw: unknown, options: AudienceOptions<S>): DraftAudience<S> {
   const audience: DraftAudience<S> = {};
   if (!isRecord(raw)) return audience;
@@ -125,24 +120,17 @@ export class CampaignDraftAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async run<S extends string>(input: CampaignDraftInput<S>): Promise<CampaignDraft<S>> {
-    const system = interpolate(loadPrompt(new URL('./campaign-draft.md', import.meta.url)), {
-      clinicName: input.clinicName,
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify({ goal: input.goal, paths: input.paths, audience: input.audience }),
-        },
-      ],
-      json: ModelCampaignDraftShape,
-      maxTokens: CAMPAIGN_DRAFT_MAX_TOKENS,
-      timeoutMs: CAMPAIGN_DRAFT_TIMEOUT_MS,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(ModelCampaignDraft, raw))
-      throw new UpstreamError('The model returned a campaign draft in an unexpected shape');
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./campaign-draft.md', import.meta.url),
+        vars: { clinicName: input.clinicName },
+        message: JSON.stringify({ goal: input.goal, paths: input.paths, audience: input.audience }),
+        maxTokens: CAMPAIGN_DRAFT_MAX_TOKENS,
+        timeoutMs: CAMPAIGN_DRAFT_TIMEOUT_MS,
+      },
+      { schema: ModelCampaignDraft, sent: ModelCampaignDraftShape, what: 'a campaign draft' },
+    );
     const draft = cleanDraft(raw, input.paths, input.audience);
     if (!draft.name || !draft.subject || !draft.body || !draft.ctaLabel || !draft.ctaPath)
       throw new UpstreamError('The model returned an incomplete campaign draft');

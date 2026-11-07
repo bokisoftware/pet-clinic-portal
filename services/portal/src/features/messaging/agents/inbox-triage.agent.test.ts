@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import { InboxTriageAgent, type InboxTriageInput } from './inbox-triage.agent.js';
 
 const input: InboxTriageInput = {
@@ -14,14 +14,14 @@ const input: InboxTriageInput = {
 
 describe('InboxTriageAgent', () => {
   it('reads urgency, reason and action from the last owner message with the fake provider', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const result = await new InboxTriageAgent(provider).run(input);
     expect(result).toEqual({ urgency: 'soon', reason: expect.any(String), suggestedAction: 'book' });
     expect(provider.requests[0]?.system).toContain('Species: dog. Age: 7 years.');
     const sent = JSON.parse(provider.requests[0]!.messages[0]!.content) as { conversation: unknown[] };
     expect(sent.conversation).toHaveLength(3);
     expect(
-      await new InboxTriageAgent(new FakeProvider()).run({
+      await new InboxTriageAgent(new RecordingProvider()).run({
         ...input,
         pet: null,
         messages: [{ from: 'owner', at: '2026-10-03T10:00:00Z', body: 'He cannot breathe properly' }],
@@ -30,7 +30,7 @@ describe('InboxTriageAgent', () => {
   });
 
   it('clips a long reason to 120 characters and rejects an unexpected shape', async () => {
-    const long = new FakeProvider();
+    const long = new RecordingProvider();
     long.complete = async () => ({
       text: JSON.stringify({ urgency: 'routine', reason: 'x'.repeat(200), suggestedAction: 'reply' }),
       usage: { inputTokens: 1, outputTokens: 1 },
@@ -38,7 +38,7 @@ describe('InboxTriageAgent', () => {
     const result = await new InboxTriageAgent(long).run(input);
     expect(result.reason).toHaveLength(120);
     expect(result.reason.endsWith('…')).toBe(true);
-    const odd = new FakeProvider();
+    const odd = new RecordingProvider();
     odd.complete = async () => ({
       text: JSON.stringify({ urgency: 'maybe', reason: 'x', suggestedAction: 'reply' }),
       usage: { inputTokens: 1, outputTokens: 1 },

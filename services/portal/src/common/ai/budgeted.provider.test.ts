@@ -20,14 +20,14 @@ function budget(allowed: boolean): AiBudget {
 }
 
 describe('BudgetedProvider', () => {
-  it('uses the real provider and spends the budget while it lasts', async () => {
+  it('uses the real provider for answers and spends the budget while it lasts', async () => {
     const real = provider('real', true);
     const limits = budget(true);
     const context: RequestContext = { demoSessionId: 's', ipGroup: 'g', aiFallback: false };
     const wrapped = new BudgetedProvider(real, provider('fake', false), limits, () => context);
     expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('real');
     expect(await wrapped.rerank?.('q', ['a'])).toEqual([5]);
-    expect(limits.spend).toHaveBeenCalledTimes(2);
+    expect(limits.spend).toHaveBeenCalledTimes(1);
     expect(context.aiFallback).toBe(false);
     expect(wrapped.name).toBe('openrouter');
     expect(wrapped.retrievalMaxDistance).toBe(0.65);
@@ -38,14 +38,20 @@ describe('BudgetedProvider', () => {
     const context: RequestContext = { demoSessionId: 's', ipGroup: 'g', aiFallback: false };
     const wrapped = new BudgetedProvider(
       provider('real', true),
-      provider('fake', false),
+      provider('fallback', false),
       budget(false),
       () => context,
     );
-    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('fake');
-    expect(await wrapped.embed(['x'], 'query')).toEqual([[4]]);
-    expect(await wrapped.rerank?.('q', ['a', 'b'])).toEqual([0, 0]);
+    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('fallback');
     expect(context.aiFallback).toBe(true);
+  });
+
+  it('searches the stored knowledge with the model that embedded it, whatever the budget', async () => {
+    const limits = budget(false);
+    const wrapped = new BudgetedProvider(provider('real', true), provider('fallback', false), limits, () => undefined);
+    expect(await wrapped.embed(['x'], 'query')).toEqual([[4]]);
+    expect(await wrapped.rerank?.('q', ['a', 'b'])).toEqual([5, 5]);
+    expect(limits.allow).not.toHaveBeenCalled();
   });
 
   it('has no reranker when the real provider has none', () => {

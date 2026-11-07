@@ -1,4 +1,4 @@
-import { FakeProvider } from '../../src/common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../fakes/recording-provider.js';
 import type { Db } from '../../src/db/connection.js';
 import { runSeed } from '../../src/db/seed/index.js';
 import { loadManifest, must, type Manifest } from '../../src/db/seed/manifest.js';
@@ -17,5 +17,5 @@ export const seedPet = (key: string) => must(manifest().pets, key, 'pets');
 export const seedPassword = () => manifest().password;
 
 export async function seedAll(db: Db, now = new Date()): Promise<void> {
-  await runSeed(db, new FakeProvider(), now, { bulk: false });
+  await runSeed(db, new RecordingProvider(), now, { bulk: false });
 }

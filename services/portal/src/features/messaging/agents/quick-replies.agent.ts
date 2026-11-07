@@ -1,8 +1,6 @@
 import { Type } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
-import { interpolate, loadPrompt } from '../../../common/ai/prompt.js';
+import { completeJson } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { parseJson } from '../../../common/ai/json.js';
 
 export const QUICK_REPLIES_MAX = 3;
 export const QUICK_REPLY_CHARS = 80;
@@ -28,6 +26,7 @@ const RULES = {
 };
 
 export const QUICK_REPLIES_TIMEOUT_MS = 15_000;
+const QUICK_REPLIES_MAX_TOKENS = 300;
 
 export class QuickRepliesAgent {
   constructor(
@@ -36,30 +35,22 @@ export class QuickRepliesAgent {
   ) {}
 
   async run(input: QuickRepliesInput): Promise<string[]> {
-    const system = interpolate(loadPrompt(new URL('./quick-replies.md', import.meta.url)), {
-      viewer: VIEWER[input.viewer],
-      rules: RULES[input.viewer],
-    });
-    const completion = await this.provider.complete({
-      system,
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify({
-            replyingAs: input.viewer,
-            pet: input.pet,
-            records: input.records,
-            conversation: input.messages,
-          }),
-        },
-      ],
-      json: QuickRepliesOutput,
-      maxTokens: 300,
-      timeoutMs: this.timeoutMs,
-    });
-    const raw: unknown = completion.json ?? parseJson(completion.text);
-    if (!Value.Check(QuickRepliesOutput, raw))
-      throw new Error('quick replies did not match the expected shape');
+    const raw = await completeJson(
+      this.provider,
+      {
+        prompt: new URL('./quick-replies.md', import.meta.url),
+        vars: { viewer: VIEWER[input.viewer], rules: RULES[input.viewer] },
+        message: JSON.stringify({
+          replyingAs: input.viewer,
+          pet: input.pet,
+          records: input.records,
+          conversation: input.messages,
+        }),
+        maxTokens: QUICK_REPLIES_MAX_TOKENS,
+        timeoutMs: this.timeoutMs,
+      },
+      { schema: QuickRepliesOutput, what: 'quick replies' },
+    );
     const seen = new Set<string>();
     const suggestions: string[] = [];
     for (const item of raw.suggestions) {

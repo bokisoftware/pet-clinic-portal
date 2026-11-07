@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeProvider } from '../../../common/ai/providers/fake.provider.js';
+import { RecordingProvider } from '../../../../test/fakes/recording-provider.js';
 import type { Completion } from '../../../common/ai/provider.js';
 import {
   cleanFollowUps,
@@ -24,8 +24,8 @@ const figures: FigureFacts[] = [
   { id: 'busiest_times', label: 'Busiest weekdays and hours', facts: 'Busiest hour: 10:00 with 508 visits.' },
 ];
 
-function replying(json: unknown): FakeProvider {
-  const provider = new FakeProvider();
+function replying(json: unknown): RecordingProvider {
+  const provider = new RecordingProvider();
   provider.complete = async (): Promise<Completion> => ({
     text: JSON.stringify(json),
     usage: { inputTokens: 1, outputTokens: 1 },
@@ -119,7 +119,7 @@ describe('DashboardInsightsAgent', () => {
   });
 
   it('sends the figures, not rows, and returns the grounded analysis from the fake model', async () => {
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     const draft = await new DashboardInsightsAgent(provider).analyse(request);
     expect(draft.findings.map((f) => f.figure)).toEqual(['appointments', 'no_show_rate', 'busiest_times']);
     expect(draft.followUps).toEqual(['Which vet saw the most appointments in the last 90 days?']);
@@ -144,7 +144,7 @@ describe('DashboardInsightsAgent', () => {
         }),
       ).analyse(request),
     ).rejects.toThrow('without grounded findings');
-    const provider = new FakeProvider();
+    const provider = new RecordingProvider();
     provider.complete = async () => ({ text: 'not json', usage: { inputTokens: 1, outputTokens: 1 } });
     await expect(new DashboardInsightsAgent(provider).analyse(request)).rejects.toThrow('unexpected shape');
   });
