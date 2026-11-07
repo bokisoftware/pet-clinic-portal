@@ -51,7 +51,7 @@
     }
   }
 
-  &.phone > .conversation-thread {
+  &.phone .conversation-thread {
     margin: -16px -16px -32px;
     height: calc(100dvh - var(--topbar-height) - var(--demo-banner-height, 0px));
   }

@@ -5,6 +5,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../../../lib/chartScale';
 import { useElementWidth } from '../../../../lib/useElementWidth';
+import { ValueAxis } from '../ValueAxis';
 import type { Props } from './LineChart.types';
 import { segments } from './LineChart.helpers';
 
@@ -32,14 +33,7 @@ export function LineChart({ points, formatValue, formatTick = formatValue, label
       <Box ref={ref} className="plot">
         {width > 0 && points.length > 0 && (
           <svg width={width} height={CHART_HEIGHT} role="img" aria-label={label}>
-            {ticks(max).map((tick) => (
-              <g key={tick}>
-                <line className="grid" x1={MARGIN.left} x2={width - MARGIN.right} y1={y(tick)} y2={y(tick)} />
-                <text className="tick" x={MARGIN.left - 6} y={y(tick)} dy="0.32em" textAnchor="end">
-                  {formatTick(tick)}
-                </text>
-              </g>
-            ))}
+            <ValueAxis values={ticks(max)} width={width} y={y} format={formatTick} />
             <line className="axis" x1={MARGIN.left} x2={width - MARGIN.right} y1={y(0)} y2={y(0)} />
             {segments(placed).map((segment) => (
               <path key={`${segment[0]?.x ?? 0}`} className="line" d={linePath(segment)} />

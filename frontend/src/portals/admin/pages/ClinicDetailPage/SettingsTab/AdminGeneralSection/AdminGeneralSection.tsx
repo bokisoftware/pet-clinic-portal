@@ -7,12 +7,13 @@ import TextField from '@mui/material/TextField';
 import { SettingsSection } from '../../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
 import { generalValuesOf, toGeneralInput } from './AdminGeneralSection.helpers';
+import { FormTextField } from '../../../../../../components/ui/FormTextField';
 import type { GeneralValues } from './AdminGeneralSection.types';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zUpdateClinicBody } from '../../../../../../api/generated/zod.gen';
-import type { Props, TextFieldName } from './AdminGeneralSection.types';
+import type { Props } from './AdminGeneralSection.types';
 import { TIME_ZONES } from './AdminGeneralSection.constants';
 
 export function AdminGeneralSection({ clinic }: Props) {
@@ -28,27 +29,10 @@ export function AdminGeneralSection({ clinic }: Props) {
     await update.mutateAsync({ path: { id: clinic.id }, body: toGeneralInput(values) });
   });
 
-  const text = (name: TextFieldName, label: string, testId: string) => (
-    <Controller
-      name={name}
-      control={form.control}
-      render={({ field, fieldState }) => (
-        <TextField
-          {...field}
-          label={label}
-          fullWidth
-          error={fieldState.invalid}
-          helperText={fieldState.error?.message}
-          slotProps={{ htmlInput: { 'data-testid': testId } }}
-        />
-      )}
-    />
-  );
-
   return (
     <SettingsSection id="general" title="General">
       <div className="admin-general-section">
-        {text('name', 'Name', 'clinic-name-input')}
+        <FormTextField control={form.control} name="name" label="Name" testId="clinic-name-input" />
         <Controller
           name="slug"
           control={form.control}
@@ -66,7 +50,7 @@ export function AdminGeneralSection({ clinic }: Props) {
             />
           )}
         />
-        {text('address', 'Address', 'clinic-address-input')}
+        <FormTextField control={form.control} name="address" label="Address" testId="clinic-address-input" />
         <Controller
           name="timezone"
           control={form.control}

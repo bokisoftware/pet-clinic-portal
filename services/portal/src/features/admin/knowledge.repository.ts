@@ -6,6 +6,7 @@ import {
   type KnowledgeArticle,
   type NewKnowledgeArticle,
 } from '../../db/schema/knowledge.js';
+import { firstRow } from '../../db/rows.js';
 
 export type ChunkInput = { index: number; content: string; embedding: number[] };
 export type ChunkHit = {
@@ -45,8 +46,10 @@ export class KnowledgeRepository implements KnowledgeRepo {
   }
 
   async create(row: NewKnowledgeArticle): Promise<KnowledgeArticle> {
-    const [created] = await this.db.insert(knowledgeArticles).values(row).returning();
-    if (!created) throw new Error('insert returned no row');
+    const created = firstRow(
+      await this.db.insert(knowledgeArticles).values(row).returning(),
+      'knowledge_articles',
+    );
     return created;
   }
 

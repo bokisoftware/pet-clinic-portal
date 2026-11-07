@@ -14,5 +14,3 @@ export type Props = {
   onClose: () => void;
   onCreated: (clinic: Clinic) => void;
 };
-
-export type TextFieldName = 'slug' | 'name' | 'address' | 'timezone';

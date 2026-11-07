@@ -53,7 +53,6 @@
 
   .summary {
     margin-top: 4px;
-    color: var(--mui-palette-text-secondary);
     max-width: 72ch;
   }
 

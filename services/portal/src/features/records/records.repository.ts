@@ -5,6 +5,7 @@ import { pets } from '../../db/schema/pets.js';
 import { recordRow, records, type NewRecord, type RecordRow } from '../../db/schema/records.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
+import { firstRow } from '../../db/rows.js';
 
 export type VaccinationDue = {
   recordId: string;
@@ -28,8 +29,7 @@ export class RecordsRepository implements RecordsRepo {
   constructor(private readonly db: Db) {}
 
   async create(row: NewRecord): Promise<RecordRow> {
-    const [created] = await this.db.insert(records).values(row).returning();
-    if (!created) throw new Error('insert returned no row');
+    const created = firstRow(await this.db.insert(records).values(row).returning(), 'records');
     return recordRow(created);
   }
 

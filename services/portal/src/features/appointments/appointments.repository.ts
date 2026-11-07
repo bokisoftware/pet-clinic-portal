@@ -13,6 +13,7 @@ import { pets } from '../../db/schema/pets.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
 import { OPEN_STATUSES } from '../../common/appointment-status.js';
+import { firstRow } from '../../db/rows.js';
 
 export type OpenAppointments = { startingFrom: Date; vetUserId?: string; petId?: string };
 export type Cancellation = { byUserId: string; reason: string };
@@ -123,8 +124,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
   }
 
   async create(row: NewAppointment): Promise<Appointment> {
-    const [created] = await this.db.insert(appointments).values(row).returning();
-    if (!created) throw new Error('insert returned no row');
+    const created = firstRow(await this.db.insert(appointments).values(row).returning(), 'appointments');
     return created;
   }
 

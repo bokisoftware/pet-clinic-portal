@@ -8,6 +8,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useNavigate } from 'react-router';
+import { FormTextField } from '../../components/ui/FormTextField';
 import type { SignUpClinicBody } from '../../api/generated';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
@@ -16,7 +17,6 @@ import { DemoCallout } from '../components/DemoCallout';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zSignUpClinicBody } from '../../api/generated/zod.gen';
-import type { TextFieldExtra } from './SignupPage.types';
 import { TIME_ZONES } from './SignupPage.constants';
 import { browserTimeZone, trimmed } from './SignupPage.helpers';
 import { PUBLIC } from '../../app/paths';
@@ -45,25 +45,6 @@ export function SignupPage() {
     }
   }
 
-  const text = (name: keyof SignUpClinicBody, label: string, extra: TextFieldExtra = {}) => (
-    <Controller
-      name={name}
-      control={form.control}
-      render={({ field, fieldState }) => (
-        <TextField
-          {...field}
-          label={label}
-          fullWidth
-          type={extra.type}
-          autoComplete={extra.autoComplete}
-          error={fieldState.invalid}
-          helperText={fieldState.error?.message}
-          slotProps={{ htmlInput: { 'data-testid': `signup-${name}-input` } }}
-        />
-      )}
-    />
-  );
-
   return (
     <PublicPage className="signup-page" testId="signup-page" width="sm">
       <Typography variant="h4" component="h1">
@@ -74,8 +55,19 @@ export function SignupPage() {
         <Typography variant="subtitle2" component="h2" className="group">
           Clinic
         </Typography>
-        {text('clinicName', 'Clinic name')}
-        {text('address', 'Address', { autoComplete: 'street-address' })}
+        <FormTextField
+          control={form.control}
+          name="clinicName"
+          label="Clinic name"
+          testId="signup-clinicName-input"
+        />
+        <FormTextField
+          control={form.control}
+          name="address"
+          label="Address"
+          testId="signup-address-input"
+          autoComplete="street-address"
+        />
         <Controller
           name="timezone"
           control={form.control}
@@ -92,9 +84,29 @@ export function SignupPage() {
         <Typography variant="subtitle2" component="h2" className="group">
           You
         </Typography>
-        {text('displayName', 'Your name', { autoComplete: 'name' })}
-        {text('email', 'Email', { type: 'email', autoComplete: 'email' })}
-        {text('password', 'Password', { type: 'password', autoComplete: 'new-password' })}
+        <FormTextField
+          control={form.control}
+          name="displayName"
+          label="Your name"
+          testId="signup-displayName-input"
+          autoComplete="name"
+        />
+        <FormTextField
+          control={form.control}
+          name="email"
+          label="Email"
+          testId="signup-email-input"
+          type="email"
+          autoComplete="email"
+        />
+        <FormTextField
+          control={form.control}
+          name="password"
+          label="Password"
+          testId="signup-password-input"
+          type="password"
+          autoComplete="new-password"
+        />
         {form.formState.errors.root && (
           <Alert severity="error" data-testid="signup-error">
             {form.formState.errors.root.message}

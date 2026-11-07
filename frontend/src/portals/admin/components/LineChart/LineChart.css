@@ -11,11 +11,6 @@
     overflow: visible;
   }
 
-  .grid {
-    stroke: var(--mui-palette-divider);
-    stroke-width: 1;
-  }
-
   .axis {
     stroke: var(--mui-palette-text-disabled);
     stroke-width: 1;

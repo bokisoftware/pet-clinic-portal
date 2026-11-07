@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Db } from '../../db/connection.js';
 import { users, type NewUser, type User } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
+import { firstRow } from '../../db/rows.js';
 
 export interface UsersRepo {
   findById(id: string): Promise<User | undefined>;
@@ -94,8 +95,7 @@ export class UsersRepository implements UsersRepo {
   }
 
   async create(row: NewUser): Promise<User> {
-    const [created] = await this.db.insert(users).values(row).returning();
-    if (!created) throw new Error('insert returned no row');
+    const created = firstRow(await this.db.insert(users).values(row).returning(), 'users');
     return created;
   }
 

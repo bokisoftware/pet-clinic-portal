@@ -9,7 +9,8 @@ import Typography from '@mui/material/Typography';
 import { createClinicMutation } from '../../../../api/generated/@tanstack/react-query.gen';
 import { FormSheet } from '../../../../components/ui/FormSheet';
 import { bodyResolver } from '../../../../lib/bodyResolver';
-import type { ClinicFormValues, Props, TextFieldName } from './ClinicFormDialog.types';
+import { FormTextField } from '../../../../components/ui/FormTextField';
+import type { ClinicFormValues, Props } from './ClinicFormDialog.types';
 import { DAYS, DAY_LABEL } from '../../../../lib/openingHours';
 import { CLINIC_FORM, NEW_CLINIC } from './ClinicFormDialog.constants';
 import { clinicField, showServerErrors, toClinicInput } from './ClinicFormDialog.helpers';
@@ -30,23 +31,6 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
     );
   }
 
-  const text = (name: TextFieldName, label: string, testId: string) => (
-    <Controller
-      name={name}
-      control={form.control}
-      render={({ field, fieldState }) => (
-        <TextField
-          {...field}
-          label={label}
-          fullWidth
-          error={fieldState.invalid}
-          helperText={fieldState.error?.message}
-          slotProps={{ htmlInput: { 'data-testid': testId } }}
-        />
-      )}
-    />
-  );
-
   return (
     <FormSheet
       className="clinic-form-dialog"
@@ -60,12 +44,17 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
       submitTestId="save-clinic-button"
       testId="clinic-form-dialog"
     >
-      {text('name', 'Name', 'clinic-name-input')}
+      <FormTextField control={form.control} name="name" label="Name" testId="clinic-name-input" />
       <div className="row">
-        {text('slug', 'Portal name', 'clinic-slug-input')}
-        {text('timezone', 'Time zone', 'clinic-timezone-input')}
+        <FormTextField control={form.control} name="slug" label="Portal name" testId="clinic-slug-input" />
+        <FormTextField
+          control={form.control}
+          name="timezone"
+          label="Time zone"
+          testId="clinic-timezone-input"
+        />
       </div>
-      {text('address', 'Address', 'clinic-address-input')}
+      <FormTextField control={form.control} name="address" label="Address" testId="clinic-address-input" />
       <Typography variant="subtitle2">Opening hours</Typography>
       <div className="hours">
         {DAYS.map((day) => (

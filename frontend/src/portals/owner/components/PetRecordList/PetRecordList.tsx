@@ -9,7 +9,8 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { formatDate } from '../../../../lib/format';
 import { RecordExplainPanel } from '../RecordExplainPanel';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
-import { describeRecord, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
+import { describeRecord, RECORD_KIND_LABEL } from '../../../../lib/records';
+import { RecordNotes } from '../../../../components/records/RecordNotes';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import type { Props } from './PetRecordList.types';
 
@@ -30,16 +31,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
             <Typography variant="body2" className="kind">
               {RECORD_KIND_LABEL[record.kind]} · {formatDate(record.occurredAt)}
             </Typography>
-            {recordDetails(record).map((line) => (
-              <Typography key={line} variant="body2" className="detail">
-                {line}
-              </Typography>
-            ))}
-            {record.summary && (
-              <Typography variant="body2" className="summary" data-testid="record-summary">
-                {record.summary}
-              </Typography>
-            )}
+            <RecordNotes record={record} />
             {record.explainable && !record.summary && explaining !== record.id && (
               <Button
                 size="small"

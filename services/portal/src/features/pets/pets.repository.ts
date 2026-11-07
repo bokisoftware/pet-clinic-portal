@@ -6,6 +6,7 @@ import { pets, type NewPet, type Pet } from '../../db/schema/pets.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
 import { portalActive } from '../clients/owners.repository.js';
+import { firstRow } from '../../db/rows.js';
 
 export type PatientRow = {
   pet: Pet;
@@ -40,8 +41,7 @@ export class PetsRepository implements PetsRepo {
   constructor(private readonly db: Db) {}
 
   async create(row: NewPet): Promise<Pet> {
-    const [created] = await this.db.insert(pets).values(row).returning();
-    if (!created) throw new Error('insert returned no row');
+    const created = firstRow(await this.db.insert(pets).values(row).returning(), 'pets');
     return created;
   }
 

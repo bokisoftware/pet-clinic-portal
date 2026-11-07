@@ -6,7 +6,6 @@ import EditIcon from '@mui/icons-material/EditOutlined';
 import { useNavigate, useParams } from 'react-router';
 import type { Conversation } from '../../../../api/generated';
 import { ConversationList } from '../../../../components/messaging/ConversationList';
-import { ConversationThread } from '../../../../components/messaging/ConversationThread';
 import { MessagingWorkspace } from '../../../../components/messaging/MessagingWorkspace';
 import { NewConversationSheet } from '../../../../components/messaging/NewConversationSheet';
 import { PageHeader } from '../../../../components/ui/PageHeader';
@@ -18,7 +17,7 @@ import {
   getClinicOptions,
   listConversationsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { useOpenConversation } from '../../../../lib/useOpenConversation';
+import { OpenConversation } from '../../../../components/messaging/OpenConversation';
 import { ownerPath } from '../../../../app/paths';
 import { useSheet } from '../../../../lib/useSheet';
 
@@ -32,7 +31,6 @@ export function MessagesPage() {
   });
   const pets = useQuery(listPetsOptions());
   const conversations = useQuery({ ...listConversationsOptions(), placeholderData: keepPreviousData });
-  const detail = useOpenConversation(selectedId);
   const writing = useSheet();
   const phone = usePhone();
   const clinicName = clinic.data?.name ?? 'Your clinic';
@@ -42,19 +40,14 @@ export function MessagesPage() {
 
   const thread =
     selectedId === undefined ? null : (
-      <QueryView query={detail} loading="Loading conversation" error="This conversation could not be loaded.">
-        {(opened) => (
-          <ConversationThread
-            key={opened.conversation.id}
-            detail={opened}
-            viewerIsClinic={false}
-            subtitle={counterpartOf(opened.conversation)}
-            back={phone ? { to: ownerPath.messages(clinicSlug), label: 'Messages' } : undefined}
-            canSendPhotos
-            canDraft={false}
-          />
-        )}
-      </QueryView>
+      <OpenConversation
+        conversationId={selectedId}
+        viewerIsClinic={false}
+        subtitleOf={(opened) => counterpartOf(opened.conversation)}
+        back={phone ? { to: ownerPath.messages(clinicSlug), label: 'Messages' } : undefined}
+        canSendPhotos
+        canDraft={false}
+      />
     );
 
   return (

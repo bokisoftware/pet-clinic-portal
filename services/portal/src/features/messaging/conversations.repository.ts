@@ -19,6 +19,7 @@ import { pets } from '../../db/schema/pets.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
 import type { UserRole } from '../../common/vocabulary.js';
+import { firstRow } from '../../db/rows.js';
 
 export type ConversationRow = {
   conversation: Conversation;
@@ -161,8 +162,10 @@ export class ConversationsRepository implements ConversationsRepo {
     first: Omit<NewMessage, 'conversationId'>,
   ): Promise<Conversation> {
     return this.db.transaction(async (tx) => {
-      const [created] = await tx.insert(conversations).values(conversation).returning();
-      if (!created) throw new Error('insert returned no row');
+      const created = firstRow(
+        await tx.insert(conversations).values(conversation).returning(),
+        'conversations',
+      );
       await tx.insert(messages).values({ ...first, conversationId: created.id });
       return created;
     });
@@ -170,8 +173,7 @@ export class ConversationsRepository implements ConversationsRepo {
 
   async addMessage(message: NewMessage, attachment?: NewAttachment): Promise<Message> {
     return this.db.transaction(async (tx) => {
-      const [created] = await tx.insert(messages).values(message).returning();
-      if (!created) throw new Error('insert returned no row');
+      const created = firstRow(await tx.insert(messages).values(message).returning(), 'messages');
       if (attachment)
         await tx.insert(messageAttachments).values({
           ...attachment,

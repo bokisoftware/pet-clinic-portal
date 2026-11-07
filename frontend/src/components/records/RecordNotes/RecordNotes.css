@@ -1,0 +1,7 @@
+.record-notes {
+  display: contents;
+
+  .summary {
+    color: var(--mui-palette-text-secondary);
+  }
+}

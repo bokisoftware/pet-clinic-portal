@@ -7,7 +7,6 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { type Conversation, type ListConversationsData } from '../../../../api/generated';
 import { ConversationList } from '../../../../components/messaging/ConversationList';
-import { ConversationThread } from '../../../../components/messaging/ConversationThread';
 import { MessagingWorkspace } from '../../../../components/messaging/MessagingWorkspace';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { toUuid } from '../../../../lib/ids';
@@ -15,7 +14,7 @@ import { ThreadActions } from './ThreadActions';
 import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listConversationsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-import { useOpenConversation } from '../../../../lib/useOpenConversation';
+import { OpenConversation } from '../../../../components/messaging/OpenConversation';
 import { urgentFirst, counterpartOf, inboxEmptyMessage } from './InboxPage.helpers';
 import { vetPath } from '../../../../app/paths';
 
@@ -37,7 +36,6 @@ export function InboxPage() {
     ...listConversationsOptions({ query: filters }),
     placeholderData: keepPreviousData,
   });
-  const detail = useOpenConversation(selectedId);
   const search = params.toString();
 
   function set(key: string, value: string | null) {
@@ -52,36 +50,31 @@ export function InboxPage() {
 
   const thread =
     selectedId === undefined ? null : (
-      <QueryView query={detail} loading="Loading conversation" error="This conversation could not be loaded.">
-        {(opened) => (
-          <ConversationThread
-            key={opened.conversation.id}
-            detail={opened}
-            viewerIsClinic
-            subtitle={
+      <OpenConversation
+        conversationId={selectedId}
+        viewerIsClinic
+        subtitleOf={(opened) => (
+          <>
+            {opened.conversation.owner.displayName}
+            {opened.conversation.pet && (
               <>
-                {opened.conversation.owner.displayName}
-                {opened.conversation.pet && (
-                  <>
-                    {' · '}
-                    <Link
-                      component={RouterLink}
-                      to={vetPath.patient(opened.conversation.pet.id)}
-                      data-testid="conversation-pet-link"
-                    >
-                      {opened.conversation.pet.name}
-                    </Link>
-                  </>
-                )}
+                {' · '}
+                <Link
+                  component={RouterLink}
+                  to={vetPath.patient(opened.conversation.pet.id)}
+                  data-testid="conversation-pet-link"
+                >
+                  {opened.conversation.pet.name}
+                </Link>
               </>
-            }
-            back={phone ? { to: withSearch(vetPath.inbox()), label: 'Inbox' } : undefined}
-            actions={<ThreadActions detail={opened} />}
-            canSendPhotos
-            canDraft
-          />
+            )}
+          </>
         )}
-      </QueryView>
+        back={phone ? { to: withSearch(vetPath.inbox()), label: 'Inbox' } : undefined}
+        actionsOf={(opened) => <ThreadActions detail={opened} />}
+        canSendPhotos
+        canDraft
+      />
     );
 
   const toolbar = (

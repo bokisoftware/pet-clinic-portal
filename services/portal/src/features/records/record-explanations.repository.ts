@@ -27,7 +27,7 @@ export class RecordExplanationsRepository implements RecordExplanationsRepo {
     const [saved] = await this.db.insert(recordExplanations).values(row).onConflictDoNothing().returning();
     if (saved) return saved;
     const existing = await this.findByRecord(row.recordId);
-    if (!existing) throw new Error('insert returned no row');
+    if (!existing) throw new Error('record explanation missing after insert');
     return existing;
   }
 }

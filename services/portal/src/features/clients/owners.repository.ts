@@ -4,6 +4,7 @@ import { owners, type Owner } from '../../db/schema/owners.js';
 import { pets } from '../../db/schema/pets.js';
 import { users, type NewUser, type User } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
+import { firstRow } from '../../db/rows.js';
 
 export const portalActive = sql<boolean>`${users.passwordHash} is not null`;
 
@@ -30,14 +31,15 @@ export class OwnersRepository implements OwnersRepo {
 
   async createWithUser(user: NewUser, profile: { phone: string }): Promise<OwnerWithUser> {
     return this.db.transaction(async (tx) => {
-      const [createdUser] = await tx.insert(users).values(user).returning();
-      if (!createdUser) throw new Error('insert returned no row');
+      const createdUser = firstRow(await tx.insert(users).values(user).returning(), 'users');
       if (createdUser.clinicId === null) throw new Error('owner user must have a clinic');
-      const [createdOwner] = await tx
-        .insert(owners)
-        .values({ userId: createdUser.id, clinicId: createdUser.clinicId, phone: profile.phone })
-        .returning();
-      if (!createdOwner) throw new Error('insert returned no row');
+      const createdOwner = firstRow(
+        await tx
+          .insert(owners)
+          .values({ userId: createdUser.id, clinicId: createdUser.clinicId, phone: profile.phone })
+          .returning(),
+        'owners',
+      );
       return { owner: createdOwner, user: createdUser };
     });
   }

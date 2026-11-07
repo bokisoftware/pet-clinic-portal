@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../../../lib/chartScale';
 import { useElementWidth } from '../../../../lib/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
+import { ValueAxis } from '../ValueAxis';
 import type { Props } from './BarChart.types';
 import { STACK_GAP } from './BarChart.constants';
 import { topRounded } from './BarChart.helpers';
@@ -53,14 +54,7 @@ export function BarChart({
       <Box ref={ref} className="plot">
         {width > 0 && (
           <svg width={width} height={CHART_HEIGHT} role="img" aria-label={label}>
-            {ticks(max, integer).map((tick) => (
-              <g key={tick}>
-                <line className="grid" x1={MARGIN.left} x2={width - MARGIN.right} y1={y(tick)} y2={y(tick)} />
-                <text className="tick" x={MARGIN.left - 6} y={y(tick)} dy="0.32em" textAnchor="end">
-                  {formatTick(tick)}
-                </text>
-              </g>
-            ))}
+            <ValueAxis values={ticks(max, integer)} width={width} y={y} format={formatTick} />
             {categories.map((category, index) => {
               const x0 = MARGIN.left + index * band + (band - groupWidth) / 2;
               const top = stacked ? series.findLastIndex((line) => (line.values[index] ?? 0) > 0) : -1;

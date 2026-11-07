@@ -2,6 +2,7 @@ import { and, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { Db } from '../../db/connection.js';
 import { clinics, type Clinic, type NewClinic } from '../../db/schema/clinics.js';
 import { users, type NewUser, type User } from '../../db/schema/users.js';
+import { firstRow } from '../../db/rows.js';
 
 export type ClinicListRow = Clinic & { demoSandbox: boolean };
 
@@ -55,8 +56,7 @@ export class ClinicsRepository implements ClinicsRepo {
   }
 
   async create(row: NewClinic): Promise<Clinic> {
-    const [created] = await this.db.insert(clinics).values(row).returning();
-    if (!created) throw new Error('insert returned no row');
+    const created = firstRow(await this.db.insert(clinics).values(row).returning(), 'clinics');
     return created;
   }
 
@@ -65,13 +65,14 @@ export class ClinicsRepository implements ClinicsRepo {
     manager: Omit<NewUser, 'clinicId'>,
   ): Promise<{ clinic: Clinic; manager: User }> {
     return this.db.transaction(async (tx) => {
-      const [createdClinic] = await tx.insert(clinics).values(clinic).returning();
-      if (!createdClinic) throw new Error('insert returned no row');
-      const [createdUser] = await tx
-        .insert(users)
-        .values({ ...manager, clinicId: createdClinic.id })
-        .returning();
-      if (!createdUser) throw new Error('insert returned no row');
+      const createdClinic = firstRow(await tx.insert(clinics).values(clinic).returning(), 'clinics');
+      const createdUser = firstRow(
+        await tx
+          .insert(users)
+          .values({ ...manager, clinicId: createdClinic.id })
+          .returning(),
+        'users',
+      );
       return { clinic: createdClinic, manager: createdUser };
     });
   }

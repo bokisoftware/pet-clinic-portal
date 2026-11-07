@@ -8,7 +8,8 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { formatDate } from '../../../../lib/format';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
-import { describeRecord, labFlag, RECORD_KIND_LABEL, recordDetails } from '../../../../lib/records';
+import { describeRecord, labFlag, RECORD_KIND_LABEL } from '../../../../lib/records';
+import { RecordNotes } from '../../../../components/records/RecordNotes';
 import type { Props } from './RecordList.types';
 import { yearOf } from './RecordList.helpers';
 
@@ -56,16 +57,7 @@ export function RecordList({
                     </Typography>
                   )}
                 </Typography>
-                {recordDetails(record).map((line) => (
-                  <Typography key={line} variant="body2" className="detail">
-                    {line}
-                  </Typography>
-                ))}
-                {record.summary && (
-                  <Typography variant="body2" className="summary" data-testid="record-summary">
-                    {record.summary}
-                  </Typography>
-                )}
+                <RecordNotes record={record} />
               </Stack>
             </ListItem>
           </Fragment>
