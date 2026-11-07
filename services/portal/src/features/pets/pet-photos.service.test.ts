@@ -62,11 +62,11 @@ describe('PetPhotosService', () => {
     clock = new FakeClock();
     service = new PetPhotosService(pets, owners, photos, clock);
     const owner = async (email: string) => {
-      const { owner, user } = await owners.createWithUser(
+      const { owner: created, user } = await owners.createWithUser(
         { clinicId: CLINIC_A, email, passwordHash: 'h', role: 'owner', displayName: email },
         { phone: '1' },
       );
-      return { actor: { sub: user.id, role: 'owner' as const, clinicId: CLINIC_A }, ownerId: owner.id };
+      return { actor: { sub: user.id, role: 'owner' as const, clinicId: CLINIC_A }, ownerId: created.id };
     };
     const miaRow = await owner('mia@x');
     mia = miaRow.actor;

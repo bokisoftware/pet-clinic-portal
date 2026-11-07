@@ -1,5 +1,16 @@
-import { formatDay, formatWhen, recordCitationLabel } from '../../../common/notify-text.js';
-import { addHours, addMinutes, DAY_MS, HOUR_MS, zonedDateIso, zonedTimeHm } from '../../../common/time.js';
+import {
+  cancelledText,
+  completedText,
+  confirmedText,
+  formatWhen,
+  messagePreview,
+  messageReceivedText,
+  recordCitationLabel,
+  reminderText,
+  requestedText,
+  vaccinationDueText,
+} from '../../../common/notify-text.js';
+import { addHours, addMinutes, DAY_MS, HOUR_MS } from '../../../common/time.js';
 import type { NewAppointment } from '../../schema/appointments.js';
 import type {
   NewAssistantConversation,
@@ -21,7 +32,6 @@ import type { ConversationSeed } from './conversations.js';
 import type { GeneratedAssistantChat, GeneratedConversation } from './generated.js';
 
 const MINUTE_MS = 60_000;
-const PREVIEW_CHARS = 140;
 
 export const NOTIFICATIONS_PER_USER = 4;
 const PER_KIND = 2;
@@ -72,12 +82,16 @@ export function generatedConversationRows(threads: GeneratedConversation[], now:
   return seed;
 }
 
+export type ChatContext = {
+  now: Date;
+  timezoneOf: (clinicId: string) => string;
+  articleTitles: ReadonlyMap<string, string>;
+  records: ReadonlyMap<string, NewRecord>;
+};
+
 export function assistantChatRows(
   chats: GeneratedAssistantChat[],
-  now: Date,
-  articleTitles: ReadonlyMap<string, string>,
-  records: ReadonlyMap<string, NewRecord>,
-  timezoneOf: (clinicId: string) => string,
+  { now, timezoneOf, articleTitles, records }: ChatContext,
 ): AssistantSeed {
   const seed: AssistantSeed = { conversations: [], messages: [] };
   for (const chat of chats) {
@@ -150,173 +164,209 @@ function subjectOf(data: NotificationData): string {
   return '';
 }
 
-function relativeDay(startsAt: Date, at: Date, timeZone: string): string {
-  const day = zonedDateIso(startsAt, timeZone);
-  if (day === zonedDateIso(at, timeZone)) return 'today';
-  if (day === zonedDateIso(addHours(at, 24), timeZone)) return 'tomorrow';
-  return `on ${day}`;
+type Lookups = {
+  pets: Map<string, NewPet>;
+  clinics: Map<string, NewClinic>;
+  ownerUser: Map<string, string>;
+  nameOf: (userId: string) => string;
+  now: Date;
+};
+
+function lookupsOf(input: NotificationInput): Lookups {
+  const users = new Map(input.users.map((user) => [user.id ?? '', user]));
+  return {
+    pets: new Map(input.pets.map((pet) => [pet.id ?? '', pet])),
+    clinics: new Map(input.clinics.map((clinic) => [clinic.id ?? '', clinic])),
+    ownerUser: new Map(input.owners.map((owner) => [owner.id ?? '', owner.userId])),
+    nameOf: (userId) => users.get(userId)?.displayName ?? 'Your vet',
+    now: input.now,
+  };
 }
 
-export function generatedNotificationRows(input: NotificationInput): NewNotification[] {
-  const { now } = input;
-  const users = new Map(input.users.map((u) => [u.id ?? '', u]));
-  const ownerUser = new Map(input.owners.map((o) => [o.id ?? '', o.userId]));
-  const pets = new Map(input.pets.map((p) => [p.id ?? '', p]));
-  const clinics = new Map(input.clinics.map((c) => [c.id ?? '', c]));
-  const nameOf = (userId: string) => users.get(userId)?.displayName ?? 'Your vet';
+function partiesOf(appointment: NewAppointment, lookups: Lookups) {
+  const pet = lookups.pets.get(appointment.petId);
+  const clinic = lookups.clinics.get(appointment.clinicId);
+  const owner = pet ? lookups.ownerUser.get(pet.ownerId) : undefined;
+  const { startsAt, endsAt } = appointment;
+  if (!pet || !clinic || !owner || !(startsAt instanceof Date) || !(endsAt instanceof Date)) return null;
+  return { pet, clinic, owner, startsAt, endsAt };
+}
+
+function appointmentCandidates(appointment: NewAppointment, lookups: Lookups): Candidate[] {
+  const { now, nameOf } = lookups;
+  const parties = partiesOf(appointment, lookups);
+  if (!parties) return [];
+  const { pet, clinic, owner, startsAt, endsAt } = parties;
+  const created = appointment.createdAt instanceof Date ? appointment.createdAt : startsAt;
+  const visit = {
+    petName: pet.name,
+    when: formatWhen(startsAt, clinic.timezone),
+    reason: appointment.reason,
+  };
+  const base = {
+    clinicId: appointment.clinicId,
+    data: { petId: appointment.petId, appointmentId: appointment.id ?? '' },
+  };
+  const vetName = nameOf(appointment.vetUserId);
+  const upcoming = startsAt > now;
   const candidates: Candidate[] = [];
-
-  for (const a of input.appointments) {
-    const pet = pets.get(a.petId);
-    const clinic = clinics.get(a.clinicId);
-    const owner = pet ? ownerUser.get(pet.ownerId) : undefined;
-    if (!pet || !clinic || !owner || !(a.startsAt instanceof Date) || !(a.endsAt instanceof Date)) continue;
-    const created = a.createdAt instanceof Date ? a.createdAt : a.startsAt;
-    const when = formatWhen(a.startsAt, clinic.timezone);
-    const data = { petId: a.petId, appointmentId: a.id ?? '' };
-    const vetName = nameOf(a.vetUserId);
-    const upcoming = a.startsAt > now;
-    if (a.status === 'completed' && now.getTime() - a.endsAt.getTime() < COMPLETED_WITHIN_MS)
-      candidates.push({
-        recipient: owner,
-        clinicId: a.clinicId,
-        kind: 'appointment.completed',
-        title: `Visit summary for ${pet.name} is ready`,
-        body: `${vetName} completed the visit for ${pet.name}.`,
-        data,
-        at: addMinutes(a.endsAt, 20),
-      });
-    if (a.status === 'confirmed' && upcoming) {
-      candidates.push({
-        recipient: owner,
-        clinicId: a.clinicId,
-        kind: 'appointment.confirmed',
-        title: `Confirmed: ${pet.name}, ${when} with ${vetName}`,
-        body: `Your appointment for ${pet.name} has been confirmed by ${vetName}.`,
-        data,
-        at: new Date(Math.min(addHours(created, 3).getTime(), now.getTime() - 2 * HOUR_MS)),
-      });
-      const remindAt = new Date(a.startsAt.getTime() - REMINDER_LEAD_MS);
-      candidates.push({
-        recipient: owner,
-        clinicId: a.clinicId,
-        kind: 'appointment.reminder',
-        title: `Reminder: ${pet.name} ${relativeDay(a.startsAt, remindAt, clinic.timezone)} at ${zonedTimeHm(a.startsAt, clinic.timezone)}`,
-        body: `Your appointment for ${pet.name} is coming up. See you soon.`,
-        data,
-        at: remindAt,
-        dedupeKey: `appointment.reminder:${a.id}`,
-      });
-    }
-    if (a.status === 'requested' && upcoming) {
-      const ownerName = nameOf(owner);
-      candidates.push({
-        recipient: a.vetUserId,
-        clinicId: a.clinicId,
-        kind: 'appointment.requested',
-        title: `New booking: ${pet.name}, ${when}`,
-        body: `${ownerName} requested an appointment for ${pet.name}: ${a.reason}`,
-        data,
-        at: addMinutes(created, 2),
-      });
-    }
-    if (a.status === 'cancelled')
-      candidates.push({
-        recipient: a.vetUserId,
-        clinicId: a.clinicId,
-        kind: 'appointment.cancelled',
-        title: `Cancelled: ${pet.name}, ${when}`,
-        body: a.cancelReason ? `Reason: ${a.cancelReason}` : `The appointment for ${pet.name} was cancelled.`,
-        data,
-        at: addHours(a.startsAt, -26),
-      });
-  }
-
-  for (const r of input.records) {
-    if (r.kind !== 'vaccination' || !('nextDueAt' in r.data) || !r.data.nextDueAt) continue;
-    const due = Date.parse(r.data.nextDueAt);
-    const pet = pets.get(r.petId);
-    const owner = pet ? ownerUser.get(pet.ownerId) : undefined;
-    if (!pet || !owner || Math.abs(due - now.getTime()) > DUE_WINDOW_MS) continue;
+  if (appointment.status === 'completed' && now.getTime() - endsAt.getTime() < COMPLETED_WITHIN_MS)
     candidates.push({
+      ...base,
       recipient: owner,
-      clinicId: r.clinicId,
-      kind: 'vaccination.due',
-      title: `${pet.name}: ${r.data.vaccine} due on ${formatDay(r.data.nextDueAt)}`,
-      body: `${pet.name}'s ${r.data.vaccine} vaccination is due soon. Book a visit to keep it up to date.`,
-      data: { petId: r.petId, recordId: r.id ?? '' },
-      at: new Date(Math.min(due - 14 * DAY_MS, now.getTime() - 3 * HOUR_MS)),
-      dedupeKey: `vaccination.due:${r.id}`,
+      kind: 'appointment.completed',
+      ...completedText(pet.name, vetName),
+      at: addMinutes(endsAt, 20),
     });
+  if (appointment.status === 'confirmed' && upcoming) {
+    const remindAt = new Date(startsAt.getTime() - REMINDER_LEAD_MS);
+    candidates.push(
+      {
+        ...base,
+        recipient: owner,
+        kind: 'appointment.confirmed',
+        ...confirmedText(pet.name, visit.when, vetName),
+        at: new Date(Math.min(addHours(created, 3).getTime(), now.getTime() - 2 * HOUR_MS)),
+      },
+      {
+        ...base,
+        recipient: owner,
+        kind: 'appointment.reminder',
+        ...reminderText(pet.name, startsAt, remindAt, clinic.timezone),
+        at: remindAt,
+        dedupeKey: `appointment.reminder:${appointment.id}`,
+      },
+    );
   }
-
-  const reads = new Map(
-    input.conversations.reads.map((r) => [`${r.conversationId}|${r.userId}`, r.lastReadAt] as const),
-  );
-  for (const c of input.conversations.conversations) {
-    const last = input.conversations.messages.filter((m) => m.conversationId === c.id).at(-1);
-    const owner = ownerUser.get(c.ownerId);
-    if (!last || !owner || !(last.createdAt instanceof Date)) continue;
-    const byOwner = last.authorUserId === owner;
-    const recipient = byOwner ? c.assignedVetUserId : owner;
-    if (!recipient) continue;
-    const readUpTo = reads.get(`${c.id}|${recipient}`);
-    const preview =
-      last.body.length > PREVIEW_CHARS ? `${last.body.slice(0, PREVIEW_CHARS - 1)}…` : last.body;
+  if (appointment.status === 'requested' && upcoming)
     candidates.push({
-      recipient,
-      clinicId: c.clinicId,
-      kind: 'message.received',
-      title: byOwner
-        ? `${nameOf(owner)}: ${c.subject}`
-        : `New message from ${clinics.get(c.clinicId)?.name ?? 'your clinic'}`,
-      body: preview,
-      data: { conversationId: c.id ?? '', ...(c.petId ? { petId: c.petId } : {}) },
-      at: last.createdAt,
-      readAt: readUpTo && readUpTo >= last.createdAt ? readUpTo : null,
+      ...base,
+      recipient: appointment.vetUserId,
+      kind: 'appointment.requested',
+      ...requestedText(visit, nameOf(owner)),
+      at: addMinutes(created, 2),
     });
-  }
+  if (appointment.status === 'cancelled')
+    candidates.push({
+      ...base,
+      recipient: appointment.vetUserId,
+      kind: 'appointment.cancelled',
+      ...cancelledText(pet.name, visit.when, appointment.cancelReason ?? null),
+      at: addHours(startsAt, -26),
+    });
+  return candidates;
+}
 
-  const taken = new Set(input.existing.flatMap((n) => [n.dedupeKey ?? '', `${n.kind}|${subjectOf(n.data)}`]));
+function vaccinationCandidate(record: NewRecord, lookups: Lookups): Candidate[] {
+  if (record.kind !== 'vaccination' || !('nextDueAt' in record.data) || !record.data.nextDueAt) return [];
+  const due = Date.parse(record.data.nextDueAt);
+  const pet = lookups.pets.get(record.petId);
+  const owner = pet ? lookups.ownerUser.get(pet.ownerId) : undefined;
+  if (!pet || !owner || Math.abs(due - lookups.now.getTime()) > DUE_WINDOW_MS) return [];
+  return [
+    {
+      recipient: owner,
+      clinicId: record.clinicId,
+      kind: 'vaccination.due',
+      ...vaccinationDueText(pet.name, record.data.vaccine, record.data.nextDueAt),
+      data: { petId: record.petId, recordId: record.id ?? '' },
+      at: new Date(Math.min(due - 14 * DAY_MS, lookups.now.getTime() - 3 * HOUR_MS)),
+      dedupeKey: `vaccination.due:${record.id}`,
+    },
+  ];
+}
+
+function messageCandidates(threads: ConversationSeed, lookups: Lookups): Candidate[] {
+  const reads = new Map(
+    threads.reads.map((read) => [`${read.conversationId}|${read.userId}`, read.lastReadAt] as const),
+  );
+  return threads.conversations.flatMap((conversation): Candidate[] => {
+    const last = threads.messages.filter((message) => message.conversationId === conversation.id).at(-1);
+    const owner = lookups.ownerUser.get(conversation.ownerId);
+    if (!last || !owner || !(last.createdAt instanceof Date)) return [];
+    const fromOwner = last.authorUserId === owner;
+    const recipient = fromOwner ? conversation.assignedVetUserId : owner;
+    if (!recipient) return [];
+    const readUpTo = reads.get(`${conversation.id}|${recipient}`);
+    return [
+      {
+        recipient,
+        clinicId: conversation.clinicId,
+        kind: 'message.received',
+        ...messageReceivedText({
+          fromOwner,
+          ownerName: lookups.nameOf(owner),
+          subject: conversation.subject,
+          clinicName: lookups.clinics.get(conversation.clinicId)?.name,
+          preview: messagePreview(last.body),
+        }),
+        data: {
+          conversationId: conversation.id ?? '',
+          ...(conversation.petId ? { petId: conversation.petId } : {}),
+        },
+        at: last.createdAt,
+        readAt: readUpTo && readUpTo >= last.createdAt ? readUpTo : null,
+      },
+    ];
+  });
+}
+
+function unseenByRecipient(candidates: Candidate[], input: NotificationInput): Map<string, Candidate[]> {
+  const taken = new Set(
+    input.existing.flatMap((notification) => [
+      notification.dedupeKey ?? '',
+      `${notification.kind}|${subjectOf(notification.data)}`,
+    ]),
+  );
   const perUser = new Map<string, Candidate[]>();
   for (const candidate of candidates) {
-    const age = now.getTime() - candidate.at.getTime();
+    const age = input.now.getTime() - candidate.at.getTime();
     if (age <= 0 || age > NOTIFY_LOOKBACK_MS) continue;
     if (candidate.dedupeKey && taken.has(candidate.dedupeKey)) continue;
     if (taken.has(`${candidate.kind}|${subjectOf(candidate.data)}`)) continue;
-    const list = perUser.get(candidate.recipient) ?? [];
-    list.push(candidate);
-    perUser.set(candidate.recipient, list);
+    perUser.set(candidate.recipient, [...(perUser.get(candidate.recipient) ?? []), candidate]);
   }
+  return perUser;
+}
 
-  const rows: NewNotification[] = [];
-  for (const [recipient, list] of perUser) {
-    const fixed = input.fixedUserIds.has(recipient);
-    const perKind = new Map<NotificationKind, number>();
-    const newest = list
-      .sort((a, b) => b.at.getTime() - a.at.getTime())
-      .filter((n) => {
-        const seen = perKind.get(n.kind) ?? 0;
-        perKind.set(n.kind, seen + 1);
-        return seen < PER_KIND;
-      })
-      .slice(0, NOTIFICATIONS_PER_USER);
-    newest.forEach((n) => {
-      const fresh = now.getTime() - n.at.getTime() < UNREAD_WITHIN_MS;
-      const unread = !fixed && (n.readAt === undefined ? fresh : n.readAt === null);
-      const readAt = unread
-        ? null
-        : (n.readAt ?? new Date(Math.min(n.at.getTime() + 2 * HOUR_MS, now.getTime() - MINUTE_MS)));
-      const { recipient: _recipient, at, readAt: _readAt, dedupeKey, ...notice } = n;
-      rows.push({
-        ...notice,
-        recipientUserId: recipient,
-        ...(dedupeKey ? { dedupeKey } : {}),
-        readAt,
-        createdAt: at,
-        updatedAt: at,
-      });
-    });
-  }
-  return rows;
+function newestPerKind(list: Candidate[]): Candidate[] {
+  const perKind = new Map<NotificationKind, number>();
+  return [...list]
+    .sort((first, second) => second.at.getTime() - first.at.getTime())
+    .filter((candidate) => {
+      const seen = perKind.get(candidate.kind) ?? 0;
+      perKind.set(candidate.kind, seen + 1);
+      return seen < PER_KIND;
+    })
+    .slice(0, NOTIFICATIONS_PER_USER);
+}
+
+function toRow(candidate: Candidate, fixed: boolean, now: Date): NewNotification {
+  const fresh = now.getTime() - candidate.at.getTime() < UNREAD_WITHIN_MS;
+  const unread = !fixed && (candidate.readAt === undefined ? fresh : candidate.readAt === null);
+  const readAt = unread
+    ? null
+    : (candidate.readAt ??
+      new Date(Math.min(candidate.at.getTime() + 2 * HOUR_MS, now.getTime() - MINUTE_MS)));
+  const { recipient, at, readAt: _readAt, dedupeKey, ...notice } = candidate;
+  return {
+    ...notice,
+    recipientUserId: recipient,
+    ...(dedupeKey ? { dedupeKey } : {}),
+    readAt,
+    createdAt: at,
+    updatedAt: at,
+  };
+}
+
+export function generatedNotificationRows(input: NotificationInput): NewNotification[] {
+  const lookups = lookupsOf(input);
+  const candidates = [
+    ...input.appointments.flatMap((appointment) => appointmentCandidates(appointment, lookups)),
+    ...input.records.flatMap((record) => vaccinationCandidate(record, lookups)),
+    ...messageCandidates(input.conversations, lookups),
+  ];
+  return [...unseenByRecipient(candidates, input)].flatMap(([recipient, list]) =>
+    newestPerKind(list).map((candidate) => toRow(candidate, input.fixedUserIds.has(recipient), input.now)),
+  );
 }

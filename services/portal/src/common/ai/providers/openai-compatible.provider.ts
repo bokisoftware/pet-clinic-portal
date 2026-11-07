@@ -83,10 +83,31 @@ function toWireMessage(message: Message): WireMessage {
   return { role: message.role, content: message.content };
 }
 
+type ChatChoice = NonNullable<ChatResponse['choices']>[number];
+
+function usageOf(data: ChatResponse): Completion['usage'] {
+  const usage = {
+    inputTokens: data.usage?.prompt_tokens ?? 0,
+    outputTokens: data.usage?.completion_tokens ?? 0,
+  };
+  return data.usage?.cost === undefined ? usage : { ...usage, costUsd: data.usage.cost };
+}
+
+function toolCallsOf(choice: ChatChoice | undefined): ToolCall[] {
+  return (choice?.message?.tool_calls ?? []).map((call) => ({
+    id: call.id,
+    name: call.function.name,
+    arguments: parseArguments(call.function.arguments),
+  }));
+}
+
 function parseArguments(raw: string): Record<string, unknown> {
   const value = parseJson(raw);
   return isRecord(value) ? value : {};
 }
+
+type Endpoint = { baseUrl: string; path: string; timeoutMs: number };
+type CompletionAttempt = { kind: 'done'; completion: Completion } | { kind: 'truncated' };
 
 export class OpenAiCompatibleProvider implements ModelProvider {
   readonly name: 'openai-compatible' | 'openrouter';
@@ -120,15 +141,13 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     if (texts.length === 0) return [];
     const prefix = purpose === 'query' ? this.config.embedQueryPrefix : this.config.embedDocumentPrefix;
     const data: EmbeddingsResponse = await this.post(
-      this.config.embedBaseUrl,
-      '/embeddings',
+      { baseUrl: this.config.embedBaseUrl, path: '/embeddings', timeoutMs: this.config.timeoutMs },
       {
         model: this.config.embedModel,
         input: texts.map((text) => `${prefix}${text}`),
         ...(this.config.embedDimensions ? { dimensions: this.config.embedDimensions } : {}),
       },
       EmbeddingsResponse,
-      this.config.timeoutMs,
     );
     this.onUsage({
       kind: 'embed',
@@ -136,7 +155,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       outputTokens: 0,
       costUsd: data.usage?.cost ?? null,
     });
-    const rows = [...(data.data ?? [])].sort((a, b) => a.index - b.index);
+    const rows = [...(data.data ?? [])].sort((first, second) => first.index - second.index);
     if (rows.length !== texts.length)
       throw new UpstreamError('The embedding model returned the wrong number of vectors');
     const wrongSize = rows.find((row) => row.embedding.length !== EMBEDDING_DIMENSIONS);
@@ -151,11 +170,9 @@ export class OpenAiCompatibleProvider implements ModelProvider {
   private async rerankWithModel(query: string, documents: string[]): Promise<number[]> {
     if (documents.length === 0) return [];
     const data: RerankResponse = await this.post(
-      this.config.rerankBaseUrl,
-      '/rerank',
+      { baseUrl: this.config.rerankBaseUrl, path: '/rerank', timeoutMs: this.config.timeoutMs },
       { model: this.config.rerankModel, query, documents },
       RerankResponse,
-      this.config.timeoutMs,
     );
     this.onUsage({ kind: 'rerank', inputTokens: 0, outputTokens: 0, costUsd: null });
     const scores = documents.map(() => Number.NEGATIVE_INFINITY);
@@ -164,27 +181,14 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     return scores;
   }
 
-  private async completeOnce(
-    request: CompleteRequest,
-    maxTokens: number,
-  ): Promise<{ kind: 'done'; completion: Completion } | { kind: 'truncated' }> {
+  private chatBody(request: CompleteRequest, maxTokens: number): Record<string, unknown> {
     const body: Record<string, unknown> = {
       model: this.config.chatModel,
       messages: [{ role: 'system', content: request.system }, ...request.messages.map(toWireMessage)],
       max_tokens: maxTokens,
       temperature: 0.2,
+      ...this.reasoningFields(),
     };
-    if (this.config.reasoningEffort !== 'none') {
-      if (this.config.routing) body['reasoning'] = { effort: this.config.reasoningEffort };
-      else {
-        body['reasoning_effort'] = this.config.reasoningEffort;
-        body['chat_template_kwargs'] = { reasoning_effort: this.config.reasoningEffort };
-      }
-    }
-    if (this.config.routing) {
-      body['provider'] = this.config.routing;
-      body['usage'] = { include: true };
-    }
     if (request.json)
       body['response_format'] = {
         type: 'json_schema',
@@ -195,53 +199,52 @@ export class OpenAiCompatibleProvider implements ModelProvider {
         type: 'function',
         function: { name: tool.name, description: tool.description, parameters: tool.parameters },
       }));
+    return body;
+  }
 
+  private reasoningFields(): Record<string, unknown> {
+    const { reasoningEffort, routing } = this.config;
+    const fields: Record<string, unknown> = routing ? { provider: routing, usage: { include: true } } : {};
+    if (reasoningEffort === 'none') return fields;
+    if (routing) return { ...fields, reasoning: { effort: reasoningEffort } };
+    return {
+      ...fields,
+      reasoning_effort: reasoningEffort,
+      chat_template_kwargs: { reasoning_effort: reasoningEffort },
+    };
+  }
+
+  private async completeOnce(request: CompleteRequest, maxTokens: number): Promise<CompletionAttempt> {
     const data: ChatResponse = await this.post(
-      this.config.baseUrl,
-      '/chat/completions',
-      body,
+      {
+        baseUrl: this.config.baseUrl,
+        path: '/chat/completions',
+        timeoutMs: request.timeoutMs ?? this.config.timeoutMs,
+      },
+      this.chatBody(request, maxTokens),
       ChatResponse,
-      request.timeoutMs ?? this.config.timeoutMs,
     );
+    const usage = usageOf(data);
     this.onUsage({
       kind: 'chat',
-      inputTokens: data.usage?.prompt_tokens ?? 0,
-      outputTokens: data.usage?.completion_tokens ?? 0,
-      costUsd: data.usage?.cost ?? null,
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+      costUsd: usage.costUsd ?? null,
     });
     const choice = data.choices?.[0];
     const text = (choice?.message?.content ?? '').trim();
-    const toolCalls: ToolCall[] = (choice?.message?.tool_calls ?? []).map((call) => ({
-      id: call.id,
-      name: call.function.name,
-      arguments: parseArguments(call.function.arguments),
-    }));
+    const toolCalls = toolCallsOf(choice);
     if (choice?.finish_reason === 'length' || (text === '' && toolCalls.length === 0))
       return { kind: 'truncated' };
-
-    const completion: Completion = {
-      text,
-      usage: {
-        inputTokens: data.usage?.prompt_tokens ?? 0,
-        outputTokens: data.usage?.completion_tokens ?? 0,
-        ...(data.usage?.cost === undefined ? {} : { costUsd: data.usage.cost }),
-      },
-    };
+    const completion: Completion = { text, usage };
     if (toolCalls.length > 0) completion.toolCalls = toolCalls;
-    if (request.json && text) {
-      const json = parseJson(text);
-      if (json !== undefined) completion.json = json;
-    }
+    const json = request.json && text ? parseJson(text) : undefined;
+    if (json !== undefined) completion.json = json;
     return { kind: 'done', completion };
   }
 
-  private async post<T extends TSchema>(
-    baseUrl: string,
-    path: string,
-    body: unknown,
-    schema: T,
-    timeoutMs: number,
-  ): Promise<Static<T>> {
+  private async post<T extends TSchema>(endpoint: Endpoint, body: unknown, schema: T): Promise<Static<T>> {
+    const { baseUrl, path, timeoutMs } = endpoint;
     let response: Response;
     try {
       response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {

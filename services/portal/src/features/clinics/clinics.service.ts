@@ -1,5 +1,6 @@
 import type { Actor } from '../../common/auth/actor.js';
 import {
+  allowedDurationsText,
   isAllowedDuration,
   MIN_LEAD_MS,
   openingWindow,
@@ -60,6 +61,8 @@ export type DeactivationResult = {
   cancelledAppointments: Appointment[];
 };
 export type StaffDeactivationResult = { staff: StaffDetail; cancelledAppointments: Appointment[] };
+
+export type SlotQuery = { vetUserId: string; date: string; durationMinutes: number };
 
 export type ClinicsDeps = {
   clinics: ClinicsRepo;
@@ -249,46 +252,39 @@ export class ClinicsService {
   }
 
   private async notifyCancelled(clinic: Clinic, cancelled: Appointment[]): Promise<void> {
-    for (const a of cancelled) {
-      const pet = await this.deps.pets.findById(clinic.id, a.petId);
+    for (const appointment of cancelled) {
+      const pet = await this.deps.pets.findById(clinic.id, appointment.petId);
       const owner = pet ? await this.deps.owners.findById(clinic.id, pet.ownerId) : undefined;
       if (!pet || !owner) continue;
       await this.deps.notifications.notify({
         clinicId: clinic.id,
         recipientUserId: owner.userId,
         kind: 'appointment.cancelled',
-        title: `Cancelled: ${pet.name}, ${formatWhen(a.startsAt, clinic.timezone)}`,
-        body: `${a.cancelReason ?? 'Cancelled by the clinic'}. Please book again.`,
-        data: { petId: pet.id, appointmentId: a.id },
+        title: `Cancelled: ${pet.name}, ${formatWhen(appointment.startsAt, clinic.timezone)}`,
+        body: `${appointment.cancelReason ?? 'Cancelled by the clinic'}. Please book again.`,
+        data: { petId: pet.id, appointmentId: appointment.id },
       });
     }
   }
 
-  async availability(
-    slug: string,
-    vetUserId: string,
-    date: string,
-    durationMinutes: number,
-    viewerClinicId?: string,
-  ): Promise<Availability> {
+  async availability(slug: string, query: SlotQuery, viewerClinicId?: string): Promise<Availability> {
+    const { vetUserId, date, durationMinutes } = query;
     const clinic = await this.getBySlug(slug);
     const vet = await this.deps.users.findVet(clinic.id, vetUserId);
     if (!vet || !vet.isActive) throw new NotFoundError('Vet not found at this clinic');
     if (!isAllowedDuration(durationMinutes)) {
-      throw new ValidationError('Duration must be 15, 30 or 60 minutes', [
+      throw new ValidationError(`Duration must be ${allowedDurationsText()}`, [
         { path: 'durationMinutes', message: 'Invalid' },
       ]);
     }
     const leadMs = viewerClinicId === clinic.id ? 0 : MIN_LEAD_MS;
-    const slots = await this.freeSlots(clinic, vetUserId, date, durationMinutes, leadMs);
+    const slots = await this.freeSlots(clinic, { vetUserId, date, durationMinutes }, leadMs);
     return { date, timezone: clinic.timezone, vetUserId, durationMinutes, slots };
   }
 
   async freeSlots(
     clinic: Clinic,
-    vetUserId: string,
-    date: string,
-    durationMinutes: DurationMinutes,
+    { vetUserId, date, durationMinutes }: SlotQuery & { durationMinutes: DurationMinutes },
     leadMs: number = MIN_LEAD_MS,
   ): Promise<Slot[]> {
     const window = openingWindow(clinic, date);
@@ -302,11 +298,15 @@ export class ClinicsService {
     const earliest = new Date(this.deps.clock.now().getTime() + leadMs);
     const durationMs = durationMinutes * MINUTE_MS;
     const slots: Slot[] = [];
-    for (let t = window.open.getTime(); t + durationMs <= window.close.getTime(); t += SLOT_STEP_MS) {
-      const startsAt = new Date(t);
-      const endsAt = new Date(t + durationMs);
+    for (
+      let slotStart = window.open.getTime();
+      slotStart + durationMs <= window.close.getTime();
+      slotStart += SLOT_STEP_MS
+    ) {
+      const startsAt = new Date(slotStart);
+      const endsAt = new Date(slotStart + durationMs);
       if (startsAt < earliest) continue;
-      if (booked.some((b) => overlaps(startsAt, endsAt, b.startsAt, b.endsAt))) continue;
+      if (booked.some((booking) => overlaps(startsAt, endsAt, booking.startsAt, booking.endsAt))) continue;
       slots.push({ startsAt, endsAt });
     }
     return slots;
@@ -332,17 +332,17 @@ function lastManagerError(): ValidationError {
   ]);
 }
 
-function toStaffMember(u: User): StaffMember {
-  return { id: u.id, displayName: u.displayName, specialties: u.specialties ?? [] };
+function toStaffMember(user: User): StaffMember {
+  return { id: user.id, displayName: user.displayName, specialties: user.specialties ?? [] };
 }
 
-function toStaffDetail(u: User): StaffDetail {
-  if (u.clinicId === null) throw new Error('staff member without clinic');
+function toStaffDetail(user: User): StaffDetail {
+  if (user.clinicId === null) throw new Error('staff member without clinic');
   return {
-    ...toStaffMember(u),
-    email: u.email,
-    isActive: u.isActive,
-    isManager: u.isManager,
-    clinicId: u.clinicId,
+    ...toStaffMember(user),
+    email: user.email,
+    isActive: user.isActive,
+    isManager: user.isManager,
+    clinicId: user.clinicId,
   };
 }

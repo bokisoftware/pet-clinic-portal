@@ -76,84 +76,112 @@ export class AnalyticsRepository implements AnalyticsRepo {
     };
   }
 
-  private async appointmentsByDay(w: AnalyticsWindow): Promise<DailyStatusCount[]> {
+  private async appointmentsByDay(period: AnalyticsWindow): Promise<DailyStatusCount[]> {
     const day = utcDay(appointments.startsAt);
     return this.db
       .select({ day, status: appointments.status, count: sql<number>`count(*)`.mapWith(Number) })
       .from(appointments)
-      .where(and(inScope(w.clinicId), startsWithin(w.previousFrom, w.to)))
+      .where(and(inScope(period.clinicId), startsWithin(period.previousFrom, period.to)))
       .groupBy(day, appointments.status)
       .orderBy(day);
   }
 
-  private async firstVisitsByDay(w: AnalyticsWindow): Promise<DailyCount[]> {
+  private async firstVisitsByDay(period: AnalyticsWindow): Promise<DailyCount[]> {
     const firsts = this.db
       .select({ firstAt: sql<Date>`min(${appointments.startsAt})`.as('first_at') })
       .from(appointments)
-      .where(and(inScope(w.clinicId), eq(appointments.status, 'completed'), lt(appointments.startsAt, w.to)))
+      .where(
+        and(
+          inScope(period.clinicId),
+          eq(appointments.status, 'completed'),
+          lt(appointments.startsAt, period.to),
+        ),
+      )
       .groupBy(appointments.petId)
       .as('firsts');
     const day = sql<string>`to_char((${firsts.firstAt} at time zone 'UTC')::date, 'YYYY-MM-DD')`;
     return this.db
       .select({ day, count: sql<number>`count(*)`.mapWith(Number) })
       .from(firsts)
-      .where(gte(firsts.firstAt, w.previousFrom))
+      .where(gte(firsts.firstAt, period.previousFrom))
       .groupBy(day)
       .orderBy(day);
   }
 
-  private async activeOwners(w: AnalyticsWindow): Promise<PeriodPair> {
+  private async activeOwners(period: AnalyticsWindow): Promise<PeriodPair> {
     const [row] = await this.db
       .select({
         current:
-          sql<number>`count(distinct ${pets.ownerId}) filter (where ${appointments.startsAt} >= ${w.from})`.mapWith(
+          sql<number>`count(distinct ${pets.ownerId}) filter (where ${appointments.startsAt} >= ${period.from})`.mapWith(
             Number,
           ),
         previous:
-          sql<number>`count(distinct ${pets.ownerId}) filter (where ${appointments.startsAt} < ${w.from})`.mapWith(
+          sql<number>`count(distinct ${pets.ownerId}) filter (where ${appointments.startsAt} < ${period.from})`.mapWith(
             Number,
           ),
       })
       .from(appointments)
       .innerJoin(pets, eq(pets.id, appointments.petId))
       .where(
-        and(inScope(w.clinicId), eq(appointments.status, 'completed'), startsWithin(w.previousFrom, w.to)),
+        and(
+          inScope(period.clinicId),
+          eq(appointments.status, 'completed'),
+          startsWithin(period.previousFrom, period.to),
+        ),
       );
     return { current: row?.current ?? 0, previous: row?.previous ?? 0 };
   }
 
-  private async reasons(w: AnalyticsWindow, limit: number): Promise<ReasonCount[]> {
+  private async reasons(period: AnalyticsWindow, limit: number): Promise<ReasonCount[]> {
     const key = sql`lower(btrim(${appointments.reason}))`;
-    const n = sql<number>`count(*)`.mapWith(Number);
+    const total = sql<number>`count(*)`.mapWith(Number);
     return this.db
-      .select({ reason: sql<string>`min(btrim(${appointments.reason}))`, count: n })
+      .select({ reason: sql<string>`min(btrim(${appointments.reason}))`, count: total })
       .from(appointments)
-      .where(and(inScope(w.clinicId), ne(appointments.status, 'cancelled'), startsWithin(w.from, w.to)))
+      .where(
+        and(
+          inScope(period.clinicId),
+          ne(appointments.status, 'cancelled'),
+          startsWithin(period.from, period.to),
+        ),
+      )
       .groupBy(key)
-      .orderBy(desc(n), sql`min(btrim(${appointments.reason}))`)
+      .orderBy(desc(total), sql`min(btrim(${appointments.reason}))`)
       .limit(limit);
   }
 
-  private async settledVisits(w: AnalyticsWindow): Promise<number> {
+  private async settledVisits(period: AnalyticsWindow): Promise<number> {
     const [row] = await this.db
       .select({ count: sql<number>`count(*)`.mapWith(Number) })
       .from(appointments)
-      .where(and(inScope(w.clinicId), ne(appointments.status, 'cancelled'), startsWithin(w.from, w.to)));
+      .where(
+        and(
+          inScope(period.clinicId),
+          ne(appointments.status, 'cancelled'),
+          startsWithin(period.from, period.to),
+        ),
+      );
     return row?.count ?? 0;
   }
 
-  private async species(w: AnalyticsWindow): Promise<SpeciesCount[]> {
-    const n = sql<number>`count(*)`.mapWith(Number);
+  private async species(period: AnalyticsWindow): Promise<SpeciesCount[]> {
+    const total = sql<number>`count(*)`.mapWith(Number);
     return this.db
-      .select({ species: pets.species, count: n })
+      .select({ species: pets.species, count: total })
       .from(appointments)
       .innerJoin(pets, eq(pets.id, appointments.petId))
-      .where(and(inScope(w.clinicId), ne(appointments.status, 'cancelled'), startsWithin(w.from, w.to)))
+      .where(
+        and(
+          inScope(period.clinicId),
+          ne(appointments.status, 'cancelled'),
+          startsWithin(period.from, period.to),
+        ),
+      )
       .groupBy(pets.species)
-      .orderBy(desc(n), pets.species);
+      .orderBy(desc(total), pets.species);
   }
 
-  private async slots(w: AnalyticsWindow): Promise<SlotCount[]> {
+  private async slots(period: AnalyticsWindow): Promise<SlotCount[]> {
     const local = sql`(${appointments.startsAt} at time zone ${clinics.timezone})`;
     const weekday = sql<number>`extract(isodow from ${local})::int`.mapWith(Number);
     const hour = sql<number>`extract(hour from ${local})::int`.mapWith(Number);
@@ -161,13 +189,19 @@ export class AnalyticsRepository implements AnalyticsRepo {
       .select({ weekday, hour, count: sql<number>`count(*)`.mapWith(Number) })
       .from(appointments)
       .innerJoin(clinics, eq(clinics.id, appointments.clinicId))
-      .where(and(inScope(w.clinicId), ne(appointments.status, 'cancelled'), startsWithin(w.from, w.to)))
+      .where(
+        and(
+          inScope(period.clinicId),
+          ne(appointments.status, 'cancelled'),
+          startsWithin(period.from, period.to),
+        ),
+      )
       .groupBy(weekday, hour)
       .orderBy(weekday, hour);
   }
 
-  private async aiRequests(w: AnalyticsWindow): Promise<PeriodPair> {
-    const from = w.from.toISOString().slice(0, 10);
+  private async aiRequests(period: AnalyticsWindow): Promise<PeriodPair> {
+    const from = period.from.toISOString().slice(0, 10);
     const [row] = await this.db
       .select({
         current:
@@ -183,8 +217,8 @@ export class AnalyticsRepository implements AnalyticsRepo {
       .where(
         and(
           eq(aiUsage.kind, 'chat'),
-          gte(aiUsage.day, w.previousFrom.toISOString().slice(0, 10)),
-          lt(aiUsage.day, w.to.toISOString().slice(0, 10)),
+          gte(aiUsage.day, period.previousFrom.toISOString().slice(0, 10)),
+          lt(aiUsage.day, period.to.toISOString().slice(0, 10)),
         ),
       );
     return { current: row?.current ?? 0, previous: row?.previous ?? 0 };

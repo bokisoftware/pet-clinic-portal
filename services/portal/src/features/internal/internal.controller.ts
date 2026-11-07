@@ -69,15 +69,15 @@ export function internalController(
         const { view, clinic, pet, owner, ownerUser, records } = await service.appointmentReport(
           request.params.id,
         );
-        const a = view.appointment;
+        const appointment = view.appointment;
         return {
           appointment: {
-            id: a.id,
-            startsAt: a.startsAt,
-            endsAt: a.endsAt,
-            status: a.status,
-            reason: a.reason,
-            triageNote: a.triageNote,
+            id: appointment.id,
+            startsAt: appointment.startsAt,
+            endsAt: appointment.endsAt,
+            status: appointment.status,
+            reason: appointment.reason,
+            triageNote: appointment.triageNote,
           },
           clinic: { id: clinic.id, name: clinic.name, address: clinic.address, timezone: clinic.timezone },
           pet: {
@@ -96,7 +96,7 @@ export function internalController(
             email: ownerUser.email,
             phone: owner.phone,
           },
-          vet: { id: a.vetUserId, displayName: view.vetDisplayName },
+          vet: { id: appointment.vetUserId, displayName: view.vetDisplayName },
           records: records.map((record) => ({
             kind: record.kind,
             occurredAt: record.occurredAt,

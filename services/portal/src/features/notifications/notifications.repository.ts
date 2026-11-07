@@ -19,8 +19,8 @@ export interface NotificationsRepo {
   markAllRead(recipientUserId: string, at: Date): Promise<number>;
 }
 
-export function encodeCursor(n: Notification): string {
-  return `${n.createdAt.toISOString()}|${n.id}`;
+export function encodeCursor(notification: Notification): string {
+  return `${notification.createdAt.toISOString()}|${notification.id}`;
 }
 
 export function decodeCursor(cursor: string): { createdAt: Date; id: string } | undefined {

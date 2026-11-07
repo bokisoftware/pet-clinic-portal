@@ -63,11 +63,14 @@ export class KnowledgeRepository implements KnowledgeRepo {
     return this.db.transaction(async (tx) => {
       await tx.delete(knowledgeChunks).where(eq(knowledgeChunks.articleId, articleId));
       if (chunks.length === 0) return 0;
-      await tx
-        .insert(knowledgeChunks)
-        .values(
-          chunks.map((c) => ({ articleId, chunkIndex: c.index, content: c.content, embedding: c.embedding })),
-        );
+      await tx.insert(knowledgeChunks).values(
+        chunks.map((chunk) => ({
+          articleId,
+          chunkIndex: chunk.index,
+          content: chunk.content,
+          embedding: chunk.embedding,
+        })),
+      );
       return chunks.length;
     });
   }

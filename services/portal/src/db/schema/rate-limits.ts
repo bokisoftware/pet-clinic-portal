@@ -8,9 +8,9 @@ export const rateLimitHits = pgTable(
     key: text('key').notNull(),
     at: timestamp('at', { withTimezone: true }).notNull(),
   },
-  (t) => [
-    index('rate_limit_hits_bucket_key_at_idx').on(t.bucket, t.key, t.at),
-    index('rate_limit_hits_at_idx').on(t.at),
+  (table) => [
+    index('rate_limit_hits_bucket_key_at_idx').on(table.bucket, table.key, table.at),
+    index('rate_limit_hits_at_idx').on(table.at),
   ],
 );
 

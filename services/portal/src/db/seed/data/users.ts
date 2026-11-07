@@ -9,22 +9,22 @@ const SPECIALTIES: Record<string, string[]> = {
 };
 
 export function userRows(
-  m: Manifest,
+  manifest: Manifest,
   passwordHash: string,
   managerIds: ReadonlySet<string> = new Set(),
 ): NewUser[] {
-  return Object.entries(m.users).map(([key, u]) => {
-    const clinicId = u.clinic === null ? null : must(m.clinics, u.clinic, 'clinics').id;
+  return Object.entries(manifest.users).map(([key, user]) => {
+    const clinicId = user.clinic === null ? null : must(manifest.clinics, user.clinic, 'clinics').id;
     return {
-      id: u.id,
+      id: user.id,
       clinicId,
-      email: u.email,
+      email: user.email,
       passwordHash,
-      role: u.role,
-      displayName: u.displayName,
-      specialties: u.role === 'vet' ? (SPECIALTIES[key] ?? []) : null,
-      isManager: managerIds.has(u.id),
-      isAdmin: u.isAdmin ?? false,
+      role: user.role,
+      displayName: user.displayName,
+      specialties: user.role === 'vet' ? (SPECIALTIES[key] ?? []) : null,
+      isManager: managerIds.has(user.id),
+      isAdmin: user.isAdmin ?? false,
       isActive: true,
     };
   });

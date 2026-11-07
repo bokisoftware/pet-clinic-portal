@@ -65,9 +65,9 @@ const WEEKDAYS: Record<string, ZonedParts['weekday']> = {
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function formatterFor(timeZone: string): Intl.DateTimeFormat {
-  let f = formatterCache.get(timeZone);
-  if (!f) {
-    f = new Intl.DateTimeFormat('en-US', {
+  let formatter = formatterCache.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-US', {
       timeZone,
       hourCycle: 'h23',
       weekday: 'short',
@@ -78,14 +78,14 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
       minute: '2-digit',
       second: '2-digit',
     });
-    formatterCache.set(timeZone, f);
+    formatterCache.set(timeZone, formatter);
   }
-  return f;
+  return formatter;
 }
 
 export function toZonedParts(date: Date, timeZone: string): ZonedParts {
   const parts: Record<string, string> = {};
-  for (const p of formatterFor(timeZone).formatToParts(date)) parts[p.type] = p.value;
+  for (const part of formatterFor(timeZone).formatToParts(date)) parts[part.type] = part.value;
   const weekday = WEEKDAYS[parts['weekday'] ?? ''];
   if (!weekday) throw new Error(`Cannot resolve weekday for time zone ${timeZone}`);
   return {
@@ -100,45 +100,52 @@ export function toZonedParts(date: Date, timeZone: string): ZonedParts {
 }
 
 export function zoneOffsetMs(date: Date, timeZone: string): number {
-  const p = toZonedParts(date, timeZone);
-  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  const parts = toZonedParts(date, timeZone);
+  const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
   return asUtc - Math.floor(date.getTime() / 1000) * 1000;
 }
 
 export function zonedTimeToUtc(dateIso: string, time: string, timeZone: string): Date {
-  const [y, m, d] = dateIso.split('-').map(Number);
-  const [hh, mm] = time.split(':').map(Number);
-  if (y === undefined || m === undefined || d === undefined || hh === undefined || mm === undefined) {
+  const [year, month, day] = dateIso.split('-').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  if (
+    year === undefined ||
+    month === undefined ||
+    day === undefined ||
+    hour === undefined ||
+    minute === undefined
+  ) {
     throw new Error(`Invalid date/time: ${dateIso} ${time}`);
   }
-  const guess = Date.UTC(y, m - 1, d, hh, mm, 0);
+  const guess = Date.UTC(year, month - 1, day, hour, minute, 0);
   const first = guess - zoneOffsetMs(new Date(guess), timeZone);
   const second = guess - zoneOffsetMs(new Date(first), timeZone);
   return new Date(second);
 }
 
 export function zonedDateIso(date: Date, timeZone: string): string {
-  const p = toZonedParts(date, timeZone);
-  return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+  const parts = toZonedParts(date, timeZone);
+  return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
 }
 
 export function zonedTimeHm(date: Date, timeZone: string): string {
-  const p = toZonedParts(date, timeZone);
-  return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
+  const parts = toZonedParts(date, timeZone);
+  return `${String(parts.hour).padStart(2, '0')}:${String(parts.minute).padStart(2, '0')}`;
 }
 
 export function addDaysIso(dateIso: string, days: number): string {
-  const [y, m, d] = dateIso.split('-').map(Number);
-  if (y === undefined || m === undefined || d === undefined) throw new Error(`Invalid date: ${dateIso}`);
-  const next = new Date(Date.UTC(y, m - 1, d + days));
+  const [year, month, day] = dateIso.split('-').map(Number);
+  if (year === undefined || month === undefined || day === undefined)
+    throw new Error(`Invalid date: ${dateIso}`);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
   return utcDateIso(next);
 }
 
 export function ageInYears(birthDate: string | null, now: Date): number | null {
   if (!birthDate) return null;
-  const [y, m, d] = birthDate.split('-').map(Number);
-  if (!y || !m || !d) return null;
-  let age = now.getUTCFullYear() - y;
-  if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) age--;
+  const [year, month, day] = birthDate.split('-').map(Number);
+  if (!year || !month || !day) return null;
+  let age = now.getUTCFullYear() - year;
+  if (now.getUTCMonth() + 1 < month || (now.getUTCMonth() + 1 === month && now.getUTCDate() < day)) age--;
   return Math.max(age, 0);
 }

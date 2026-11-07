@@ -26,23 +26,23 @@ import type { ConversationView, MessageView, MessagingService } from './messagin
 const LIST_PREVIEW_CHARS = 200;
 
 function toConversation(row: ConversationView, viewer: Actor): Static<typeof ConversationResponse> {
-  const c = row.conversation;
+  const conversation = row.conversation;
   return {
-    id: c.id,
-    subject: c.subject,
-    status: c.status,
-    owner: { id: c.ownerId, displayName: row.ownerDisplayName },
-    pet: c.petId && row.petName ? { id: c.petId, name: row.petName } : null,
+    id: conversation.id,
+    subject: conversation.subject,
+    status: conversation.status,
+    owner: { id: conversation.ownerId, displayName: row.ownerDisplayName },
+    pet: conversation.petId && row.petName ? { id: conversation.petId, name: row.petName } : null,
     assignedVet:
-      c.assignedVetUserId && row.assignedVetName
-        ? { id: c.assignedVetUserId, displayName: row.assignedVetName }
+      conversation.assignedVetUserId && row.assignedVetName
+        ? { id: conversation.assignedVetUserId, displayName: row.assignedVetName }
         : null,
-    lastMessageAt: c.lastMessageAt,
+    lastMessageAt: conversation.lastMessageAt,
     lastMessagePreview: row.lastMessageBody.slice(0, LIST_PREVIEW_CHARS),
     lastMessageFromClinic:
       row.lastMessageAuthorUserId !== null && row.lastMessageAuthorUserId !== row.ownerUserId,
     unread: row.unread,
-    ...(viewer.role === 'vet' ? { triage: c.triage ?? null } : {}),
+    ...(viewer.role === 'vet' ? { triage: conversation.triage ?? null } : {}),
   };
 }
 

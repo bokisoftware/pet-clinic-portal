@@ -155,7 +155,8 @@ export class UsersRepository implements UsersRepo {
         )
         .for('update');
       const losesRole = patch.isManager === false || patch.isActive === false;
-      if (losesRole && managers.length <= 1 && managers.some((m) => m.id === userId)) return 'last-manager';
+      if (losesRole && managers.length <= 1 && managers.some((manager) => manager.id === userId))
+        return 'last-manager';
       const [updated] = await tx
         .update(users)
         .set(patch)
@@ -181,7 +182,7 @@ export class UsersRepository implements UsersRepo {
   async setAdminKeepingOne(userId: string, isAdmin: boolean): Promise<User | undefined | 'last-admin'> {
     return this.db.transaction(async (tx) => {
       const current = await tx.select({ id: users.id }).from(users).where(administrators).for('update');
-      if (!isAdmin && current.length <= 1 && current.some((u) => u.id === userId)) return 'last-admin';
+      if (!isAdmin && current.length <= 1 && current.some((user) => user.id === userId)) return 'last-admin';
       const [updated] = await tx
         .update(users)
         .set({ isAdmin, tokenVersion: sql`${users.tokenVersion} + 1` })

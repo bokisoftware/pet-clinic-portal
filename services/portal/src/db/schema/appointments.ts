@@ -32,10 +32,10 @@ export const appointments = pgTable(
     cancelReason: text('cancel_reason'),
     ...timestamps,
   },
-  (t) => [
-    index('appointments_clinic_starts_idx').on(t.clinicId, t.startsAt),
-    index('appointments_vet_starts_idx').on(t.vetUserId, t.startsAt),
-    index('appointments_pet_idx').on(t.petId),
+  (table) => [
+    index('appointments_clinic_starts_idx').on(table.clinicId, table.startsAt),
+    index('appointments_vet_starts_idx').on(table.vetUserId, table.startsAt),
+    index('appointments_pet_idx').on(table.petId),
   ],
 );
 

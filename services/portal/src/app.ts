@@ -1,30 +1,21 @@
 import multipart, { ajvFilePlugin } from '@fastify/multipart';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
-import { type TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
+import { type FastifyPluginAsyncTypebox, type TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { sql } from 'drizzle-orm';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { ActiveUsers } from './common/limits/active-users.js';
-import { BudgetedProvider } from './common/ai/budgeted.provider.js';
-import { createProvider } from './common/ai/create-provider.js';
-import type { ModelProvider } from './common/ai/provider.js';
-import { FakeProvider } from './common/ai/providers/fake.provider.js';
-import { jwtPlugin, TokenService } from './common/auth/auth.js';
-import { BillingHttpClient, type InvoiceSource } from './common/clients/billing-client.js';
+import { jwtPlugin } from './common/auth/auth.js';
 import type { Config } from './common/config.js';
 import { registerDemoGuard } from './features/demo/demo-guard.js';
 import { createErrorTracker, type ErrorTracker } from './common/observability/error-tracking.js';
-import { createErrorHandler, errorMessage, notFoundHandler } from './common/http/errors.js';
+import { createErrorHandler, notFoundHandler } from './common/http/errors.js';
 import { hoistNamedSchemas } from './common/http/openapi.js';
-import { InsightsHttpClient, type ClinicInsightsSource } from './common/clients/insights-client.js';
-import { buildLoggerOptions, createLogger } from './common/observability/logger.js';
+import { buildLoggerOptions } from './common/observability/logger.js';
 import { registerMetrics } from './common/observability/metrics.js';
-import { NoopPublisher, type NotificationPublisher } from './common/realtime/publisher.js';
 import { SocketIoPublisher } from './common/realtime/socket-io.publisher.js';
 import { socketPlugin } from './common/realtime/socket.plugin.js';
-import { currentContext } from './common/http/request-context.js';
-import { systemClock, utcDateIso, type Clock } from './common/time.js';
-import { NoHumanCheck, TurnstileCheck } from './features/demo/turnstile.js';
+import { utcDateIso } from './common/time.js';
 import { MAX_UPLOAD_BYTES } from './common/http/upload.js';
 import { adminController } from './features/admin/admin.controller.js';
 import { analyticsController } from './features/analytics/analytics.controller.js';
@@ -45,279 +36,12 @@ import { notificationsController } from './features/notifications/notifications.
 import { patientsController } from './features/pets/patients.controller.js';
 import { petsController } from './features/pets/pets.controller.js';
 import { recordsController } from './features/records/records.controller.js';
-import { createDb, type Db } from './db/connection.js';
-import { AiUsageRepository } from './features/demo/ai-usage.repository.js';
-import { AnalyticsRepository, type AnalyticsRepo } from './features/analytics/analytics.repository.js';
-import {
-  AppointmentsRepository,
-  type AppointmentsRepo,
-} from './features/appointments/appointments.repository.js';
-import {
-  CampaignAudienceRepository,
-  type CampaignAudienceRepo,
-} from './features/campaigns/campaign-audience.repository.js';
-import { ClinicsRepository, type ClinicsRepo } from './features/clinics/clinics.repository.js';
-import {
-  ConversationsRepository,
-  type ConversationsRepo,
-} from './features/messaging/conversations.repository.js';
-import { DemoRepository, type DemoRepo } from './features/demo/demo.repository.js';
-import { KnowledgeRepository, type KnowledgeRepo } from './features/admin/knowledge.repository.js';
-import {
-  MedicationsRepository,
-  type MedicationsRepo,
-} from './features/medications/medications.repository.js';
-import {
-  NotificationsRepository,
-  type NotificationsRepo,
-} from './features/notifications/notifications.repository.js';
-import { OutboxRepository } from './features/platform-events/outbox.repository.js';
-import { OwnersRepository, type OwnersRepo } from './features/clients/owners.repository.js';
-import { PetPhotosRepository, type PetPhotosRepo } from './features/pets/pet-photos.repository.js';
-import { PetsRepository, type PetsRepo } from './features/pets/pets.repository.js';
-import { RateLimitsRepository, type RateLimitsRepo } from './features/auth/rate-limits.repository.js';
-import {
-  AssistantConversationsRepository,
-  type AssistantConversationsRepo,
-} from './features/assistant/assistant-conversations.repository.js';
-import {
-  RecordExplanationsRepository,
-  type RecordExplanationsRepo,
-} from './features/records/record-explanations.repository.js';
-import { RecordsRepository, type RecordsRepo } from './features/records/records.repository.js';
-import { UsersRepository, type UsersRepo } from './features/auth/users.repository.js';
 import { startEventPlatform } from './jobs/event-platform.js';
-import { startScheduler, type SchedulerDeps } from './jobs/scheduler.js';
+import { startScheduler } from './jobs/scheduler.js';
 import { HealthResponse } from './common/schema.js';
-import { AdminService } from './features/admin/admin.service.js';
-import { AnalyticsService } from './features/analytics/analytics.service.js';
-import { AdministratorsService } from './features/administrators/administrators.service.js';
-import { AiBudgetService } from './features/demo/ai-budget.service.js';
-import { AppointmentsService } from './features/appointments/appointments.service.js';
-import { VisitAssistantService } from './features/appointments/visit-assistant.service.js';
-import { AssistantService } from './features/assistant/assistant.service.js';
-import { AuthService } from './features/auth/auth.service.js';
-import { BriefingService } from './features/briefing/briefing.service.js';
-import { CampaignsService } from './features/campaigns/campaigns.service.js';
-import { ClientsService } from './features/clients/clients.service.js';
-import { ClinicsService } from './features/clinics/clinics.service.js';
-import { DemoAccountsService } from './features/demo/demo-accounts.service.js';
-import { DemoService } from './features/demo/demo.service.js';
-import { MedicationsService } from './features/medications/medications.service.js';
-import { MessagingService, type DemoReplies } from './features/messaging/messaging.service.js';
-import { NotificationsService } from './features/notifications/notifications.service.js';
-import { PetPhotosService } from './features/pets/pet-photos.service.js';
-import { PetsService } from './features/pets/pets.service.js';
-import { PlatformEventsService } from './features/platform-events/platform-events.service.js';
-import { RecordsService } from './features/records/records.service.js';
-import { ReportsService } from './features/internal/reports.service.js';
-import { SCRIPTED_ANSWERS } from './scripted-answers.js';
 import type { Static } from '@sinclair/typebox';
 
-export type Repos = {
-  users: UsersRepo;
-  owners: OwnersRepo;
-  clinics: ClinicsRepo;
-  appointments: AppointmentsRepo;
-  pets: PetsRepo;
-  petPhotos: PetPhotosRepo;
-  records: RecordsRepo;
-  recordExplanations: RecordExplanationsRepo;
-  assistantConversations: AssistantConversationsRepo;
-  notifications: NotificationsRepo;
-  knowledge: KnowledgeRepo;
-  outbox: OutboxRepository;
-  conversations: ConversationsRepo;
-  medications: MedicationsRepo;
-  demo: DemoRepo;
-  rateLimits: RateLimitsRepo;
-  analytics: AnalyticsRepo;
-  campaignAudience: CampaignAudienceRepo;
-};
-
-export type Services = {
-  demo: DemoService;
-  demoAccounts: DemoAccountsService;
-  aiBudget: AiBudgetService;
-  auth: AuthService;
-  clinics: ClinicsService;
-  clients: ClientsService;
-  messaging: MessagingService;
-  medications: MedicationsService;
-  reports: ReportsService;
-  pets: PetsService;
-  petPhotos: PetPhotosService;
-  records: RecordsService;
-  appointments: AppointmentsService;
-  visits: VisitAssistantService;
-  notifications: NotificationsService;
-  admin: AdminService;
-  analytics: AnalyticsService;
-  administrators: AdministratorsService;
-  briefing: BriefingService;
-  assistant: AssistantService;
-  platformEvents: PlatformEventsService;
-  campaigns: CampaignsService;
-};
-
-export type Deps = {
-  db: Db;
-  closeDb: () => Promise<void>;
-  clock: Clock;
-  publisher: NotificationPublisher;
-  provider: ModelProvider;
-  tokens: TokenService;
-  repos: Repos;
-  services: Services;
-};
-
-export type DepOverrides = {
-  clock?: Clock;
-  publisher?: NotificationPublisher;
-  provider?: ModelProvider;
-  repos?: Partial<Repos>;
-  invoices?: InvoiceSource;
-  clinicInsights?: ClinicInsightsSource;
-};
-
-export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
-  const dbLog = createLogger(config, 'db');
-  const { db, close } = createDb(config.databaseUrl, (error) =>
-    dbLog.warn(
-      { err: errorMessage(error) },
-      'database connection lost; the pool reconnects on the next query',
-    ),
-  );
-  const clock = overrides.clock ?? systemClock;
-  const publisher = overrides.publisher ?? new NoopPublisher();
-  const tokens = new TokenService(config.jwt);
-  const usage = new AiUsageRepository(db);
-  const usageLog = createLogger(config, 'ai-usage');
-  const demoRepo = overrides.repos?.demo ?? new DemoRepository(db);
-  const aiBudget = new AiBudgetService(demoRepo, config.demo.budgets, clock);
-  const baseProvider =
-    overrides.provider ??
-    createProvider(config.ai, SCRIPTED_ANSWERS, (event) => {
-      usage
-        .record(utcDateIso(clock.now()), config.ai.provider, event)
-        .catch((error: unknown) => usageLog.warn({ err: errorMessage(error) }, 'ai usage not recorded'));
-    });
-  const provider = config.demo.enabled
-    ? new BudgetedProvider(baseProvider, new FakeProvider(SCRIPTED_ANSWERS), aiBudget, currentContext)
-    : baseProvider;
-
-  const repos: Repos = {
-    users: overrides.repos?.users ?? new UsersRepository(db),
-    owners: overrides.repos?.owners ?? new OwnersRepository(db),
-    clinics: overrides.repos?.clinics ?? new ClinicsRepository(db),
-    appointments: overrides.repos?.appointments ?? new AppointmentsRepository(db),
-    pets: overrides.repos?.pets ?? new PetsRepository(db),
-    petPhotos: overrides.repos?.petPhotos ?? new PetPhotosRepository(db),
-    records: overrides.repos?.records ?? new RecordsRepository(db),
-    recordExplanations: overrides.repos?.recordExplanations ?? new RecordExplanationsRepository(db),
-    assistantConversations:
-      overrides.repos?.assistantConversations ?? new AssistantConversationsRepository(db),
-    notifications: overrides.repos?.notifications ?? new NotificationsRepository(db),
-    knowledge: overrides.repos?.knowledge ?? new KnowledgeRepository(db),
-    outbox: overrides.repos?.outbox ?? new OutboxRepository(db),
-    conversations: overrides.repos?.conversations ?? new ConversationsRepository(db),
-    medications: overrides.repos?.medications ?? new MedicationsRepository(db),
-    demo: demoRepo,
-    rateLimits: overrides.repos?.rateLimits ?? new RateLimitsRepository(db),
-    analytics: overrides.repos?.analytics ?? new AnalyticsRepository(db),
-    campaignAudience: overrides.repos?.campaignAudience ?? new CampaignAudienceRepository(db),
-  };
-
-  const notifications = new NotificationsService(
-    repos.notifications,
-    publisher,
-    clock,
-    createLogger(config, 'notifications'),
-  );
-  const invoices =
-    overrides.invoices ??
-    new BillingHttpClient(
-      config.billingUrl,
-      () => tokens.signService(),
-      createLogger(config, 'billing-client'),
-    );
-  const clinicInsights =
-    overrides.clinicInsights ??
-    new InsightsHttpClient(
-      config.insightsUrl,
-      () => tokens.signService(),
-      createLogger(config, 'insights-client'),
-    );
-  const log = (name: string) => createLogger(config, name);
-  const shared = { ...repos, notifications, provider, clock, invoices };
-  const demo = new DemoService({
-    repo: demoRepo,
-    config: config.demo,
-    human: config.demo.turnstileSecret
-      ? new TurnstileCheck(config.demo.turnstileSecret, log('turnstile'))
-      : new NoHumanCheck(),
-    clock,
-    invoices,
-    outbox: repos.outbox,
-  });
-  const services: Services = {
-    demo,
-    demoAccounts: new DemoAccountsService(config.demoAccounts),
-    aiBudget,
-    auth: new AuthService({ ...shared, tokens, options: { demoSessions: demo } }),
-    clinics: new ClinicsService(shared),
-    clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
-    medications: new MedicationsService(repos.medications),
-    reports: new ReportsService(shared),
-    messaging: new MessagingService({
-      ...shared,
-      publisher,
-      demoReplies: demoRepliesOf(config),
-      log: log('messaging'),
-    }),
-    pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
-    petPhotos: new PetPhotosService(repos.pets, repos.owners, repos.petPhotos, clock),
-    records: new RecordsService({ ...shared, explanations: repos.recordExplanations, log: log('records') }),
-    appointments: new AppointmentsService({ ...shared, log: log('appointments') }),
-    visits: new VisitAssistantService(shared),
-    notifications,
-    administrators: new AdministratorsService(repos.users),
-    admin: new AdminService({ ...shared, log: log('admin') }),
-    assistant: new AssistantService({
-      ...shared,
-      conversations: repos.assistantConversations,
-      dailyLimit: config.assistantDailyLimit,
-      log: log('assistant'),
-    }),
-    analytics: new AnalyticsService({ ...shared, log: log('analytics') }),
-    briefing: new BriefingService({ ...shared, insights: clinicInsights, log: log('briefing') }),
-    platformEvents: new PlatformEventsService({ ...shared, consumed: repos.outbox }),
-    campaigns: new CampaignsService({ ...shared, audience: repos.campaignAudience }),
-  };
-
-  return { db, closeDb: close, clock, publisher, provider, tokens, repos, services };
-}
-
-function demoRepliesOf(config: Config): DemoReplies | null {
-  if (!config.demo.enabled) return null;
-  return {
-    delayMs: config.demo.replyDelayMs,
-    schedule: (run, delayMs) => {
-      setTimeout(run, delayMs).unref();
-    },
-  };
-}
-
-export function schedulerDeps(deps: Deps): SchedulerDeps {
-  return {
-    records: deps.repos.records,
-    appointments: deps.repos.appointments,
-    outbox: deps.repos.outbox,
-    rateLimits: deps.repos.rateLimits,
-    notifications: deps.services.notifications,
-    clock: deps.clock,
-  };
-}
+import { buildDeps, schedulerDeps, type DepOverrides, type Deps } from './deps.js';
 
 export type BuildOptions = {
   config: Config;
@@ -341,16 +65,18 @@ const filePlugin: AjvPlugin = (ajv) => {
   return ajv;
 };
 
-export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
-  const app = Fastify({
-    logger: buildLoggerOptions(opts.config, opts.config.demo.ipSalt),
-    trustProxy: opts.config.trustProxy,
+function createServer(config: Config) {
+  return Fastify({
+    logger: buildLoggerOptions(config, config.demo.ipSalt),
+    trustProxy: config.trustProxy,
     ajv: {
       customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true, discriminator: true },
       plugins: [filePlugin],
     },
   }).withTypeProvider<TypeBoxTypeProvider>();
+}
 
+async function registerPlugins(app: FastifyInstance, opts: BuildOptions): Promise<void> {
   await app.register(jwtPlugin, opts.config.jwt);
   await app.register(multipart, {
     attachFieldsToBody: true,
@@ -374,7 +100,82 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
         : documentObject.swaggerObject,
   });
   await app.register(swaggerUi, { routePrefix: '/api/docs' });
+}
 
+function registerHealth(app: FastifyInstance, deps: Deps): void {
+  const healthHandler = async () => {
+    let db: Static<typeof HealthResponse>['db'] = 'ok';
+    try {
+      await deps.db.execute(sql`select 1`);
+    } catch (err) {
+      app.log.warn({ err }, 'health: database check failed');
+      db = 'fail';
+    }
+    return { status: 'ok' as const, db };
+  };
+  for (const url of ['/api/v1/health', '/health'])
+    app.get(url, { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);
+}
+
+async function registerControllers(
+  app: FastifyInstance,
+  { services, tokens }: Deps,
+  config: Config,
+): Promise<void> {
+  const routes: [FastifyPluginAsyncTypebox, string][] = [
+    [
+      demoController({
+        demo: services.demo,
+        accounts: services.demoAccounts,
+        budget: services.aiBudget,
+        auth: services.auth,
+        tokens,
+        cookieSecure: config.cookieSecure,
+        ipSalt: config.demo.ipSalt,
+        trustCloudflare: config.demo.trustCfIp,
+      }),
+      '/api/v1/demo',
+    ],
+    [metaController(), '/api/v1/meta'],
+    [authController(services.auth, tokens, config.cookieSecure), '/api/v1'],
+    [clinicsController(services.clinics), '/api/v1/clinics'],
+    [clientsController(services.clients), '/api/v1/clients'],
+    [medicationsController(services.medications), '/api/v1/medications'],
+    [conversationsController(services.messaging), '/api/v1/conversations'],
+    [internalController(services.reports, services.campaigns), '/api/v1/internal'],
+    [petsController(services.pets, services.petPhotos), '/api/v1/pets'],
+    [patientsController(services.pets, services.petPhotos, services.visits), '/api/v1/patients'],
+    [recordsController(services.records), '/api/v1'],
+    [appointmentsController(services.appointments, services.visits), '/api/v1/appointments'],
+    [notificationsController(services.notifications), '/api/v1/notifications'],
+    [administratorsController(services.administrators), '/api/v1/admin/administrators'],
+    [briefingController(services.briefing), '/api/v1/admin'],
+    [adminController(services.admin), '/api/v1/admin'],
+    [analyticsController(services.analytics), '/api/v1/admin/analytics'],
+    [assistantController(services.assistant), '/api/v1'],
+    [campaignsController(services.campaigns), '/api/v1/campaigns'],
+  ];
+  for (const [controller, prefix] of routes) await app.register(controller, { prefix });
+}
+
+function startBackgroundWork(app: FastifyInstance, deps: Deps, config: Config): void {
+  if (config.events.enabled) {
+    const stop = startEventPlatform(
+      { outbox: deps.repos.outbox, platformEvents: deps.services.platformEvents },
+      config.events,
+      app.log,
+    );
+    app.addHook('onClose', async () => stop());
+  }
+  if (config.jobsEnabled) {
+    const stop = startScheduler(schedulerDeps(deps), config, app.log);
+    app.addHook('onClose', async () => stop());
+  }
+}
+
+export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
+  const app = createServer(opts.config);
+  await registerPlugins(app, opts);
   const errorTracker = opts.errorTracker ?? createErrorTracker(opts.config.errorTracking);
   app.setErrorHandler(createErrorHandler(errorTracker.report));
   app.setNotFoundHandler(notFoundHandler);
@@ -399,20 +200,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     await errorTracker.flush();
     await deps.closeDb();
   });
-
-  const healthHandler = async () => {
-    let db: Static<typeof HealthResponse>['db'] = 'ok';
-    try {
-      await deps.db.execute(sql`select 1`);
-    } catch (err) {
-      app.log.warn({ err }, 'health: database check failed');
-      db = 'fail';
-    }
-    return { status: 'ok' as const, db };
-  };
-  app.get('/api/v1/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);
-  app.get('/health', { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);
-
+  registerHealth(app, deps);
   if (opts.config.demo.enabled)
     registerDemoGuard(app, {
       tokens: deps.tokens,
@@ -420,64 +208,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
       ipSalt: opts.config.demo.ipSalt,
       trustCloudflare: opts.config.demo.trustCfIp,
     });
-
-  await app.register(
-    demoController({
-      demo: deps.services.demo,
-      accounts: deps.services.demoAccounts,
-      budget: deps.services.aiBudget,
-      auth: deps.services.auth,
-      tokens: deps.tokens,
-      cookieSecure: opts.config.cookieSecure,
-      ipSalt: opts.config.demo.ipSalt,
-      trustCloudflare: opts.config.demo.trustCfIp,
-    }),
-    { prefix: '/api/v1/demo' },
-  );
-  await app.register(metaController(), { prefix: '/api/v1/meta' });
-  await app.register(authController(deps.services.auth, deps.tokens, opts.config.cookieSecure), {
-    prefix: '/api/v1',
-  });
-  await app.register(clinicsController(deps.services.clinics), { prefix: '/api/v1/clinics' });
-  await app.register(clientsController(deps.services.clients), { prefix: '/api/v1/clients' });
-  await app.register(medicationsController(deps.services.medications), { prefix: '/api/v1/medications' });
-  await app.register(conversationsController(deps.services.messaging), { prefix: '/api/v1/conversations' });
-  await app.register(internalController(deps.services.reports, deps.services.campaigns), {
-    prefix: '/api/v1/internal',
-  });
-  await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' });
-  await app.register(patientsController(deps.services.pets, deps.services.petPhotos, deps.services.visits), {
-    prefix: '/api/v1/patients',
-  });
-  await app.register(recordsController(deps.services.records), { prefix: '/api/v1' });
-  await app.register(appointmentsController(deps.services.appointments, deps.services.visits), {
-    prefix: '/api/v1/appointments',
-  });
-  await app.register(notificationsController(deps.services.notifications), {
-    prefix: '/api/v1/notifications',
-  });
-  await app.register(administratorsController(deps.services.administrators), {
-    prefix: '/api/v1/admin/administrators',
-  });
-  await app.register(briefingController(deps.services.briefing), { prefix: '/api/v1/admin' });
-  await app.register(adminController(deps.services.admin), { prefix: '/api/v1/admin' });
-  await app.register(analyticsController(deps.services.analytics), { prefix: '/api/v1/admin/analytics' });
-  await app.register(assistantController(deps.services.assistant), { prefix: '/api/v1' });
-  await app.register(campaignsController(deps.services.campaigns), { prefix: '/api/v1/campaigns' });
-
-  if (opts.config.events.enabled) {
-    const stop = startEventPlatform(
-      { outbox: deps.repos.outbox, platformEvents: deps.services.platformEvents },
-      opts.config.events,
-      app.log,
-    );
-    app.addHook('onClose', async () => stop());
-  }
-
-  if (opts.config.jobsEnabled) {
-    const stop = startScheduler(schedulerDeps(deps), opts.config, app.log);
-    app.addHook('onClose', async () => stop());
-  }
-
+  await registerControllers(app, deps, opts.config);
+  startBackgroundWork(app, deps, opts.config);
   return app;
 }

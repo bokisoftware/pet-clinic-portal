@@ -18,21 +18,21 @@ import {
 import { errorResponses, IdParams, secured } from '../../common/schema.js';
 import type { AdminService, ArticleWithChunks } from './admin.service.js';
 
-function toArticle(r: ArticleWithChunks): Static<typeof ArticleResponse> {
-  return { ...r.article, chunkCount: r.chunkCount };
+function toArticle(stored: ArticleWithChunks): Static<typeof ArticleResponse> {
+  return { ...stored.article, chunkCount: stored.chunkCount };
 }
 
-function toAnswer(a: AnalyticsAnswer): Static<typeof AskAdminResponse> {
+function toAnswer(answer: AnalyticsAnswer): Static<typeof AskAdminResponse> {
   return {
-    answer: a.answer,
-    toolCalls: a.toolCalls.map((t) => {
+    answer: answer.answer,
+    toolCalls: answer.toolCalls.map((call) => {
       const args: Record<string, string> = {};
-      for (const [k, v] of Object.entries(t.arguments))
-        args[k] = typeof v === 'string' ? v : JSON.stringify(v);
+      for (const [key, value] of Object.entries(call.arguments))
+        args[key] = typeof value === 'string' ? value : JSON.stringify(value);
       return {
-        name: t.name,
+        name: call.name,
         arguments: args,
-        result: Value.Check(ToolResult, t.result) ? t.result : { error: 'unexpected tool result' },
+        result: Value.Check(ToolResult, call.result) ? call.result : { error: 'unexpected tool result' },
       };
     }),
   };

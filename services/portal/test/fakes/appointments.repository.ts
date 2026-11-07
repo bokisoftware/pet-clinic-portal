@@ -78,13 +78,13 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
     filters: AppointmentFilters = {},
   ): Promise<AppointmentView[]> {
     return this.rows
-      .filter((a) => a.clinicId === clinicId && this.ownerOf(a) === ownerId && matches(a, filters))
+      .filter((a) => a.clinicId === clinicId && this.ownerOf(a) === ownerId && matchesFilters(a, filters))
       .sort(byStart)
       .map((a) => this.toView(a));
   }
   async listForClinic(clinicId: string, filters: AppointmentFilters = {}): Promise<AppointmentView[]> {
     return this.rows
-      .filter((a) => a.clinicId === clinicId && matches(a, filters))
+      .filter((a) => a.clinicId === clinicId && matchesFilters(a, filters))
       .sort(byStart)
       .map((a) => this.toView(a));
   }
@@ -247,12 +247,12 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
   }
 }
 
-function matches(a: Appointment, f: AppointmentFilters): boolean {
-  if (f.vetUserId && a.vetUserId !== f.vetUserId) return false;
-  if (f.petId && a.petId !== f.petId) return false;
-  if (f.status && a.status !== f.status) return false;
-  if (f.from && a.startsAt < f.from) return false;
-  if (f.to && a.startsAt >= f.to) return false;
+function matchesFilters(appointment: Appointment, filters: AppointmentFilters): boolean {
+  if (filters.vetUserId && appointment.vetUserId !== filters.vetUserId) return false;
+  if (filters.petId && appointment.petId !== filters.petId) return false;
+  if (filters.status && appointment.status !== filters.status) return false;
+  if (filters.from && appointment.startsAt < filters.from) return false;
+  if (filters.to && appointment.startsAt >= filters.to) return false;
   return true;
 }
 

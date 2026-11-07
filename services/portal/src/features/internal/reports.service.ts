@@ -47,7 +47,7 @@ export class ReportsService {
     const day = zonedDateIso(view.appointment.startsAt, clinic.timezone);
     const records = (await this.deps.records.listByPet(clinicId, pet.id))
       .filter((record) => zonedDateIso(record.occurredAt, clinic.timezone) === day)
-      .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
+      .sort((first, second) => first.occurredAt.getTime() - second.occurredAt.getTime());
     return { view, clinic, pet, owner, ownerUser, records };
   }
 }

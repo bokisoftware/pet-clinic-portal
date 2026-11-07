@@ -11,7 +11,7 @@ export const aiUsage = pgTable(
     outputTokens: bigint('output_tokens', { mode: 'number' }).notNull(),
     costUsd: doublePrecision('cost_usd').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.day, t.provider, t.kind] })],
+  (table) => [primaryKey({ columns: [table.day, table.provider, table.kind] })],
 );
 
 export type AiUsageRow = typeof aiUsage.$inferSelect;

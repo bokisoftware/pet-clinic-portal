@@ -44,11 +44,15 @@ export class KafkaEventBus implements EventPublisher {
     await admin.connect();
     try {
       const existing = new Set(await admin.listTopics());
-      const missing = topics.filter((t) => !existing.has(t.topic));
+      const missing = topics.filter((spec) => !existing.has(spec.topic));
       if (missing.length > 0)
         await admin.createTopics({
           waitForLeaders: true,
-          topics: missing.map((t) => ({ topic: t.topic, numPartitions: t.partitions, replicationFactor: 1 })),
+          topics: missing.map((spec) => ({
+            topic: spec.topic,
+            numPartitions: spec.partitions,
+            replicationFactor: 1,
+          })),
         });
     } finally {
       await admin.disconnect();
@@ -59,14 +63,14 @@ export class KafkaEventBus implements EventPublisher {
     if (messages.length === 0) return;
     const producer = await this.connectedProducer();
     const byTopic = new Map<string, { key: string; value: string; headers?: Record<string, string> }[]>();
-    for (const m of messages) {
-      const list = byTopic.get(m.topic) ?? [];
+    for (const message of messages) {
+      const list = byTopic.get(message.topic) ?? [];
       list.push(
-        m.traceparent
-          ? { key: m.key, value: m.value, headers: { traceparent: m.traceparent } }
-          : { key: m.key, value: m.value },
+        message.traceparent
+          ? { key: message.key, value: message.value, headers: { traceparent: message.traceparent } }
+          : { key: message.key, value: message.value },
       );
-      byTopic.set(m.topic, list);
+      byTopic.set(message.topic, list);
     }
     await producer.sendBatch({
       acks: -1,
@@ -102,7 +106,7 @@ export class KafkaEventBus implements EventPublisher {
 
   async disconnect(): Promise<void> {
     await Promise.allSettled([
-      ...this.consumers.map((c) => c.disconnect()),
+      ...this.consumers.map((consumer) => consumer.disconnect()),
       this.producer?.disconnect() ?? Promise.resolve(),
     ]);
   }

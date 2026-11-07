@@ -316,11 +316,11 @@ export class MessagingService {
         occurredAt: utcDateIso(record.occurredAt),
         data: record.data,
       })),
-      messages: messages.map((m) => ({
-        from: m.authorRole === 'owner' ? 'owner' : 'clinic',
-        author: m.authorDisplayName,
-        at: m.message.createdAt.toISOString(),
-        body: m.message.body,
+      messages: messages.map((message) => ({
+        from: message.authorRole === 'owner' ? 'owner' : 'clinic',
+        author: message.authorDisplayName,
+        at: message.message.createdAt.toISOString(),
+        body: message.message.body,
       })),
     };
   }

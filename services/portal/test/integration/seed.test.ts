@@ -75,7 +75,7 @@ describe('seed runner', () => {
       .execute<{ email: string }>(
         sql`select u.email from demo_sandboxes s join users u on u.id = s.vet_user_id limit 1`,
       )
-      .then((result) => result.rows);
+      .then((query) => query.rows);
     const login = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',

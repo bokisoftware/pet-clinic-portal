@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { buildApp, type DepOverrides } from '../../src/app.js';
+import { buildApp } from '../../src/app.js';
+import type { DepOverrides } from '../../src/deps.js';
 import { loadConfig, type Config } from '../../src/common/config.js';
 
 export function testConfig(): Config {

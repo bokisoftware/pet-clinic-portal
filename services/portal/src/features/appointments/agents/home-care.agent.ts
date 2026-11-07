@@ -49,7 +49,8 @@ export function recordedMedicines(records: { kind: string; data: unknown }[]): R
     if (record.kind === 'medication' && isMedicine(record.data)) out.push(record.data);
     if (record.kind === 'visit' && typeof record.data === 'object' && record.data !== null) {
       const medications = 'medications' in record.data ? record.data.medications : undefined;
-      if (Array.isArray(medications)) for (const m of medications) if (isMedicine(m)) out.push(m);
+      if (Array.isArray(medications))
+        for (const medicine of medications) if (isMedicine(medicine)) out.push(medicine);
     }
   }
   return out;
@@ -71,13 +72,13 @@ function recordedLine(medicine: RecordedMedicine): string {
 
 export function medicineLines(modelLines: string[], recorded: RecordedMedicine[]): string[] {
   if (recorded.length === 0) return [];
-  const names = recorded.map((m) => m.name.trim().toLowerCase()).filter(Boolean);
+  const names = recorded.map((medicine) => medicine.name.trim().toLowerCase()).filter(Boolean);
   const kept = modelLines
     .map(clean)
     .filter((line) => names.some((name) => line.toLowerCase().includes(name)))
     .slice(0, MAX_MEDICINE_LINES);
   const missing = recorded.filter(
-    (m) => !kept.some((line) => line.toLowerCase().includes(m.name.trim().toLowerCase())),
+    (medicine) => !kept.some((line) => line.toLowerCase().includes(medicine.name.trim().toLowerCase())),
   );
   return [...kept, ...missing.map(recordedLine)];
 }

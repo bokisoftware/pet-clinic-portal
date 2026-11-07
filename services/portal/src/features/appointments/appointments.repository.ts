@@ -80,24 +80,24 @@ export interface AppointmentsRepo {
 const vetUsers = alias(users, 'vet_users');
 const ownerUsers = alias(users, 'owner_users');
 
-function adminClauses(f: AdminFilters): (SQL | undefined)[] {
+function adminClauses(filters: AdminFilters): (SQL | undefined)[] {
   return [
-    f.clinicId
-      ? eq(appointments.clinicId, f.clinicId)
+    filters.clinicId
+      ? eq(appointments.clinicId, filters.clinicId)
       : sql`${appointments.clinicId} not in (select clinic_id from demo_sandboxes)`,
-    f.status ? eq(appointments.status, f.status) : undefined,
-    f.from ? gte(appointments.startsAt, f.from) : undefined,
-    f.to ? lt(appointments.startsAt, f.to) : undefined,
+    filters.status ? eq(appointments.status, filters.status) : undefined,
+    filters.from ? gte(appointments.startsAt, filters.from) : undefined,
+    filters.to ? lt(appointments.startsAt, filters.to) : undefined,
   ];
 }
 
-function filterClauses(f: AppointmentFilters): (SQL | undefined)[] {
+function filterClauses(filters: AppointmentFilters): (SQL | undefined)[] {
   return [
-    f.vetUserId ? eq(appointments.vetUserId, f.vetUserId) : undefined,
-    f.petId ? eq(appointments.petId, f.petId) : undefined,
-    f.status ? eq(appointments.status, f.status) : undefined,
-    f.from ? gte(appointments.startsAt, f.from) : undefined,
-    f.to ? lt(appointments.startsAt, f.to) : undefined,
+    filters.vetUserId ? eq(appointments.vetUserId, filters.vetUserId) : undefined,
+    filters.petId ? eq(appointments.petId, filters.petId) : undefined,
+    filters.status ? eq(appointments.status, filters.status) : undefined,
+    filters.from ? gte(appointments.startsAt, filters.from) : undefined,
+    filters.to ? lt(appointments.startsAt, filters.to) : undefined,
   ];
 }
 
@@ -291,8 +291,8 @@ export class AppointmentsRepository implements AppointmentsRepo {
       )
       .groupBy(appointments.status);
     return {
-      completed: rows.find((r) => r.status === 'completed')?.n ?? 0,
-      noShow: rows.find((r) => r.status === 'no_show')?.n ?? 0,
+      completed: rows.find((row) => row.status === 'completed')?.n ?? 0,
+      noShow: rows.find((row) => row.status === 'no_show')?.n ?? 0,
     };
   }
 
@@ -308,7 +308,11 @@ export class AppointmentsRepository implements AppointmentsRepo {
       .where(and(...adminClauses({ clinicId, from, to })))
       .groupBy(appointments.vetUserId, vetUsers.displayName)
       .orderBy(desc(count()), vetUsers.displayName);
-    return rows.map((r) => ({ vetUserId: r.vetUserId, vetDisplayName: r.vetDisplayName, count: r.n }));
+    return rows.map((row) => ({
+      vetUserId: row.vetUserId,
+      vetDisplayName: row.vetDisplayName,
+      count: row.n,
+    }));
   }
 
   async completedMinutesForAdmin(filters: AdminFilters): Promise<DurationTotal> {

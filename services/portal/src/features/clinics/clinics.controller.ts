@@ -192,9 +192,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         const viewer = user?.role === 'vet' ? user.clinicId : undefined;
         return service.availability(
           request.params.slug,
-          vetUserId,
-          date,
-          durationMinutes ?? DEFAULT_DURATION_MINUTES,
+          { vetUserId, date, durationMinutes: durationMinutes ?? DEFAULT_DURATION_MINUTES },
           viewer,
         );
       },

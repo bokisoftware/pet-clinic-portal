@@ -13,13 +13,13 @@ import { clinicRows } from './clinics.js';
 
 type ClinicInfo = { id: string; timezone: string; openingHours: OpeningHours };
 
-function clinicsByKey(m: Manifest): Record<string, ClinicInfo> {
-  const rows = clinicRows(m);
+function clinicsByKey(manifest: Manifest): Record<string, ClinicInfo> {
+  const rows = clinicRows(manifest);
   const out: Record<string, ClinicInfo> = {};
-  for (const [key, c] of Object.entries(m.clinics)) {
-    const row = rows.find((r) => r.id === c.id);
+  for (const [key, clinic] of Object.entries(manifest.clinics)) {
+    const row = rows.find((candidate) => candidate.id === clinic.id);
     if (!row) throw new Error(`seed: clinic row for ${key} missing`);
-    out[key] = { id: c.id, timezone: row.timezone, openingHours: row.openingHours };
+    out[key] = { id: clinic.id, timezone: row.timezone, openingHours: row.openingHours };
   }
   return out;
 }
@@ -29,9 +29,9 @@ function isOpenOn(clinic: ClinicInfo, dateIso: string): boolean {
   return clinic.openingHours[toZonedParts(noon, clinic.timezone).weekday] !== null;
 }
 
-export function businessDayAt(clinic: ClinicInfo, now: Date, n: number, time: string): Date {
+export function businessDayAt(clinic: ClinicInfo, now: Date, offset: number, time: string): Date {
   let date = zonedDateIso(now, clinic.timezone);
-  let remaining = n;
+  let remaining = offset;
   while (remaining > 0) {
     date = addDaysIso(date, 1);
     if (isOpenOn(clinic, date)) remaining--;
@@ -43,11 +43,11 @@ export function dayOffsetAt(clinic: ClinicInfo, now: Date, days: number, time: s
   return zonedTimeToUtc(zonedDateIso(addDays(now, days), clinic.timezone), time, clinic.timezone);
 }
 
-export function appointmentRows(m: Manifest, now: Date): NewAppointment[] {
-  const id = (key: string) => must(m.appointments, key, 'appointments');
-  const pet = (key: string) => must(m.pets, key, 'pets').id;
-  const user = (key: string) => must(m.users, key, 'users').id;
-  const clinics = clinicsByKey(m);
+export function appointmentRows(manifest: Manifest, now: Date): NewAppointment[] {
+  const id = (key: string) => must(manifest.appointments, key, 'appointments');
+  const pet = (key: string) => must(manifest.pets, key, 'pets').id;
+  const user = (key: string) => must(manifest.users, key, 'users').id;
+  const clinics = clinicsByKey(manifest);
   const north = must(clinics, 'northPaws', 'clinics');
   const south = must(clinics, 'southTails', 'clinics');
 

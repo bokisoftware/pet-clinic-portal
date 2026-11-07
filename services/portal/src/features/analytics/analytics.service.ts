@@ -226,25 +226,37 @@ export function busiestTimes(cells: SlotCount[]): BusiestTimes {
     if (day) day.count += cell.count;
     hours.set(cell.hour, (hours.get(cell.hour) ?? 0) + cell.count);
   }
-  const byHour = [...hours.entries()].sort(([a], [b]) => a - b).map(([hour, count]) => ({ hour, count }));
+  const byHour = [...hours.entries()]
+    .sort(([first], [second]) => first - second)
+    .map(([hour, total]) => ({ hour, count: total }));
   return { cells, byWeekday, byHour };
 }
 
+const KPI_SHAPE: Record<KpiId, Pick<Kpi, 'label' | 'unit'>> = {
+  appointments: { label: 'Appointments', unit: 'count' },
+  completion_rate: { label: 'Completion rate', unit: 'rate' },
+  no_show_rate: { label: 'No-show rate', unit: 'rate' },
+  new_patients: { label: 'New patients', unit: 'count' },
+  active_owners: { label: 'Active owners', unit: 'count' },
+  revenue: { label: 'Revenue invoiced', unit: 'money' },
+  ai_requests: { label: 'AI requests', unit: 'count' },
+};
+
+type Compared = { current: number | null; previous: number | null };
+
 function kpi(
   id: KpiId,
-  label: string,
-  unit: KpiUnit,
-  value: number | null,
-  previous: number | null,
+  { current, previous }: Compared,
   extra: Partial<Pick<Kpi, 'currency' | 'platformWide'>> = {},
 ): Kpi {
+  const { label, unit } = KPI_SHAPE[id];
   return {
     id,
     label,
     unit,
-    value,
+    value: current,
     previous,
-    change: unit === 'rate' ? pointsChange(value, previous) : relativeChange(value, previous),
+    change: unit === 'rate' ? pointsChange(current, previous) : relativeChange(current, previous),
     currency: extra.currency ?? null,
     platformWide: extra.platformWide ?? false,
   };
@@ -258,43 +270,32 @@ export function buildKpis(
 ): Kpi[] {
   const now = statusTotals(rows.appointmentsByDay, days.from, days.end);
   const before = statusTotals(rows.appointmentsByDay, days.previousFrom, days.from);
-  const settled = (t: StatusTotals) => t.completed + t.cancelled + t.noShow;
+  const settled = (totals: StatusTotals) => totals.completed + totals.cancelled + totals.noShow;
   const kpis: Kpi[] = [
-    kpi('appointments', 'Appointments', 'count', now.all, before.all),
-    kpi(
-      'completion_rate',
-      'Completion rate',
-      'rate',
-      ratio(now.completed, settled(now)),
-      ratio(before.completed, settled(before)),
-    ),
-    kpi(
-      'no_show_rate',
-      'No-show rate',
-      'rate',
-      ratio(now.noShow, now.completed + now.noShow),
-      ratio(before.noShow, before.completed + before.noShow),
-    ),
-    kpi(
-      'new_patients',
-      'New patients',
-      'count',
-      sumDays(rows.firstVisitsByDay, days.from, days.end),
-      sumDays(rows.firstVisitsByDay, days.previousFrom, days.from),
-    ),
-    kpi('active_owners', 'Active owners', 'count', rows.activeOwners.current, rows.activeOwners.previous),
+    kpi('appointments', { current: now.all, previous: before.all }),
+    kpi('completion_rate', {
+      current: ratio(now.completed, settled(now)),
+      previous: ratio(before.completed, settled(before)),
+    }),
+    kpi('no_show_rate', {
+      current: ratio(now.noShow, now.completed + now.noShow),
+      previous: ratio(before.noShow, before.completed + before.noShow),
+    }),
+    kpi('new_patients', {
+      current: sumDays(rows.firstVisitsByDay, days.from, days.end),
+      previous: sumDays(rows.firstVisitsByDay, days.previousFrom, days.from),
+    }),
+    kpi('active_owners', rows.activeOwners),
   ];
   if (revenue?.current.currency)
     kpis.push(
-      kpi('revenue', 'Revenue invoiced', 'money', revenue.current.issuedCents, revenue.previous.issuedCents, {
-        currency: revenue.current.currency,
-      }),
+      kpi(
+        'revenue',
+        { current: revenue.current.issuedCents, previous: revenue.previous.issuedCents },
+        { currency: revenue.current.currency },
+      ),
     );
-  kpis.push(
-    kpi('ai_requests', 'AI requests', 'count', rows.aiRequests.current, rows.aiRequests.previous, {
-      platformWide,
-    }),
-  );
+  kpis.push(kpi('ai_requests', rows.aiRequests, { platformWide }));
   return kpis;
 }
 
@@ -331,27 +332,27 @@ function signed(text: string, negative: boolean): string {
   return `${negative ? '-' : '+'}${text}`;
 }
 
-function kpiValue(k: Kpi, value: number): string {
-  if (k.unit === 'rate') return percent(value);
-  if (k.unit === 'money') return money(value, k.currency ?? 'EUR');
+function kpiValue(metric: Kpi, value: number): string {
+  if (metric.unit === 'rate') return percent(value);
+  if (metric.unit === 'money') return money(value, metric.currency ?? 'EUR');
   return count(value);
 }
 
-function changeText(k: Kpi): string {
-  if (k.change === null) return 'no comparison';
-  if (k.unit === 'rate')
-    return `${signed((Math.round(Math.abs(k.change) * 1000) / 10).toFixed(1), k.change < 0)} points`;
-  return `${signed(`${Math.round(Math.abs(k.change) * 100)}%`, k.change < 0)}`;
+function changeText(metric: Kpi): string {
+  if (metric.change === null) return 'no comparison';
+  if (metric.unit === 'rate')
+    return `${signed((Math.round(Math.abs(metric.change) * 1000) / 10).toFixed(1), metric.change < 0)} points`;
+  return `${signed(`${Math.round(Math.abs(metric.change) * 100)}%`, metric.change < 0)}`;
 }
 
-function kpiFacts(k: Kpi, periodLabel: string): string | null {
-  if (k.value === null) return null;
-  const scope = k.platformWide ? ' across the whole platform' : '';
+function kpiFacts(metric: Kpi, periodLabel: string): string | null {
+  if (metric.value === null) return null;
+  const scope = metric.platformWide ? ' across the whole platform' : '';
   const before =
-    k.previous === null
+    metric.previous === null
       ? 'nothing to compare with in the period before'
-      : `${kpiValue(k, k.previous)} in the ${periodLabel} before (${changeText(k)})`;
-  return `${kpiValue(k, k.value)} in the last ${periodLabel}${scope}; ${before}.`;
+      : `${kpiValue(metric, metric.previous)} in the ${periodLabel} before (${changeText(metric)})`;
+  return `${kpiValue(metric, metric.value)} in the last ${periodLabel}${scope}; ${before}.`;
 }
 
 function weekFacts(weeks: WeekOutcomes[]): string | null {
@@ -360,26 +361,29 @@ function weekFacts(weeks: WeekOutcomes[]): string | null {
     week,
     total: week.completed + week.cancelled + week.noShow + week.open,
   }));
-  if (totals.every((t) => t.total === 0)) return null;
-  const busiest = totals.reduce((a, b) => (b.total > a.total ? b : a));
-  const quietest = totals.reduce((a, b) => (b.total < a.total ? b : a));
-  const average = Math.round((totals.reduce((sum, t) => sum + t.total, 0) / totals.length) * 10) / 10;
+  if (totals.every((weekday) => weekday.total === 0)) return null;
+  const busiest = totals.reduce((best, candidate) => (candidate.total > best.total ? candidate : best));
+  const quietest = totals.reduce((best, candidate) => (candidate.total < best.total ? candidate : best));
+  const average =
+    Math.round((totals.reduce((sum, weekday) => sum + weekday.total, 0) / totals.length) * 10) / 10;
   return `${weeks.length} full weeks. Busiest week: ${count(busiest.total)} appointments (week starting ${busiest.week.start}). Quietest week: ${count(quietest.total)} (week starting ${quietest.week.start}). Average ${average} a week.`;
 }
 
 function noShowTrendFacts(points: NoShowPoint[]): string | null {
-  const rated = points.filter((p): p is NoShowPoint & { rate: number } => p.rate !== null);
+  const rated = points.filter((point): point is NoShowPoint & { rate: number } => point.rate !== null);
   const first = rated[0];
   const last = rated[rated.length - 1];
   if (!first || !last || rated.length < 2) return null;
-  const highest = rated.reduce((a, b) => (b.rate > a.rate ? b : a));
+  const highest = rated.reduce((best, candidate) => (candidate.rate > best.rate ? candidate : best));
   return `Weekly no-show rate: ${percent(first.rate)} in the first week, ${percent(last.rate)} in the last week; highest ${percent(highest.rate)} (week starting ${highest.start}).`;
 }
 
 function newPatientFacts(series: Dashboard['newPatients']): string | null {
   if (series.buckets.length === 0) return null;
-  const highest = series.buckets.reduce((a, b) => (b.count > a.count ? b : a));
-  return `New patients per ${series.unit}, oldest first: ${series.buckets.map((b) => count(b.count)).join(', ')}. Highest ${count(highest.count)} (${series.unit} starting ${highest.start}).`;
+  const highest = series.buckets.reduce((best, candidate) =>
+    candidate.count > best.count ? candidate : best,
+  );
+  return `New patients per ${series.unit}, oldest first: ${series.buckets.map((bucket) => count(bucket.count)).join(', ')}. Highest ${count(highest.count)} (${series.unit} starting ${highest.start}).`;
 }
 
 function reasonFacts(mix: Dashboard['visitReasons']): string | null {
@@ -399,9 +403,9 @@ function speciesFacts(mix: Dashboard['speciesMix']): string | null {
 function busiestFacts(times: BusiestTimes): string | null {
   const open = times.byWeekday.filter((day) => day.count > 0);
   if (open.length === 0) return null;
-  const top = open.reduce((a, b) => (b.count > a.count ? b : a));
-  const low = open.reduce((a, b) => (b.count < a.count ? b : a));
-  const hour = times.byHour.reduce((a, b) => (b.count > a.count ? b : a));
+  const top = open.reduce((best, candidate) => (candidate.count > best.count ? candidate : best));
+  const low = open.reduce((best, candidate) => (candidate.count < best.count ? candidate : best));
+  const hour = times.byHour.reduce((best, candidate) => (candidate.count > best.count ? candidate : best));
   return `Busiest weekday: ${WEEKDAY_NAMES[top.weekday - 1] ?? ''} with ${count(top.count)} visits; quietest open weekday: ${WEEKDAY_NAMES[low.weekday - 1] ?? ''} with ${count(low.count)}. Busiest hour: ${String(hour.hour).padStart(2, '0')}:00 with ${count(hour.count)} visits (clinic local time).`;
 }
 
@@ -425,19 +429,23 @@ export function figureFacts(dashboard: Dashboard): FigureFacts[] {
     ['busiest_times', busiestFacts(dashboard.busiestTimes)],
   ];
   const all: { id: FigureId; label: string; facts: string | null }[] = [
-    ...dashboard.kpis.map((k) => ({ id: k.id, label: k.label, facts: kpiFacts(k, periodLabel) })),
+    ...dashboard.kpis.map((metric) => ({
+      id: metric.id,
+      label: metric.label,
+      facts: kpiFacts(metric, periodLabel),
+    })),
     ...charts.map(([id, facts]) => ({ id, label: CHART_LABEL[id], facts })),
   ];
   return all.flatMap(({ id, label, facts }) => (facts === null ? [] : [{ id, label, facts }]));
 }
 
-export function kpiTone(k: Kpi): InsightTone {
-  const upIsGood = UP_IS_GOOD[k.id];
-  if (k.change === null || upIsGood === null) return 'watch';
-  const threshold = k.unit === 'rate' ? POINTS_WATCH : RELATIVE_WATCH;
-  const better = upIsGood ? k.change >= 0 : k.change <= 0;
+export function kpiTone(metric: Kpi): InsightTone {
+  const upIsGood = UP_IS_GOOD[metric.id];
+  if (metric.change === null || upIsGood === null) return 'watch';
+  const threshold = metric.unit === 'rate' ? POINTS_WATCH : RELATIVE_WATCH;
+  const better = upIsGood ? metric.change >= 0 : metric.change <= 0;
   if (better) return 'good';
-  return Math.abs(k.change) >= threshold ? 'bad' : 'watch';
+  return Math.abs(metric.change) >= threshold ? 'bad' : 'watch';
 }
 
 const TONE_ORDER: Record<InsightTone, number> = { bad: 0, watch: 1, good: 2 };
@@ -445,17 +453,17 @@ const TONE_ORDER: Record<InsightTone, number> = { bad: 0, watch: 1, good: 2 };
 export function ruleFindings(dashboard: Dashboard, figures: FigureFacts[]): InsightFinding[] {
   const facts = new Map(figures.map((figure) => [figure.id, figure.facts]));
   const fromKpis = dashboard.kpis
-    .filter((k) => k.change !== null && facts.has(k.id))
-    .map((k) => {
-      const direction = changeDirection(k.change ?? 0);
+    .filter((metric) => metric.change !== null && facts.has(metric.id))
+    .map((metric) => {
+      const direction = changeDirection(metric.change ?? 0);
       return {
-        headline: `${k.label} ${direction}`,
-        text: `${k.label}: ${facts.get(k.id) ?? ''}`,
-        figure: k.id,
-        tone: kpiTone(k),
+        headline: `${metric.label} ${direction}`,
+        text: `${metric.label}: ${facts.get(metric.id) ?? ''}`,
+        figure: metric.id,
+        tone: kpiTone(metric),
       };
     })
-    .sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
+    .sort((first, second) => TONE_ORDER[first.tone] - TONE_ORDER[second.tone]);
   const fromCharts = (['busiest_times', 'visit_reasons', 'species_mix'] as const)
     .filter((id) => facts.has(id))
     .map((id) => ({

@@ -36,6 +36,7 @@ export default tseslint.config(
       'no-console': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-shadow': 'error',
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
       'import/no-default-export': 'error',
     },
@@ -66,5 +67,19 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx,js,mjs,cjs}'],
     plugins: { local: { rules: { 'no-comments': noComments } } },
     rules: { 'local/no-comments': 'error' },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/**/*.test.ts', 'src/db/migrations/**'],
+    rules: {
+      complexity: ['error', 15],
+      'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
+      'max-params': ['error', 4],
+      'id-length': ['error', { min: 2, exceptions: ['_', 'x', 'y'], properties: 'never' }],
+    },
+  },
+  {
+    files: ['src/features/**/*.controller.ts', 'src/db/seed/data/**/*.ts'],
+    rules: { 'max-lines-per-function': 'off' },
   },
 );

@@ -35,11 +35,11 @@ export type RetrievalFallback = (stage: 'embed' | 'rerank', error: unknown) => v
 
 const ignoreFallback: RetrievalFallback = () => undefined;
 
+type RerankRequest = { question: string; hits: KnowledgeHit[]; limit: number };
+
 async function rerankHits(
   provider: RetrievalProvider,
-  question: string,
-  hits: KnowledgeHit[],
-  limit: number,
+  { question, hits, limit }: RerankRequest,
   onFallback: RetrievalFallback,
 ): Promise<KnowledgeHit[] | null> {
   if (!provider.rerank || provider.rerankMinScore === undefined || hits.length === 0) return null;
@@ -80,7 +80,11 @@ export async function retrieve(
   const candidates = embedding
     ? await sources.searchKnowledge(scope, embedding, Math.max(limit, RERANK_CANDIDATES))
     : [];
-  const reranked = await rerankHits(provider, input.question, candidates, limit, onFallback);
+  const reranked = await rerankHits(
+    provider,
+    { question: input.question, hits: candidates, limit },
+    onFallback,
+  );
   const chunks =
     reranked ?? candidates.filter((hit) => hit.distance <= provider.retrievalMaxDistance).slice(0, limit);
   const records = await sources.recentRecords(scope, 20);

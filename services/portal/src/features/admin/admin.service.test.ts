@@ -13,8 +13,8 @@ import { NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { AdminService } from './admin.service.js';
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
-const longBody = Array.from({ length: 6 }, (_, p) =>
-  Array.from({ length: 120 }, (_, w) => `care${p}word${w}`).join(' '),
+const longBody = Array.from({ length: 6 }, (_paragraph, paragraph) =>
+  Array.from({ length: 120 }, (_word, word) => `care${paragraph}word${word}`).join(' '),
 ).join('\n\n');
 
 describe('AdminService knowledge', () => {

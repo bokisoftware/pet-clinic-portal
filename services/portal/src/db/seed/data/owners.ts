@@ -8,14 +8,14 @@ const PHONES: Record<string, string> = {
   samRiversSouth: '+1 212 555 0104',
 };
 
-export function ownerRows(m: Manifest): NewOwner[] {
-  return Object.entries(m.owners).map(([key, o]) => {
-    const user = must(m.users, o.user, 'users');
+export function ownerRows(manifest: Manifest): NewOwner[] {
+  return Object.entries(manifest.owners).map(([key, owner]) => {
+    const user = must(manifest.users, owner.user, 'users');
     if (user.clinic === null) throw new Error(`manifest: owner ${key} points at a user without a clinic`);
     return {
-      id: o.id,
+      id: owner.id,
       userId: user.id,
-      clinicId: must(m.clinics, user.clinic, 'clinics').id,
+      clinicId: must(manifest.clinics, user.clinic, 'clinics').id,
       phone: PHONES[key] ?? '+00 000 000 0000',
     };
   });

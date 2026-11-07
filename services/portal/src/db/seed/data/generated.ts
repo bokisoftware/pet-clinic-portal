@@ -234,73 +234,69 @@ export function passedStatus(id: string): 'completed' | 'no_show' {
   return Number.parseInt(id.slice(-2), 16) % 10 === 0 ? 'no_show' : 'completed';
 }
 
-function overlaps(a: { startsAt: Date; endsAt: Date }, b: { startsAt: Date; endsAt: Date }): boolean {
-  return a.startsAt < b.endsAt && b.startsAt < a.endsAt;
+function overlaps(
+  first: { startsAt: Date; endsAt: Date },
+  second: { startsAt: Date; endsAt: Date },
+): boolean {
+  return first.startsAt < second.endsAt && second.startsAt < first.endsAt;
 }
+
+export type SeedContext = { now: Date; timezoneOf: (clinicId: string) => string; passwordHash: string };
 
 export function generatedRows(
   data: GeneratedData,
-  now: Date,
-  timezoneOf: (clinicId: string) => string,
-  passwordHash: string,
+  context: SeedContext,
   fixedAppointments: NewAppointment[],
 ): GeneratedRows {
   return {
-    ...shiftedRows(data, weekShiftDays(data.anchor, now), now, timezoneOf, passwordHash, fixedAppointments),
+    ...shiftedRows(data, weekShiftDays(data.anchor, context.now), context, fixedAppointments),
     managerIds: data.managers,
   };
 }
 
-export function sandboxRows(
-  data: SandboxData,
-  now: Date,
-  timezoneOf: (clinicId: string) => string,
-  passwordHash: string,
-): Omit<GeneratedRows, 'managerIds'> {
-  return shiftedRows(data, dayShiftDays(data.anchor, now), now, timezoneOf, passwordHash, []);
+export function sandboxRows(data: SandboxData, context: SeedContext): Omit<GeneratedRows, 'managerIds'> {
+  return shiftedRows(data, dayShiftDays(data.anchor, context.now), context, []);
 }
 
 function shiftedRows(
   data: RowData,
   shift: number,
-  now: Date,
-  timezoneOf: (clinicId: string) => string,
-  passwordHash: string,
+  { now, timezoneOf, passwordHash }: SeedContext,
   fixedAppointments: NewAppointment[],
 ): Omit<GeneratedRows, 'managerIds'> {
   const at = (clinicId: string, date: string, time: string) =>
     zonedTimeToUtc(addDaysIso(date, shift), time, timezoneOf(clinicId));
 
   const fixedByVet = new Map<string, { startsAt: Date; endsAt: Date }[]>();
-  for (const a of fixedAppointments) {
-    if (!(a.startsAt instanceof Date) || !(a.endsAt instanceof Date)) continue;
-    const list = fixedByVet.get(a.vetUserId) ?? [];
-    list.push({ startsAt: a.startsAt, endsAt: a.endsAt });
-    fixedByVet.set(a.vetUserId, list);
+  for (const fixed of fixedAppointments) {
+    if (!(fixed.startsAt instanceof Date) || !(fixed.endsAt instanceof Date)) continue;
+    const list = fixedByVet.get(fixed.vetUserId) ?? [];
+    list.push({ startsAt: fixed.startsAt, endsAt: fixed.endsAt });
+    fixedByVet.set(fixed.vetUserId, list);
   }
 
   const appointments: NewAppointment[] = [];
   const keptVisits = new Set<string>();
-  for (const a of data.appointments) {
-    const startsAt = at(a.clinicId, a.date, a.time);
-    const span = { startsAt, endsAt: addMinutes(startsAt, a.minutes) };
-    const isFuture = a.status === 'requested' || a.status === 'confirmed';
+  for (const appointment of data.appointments) {
+    const startsAt = at(appointment.clinicId, appointment.date, appointment.time);
+    const span = { startsAt, endsAt: addMinutes(startsAt, appointment.minutes) };
+    const isFuture = appointment.status === 'requested' || appointment.status === 'confirmed';
     const inProgress = isFuture && span.startsAt <= now && span.endsAt > now;
-    const status = seededStatus(a.status, isFuture && span.endsAt <= now, inProgress, () =>
-      passedStatus(a.id),
+    const status = seededStatus(appointment.status, isFuture && span.endsAt <= now, inProgress, () =>
+      passedStatus(appointment.id),
     );
-    if ((fixedByVet.get(a.vetUserId) ?? []).some((fixed) => overlaps(fixed, span))) continue;
-    const bookedAt = at(a.clinicId, a.bookedDate, a.bookedTime);
+    if ((fixedByVet.get(appointment.vetUserId) ?? []).some((fixed) => overlaps(fixed, span))) continue;
+    const bookedAt = at(appointment.clinicId, appointment.bookedDate, appointment.bookedTime);
     appointments.push({
-      id: a.id,
-      petId: a.petId,
-      clinicId: a.clinicId,
-      vetUserId: a.vetUserId,
+      id: appointment.id,
+      petId: appointment.petId,
+      clinicId: appointment.clinicId,
+      vetUserId: appointment.vetUserId,
       ...span,
       status,
-      reason: a.reason,
-      urgency: a.urgency,
-      cancelReason: a.cancelReason,
+      reason: appointment.reason,
+      urgency: appointment.urgency,
+      cancelReason: appointment.cancelReason,
       createdAt: new Date(
         Math.min(
           bookedAt < startsAt ? bookedAt.getTime() : addMinutes(startsAt, -60).getTime(),
@@ -308,52 +304,52 @@ function shiftedRows(
         ),
       ),
     });
-    if (a.status === 'completed') keptVisits.add(`${a.petId}|${a.date}`);
+    if (appointment.status === 'completed') keptVisits.add(`${appointment.petId}|${appointment.date}`);
   }
 
   return {
-    clinics: data.clinics.map((c) => ({ ...c, isActive: true })),
+    clinics: data.clinics.map((clinic) => ({ ...clinic, isActive: true })),
     users: [
-      ...data.vets.map((v) => ({
-        id: v.id,
-        clinicId: v.clinicId,
-        email: v.email,
+      ...data.vets.map((vet) => ({
+        id: vet.id,
+        clinicId: vet.clinicId,
+        email: vet.email,
         passwordHash,
         role: 'vet' as const,
-        displayName: v.displayName,
-        specialties: v.specialties,
-        isManager: v.isManager,
+        displayName: vet.displayName,
+        specialties: vet.specialties,
+        isManager: vet.isManager,
         isActive: true,
       })),
-      ...data.owners.map((o) => ({
-        id: o.userId,
-        clinicId: o.clinicId,
-        email: o.email,
+      ...data.owners.map((owner) => ({
+        id: owner.userId,
+        clinicId: owner.clinicId,
+        email: owner.email,
         passwordHash,
         role: 'owner' as const,
-        displayName: o.displayName,
+        displayName: owner.displayName,
         specialties: null,
         isActive: true,
       })),
     ],
-    owners: data.owners.map((o) => ({
-      id: o.ownerId,
-      userId: o.userId,
-      clinicId: o.clinicId,
-      phone: o.phone,
+    owners: data.owners.map((owner) => ({
+      id: owner.ownerId,
+      userId: owner.userId,
+      clinicId: owner.clinicId,
+      phone: owner.phone,
     })),
-    pets: data.pets.map((p) => ({ ...p, birthDate: addDaysIso(p.birthDate, shift) })),
+    pets: data.pets.map((pet) => ({ ...pet, birthDate: addDaysIso(pet.birthDate, shift) })),
     appointments,
     records: data.records
-      .filter((r) => keptVisits.has(`${r.petId}|${r.date}`))
-      .map((r) => ({
-        id: r.id,
-        petId: r.petId,
-        clinicId: r.clinicId,
-        authorUserId: r.authorUserId,
-        kind: r.kind,
-        occurredAt: at(r.clinicId, r.date, r.time),
-        data: shiftRecordData(r.data, shift),
+      .filter((visit) => keptVisits.has(`${visit.petId}|${visit.date}`))
+      .map((visit) => ({
+        id: visit.id,
+        petId: visit.petId,
+        clinicId: visit.clinicId,
+        authorUserId: visit.authorUserId,
+        kind: visit.kind,
+        occurredAt: at(visit.clinicId, visit.date, visit.time),
+        data: shiftRecordData(visit.data, shift),
       })),
   };
 }

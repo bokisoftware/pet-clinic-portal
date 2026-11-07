@@ -225,7 +225,7 @@ function findingFact(finding: WeeklyFinding): BriefingFact {
 const TONE_ORDER: Record<BriefingTone, number> = { bad: 0, watch: 1, good: 2 };
 
 export function ruleBriefing(facts: BriefingFact[]): { headline: string; items: BriefingItem[] } {
-  const ordered = [...facts].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
+  const ordered = [...facts].sort((first, second) => TONE_ORDER[first.tone] - TONE_ORDER[second.tone]);
   const items = ordered
     .slice(0, RULE_BRIEFING_ITEMS)
     .map((fact) => ({ text: `${fact.label}: ${fact.value}.`, facts: [fact.id], tone: fact.tone }));

@@ -2,13 +2,13 @@ import { addDays } from '../../../common/time.js';
 import type { NewRecord } from '../../schema/records.js';
 import { must, type Manifest } from '../manifest.js';
 
-const dateOnly = (d: Date) => d.toISOString().slice(0, 10);
+const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
 
-export function recordRows(m: Manifest, now: Date): NewRecord[] {
-  const id = (key: string) => must(m.records, key, 'records');
-  const pet = (key: string) => must(m.pets, key, 'pets');
-  const user = (key: string) => must(m.users, key, 'users').id;
-  const clinic = (key: string) => must(m.clinics, key, 'clinics').id;
+export function recordRows(manifest: Manifest, now: Date): NewRecord[] {
+  const id = (key: string) => must(manifest.records, key, 'records');
+  const pet = (key: string) => must(manifest.pets, key, 'pets');
+  const user = (key: string) => must(manifest.users, key, 'users').id;
+  const clinic = (key: string) => must(manifest.clinics, key, 'clinics').id;
   const at = (days: number) => addDays(now, days);
 
   const north = clinic('northPaws');

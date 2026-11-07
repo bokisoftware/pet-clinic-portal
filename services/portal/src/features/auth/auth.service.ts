@@ -313,13 +313,12 @@ export class AuthService {
 
   async me(userId: string, activeRole?: Role, demo?: string): Promise<MeView> {
     const user = await this.activeUser(userId);
-    return toMeView(
-      user,
-      activeRoleOf(user, activeRole),
-      await this.slugFor(user),
-      await this.phoneFor(user),
-      demo !== undefined,
-    );
+    return toMeView(user, {
+      role: activeRoleOf(user, activeRole),
+      clinicSlug: await this.slugFor(user),
+      phone: await this.phoneFor(user),
+      demo: demo !== undefined,
+    });
   }
 
   private async phoneFor(user: User): Promise<string | null> {
@@ -354,7 +353,7 @@ export class AuthService {
         role === user.role ? undefined : role,
         demo,
       ),
-      user: toMeView(user, role, clinicSlug, await this.phoneFor(user), demo !== undefined),
+      user: toMeView(user, { role, clinicSlug, phone: await this.phoneFor(user), demo: demo !== undefined }),
     };
   }
 }
@@ -387,13 +386,9 @@ function activeRoleOf(user: User, requested: Role | undefined): Role {
   return requested && rolesOf(user).includes(requested) ? requested : user.role;
 }
 
-function toMeView(
-  user: User,
-  role: Role,
-  clinicSlug: string | null,
-  phone: string | null,
-  demo = false,
-): MeView {
+type MeContext = { role: Role; clinicSlug: string | null; phone: string | null; demo: boolean };
+
+function toMeView(user: User, { role, clinicSlug, phone, demo }: MeContext): MeView {
   return {
     id: user.id,
     email: user.email,

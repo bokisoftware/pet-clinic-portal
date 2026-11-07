@@ -318,18 +318,18 @@ describe('PlatformEventsService', () => {
     const examples = readdirSync(directory).map(
       (file) => JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as { type: string; data: object },
     );
-    const consumed = () => examples.filter((example) => service.handles(example.type));
+    const consumedExamples = () => examples.filter((example) => service.handles(example.type));
 
     it('cover every event type the portal consumes', () => {
       expect(
-        consumed()
+        consumedExamples()
           .map((example) => example.type)
           .sort(),
       ).toEqual(service.consumedTypes().sort());
     });
 
     it('are all read by the portal', async () => {
-      for (const example of consumed()) {
+      for (const example of consumedExamples()) {
         expect(await service.handle(envelope(example.type, { ...example.data })), example.type).not.toBe(
           'invalid',
         );
@@ -337,7 +337,7 @@ describe('PlatformEventsService', () => {
     });
 
     it('turn invalid without their data', async () => {
-      for (const example of consumed()) {
+      for (const example of consumedExamples()) {
         expect(await service.handle(envelope(example.type, {})), example.type).toBe('invalid');
       }
     });

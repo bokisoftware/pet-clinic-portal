@@ -59,19 +59,19 @@ export class AdminService {
     const appointments = this.deps.appointments;
     const pets = this.deps.pets;
     return {
-      countAppointments: (f) => appointments.countForAdmin(f),
-      noShowRate: async (f: RangeFilter) => {
-        const t = await appointments.noShowTotalsForAdmin(f);
-        const total = t.completed + t.noShow;
-        return { ...t, rate: total === 0 ? 0 : Math.round((t.noShow / total) * 1000) / 1000 };
+      countAppointments: (filter) => appointments.countForAdmin(filter),
+      noShowRate: async (filter: RangeFilter) => {
+        const totals = await appointments.noShowTotalsForAdmin(filter);
+        const total = totals.completed + totals.noShow;
+        return { ...totals, rate: total === 0 ? 0 : Math.round((totals.noShow / total) * 1000) / 1000 };
       },
       appointmentsByVet: (clinicId, range) => appointments.countByVetForAdmin(clinicId, range.from, range.to),
       patientsByClinic: (range) => pets.countByClinicForAdmin(range.from, range.to),
-      revenueProxy: async (f: RangeFilter) => {
-        const t = await appointments.completedMinutesForAdmin(f);
+      revenueProxy: async (filter: RangeFilter) => {
+        const totals = await appointments.completedMinutesForAdmin(filter);
         return {
-          completedAppointments: t.count,
-          totalMinutes: t.minutes,
+          completedAppointments: totals.count,
+          totalMinutes: totals.minutes,
         };
       },
     };

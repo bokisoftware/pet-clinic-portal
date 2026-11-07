@@ -56,15 +56,15 @@ type DataOf<K extends NotificationKind> = {
 export type NotificationDataByKind = { [K in NotificationKind]: DataOf<K> };
 export type NotificationData = NotificationDataByKind[NotificationKind];
 
-const G = NOTIFICATION_GROUPS;
+const groups = NOTIFICATION_GROUPS;
 inOrder(NOTIFICATION_KINDS)([
-  ...G.AppointmentNotification.kinds,
-  ...G.RecordNotification.kinds,
-  ...G.InvoiceNotification.kinds,
-  ...G.WeightAnomalyNotification.kinds,
-  ...G.NoShowRiskNotification.kinds,
-  ...G.MessageNotification.kinds,
-  ...G.CampaignNotification.kinds,
+  ...groups.AppointmentNotification.kinds,
+  ...groups.RecordNotification.kinds,
+  ...groups.InvoiceNotification.kinds,
+  ...groups.WeightAnomalyNotification.kinds,
+  ...groups.NoShowRiskNotification.kinds,
+  ...groups.MessageNotification.kinds,
+  ...groups.CampaignNotification.kinds,
 ]);
 
 export function notificationDataSchema(kind: NotificationKind): TObject {

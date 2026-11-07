@@ -130,8 +130,8 @@ export function patientsController(
       },
       async (request, reply) => {
         const photo = await photos.get(request.user, request.params.id, request.query.clinicId);
-        const r = photoReply(request.headers['if-none-match'], photo);
-        return reply.status(r.status).headers(r.headers).send(r.body);
+        const answer = photoReply(request.headers['if-none-match'], photo);
+        return reply.status(answer.status).headers(answer.headers).send(answer.body);
       },
     );
 

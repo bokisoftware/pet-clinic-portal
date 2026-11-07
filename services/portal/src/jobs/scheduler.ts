@@ -87,6 +87,6 @@ export function startScheduler(deps: SchedulerDeps, config: Config, log: JobLogg
   }
   log.info({ jobs: JOB_NAMES }, 'scheduler started');
   return () => {
-    for (const t of tasks) void t.stop();
+    for (const task of tasks) void task.stop();
   };
 }

@@ -105,7 +105,9 @@ export function cleanDraft<S extends string>(
   options: AudienceOptions<S>,
 ): CampaignDraft<S> {
   const fallback = paths[0]?.path ?? '';
-  const ctaPath = paths.some((p) => p.path === raw.ctaPath.trim()) ? raw.ctaPath.trim() : fallback;
+  const ctaPath = paths.some((candidate) => candidate.path === raw.ctaPath.trim())
+    ? raw.ctaPath.trim()
+    : fallback;
   return {
     name: line(raw.name, MAX_NAME_CHARS),
     subject: line(raw.subject, MAX_SUBJECT_CHARS),

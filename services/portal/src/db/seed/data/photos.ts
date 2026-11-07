@@ -8,18 +8,18 @@ const ASSETS: { pet: string; file: string; contentType: string }[] = [
   { pet: 'luna', file: 'cat.jpg', contentType: 'image/jpeg' },
 ];
 
-export function photoRows(m: Manifest, now: Date): NewPetPhoto[] {
-  return ASSETS.map((a) => {
-    const pet = must(m.pets, a.pet, 'pets');
-    const data = readFileSync(new URL(`../assets/${a.file}`, import.meta.url));
+export function photoRows(manifest: Manifest, now: Date): NewPetPhoto[] {
+  return ASSETS.map((asset) => {
+    const pet = must(manifest.pets, asset.pet, 'pets');
+    const data = readFileSync(new URL(`../assets/${asset.file}`, import.meta.url));
     return {
-      clinicId: must(m.clinics, pet.clinic, 'clinics').id,
+      clinicId: must(manifest.clinics, pet.clinic, 'clinics').id,
       petId: pet.id,
-      contentType: a.contentType,
+      contentType: asset.contentType,
       byteSize: data.length,
       sha256: createHash('sha256').update(data).digest('hex'),
       data,
-      uploadedByUserId: must(m.users, must(m.owners, pet.owner, 'owners').user, 'users').id,
+      uploadedByUserId: must(manifest.users, must(manifest.owners, pet.owner, 'owners').user, 'users').id,
       createdAt: now,
       updatedAt: now,
     };

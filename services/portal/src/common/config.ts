@@ -164,7 +164,11 @@ export class ConfigError extends Error {
   }
 }
 
-export function parseConfig(source: Record<string, string | undefined>): Config {
+function invalid(lines: string[]): ConfigError {
+  return new ConfigError(`Invalid configuration:\n${lines.map((line) => `  ${line}`).join('\n')}`);
+}
+
+function readEnv(source: Record<string, string | undefined>): Env {
   const picked: Record<string, string> = {};
   for (const key of Object.keys(EnvSchema.properties)) {
     const value = source[key];
@@ -172,21 +176,85 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
   }
   const converted = Value.Default(EnvSchema, Value.Convert(EnvSchema, picked));
   const errors = [...Value.Errors(EnvSchema, converted)];
-  if (errors.length > 0) {
-    const lines = errors.map((e) => `  ${e.path.replace(/^\//, '')}: ${e.message}`);
-    throw new ConfigError(`Invalid configuration:\n${lines.join('\n')}`);
-  }
+  if (errors.length > 0)
+    throw invalid(errors.map((issue) => `${issue.path.replace(/^\//, '')}: ${issue.message}`));
   const env = Value.Cast(EnvSchema, converted);
   if (env.AI_PROVIDER === 'openrouter' && !env.OPENROUTER_API_KEY)
-    throw new ConfigError(
-      'Invalid configuration:\n  OPENROUTER_API_KEY: required when AI_PROVIDER=openrouter',
-    );
-  const leaseMs = env.DEMO_LEASE_MINUTES * 60 * 1000;
-  if (env.DEMO_MODE && parseDuration(env.JWT_ACCESS_TTL) >= leaseMs)
-    throw new ConfigError(
-      'Invalid configuration:\n  JWT_ACCESS_TTL: must be shorter than DEMO_LEASE_MINUTES in demo mode',
-    );
+    throw invalid(['OPENROUTER_API_KEY: required when AI_PROVIDER=openrouter']);
+  if (env.DEMO_MODE && parseDuration(env.JWT_ACCESS_TTL) >= leaseMsOf(env))
+    throw invalid(['JWT_ACCESS_TTL: must be shorter than DEMO_LEASE_MINUTES in demo mode']);
+  return env;
+}
+
+function leaseMsOf(env: Env): number {
+  return env.DEMO_LEASE_MINUTES * 60 * 1000;
+}
+
+function aiConfig(env: Env): Config['ai'] {
   const openRouter = env.AI_PROVIDER === 'openrouter';
+  return openRouter
+    ? {
+        provider: 'openrouter',
+        rerank: false,
+        embedDimensions: EMBEDDING_DIMENSIONS,
+        routing: { data_collection: 'deny', zdr: true, sort: 'throughput' },
+        baseUrl: env.OPENROUTER_BASE_URL,
+        apiKey: env.OPENROUTER_API_KEY,
+        chatModel: env.OPENROUTER_CHAT_MODEL,
+        reasoningEffort: env.AI_REASONING_EFFORT,
+        timeoutMs: env.AI_TIMEOUT_MS,
+        embedBaseUrl: env.OPENROUTER_BASE_URL,
+        embedModel: env.OPENROUTER_EMBED_MODEL,
+        embedQueryPrefix: '',
+        embedDocumentPrefix: '',
+        retrievalMaxDistance: env.OPENROUTER_RETRIEVAL_MAX_DISTANCE,
+        rerankBaseUrl: '',
+        rerankModel: '',
+        rerankMinScore: env.AI_RERANK_MIN_SCORE,
+      }
+    : {
+        provider: env.AI_PROVIDER,
+        rerank: true,
+        embedDimensions: null,
+        routing: null,
+        baseUrl: env.AI_BASE_URL,
+        apiKey: env.AI_API_KEY,
+        chatModel: env.AI_CHAT_MODEL,
+        reasoningEffort: env.AI_REASONING_EFFORT,
+        timeoutMs: env.AI_TIMEOUT_MS,
+        embedBaseUrl: env.AI_EMBED_BASE_URL,
+        embedModel: env.AI_EMBED_MODEL,
+        embedQueryPrefix: env.AI_EMBED_QUERY_PREFIX,
+        embedDocumentPrefix: env.AI_EMBED_DOCUMENT_PREFIX,
+        retrievalMaxDistance: env.AI_RETRIEVAL_MAX_DISTANCE,
+        rerankBaseUrl: env.AI_RERANK_BASE_URL,
+        rerankModel: env.AI_RERANK_MODEL,
+        rerankMinScore: env.AI_RERANK_MIN_SCORE,
+      };
+}
+
+function demoConfig(env: Env): Config['demo'] {
+  const leaseMs = leaseMsOf(env);
+  return {
+    enabled: env.DEMO_MODE,
+    leaseMs,
+    sessionsPerIpHour: env.DEMO_SESSIONS_PER_IP_HOUR,
+    ipSalt: env.DEMO_IP_SALT || env.JWT_SECRET,
+    trustCfIp: env.DEMO_TRUST_CF_IP,
+    replyDelayMs: env.DEMO_REPLY_DELAY_MS,
+    budgets: {
+      sessionCalls: env.DEMO_AI_SESSION_CALLS,
+      ipDailyCalls: env.DEMO_AI_IP_DAILY_CALLS,
+      dailyCalls: env.DEMO_AI_DAILY_CALLS,
+      dailyUsd: env.DEMO_AI_DAILY_USD,
+    },
+    turnstileSiteKey: env.TURNSTILE_SITE_KEY,
+    turnstileSecret: env.TURNSTILE_SECRET,
+  };
+}
+
+export function parseConfig(source: Record<string, string | undefined>): Config {
+  const env = readEnv(source);
   return {
     env: env.NODE_ENV,
     port: env.PORT,
@@ -195,45 +263,7 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     jwt: { secret: env.JWT_SECRET, accessTtl: env.JWT_ACCESS_TTL, refreshTtl: env.JWT_REFRESH_TTL },
     cookieSecure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
     trustProxy: env.TRUST_PROXY,
-    ai: openRouter
-      ? {
-          provider: 'openrouter',
-          rerank: false,
-          embedDimensions: EMBEDDING_DIMENSIONS,
-          routing: { data_collection: 'deny', zdr: true, sort: 'throughput' },
-          baseUrl: env.OPENROUTER_BASE_URL,
-          apiKey: env.OPENROUTER_API_KEY,
-          chatModel: env.OPENROUTER_CHAT_MODEL,
-          reasoningEffort: env.AI_REASONING_EFFORT,
-          timeoutMs: env.AI_TIMEOUT_MS,
-          embedBaseUrl: env.OPENROUTER_BASE_URL,
-          embedModel: env.OPENROUTER_EMBED_MODEL,
-          embedQueryPrefix: '',
-          embedDocumentPrefix: '',
-          retrievalMaxDistance: env.OPENROUTER_RETRIEVAL_MAX_DISTANCE,
-          rerankBaseUrl: '',
-          rerankModel: '',
-          rerankMinScore: env.AI_RERANK_MIN_SCORE,
-        }
-      : {
-          provider: env.AI_PROVIDER,
-          rerank: true,
-          embedDimensions: null,
-          routing: null,
-          baseUrl: env.AI_BASE_URL,
-          apiKey: env.AI_API_KEY,
-          chatModel: env.AI_CHAT_MODEL,
-          reasoningEffort: env.AI_REASONING_EFFORT,
-          timeoutMs: env.AI_TIMEOUT_MS,
-          embedBaseUrl: env.AI_EMBED_BASE_URL,
-          embedModel: env.AI_EMBED_MODEL,
-          embedQueryPrefix: env.AI_EMBED_QUERY_PREFIX,
-          embedDocumentPrefix: env.AI_EMBED_DOCUMENT_PREFIX,
-          retrievalMaxDistance: env.AI_RETRIEVAL_MAX_DISTANCE,
-          rerankBaseUrl: env.AI_RERANK_BASE_URL,
-          rerankModel: env.AI_RERANK_MODEL,
-          rerankMinScore: env.AI_RERANK_MIN_SCORE,
-        },
+    ai: aiConfig(env),
     assistantDailyLimit: env.ASSISTANT_DAILY_LIMIT,
     jobsEnabled: env.JOBS_ENABLED,
     events: {
@@ -248,22 +278,7 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     insightsUrl: env.INSIGHTS_URL,
     vaccinationReminderDays: env.VACCINATION_REMINDER_DAYS,
     appointmentReminderHours: env.APPOINTMENT_REMINDER_HOURS,
-    demo: {
-      enabled: env.DEMO_MODE,
-      leaseMs,
-      sessionsPerIpHour: env.DEMO_SESSIONS_PER_IP_HOUR,
-      ipSalt: env.DEMO_IP_SALT || env.JWT_SECRET,
-      trustCfIp: env.DEMO_TRUST_CF_IP,
-      replyDelayMs: env.DEMO_REPLY_DELAY_MS,
-      budgets: {
-        sessionCalls: env.DEMO_AI_SESSION_CALLS,
-        ipDailyCalls: env.DEMO_AI_IP_DAILY_CALLS,
-        dailyCalls: env.DEMO_AI_DAILY_CALLS,
-        dailyUsd: env.DEMO_AI_DAILY_USD,
-      },
-      turnstileSiteKey: env.TURNSTILE_SITE_KEY,
-      turnstileSecret: env.TURNSTILE_SECRET,
-    },
+    demo: demoConfig(env),
     demoAccounts: { enabled: env.DEMO_ACCOUNTS, admin: env.DEMO_ADMIN_ACCOUNT },
     errorTracking: {
       dsn: env.SENTRY_DSN || null,

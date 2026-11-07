@@ -101,13 +101,9 @@ function problem(status: number, code: string, detail: string, errors: FieldErro
   return errors.length > 0 ? { ...body, errors } : body;
 }
 
-function sendProblem(
-  reply: FastifyReply,
-  status: number,
-  code: string,
-  detail: string,
-  errors: FieldError[] = [],
-): void {
+type ProblemReply = { status: number; code: string; detail: string; errors?: FieldError[] };
+
+function sendProblem(reply: FastifyReply, { status, code, detail, errors = [] }: ProblemReply): void {
   void reply
     .status(status)
     .type(PROBLEM_JSON)
@@ -156,34 +152,43 @@ function respond(
       request.log.error({ err }, err.message);
       report(err, serverErrorContext(request, err.status));
     }
-    sendProblem(reply, err.status, err.code, err.message, err.fieldErrors);
+    sendProblem(reply, { status: err.status, code: err.code, detail: err.message, errors: err.fieldErrors });
     return;
   }
   if (isFastifyError(err)) {
     if (err.code === 'FST_ERR_VALIDATION') {
-      sendProblem(reply, 400, 'VALIDATION_ERROR', err.message, ajvFieldErrors(err.validation ?? []));
+      sendProblem(reply, {
+        status: 400,
+        code: 'VALIDATION_ERROR',
+        detail: err.message,
+        errors: ajvFieldErrors(err.validation ?? []),
+      });
       return;
     }
     if (err.code.startsWith('FST_JWT_') || err.statusCode === 401) {
-      sendProblem(reply, 401, 'UNAUTHORIZED', 'Unauthorized');
+      sendProblem(reply, { status: 401, code: 'UNAUTHORIZED', detail: 'Unauthorized' });
       return;
     }
     if (err.code === 'FST_ERR_CTP_INVALID_MEDIA_TYPE' || err.code === 'FST_ERR_CTP_EMPTY_JSON_BODY') {
-      sendProblem(reply, 400, 'VALIDATION_ERROR', err.message);
+      sendProblem(reply, { status: 400, code: 'VALIDATION_ERROR', detail: err.message });
       return;
     }
     if (err.code === 'FST_ERR_CTP_BODY_TOO_LARGE') {
-      sendProblem(reply, 413, 'PAYLOAD_TOO_LARGE', err.message);
+      sendProblem(reply, { status: 413, code: 'PAYLOAD_TOO_LARGE', detail: err.message });
       return;
     }
   }
   if (isConstraintViolation(err)) {
-    sendProblem(reply, 409, 'CONFLICT', 'The change conflicts with an existing record');
+    sendProblem(reply, {
+      status: 409,
+      code: 'CONFLICT',
+      detail: 'The change conflicts with an existing record',
+    });
     return;
   }
   request.log.error({ err }, 'Unhandled error');
   report(err, serverErrorContext(request, 500));
-  sendProblem(reply, 500, 'INTERNAL_ERROR', 'Internal server error');
+  sendProblem(reply, { status: 500, code: 'INTERNAL_ERROR', detail: 'Internal server error' });
 }
 
 function isConstraintViolation(err: unknown): boolean {
@@ -196,5 +201,9 @@ function isConstraintViolation(err: unknown): boolean {
 }
 
 export function notFoundHandler(request: FastifyRequest, reply: FastifyReply): void {
-  sendProblem(reply, 404, 'NOT_FOUND', `Route ${request.method} ${request.url} not found`);
+  sendProblem(reply, {
+    status: 404,
+    code: 'NOT_FOUND',
+    detail: `Route ${request.method} ${request.url} not found`,
+  });
 }

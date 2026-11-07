@@ -37,7 +37,9 @@ function kindValues(schema: Json, property: string): string[] {
   const kind = schema['properties'][property];
   if (!isRecord(kind)) return [];
   if (typeof kind['const'] === 'string') return [kind['const']];
-  return Array.isArray(kind['enum']) ? kind['enum'].filter((v): v is string => typeof v === 'string') : [];
+  return Array.isArray(kind['enum'])
+    ? kind['enum'].filter((value): value is string => typeof value === 'string')
+    : [];
 }
 
 function mapDiscriminators(schemas: Record<string, Json>): void {

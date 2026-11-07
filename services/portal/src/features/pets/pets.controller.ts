@@ -115,8 +115,8 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
       },
       async (request, reply) => {
         const photo = await photos.get(request.user, request.params.id);
-        const r = photoReply(request.headers['if-none-match'], photo);
-        return reply.status(r.status).headers(r.headers).send(r.body);
+        const answer = photoReply(request.headers['if-none-match'], photo);
+        return reply.status(answer.status).headers(answer.headers).send(answer.body);
       },
     );
 

@@ -1,10 +1,10 @@
-import { buildDeps, schedulerDeps } from '../app.js';
+import { buildDeps, schedulerDeps } from '../deps.js';
 import { loadConfig } from '../common/config.js';
 import { createLogger } from '../common/observability/logger.js';
 import { JOB_NAMES, runJob, type JobName } from './scheduler.js';
 
 function isJobName(value: string | undefined): value is JobName {
-  return value !== undefined && JOB_NAMES.some((n) => n === value);
+  return value !== undefined && JOB_NAMES.some((name) => name === value);
 }
 
 const REINDEX_KNOWLEDGE = 'reindex-knowledge';

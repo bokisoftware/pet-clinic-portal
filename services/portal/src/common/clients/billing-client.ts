@@ -1,8 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
-import { errorMessage } from '../http/errors.js';
-import { getChecked } from './insights-client.js';
-import type { WarnLogger } from '../observability/logger.js';
+import { ServiceHttp, type ServiceClientOptions } from './http.js';
 
 export const InvoicePage = Type.Object({
   items: Type.Array(
@@ -67,8 +64,6 @@ export function toRevenueFacts(body: Static<typeof RevenueSummary>): RevenueFact
   };
 }
 
-export type BillingLogger = WarnLogger;
-
 export function formatAmount(cents: number, currency: string): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 }
@@ -85,48 +80,25 @@ export function toInvoiceFacts(page: Static<typeof InvoicePage>): InvoiceFact[] 
     }));
 }
 
+const BILLING_TIMEOUT_MS = 3000;
+const PET_INVOICES_SHOWN = 10;
+
 export class BillingHttpClient implements InvoiceSource {
-  constructor(
-    private readonly baseUrl: string,
-    private readonly serviceToken: () => string,
-    private readonly log: BillingLogger,
-    private readonly timeoutMs = 3000,
-    private readonly fetchFn: typeof fetch = fetch,
-  ) {}
+  private readonly http: ServiceHttp;
+
+  constructor(options: ServiceClientOptions) {
+    this.http = new ServiceHttp(options, BILLING_TIMEOUT_MS);
+  }
 
   async summary(clinicId: string, from: string, to: string): Promise<RevenueFacts | null> {
     const query = new URLSearchParams({ clinicId, from, to });
-    const body = await getChecked(
-      `${this.baseUrl.replace(/\/$/, '')}/api/billing/summary?${query.toString()}`,
-      RevenueSummary,
-      this.serviceToken(),
-      this.log,
-      this.timeoutMs,
-      this.fetchFn,
-    );
+    const body = await this.http.getChecked(`/api/billing/summary?${query.toString()}`, RevenueSummary);
     return body ? toRevenueFacts(body) : null;
   }
 
   async recentForPet(petId: string): Promise<InvoiceFact[]> {
-    const url = `${this.baseUrl.replace(/\/$/, '')}/api/billing/invoices?petId=${encodeURIComponent(petId)}&pageSize=10`;
-    try {
-      const response = await this.fetchFn(url, {
-        headers: { authorization: `Bearer ${this.serviceToken()}` },
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
-      if (!response.ok) {
-        this.log.warn({ status: response.status, petId }, 'billing answered with an error');
-        return [];
-      }
-      const body: unknown = await response.json();
-      if (!Value.Check(InvoicePage, body)) {
-        this.log.warn({ petId }, 'billing sent an unexpected invoice page');
-        return [];
-      }
-      return toInvoiceFacts(body);
-    } catch (error) {
-      this.log.warn({ err: errorMessage(error), petId }, 'billing unreachable');
-      return [];
-    }
+    const query = new URLSearchParams({ petId, pageSize: String(PET_INVOICES_SHOWN) });
+    const body = await this.http.getChecked(`/api/billing/invoices?${query.toString()}`, InvoicePage);
+    return body ? toInvoiceFacts(body) : [];
   }
 }

@@ -155,10 +155,12 @@ describe('generated conversations and chats', () => {
         },
         { id: 'empty', clinicId: clinic, ownerId, petId: pet, title: 'x', messages: [] },
       ],
-      now,
-      new Map([['art', 'Foods and plants that are poisonous to pets']]),
-      new Map([[record.id!, record]]),
-      () => 'Europe/Berlin',
+      {
+        now,
+        articleTitles: new Map([['art', 'Foods and plants that are poisonous to pets']]),
+        records: new Map([[record.id!, record]]),
+        timezoneOf: () => 'Europe/Berlin',
+      },
     );
     expect(seed.conversations).toHaveLength(1);
     expect(seed.conversations[0]).toMatchObject({

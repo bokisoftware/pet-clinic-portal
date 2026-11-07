@@ -1,104 +1,118 @@
-import { formatDay, formatWhen } from '../../../common/notify-text.js';
-import { addDays, zonedTimeHm } from '../../../common/time.js';
+import {
+  completedText,
+  confirmedText,
+  formatWhen,
+  reminderText,
+  requestedText,
+  vaccinationDueText,
+} from '../../../common/notify-text.js';
+import { addDays } from '../../../common/time.js';
 import type { NewAppointment } from '../../schema/appointments.js';
 import type { NewNotification } from '../../schema/notifications.js';
 import type { NewRecord } from '../../schema/records.js';
 import { must, type Manifest } from '../manifest.js';
 
 export function notificationRows(
-  m: Manifest,
+  manifest: Manifest,
   now: Date,
   appointments: NewAppointment[],
   records: NewRecord[],
 ): NewNotification[] {
-  const id = (key: string) => must(m.notifications, key, 'notifications');
-  const user = (key: string) => must(m.users, key, 'users').id;
-  const clinic = (key: string) => must(m.clinics, key, 'clinics').id;
-  const pet = (key: string) => must(m.pets, key, 'pets');
-  const appointment = (key: string) => {
-    const row = appointments.find((a) => a.id === must(m.appointments, key, 'appointments'));
+  const id = (key: string) => must(manifest.notifications, key, 'notifications');
+  const user = (key: string) => must(manifest.users, key, 'users');
+  const clinic = (key: string) => must(manifest.clinics, key, 'clinics');
+  const pet = (key: string) => must(manifest.pets, key, 'pets');
+  const appointmentOf = (key: string) => {
+    const wanted = must(manifest.appointments, key, 'appointments');
+    const row = appointments.find((candidate) => candidate.id === wanted);
     if (!row) throw new Error(`seed: appointment ${key} missing`);
     return row;
   };
-  const record = (key: string) => {
-    const row = records.find((r) => r.id === must(m.records, key, 'records'));
-    if (!row) throw new Error(`seed: record ${key} missing`);
-    return row;
+  const vaccinationOf = (key: string) => {
+    const wanted = must(manifest.records, key, 'records');
+    const row = records.find((candidate) => candidate.id === wanted);
+    if (!row || !('nextDueAt' in row.data) || !row.data.nextDueAt)
+      throw new Error(`seed: vaccination ${key} missing`);
+    return { id: row.id ?? '', vaccine: row.data.vaccine, nextDueAt: row.data.nextDueAt };
   };
-  const dueDay = (r: NewRecord) => formatDay('nextDueAt' in r.data ? (r.data.nextDueAt ?? '') : '');
+  const visitOf = (appointment: NewAppointment, petKey: string, timeZone: string) => ({
+    petName: pet(petKey).name,
+    when: formatWhen(appointment.startsAt, timeZone),
+    reason: appointment.reason,
+  });
 
-  const maxFollowUp = appointment('maxFollowUpRequested');
-  const rockyRabiesAppt = appointment('rockyRabiesRequested');
-  const lunaCheckup = appointment('lunaCheckupConfirmed');
-  const maxEar = appointment('maxEarCompleted');
-  const maxRabies = record('maxRabies');
-  const rockyRabies = record('rockyRabies');
+  const maxFollowUp = appointmentOf('maxFollowUpRequested');
+  const rockyRabiesAppt = appointmentOf('rockyRabiesRequested');
+  const lunaCheckup = appointmentOf('lunaCheckupConfirmed');
+  const maxEar = appointmentOf('maxEarCompleted');
+  const maxRabies = vaccinationOf('maxRabies');
+  const rockyRabies = vaccinationOf('rockyRabies');
+  const north = clinic('northPaws');
+  const south = clinic('southTails');
 
   return [
     {
       id: id('annRequested'),
-      clinicId: clinic('northPaws'),
-      recipientUserId: user('annJames'),
+      clinicId: north.id,
+      recipientUserId: user('annJames').id,
       kind: 'appointment.requested',
-      title: `New booking: ${pet('max').name}, ${formatWhen(maxFollowUp.startsAt, 'Europe/Berlin')}`,
-      body: `Mia Walker requested an appointment for Max: ${maxFollowUp.reason}`,
+      ...requestedText(visitOf(maxFollowUp, 'max', north.timezone), user('miaWalker').displayName),
       data: { petId: pet('max').id, appointmentId: maxFollowUp.id! },
       readAt: null,
       createdAt: addDays(now, -1),
     },
     {
       id: id('williamRequested'),
-      clinicId: clinic('southTails'),
-      recipientUserId: user('williamClark'),
+      clinicId: south.id,
+      recipientUserId: user('williamClark').id,
       kind: 'appointment.requested',
-      title: `New booking: ${pet('rocky').name}, ${formatWhen(rockyRabiesAppt.startsAt, 'America/New_York')}`,
-      body: `Noah Reed requested an appointment for Rocky: ${rockyRabiesAppt.reason}`,
+      ...requestedText(visitOf(rockyRabiesAppt, 'rocky', south.timezone), user('noahReed').displayName),
       data: { petId: pet('rocky').id, appointmentId: rockyRabiesAppt.id! },
       readAt: null,
       createdAt: addDays(now, -1),
     },
     {
       id: id('miaVaccinationDue'),
-      clinicId: clinic('northPaws'),
-      recipientUserId: user('miaWalker'),
+      clinicId: north.id,
+      recipientUserId: user('miaWalker').id,
       kind: 'vaccination.due',
-      title: `Max: Rabies due on ${dueDay(maxRabies)}`,
-      body: "Max's Rabies vaccination is due soon. Book a visit with North Paws to keep it up to date.",
-      data: { petId: pet('max').id, recordId: maxRabies.id! },
+      ...vaccinationDueText(pet('max').name, maxRabies.vaccine, maxRabies.nextDueAt),
+      data: { petId: pet('max').id, recordId: maxRabies.id },
       dedupeKey: `vaccination.due:${maxRabies.id}`,
       readAt: null,
       createdAt: addDays(now, -2),
     },
     {
       id: id('noahVaccinationDue'),
-      clinicId: clinic('southTails'),
-      recipientUserId: user('noahReed'),
+      clinicId: south.id,
+      recipientUserId: user('noahReed').id,
       kind: 'vaccination.due',
-      title: `Rocky: Rabies due on ${dueDay(rockyRabies)}`,
-      body: "Rocky's Rabies vaccination is due soon. Book a visit with South Tails to keep it up to date.",
-      data: { petId: pet('rocky').id, recordId: rockyRabies.id! },
+      ...vaccinationDueText(pet('rocky').name, rockyRabies.vaccine, rockyRabies.nextDueAt),
+      data: { petId: pet('rocky').id, recordId: rockyRabies.id },
       dedupeKey: `vaccination.due:${rockyRabies.id}`,
       readAt: null,
       createdAt: addDays(now, -2),
     },
     {
       id: id('samNorthConfirmed'),
-      clinicId: clinic('northPaws'),
-      recipientUserId: user('samRiversNorth'),
+      clinicId: north.id,
+      recipientUserId: user('samRiversNorth').id,
       kind: 'appointment.confirmed',
-      title: `Confirmed: ${pet('luna').name}, ${formatWhen(lunaCheckup.startsAt, 'Europe/Berlin')} with Dr. Ben Carter`,
-      body: 'Your appointment for Luna has been confirmed by Dr. Ben Carter.',
+      ...confirmedText(
+        pet('luna').name,
+        formatWhen(lunaCheckup.startsAt, north.timezone),
+        user('benCarter').displayName,
+      ),
       data: { petId: pet('luna').id, appointmentId: lunaCheckup.id! },
       readAt: addDays(now, -3),
       createdAt: addDays(now, -4),
     },
     {
       id: id('samNorthReminder'),
-      clinicId: clinic('northPaws'),
-      recipientUserId: user('samRiversNorth'),
+      clinicId: north.id,
+      recipientUserId: user('samRiversNorth').id,
       kind: 'appointment.reminder',
-      title: `Reminder: ${pet('luna').name} on ${lunaCheckup.startsAt.toISOString().slice(0, 10)} at ${zonedTimeHm(lunaCheckup.startsAt, 'Europe/Berlin')}`,
-      body: 'Your appointment for Luna is coming up. See you soon.',
+      ...reminderText(pet('luna').name, lunaCheckup.startsAt, addDays(now, -1), north.timezone),
       data: { petId: pet('luna').id, appointmentId: lunaCheckup.id! },
       dedupeKey: `appointment.reminder:${lunaCheckup.id}`,
       readAt: addDays(now, -1),
@@ -106,11 +120,10 @@ export function notificationRows(
     },
     {
       id: id('miaCompleted'),
-      clinicId: clinic('northPaws'),
-      recipientUserId: user('miaWalker'),
+      clinicId: north.id,
+      recipientUserId: user('miaWalker').id,
       kind: 'appointment.completed',
-      title: `Visit summary for ${pet('max').name} is ready`,
-      body: 'Dr. Ann James completed the visit for Max.',
+      ...completedText(pet('max').name, user('annJames').displayName),
       data: { petId: pet('max').id, appointmentId: maxEar.id! },
       readAt: addDays(now, -13),
       createdAt: addDays(now, -14),

@@ -39,20 +39,26 @@ export const users = pgTable(
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,
   },
-  (t) => [
-    check('users_role_clinic_check', sql`(${t.role} in ('owner', 'vet')) = (${t.clinicId} is not null)`),
-    uniqueIndex('users_clinic_email_unique').on(t.clinicId, t.email),
+  (table) => [
+    check(
+      'users_role_clinic_check',
+      sql`(${table.role} in ('owner', 'vet')) = (${table.clinicId} is not null)`,
+    ),
+    uniqueIndex('users_clinic_email_unique').on(table.clinicId, table.email),
     uniqueIndex('users_admin_email_unique')
-      .on(t.email)
-      .where(sql`${t.clinicId} is null`),
+      .on(table.email)
+      .where(sql`${table.clinicId} is null`),
     uniqueIndex('users_vet_email_unique')
-      .on(t.email)
-      .where(sql`${t.role} = 'vet'`),
+      .on(table.email)
+      .where(sql`${table.role} = 'vet'`),
     uniqueIndex('users_invite_token_unique')
-      .on(t.inviteTokenHash)
-      .where(sql`${t.inviteTokenHash} is not null`),
-    check('users_admin_flag_vets_only_check', sql`not ${t.isAdmin} or ${t.role} = 'vet'`),
-    check('users_password_unless_owner_check', sql`${t.passwordHash} is not null or ${t.role} = 'owner'`),
+      .on(table.inviteTokenHash)
+      .where(sql`${table.inviteTokenHash} is not null`),
+    check('users_admin_flag_vets_only_check', sql`not ${table.isAdmin} or ${table.role} = 'vet'`),
+    check(
+      'users_password_unless_owner_check',
+      sql`${table.passwordHash} is not null or ${table.role} = 'owner'`,
+    ),
   ],
 );
 

@@ -64,35 +64,47 @@ describe('billing client', () => {
 
   it('asks billing with a service token for the pet and never throws', async () => {
     const fetchFn = respond(200, page);
-    const client = new BillingHttpClient(
-      'http://billing:8080/',
-      () => 'service-token',
-      silent,
-      1000,
+    const client = new BillingHttpClient({
+      baseUrl: 'http://billing:8080/',
+      serviceToken: () => 'service-token',
+      log: silent,
+      timeoutMs: 1000,
       fetchFn,
-    );
+    });
     expect(await client.recentForPet('pet-1')).toHaveLength(2);
     const [url, init] = vi.mocked(fetchFn).mock.calls[0] ?? [];
     expect(String(url)).toBe('http://billing:8080/api/billing/invoices?petId=pet-1&pageSize=10');
     expect(new Headers(init?.headers).get('authorization')).toBe('Bearer service-token');
 
     expect(
-      await new BillingHttpClient('http://b', () => 't', silent, 1000, respond(503, {})).recentForPet('p'),
+      await new BillingHttpClient({
+        baseUrl: 'http://b',
+        serviceToken: () => 't',
+        log: silent,
+        timeoutMs: 1000,
+        fetchFn: respond(503, {}),
+      }).recentForPet('p'),
     ).toEqual([]);
     expect(
-      await new BillingHttpClient(
-        'http://b',
-        () => 't',
-        silent,
-        1000,
-        respond(200, { odd: true }),
-      ).recentForPet('p'),
+      await new BillingHttpClient({
+        baseUrl: 'http://b',
+        serviceToken: () => 't',
+        log: silent,
+        timeoutMs: 1000,
+        fetchFn: respond(200, { odd: true }),
+      }).recentForPet('p'),
     ).toEqual([]);
     const failing = vi.fn<typeof fetch>(async () => {
       throw new Error('connection refused');
     });
     expect(
-      await new BillingHttpClient('http://b', () => 't', silent, 1000, failing).recentForPet('p'),
+      await new BillingHttpClient({
+        baseUrl: 'http://b',
+        serviceToken: () => 't',
+        log: silent,
+        timeoutMs: 1000,
+        fetchFn: failing,
+      }).recentForPet('p'),
     ).toEqual([]);
     expect(silent.warn).toHaveBeenCalledTimes(3);
   });

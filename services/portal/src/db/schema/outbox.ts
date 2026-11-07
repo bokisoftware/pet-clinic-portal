@@ -27,11 +27,11 @@ export const outboxEvents = pgTable(
     lastError: text('last_error'),
     deadAt: timestamp('dead_at', { withTimezone: true }),
   },
-  (t) => [
+  (table) => [
     index('outbox_events_pending_idx')
-      .on(t.sequence)
+      .on(table.sequence)
       .where(sql`published_at is null`),
-    index('outbox_events_clinic_idx').on(sql`(${t.envelope} -> 'data' ->> 'clinicId')`, t.sequence),
+    index('outbox_events_clinic_idx').on(sql`(${table.envelope} -> 'data' ->> 'clinicId')`, table.sequence),
   ],
 );
 

@@ -42,9 +42,9 @@ export const conversations = pgTable(
     triage: jsonb('triage').$type<ConversationTriage>(),
     ...timestamps,
   },
-  (t) => [
-    index('conversations_clinic_last_idx').on(t.clinicId, t.lastMessageAt),
-    index('conversations_owner_idx').on(t.ownerId),
+  (table) => [
+    index('conversations_clinic_last_idx').on(table.clinicId, table.lastMessageAt),
+    index('conversations_owner_idx').on(table.ownerId),
   ],
 );
 
@@ -64,7 +64,7 @@ export const messages = pgTable(
     body: text('body').notNull(),
     ...timestamps,
   },
-  (t) => [index('messages_conversation_created_idx').on(t.conversationId, t.createdAt)],
+  (table) => [index('messages_conversation_created_idx').on(table.conversationId, table.createdAt)],
 );
 
 export const conversationReads = pgTable(
@@ -78,7 +78,7 @@ export const conversationReads = pgTable(
       .references(() => users.id),
     lastReadAt: timestamp('last_read_at', { withTimezone: true }).notNull(),
   },
-  (t) => [primaryKey({ columns: [t.conversationId, t.userId] })],
+  (table) => [primaryKey({ columns: [table.conversationId, table.userId] })],
 );
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -107,7 +107,7 @@ export const messageAttachments = pgTable(
     data: bytea('data').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('message_attachments_message_idx').on(t.messageId)],
+  (table) => [index('message_attachments_message_idx').on(table.messageId)],
 );
 
 export type Conversation = typeof conversations.$inferSelect;

@@ -27,7 +27,10 @@ export const petPhotos = pgTable(
     uploadedByUserId: uuid('uploaded_by_user_id').references(() => users.id),
     ...timestamps,
   },
-  (t) => [uniqueIndex('pet_photos_pet_unique').on(t.petId), index('pet_photos_clinic_idx').on(t.clinicId)],
+  (table) => [
+    uniqueIndex('pet_photos_pet_unique').on(table.petId),
+    index('pet_photos_clinic_idx').on(table.clinicId),
+  ],
 );
 
 export type PetPhoto = typeof petPhotos.$inferSelect;

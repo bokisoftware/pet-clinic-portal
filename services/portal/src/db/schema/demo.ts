@@ -22,7 +22,7 @@ export const demoSandboxes = pgTable(
     leasedUntil: timestamp('leased_until', { withTimezone: true }),
     lastLeasedAt: timestamp('last_leased_at', { withTimezone: true }),
   },
-  (t) => [index('demo_sandboxes_last_leased_idx').on(t.lastLeasedAt)],
+  (table) => [index('demo_sandboxes_last_leased_idx').on(table.lastLeasedAt)],
 );
 
 export const demoSessions = pgTable(
@@ -38,7 +38,7 @@ export const demoSessions = pgTable(
     aiCalls: integer('ai_calls').notNull().default(0),
     tutorial: jsonb('tutorial').$type<TutorialProgress>().notNull().default({}),
   },
-  (t) => [index('demo_sessions_ip_created_idx').on(t.ipGroup, t.createdAt)],
+  (table) => [index('demo_sessions_ip_created_idx').on(table.ipGroup, table.createdAt)],
 );
 
 export const demoIpUsage = pgTable(
@@ -48,7 +48,7 @@ export const demoIpUsage = pgTable(
     ipGroup: text('ip_group').notNull(),
     aiCalls: integer('ai_calls').notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.day, t.ipGroup] })],
+  (table) => [primaryKey({ columns: [table.day, table.ipGroup] })],
 );
 
 export type DemoSandbox = typeof demoSandboxes.$inferSelect;

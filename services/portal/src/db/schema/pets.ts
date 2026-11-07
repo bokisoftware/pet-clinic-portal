@@ -39,10 +39,10 @@ export const pets = pgTable(
     photoUpdatedAt: timestamp('photo_updated_at', { withTimezone: true }),
     ...timestamps,
   },
-  (t) => [
-    uniqueIndex('pets_clinic_microchip_unique').on(t.clinicId, t.microchip),
-    index('pets_owner_idx').on(t.ownerId),
-    index('pets_clinic_idx').on(t.clinicId),
+  (table) => [
+    uniqueIndex('pets_clinic_microchip_unique').on(table.clinicId, table.microchip),
+    index('pets_owner_idx').on(table.ownerId),
+    index('pets_clinic_idx').on(table.clinicId),
   ],
 );
 

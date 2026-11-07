@@ -17,7 +17,7 @@ export function chunkText(
 ): Chunk[] {
   const paragraphs = body
     .split(/\n\s*\n/)
-    .map((p) => p.trim())
+    .map((paragraph) => paragraph.trim())
     .filter(Boolean);
   const chunks: Chunk[] = [];
   let current: string[] = [];
@@ -28,22 +28,22 @@ export function chunkText(
     chunks.push({ index: chunks.length, content: current.join('\n\n') });
     const carried: string[] = [];
     let carriedTokens = 0;
-    for (let i = current.length - 1; i >= 0; i--) {
-      const p = current[i]!;
-      const t = approxTokens(p);
-      if (carriedTokens + t > overlapTokens) break;
-      carried.unshift(p);
-      carriedTokens += t;
+    for (let index = current.length - 1; index >= 0; index--) {
+      const paragraph = current[index]!;
+      const tokens = approxTokens(paragraph);
+      if (carriedTokens + tokens > overlapTokens) break;
+      carried.unshift(paragraph);
+      carriedTokens += tokens;
     }
     current = carried;
     currentTokens = carriedTokens;
   };
 
   for (const paragraph of paragraphs) {
-    const t = approxTokens(paragraph);
-    if (currentTokens + t > targetTokens && current.length > 0) flush();
+    const tokens = approxTokens(paragraph);
+    if (currentTokens + tokens > targetTokens && current.length > 0) flush();
     current.push(paragraph);
-    currentTokens += t;
+    currentTokens += tokens;
   }
   if (current.length > 0 && (chunks.length === 0 || current.join('\n\n') !== chunks.at(-1)?.content)) {
     const lastChunk = chunks.at(-1)?.content ?? '';
@@ -58,8 +58,8 @@ export type EmbeddedChunk = Chunk & { embedding: number[] };
 export async function embedArticle(provider: ModelProvider, body: string): Promise<EmbeddedChunk[]> {
   const chunks = chunkText(body);
   const vectors = await provider.embed(
-    chunks.map((c) => c.content),
+    chunks.map((chunk) => chunk.content),
     'document',
   );
-  return chunks.map((c, i) => ({ ...c, embedding: vectors[i] ?? [] }));
+  return chunks.map((chunk, index) => ({ ...chunk, embedding: vectors[index] ?? [] }));
 }

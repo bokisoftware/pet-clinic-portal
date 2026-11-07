@@ -94,20 +94,20 @@ const THREADS: Thread[] = [
   },
 ];
 
-export function conversationRows(m: Manifest, now: Date): ConversationSeed {
+export function conversationRows(manifest: Manifest, now: Date): ConversationSeed {
   const at = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * HOUR_MS);
   const seed: ConversationSeed = { conversations: [], messages: [], reads: [] };
   for (const thread of THREADS) {
-    const clinicId = must(m.clinics, thread.clinic, 'clinics').id;
+    const clinicId = must(manifest.clinics, thread.clinic, 'clinics').id;
     const last = thread.lines.at(-1);
     seed.conversations.push({
       id: thread.id,
       clinicId,
-      ownerId: must(m.owners, thread.owner, 'owners').id,
-      petId: thread.pet ? must(m.pets, thread.pet, 'pets').id : null,
+      ownerId: must(manifest.owners, thread.owner, 'owners').id,
+      petId: thread.pet ? must(manifest.pets, thread.pet, 'pets').id : null,
       subject: thread.subject,
       status: thread.status,
-      assignedVetUserId: thread.assigned ? must(m.users, thread.assigned, 'users').id : null,
+      assignedVetUserId: thread.assigned ? must(manifest.users, thread.assigned, 'users').id : null,
       lastMessageAt: at(last?.hoursAgo ?? 0),
       createdAt: at(thread.lines[0]?.hoursAgo ?? 0),
     });
@@ -115,14 +115,14 @@ export function conversationRows(m: Manifest, now: Date): ConversationSeed {
       seed.messages.push({
         conversationId: thread.id,
         clinicId,
-        authorUserId: must(m.users, line.by, 'users').id,
+        authorUserId: must(manifest.users, line.by, 'users').id,
         body: line.body,
         createdAt: at(line.hoursAgo),
       });
     for (const [user, hoursAgo] of Object.entries(thread.readUpTo))
       seed.reads.push({
         conversationId: thread.id,
-        userId: must(m.users, user, 'users').id,
+        userId: must(manifest.users, user, 'users').id,
         lastReadAt: at(hoursAgo),
       });
   }

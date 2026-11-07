@@ -20,7 +20,7 @@ export function sandboxThreadId(clinicId: string): string {
 
 export function sandboxConversationRows(data: SandboxData, now: Date): ConversationSeed {
   const at = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * HOUR_MS);
-  const ownerIdByUser = new Map(data.owners.map((o) => [o.userId, o.ownerId]));
+  const ownerIdByUser = new Map(data.owners.map((owner) => [owner.userId, owner.ownerId]));
   const seed: ConversationSeed = { conversations: [], messages: [], reads: [] };
   for (const entry of data.pool) {
     const id = sandboxThreadId(entry.clinicId);

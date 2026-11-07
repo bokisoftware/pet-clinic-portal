@@ -36,7 +36,9 @@ export const notifications = pgTable(
     readAt: timestamp('read_at', { withTimezone: true }),
     ...timestamps,
   },
-  (t) => [index('notifications_inbox_idx').on(t.recipientUserId, t.readAt, t.createdAt.desc())],
+  (table) => [
+    index('notifications_inbox_idx').on(table.recipientUserId, table.readAt, table.createdAt.desc()),
+  ],
 );
 
 export type StoredNotification = typeof notifications.$inferSelect;

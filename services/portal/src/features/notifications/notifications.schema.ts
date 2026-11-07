@@ -28,20 +28,28 @@ function notification<const K extends readonly NotificationKind[], D extends TSc
   );
 }
 
-const G = NOTIFICATION_GROUPS;
+const groups = NOTIFICATION_GROUPS;
 
 export const NotificationResponse = KindUnion('Notification', [
-  notification(G.AppointmentNotification.kinds, 'AppointmentNotification', G.AppointmentNotification.data),
-  notification(G.RecordNotification.kinds, 'RecordNotification', G.RecordNotification.data),
-  notification(G.InvoiceNotification.kinds, 'InvoiceNotification', G.InvoiceNotification.data),
   notification(
-    G.WeightAnomalyNotification.kinds,
-    'WeightAnomalyNotification',
-    G.WeightAnomalyNotification.data,
+    groups.AppointmentNotification.kinds,
+    'AppointmentNotification',
+    groups.AppointmentNotification.data,
   ),
-  notification(G.NoShowRiskNotification.kinds, 'NoShowRiskNotification', G.NoShowRiskNotification.data),
-  notification(G.MessageNotification.kinds, 'MessageNotification', G.MessageNotification.data),
-  notification(G.CampaignNotification.kinds, 'CampaignNotification', G.CampaignNotification.data),
+  notification(groups.RecordNotification.kinds, 'RecordNotification', groups.RecordNotification.data),
+  notification(groups.InvoiceNotification.kinds, 'InvoiceNotification', groups.InvoiceNotification.data),
+  notification(
+    groups.WeightAnomalyNotification.kinds,
+    'WeightAnomalyNotification',
+    groups.WeightAnomalyNotification.data,
+  ),
+  notification(
+    groups.NoShowRiskNotification.kinds,
+    'NoShowRiskNotification',
+    groups.NoShowRiskNotification.data,
+  ),
+  notification(groups.MessageNotification.kinds, 'MessageNotification', groups.MessageNotification.data),
+  notification(groups.CampaignNotification.kinds, 'CampaignNotification', groups.CampaignNotification.data),
 ]);
 
 export const NotificationsQuery = Type.Object({

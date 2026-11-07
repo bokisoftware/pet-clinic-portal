@@ -30,7 +30,9 @@ export const assistantConversations = pgTable(
     title: text('title').notNull(),
     ...timestamps,
   },
-  (t) => [index('assistant_conversations_owner_updated_idx').on(t.clinicId, t.ownerId, t.updatedAt)],
+  (table) => [
+    index('assistant_conversations_owner_updated_idx').on(table.clinicId, table.ownerId, table.updatedAt),
+  ],
 );
 
 export const assistantMessages = pgTable(
@@ -46,7 +48,7 @@ export const assistantMessages = pgTable(
     suggestedAppointment: jsonb('suggested_appointment').$type<StoredSuggestedAppointment>(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('assistant_messages_conversation_created_idx').on(t.conversationId, t.createdAt)],
+  (table) => [index('assistant_messages_conversation_created_idx').on(table.conversationId, table.createdAt)],
 );
 
 export type AssistantConversation = typeof assistantConversations.$inferSelect;

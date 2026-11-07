@@ -15,7 +15,7 @@ export const knowledgeArticles = pgTable(
     published: boolean('published').notNull().default(false),
     ...timestamps,
   },
-  (t) => [index('knowledge_articles_clinic_idx').on(t.clinicId)],
+  (table) => [index('knowledge_articles_clinic_idx').on(table.clinicId)],
 );
 
 export const knowledgeChunks = pgTable(
@@ -30,9 +30,9 @@ export const knowledgeChunks = pgTable(
     embedding: vector('embedding', { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
     ...timestamps,
   },
-  (t) => [
-    index('knowledge_chunks_embedding_idx').using('hnsw', t.embedding.op('vector_cosine_ops')),
-    index('knowledge_chunks_article_idx').on(t.articleId, t.chunkIndex),
+  (table) => [
+    index('knowledge_chunks_embedding_idx').using('hnsw', table.embedding.op('vector_cosine_ops')),
+    index('knowledge_chunks_article_idx').on(table.articleId, table.chunkIndex),
   ],
 );
 

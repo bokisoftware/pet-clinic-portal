@@ -355,7 +355,7 @@ describe('ClinicsService', () => {
 
   describe('availability', () => {
     it('returns 15-minute steps inside opening hours that fit the duration, in the clinic time zone', async () => {
-      const a = await service.availability('a', vetA, '2026-06-15', 60);
+      const a = await service.availability('a', { vetUserId: vetA, date: '2026-06-15', durationMinutes: 60 });
       expect(a.timezone).toBe('Europe/Berlin');
       expect(a.slots[0]?.startsAt.toISOString()).toBe('2026-06-15T06:00:00.000Z');
       expect(a.slots.at(-1)?.startsAt.toISOString()).toBe('2026-06-15T15:00:00.000Z');
@@ -363,7 +363,9 @@ describe('ClinicsService', () => {
     });
 
     it('is empty on a closed day', async () => {
-      expect((await service.availability('a', vetA, '2026-06-16', 30)).slots).toEqual([]);
+      expect(
+        (await service.availability('a', { vetUserId: vetA, date: '2026-06-16', durationMinutes: 30 })).slots,
+      ).toEqual([]);
     });
 
     it('excludes slots overlapping an open booking but not a cancelled one', async () => {
@@ -386,9 +388,9 @@ describe('ClinicsService', () => {
         status: 'cancelled',
         reason: 'r',
       });
-      const starts = (await service.availability('a', vetA, '2026-06-15', 30)).slots.map((s) =>
-        s.startsAt.toISOString(),
-      );
+      const starts = (
+        await service.availability('a', { vetUserId: vetA, date: '2026-06-15', durationMinutes: 30 })
+      ).slots.map((s) => s.startsAt.toISOString());
       expect(starts).not.toContain('2026-06-15T07:45:00.000Z');
       expect(starts).not.toContain('2026-06-15T08:00:00.000Z');
       expect(starts).not.toContain('2026-06-15T08:15:00.000Z');
@@ -398,32 +400,42 @@ describe('ClinicsService', () => {
 
     it('excludes slots starting less than 1 hour from now', async () => {
       clock.set(new Date('2026-06-15T09:10:00.000Z'));
-      const starts = (await service.availability('a', vetA, '2026-06-15', 15)).slots.map((s) =>
-        s.startsAt.toISOString(),
-      );
+      const starts = (
+        await service.availability('a', { vetUserId: vetA, date: '2026-06-15', durationMinutes: 15 })
+      ).slots.map((s) => s.startsAt.toISOString());
       expect(starts[0]).toBe('2026-06-15T10:15:00.000Z');
       clock.advance(HOUR_MS * 3);
-      const later = (await service.availability('a', vetA, '2026-06-15', 60)).slots.map((s) =>
-        s.startsAt.toISOString(),
-      );
+      const later = (
+        await service.availability('a', { vetUserId: vetA, date: '2026-06-15', durationMinutes: 60 })
+      ).slots.map((s) => s.startsAt.toISOString());
       expect(later[0]).toBe('2026-06-15T13:15:00.000Z');
       expect(later.at(-1)).toBe('2026-06-15T15:00:00.000Z');
     });
 
     it("shows the clinic's own vets the slots within the next hour, but not other clinics' vets", async () => {
       clock.set(new Date('2026-06-15T09:10:00.000Z'));
-      const own = await service.availability('a', vetA, '2026-06-15', 15, clinicA);
+      const own = await service.availability(
+        'a',
+        { vetUserId: vetA, date: '2026-06-15', durationMinutes: 15 },
+        clinicA,
+      );
       expect(own.slots[0]?.startsAt.toISOString()).toBe('2026-06-15T09:15:00.000Z');
-      const other = await service.availability('a', vetA, '2026-06-15', 15, 'another-clinic');
+      const other = await service.availability(
+        'a',
+        { vetUserId: vetA, date: '2026-06-15', durationMinutes: 15 },
+        'another-clinic',
+      );
       expect(other.slots[0]?.startsAt.toISOString()).toBe('2026-06-15T10:15:00.000Z');
     });
 
     it('rejects an unknown or inactive vet (NotFoundError) and a bad duration (ValidationError)', async () => {
       const inactive = users.rows.find((u) => u.email === 'v2@a')!;
-      await expect(service.availability('a', inactive.id, '2026-06-15', 30)).rejects.toBeInstanceOf(
-        NotFoundError,
-      );
-      await expect(service.availability('a', vetA, '2026-06-15', 45)).rejects.toBeInstanceOf(ValidationError);
+      await expect(
+        service.availability('a', { vetUserId: inactive.id, date: '2026-06-15', durationMinutes: 30 }),
+      ).rejects.toBeInstanceOf(NotFoundError);
+      await expect(
+        service.availability('a', { vetUserId: vetA, date: '2026-06-15', durationMinutes: 45 }),
+      ).rejects.toBeInstanceOf(ValidationError);
     });
   });
 });

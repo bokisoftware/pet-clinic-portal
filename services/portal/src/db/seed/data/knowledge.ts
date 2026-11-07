@@ -1,9 +1,9 @@
 import type { NewKnowledgeArticle } from '../../schema/knowledge.js';
 import { must, type Manifest } from '../manifest.js';
 
-export function knowledgeRows(m: Manifest): NewKnowledgeArticle[] {
-  const id = (key: string) => must(m.knowledgeArticles, key, 'knowledgeArticles');
-  const clinic = (key: string) => must(m.clinics, key, 'clinics').id;
+export function knowledgeRows(manifest: Manifest): NewKnowledgeArticle[] {
+  const id = (key: string) => must(manifest.knowledgeArticles, key, 'knowledgeArticles');
+  const clinic = (key: string) => must(manifest.clinics, key, 'clinics').id;
   return [
     {
       id: id('dogEars'),

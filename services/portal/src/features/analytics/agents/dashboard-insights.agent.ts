@@ -36,7 +36,7 @@ export function numbersIn(text: string): Set<string> {
 }
 
 export function onlyKnownNumbers(text: string, allowed: ReadonlySet<string>): boolean {
-  return [...numbersIn(text)].every((n) => allowed.has(n));
+  return [...numbersIn(text)].every((token) => allowed.has(token));
 }
 
 export function groundedFindings(

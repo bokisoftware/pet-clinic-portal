@@ -30,9 +30,9 @@ export const records = pgTable(
     summary: text('summary'),
     ...timestamps,
   },
-  (t) => [
-    index('records_pet_occurred_idx').on(t.petId, t.occurredAt),
-    index('records_clinic_idx').on(t.clinicId),
+  (table) => [
+    index('records_pet_occurred_idx').on(table.petId, table.occurredAt),
+    index('records_clinic_idx').on(table.clinicId),
   ],
 );
 

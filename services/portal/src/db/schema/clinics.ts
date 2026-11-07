@@ -17,7 +17,7 @@ export const clinics = pgTable(
     isActive: boolean('is_active').notNull().default(true),
     ...timestamps,
   },
-  (t) => [uniqueIndex('clinics_name_lower_unique').on(sql`lower(${t.name})`)],
+  (table) => [uniqueIndex('clinics_name_lower_unique').on(sql`lower(${table.name})`)],
 );
 
 export type Clinic = typeof clinics.$inferSelect;
