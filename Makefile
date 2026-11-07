@@ -30,7 +30,7 @@ ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
 MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
 MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)
 
-.PHONY: help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
+.PHONY: duplicates help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents openapi-gateway contract contract-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
@@ -278,13 +278,16 @@ lint: ## eslint in all three packages
 depcruise: ## backend layer rules
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm depcruise
 
+duplicates: ## fail on copied code (jscpd, 12 lines or 80 tokens) in the web app, the services and the tools
+	$(TOOLS) npx --yes jscpd@4.0.5 --config .jscpd.json --silent frontend/src services tools
+
 components: ## frontend folder-structure check
 	$(TOOLS) node scripts/check-components.mjs
 
 audit: ## mechanical rule checks (section 20)
 	$(TOOLS) sh scripts/audit.sh
 
-check: contract-check typecheck lint depcruise components audit test test-web ## the full static gate, starting with a stale-contract check
+check: contract-check typecheck lint depcruise components duplicates audit test test-web ## the full static gate, starting with a stale-contract check
 
 format: ## prettier --write in all three packages
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm format

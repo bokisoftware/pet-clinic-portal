@@ -13,11 +13,6 @@
     overflow: visible;
   }
 
-  .grid {
-    stroke: var(--mui-palette-divider);
-    stroke-width: 1;
-  }
-
   .tick {
     fill: var(--mui-palette-text-secondary);
     font-size: 12px;

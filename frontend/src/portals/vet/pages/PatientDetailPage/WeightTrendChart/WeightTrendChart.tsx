@@ -5,6 +5,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
 import { nearestIndex, pointerX } from '../../../../../lib/chartScale';
+import { WeightAxis } from '../../../../../components/pets/WeightAxis';
 import type { Props } from './WeightTrendChart.types';
 import { HEIGHT, PAD } from './WeightTrendChart.constants';
 import { tickAnchor, trendPlot } from './WeightTrendChart.helpers';
@@ -44,14 +45,7 @@ export function WeightTrendChart({ trend }: Props) {
             onPointerMove={onPointerMove}
             onPointerLeave={() => setHovered(null)}
           >
-            {ticks.map((tick) => (
-              <g key={tick}>
-                <line className="grid" x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} />
-                <text className="tick" x={PAD.left - 8} y={y(tick) + 4} textAnchor="end">
-                  {Number(tick.toFixed(2))}
-                </text>
-              </g>
-            ))}
+            <WeightAxis ticks={ticks} from={PAD.left} to={width - PAD.right} y={y} decimals={2} />
             {timeTicks.map((time, index) => (
               <text
                 key={time}

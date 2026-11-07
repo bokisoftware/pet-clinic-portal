@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatKg } from '../../lib/weights';
 import { formatDayMonth } from '../../lib/dates';
+import { WeightAxis } from '../../../../components/pets/WeightAxis';
 import type { Props } from './WeightChart.types';
 import { HEIGHT, PAD } from './WeightChart.constants';
 import { changeSince, weightPlot } from './WeightChart.helpers';
@@ -52,14 +53,7 @@ export function WeightChart({ points }: Props) {
             onPointerMove={onPointerMove}
             onPointerLeave={() => setHovered(null)}
           >
-            {ticks.map((tick) => (
-              <g key={tick}>
-                <line className="grid" x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} />
-                <text className="tick" x={PAD.left - 8} y={y(tick) + 4} textAnchor="end">
-                  {Number(tick.toFixed(1))}
-                </text>
-              </g>
-            ))}
+            <WeightAxis ticks={ticks} from={PAD.left} to={width - PAD.right} y={y} decimals={1} />
             <text className="tick" x={PAD.left} y={HEIGHT - 6} textAnchor="start">
               {formatInstant(points[0]?.at ?? '', 'monthYear')}
             </text>
