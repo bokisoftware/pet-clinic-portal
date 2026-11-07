@@ -101,18 +101,18 @@ public sealed class Invoice
         }
 
         var header = new InvoiceHeader(
-            invoiceId,
-            number,
-            ClinicId,
-            ClinicName,
-            ClinicTimezone,
-            AppointmentId,
-            PetId,
-            PetName,
-            OwnerUserId,
-            Currency,
-            ServiceDate,
-            AppointmentEndsAt);
+            InvoiceId: invoiceId,
+            Number: number,
+            ClinicId: ClinicId,
+            ClinicName: ClinicName,
+            ClinicTimezone: ClinicTimezone,
+            AppointmentId: AppointmentId,
+            PetId: PetId,
+            PetName: PetName,
+            OwnerUserId: OwnerUserId,
+            Currency: Currency,
+            ServiceDate: ServiceDate,
+            AppointmentEndsAt: AppointmentEndsAt);
         return new Invoice(header, createdAt, receivedAt, Id);
     }
 

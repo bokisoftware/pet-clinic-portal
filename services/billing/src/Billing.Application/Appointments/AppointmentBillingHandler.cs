@@ -80,18 +80,18 @@ public sealed class AppointmentBillingHandler(IBillingStore store, PriceListProv
         var sequence = await store.InvoiceNumbers.NextAsync(appointment.ClinicId, serviceDate.Year, cancellationToken);
         var clinicName = ClinicName.Normalize(appointment.ClinicName) ?? priceList.ClinicName;
         var header = new InvoiceHeader(
-            Guid.CreateVersion7(envelope.Time),
-            InvoiceNumber.For(appointment.ClinicId, clinicName, serviceDate.Year, sequence),
-            appointment.ClinicId,
-            clinicName,
-            timezone,
-            appointment.AppointmentId,
-            appointment.PetId,
-            appointment.PetName,
-            appointment.OwnerUserId,
-            priceList.Currency,
-            serviceDate,
-            appointment.EndsAt.ToUniversalTime());
+            InvoiceId: Guid.CreateVersion7(envelope.Time),
+            Number: InvoiceNumber.For(appointment.ClinicId, clinicName, serviceDate.Year, sequence),
+            ClinicId: appointment.ClinicId,
+            ClinicName: clinicName,
+            ClinicTimezone: timezone,
+            AppointmentId: appointment.AppointmentId,
+            PetId: appointment.PetId,
+            PetName: appointment.PetName,
+            OwnerUserId: appointment.OwnerUserId,
+            Currency: priceList.Currency,
+            ServiceDate: serviceDate,
+            AppointmentEndsAt: appointment.EndsAt.ToUniversalTime());
         return Invoice.CreateDraft(header, envelope.Time.ToUniversalTime(), timeProvider.GetUtcNow());
     }
 }
