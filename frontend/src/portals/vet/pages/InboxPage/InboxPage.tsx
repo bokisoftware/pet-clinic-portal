@@ -1,4 +1,5 @@
 import './InboxPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -7,8 +8,6 @@ import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { type Conversation, type ListConversationsData } from '../../../../api/generated';
 import { ConversationList } from '../../../../components/messaging/ConversationList';
 import { ConversationThread } from '../../../../components/messaging/ConversationThread';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { MessagingWorkspace } from '../../../../components/messaging/MessagingWorkspace';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { toUuid } from '../../../../lib/ids';
@@ -53,43 +52,36 @@ export function InboxPage() {
 
   const thread =
     selectedId === undefined ? null : (
-      <>
-        {detail.isPending && <LoadingState label="Loading conversation" />}
-        {detail.isError && (
-          <ErrorState
-            message="This conversation could not be loaded."
-            onRetry={() => void detail.refetch()}
-          />
-        )}
-        {detail.data && !detail.isError && (
+      <QueryView query={detail} loading="Loading conversation" error="This conversation could not be loaded.">
+        {(opened) => (
           <ConversationThread
-            key={detail.data.conversation.id}
-            detail={detail.data}
+            key={opened.conversation.id}
+            detail={opened}
             viewerIsClinic
             subtitle={
               <>
-                {detail.data.conversation.owner.displayName}
-                {detail.data.conversation.pet && (
+                {opened.conversation.owner.displayName}
+                {opened.conversation.pet && (
                   <>
                     {' · '}
                     <Link
                       component={RouterLink}
-                      to={vetPath.patient(detail.data.conversation.pet.id)}
+                      to={vetPath.patient(opened.conversation.pet.id)}
                       data-testid="conversation-pet-link"
                     >
-                      {detail.data.conversation.pet.name}
+                      {opened.conversation.pet.name}
                     </Link>
                   </>
                 )}
               </>
             }
             back={phone ? { to: withSearch(vetPath.inbox()), label: 'Inbox' } : undefined}
-            actions={<ThreadActions detail={detail.data} />}
+            actions={<ThreadActions detail={opened} />}
             canSendPhotos
             canDraft
           />
         )}
-      </>
+      </QueryView>
     );
 
   const toolbar = (
@@ -141,25 +133,23 @@ export function InboxPage() {
   return (
     <Box component="section" className="inbox-page" data-testid="inbox-page">
       {!(phone && selectedId) && <PageHeader title="Inbox" />}
-      {conversations.isPending && <LoadingState label="Loading the inbox" />}
-      {conversations.isError && (
-        <ErrorState message="The inbox could not be loaded." onRetry={() => void conversations.refetch()} />
-      )}
-      {conversations.data && (
-        <MessagingWorkspace
-          toolbar={toolbar}
-          list={
-            <ConversationList
-              conversations={urgent ? urgentFirst(conversations.data) : conversations.data}
-              selectedId={selectedId}
-              hrefFor={hrefFor}
-              counterpartOf={counterpartOf}
-              emptyMessage={inboxEmptyMessage(unreadOnly, status)}
-            />
-          }
-          thread={thread}
-        />
-      )}
+      <QueryView query={conversations} loading="Loading the inbox" error="The inbox could not be loaded.">
+        {(loadedConversations) => (
+          <MessagingWorkspace
+            toolbar={toolbar}
+            list={
+              <ConversationList
+                conversations={urgent ? urgentFirst(loadedConversations) : loadedConversations}
+                selectedId={selectedId}
+                hrefFor={hrefFor}
+                counterpartOf={counterpartOf}
+                emptyMessage={inboxEmptyMessage(unreadOnly, status)}
+              />
+            }
+            thread={thread}
+          />
+        )}
+      </QueryView>
     </Box>
   );
 }

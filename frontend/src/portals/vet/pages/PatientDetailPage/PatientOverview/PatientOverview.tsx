@@ -1,4 +1,5 @@
 import './PatientOverview.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import { useNow } from '../../../../../lib/useNow';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
@@ -10,7 +11,6 @@ import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 import { formatDate, formatDateTime } from '../../../../../lib/format';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
 import { HistorySummary } from '../../../components/HistorySummary';
 import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
@@ -59,16 +59,15 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
         onRetry={() => void synopsis.refetch()}
       />
       <DetailPanel title="Weight" testId="patient-weight" className="weight">
-        {trend.isPending && <LoadingState label="Loading weight" />}
-        {trend.isError && (
-          <ErrorState message="The weight trend could not be loaded." onRetry={() => void trend.refetch()} />
-        )}
-        {trend.data &&
-          (trend.data.history.length === 0 ? (
-            <EmptyState message="No weights recorded" />
-          ) : (
-            <WeightTrendChart trend={trend.data} />
-          ))}
+        <QueryView
+          query={trend}
+          loading="Loading weight"
+          error="The weight trend could not be loaded."
+          isEmpty={(loaded) => loaded.history.length === 0}
+          empty={<EmptyState message="No weights recorded" />}
+        >
+          {(loaded) => <WeightTrendChart trend={loaded} />}
+        </QueryView>
       </DetailPanel>
       <Stack className="side">
         <DetailPanel title="Vaccinations" testId="patient-vaccinations">

@@ -1,4 +1,5 @@
 import './HomePage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -7,8 +8,6 @@ import Stack from '@mui/material/Stack';
 import { Link as RouterLink, useParams } from 'react-router';
 import { todayIso } from '../../../../lib/format';
 import { EmptyState } from '../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { Panel } from '../../components/Panel';
 import { PetTile } from '../../components/PetTile';
@@ -35,10 +34,10 @@ export function HomePage() {
   const records = useQueries({
     queries: (pets.data ?? []).map((pet) => listPetRecordsOptions({ path: { id: pet.id } })),
     combine: (results) => ({
-      records: results.flatMap((result) => result.data ?? []),
+      data: results.flatMap((result) => result.data ?? []),
       isPending: results.some((result) => result.isPending),
       isError: results.some((result) => result.isError),
-      refetch: () => results.forEach((result) => void result.refetch()),
+      refetch: () => Promise.all(results.map((result) => result.refetch())),
     }),
   });
 
@@ -48,7 +47,7 @@ export function HomePage() {
     (pets.data ?? [])
       .flatMap((pet) =>
         vaccinationsOf(
-          records.records.filter((record) => record.petId === pet.id),
+          records.data.filter((record) => record.petId === pet.id),
           today,
         ),
       )
@@ -71,76 +70,68 @@ export function HomePage() {
           </Button>
         }
       />
-      {pets.isPending && <LoadingState label="Loading" />}
-      {pets.isError && (
-        <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
-      )}
-      {pets.isSuccess && (
-        <Stack className="content">
-          {pets.data.length === 0 ? (
-            <Panel title="Pets">
-              <EmptyState
-                message="No pets yet"
-                testId="home-pets-empty"
-                action={
-                  <Button variant="outlined" component={RouterLink} to={ownerPath.pets(clinicSlug)}>
-                    Add pet
-                  </Button>
-                }
-              />
-            </Panel>
-          ) : (
-            <Box className="pets" data-testid="home-pets">
-              {pets.data.map((pet) => (
-                <PetTile key={pet.id} pet={pet} />
-              ))}
-            </Box>
-          )}
-          <Box className="columns">
-            <Panel
-              title="Upcoming"
-              testId="home-upcoming"
-              action={
-                <Link
-                  component={RouterLink}
-                  to={ownerPath.appointments(clinicSlug)}
-                  variant="body2"
-                  data-testid="home-all-appointments"
-                >
-                  All appointments
-                </Link>
-              }
-            >
-              {appointments.isPending && <LoadingState label="Loading appointments" />}
-              {appointments.isError && (
-                <ErrorState
-                  message="Appointments could not be loaded."
-                  onRetry={() => void appointments.refetch()}
+      <QueryView query={pets} loading="Loading" error="Your pets could not be loaded.">
+        {(loadedPets) => (
+          <Stack className="content">
+            {loadedPets.length === 0 ? (
+              <Panel title="Pets">
+                <EmptyState
+                  message="No pets yet"
+                  testId="home-pets-empty"
+                  action={
+                    <Button variant="outlined" component={RouterLink} to={ownerPath.pets(clinicSlug)}>
+                      Add pet
+                    </Button>
+                  }
                 />
-              )}
-              {appointments.isSuccess &&
-                (upcoming.length === 0 ? (
-                  <EmptyState message="Nothing booked" testId="home-upcoming-empty" />
-                ) : (
-                  <UpcomingVisitList appointments={upcoming} timeZone={timeZone} />
+              </Panel>
+            ) : (
+              <Box className="pets" data-testid="home-pets">
+                {loadedPets.map((pet) => (
+                  <PetTile key={pet.id} pet={pet} />
                 ))}
-            </Panel>
-            <Panel title="Due" testId="home-due">
-              {records.isPending && <LoadingState label="Loading vaccinations" />}
-              {records.isError && (
-                <ErrorState message="Vaccinations could not be loaded." onRetry={records.refetch} />
-              )}
-              {!records.isPending &&
-                !records.isError &&
-                (due.length === 0 ? (
-                  <EmptyState message="Nothing due" testId="home-due-empty" />
-                ) : (
-                  <VaccinationList vaccinations={due} pets={pets.data} bookable />
-                ))}
-            </Panel>
-          </Box>
-        </Stack>
-      )}
+              </Box>
+            )}
+            <Box className="columns">
+              <Panel
+                title="Upcoming"
+                testId="home-upcoming"
+                action={
+                  <Link
+                    component={RouterLink}
+                    to={ownerPath.appointments(clinicSlug)}
+                    variant="body2"
+                    data-testid="home-all-appointments"
+                  >
+                    All appointments
+                  </Link>
+                }
+              >
+                <QueryView
+                  query={appointments}
+                  loading="Loading appointments"
+                  error="Appointments could not be loaded."
+                  isEmpty={() => upcoming.length === 0}
+                  empty={<EmptyState message="Nothing booked" testId="home-upcoming-empty" />}
+                >
+                  {() => <UpcomingVisitList appointments={upcoming} timeZone={timeZone} />}
+                </QueryView>
+              </Panel>
+              <Panel title="Due" testId="home-due">
+                <QueryView
+                  query={records}
+                  loading="Loading vaccinations"
+                  error="Vaccinations could not be loaded."
+                  isEmpty={() => due.length === 0}
+                  empty={<EmptyState message="Nothing due" testId="home-due-empty" />}
+                >
+                  {() => <VaccinationList vaccinations={due} pets={loadedPets} bookable />}
+                </QueryView>
+              </Panel>
+            </Box>
+          </Stack>
+        )}
+      </QueryView>
     </Box>
   );
 }

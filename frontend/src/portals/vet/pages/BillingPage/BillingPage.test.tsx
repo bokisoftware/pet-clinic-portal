@@ -8,7 +8,6 @@ import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { invoiceSummary } from '../../../../test-utils/vet-fixtures';
 import { BillingPage } from './BillingPage';
-import { invoiceTone } from './BillingPage.helpers';
 import { handleGetRevenueSummary, handleListInvoices } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
@@ -114,11 +113,5 @@ describe('BillingPage', () => {
     server.use(handleListInvoices(() => problem(503, 'Down')));
     renderRoute(<BillingPage />, { path: '/clinic/billing' });
     expect(await screen.findByText('Invoices could not be loaded.')).toBeInTheDocument();
-  });
-
-  it('maps invoice statuses to tones', () => {
-    expect(invoiceTone('paid')).toBe('success');
-    expect(invoiceTone('issued')).toBe('warning');
-    expect(invoiceTone('void')).toBe('neutral');
   });
 });

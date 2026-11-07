@@ -1,4 +1,5 @@
 import './PatientsPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
@@ -10,8 +11,6 @@ import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import type { Patient } from '../../../../api/generated';
 import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
 import { DataTable } from '../../../../components/ui/DataTable';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
@@ -125,58 +124,56 @@ export function PatientsPage() {
         onClose={adding.hide}
         onCreated={(patient) => void navigate(patientHref(patient))}
       />
-      {patients.isPending && <LoadingState label="Loading patients" />}
-      {patients.isError && (
-        <ErrorState message="Patients could not be loaded." onRetry={() => void patients.refetch()} />
-      )}
-      {patients.data && (
-        <DataTable
-          rows={rows}
-          columns={columns}
-          getRowId={(row) => row.pet.id}
-          rowHref={patientHref}
-          searchText={(row) =>
-            `${row.pet.name} ${row.pet.breed ?? ''} ${row.owner.displayName} ${row.owner.email} ${row.owner.phone} ${row.pet.microchip ?? ''}`
-          }
-          searchPlaceholder="Search by pet, owner, phone or microchip"
-          searchTestId="patient-search-input"
-          defaultSort={{ key: 'name', direction: 'asc' }}
-          emptyMessage="No patients match"
-          testId="patients-table"
-          rowTestId="patient-item"
-          toolbar={
-            <TextField
-              select
-              size="small"
-              hiddenLabel
-              className="species-filter"
-              value={species}
-              onChange={(event) => setSpecies(event.target.value)}
-              slotProps={{ select: { displayEmpty: true }, htmlInput: { 'aria-label': 'Species' } }}
-            >
-              <MenuItem value="">All species</MenuItem>
-              {SPECIES.map((s) => (
-                <MenuItem key={s} value={s}>
-                  {s}
-                </MenuItem>
-              ))}
-            </TextField>
-          }
-          phoneCard={(row) => (
-            <Stack direction="row" className="patient-card">
-              <PetAvatar pet={row.pet} size="sm" />
-              <Stack className="names">
-                <Typography variant="subtitle2" data-testid="patient-link">
-                  {row.pet.name}
-                </Typography>
-                <Typography variant="caption" className="breed">
-                  {row.pet.breed ?? row.pet.species} · {row.owner.displayName}
-                </Typography>
+      <QueryView query={patients} loading="Loading patients" error="Patients could not be loaded.">
+        {() => (
+          <DataTable
+            rows={rows}
+            columns={columns}
+            getRowId={(row) => row.pet.id}
+            rowHref={patientHref}
+            searchText={(row) =>
+              `${row.pet.name} ${row.pet.breed ?? ''} ${row.owner.displayName} ${row.owner.email} ${row.owner.phone} ${row.pet.microchip ?? ''}`
+            }
+            searchPlaceholder="Search by pet, owner, phone or microchip"
+            searchTestId="patient-search-input"
+            defaultSort={{ key: 'name', direction: 'asc' }}
+            emptyMessage="No patients match"
+            testId="patients-table"
+            rowTestId="patient-item"
+            toolbar={
+              <TextField
+                select
+                size="small"
+                hiddenLabel
+                className="species-filter"
+                value={species}
+                onChange={(event) => setSpecies(event.target.value)}
+                slotProps={{ select: { displayEmpty: true }, htmlInput: { 'aria-label': 'Species' } }}
+              >
+                <MenuItem value="">All species</MenuItem>
+                {SPECIES.map((s) => (
+                  <MenuItem key={s} value={s}>
+                    {s}
+                  </MenuItem>
+                ))}
+              </TextField>
+            }
+            phoneCard={(row) => (
+              <Stack direction="row" className="patient-card">
+                <PetAvatar pet={row.pet} size="sm" />
+                <Stack className="names">
+                  <Typography variant="subtitle2" data-testid="patient-link">
+                    {row.pet.name}
+                  </Typography>
+                  <Typography variant="caption" className="breed">
+                    {row.pet.breed ?? row.pet.species} · {row.owner.displayName}
+                  </Typography>
+                </Stack>
               </Stack>
-            </Stack>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </QueryView>
     </Stack>
   );
 }

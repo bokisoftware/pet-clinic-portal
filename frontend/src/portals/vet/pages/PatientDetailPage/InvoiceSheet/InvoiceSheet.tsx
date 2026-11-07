@@ -1,4 +1,5 @@
 import './InvoiceSheet.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import IconButton from '@mui/material/IconButton';
@@ -7,8 +8,6 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { InvoiceView } from '../../../components/InvoiceView';
 import { PdfButton } from '../../../../../components/files/PdfButton';
 import { usePhone } from '../../../../../lib/usePhone';
@@ -62,11 +61,9 @@ export function InvoiceSheet({ invoiceId, onClose }: Props) {
         )}
       </Stack>
       <DialogContent className="content">
-        {invoice.isPending && <LoadingState label="Loading invoice" />}
-        {invoice.isError && (
-          <ErrorState message="This invoice could not be loaded." onRetry={() => void invoice.refetch()} />
-        )}
-        {invoice.data && <InvoiceView invoice={invoice.data} showNumber={false} />}
+        <QueryView query={invoice} loading="Loading invoice" error="This invoice could not be loaded.">
+          {(loadedInvoice) => <InvoiceView invoice={loadedInvoice} showNumber={false} />}
+        </QueryView>
       </DialogContent>
     </Dialog>
   );

@@ -1,4 +1,5 @@
 import './PetDetailPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
 import { useSheet } from '../../../../lib/useSheet';
 import Alert from '@mui/material/Alert';
@@ -16,10 +17,8 @@ import { errorMessage } from '../../../../api/problems';
 import { allergiesOf } from '../../../../lib/records';
 import type { Pet } from '../../../../api/generated';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
-import { ErrorState } from '../../../../components/ui/ErrorState';
 import { useAuth } from '../../../../auth/useAuth';
 import { FileGallery } from '../../../../components/files/FileGallery';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeader';
 import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
 import { PetFormDialog } from '../../components/PetFormDialog';
@@ -104,129 +103,133 @@ export function PetDetailPage() {
 
   return (
     <Box component="section" className="pet-detail-page" data-testid="pet-detail-page">
-      {pet.isPending && <LoadingState label="Loading pet" />}
-      {pet.isError && (
-        <ErrorState message="This pet could not be loaded." onRetry={() => void pet.refetch()} />
-      )}
-      {pet.isSuccess && (
-        <>
-          <ObjectHeader
-            testId="pet-header"
-            back={{ to: listUrl, label: 'Pets', testId: 'back-to-pets-link' }}
-            avatar={<PetPhotoButton pet={pet.data} scope="pets" onError={setPhotoError} />}
-            title={
-              <Box component="span" data-testid="pet-detail-name">
-                {pet.data.name}
-              </Box>
-            }
-            badges={
-              <>
-                <Chip label={speciesLabel(pet.data.species)} size="small" variant="outlined" />
-                {pet.data.archivedAt && (
-                  <StatusDot label="Archived" tone="neutral" testId="pet-archived-chip" />
-                )}
-                {allergiesOf(records.data ?? []).map((allergy) => (
-                  <StatusDot
-                    key={allergy.substance}
-                    label={`Allergic to ${allergy.substance}`}
-                    tone="error"
-                    testId="allergy-alert"
-                  />
-                ))}
-              </>
-            }
-            facts={factsOf(pet.data)}
-            actions={
-              <>
-                <Button variant="outlined" onClick={editing.show} data-testid="edit-pet-button">
-                  Edit
-                </Button>
-                <Button
-                  variant="contained"
-                  component={RouterLink}
-                  to={ownerPath.book(clinicSlug, { petId })}
-                  data-testid="book-appointment-button"
-                >
-                  Book visit
-                </Button>
-                <IconButton
-                  aria-label="More actions"
-                  onClick={(event) => setMenuAnchor(event.currentTarget)}
-                  data-testid="pet-actions-button"
-                >
-                  <MoreIcon />
-                </IconButton>
-              </>
-            }
-            tabs={<TabBar tabs={TABS} label="Pet sections" />}
-          />
-          <Menu
-            anchorEl={menuAnchor}
-            open={menuAnchor !== null}
-            onClose={() => setMenuAnchor(null)}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-          >
-            {pet.data.photoUpdatedAt && (
-              <MenuItem onClick={onRemovePhoto} data-testid="remove-photo-button">
-                Remove photo
-              </MenuItem>
-            )}
-            {pet.data.photoUpdatedAt && <Divider />}
-            <MenuItem
-              onClick={() => {
-                setMenuAnchor(null);
-                setArchiving(true);
-              }}
-              data-testid="archive-pet-button"
-            >
-              <Typography variant="inherit" color="error">
-                Archive pet
-              </Typography>
-            </MenuItem>
-          </Menu>
-          {photoError && (
-            <Alert
-              severity="error"
-              className="photo-error"
-              onClose={() => setPhotoError(null)}
-              data-testid="photo-error"
-            >
-              {photoError}
-            </Alert>
-          )}
-          {usesRecords && records.isPending && <LoadingState label="Loading records" />}
-          {usesRecords && records.isError && (
-            <ErrorState message="Records could not be loaded." onRetry={() => void records.refetch()} />
-          )}
-          {tab === 'overview' && records.isSuccess && <PetOverview petId={petId} records={records.data} />}
-          {tab === 'records' && records.isSuccess && <PetRecords petId={petId} records={records.data} />}
-          {tab === 'appointments' && appointments.isPending && <LoadingState label="Loading appointments" />}
-          {tab === 'appointments' && appointments.isError && (
-            <ErrorState
-              message="Appointments could not be loaded."
-              onRetry={() => void appointments.refetch()}
+      <QueryView query={pet} loading="Loading pet" error="This pet could not be loaded.">
+        {(loadedPet) => (
+          <>
+            <ObjectHeader
+              testId="pet-header"
+              back={{ to: listUrl, label: 'Pets', testId: 'back-to-pets-link' }}
+              avatar={<PetPhotoButton pet={loadedPet} scope="pets" onError={setPhotoError} />}
+              title={
+                <Box component="span" data-testid="pet-detail-name">
+                  {loadedPet.name}
+                </Box>
+              }
+              badges={
+                <>
+                  <Chip label={speciesLabel(loadedPet.species)} size="small" variant="outlined" />
+                  {loadedPet.archivedAt && (
+                    <StatusDot label="Archived" tone="neutral" testId="pet-archived-chip" />
+                  )}
+                  {allergiesOf(records.data ?? []).map((allergy) => (
+                    <StatusDot
+                      key={allergy.substance}
+                      label={`Allergic to ${allergy.substance}`}
+                      tone="error"
+                      testId="allergy-alert"
+                    />
+                  ))}
+                </>
+              }
+              facts={factsOf(loadedPet)}
+              actions={
+                <>
+                  <Button variant="outlined" onClick={editing.show} data-testid="edit-pet-button">
+                    Edit
+                  </Button>
+                  <Button
+                    variant="contained"
+                    component={RouterLink}
+                    to={ownerPath.book(clinicSlug, { petId })}
+                    data-testid="book-appointment-button"
+                  >
+                    Book visit
+                  </Button>
+                  <IconButton
+                    aria-label="More actions"
+                    onClick={(event) => setMenuAnchor(event.currentTarget)}
+                    data-testid="pet-actions-button"
+                  >
+                    <MoreIcon />
+                  </IconButton>
+                </>
+              }
+              tabs={<TabBar tabs={TABS} label="Pet sections" />}
             />
-          )}
-          {tab === 'appointments' && appointments.isSuccess && (
-            <PetAppointments pet={pet.data} appointments={appointments.data} timeZone={timeZone} />
-          )}
-          {tab === 'invoices' && <PetInvoices petId={petId} />}
-          {tab === 'files' && (
-            <FileGallery scope={{ petId }} canDelete={(file) => file.uploadedByUserId === user?.id} />
-          )}
-          <PetFormDialog key={editing.key} open={editing.open} pet={pet.data} onClose={editing.hide} />
-          <ConfirmDialog
-            open={archiving}
-            title={`Archive ${pet.data.name}?`}
-            confirmLabel="Archive"
-            busy={archivePet.isPending}
-            error={archivePet.error}
-            onConfirm={onArchive}
-            onClose={closeArchive}
-          />
-        </>
-      )}
+            <Menu
+              anchorEl={menuAnchor}
+              open={menuAnchor !== null}
+              onClose={() => setMenuAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              {loadedPet.photoUpdatedAt && (
+                <MenuItem onClick={onRemovePhoto} data-testid="remove-photo-button">
+                  Remove photo
+                </MenuItem>
+              )}
+              {loadedPet.photoUpdatedAt && <Divider />}
+              <MenuItem
+                onClick={() => {
+                  setMenuAnchor(null);
+                  setArchiving(true);
+                }}
+                data-testid="archive-pet-button"
+              >
+                <Typography variant="inherit" color="error">
+                  Archive pet
+                </Typography>
+              </MenuItem>
+            </Menu>
+            {photoError && (
+              <Alert
+                severity="error"
+                className="photo-error"
+                onClose={() => setPhotoError(null)}
+                data-testid="photo-error"
+              >
+                {photoError}
+              </Alert>
+            )}
+            {usesRecords && (
+              <QueryView query={records} loading="Loading records" error="Records could not be loaded.">
+                {(loadedRecords) =>
+                  tab === 'overview' ? (
+                    <PetOverview petId={petId} records={loadedRecords} />
+                  ) : (
+                    <PetRecords petId={petId} records={loadedRecords} />
+                  )
+                }
+              </QueryView>
+            )}
+            {tab === 'appointments' && (
+              <QueryView
+                query={appointments}
+                loading="Loading appointments"
+                error="Appointments could not be loaded."
+              >
+                {(loadedAppointments) => (
+                  <PetAppointments pet={loadedPet} appointments={loadedAppointments} timeZone={timeZone} />
+                )}
+              </QueryView>
+            )}
+            {tab === 'invoices' && <PetInvoices petId={petId} />}
+            {tab === 'files' && (
+              <FileGallery scope={{ petId }} canDelete={(file) => file.uploadedByUserId === user?.id} />
+            )}
+            <PetFormDialog key={editing.key} open={editing.open} pet={loadedPet} onClose={editing.hide} />
+            <ConfirmDialog
+              open={archiving}
+              title={`Archive ${loadedPet.name}?`}
+              confirmLabel="Archive"
+              busy={archivePet.isPending}
+              error={archivePet.error}
+              onConfirm={onArchive}
+              onClose={closeArchive}
+            />
+          </>
+        )}
+      </QueryView>
     </Box>
   );
 }

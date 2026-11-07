@@ -1,4 +1,5 @@
 import './SchedulePage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -16,8 +17,6 @@ import AddIcon from '@mui/icons-material/Add';
 import { useNavigate, useSearchParams } from 'react-router';
 import { dateIsoIn } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { VetBookingDialog } from '../../components/VetBookingDialog';
 import { AgendaList } from './AgendaList';
@@ -193,10 +192,6 @@ export function SchedulePage() {
           slotProps={{ htmlInput: { 'aria-label': 'Go to date', 'data-testid': 'date-input' } }}
         />
       </Stack>
-      {appointments.isPending && <LoadingState label="Loading the schedule" />}
-      {appointments.isError && (
-        <ErrorState message="The schedule could not be loaded." onRetry={() => void appointments.refetch()} />
-      )}
       {appointments.isPlaceholderData && (
         <LinearProgress
           className="refreshing"
@@ -204,32 +199,38 @@ export function SchedulePage() {
           data-testid="schedule-refreshing"
         />
       )}
-      {appointments.data && (
-        <Box
-          className={clsx('calendar-area', appointments.isPlaceholderData && 'stale')}
-          aria-busy={appointments.isPlaceholderData}
-        >
-          {phone ? (
-            <AgendaList
-              days={range.days.map((day) => ({
-                date: day,
-                label: rangeLabel('day', [day]),
-                isToday: day === today,
-                appointments: byDay(day),
-              }))}
-            />
-          ) : (
-            <CalendarGrid
-              columns={columns}
-              hours={clinic.data?.openingHours}
-              timeZone={timeZone}
-              risks={risks.data}
-              showVet={scope === 'clinic' && view === 'week'}
-              dayTestIdOnGrid={vetColumns.length > 0 ? date : undefined}
-            />
-          )}
-        </Box>
-      )}
+      <QueryView
+        query={appointments}
+        loading="Loading the schedule"
+        error="The schedule could not be loaded."
+      >
+        {() => (
+          <Box
+            className={clsx('calendar-area', appointments.isPlaceholderData && 'stale')}
+            aria-busy={appointments.isPlaceholderData}
+          >
+            {phone ? (
+              <AgendaList
+                days={range.days.map((day) => ({
+                  date: day,
+                  label: rangeLabel('day', [day]),
+                  isToday: day === today,
+                  appointments: byDay(day),
+                }))}
+              />
+            ) : (
+              <CalendarGrid
+                columns={columns}
+                hours={clinic.data?.openingHours}
+                timeZone={timeZone}
+                risks={risks.data}
+                showVet={scope === 'clinic' && view === 'week'}
+                dayTestIdOnGrid={vetColumns.length > 0 ? date : undefined}
+              />
+            )}
+          </Box>
+        )}
+      </QueryView>
     </Stack>
   );
 }

@@ -13,29 +13,18 @@ import {
   campaignsBase,
   campaignStatusLabel,
   campaignStatusTone,
-  formatRate,
   isEditable,
 } from '../../../../lib/campaigns';
 import { toShortId, toUuid } from '../../../../lib/ids';
-import { BarChart } from '../../components/BarChart';
-import { ChartCard } from '../../components/ChartCard';
-import { RankedBars } from '../../components/RankedBars';
-import {
-  funnelItems,
-  funnelOf,
-  hasActivity,
-  linkItems,
-  linkLabel,
-  rateItems,
-  timelineOf,
-} from './CampaignDetailPage.helpers';
+import { QueryView } from '../../../../components/ui/QueryView';
+import { CampaignCharts } from './CampaignCharts';
 import { useQuery } from '@tanstack/react-query';
 import {
   getCampaignOptions,
   getCampaignStatsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { NOT_SENT, LIVE_STATS_MS } from './CampaignDetailPage.constants';
-import { count, notYet, whenLabel } from './CampaignDetailPage.helpers';
+import { LIVE_STATS_MS } from './CampaignDetailPage.constants';
+import { whenLabel } from './CampaignDetailPage.helpers';
 
 export function CampaignDetailPage() {
   const { campaignId = '' } = useParams();
@@ -50,7 +39,7 @@ export function CampaignDetailPage() {
     enabled: id !== undefined,
     refetchInterval: live ? LIVE_STATS_MS : false,
   });
-  const data = campaign.data;
+  const current = campaign.data;
 
   if (campaign.isPending) {
     return (
@@ -59,7 +48,7 @@ export function CampaignDetailPage() {
       </Stack>
     );
   }
-  if (campaign.isError || !data) {
+  if (campaign.isError || !current) {
     return (
       <Stack className="campaign-detail-page" data-testid="campaign-detail-page">
         <PageHeader back={{ to: base, label: 'Campaigns', testId: 'back-to-campaigns' }} title="Campaign" />
@@ -71,33 +60,19 @@ export function CampaignDetailPage() {
     );
   }
 
-  const sent = data.status === 'sending' || data.status === 'sent';
-  const when = whenLabel(data);
-  const s = stats.data;
-  const funnel = s ? funnelOf(s) : null;
-  const rates = s ? rateItems(s, data) : [];
-  const links = s ? linkItems(s) : [];
-  const timeline = s ? timelineOf(s, data.channels) : null;
-  const failed = s ? s.email.failed : 0;
-  const unsubscribed = s ? s.email.unsubscribed : 0;
-  const funnelAside = [
-    failed > 0 ? `${count(failed)} email failed` : null,
-    unsubscribed > 0 ? `${count(unsubscribed)} unsubscribed` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const when = whenLabel(current);
 
   return (
     <Stack component="section" className="campaign-detail-page" data-testid="campaign-detail-page">
       <PageHeader
         back={{ to: base, label: 'Campaigns', testId: 'back-to-campaigns' }}
-        title={data.name}
+        title={current.name}
         actions={
-          isEditable(data) && (
+          isEditable(current) && (
             <Button
               variant="contained"
               component={RouterLink}
-              to={`${base}/${toShortId(data.id)}/edit`}
+              to={`${base}/${toShortId(current.id)}/edit`}
               data-testid="edit-campaign-button"
             >
               Edit
@@ -107,115 +82,22 @@ export function CampaignDetailPage() {
       >
         <Stack direction="row" className="facts">
           <StatusDot
-            label={campaignStatusLabel(data.status)}
-            tone={campaignStatusTone(data.status)}
+            label={campaignStatusLabel(current.status)}
+            tone={campaignStatusTone(current.status)}
             testId="campaign-status"
           />
           <Typography variant="body2" className="muted">
-            {[admin ? data.clinicName : null, when, data.subject].filter(Boolean).join(' · ')}
+            {[admin ? current.clinicName : null, when, current.subject].filter(Boolean).join(' · ')}
           </Typography>
         </Stack>
       </PageHeader>
-      {stats.isError && (
-        <ErrorState
-          message={campaignErrorMessage(stats.error, 'The numbers could not be loaded.')}
-          onRetry={() => void stats.refetch()}
-        />
-      )}
-      {stats.isPending && <LoadingState label="Loading numbers" />}
-      {s && funnel && timeline && (
-        <Stack className="charts" data-testid="campaign-stats">
-          <ChartCard
-            figure="campaign-funnel"
-            title="Funnel"
-            aside={funnelAside || undefined}
-            highlighted={false}
-            empty={sent ? null : NOT_SENT}
-            table={{
-              columns: ['Step', 'Count', 'Share'],
-              rows: funnelItems(funnel).map((item) => ({
-                key: item.key,
-                cells: [item.label, count(item.count), formatRate(item.share)],
-              })),
-            }}
-          >
-            <RankedBars
-              items={funnelItems(funnel)}
-              label="Recipients, delivered, opened and clicked"
-              testId="campaign-funnel"
-              formatShare={formatRate}
-            />
-          </ChartCard>
-          <ChartCard
-            figure="campaign-rates"
-            title="Rates"
-            aside="Share of the messages delivered on each channel"
-            highlighted={false}
-            empty={sent ? null : NOT_SENT}
-            table={{
-              columns: ['Rate', 'Count', 'Share'],
-              rows: rates.map((item) => ({
-                key: item.key,
-                cells: [item.label, count(item.count), formatRate(item.share)],
-              })),
-            }}
-          >
-            <RankedBars
-              items={rates}
-              label="Open and click rates"
-              testId="campaign-rates"
-              formatShare={formatRate}
-            />
-          </ChartCard>
-          <ChartCard
-            figure="campaign-links"
-            title="Clicks per link"
-            highlighted={false}
-            empty={links.length > 0 ? null : notYet(sent, 'No clicks yet.')}
-            table={{
-              columns: ['Link', 'Clicks', 'People'],
-              rows: s.links.map((link) => ({
-                key: link.url,
-                cells: [linkLabel(link.url), count(link.clicks), count(link.uniqueClickers)],
-              })),
-            }}
-          >
-            <RankedBars
-              items={links}
-              label="Clicks per link"
-              testId="campaign-links"
-              formatShare={formatRate}
-            />
-          </ChartCard>
-          <ChartCard
-            figure="campaign-timeline"
-            title="Over time"
-            aside="Hourly for the first two days, then daily"
-            highlighted={false}
-            wide
-            empty={hasActivity(s) ? null : notYet(sent, 'No opens or clicks yet.')}
-            table={{
-              columns: ['Time', ...timeline.series.map((series) => series.label)],
-              rows: timeline.categories.map((category, index) => ({
-                key: category,
-                cells: [
-                  timeline.titles[index] ?? category,
-                  ...timeline.series.map((series) => count(series.values[index] ?? 0)),
-                ],
-              })),
-            }}
-          >
-            <BarChart
-              categories={timeline.categories}
-              tooltipTitles={timeline.titles}
-              series={timeline.series}
-              formatValue={count}
-              label="Opens, reads and clicks over time"
-              testId="campaign-timeline"
-            />
-          </ChartCard>
-        </Stack>
-      )}
+      <QueryView
+        query={stats}
+        loading="Loading numbers"
+        error={campaignErrorMessage(stats.error, 'The numbers could not be loaded.')}
+      >
+        {(loaded) => <CampaignCharts campaign={current} stats={loaded} />}
+      </QueryView>
     </Stack>
   );
 }

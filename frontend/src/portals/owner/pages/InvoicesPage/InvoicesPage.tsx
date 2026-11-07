@@ -1,13 +1,13 @@
 import './InvoicesPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
 import { useSearchParams } from 'react-router';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterSelect } from '../../components/FilterSelect';
 import { InvoiceTable } from '../../components/InvoiceTable';
-import { INVOICE_STATUSES, invoiceLabel, OWNER_PAGE_SIZE } from '../../lib/invoices';
+import { invoiceLabel, OWNER_INVOICE_STATUSES } from '../../../../lib/invoices';
+import { OWNER_PAGE_SIZE } from '../../lib/invoices';
 import { useQuery } from '@tanstack/react-query';
 import { listPetsOptions, listInvoicesOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 
@@ -26,44 +26,47 @@ export function InvoicesPage() {
       (!petFilter || invoice.petId === petFilter) && (!statusFilter || invoice.status === statusFilter),
   );
   const petsList = pets.data ?? [];
-  const statuses = INVOICE_STATUSES.filter((status) => all.some((invoice) => invoice.status === status));
+  const statuses = OWNER_INVOICE_STATUSES.filter((status) =>
+    all.some((invoice) => invoice.status === status),
+  );
 
   return (
     <Box component="section" className="invoices-page" data-testid="invoices-page">
       <PageHeader title="Invoices" />
-      {invoices.isPending && <LoadingState label="Loading invoices" />}
-      {invoices.isError && (
-        <ErrorState message="Invoices could not be loaded." onRetry={() => void invoices.refetch()} />
-      )}
-      {invoices.isSuccess && (
-        <InvoiceTable
-          invoices={rows}
-          showPet
-          searchable
-          emptyMessage="No invoices"
-          testId="invoices"
-          toolbar={
-            <>
-              {petsList.length > 1 && (
-                <FilterSelect
-                  param="pet"
-                  label="Pet"
-                  options={petsList.map((pet) => ({ value: toShortId(pet.id), label: pet.name }))}
-                  testId="invoices-pet-filter"
-                />
-              )}
-              {statuses.length > 1 && (
-                <FilterSelect
-                  param="status"
-                  label="Status"
-                  options={statuses.map((status) => ({ value: status, label: invoiceLabel(status) }))}
-                  testId="invoices-status-filter"
-                />
-              )}
-            </>
-          }
-        />
-      )}
+      <QueryView query={invoices} loading="Loading invoices" error="Invoices could not be loaded.">
+        {() => (
+          <InvoiceTable
+            invoices={rows}
+            showPet
+            searchable
+            emptyMessage="No invoices"
+            testId="invoices"
+            toolbar={
+              <>
+                {petsList.length > 1 && (
+                  <FilterSelect
+                    param="pet"
+                    label="Pet"
+                    options={petsList.map((pet) => ({ value: toShortId(pet.id), label: pet.name }))}
+                    testId="invoices-pet-filter"
+                  />
+                )}
+                {statuses.length > 1 && (
+                  <FilterSelect
+                    param="status"
+                    label="Status"
+                    options={statuses.map((status) => ({
+                      value: status,
+                      label: invoiceLabel(status, 'owner'),
+                    }))}
+                    testId="invoices-status-filter"
+                  />
+                )}
+              </>
+            }
+          />
+        )}
+      </QueryView>
     </Box>
   );
 }

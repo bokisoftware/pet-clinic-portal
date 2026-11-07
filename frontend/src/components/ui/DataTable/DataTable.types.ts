@@ -20,8 +20,9 @@ export type Props<T> = {
   searchPlaceholder?: string | undefined;
   searchTestId?: string | undefined;
   toolbar?: ReactNode | undefined;
-  defaultSort?: { key: string; direction: SortDirection } | undefined;
+  defaultSort?: DefaultSort | undefined;
   pageSize?: number | undefined;
+  total?: number | undefined;
   emptyMessage: string;
   phoneCard?: ((row: T) => ReactNode) | undefined;
   testId?: string | undefined;
@@ -29,3 +30,22 @@ export type Props<T> = {
 };
 
 export type Typed = { over: string; value: string };
+
+export type TableParams = {
+  query: string;
+  draft: string;
+  typeSearch: (value: string) => void;
+  sortKey: string | undefined;
+  sortDirection: SortDirection;
+  page: number;
+  update: (changes: Record<string, string | null>) => void;
+};
+
+export type DefaultSort = { key: string; direction: SortDirection };
+
+export type RowOrder<T> = {
+  query: string;
+  searchText?: ((row: T) => string) | undefined;
+  sortKey: string | undefined;
+  sortDirection: SortDirection;
+};

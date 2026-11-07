@@ -1,4 +1,5 @@
 import './AssistantPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -16,7 +17,6 @@ import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { DemoWarning } from '../../../../components/ui/DemoWarning';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { toUuid } from '../../../../lib/ids';
@@ -192,53 +192,61 @@ export function AssistantPage() {
         )}
       </PageHeader>
       <DemoWarning what="answers come from AI" />
-      {pets.isPending && <LoadingState label="Loading pets" />}
-      {pets.isError && (
-        <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
-      )}
-      {pets.isSuccess && !chosen && (
-        <Paper variant="outlined">
-          <EmptyState
-            message="Add a pet to ask about it"
-            action={
-              <Button
-                variant="outlined"
-                component={RouterLink}
-                to={ownerPath.pets(clinicSlug)}
-                data-testid="assistant-no-pets"
-              >
-                Add pet
-              </Button>
-            }
-          />
-        </Paper>
-      )}
-      {chosen && (
-        <Stack direction="row" className="assistant-body">
-          {!phone && (
-            <Box component="aside" className="history-pane">
-              {historyList}
-            </Box>
-          )}
-          {conversationId && thread.isError ? (
-            <Paper variant="outlined" className="thread-error">
-              <ErrorState message="This chat could not be loaded." onRetry={() => void thread.refetch()} />
-            </Paper>
-          ) : (
-            <ChatPanel
-              key={key}
-              petName={chosen.name}
-              recordsHref={ownerPath.pet(clinicSlug, chosen.id, 'records')}
-              messages={messages}
-              busy={ask.isPending && askedHere}
-              loading={conversationId !== undefined && thread.isPending}
-              error={askError}
-              onAsk={onAsk}
-              onBook={onBook}
+      <QueryView
+        query={pets}
+        loading="Loading pets"
+        error="Your pets could not be loaded."
+        isEmpty={() => !chosen}
+        empty={
+          <Paper variant="outlined">
+            <EmptyState
+              message="Add a pet to ask about it"
+              action={
+                <Button
+                  variant="outlined"
+                  component={RouterLink}
+                  to={ownerPath.pets(clinicSlug)}
+                  data-testid="assistant-no-pets"
+                >
+                  Add pet
+                </Button>
+              }
             />
-          )}
-        </Stack>
-      )}
+          </Paper>
+        }
+      >
+        {() =>
+          chosen && (
+            <Stack direction="row" className="assistant-body">
+              {!phone && (
+                <Box component="aside" className="history-pane">
+                  {historyList}
+                </Box>
+              )}
+              {conversationId && thread.isError ? (
+                <Paper variant="outlined" className="thread-error">
+                  <ErrorState
+                    message="This chat could not be loaded."
+                    onRetry={() => void thread.refetch()}
+                  />
+                </Paper>
+              ) : (
+                <ChatPanel
+                  key={key}
+                  petName={chosen.name}
+                  recordsHref={ownerPath.pet(clinicSlug, chosen.id, 'records')}
+                  messages={messages}
+                  busy={ask.isPending && askedHere}
+                  loading={conversationId !== undefined && thread.isPending}
+                  error={askError}
+                  onAsk={onAsk}
+                  onBook={onBook}
+                />
+              )}
+            </Stack>
+          )
+        }
+      </QueryView>
       {phone && (
         <Drawer
           anchor="left"

@@ -1,4 +1,5 @@
 import './PetListPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useSheet } from '../../../../lib/useSheet';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -8,8 +9,6 @@ import TextField from '@mui/material/TextField';
 import SearchIcon from '@mui/icons-material/Search';
 import { useSearchParams } from 'react-router';
 import { EmptyState } from '../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { PetFormDialog } from '../../components/PetFormDialog';
 import { PetCard } from '../../components/PetCard';
@@ -44,55 +43,61 @@ export function PetListPage() {
           </Button>
         }
       />
-      {pets.isPending && <LoadingState label="Loading pets" />}
-      {pets.isError && (
-        <ErrorState message="Your pets could not be loaded." onRetry={() => void pets.refetch()} />
-      )}
-      {pets.isSuccess && all.length >= SEARCH_FROM && (
-        <TextField
-          className="search"
-          hiddenLabel
-          size="small"
-          value={query}
-          placeholder="Search pets"
-          onChange={(event) => onSearch(event.target.value)}
-          slotProps={{
-            htmlInput: { 'aria-label': 'Search pets', 'data-testid': 'pet-search-input' },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-      )}
-      {pets.isSuccess && all.length === 0 && (
-        <Paper variant="outlined">
-          <EmptyState
-            message="No pets yet"
-            testId="pet-list-empty"
-            action={
-              <Button variant="outlined" onClick={adding.show}>
-                Add pet
-              </Button>
-            }
-          />
-        </Paper>
-      )}
-      {pets.isSuccess && all.length > 0 && visible.length === 0 && (
-        <Paper variant="outlined">
-          <EmptyState message="No pets match" testId="pet-search-empty" />
-        </Paper>
-      )}
-      {visible.length > 0 && (
-        <Box className="grid">
-          {visible.map((pet) => (
-            <PetCard key={pet.id} pet={pet} />
-          ))}
-        </Box>
-      )}
+      <QueryView
+        query={pets}
+        loading="Loading pets"
+        error="Your pets could not be loaded."
+        isEmpty={() => all.length === 0}
+        empty={
+          <Paper variant="outlined">
+            <EmptyState
+              message="No pets yet"
+              testId="pet-list-empty"
+              action={
+                <Button variant="outlined" onClick={adding.show}>
+                  Add pet
+                </Button>
+              }
+            />
+          </Paper>
+        }
+      >
+        {() => (
+          <>
+            {all.length >= SEARCH_FROM && (
+              <TextField
+                className="search"
+                hiddenLabel
+                size="small"
+                value={query}
+                placeholder="Search pets"
+                onChange={(event) => onSearch(event.target.value)}
+                slotProps={{
+                  htmlInput: { 'aria-label': 'Search pets', 'data-testid': 'pet-search-input' },
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            )}
+            {visible.length === 0 ? (
+              <Paper variant="outlined">
+                <EmptyState message="No pets match" testId="pet-search-empty" />
+              </Paper>
+            ) : (
+              <Box className="grid">
+                {visible.map((pet) => (
+                  <PetCard key={pet.id} pet={pet} />
+                ))}
+              </Box>
+            )}
+          </>
+        )}
+      </QueryView>
       <PetFormDialog key={adding.key} open={adding.open} onClose={adding.hide} />
     </Box>
   );

@@ -1,11 +1,10 @@
 import './PatientsTab.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
 import { DataTable } from '../../../../../components/ui/DataTable';
 import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
@@ -71,47 +70,50 @@ export function PatientsTab({ clinicId }: Props) {
 
   return (
     <Stack className="patients-tab" data-testid="patients-table">
-      {patients.isPending && <LoadingState label="Loading patients" />}
-      {patients.isError && (
-        <ErrorState message="Patients could not be loaded." onRetry={() => void patients.refetch()} />
-      )}
-      {patients.isSuccess && (
-        <DataTable
-          rows={rows}
-          columns={COLUMNS}
-          getRowId={(row) => row.pet.id}
-          searchText={(row) =>
-            `${row.pet.name} ${row.pet.breed ?? ''} ${row.pet.microchip ?? ''} ${row.owner.displayName} ${row.owner.email} ${row.owner.phone}`
-          }
-          searchPlaceholder="Search pet, owner or microchip"
-          toolbar={
-            <>
-              <FilterMenu param="species" label="Species" options={SPECIES_OPTIONS} testId="species-filter" />
-              <FilterMenu
-                param="petStatus"
-                label="Status"
-                options={STATUS_OPTIONS}
-                testId="pet-status-filter"
-              />
-            </>
-          }
-          defaultSort={{ key: 'pet', direction: 'asc' }}
-          emptyMessage={patients.data.length === 0 ? 'No patients yet.' : 'No patients match.'}
-          testId="patients"
-          rowTestId="patient-item"
-          phoneCard={(row) => (
-            <Stack className="patient-card">
-              <Stack direction="row" className="card-head">
-                <Typography className="card-title">{row.pet.name}</Typography>
-                <StatusDot {...petStatus(row.pet)} />
+      <QueryView query={patients} loading="Loading patients" error="Patients could not be loaded.">
+        {(loadedPatients) => (
+          <DataTable
+            rows={rows}
+            columns={COLUMNS}
+            getRowId={(row) => row.pet.id}
+            searchText={(row) =>
+              `${row.pet.name} ${row.pet.breed ?? ''} ${row.pet.microchip ?? ''} ${row.owner.displayName} ${row.owner.email} ${row.owner.phone}`
+            }
+            searchPlaceholder="Search pet, owner or microchip"
+            toolbar={
+              <>
+                <FilterMenu
+                  param="species"
+                  label="Species"
+                  options={SPECIES_OPTIONS}
+                  testId="species-filter"
+                />
+                <FilterMenu
+                  param="petStatus"
+                  label="Status"
+                  options={STATUS_OPTIONS}
+                  testId="pet-status-filter"
+                />
+              </>
+            }
+            defaultSort={{ key: 'pet', direction: 'asc' }}
+            emptyMessage={loadedPatients.length === 0 ? 'No patients yet.' : 'No patients match.'}
+            testId="patients"
+            rowTestId="patient-item"
+            phoneCard={(row) => (
+              <Stack className="patient-card">
+                <Stack direction="row" className="card-head">
+                  <Typography className="card-title">{row.pet.name}</Typography>
+                  <StatusDot {...petStatus(row.pet)} />
+                </Stack>
+                <Typography variant="body2" className="muted">
+                  {speciesLabel(row.pet.species)} · {row.owner.displayName}
+                </Typography>
               </Stack>
-              <Typography variant="body2" className="muted">
-                {speciesLabel(row.pet.species)} · {row.owner.displayName}
-              </Typography>
-            </Stack>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </QueryView>
     </Stack>
   );
 }

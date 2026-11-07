@@ -1,4 +1,5 @@
 import './TeamTab.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import { useState } from 'react';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
@@ -9,8 +10,6 @@ import type { StaffDetail } from '../../../../../api/generated';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../../../components/ui/DataTable';
 import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StaffFormDialog } from '../../../../../components/team/StaffFormDialog';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
@@ -103,55 +102,53 @@ export function TeamTab({ clinic }: Props) {
 
   return (
     <Stack className="team-tab" data-testid="staff-table">
-      {team.isPending && <LoadingState label="Loading team" />}
-      {team.isError && (
-        <ErrorState message="The team could not be loaded." onRetry={() => void team.refetch()} />
-      )}
-      {team.isSuccess && (
-        <DataTable
-          rows={rows}
-          columns={columns}
-          getRowId={(member) => member.id}
-          searchText={(member) => `${member.displayName} ${member.email} ${member.specialties.join(' ')}`}
-          searchPlaceholder="Search team"
-          toolbar={
-            <>
-              <FilterMenu param="role" label="Role" options={ROLE_OPTIONS} testId="role-filter" />
-              <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
-              <Button
-                className="add"
-                variant="contained"
-                startIcon={<AddIcon />}
-                disabled={!clinic.isActive}
-                onClick={() => staffSheet.show('new')}
-                data-testid="create-staff-button"
-              >
-                Add vet
-              </Button>
-            </>
-          }
-          defaultSort={{ key: 'name', direction: 'asc' }}
-          emptyMessage={team.data.length === 0 ? 'No vets yet.' : 'No vets match.'}
-          testId="team-table"
-          rowTestId="staff-item"
-          phoneCard={(member) => (
-            <Stack className="member-card">
-              <Stack direction="row" className="card-head">
-                <Stack className="card-names">
-                  <Typography className="card-title" data-testid="staff-name">
-                    {member.displayName}
-                  </Typography>
-                  <Typography variant="body2" className="muted" noWrap>
-                    {member.isManager ? 'Manager' : 'Vet'} · {member.email}
-                  </Typography>
+      <QueryView query={team} loading="Loading team" error="The team could not be loaded.">
+        {(loadedTeam) => (
+          <DataTable
+            rows={rows}
+            columns={columns}
+            getRowId={(member) => member.id}
+            searchText={(member) => `${member.displayName} ${member.email} ${member.specialties.join(' ')}`}
+            searchPlaceholder="Search team"
+            toolbar={
+              <>
+                <FilterMenu param="role" label="Role" options={ROLE_OPTIONS} testId="role-filter" />
+                <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
+                <Button
+                  className="add"
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  disabled={!clinic.isActive}
+                  onClick={() => staffSheet.show('new')}
+                  data-testid="create-staff-button"
+                >
+                  Add vet
+                </Button>
+              </>
+            }
+            defaultSort={{ key: 'name', direction: 'asc' }}
+            emptyMessage={loadedTeam.length === 0 ? 'No vets yet.' : 'No vets match.'}
+            testId="team-table"
+            rowTestId="staff-item"
+            phoneCard={(member) => (
+              <Stack className="member-card">
+                <Stack direction="row" className="card-head">
+                  <Stack className="card-names">
+                    <Typography className="card-title" data-testid="staff-name">
+                      {member.displayName}
+                    </Typography>
+                    <Typography variant="body2" className="muted" noWrap>
+                      {member.isManager ? 'Manager' : 'Vet'} · {member.email}
+                    </Typography>
+                  </Stack>
+                  {menuFor(member)}
                 </Stack>
-                {menuFor(member)}
+                <StatusDot {...activeStatus(member.isActive)} testId="staff-status" />
               </Stack>
-              <StatusDot {...activeStatus(member.isActive)} testId="staff-status" />
-            </Stack>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </QueryView>
       <StaffFormDialog
         key={staffSheet.key}
         open={staffSheet.open}

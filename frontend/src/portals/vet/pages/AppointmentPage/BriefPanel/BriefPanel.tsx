@@ -1,4 +1,5 @@
 import './BriefPanel.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -9,9 +10,7 @@ import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
 import { formatDate, formatKg } from '../../../../../lib/format';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
 import { HistorySummary } from '../../../components/HistorySummary';
-import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { DetailPanel } from '../../../components/DetailPanel';
 import { RecordList } from '../../../components/RecordList';
@@ -49,16 +48,17 @@ export function BriefPanel({ appointment }: Props) {
           onRetry={() => void synopsis.refetch()}
         />
         <DetailPanel title="Last records" className="records">
-          {brief.isPending && <LoadingState label="Preparing brief" />}
-          {brief.isError && (
-            <ErrorState message="The brief could not be loaded." onRetry={() => void brief.refetch()} />
-          )}
-          {brief.data &&
-            (brief.data.lastRecords.length === 0 ? (
-              <EmptyState message="No records" />
-            ) : (
-              <RecordList records={brief.data.lastRecords} itemTestId="brief-record" testId="brief-records" />
-            ))}
+          <QueryView
+            query={brief}
+            loading="Preparing brief"
+            error="The brief could not be loaded."
+            isEmpty={(loaded) => loaded.lastRecords.length === 0}
+            empty={<EmptyState message="No records" />}
+          >
+            {(loaded) => (
+              <RecordList records={loaded.lastRecords} itemTestId="brief-record" testId="brief-records" />
+            )}
+          </QueryView>
         </DetailPanel>
       </Stack>
       <Stack className="side">

@@ -20,7 +20,7 @@ import { formatCents, formatCalendarDate, formatDate } from '../../../../lib/for
 import { errorMessage } from '../../../../api/problems';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { invoiceStatusLabel, invoiceStatusTone } from '../../lib/invoices';
+import { invoiceLabel, invoiceTone } from '../../../../lib/invoices';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   addInvoiceLineMutation,
@@ -73,8 +73,8 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
           </Typography>
         )}
         <StatusDot
-          tone={invoiceStatusTone(invoice.status)}
-          label={invoiceStatusLabel(invoice.status)}
+          tone={invoiceTone(invoice.status)}
+          label={invoiceLabel(invoice.status, 'staff')}
           testId="invoice-status"
         />
       </Stack>

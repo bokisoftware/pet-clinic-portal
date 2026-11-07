@@ -1,4 +1,5 @@
 import './PatientInvoices.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -7,10 +8,8 @@ import { formatCents, formatDate } from '../../../../../lib/format';
 import type { InvoiceSummaryResponse } from '../../../../../api/generated';
 import { DataTable } from '../../../../../components/ui/DataTable/DataTable';
 import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { invoiceStatusLabel, invoiceStatusTone } from '../../../lib/invoices';
+import { invoiceLabel, invoiceTone } from '../../../../../lib/invoices';
 import { InvoiceSheet } from '../InvoiceSheet';
 import { useQuery } from '@tanstack/react-query';
 import { listPetInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
@@ -20,7 +19,7 @@ import { dateOf } from './PatientInvoices.helpers';
 
 export function PatientInvoices({ petId }: Props) {
   function statusOf(invoice: InvoiceSummaryResponse) {
-    return <StatusDot tone={invoiceStatusTone(invoice.status)} label={invoiceStatusLabel(invoice.status)} />;
+    return <StatusDot tone={invoiceTone(invoice.status)} label={invoiceLabel(invoice.status, 'staff')} />;
   }
 
   const invoices = useQuery(listPetInvoicesOptions({ path: { petId } }));
@@ -65,40 +64,38 @@ export function PatientInvoices({ petId }: Props) {
 
   return (
     <Box className="patient-invoices">
-      {invoices.isPending && <LoadingState label="Loading invoices" />}
-      {invoices.isError && (
-        <ErrorState message="Invoices could not be loaded." onRetry={() => void invoices.refetch()} />
-      )}
-      {invoices.data && (
-        <DataTable
-          rows={invoices.data}
-          columns={columns}
-          getRowId={(i) => i.id}
-          rowHref={hrefOf}
-          defaultSort={{ key: 'date', direction: 'desc' }}
-          emptyMessage="No invoices"
-          testId="patient-invoices"
-          rowTestId="patient-invoice-row"
-          phoneCard={(i) => (
-            <Stack className="phone-card">
-              <Stack direction="row" className="card-head">
-                <Typography variant="body1" className="card-title">
-                  {i.number}
-                </Typography>
-                <Typography variant="body1" className="card-title">
-                  {formatCents(i.totalCents, i.currency)}
-                </Typography>
+      <QueryView query={invoices} loading="Loading invoices" error="Invoices could not be loaded.">
+        {(loadedInvoices) => (
+          <DataTable
+            rows={loadedInvoices}
+            columns={columns}
+            getRowId={(i) => i.id}
+            rowHref={hrefOf}
+            defaultSort={{ key: 'date', direction: 'desc' }}
+            emptyMessage="No invoices"
+            testId="patient-invoices"
+            rowTestId="patient-invoice-row"
+            phoneCard={(i) => (
+              <Stack className="phone-card">
+                <Stack direction="row" className="card-head">
+                  <Typography variant="body1" className="card-title">
+                    {i.number}
+                  </Typography>
+                  <Typography variant="body1" className="card-title">
+                    {formatCents(i.totalCents, i.currency)}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" className="card-head">
+                  <Typography variant="body2" className="card-muted">
+                    {formatDate(dateOf(i))}
+                  </Typography>
+                  {statusOf(i)}
+                </Stack>
               </Stack>
-              <Stack direction="row" className="card-head">
-                <Typography variant="body2" className="card-muted">
-                  {formatDate(dateOf(i))}
-                </Typography>
-                {statusOf(i)}
-              </Stack>
-            </Stack>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </QueryView>
       <InvoiceSheet invoiceId={openId} onClose={close} />
     </Box>
   );

@@ -1,4 +1,5 @@
 import './EventsPanel.css';
+import { QueryView } from '../../../../ui/QueryView';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
@@ -11,8 +12,6 @@ import { useQuery } from '@tanstack/react-query';
 import { listDemoEventsOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 
 import { EmptyState } from '../../../../ui/EmptyState';
-import { ErrorState } from '../../../../ui/ErrorState';
-import { LoadingState } from '../../../../ui/LoadingState';
 import { StatusDot } from '../../../../ui/StatusDot';
 import type { Props } from './EventsPanel.types';
 import { STATUS, EVENTS_REFRESH_MS } from './EventsPanel.constants';
@@ -39,47 +38,50 @@ export function EventsPanel({ open, onClose }: Props) {
         Every change in your demo clinic writes an event to the outbox in the same transaction. A relay
         publishes it to Kafka, where billing and insights pick it up. This list refreshes by itself.
       </Typography>
-      {events.isPending && <LoadingState />}
-      {events.isError && (
-        <ErrorState message="The events could not be loaded." onRetry={() => void events.refetch()} />
-      )}
-      {events.data?.length === 0 && (
-        <EmptyState
-          message="No events yet. Book a visit or send a message, then look again."
-          testId="events-empty"
-        />
-      )}
-      {events.data && events.data.length > 0 && (
-        <List disablePadding className="events" data-testid="events-list">
-          {events.data.map((event) => (
-            <ListItem key={event.id} disableGutters className="event" data-testid="event-row">
-              <Stack direction="row" className="top">
-                <Typography variant="body2" className="type">
-                  {event.type}
-                </Typography>
-                <Typography variant="body2" className="time">
-                  {formatTime(event.createdAt)}
-                </Typography>
-              </Stack>
-              <Stack direction="row" className="bottom">
-                <StatusDot
-                  label={STATUS[event.status].label}
-                  tone={STATUS[event.status].tone}
-                  testId="event-status"
-                />
-                <Typography variant="body2" className="topic">
-                  {event.topic}
-                </Typography>
-              </Stack>
-              {event.traceId && (
-                <Typography variant="body2" className="trace" data-testid="event-trace">
-                  trace {event.traceId}
-                </Typography>
-              )}
-            </ListItem>
-          ))}
-        </List>
-      )}
+      <QueryView
+        query={events}
+        loading="Loading"
+        error="The events could not be loaded."
+        isEmpty={(recent) => recent.length === 0}
+        empty={
+          <EmptyState
+            message="No events yet. Book a visit or send a message, then look again."
+            testId="events-empty"
+          />
+        }
+      >
+        {(recent) => (
+          <List disablePadding className="events" data-testid="events-list">
+            {recent.map((event) => (
+              <ListItem key={event.id} disableGutters className="event" data-testid="event-row">
+                <Stack direction="row" className="top">
+                  <Typography variant="body2" className="type">
+                    {event.type}
+                  </Typography>
+                  <Typography variant="body2" className="time">
+                    {formatTime(event.createdAt)}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" className="bottom">
+                  <StatusDot
+                    label={STATUS[event.status].label}
+                    tone={STATUS[event.status].tone}
+                    testId="event-status"
+                  />
+                  <Typography variant="body2" className="topic">
+                    {event.topic}
+                  </Typography>
+                </Stack>
+                {event.traceId && (
+                  <Typography variant="body2" className="trace" data-testid="event-trace">
+                    trace {event.traceId}
+                  </Typography>
+                )}
+              </ListItem>
+            ))}
+          </List>
+        )}
+      </QueryView>
     </Drawer>
   );
 }

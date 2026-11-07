@@ -8,7 +8,7 @@ import type { InvoiceSummaryResponse } from '../../../../api/generated';
 import { DataTable } from '../../../../components/ui/DataTable/DataTable';
 import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { invoiceLabel, invoiceTone } from '../../lib/invoices';
+import { invoiceLabel, invoiceTone } from '../../../../lib/invoices';
 import type { Props } from './InvoiceTable.types';
 import { dateOf } from './InvoiceTable.helpers';
 import { ownerPath } from '../../../../app/paths';
@@ -19,7 +19,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
   function status(invoice: InvoiceSummaryResponse) {
     return (
       <StatusDot
-        label={invoiceLabel(invoice.status)}
+        label={invoiceLabel(invoice.status, 'owner')}
         tone={invoiceTone(invoice.status)}
         testId="invoice-status"
       />

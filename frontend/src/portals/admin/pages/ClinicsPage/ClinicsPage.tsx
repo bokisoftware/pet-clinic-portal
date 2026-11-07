@@ -1,4 +1,5 @@
 import './ClinicsPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useSheet } from '../../../../lib/useSheet';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
@@ -10,8 +11,6 @@ import type { AdminClinic } from '../../../../api/generated';
 import { ClinicFormDialog } from '../../components/ClinicFormDialog';
 import { DataTable } from '../../../../components/ui/DataTable';
 import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { StatusDot } from '../../../../components/ui/StatusDot';
 import { TabBar } from '../../../../components/ui/TabBar';
@@ -127,40 +126,38 @@ export function ClinicsPage() {
           of the overview, analytics and campaigns.
         </Typography>
       )}
-      {clinics.isPending && <LoadingState label="Loading clinics" />}
-      {clinics.isError && (
-        <ErrorState message="Clinics could not be loaded." onRetry={() => void clinics.refetch()} />
-      )}
-      {clinics.isSuccess && (
-        <DataTable
-          rows={rows}
-          columns={columns}
-          getRowId={(clinic) => clinic.id}
-          rowHref={clinicHref}
-          searchText={(clinic) => `${clinic.name} ${clinic.slug} ${clinic.address}`}
-          searchPlaceholder="Search clinics"
-          toolbar={
-            <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
-          }
-          defaultSort={{ key: 'name', direction: 'asc' }}
-          emptyMessage={demo ? 'No demo clinics match.' : 'No clinics match.'}
-          testId="clinics-table"
-          rowTestId="clinic-item"
-          phoneCard={(clinic) => (
-            <Stack className="clinic-card">
-              <Stack direction="row" className="card-head">
-                <Typography className="card-title" data-testid="clinic-link" data-slug={clinic.slug}>
-                  {clinic.name}
+      <QueryView query={clinics} loading="Loading clinics" error="Clinics could not be loaded.">
+        {() => (
+          <DataTable
+            rows={rows}
+            columns={columns}
+            getRowId={(clinic) => clinic.id}
+            rowHref={clinicHref}
+            searchText={(clinic) => `${clinic.name} ${clinic.slug} ${clinic.address}`}
+            searchPlaceholder="Search clinics"
+            toolbar={
+              <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
+            }
+            defaultSort={{ key: 'name', direction: 'asc' }}
+            emptyMessage={demo ? 'No demo clinics match.' : 'No clinics match.'}
+            testId="clinics-table"
+            rowTestId="clinic-item"
+            phoneCard={(clinic) => (
+              <Stack className="clinic-card">
+                <Stack direction="row" className="card-head">
+                  <Typography className="card-title" data-testid="clinic-link" data-slug={clinic.slug}>
+                    {clinic.name}
+                  </Typography>
+                  <StatusDot {...activeStatus(clinic.isActive)} testId="clinic-status" />
+                </Stack>
+                <Typography variant="body2" className="muted">
+                  /portal/{clinic.slug} · {clinic.timezone}
                 </Typography>
-                <StatusDot {...activeStatus(clinic.isActive)} testId="clinic-status" />
               </Stack>
-              <Typography variant="body2" className="muted">
-                /portal/{clinic.slug} · {clinic.timezone}
-              </Typography>
-            </Stack>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </QueryView>
       <ClinicFormDialog
         key={creating.key}
         open={creating.open}

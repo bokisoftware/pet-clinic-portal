@@ -1,4 +1,5 @@
 import './TeamSection.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import { memberLabel, memberTone } from './TeamSection.helpers';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
@@ -16,8 +17,6 @@ import { errorMessage } from '../../../../../api/problems';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../../../components/ui/DataTable/DataTable';
 import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { StaffFormDialog } from '../../../../../components/team/StaffFormDialog';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
@@ -131,40 +130,38 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
         )
       }
     >
-      {team.isPending && <LoadingState label="Loading the team" />}
-      {team.isError && (
-        <ErrorState message="The team could not be loaded." onRetry={() => void team.refetch()} />
-      )}
-      {team.data && (
-        <DataTable
-          rows={team.data}
-          columns={columns}
-          getRowId={(m) => m.id}
-          defaultSort={{ key: 'name', direction: 'asc' }}
-          emptyMessage="No vets yet"
-          rowTestId="team-row"
-          testId="team-table"
-          phoneCard={(m) => (
-            <Stack direction="row" className="member-card">
-              <Stack className="who">
-                <Typography variant="body2" className="name">
-                  {m.displayName}
-                  {m.id === currentUserId && (
-                    <Typography component="span" className="you">
-                      You
-                    </Typography>
-                  )}
-                </Typography>
-                <Typography variant="caption" className="email">
-                  {m.email}
-                </Typography>
-                <StatusDot label={memberLabel(m)} tone={memberTone(m)} />
+      <QueryView query={team} loading="Loading the team" error="The team could not be loaded.">
+        {(loadedTeam) => (
+          <DataTable
+            rows={loadedTeam}
+            columns={columns}
+            getRowId={(m) => m.id}
+            defaultSort={{ key: 'name', direction: 'asc' }}
+            emptyMessage="No vets yet"
+            rowTestId="team-row"
+            testId="team-table"
+            phoneCard={(m) => (
+              <Stack direction="row" className="member-card">
+                <Stack className="who">
+                  <Typography variant="body2" className="name">
+                    {m.displayName}
+                    {m.id === currentUserId && (
+                      <Typography component="span" className="you">
+                        You
+                      </Typography>
+                    )}
+                  </Typography>
+                  <Typography variant="caption" className="email">
+                    {m.email}
+                  </Typography>
+                  <StatusDot label={memberLabel(m)} tone={memberTone(m)} />
+                </Stack>
+                {columns.find((c) => c.key === 'actions')?.render(m)}
               </Stack>
-              {columns.find((c) => c.key === 'actions')?.render(m)}
-            </Stack>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </QueryView>
       {update.isError && (
         <Alert severity="error" onClose={update.reset} data-testid="team-role-error">
           {errorMessage(update.error, 'The role could not be changed. Try again.')}

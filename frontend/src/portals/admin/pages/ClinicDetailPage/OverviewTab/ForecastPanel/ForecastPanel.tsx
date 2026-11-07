@@ -1,7 +1,6 @@
 import './ForecastPanel.css';
 import { EmptyState } from '../../../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../../components/ui/LoadingState';
+import { QueryView } from '../../../../../../components/ui/QueryView';
 import { ForecastChart } from '../../../../components/ForecastChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
@@ -19,20 +18,17 @@ export function ForecastPanel({ clinicId }: Props) {
       aside="Last 8 weeks and next 4"
       testId="forecast-panel"
     >
-      {forecast.isPending && <LoadingState label="Loading forecast" />}
-      {forecast.isError && (
-        <ErrorState message="The forecast could not be loaded." onRetry={() => void forecast.refetch()} />
-      )}
-      {forecast.data && !hasHistory(forecast.data) && (
-        <EmptyState message="Not enough history for a forecast yet." />
-      )}
-      {forecast.data && hasHistory(forecast.data) && (
-        <ForecastChart
-          actuals={forecast.data.actuals}
-          forecast={forecast.data.days}
-          testId="forecast-chart"
-        />
-      )}
+      <QueryView
+        query={forecast}
+        loading="Loading forecast"
+        error="The forecast could not be loaded."
+        isEmpty={(loaded) => !hasHistory(loaded)}
+        empty={<EmptyState message="Not enough history for a forecast yet." />}
+      >
+        {(loaded) => (
+          <ForecastChart actuals={loaded.actuals} forecast={loaded.days} testId="forecast-chart" />
+        )}
+      </QueryView>
     </OverviewPanel>
   );
 }

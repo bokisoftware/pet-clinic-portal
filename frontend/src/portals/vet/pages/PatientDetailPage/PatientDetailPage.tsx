@@ -1,4 +1,5 @@
 import './PatientDetailPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -20,9 +21,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import { useNavigate, useParams } from 'react-router';
 import { formatCalendarDate } from '../../../../lib/format';
 import type { Patient } from '../../../../api/generated';
-import { ErrorState } from '../../../../components/ui/ErrorState';
 import { FileGallery } from '../../../../components/files/FileGallery';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { NewConversationSheet } from '../../../../components/messaging/NewConversationSheet';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeader';
 import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
@@ -114,207 +113,209 @@ export function PatientDetailPage() {
 
   return (
     <Box component="section" className="patient-detail-page" data-testid="patient-detail-page">
-      {patient.isPending && <LoadingState label="Loading patient" />}
-      {patient.isError && (
-        <ErrorState message="This patient could not be loaded." onRetry={() => void patient.refetch()} />
-      )}
-      {patient.isSuccess && (
-        <>
-          <ObjectHeader
-            testId="patient-header"
-            back={{ to: vetPath.patients(), label: 'Patients', testId: 'back-to-patients-link' }}
-            avatar={<PetPhotoButton pet={patient.data.pet} scope="patients" onError={setPhotoError} />}
-            title={
-              <Box component="span" data-testid="patient-name">
-                {patient.data.pet.name}
-              </Box>
-            }
-            badges={
-              <>
-                <Chip label={SPECIES_LABEL[patient.data.pet.species]} size="small" variant="outlined" />
-                {patient.data.pet.archivedAt && (
-                  <StatusDot label="Archived" tone="neutral" testId="patient-archived" />
-                )}
-                {allergiesOf(records.data ?? []).map((allergy) => (
-                  <StatusDot
-                    key={allergy.substance}
-                    label={`Allergic to ${allergy.substance}`}
-                    tone="error"
-                    testId="allergy-alert"
-                  />
-                ))}
-              </>
-            }
-            facts={factsOf(patient.data)}
-            actions={
-              <>
-                {!patient.data.pet.archivedAt && (
+      <QueryView query={patient} loading="Loading patient" error="This patient could not be loaded.">
+        {(loadedPatient) => (
+          <>
+            <ObjectHeader
+              testId="patient-header"
+              back={{ to: vetPath.patients(), label: 'Patients', testId: 'back-to-patients-link' }}
+              avatar={<PetPhotoButton pet={loadedPatient.pet} scope="patients" onError={setPhotoError} />}
+              title={
+                <Box component="span" data-testid="patient-name">
+                  {loadedPatient.pet.name}
+                </Box>
+              }
+              badges={
+                <>
+                  <Chip label={SPECIES_LABEL[loadedPatient.pet.species]} size="small" variant="outlined" />
+                  {loadedPatient.pet.archivedAt && (
+                    <StatusDot label="Archived" tone="neutral" testId="patient-archived" />
+                  )}
+                  {allergiesOf(records.data ?? []).map((allergy) => (
+                    <StatusDot
+                      key={allergy.substance}
+                      label={`Allergic to ${allergy.substance}`}
+                      tone="error"
+                      testId="allergy-alert"
+                    />
+                  ))}
+                </>
+              }
+              facts={factsOf(loadedPatient)}
+              actions={
+                <>
+                  {!loadedPatient.pet.archivedAt && (
+                    <Button
+                      variant="outlined"
+                      startIcon={<EventIcon />}
+                      onClick={booking.show}
+                      data-testid="book-appointment-button"
+                    >
+                      {phone ? 'Book' : 'Book appointment'}
+                    </Button>
+                  )}
                   <Button
-                    variant="outlined"
-                    startIcon={<EventIcon />}
-                    onClick={booking.show}
-                    data-testid="book-appointment-button"
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={adding.show}
+                    data-testid="add-record-button"
                   >
-                    {phone ? 'Book' : 'Book appointment'}
+                    Add record
                   </Button>
-                )}
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={adding.show}
-                  data-testid="add-record-button"
-                >
-                  Add record
-                </Button>
-                <IconButton
-                  aria-label="More actions"
-                  onClick={(event) => setMenuAnchor(event.currentTarget)}
-                  data-testid="patient-actions-button"
-                >
-                  <MoreIcon />
-                </IconButton>
-              </>
-            }
-            tabs={<TabBar tabs={TABS} label="Patient sections" />}
-          />
-          <Menu
-            anchorEl={menuAnchor}
-            open={menuAnchor !== null}
-            onClose={() => setMenuAnchor(null)}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-          >
-            <MenuItem
-              onClick={() => {
-                setMenuAnchor(null);
-                importing.show();
-              }}
-              data-testid="import-records-button"
+                  <IconButton
+                    aria-label="More actions"
+                    onClick={(event) => setMenuAnchor(event.currentTarget)}
+                    data-testid="patient-actions-button"
+                  >
+                    <MoreIcon />
+                  </IconButton>
+                </>
+              }
+              tabs={<TabBar tabs={TABS} label="Patient sections" />}
+            />
+            <Menu
+              anchorEl={menuAnchor}
+              open={menuAnchor !== null}
+              onClose={() => setMenuAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
             >
-              <ListItemIcon>
-                <UploadFileIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText>Import records from PDF</ListItemText>
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setMenuAnchor(null);
-                messaging.show();
-              }}
-              data-testid="message-owner-button"
-            >
-              <ListItemIcon>
-                <MessageIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText>Message {patient.data.owner.displayName}</ListItemText>
-            </MenuItem>
-            {!patient.data.owner.portalActive && (
               <MenuItem
                 onClick={() => {
                   setMenuAnchor(null);
-                  inviting.show();
-                  invite.mutate({ path: { id: patient.data.owner.id } });
+                  importing.show();
                 }}
-                data-testid="invite-owner-button"
+                data-testid="import-records-button"
               >
                 <ListItemIcon>
-                  <LinkIcon fontSize="small" />
+                  <UploadFileIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText>Portal invite for {patient.data.owner.displayName}</ListItemText>
+                <ListItemText>Import records from PDF</ListItemText>
               </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setMenuAnchor(null);
+                  messaging.show();
+                }}
+                data-testid="message-owner-button"
+              >
+                <ListItemIcon>
+                  <MessageIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>Message {loadedPatient.owner.displayName}</ListItemText>
+              </MenuItem>
+              {!loadedPatient.owner.portalActive && (
+                <MenuItem
+                  onClick={() => {
+                    setMenuAnchor(null);
+                    inviting.show();
+                    invite.mutate({ path: { id: loadedPatient.owner.id } });
+                  }}
+                  data-testid="invite-owner-button"
+                >
+                  <ListItemIcon>
+                    <LinkIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText>Portal invite for {loadedPatient.owner.displayName}</ListItemText>
+                </MenuItem>
+              )}
+            </Menu>
+            {photoError && (
+              <Alert
+                severity="error"
+                className="photo-error"
+                onClose={() => setPhotoError(null)}
+                data-testid="photo-error"
+              >
+                {photoError}
+              </Alert>
             )}
-          </Menu>
-          {photoError && (
-            <Alert
-              severity="error"
-              className="photo-error"
-              onClose={() => setPhotoError(null)}
-              data-testid="photo-error"
-            >
-              {photoError}
-            </Alert>
-          )}
-          {usesRecords && records.isPending && <LoadingState label="Loading records" />}
-          {usesRecords && records.isError && (
-            <ErrorState message="Records could not be loaded." onRetry={() => void records.refetch()} />
-          )}
-          {tab === 'overview' && records.isSuccess && (
-            <PatientOverview
+            {usesRecords && (
+              <QueryView query={records} loading="Loading records" error="Records could not be loaded.">
+                {(loadedRecords) =>
+                  tab === 'overview' ? (
+                    <PatientOverview
+                      petId={petId}
+                      records={loadedRecords}
+                      appointments={appointments.data ?? (appointments.isError ? [] : undefined)}
+                      timeZone={timeZone}
+                    />
+                  ) : (
+                    <PatientRecords records={loadedRecords} />
+                  )
+                }
+              </QueryView>
+            )}
+            {tab === 'appointments' && (
+              <QueryView
+                query={appointments}
+                loading="Loading appointments"
+                error="Appointments could not be loaded."
+              >
+                {(loadedAppointments) => (
+                  <PatientAppointments appointments={loadedAppointments} timeZone={timeZone} />
+                )}
+              </QueryView>
+            )}
+            {tab === 'invoices' && <PatientInvoices petId={petId} />}
+            {tab === 'files' && <FileGallery scope={{ petId }} canDelete={() => true} />}
+            <RecordFormDialog
+              kinds={VET_RECORD_KINDS}
+              canRefine
+              species={loadedPatient.pet.species}
+              key={adding.key}
+              open={adding.open}
               petId={petId}
-              records={records.data}
-              appointments={appointments.data ?? (appointments.isError ? [] : undefined)}
-              timeZone={timeZone}
+              onClose={adding.hide}
             />
-          )}
-          {tab === 'records' && records.isSuccess && <PatientRecords records={records.data} />}
-          {tab === 'appointments' && appointments.isPending && <LoadingState label="Loading appointments" />}
-          {tab === 'appointments' && appointments.isError && (
-            <ErrorState
-              message="Appointments could not be loaded."
-              onRetry={() => void appointments.refetch()}
+            <RecordImportSheet
+              key={importing.key}
+              open={importing.open}
+              petId={petId}
+              onClose={importing.hide}
+              onImported={(count) => setNotice(count === 1 ? '1 record added' : `${count} records added`)}
             />
-          )}
-          {tab === 'appointments' && appointments.data && (
-            <PatientAppointments appointments={appointments.data} timeZone={timeZone} />
-          )}
-          {tab === 'invoices' && <PatientInvoices petId={petId} />}
-          {tab === 'files' && <FileGallery scope={{ petId }} canDelete={() => true} />}
-          <RecordFormDialog
-            kinds={VET_RECORD_KINDS}
-            canRefine
-            species={patient.data.pet.species}
-            key={adding.key}
-            open={adding.open}
-            petId={petId}
-            onClose={adding.hide}
-          />
-          <RecordImportSheet
-            key={importing.key}
-            open={importing.open}
-            petId={petId}
-            onClose={importing.hide}
-            onImported={(count) => setNotice(count === 1 ? '1 record added' : `${count} records added`)}
-          />
-          <VetBookingDialog
-            key={booking.key}
-            open={booking.open}
-            patient={patient.data}
-            onClose={booking.hide}
-            onBooked={(appointment) => void navigate(vetPath.appointment(appointment.id))}
-          />
-          <NewConversationSheet
-            key={messaging.key}
-            open={messaging.open}
-            title={`Message ${patient.data.owner.displayName}`}
-            pets={[{ id: patient.data.pet.id, name: patient.data.pet.name }]}
-            petId={patient.data.pet.id}
-            ownerId={patient.data.owner.id}
-            onClose={messaging.hide}
-            onStarted={(started) => void navigate(vetPath.conversation(started.conversation.id))}
-          />
-          <ClientInviteDialog
-            key={inviting.key}
-            open={inviting.open}
-            ownerName={patient.data.owner.displayName}
-            link={invite.data ? appUrl(invite.data.path) : null}
-            pending={invite.isPending}
-            error={invite.error}
-            onClose={inviting.hide}
-            onCopied={() => {
-              inviting.hide();
-              setNotice('Invite link copied');
-            }}
-          />
-          <Snackbar
-            open={notice !== null}
-            autoHideDuration={4000}
-            onClose={() => setNotice(null)}
-            message={notice}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-            data-testid="patient-notice"
-          />
-        </>
-      )}
+            <VetBookingDialog
+              key={booking.key}
+              open={booking.open}
+              patient={loadedPatient}
+              onClose={booking.hide}
+              onBooked={(appointment) => void navigate(vetPath.appointment(appointment.id))}
+            />
+            <NewConversationSheet
+              key={messaging.key}
+              open={messaging.open}
+              title={`Message ${loadedPatient.owner.displayName}`}
+              pets={[{ id: loadedPatient.pet.id, name: loadedPatient.pet.name }]}
+              petId={loadedPatient.pet.id}
+              ownerId={loadedPatient.owner.id}
+              onClose={messaging.hide}
+              onStarted={(started) => void navigate(vetPath.conversation(started.conversation.id))}
+            />
+            <ClientInviteDialog
+              key={inviting.key}
+              open={inviting.open}
+              ownerName={loadedPatient.owner.displayName}
+              link={invite.data ? appUrl(invite.data.path) : null}
+              pending={invite.isPending}
+              error={invite.error}
+              onClose={inviting.hide}
+              onCopied={() => {
+                inviting.hide();
+                setNotice('Invite link copied');
+              }}
+            />
+            <Snackbar
+              open={notice !== null}
+              autoHideDuration={4000}
+              onClose={() => setNotice(null)}
+              message={notice}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+              data-testid="patient-notice"
+            />
+          </>
+        )}
+      </QueryView>
     </Box>
   );
 }

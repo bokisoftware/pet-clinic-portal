@@ -1,4 +1,5 @@
 import './RegisterPage.css';
+import { QueryView } from '../../components/ui/QueryView';
 import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
@@ -12,8 +13,6 @@ import { useQuery } from '@tanstack/react-query';
 import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import { ErrorState } from '../../components/ui/ErrorState';
-import { LoadingState } from '../../components/ui/LoadingState';
 import { DemoCallout } from '../components/DemoCallout';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
@@ -59,57 +58,55 @@ export function RegisterPage() {
       testId="register-page"
       brand={clinic.isSuccess ? clinic.data.name : null}
     >
-      {clinic.isPending && <LoadingState label="Loading clinic" />}
-      {clinic.isError && (
-        <ErrorState message="This clinic could not be loaded." onRetry={() => void clinic.refetch()} />
-      )}
-      {clinic.isSuccess && (
-        <>
-          <Typography className="title" variant="h4" component="h1">
-            Register
-          </Typography>
-          <DemoCallout />
-          <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
-            {FIELDS.map((f) => (
-              <Controller
-                key={f.name}
-                name={f.name}
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <TextField
-                    {...field}
-                    label={f.label}
-                    type={f.type}
-                    autoComplete={f.autoComplete}
-                    fullWidth
-                    error={fieldState.invalid}
-                    helperText={fieldState.error?.message}
-                    slotProps={{ htmlInput: { 'data-testid': f.testId } }}
-                  />
-                )}
-              />
-            ))}
-            {rootError && (
-              <Alert severity="error" data-testid="register-error">
-                {rootError}
-              </Alert>
-            )}
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={form.formState.isSubmitting}
-              data-testid="register-button"
-            >
+      <QueryView query={clinic} loading="Loading clinic" error="This clinic could not be loaded.">
+        {() => (
+          <>
+            <Typography className="title" variant="h4" component="h1">
               Register
-            </Button>
-          </form>
-          <Typography className="hint" variant="body2">
-            <Link component={RouterLink} to={ownerPath.login(clinicSlug)} data-testid="login-link">
-              Log in
-            </Link>
-          </Typography>
-        </>
-      )}
+            </Typography>
+            <DemoCallout />
+            <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
+              {FIELDS.map((f) => (
+                <Controller
+                  key={f.name}
+                  name={f.name}
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      label={f.label}
+                      type={f.type}
+                      autoComplete={f.autoComplete}
+                      fullWidth
+                      error={fieldState.invalid}
+                      helperText={fieldState.error?.message}
+                      slotProps={{ htmlInput: { 'data-testid': f.testId } }}
+                    />
+                  )}
+                />
+              ))}
+              {rootError && (
+                <Alert severity="error" data-testid="register-error">
+                  {rootError}
+                </Alert>
+              )}
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={form.formState.isSubmitting}
+                data-testid="register-button"
+              >
+                Register
+              </Button>
+            </form>
+            <Typography className="hint" variant="body2">
+              <Link component={RouterLink} to={ownerPath.login(clinicSlug)} data-testid="login-link">
+                Log in
+              </Link>
+            </Typography>
+          </>
+        )}
+      </QueryView>
     </PublicPage>
   );
 }

@@ -3,7 +3,6 @@ import type { PetRecord } from '../../../api/generated';
 import { formatCents, formatCalendarDate, hourIn } from '../../../lib/format';
 import { BOOKING_STEPS, durationFrom } from './booking';
 import { formatDayMonth, formatWeekdayDate } from './dates';
-import { INVOICE_STATUSES, invoiceLabel, invoiceTone } from './invoices';
 import { speciesLabel } from '../../../lib/pets';
 import { RECORD_KIND_LABEL } from '../../../lib/records';
 import { formatKg, formatKgChange, weightSeries } from './weights';
@@ -40,17 +39,7 @@ describe('owner date helpers', () => {
   });
 });
 
-describe('owner invoice helpers', () => {
-  it('labels an issued invoice as due and colours it as a warning', () => {
-    expect(invoiceLabel('issued')).toBe('Due');
-    expect(invoiceTone('issued')).toBe('warning');
-    expect(invoiceLabel('paid')).toBe('Paid');
-    expect(invoiceTone('paid')).toBe('success');
-    expect(invoiceLabel('void')).toBe('Void');
-    expect(invoiceLabel('draft')).toBe('Draft');
-    expect(INVOICE_STATUSES).toEqual(['issued', 'paid', 'void']);
-  });
-
+describe('owner money', () => {
   it('formats cents as money', () => {
     expect(formatCents(2500, 'USD')).toBe('$25.00');
   });

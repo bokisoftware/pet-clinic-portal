@@ -1,4 +1,5 @@
 import './TemplatesSection.css';
+import { QueryView } from '../../../../../components/ui/QueryView';
 import { useState } from 'react';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -13,8 +14,6 @@ import EditIcon from '@mui/icons-material/EditOutlined';
 import type { TemplateResponse } from '../../../../../api/generated';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { PdfButton } from '../../../../../components/files/PdfButton';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
@@ -57,64 +56,65 @@ export function TemplatesSection({ clinicId, canEdit }: Props) {
         )
       }
     >
-      {templates.isPending && <LoadingState label="Loading templates" />}
-      {templates.isError && (
-        <ErrorState message="Templates could not be loaded." onRetry={() => void templates.refetch()} />
-      )}
-      {templates.isSuccess && templates.data.length === 0 && (
-        <EmptyState message="The built-in layouts are used" testId="templates-empty" />
-      )}
-      {templates.isSuccess && templates.data.length > 0 && (
-        <List disablePadding className="list">
-          {templates.data.map((template) => (
-            <ListItem key={template.id} disableGutters className="row" data-testid="template-item">
-              <Stack className="text">
-                <Typography variant="body2" className="name">
-                  {template.name}
-                </Typography>
-                <Stack direction="row" className="meta">
-                  <Typography variant="caption" className="muted">
-                    {KIND_LABEL[template.kind]}
+      <QueryView
+        query={templates}
+        loading="Loading templates"
+        error="Templates could not be loaded."
+        isEmpty={(stored) => stored.length === 0}
+        empty={<EmptyState message="The built-in layouts are used" testId="templates-empty" />}
+      >
+        {(stored) => (
+          <List disablePadding className="list">
+            {stored.map((template) => (
+              <ListItem key={template.id} disableGutters className="row" data-testid="template-item">
+                <Stack className="text">
+                  <Typography variant="body2" className="name">
+                    {template.name}
                   </Typography>
-                  {template.isDefault && <StatusDot label="Default" tone="success" />}
+                  <Stack direction="row" className="meta">
+                    <Typography variant="caption" className="muted">
+                      {KIND_LABEL[template.kind]}
+                    </Typography>
+                    {template.isDefault && <StatusDot label="Default" tone="success" />}
+                  </Stack>
                 </Stack>
-              </Stack>
-              <Stack direction="row" className="actions">
-                <PdfButton
-                  variant="text"
-                  label="Preview"
-                  title={`Preview: ${template.name}`}
-                  filename={`${template.name}.pdf`}
-                  pdf={previewTemplatePdfOptions({ path: { template_id: template.id } })}
-                  testId="template-preview-button"
-                />
-                {canEdit && (
-                  <>
-                    <Tooltip title="Edit">
-                      <IconButton
-                        aria-label={`Edit ${template.name}`}
-                        onClick={() => editing.show(template)}
-                        data-testid="edit-template-button"
-                      >
-                        <EditIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <IconButton
-                        aria-label={`Delete ${template.name}`}
-                        onClick={() => setDeleting(template)}
-                        data-testid="delete-template-button"
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </>
-                )}
-              </Stack>
-            </ListItem>
-          ))}
-        </List>
-      )}
+                <Stack direction="row" className="actions">
+                  <PdfButton
+                    variant="text"
+                    label="Preview"
+                    title={`Preview: ${template.name}`}
+                    filename={`${template.name}.pdf`}
+                    pdf={previewTemplatePdfOptions({ path: { template_id: template.id } })}
+                    testId="template-preview-button"
+                  />
+                  {canEdit && (
+                    <>
+                      <Tooltip title="Edit">
+                        <IconButton
+                          aria-label={`Edit ${template.name}`}
+                          onClick={() => editing.show(template)}
+                          data-testid="edit-template-button"
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton
+                          aria-label={`Delete ${template.name}`}
+                          onClick={() => setDeleting(template)}
+                          data-testid="delete-template-button"
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </>
+                  )}
+                </Stack>
+              </ListItem>
+            ))}
+          </List>
+        )}
+      </QueryView>
       <TemplateSheet
         key={editing.key}
         open={editing.open}

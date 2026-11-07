@@ -1,4 +1,5 @@
 import './KnowledgePage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { ArticleStatus } from './ArticleStatus';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
@@ -10,8 +11,6 @@ import { formatDate } from '../../../../lib/format';
 import type { KnowledgeArticle } from '../../../../api/generated';
 import { DataTable } from '../../../../components/ui/DataTable';
 import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 
 import { toShortId, toUuid } from '../../../../lib/ids';
@@ -110,41 +109,39 @@ export function KnowledgePage() {
           </Button>
         }
       />
-      {articles.isPending && <LoadingState label="Loading articles" />}
-      {articles.isError && (
-        <ErrorState message="Articles could not be loaded." onRetry={() => void articles.refetch()} />
-      )}
-      {articles.isSuccess && (
-        <DataTable
-          rows={rows}
-          columns={columns}
-          getRowId={(article) => article.id}
-          rowHref={articleHref}
-          searchText={(article) => article.title}
-          searchPlaceholder="Search titles"
-          toolbar={
-            <>
-              <FilterMenu param="scope" label="Scope" options={scopeOptions} testId="scope-filter" />
-              <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
-            </>
-          }
-          defaultSort={{ key: 'title', direction: 'asc' }}
-          emptyMessage={articles.data.length === 0 ? 'No articles yet.' : 'No articles match.'}
-          testId="articles-table"
-          rowTestId="article-item"
-          phoneCard={(article) => (
-            <Stack className="article-card">
-              <Typography className="card-title" data-testid="article-title">
-                {article.title}
-              </Typography>
-              <Typography variant="body2" className="muted">
-                {clinicName(article.clinicId)} · {speciesText(article)}
-              </Typography>
-              <ArticleStatus article={article} />
-            </Stack>
-          )}
-        />
-      )}
+      <QueryView query={articles} loading="Loading articles" error="Articles could not be loaded.">
+        {(loadedArticles) => (
+          <DataTable
+            rows={rows}
+            columns={columns}
+            getRowId={(article) => article.id}
+            rowHref={articleHref}
+            searchText={(article) => article.title}
+            searchPlaceholder="Search titles"
+            toolbar={
+              <>
+                <FilterMenu param="scope" label="Scope" options={scopeOptions} testId="scope-filter" />
+                <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
+              </>
+            }
+            defaultSort={{ key: 'title', direction: 'asc' }}
+            emptyMessage={loadedArticles.length === 0 ? 'No articles yet.' : 'No articles match.'}
+            testId="articles-table"
+            rowTestId="article-item"
+            phoneCard={(article) => (
+              <Stack className="article-card">
+                <Typography className="card-title" data-testid="article-title">
+                  {article.title}
+                </Typography>
+                <Typography variant="body2" className="muted">
+                  {clinicName(article.clinicId)} · {speciesText(article)}
+                </Typography>
+                <ArticleStatus article={article} />
+              </Stack>
+            )}
+          />
+        )}
+      </QueryView>
     </section>
   );
 }

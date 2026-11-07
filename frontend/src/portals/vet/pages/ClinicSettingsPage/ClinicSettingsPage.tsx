@@ -1,4 +1,5 @@
 import './ClinicSettingsPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
@@ -6,8 +7,6 @@ import Stack from '@mui/material/Stack';
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import { updateSessionUser } from '../../../../auth/store';
 import { useAuth } from '../../../../auth/useAuth';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { SaveBar } from '../../../../components/ui/SaveBar';
 import { GeneralSection } from './GeneralSection';
@@ -60,52 +59,52 @@ export function ClinicSettingsPage() {
   return (
     <Stack className="clinic-settings-page" data-testid="clinic-settings-page">
       <PageHeader title="Settings" />
-      {clinic.isPending && <LoadingState label="Loading settings" />}
-      {clinic.isError && (
-        <ErrorState message="Settings could not be loaded." onRetry={() => void clinic.refetch()} />
-      )}
-      {clinic.data && user && (
-        <SaveBar>
-          <Stack direction="row" className="layout">
-            <List component="nav" aria-label="Settings sections" className="anchors" dense>
-              {SECTIONS.filter(([id]) => id !== 'password' || !user.demo).map(([id, label]) => (
-                <ListItemButton key={id} component="a" href={`#${id}`} className="anchor">
-                  <ListItemText primary={label} />
-                </ListItemButton>
-              ))}
-            </List>
-            <Stack className="sections">
-              <GeneralSection clinic={clinic.data} canEdit={isManager} onSave={saveClinic} />
-              <HoursSection clinic={clinic.data} canEdit={isManager} onSave={saveClinic} />
-              <TeamSection clinicId={clinic.data.id} currentUserId={user.id} isManager={isManager} />
-              <PricesSection canEdit={isManager} />
-              {letterhead.data && (
-                <LetterheadSection
-                  clinicId={clinic.data.id}
-                  letterhead={letterhead.data}
-                  canEdit={isManager}
-                />
-              )}
-              <TemplatesSection clinicId={clinic.data.id} canEdit={isManager} />
-              {me && (
-                <ProfileSection
-                  me={me}
-                  onSave={async (body) => {
-                    const saved = await updateStaff.mutateAsync({
-                      path: { id: clinic.data.id, userId: me.id },
-                      body,
-                    });
-                    updateSessionUser({ ...user, displayName: saved.displayName });
-                  }}
-                />
-              )}
-              {user && <RegionalSection preferences={user.preferences} />}
-              {!user?.demo && <PasswordSection />}
-              <TutorialSection portal="vet" />
-            </Stack>
-          </Stack>
-        </SaveBar>
-      )}
+      <QueryView query={clinic} loading="Loading settings" error="Settings could not be loaded.">
+        {(settingsClinic) =>
+          user && (
+            <SaveBar>
+              <Stack direction="row" className="layout">
+                <List component="nav" aria-label="Settings sections" className="anchors" dense>
+                  {SECTIONS.filter(([id]) => id !== 'password' || !user.demo).map(([id, label]) => (
+                    <ListItemButton key={id} component="a" href={`#${id}`} className="anchor">
+                      <ListItemText primary={label} />
+                    </ListItemButton>
+                  ))}
+                </List>
+                <Stack className="sections">
+                  <GeneralSection clinic={settingsClinic} canEdit={isManager} onSave={saveClinic} />
+                  <HoursSection clinic={settingsClinic} canEdit={isManager} onSave={saveClinic} />
+                  <TeamSection clinicId={settingsClinic.id} currentUserId={user.id} isManager={isManager} />
+                  <PricesSection canEdit={isManager} />
+                  {letterhead.data && (
+                    <LetterheadSection
+                      clinicId={settingsClinic.id}
+                      letterhead={letterhead.data}
+                      canEdit={isManager}
+                    />
+                  )}
+                  <TemplatesSection clinicId={settingsClinic.id} canEdit={isManager} />
+                  {me && (
+                    <ProfileSection
+                      me={me}
+                      onSave={async (body) => {
+                        const saved = await updateStaff.mutateAsync({
+                          path: { id: settingsClinic.id, userId: me.id },
+                          body,
+                        });
+                        updateSessionUser({ ...user, displayName: saved.displayName });
+                      }}
+                    />
+                  )}
+                  {user && <RegionalSection preferences={user.preferences} />}
+                  {!user?.demo && <PasswordSection />}
+                  <TutorialSection portal="vet" />
+                </Stack>
+              </Stack>
+            </SaveBar>
+          )
+        }
+      </QueryView>
     </Stack>
   );
 }

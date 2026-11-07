@@ -1,4 +1,5 @@
 import './AppointmentsPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
@@ -6,8 +7,6 @@ import Button from '@mui/material/Button';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import type { Appointment } from '../../../../api/generated';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { TabBar } from '../../../../components/ui/TabBar';
 import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
@@ -100,26 +99,28 @@ export function AppointmentsPage() {
       >
         <TabBar tabs={TABS} label="Appointments" />
       </PageHeader>
-      {appointments.isPending && <LoadingState label="Loading appointments" />}
-      {appointments.isError && (
-        <ErrorState message="Appointments could not be loaded." onRetry={() => void appointments.refetch()} />
-      )}
-      {appointments.isSuccess && (
-        <AppointmentTable
-          key={view}
-          appointments={rows}
-          pets={petsList}
-          now={now}
-          timeZone={timeZone}
-          order={view === 'upcoming' ? 'asc' : 'desc'}
-          showPet
-          toolbar={toolbar}
-          emptyMessage={view === 'upcoming' ? 'Nothing booked' : 'No past visits'}
-          testId={view === 'upcoming' ? 'appointments-upcoming' : 'appointments-past'}
-          onCancel={setCancelling}
-          {...(view === 'upcoming' ? { onPrepare: setPreparing } : {})}
-        />
-      )}
+      <QueryView
+        query={appointments}
+        loading="Loading appointments"
+        error="Appointments could not be loaded."
+      >
+        {() => (
+          <AppointmentTable
+            key={view}
+            appointments={rows}
+            pets={petsList}
+            now={now}
+            timeZone={timeZone}
+            order={view === 'upcoming' ? 'asc' : 'desc'}
+            showPet
+            toolbar={toolbar}
+            emptyMessage={view === 'upcoming' ? 'Nothing booked' : 'No past visits'}
+            testId={view === 'upcoming' ? 'appointments-upcoming' : 'appointments-past'}
+            onCancel={setCancelling}
+            {...(view === 'upcoming' ? { onPrepare: setPreparing } : {})}
+          />
+        )}
+      </QueryView>
       <PrepDialog appointment={preparing} timeZone={timeZone} onClose={() => setPreparing(null)} />
       <ConfirmDialog
         open={cancelling !== null}

@@ -1,10 +1,10 @@
 import './ClinicDetailPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { useParams } from 'react-router';
 import type { Clinic } from '../../../../api/generated';
 import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader';
 import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
 import { SaveBar } from '../../../../components/ui/SaveBar';
@@ -55,11 +55,9 @@ export function ClinicDetailPage() {
 
   return (
     <section className="clinic-detail-page" data-testid="clinic-detail-page">
-      {clinics.isPending && <LoadingState label="Loading clinic" />}
-      {clinics.isError && (
-        <ErrorState message="The clinic could not be loaded." onRetry={() => void clinics.refetch()} />
-      )}
-      {clinics.isSuccess && !clinic && <ErrorState message="No clinic with this id." />}
+      <QueryView query={clinics} loading="Loading clinic" error="The clinic could not be loaded.">
+        {() => !clinic && <ErrorState message="No clinic with this id." />}
+      </QueryView>
       {clinic && (
         <SaveBar>
           <ObjectHeader

@@ -1,4 +1,5 @@
 import './FileGallery.css';
+import { QueryView } from '../../ui/QueryView';
 import { useRef, useState, type ChangeEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -21,10 +22,8 @@ import {
 } from '../../../api/generated/@tanstack/react-query.gen';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
-import { ErrorState } from '../../ui/ErrorState';
 import { FileTile } from './FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
-import { LoadingState } from '../../ui/LoadingState';
 import type { Props } from './FileGallery.types';
 import { ACCEPTED_FILES } from './FileGallery.constants';
 import { dicomSubtitle } from './FileGallery.helpers';
@@ -119,25 +118,26 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
           {errors.join(' ')}
         </Alert>
       )}
-      {files.isPending && <LoadingState label="Loading files" />}
-      {files.isError && (
-        <ErrorState message="Files could not be loaded." onRetry={() => void files.refetch()} />
-      )}
-      {files.isSuccess && files.data.length === 0 && (
-        <EmptyState message="No files yet" testId="files-empty" />
-      )}
-      {files.isSuccess && files.data.length > 0 && (
-        <Box className="grid">
-          {files.data.map((file) => (
-            <FileTile
-              key={file.id}
-              file={file}
-              onOpen={() => viewer.show(file)}
-              onDelete={canDelete(file) ? () => setDeleting(file) : undefined}
-            />
-          ))}
-        </Box>
-      )}
+      <QueryView
+        query={files}
+        loading="Loading files"
+        error="Files could not be loaded."
+        isEmpty={(stored) => stored.length === 0}
+        empty={<EmptyState message="No files yet" testId="files-empty" />}
+      >
+        {(stored) => (
+          <Box className="grid">
+            {stored.map((file) => (
+              <FileTile
+                key={file.id}
+                file={file}
+                onOpen={() => viewer.show(file)}
+                onDelete={canDelete(file) ? () => setDeleting(file) : undefined}
+              />
+            ))}
+          </Box>
+        )}
+      </QueryView>
       <FileViewerDialog
         key={viewer.key}
         open={viewer.open}

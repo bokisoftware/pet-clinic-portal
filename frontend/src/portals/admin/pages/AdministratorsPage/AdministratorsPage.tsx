@@ -1,4 +1,5 @@
 import './AdministratorsPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -15,9 +16,7 @@ import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../../components/ui/DataTable';
 import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
-import { ErrorState } from '../../../../components/ui/ErrorState';
 import { FormSheet } from '../../../../components/ui/FormSheet';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { applyServerErrors } from '../../../../lib/saveBarForm';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -120,42 +119,41 @@ export function AdministratorsPage() {
           </Button>
         }
       />
-      {administrators.isPending && <LoadingState label="Loading administrators" />}
-      {administrators.isError && (
-        <ErrorState
-          message="Administrators could not be loaded."
-          onRetry={() => void administrators.refetch()}
-        />
-      )}
-      {administrators.isSuccess && (
-        <DataTable
-          rows={administrators.data}
-          columns={columns}
-          getRowId={(row) => row.id}
-          searchText={(row) => `${row.displayName} ${row.email}`}
-          searchPlaceholder="Search administrators"
-          defaultSort={{ key: 'name', direction: 'asc' }}
-          emptyMessage="No administrators match"
-          testId="administrators-table"
-          rowTestId="administrator-item"
-          phoneCard={(row) => (
-            <Stack direction="row" className="administrator-card">
-              <Stack className="who">
-                <Typography variant="body2" className="name">
-                  {row.displayName}
-                </Typography>
-                <Typography variant="caption" className="muted">
-                  {row.email}
-                </Typography>
-                <Typography variant="caption" className="muted">
-                  {row.clinicId ? (clinicName.get(row.clinicId) ?? 'No clinic') : 'Platform'}
-                </Typography>
+      <QueryView
+        query={administrators}
+        loading="Loading administrators"
+        error="Administrators could not be loaded."
+      >
+        {(loadedAdministrators) => (
+          <DataTable
+            rows={loadedAdministrators}
+            columns={columns}
+            getRowId={(row) => row.id}
+            searchText={(row) => `${row.displayName} ${row.email}`}
+            searchPlaceholder="Search administrators"
+            defaultSort={{ key: 'name', direction: 'asc' }}
+            emptyMessage="No administrators match"
+            testId="administrators-table"
+            rowTestId="administrator-item"
+            phoneCard={(row) => (
+              <Stack direction="row" className="administrator-card">
+                <Stack className="who">
+                  <Typography variant="body2" className="name">
+                    {row.displayName}
+                  </Typography>
+                  <Typography variant="caption" className="muted">
+                    {row.email}
+                  </Typography>
+                  <Typography variant="caption" className="muted">
+                    {row.clinicId ? (clinicName.get(row.clinicId) ?? 'No clinic') : 'Platform'}
+                  </Typography>
+                </Stack>
+                {removeButton(row)}
               </Stack>
-              {removeButton(row)}
-            </Stack>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </QueryView>
       <FormSheet
         className="grant-admin-sheet"
         open={adding}

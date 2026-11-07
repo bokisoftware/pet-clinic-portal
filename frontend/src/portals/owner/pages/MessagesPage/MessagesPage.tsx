@@ -1,4 +1,5 @@
 import './MessagesPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/EditOutlined';
@@ -6,8 +7,6 @@ import { useNavigate, useParams } from 'react-router';
 import type { Conversation } from '../../../../api/generated';
 import { ConversationList } from '../../../../components/messaging/ConversationList';
 import { ConversationThread } from '../../../../components/messaging/ConversationThread';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { MessagingWorkspace } from '../../../../components/messaging/MessagingWorkspace';
 import { NewConversationSheet } from '../../../../components/messaging/NewConversationSheet';
 import { PageHeader } from '../../../../components/ui/PageHeader';
@@ -43,26 +42,19 @@ export function MessagesPage() {
 
   const thread =
     selectedId === undefined ? null : (
-      <>
-        {detail.isPending && <LoadingState label="Loading conversation" />}
-        {detail.isError && (
-          <ErrorState
-            message="This conversation could not be loaded."
-            onRetry={() => void detail.refetch()}
-          />
-        )}
-        {detail.data && !detail.isError && (
+      <QueryView query={detail} loading="Loading conversation" error="This conversation could not be loaded.">
+        {(opened) => (
           <ConversationThread
-            key={detail.data.conversation.id}
-            detail={detail.data}
+            key={opened.conversation.id}
+            detail={opened}
             viewerIsClinic={false}
-            subtitle={counterpartOf(detail.data.conversation)}
+            subtitle={counterpartOf(opened.conversation)}
             back={phone ? { to: ownerPath.messages(clinicSlug), label: 'Messages' } : undefined}
             canSendPhotos
             canDraft={false}
           />
         )}
-      </>
+      </QueryView>
     );
 
   return (
@@ -82,24 +74,22 @@ export function MessagesPage() {
           }
         />
       )}
-      {conversations.isPending && <LoadingState label="Loading messages" />}
-      {conversations.isError && (
-        <ErrorState message="Messages could not be loaded." onRetry={() => void conversations.refetch()} />
-      )}
-      {conversations.data && (
-        <MessagingWorkspace
-          list={
-            <ConversationList
-              conversations={conversations.data}
-              selectedId={selectedId}
-              hrefFor={hrefFor}
-              counterpartOf={counterpartOf}
-              emptyMessage="No messages yet"
-            />
-          }
-          thread={thread}
-        />
-      )}
+      <QueryView query={conversations} loading="Loading messages" error="Messages could not be loaded.">
+        {(loadedConversations) => (
+          <MessagingWorkspace
+            list={
+              <ConversationList
+                conversations={loadedConversations}
+                selectedId={selectedId}
+                hrefFor={hrefFor}
+                counterpartOf={counterpartOf}
+                emptyMessage="No messages yet"
+              />
+            }
+            thread={thread}
+          />
+        )}
+      </QueryView>
       <NewConversationSheet
         key={writing.key}
         open={writing.open}

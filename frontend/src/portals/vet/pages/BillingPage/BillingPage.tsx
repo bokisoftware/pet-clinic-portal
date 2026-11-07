@@ -1,42 +1,59 @@
 import './BillingPage.css';
 import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TablePagination from '@mui/material/TablePagination';
-import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { formatCents, formatDate } from '../../../../lib/format';
-import { EmptyState } from '../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
-import { PageHeader } from '../../../../components/ui/PageHeader';
-import { SettingsSection } from '../../../../components/ui/SettingsSection';
-import { StatusDot } from '../../../../components/ui/StatusDot';
-import { RevenueChart } from './RevenueChart';
-import { usePhone } from '../../../../lib/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { InvoiceSummaryResponse } from '../../../../api/generated';
 import {
   getRevenueSummaryOptions,
   listInvoicesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
+import { DataTable } from '../../../../components/ui/DataTable';
+import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import { PageHeader } from '../../../../components/ui/PageHeader';
+import { QueryView } from '../../../../components/ui/QueryView';
+import { SettingsSection } from '../../../../components/ui/SettingsSection';
+import { StatusDot } from '../../../../components/ui/StatusDot';
+import { formatCents, formatDate } from '../../../../lib/format';
+import { ALL_INVOICE_STATUSES, invoiceLabel, invoiceStatus } from '../../../../lib/invoices';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
-import { STATUSES } from './BillingPage.constants';
-import { invoiceTone, isoMonthsAgo, invoiceHref } from './BillingPage.helpers';
+import { RevenueChart } from './RevenueChart';
+import { invoiceHref, isoMonthsAgo } from './BillingPage.helpers';
 
 export function BillingPage() {
-  const phone = usePhone();
   const [params, setParams] = useSearchParams();
   const statusParam = params.get('status');
-  const status = STATUSES.find((s) => s.value === statusParam)?.value;
+  const status = ALL_INVOICE_STATUSES.find((option) => option === statusParam);
   const page = Math.max(1, Number(params.get('page') ?? '1'));
+  const columns: Column<InvoiceSummaryResponse>[] = [
+    {
+      key: 'number',
+      header: 'Invoice',
+      render: (invoice) => (
+        <Link component={RouterLink} to={invoiceHref(invoice)} className="number">
+          {invoice.number}
+        </Link>
+      ),
+    },
+    { key: 'patient', header: 'Patient', render: (invoice) => invoice.petName },
+    { key: 'date', header: 'Date', render: (invoice) => formatDate(invoice.issuedAt ?? invoice.createdAt) },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (invoice) => <StatusDot {...invoiceStatus(invoice.status, 'staff')} />,
+    },
+    {
+      key: 'total',
+      header: 'Total',
+      align: 'right',
+      render: (invoice) => (
+        <span className="amount">{formatCents(invoice.totalCents, invoice.currency)}</span>
+      ),
+    },
+  ];
   const invoices = useQuery({
     ...listInvoicesOptions({ query: { ...(status ? { status } : {}), page, pageSize: BILLING_PAGE_SIZE } }),
     placeholderData: keepPreviousData,
@@ -46,6 +63,28 @@ export function BillingPage() {
   );
   const totals = summary.data?.totals[0];
   const currency = totals?.currency ?? 'EUR';
+
+  const statusFilter = (
+    <TextField
+      select
+      size="small"
+      hiddenLabel
+      value={status ?? ''}
+      onChange={(event) => set('status', event.target.value || null)}
+      slotProps={{
+        select: { displayEmpty: true },
+        htmlInput: { 'aria-label': 'Status', 'data-testid': 'invoice-status-filter' },
+      }}
+      className="status-filter"
+    >
+      <MenuItem value="">All invoices</MenuItem>
+      {ALL_INVOICE_STATUSES.map((option) => (
+        <MenuItem key={option} value={option}>
+          {invoiceLabel(option, 'staff')}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
 
   function set(key: string, value: string | null) {
     const next = new URLSearchParams(params);
@@ -92,113 +131,38 @@ export function BillingPage() {
           )}
         </SettingsSection>
       </Stack>
-      <Stack direction="row" className="toolbar">
-        <TextField
-          select
-          size="small"
-          hiddenLabel
-          value={status ?? ''}
-          onChange={(event) => set('status', event.target.value || null)}
-          slotProps={{
-            select: { displayEmpty: true },
-            htmlInput: { 'aria-label': 'Status', 'data-testid': 'invoice-status-filter' },
-          }}
-          className="status-filter"
-        >
-          <MenuItem value="">All invoices</MenuItem>
-          {STATUSES.map((s) => (
-            <MenuItem key={s.value} value={s.value}>
-              {s.label}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Stack>
-      {invoices.isPending && <LoadingState label="Loading invoices" />}
-      {invoices.isError && (
-        <ErrorState message="Invoices could not be loaded." onRetry={() => void invoices.refetch()} />
-      )}
-      {invoices.data?.items.length === 0 && (
-        <Paper variant="outlined">
-          <EmptyState message="No invoices" />
-        </Paper>
-      )}
-      {invoices.data && invoices.data.items.length > 0 && phone && (
-        <Paper variant="outlined" className="invoice-cards" data-testid="invoices-table">
-          {invoices.data.items.map((invoice) => (
-            <Link
-              key={invoice.id}
-              component={RouterLink}
-              to={invoiceHref(invoice)}
-              underline="none"
-              className="invoice-card"
-              data-testid="invoice-row"
-            >
-              <Stack direction="row" className="line">
-                <Typography className="number">{invoice.number}</Typography>
-                <Typography className="amount">
-                  {formatCents(invoice.totalCents, invoice.currency)}
-                </Typography>
-              </Stack>
-              <Stack direction="row" className="line">
-                <Typography variant="body2" className="muted">
-                  {invoice.petName} · {formatDate(invoice.issuedAt ?? invoice.createdAt)}
-                </Typography>
-                <StatusDot label={invoice.status} tone={invoiceTone(invoice.status)} />
-              </Stack>
-            </Link>
-          ))}
-          <TablePagination
-            component="div"
-            count={invoices.data.total}
-            page={page - 1}
-            rowsPerPage={BILLING_PAGE_SIZE}
-            rowsPerPageOptions={[BILLING_PAGE_SIZE]}
-            onPageChange={(_, next: number) => set('page', next === 0 ? null : String(next + 1))}
-          />
-        </Paper>
-      )}
-      {invoices.data && invoices.data.items.length > 0 && !phone && (
-        <TableContainer component={Paper} variant="outlined" className="table-scroll">
-          <Table size="small" data-testid="invoices-table">
-            <TableHead>
-              <TableRow>
-                <TableCell>Invoice</TableCell>
-                <TableCell>Patient</TableCell>
-                <TableCell>Date</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right">Total</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {invoices.data.items.map((invoice) => (
-                <TableRow key={invoice.id} hover data-testid="invoice-row">
-                  <TableCell>
-                    <Link component={RouterLink} to={invoiceHref(invoice)} className="number">
-                      {invoice.number}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{invoice.petName}</TableCell>
-                  <TableCell>{formatDate(invoice.issuedAt ?? invoice.createdAt)}</TableCell>
-                  <TableCell>
-                    <StatusDot label={invoice.status} tone={invoiceTone(invoice.status)} />
-                  </TableCell>
-                  <TableCell align="right" className="amount">
+      <QueryView query={invoices} loading="Loading invoices" error="Invoices could not be loaded.">
+        {(listed) => (
+          <DataTable
+            rows={listed.items}
+            total={listed.total}
+            pageSize={BILLING_PAGE_SIZE}
+            columns={columns}
+            getRowId={(invoice) => invoice.id}
+            toolbar={statusFilter}
+            emptyMessage="No invoices"
+            testId="invoices-table"
+            rowTestId="invoice-row"
+            rowHref={invoiceHref}
+            phoneCard={(invoice) => (
+              <Stack className="invoice-card">
+                <Stack direction="row" className="line">
+                  <Typography className="number">{invoice.number}</Typography>
+                  <Typography className="amount">
                     {formatCents(invoice.totalCents, invoice.currency)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <TablePagination
-            component="div"
-            count={invoices.data.total}
-            page={page - 1}
-            rowsPerPage={BILLING_PAGE_SIZE}
-            rowsPerPageOptions={[BILLING_PAGE_SIZE]}
-            onPageChange={(_, next: number) => set('page', next === 0 ? null : String(next + 1))}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" className="line">
+                  <Typography variant="body2" className="muted">
+                    {invoice.petName} · {formatDate(invoice.issuedAt ?? invoice.createdAt)}
+                  </Typography>
+                  <StatusDot {...invoiceStatus(invoice.status, 'staff')} />
+                </Stack>
+              </Stack>
+            )}
           />
-        </TableContainer>
-      )}
+        )}
+      </QueryView>
     </Stack>
   );
 }

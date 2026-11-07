@@ -1,8 +1,7 @@
 import './RevenuePanel.css';
 import { formatCents } from '../../../../../../lib/format';
 import { EmptyState } from '../../../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../../../components/ui/LoadingState';
+import { QueryView } from '../../../../../../components/ui/QueryView';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
@@ -30,32 +29,33 @@ export function RevenuePanel({ clinicId }: Props) {
       testId="revenue-panel"
       aside={totals ? `${formatCents(totals.outstandingCents, currency)} outstanding` : undefined}
     >
-      {revenue.isPending && <LoadingState label="Loading revenue" />}
-      {revenue.isError && (
-        <ErrorState message="Revenue could not be loaded." onRetry={() => void revenue.refetch()} />
-      )}
-      {revenue.isSuccess && months.length === 0 && (
-        <EmptyState message="No invoices in the last 12 months." />
-      )}
-      {revenue.isSuccess && months.length > 0 && (
-        <BarChart
-          label="Issued and paid per month"
-          testId="revenue-chart"
-          categories={months.map((m) => MONTH_FORMAT.format(monthDate(m.month)))}
-          tooltipTitles={months.map((m) => MONTH_YEAR_FORMAT.format(monthDate(m.month)))}
-          series={[
-            {
-              key: 'issued',
-              label: 'Issued',
-              tone: 'muted',
-              values: months.map((m) => m.issuedCents),
-            },
-            { key: 'paid', label: 'Paid', tone: 'primary', values: months.map((m) => m.paidCents) },
-          ]}
-          formatValue={(cents) => formatCents(cents, currency)}
-          formatTick={(cents) => compact.format(cents / 100)}
-        />
-      )}
+      <QueryView
+        query={revenue}
+        loading="Loading revenue"
+        error="Revenue could not be loaded."
+        isEmpty={() => months.length === 0}
+        empty={<EmptyState message="No invoices in the last 12 months." />}
+      >
+        {() => (
+          <BarChart
+            label="Issued and paid per month"
+            testId="revenue-chart"
+            categories={months.map((m) => MONTH_FORMAT.format(monthDate(m.month)))}
+            tooltipTitles={months.map((m) => MONTH_YEAR_FORMAT.format(monthDate(m.month)))}
+            series={[
+              {
+                key: 'issued',
+                label: 'Issued',
+                tone: 'muted',
+                values: months.map((m) => m.issuedCents),
+              },
+              { key: 'paid', label: 'Paid', tone: 'primary', values: months.map((m) => m.paidCents) },
+            ]}
+            formatValue={(cents) => formatCents(cents, currency)}
+            formatTick={(cents) => compact.format(cents / 100)}
+          />
+        )}
+      </QueryView>
     </OverviewPanel>
   );
 }

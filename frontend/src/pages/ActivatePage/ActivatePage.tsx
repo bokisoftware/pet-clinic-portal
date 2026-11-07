@@ -1,4 +1,5 @@
 import './ActivatePage.css';
+import { QueryView } from '../../components/ui/QueryView';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
@@ -10,8 +11,6 @@ import { useQuery } from '@tanstack/react-query';
 import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import { ErrorState } from '../../components/ui/ErrorState';
-import { LoadingState } from '../../components/ui/LoadingState';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zActivateAccountBody } from '../../api/generated/zod.gen';
@@ -50,54 +49,52 @@ export function ActivatePage() {
       testId="activate-page"
       brand={clinic.isSuccess ? clinic.data.name : null}
     >
-      {clinic.isPending && <LoadingState label="Loading clinic" />}
-      {clinic.isError && (
-        <ErrorState message="This clinic could not be loaded." onRetry={() => void clinic.refetch()} />
-      )}
-      {clinic.isSuccess && (
-        <>
-          <Typography className="title" variant="h4" component="h1">
-            Set your password
-          </Typography>
-          {token ? (
-            <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
-              <Controller
-                name="password"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <TextField
-                    {...field}
-                    label="Password (8+ characters)"
-                    type="password"
-                    autoComplete="new-password"
-                    fullWidth
-                    error={fieldState.invalid}
-                    helperText={fieldState.error?.message}
-                    slotProps={{ htmlInput: { 'data-testid': 'password-input' } }}
-                  />
+      <QueryView query={clinic} loading="Loading clinic" error="This clinic could not be loaded.">
+        {() => (
+          <>
+            <Typography className="title" variant="h4" component="h1">
+              Set your password
+            </Typography>
+            {token ? (
+              <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
+                <Controller
+                  name="password"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      label="Password (8+ characters)"
+                      type="password"
+                      autoComplete="new-password"
+                      fullWidth
+                      error={fieldState.invalid}
+                      helperText={fieldState.error?.message}
+                      slotProps={{ htmlInput: { 'data-testid': 'password-input' } }}
+                    />
+                  )}
+                />
+                {rootError && (
+                  <Alert severity="error" data-testid="activate-error">
+                    {rootError}
+                  </Alert>
                 )}
-              />
-              {rootError && (
-                <Alert severity="error" data-testid="activate-error">
-                  {rootError}
-                </Alert>
-              )}
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={form.formState.isSubmitting}
-                data-testid="activate-button"
-              >
-                Activate
-              </Button>
-            </form>
-          ) : (
-            <Alert severity="error" data-testid="activate-error">
-              This invite link is incomplete. Ask the clinic for a new one.
-            </Alert>
-          )}
-        </>
-      )}
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={form.formState.isSubmitting}
+                  data-testid="activate-button"
+                >
+                  Activate
+                </Button>
+              </form>
+            ) : (
+              <Alert severity="error" data-testid="activate-error">
+                This invite link is incomplete. Ask the clinic for a new one.
+              </Alert>
+            )}
+          </>
+        )}
+      </QueryView>
     </PublicPage>
   );
 }

@@ -1,4 +1,5 @@
 import './TodayPage.css';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
@@ -9,8 +10,6 @@ import { Link as RouterLink } from 'react-router';
 import { formatCents, DAY_MS, dateIsoIn } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { EmptyState } from '../../../../components/ui/EmptyState';
-import { ErrorState } from '../../../../components/ui/ErrorState';
-import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { SettingsSection } from '../../../../components/ui/SettingsSection';
 import { StatusDot } from '../../../../components/ui/StatusDot';
@@ -83,20 +82,21 @@ export function TodayPage() {
       <Stack direction="row" className="columns">
         <Stack className="main">
           <SettingsSection id="my-day" title="Your appointments">
-            {mine.isPending && <LoadingState label="Loading your day" />}
-            {mine.isError && (
-              <ErrorState message="Your day could not be loaded." onRetry={() => void mine.refetch()} />
-            )}
-            {mine.data &&
-              (todays.length === 0 ? (
-                <EmptyState message="Nothing booked today" />
-              ) : (
+            <QueryView
+              query={mine}
+              loading="Loading your day"
+              error="Your day could not be loaded."
+              isEmpty={() => todays.length === 0}
+              empty={<EmptyState message="Nothing booked today" />}
+            >
+              {() => (
                 <List disablePadding className="list" data-testid="today-list">
                   {todays.map((a) => (
                     <TodayAppointmentRow key={a.id} appointment={a} timeZone={timeZone} />
                   ))}
                 </List>
-              ))}
+              )}
+            </QueryView>
           </SettingsSection>
           <SettingsSection id="to-confirm" title="Waiting for confirmation">
             {requested.data &&
