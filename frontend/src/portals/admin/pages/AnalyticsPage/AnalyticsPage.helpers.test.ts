@@ -3,9 +3,7 @@ import type { Kpi } from '../../../../api/generated';
 import {
   changeTone,
   formatChange,
-  formatCount,
   formatKpiValue,
-  formatMoney,
   hourLabel,
   parsePeriod,
   periodLabel,
@@ -31,10 +29,8 @@ describe('dashboardFormat', () => {
   });
 
   it('formats counts, money and rates the way the tiles show them', () => {
-    expect(formatCount(9_999)).toBe('9,999');
-    expect(formatCount(12_400)).toBe('12.4K');
-    expect(formatMoney(123_456, 'EUR')).toBe('€1,235');
-    expect(formatMoney(2_500_000_00, 'USD')).toBe('$2.5M');
+    expect(formatKpiValue({ ...kpi, value: 12_400 })).toBe('12.4K');
+    expect(formatKpiValue({ ...kpi, unit: 'money', currency: 'USD', value: 2_500_000_00 })).toBe('$2.5M');
     expect(formatKpiValue({ ...kpi, value: null })).toBe('No data');
     expect(formatKpiValue({ ...kpi, unit: 'rate', value: 0.1234 })).toBe('12.3%');
     expect(formatKpiValue({ ...kpi, unit: 'money', currency: null, value: 500 })).toBe('€5');

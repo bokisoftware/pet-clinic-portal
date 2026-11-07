@@ -8,7 +8,8 @@ import { formatKg } from '../../lib/weights';
 import { formatDayMonth } from '../../lib/dates';
 import type { Props } from './WeightChart.types';
 import { HEIGHT, PAD } from './WeightChart.constants';
-import { formatShortDate, changeSince, weightPlot } from './WeightChart.helpers';
+import { changeSince, weightPlot } from './WeightChart.helpers';
+import { formatInstant } from '../../../../lib/format';
 import { nearestIndex, pointerX } from '../../../../lib/chartScale';
 
 export function WeightChart({ points }: Props) {
@@ -60,11 +61,11 @@ export function WeightChart({ points }: Props) {
               </g>
             ))}
             <text className="tick" x={PAD.left} y={HEIGHT - 6} textAnchor="start">
-              {formatShortDate(points[0]?.at ?? '')}
+              {formatInstant(points[0]?.at ?? '', 'monthYear')}
             </text>
             {points.length > 1 && (
               <text className="tick" x={width - PAD.right} y={HEIGHT - 6} textAnchor="end">
-                {formatShortDate(points.at(-1)?.at ?? '')}
+                {formatInstant(points.at(-1)?.at ?? '', 'monthYear')}
               </text>
             )}
             {area && <path className="area" d={area} />}

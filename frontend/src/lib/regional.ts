@@ -34,6 +34,10 @@ export function dateTimeFormat(options: Intl.DateTimeFormatOptions): Intl.DateTi
   });
 }
 
+export function numberFormat(options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
+  return new Intl.NumberFormat(regionalLocale(), options);
+}
+
 export function isoDate(date: Date, timeZone: string | undefined): string {
   return new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',

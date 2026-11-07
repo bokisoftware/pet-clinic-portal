@@ -7,6 +7,10 @@ import {
   formatTime,
   nowLocalInput,
   todayIso,
+  formatCalendar,
+  formatCentsShort,
+  formatCount,
+  formatNumber,
 } from './format';
 
 describe('date formatting', () => {
@@ -37,6 +41,26 @@ describe('date formatting', () => {
     vi.setSystemTime(new Date('2026-03-05T23:30:00Z'));
     expect(todayIso('UTC')).toBe('2026-03-05');
     expect(todayIso('Asia/Tokyo')).toBe('2026-03-06');
+  });
+});
+
+describe('number formatting', () => {
+  it('compacts counts from ten thousand', () => {
+    expect(formatCount(9_999)).toBe('9,999');
+    expect(formatCount(12_400)).toBe('12.4K');
+    expect(formatNumber(1.236, 2)).toBe('1.24');
+  });
+
+  it('formats money exact, whole or compact', () => {
+    expect(formatCentsShort(123_456, 'EUR')).toBe('€1,235');
+    expect(formatCentsShort(2_500_000_00, 'USD')).toBe('$2.5M');
+    expect(formatCents(1_234_500, 'EUR', 'compact')).toBe('€12.3K');
+  });
+
+  it('formats calendar dates without shifting the day', () => {
+    expect(formatCalendar('2026-03-05', 'dayMonth')).toBe('Mar 5');
+    expect(formatCalendar('2026-03-05', 'longMonthYear')).toBe('March 2026');
+    expect(formatCalendar('2026-03-05', 'weekdayDayMonth')).toBe('Thu, Mar 5');
   });
 });
 

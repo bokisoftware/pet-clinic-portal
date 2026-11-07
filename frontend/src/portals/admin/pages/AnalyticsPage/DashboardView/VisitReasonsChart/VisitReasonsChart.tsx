@@ -1,7 +1,8 @@
 import './VisitReasonsChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { RankedBars } from '../../../../components/RankedBars';
-import { formatCount, percent, periodLabel } from '../../AnalyticsPage.helpers';
+import { percent, periodLabel } from '../../AnalyticsPage.helpers';
+import { formatCount } from '../../../../../../lib/format';
 import { reasonItems } from '../DashboardView.helpers';
 
 import type { ChartProps } from '../DashboardView.types';

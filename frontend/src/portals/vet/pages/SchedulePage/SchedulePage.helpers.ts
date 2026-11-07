@@ -1,4 +1,5 @@
 import { dateTimeFormat } from '../../../../lib/regional';
+import { minutesIn } from '../../../../lib/format';
 import type { Appointment, OpeningHours } from '../../../../api/generated';
 import type { CalendarColumn } from './CalendarGrid/CalendarGrid.types';
 import type {
@@ -67,18 +68,6 @@ const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 const DEFAULT_RANGE = { start: 8 * 60, end: 18 * 60 };
 
-export function minutesInZone(iso: string, timeZone: string | undefined): number {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(iso));
-  const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? 0);
-  const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? 0);
-  return hour * 60 + minute;
-}
-
 export function toMinutes(hhmm: string): number {
   const [hours = '0', minutes = '0'] = hhmm.split(':');
   return Number(hours) * 60 + Number(minutes);
@@ -114,10 +103,10 @@ export function placeInLanes(appointments: Appointment[], timeZone: string | und
   const items = appointments
     .map((appointment) => ({
       appointment,
-      startMinute: minutesInZone(appointment.startsAt, timeZone),
+      startMinute: minutesIn(appointment.startsAt, timeZone),
       endMinute: Math.max(
-        minutesInZone(appointment.endsAt, timeZone),
-        minutesInZone(appointment.startsAt, timeZone) + 10,
+        minutesIn(appointment.endsAt, timeZone),
+        minutesIn(appointment.startsAt, timeZone) + 10,
       ),
       lane: 0,
       lanes: 1,

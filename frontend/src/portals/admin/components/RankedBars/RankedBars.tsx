@@ -4,6 +4,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { cssVars } from '../../../../lib/cssVars';
+import { formatNumber } from '../../../../lib/format';
 import type { Props } from './RankedBars.types';
 
 export function RankedBars({ items, label, testId, formatShare }: Props) {
@@ -16,7 +17,7 @@ export function RankedBars({ items, label, testId, formatShare }: Props) {
             {item.label}
           </Typography>
           <Typography variant="body2" className="value">
-            {item.count.toLocaleString()} · {formatShare(item.share)}
+            {formatNumber(item.count)} · {formatShare(item.share)}
           </Typography>
           <Box className="track">
             <Box

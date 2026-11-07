@@ -1,3 +1,4 @@
+import { formatNumber } from '../../../../../lib/format';
 import './CampaignCharts.css';
 import Stack from '@mui/material/Stack';
 import { formatRate } from '../../../../../lib/campaigns';
@@ -6,7 +7,6 @@ import { ChartCard } from '../../../components/ChartCard';
 import { RankedBars } from '../../../components/RankedBars';
 import { NOT_SENT } from '../CampaignDetailPage.constants';
 import {
-  count,
   funnelItems,
   funnelOf,
   hasActivity,
@@ -25,8 +25,8 @@ export function CampaignCharts({ campaign, stats }: Props) {
   const links = linkItems(stats);
   const timeline = timelineOf(stats, campaign.channels);
   const funnelAside = [
-    stats.email.failed > 0 ? `${count(stats.email.failed)} email failed` : null,
-    stats.email.unsubscribed > 0 ? `${count(stats.email.unsubscribed)} unsubscribed` : null,
+    stats.email.failed > 0 ? `${formatNumber(stats.email.failed)} email failed` : null,
+    stats.email.unsubscribed > 0 ? `${formatNumber(stats.email.unsubscribed)} unsubscribed` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -43,7 +43,7 @@ export function CampaignCharts({ campaign, stats }: Props) {
           columns: ['Step', 'Count', 'Share'],
           rows: funnelItems(funnel).map((item) => ({
             key: item.key,
-            cells: [item.label, count(item.count), formatRate(item.share)],
+            cells: [item.label, formatNumber(item.count), formatRate(item.share)],
           })),
         }}
       >
@@ -64,7 +64,7 @@ export function CampaignCharts({ campaign, stats }: Props) {
           columns: ['Rate', 'Count', 'Share'],
           rows: rates.map((item) => ({
             key: item.key,
-            cells: [item.label, count(item.count), formatRate(item.share)],
+            cells: [item.label, formatNumber(item.count), formatRate(item.share)],
           })),
         }}
       >
@@ -84,7 +84,7 @@ export function CampaignCharts({ campaign, stats }: Props) {
           columns: ['Link', 'Clicks', 'People'],
           rows: stats.links.map((link) => ({
             key: link.url,
-            cells: [linkLabel(link.url), count(link.clicks), count(link.uniqueClickers)],
+            cells: [linkLabel(link.url), formatNumber(link.clicks), formatNumber(link.uniqueClickers)],
           })),
         }}
       >
@@ -103,7 +103,7 @@ export function CampaignCharts({ campaign, stats }: Props) {
             key: category,
             cells: [
               timeline.titles[index] ?? category,
-              ...timeline.series.map((series) => count(series.values[index] ?? 0)),
+              ...timeline.series.map((series) => formatNumber(series.values[index] ?? 0)),
             ],
           })),
         }}
@@ -112,7 +112,7 @@ export function CampaignCharts({ campaign, stats }: Props) {
           categories={timeline.categories}
           tooltipTitles={timeline.titles}
           series={timeline.series}
-          formatValue={count}
+          formatValue={(value) => formatNumber(value)}
           label="Opens, reads and clicks over time"
           testId="campaign-timeline"
         />

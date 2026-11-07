@@ -1,4 +1,6 @@
-import { dateTimeFormat, displayZone, getRegional, isoDate } from './regional';
+import { dateTimeFormat, displayZone, getRegional, isoDate, numberFormat } from './regional';
+import { CALENDAR_STYLES, COMPACT_FROM, MONEY_STYLES } from './format.constants';
+import type { CalendarStyle, MoneyStyle } from './format.types';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -6,10 +8,17 @@ function usesIsoDates(): boolean {
   return getRegional().dateOrder === 'ymd';
 }
 
-const kgFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+export function formatNumber(value: number, maximumFractionDigits = 0): string {
+  return numberFormat({ maximumFractionDigits }).format(value);
+}
+
+export function formatCount(value: number): string {
+  if (value < COMPACT_FROM) return formatNumber(value);
+  return numberFormat({ notation: 'compact', maximumFractionDigits: 1 }).format(value);
+}
 
 export function formatKg(kg: number): string {
-  return `${kgFormat.format(kg)} kg`;
+  return `${formatNumber(kg, 2)} kg`;
 }
 
 export function formatDateTime(iso: string, timeZone?: string): string {
@@ -73,8 +82,34 @@ export function hourIn(iso: string, timeZone?: string): number {
   );
 }
 
-export function formatCents(cents: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100);
+export function formatCents(cents: number, currency: string, style: MoneyStyle = 'exact'): string {
+  return numberFormat({ style: 'currency', currency, ...MONEY_STYLES[style] }).format(cents / 100);
+}
+
+export function formatCentsShort(cents: number, currency: string): string {
+  return formatCents(cents, currency, Math.abs(cents) / 100 >= COMPACT_FROM ? 'compact' : 'whole');
+}
+
+export function formatCalendar(dateIso: string, style: CalendarStyle): string {
+  return dateTimeFormat({ ...CALENDAR_STYLES[style], timeZone: 'UTC' }).format(
+    new Date(`${dateIso.slice(0, 10)}T00:00:00Z`),
+  );
+}
+
+export function formatInstant(at: string | number, style: CalendarStyle, timeZone?: string): string {
+  return dateTimeFormat({ ...CALENDAR_STYLES[style], timeZone: displayZone(timeZone) }).format(new Date(at));
+}
+
+export function minutesIn(iso: string, timeZone: string | undefined): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso));
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? 0);
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? 0);
+  return hour * 60 + minute;
 }
 
 export function signOf(value: number): string {

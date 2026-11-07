@@ -7,7 +7,8 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
 import { cssVars } from '../../../../../lib/cssVars';
-import { formatClock, formatHour, minutesInZone, placeInLanes, visibleRange } from '../SchedulePage.helpers';
+import { minutesIn } from '../../../../../lib/format';
+import { formatClock, formatHour, placeInLanes, visibleRange } from '../SchedulePage.helpers';
 import type { Props } from './CalendarGrid.types';
 import { PX_PER_MINUTE } from './CalendarGrid.constants';
 import { closedBands } from './CalendarGrid.helpers';
@@ -27,7 +28,7 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
     { length: (range.end - range.start) / 60 + 1 },
     (_, index) => range.start + index * 60,
   );
-  const nowMinute = minutesInZone(new Date(now).toISOString(), timeZone);
+  const nowMinute = minutesIn(new Date(now).toISOString(), timeZone);
   const y = (minute: number) => (minute - range.start) * PX_PER_MINUTE;
 
   return (

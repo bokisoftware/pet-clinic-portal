@@ -1,7 +1,8 @@
 import './WeeklyAppointmentsChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { BarChart } from '../../../../components/BarChart';
-import { dayLabel, formatCount, rangeLabel } from '../../AnalyticsPage.helpers';
+import { dayLabel, rangeLabel } from '../../AnalyticsPage.helpers';
+import { formatCount } from '../../../../../../lib/format';
 
 import type { ChartProps } from '../DashboardView.types';
 

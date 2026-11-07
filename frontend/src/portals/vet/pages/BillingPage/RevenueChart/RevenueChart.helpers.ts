@@ -1,3 +1,5 @@
+import { formatCalendar } from '../../../../../lib/format';
+
 export function monthLabel(month: string): string {
-  return new Intl.DateTimeFormat(undefined, { month: 'short' }).format(new Date(`${month}-15T12:00:00Z`));
+  return formatCalendar(`${month}-01`, 'month');
 }

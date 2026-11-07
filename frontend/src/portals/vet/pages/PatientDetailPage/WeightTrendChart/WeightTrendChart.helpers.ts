@@ -1,25 +1,18 @@
 import type { WeightTrendResponse } from '../../../../../api/generated';
 import { invertedScale, linearScale, linePath } from '../../../../../lib/chartScale';
-import { DAY_MS, formatDate, signOf } from '../../../../../lib/format';
+import { DAY_MS, formatDate, formatNumber, signOf } from '../../../../../lib/format';
 import { DAYS_PER_MONTH, HEIGHT, PAD } from './WeightTrendChart.constants';
 import type { KgAxis, PlotPoint, TickAnchor, TrendPlot, TrendSeries } from './WeightTrendChart.types';
 
 export function formatSlope(kgPerMonth: number): string {
   const sign = signOf(kgPerMonth);
   const size = Math.abs(kgPerMonth);
-  const amount =
-    size < 0.1
-      ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(size * 1000)} g`
-      : `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(size)} kg`;
+  const amount = size < 0.1 ? `${formatNumber(size * 1000)} g` : `${formatNumber(size, 2)} kg`;
   return `${sign}${amount} a month`;
 }
 
 export function formatDay(time: number): string {
   return formatDate(new Date(time).toISOString());
-}
-
-export function formatMonth(time: number): string {
-  return new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' }).format(new Date(time));
 }
 
 export function niceStep(span: number): number {

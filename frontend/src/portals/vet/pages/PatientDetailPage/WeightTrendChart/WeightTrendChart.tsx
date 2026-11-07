@@ -7,7 +7,8 @@ import clsx from 'clsx';
 import { nearestIndex, pointerX } from '../../../../../lib/chartScale';
 import type { Props } from './WeightTrendChart.types';
 import { HEIGHT, PAD } from './WeightTrendChart.constants';
-import { formatMonth, tickAnchor, trendPlot } from './WeightTrendChart.helpers';
+import { tickAnchor, trendPlot } from './WeightTrendChart.helpers';
+import { formatInstant } from '../../../../../lib/format';
 import { TrendLegend } from './TrendLegend';
 import { TrendSummary } from './TrendSummary';
 import { TrendTip } from './TrendTip';
@@ -59,7 +60,7 @@ export function WeightTrendChart({ trend }: Props) {
                 y={HEIGHT - 8}
                 textAnchor={tickAnchor(index, timeTicks.length)}
               >
-                {formatMonth(time)}
+                {formatInstant(time, 'monthYear')}
               </text>
             ))}
             {anchor && (

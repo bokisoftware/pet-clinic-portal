@@ -4,6 +4,7 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { cssVars } from '../../../../lib/cssVars';
+import { formatNumber } from '../../../../lib/format';
 import type { Props } from './Heatmap.types';
 import { LEGEND_STEPS } from './Heatmap.constants';
 
@@ -41,7 +42,7 @@ export function Heatmap({ rows, columns, cells, unit, label, testId }: Props) {
                     title={
                       <Stack>
                         <Typography variant="caption" className="tooltip-value">
-                          {count.toLocaleString()} {unit}
+                          {formatNumber(count)} {unit}
                         </Typography>
                         <Typography variant="caption">
                           {row.title}, {column.label}

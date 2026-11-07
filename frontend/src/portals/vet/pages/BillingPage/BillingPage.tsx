@@ -18,6 +18,7 @@ import { QueryView } from '../../../../components/ui/QueryView';
 import { SettingsSection } from '../../../../components/ui/SettingsSection';
 import { StatusDot } from '../../../../components/ui/StatusDot';
 import { formatCents, formatDate } from '../../../../lib/format';
+import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
 import { ALL_INVOICE_STATUSES, invoiceLabel, invoiceStatus } from '../../../../lib/invoices';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
 import { RevenueChart } from './RevenueChart';
@@ -62,7 +63,7 @@ export function BillingPage() {
     getRevenueSummaryOptions({ query: { from: isoMonthsAgo(5), to: new Date().toISOString().slice(0, 10) } }),
   );
   const totals = summary.data?.totals[0];
-  const currency = totals?.currency ?? 'EUR';
+  const currency = totals?.currency ?? DEFAULT_CURRENCY;
 
   const statusFilter = (
     <TextField

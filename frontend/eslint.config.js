@@ -84,6 +84,29 @@ const typesInTypesFiles = {
   },
 };
 
+const STYLE_SYNTAX = [
+  { selector: "JSXAttribute[name.name='sx']", message: 'No sx. Put styles in the component CSS file.' },
+  {
+    selector: "JSXAttribute[name.name='style']",
+    message: 'No inline styles. Put styles in the component CSS file.',
+  },
+  {
+    selector: "ImportDeclaration[source.value='@mui/material']",
+    message: 'Import MUI components by path.',
+  },
+];
+
+const FORMAT_SYNTAX = [
+  {
+    selector: "NewExpression[callee.object.name='Intl']",
+    message: 'Format through src/lib/format.ts so the user date order, clock and time zone apply.',
+  },
+  {
+    selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]',
+    message: 'Format through src/lib/format.ts so the user date order, clock and time zone apply.',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/api/*.generated.ts', 'src/api/generated/**'],
@@ -100,18 +123,7 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
-      'no-restricted-syntax': [
-        'error',
-        { selector: "JSXAttribute[name.name='sx']", message: 'No sx. Put styles in the component CSS file.' },
-        {
-          selector: "JSXAttribute[name.name='style']",
-          message: 'No inline styles. Put styles in the component CSS file.',
-        },
-        {
-          selector: "ImportDeclaration[source.value='@mui/material']",
-          message: 'Import MUI components by path.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...STYLE_SYNTAX],
       'no-restricted-imports': [
         'error',
         {
@@ -179,5 +191,10 @@ export default tseslint.config(
     files: ['src/**/*.tsx'],
     ignores: ['src/**/*.test.tsx', 'src/test-utils/**'],
     rules: { 'max-lines-per-function': ['error', { max: 150, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/**', 'src/**/*.test.{ts,tsx}', 'src/api/generated/**', 'src/test-utils/**'],
+    rules: { 'no-restricted-syntax': ['error', ...STYLE_SYNTAX, ...FORMAT_SYNTAX] },
   },
 );

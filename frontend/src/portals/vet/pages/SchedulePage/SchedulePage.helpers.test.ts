@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Appointment } from '../../../../api/generated';
-import { minutesInZone, placeInLanes, toMinutes, visibleRange, weekdayOf } from './SchedulePage.helpers';
+import { minutesIn } from '../../../../lib/format';
+import { placeInLanes, toMinutes, visibleRange, weekdayOf } from './SchedulePage.helpers';
 
 function appointment(id: string, startsAt: string, endsAt: string): Appointment {
   return { id, startsAt, endsAt } as Appointment;
@@ -8,8 +9,8 @@ function appointment(id: string, startsAt: string, endsAt: string): Appointment 
 
 describe('calendar layout', () => {
   it('reads wall-clock minutes in the clinic time zone', () => {
-    expect(minutesInZone('2026-11-02T08:00:00.000Z', 'Europe/Berlin')).toBe(9 * 60);
-    expect(minutesInZone('2026-11-02T14:30:00.000Z', 'America/New_York')).toBe(9 * 60 + 30);
+    expect(minutesIn('2026-11-02T08:00:00.000Z', 'Europe/Berlin')).toBe(9 * 60);
+    expect(minutesIn('2026-11-02T14:30:00.000Z', 'America/New_York')).toBe(9 * 60 + 30);
   });
 
   it('puts overlapping visits side by side and keeps lone ones full width', () => {

@@ -1,7 +1,8 @@
 import './NewPatientsChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { BarChart } from '../../../../components/BarChart';
-import { dayLabel, formatCount, monthLabel, monthTitle, rangeLabel } from '../../AnalyticsPage.helpers';
+import { dayLabel, monthLabel, monthTitle, rangeLabel } from '../../AnalyticsPage.helpers';
+import { formatCount } from '../../../../../../lib/format';
 import { newPatientsEmpty } from '../DashboardView.helpers';
 
 import type { ChartProps } from '../DashboardView.types';

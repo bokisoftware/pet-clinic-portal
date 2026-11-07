@@ -11,6 +11,7 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
+import { DEFAULT_CURRENCY } from '../../../../../lib/format.constants';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   getPriceListOptions,
@@ -36,7 +37,7 @@ export function PricesSection({ canEdit }: Props) {
     await replace.mutateAsync({ body: toPriceListBody(values) });
   });
 
-  const currency = list.data?.currency ?? 'EUR';
+  const currency = list.data?.currency ?? DEFAULT_CURRENCY;
 
   return (
     <SettingsSection

@@ -8,10 +8,6 @@ import { linkTarget, ratio } from '../../../../lib/campaigns';
 import { NOT_SENT } from './CampaignDetailPage.constants';
 import type { Funnel, Timeline } from './CampaignDetailPage.types';
 
-export function count(value: number): string {
-  return value.toLocaleString();
-}
-
 export function whenLabel(campaign: CampaignResponse): string {
   if (campaign.sentAt) return `Sent ${formatDateTime(campaign.sentAt)}`;
   if (campaign.scheduledAt) return `Scheduled for ${formatDateTime(campaign.scheduledAt)}`;

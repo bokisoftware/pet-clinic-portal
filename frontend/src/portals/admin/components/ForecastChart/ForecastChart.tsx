@@ -7,8 +7,8 @@ import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../.
 import { useElementWidth } from '../../../../lib/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
 import type { Props } from './ForecastChart.types';
-import { LONG_FORMAT } from './ForecastChart.constants';
 import { dayCaption, dayLabel, round } from './ForecastChart.helpers';
+import { formatCalendar } from '../../../../lib/format';
 
 export function ForecastChart({ actuals, forecast, testId }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
@@ -86,7 +86,7 @@ export function ForecastChart({ actuals, forecast, testId }: Props) {
                   placement="top"
                   title={
                     <Stack>
-                      <Typography variant="caption">{dayLabel(date, LONG_FORMAT)}</Typography>
+                      <Typography variant="caption">{formatCalendar(date, 'weekdayDayMonth')}</Typography>
                       <Typography variant="caption">{dayCaption(actual, predicted)}</Typography>
                     </Stack>
                   }

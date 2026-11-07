@@ -1,4 +1,5 @@
-import { signOf, formatDate } from '../../../../lib/format';
+import { signOf, formatDate, formatCalendar, formatCentsShort, formatCount } from '../../../../lib/format';
+import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
 import type { AnalyticsPeriod, Kpi } from '../../../../api/generated';
 import { toShortId } from '../../../../lib/ids';
 import { PERIODS, DEFAULT_PERIOD } from './AnalyticsPage.constants';
@@ -36,28 +37,10 @@ export function wholePercent(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
-const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
-
-const full = new Intl.NumberFormat('en-US');
-
-export function formatCount(value: number): string {
-  return value >= 10_000 ? compact.format(value) : full.format(value);
-}
-
-export function formatMoney(cents: number, currency: string): string {
-  const units = Math.round(cents / 100);
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: units >= 10_000 ? 1 : 0,
-    notation: units >= 10_000 ? 'compact' : 'standard',
-  }).format(units);
-}
-
 export function formatKpiValue(kpi: Kpi, value: number | null = kpi.value): string {
   if (value === null) return 'No data';
   if (kpi.unit === 'rate') return percent(value);
-  if (kpi.unit === 'money') return formatMoney(value, kpi.currency ?? 'EUR');
+  if (kpi.unit === 'money') return formatCentsShort(value, kpi.currency ?? DEFAULT_CURRENCY);
   return formatCount(value);
 }
 
@@ -74,18 +57,8 @@ export function changeTone(kpi: Kpi): ChangeTone {
   return kpi.change > 0 === upIsGood ? 'good' : 'bad';
 }
 
-const DAY_MONTH = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-
-const MONTH = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });
-
-const MONTH_YEAR = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-function utc(dateIso: string): Date {
-  return new Date(`${dateIso}T00:00:00Z`);
-}
-
 export function dayLabel(dateIso: string): string {
-  return DAY_MONTH.format(utc(dateIso));
+  return formatCalendar(dateIso, 'dayMonth');
 }
 
 export function rangeLabel(start: string, end: string): string {
@@ -93,11 +66,11 @@ export function rangeLabel(start: string, end: string): string {
 }
 
 export function monthLabel(dateIso: string): string {
-  return MONTH.format(utc(dateIso));
+  return formatCalendar(dateIso, 'month');
 }
 
 export function monthTitle(dateIso: string): string {
-  return MONTH_YEAR.format(utc(dateIso));
+  return formatCalendar(dateIso, 'longMonthYear');
 }
 
 export function hourLabel(hour: number): string {
