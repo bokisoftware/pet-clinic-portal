@@ -4,48 +4,68 @@ import { dirname, join, normalize, relative, basename } from 'node:path'
 const root = join(process.cwd(), 'frontend', 'src')
 const problems = []
 
+const COMPONENT_FILES = ['tsx', 'css', 'types.ts', 'constants.ts', 'helpers.ts', 'hooks.ts']
+
+function checkRootFiles(rel, tsx) {
+  for (const f of tsx) {
+    if (f !== 'main.tsx') problems.push(`${rel}/${f}: .tsx outside a component folder (only src/main.tsx is allowed)`)
+  }
+}
+
+function checkIndex(dir, rel, name, entries) {
+  if (!entries.includes('index.ts')) {
+    problems.push(`${rel}: missing index.ts`)
+    return
+  }
+  const index = readFileSync(join(dir, 'index.ts'), 'utf8').trim()
+  const expected = `export { ${name} } from './${name}';`
+  if (index !== expected) problems.push(`${rel}/index.ts: must contain exactly: ${expected}`)
+}
+
+function checkFolderFiles(dir, rel, name, entries) {
+  const allowed = new Set(['index.ts', ...COMPONENT_FILES.map((s) => `${name}.${s}`)])
+  for (const e of entries) {
+    if (statSync(join(dir, e)).isDirectory() || allowed.has(e)) continue
+    if (e.startsWith(`${name}.`) && /\.test(\.types|\.helpers)?\.tsx?$/.test(e)) continue
+    problems.push(`${rel}/${e}: a component folder holds only ${name}.tsx, .css, .types.ts, .constants.ts, .helpers.ts, .hooks.ts, index.ts and ${name}.*.test files`)
+  }
+}
+
+function checkComponent(dir, rel, entries, file) {
+  const name = file.slice(0, -4)
+  if (name !== basename(dir)) {
+    problems.push(`${rel}/${file}: component file is not named after its folder "${basename(dir)}"`)
+    return
+  }
+  if (!entries.includes(`${name}.css`)) problems.push(`${rel}: missing ${name}.css`)
+  checkFolderFiles(dir, rel, name, entries)
+  checkIndex(dir, rel, name, entries)
+}
+
+function checkCss(rel, entries) {
+  for (const f of entries.filter((e) => e.endsWith('.css'))) {
+    const name = f.slice(0, -4)
+    const isGlobal = rel === 'app' && f === 'global.css'
+    if (!isGlobal && !entries.includes(`${name}.tsx`)) problems.push(`${rel}/${f}: css file without a sibling ${name}.tsx`)
+  }
+}
+
+function checkFolder(dir, entries) {
+  const tsx = entries.filter((e) => e.endsWith('.tsx') && !e.endsWith('.test.tsx'))
+  const rel = relative(root, dir) || '.'
+  if (rel === '.') {
+    checkRootFiles(rel, tsx)
+    return
+  }
+  if (tsx.length > 1) problems.push(`${rel}: more than one non-test .tsx (${tsx.join(', ')})`)
+  for (const file of tsx) checkComponent(dir, rel, entries, file)
+  checkCss(rel, entries)
+}
+
 function walk(dir) {
   if (relative(root, dir) === 'test-utils') return
   const entries = readdirSync(dir)
-  const tsx = entries.filter((e) => e.endsWith('.tsx') && !e.endsWith('.test.tsx'))
-  const css = entries.filter((e) => e.endsWith('.css'))
-  const rel = relative(root, dir) || '.'
-  const folderName = basename(dir)
-
-  if (rel === '.') {
-    for (const f of tsx) {
-      if (f !== 'main.tsx') problems.push(`${rel}/${f}: .tsx outside a component folder (only src/main.tsx is allowed)`)
-    }
-  } else {
-    if (tsx.length > 1) problems.push(`${rel}: more than one non-test .tsx (${tsx.join(', ')})`)
-    for (const f of tsx) {
-      const name = f.slice(0, -4)
-      if (name !== folderName) {
-        problems.push(`${rel}/${f}: component file is not named after its folder "${folderName}"`)
-        continue
-      }
-      if (!entries.includes(`${name}.css`)) problems.push(`${rel}: missing ${name}.css`)
-      const allowed = new Set(['index.ts', ...['tsx', 'css', 'types.ts', 'constants.ts', 'helpers.ts', 'hooks.ts'].map((s) => `${name}.${s}`)])
-      for (const e of entries) {
-        if (statSync(join(dir, e)).isDirectory() || allowed.has(e)) continue
-        if (e.startsWith(`${name}.`) && /\.test(\.types|\.helpers)?\.tsx?$/.test(e)) continue
-        problems.push(`${rel}/${e}: a component folder holds only ${name}.tsx, .css, .types.ts, .constants.ts, .helpers.ts, .hooks.ts, index.ts and ${name}.*.test files`)
-      }
-      if (!entries.includes('index.ts')) {
-        problems.push(`${rel}: missing index.ts`)
-      } else {
-        const index = readFileSync(join(dir, 'index.ts'), 'utf8').trim()
-        const expected = `export { ${name} } from './${name}';`
-        if (index !== expected) problems.push(`${rel}/index.ts: must contain exactly: ${expected}`)
-      }
-    }
-    for (const f of css) {
-      const name = f.slice(0, -4)
-      const isGlobal = rel === 'app' && f === 'global.css'
-      if (!isGlobal && !entries.includes(`${name}.tsx`)) problems.push(`${rel}/${f}: css file without a sibling ${name}.tsx`)
-    }
-  }
-
+  checkFolder(dir, entries)
   for (const e of entries) {
     const full = join(dir, e)
     if (statSync(full).isDirectory() && e !== 'node_modules') walk(full)

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -14,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parents[1]
 DOCUMENTS_PLAN = REPO / "services" / "documents" / "demo-files.json"
-MANIFEST = REPO / "services" / "portal" / "src" / "domain" / "seed" / "manifest.json"
+MANIFEST = REPO / "services" / "portal" / "src" / "db" / "seed" / "manifest.json"
 FIXED_VETS = ("annJames", "benCarter", "williamClark", "lauraMiller")
 FIXED_OWNERS = ("miaWalker", "samRiversNorth", "noahReed", "samRiversSouth")
 DRAFT_AFTER = timedelta(hours=48)
@@ -115,45 +116,76 @@ def unread_for(snap: Snapshot, user: str, threads: list[Thread]) -> int:
     )
 
 
+def of_clinic[Row](rows: list[Row], clinic: str, clinic_of: Callable[[Row], str]) -> list[Row]:
+    return [row for row in rows if clinic_of(row) == clinic]
+
+
+def appointment_text(snap: Snapshot, appointments: list[Appointment], pets: int) -> str:
+    past = Counter(a.status for a in appointments if a.starts <= snap.now)
+    upcoming = sum(1 for a in appointments if a.starts > snap.now and a.status in ("requested", "confirmed"))
+    visits_per_pet = (past["completed"] + past["no_show"]) / max(pets, 1)
+    return (
+        f"appointments {len(appointments)} "
+        f"(past completed {past['completed']}, no-show {past['no_show']}, cancelled {past['cancelled']}; upcoming {upcoming}; "
+        f"{visits_per_pet:.1f} past visits per pet)"
+    )
+
+
 def clinic_line(snap: Snapshot, clinic: str) -> str:
     name, slug, _ = snap.clinics[clinic]
     pets = [pet for pet, (pet_clinic, _, _) in snap.pets.items() if pet_clinic == clinic]
     owners = {owner for owner, (_, owner_clinic) in snap.owners.items() if owner_clinic == clinic}
-    appointments = [a for a in snap.appointments if a.clinic == clinic]
-    past = Counter(a.status for a in appointments if a.starts <= snap.now)
-    upcoming = sum(1 for a in appointments if a.starts > snap.now and a.status in ("requested", "confirmed"))
-    invoices = Counter(status for invoice_clinic, _, _, status, _ in snap.invoices if invoice_clinic == clinic)
-    files = sum(1 for file_clinic, _ in snap.files if file_clinic == clinic)
-    threads = sum(1 for t in snap.threads if t.clinic == clinic)
-    notifications = sum(1 for _, n_clinic, _, _ in snap.notifications if n_clinic == clinic)
-    chats = sum(1 for chat_clinic, _, _ in snap.chats if chat_clinic == clinic)
-    campaigns = Counter(status for c_clinic, status in snap.campaigns if c_clinic == clinic)
-    visits_per_pet = (past["completed"] + past["no_show"]) / max(len(pets), 1)
+    appointments = of_clinic(snap.appointments, clinic, lambda a: a.clinic)
+    invoices = Counter(row[3] for row in of_clinic(snap.invoices, clinic, lambda row: row[0]))
+    files = len(of_clinic(snap.files, clinic, lambda row: row[0]))
+    threads = len(of_clinic(snap.threads, clinic, lambda t: t.clinic))
+    notifications = len(of_clinic(snap.notifications, clinic, lambda row: row[1]))
+    chats = len(of_clinic(snap.chats, clinic, lambda row: row[0]))
+    campaigns = Counter(row[1] for row in of_clinic(snap.campaigns, clinic, lambda row: row[0]))
     return (
-        f"{name} ({slug}): pets {len(pets)}, owners {len(owners)}, appointments {len(appointments)} "
-        f"(past completed {past['completed']}, no-show {past['no_show']}, cancelled {past['cancelled']}; upcoming {upcoming}; "
-        f"{visits_per_pet:.1f} past visits per pet), invoices {sum(invoices.values())} [{invoice_text(invoices)}], "
+        f"{name} ({slug}): pets {len(pets)}, owners {len(owners)}, {appointment_text(snap, appointments, len(pets))}, "
+        f"invoices {sum(invoices.values())} [{invoice_text(invoices)}], "
         f"files {files}, conversations {threads}, notifications {notifications}, chats {chats}, "
         f"campaigns {sum(campaigns.values())} [{' '.join(f'{k}={v}' for k, v in sorted(campaigns.items()))}]"
     )
 
 
-def vet_line(snap: Snapshot, vet: str) -> str:
-    name, _, clinic, _ = snap.users[vet]
+def vet_load(snap: Snapshot, vet: str, clinic: str) -> tuple[int, int, int]:
     today = snap.local_day(clinic, snap.now)
-    week_end = (snap.now + timedelta(days=7))
+    week_end = snap.now + timedelta(days=7)
+    year_ago = snap.now - timedelta(days=365)
     mine = [a for a in snap.appointments if a.vet == vet and a.status != "cancelled"]
     todays = sum(1 for a in mine if snap.local_day(clinic, a.starts) == today)
     week = sum(1 for a in mine if snap.now <= a.starts < week_end or snap.local_day(clinic, a.starts) == today)
-    year_ago = snap.now - timedelta(days=365)
     patients = {a.pet for a in mine if a.status == "completed" and year_ago <= a.starts <= snap.now}
+    return todays, week, len(patients)
+
+
+def vet_line(snap: Snapshot, vet: str) -> str:
+    name, _, clinic, _ = snap.users[vet]
+    todays, week, patients = vet_load(snap, vet, clinic)
     to_issue = sum(1 for c, _, _, status, _ in snap.invoices if c == clinic and status == "draft")
     clinic_threads = [t for t in snap.threads if t.clinic == clinic and t.vet == vet]
     unread_threads = unread_for(snap, vet, clinic_threads)
     unread_notes = sum(1 for user, _, _, unread in snap.notifications if user == vet and unread)
     return (
         f"{name}: today {todays}, today and next 7 days {week}, invoices to issue (clinic) {to_issue}, "
-        f"unread threads {unread_threads} of {len(clinic_threads)}, unread notifications {unread_notes}, patients seen in 12 months {len(patients)}"
+        f"unread threads {unread_threads} of {len(clinic_threads)}, unread notifications {unread_notes}, patients seen in 12 months {patients}"
+    )
+
+
+def pet_line(snap: Snapshot, pet: str, pet_name: str) -> str:
+    visits = Counter(a.status for a in snap.appointments if a.pet == pet and a.starts <= snap.now)
+    upcoming = sum(1 for a in snap.appointments if a.pet == pet and a.starts > snap.now and a.status in ("requested", "confirmed"))
+    invoices = Counter(status for _, invoice_pet, _, status, _ in snap.invoices if invoice_pet == pet)
+    files = sum(1 for _, file_pet in snap.files if file_pet == pet)
+    threads = sum(1 for t in snap.threads if t.pet == pet)
+    chats = sum(1 for _, _, chat_pet in snap.chats if chat_pet == pet)
+    kinds = ",".join(sorted(snap.record_kinds[pet] & {"lab", "imaging", "vaccination"}))
+    return (
+        f"  {pet_name}: visits {visits['completed'] + visits['no_show']} (completed {visits['completed']}, no-show {visits['no_show']}), "
+        f"upcoming {upcoming}, records {snap.records[pet]} ({kinds}), invoices [{invoice_text(invoices) or 'none'}], "
+        f"files {files}, threads {threads}, chats {chats}"
     )
 
 
@@ -166,20 +198,8 @@ def owner_lines(snap: Snapshot, owner_user: str) -> list[str]:
         f"{name} @ {snap.clinics[clinic][0]}: notifications {len(notes)} (last 7 days {sum(1 for at, _ in notes if at >= recent)}, unread {sum(1 for _, u in notes if u)})"
     ]
     for pet, (_, pet_owner, pet_name) in sorted(snap.pets.items(), key=lambda item: item[1][2]):
-        if pet_owner not in owner_ids:
-            continue
-        visits = Counter(a.status for a in snap.appointments if a.pet == pet and a.starts <= snap.now)
-        upcoming = sum(1 for a in snap.appointments if a.pet == pet and a.starts > snap.now and a.status in ("requested", "confirmed"))
-        invoices = Counter(status for _, invoice_pet, _, status, _ in snap.invoices if invoice_pet == pet)
-        files = sum(1 for _, file_pet in snap.files if file_pet == pet)
-        threads = sum(1 for t in snap.threads if t.pet == pet)
-        chats = sum(1 for _, _, chat_pet in snap.chats if chat_pet == pet)
-        kinds = ",".join(sorted(snap.record_kinds[pet] & {"lab", "imaging", "vaccination"}))
-        lines.append(
-            f"  {pet_name}: visits {visits['completed'] + visits['no_show']} (completed {visits['completed']}, no-show {visits['no_show']}), "
-            f"upcoming {upcoming}, records {snap.records[pet]} ({kinds}), invoices [{invoice_text(invoices) or 'none'}], "
-            f"files {files}, threads {threads}, chats {chats}"
-        )
+        if pet_owner in owner_ids:
+            lines.append(pet_line(snap, pet, pet_name))
     return lines
 
 
